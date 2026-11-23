@@ -4030,6 +4030,24 @@
       "slug": "ps5-principal-standing-commitment-proof-missing"
     },
     {
+      "draftId": "PS6",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "5.4",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v3d6a338735efa881.json",
+      "id": "v3d6a338735efa881",
+      "kind": "accept",
+      "parent": "vb381c43905c8cb8b",
+      "parentDraftId": "PS5",
+      "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
+      "row": "the proof built against a commitment from a publisher outside the relying party's pin: that commitment is never an input, the entry carries the as-of time of the pinned publisher's commitment the decision point held, and the record is evaluated with deny as PS5 (none held from the pinned publisher is PS3)",
+      "slug": "ps6-principal-standing-commitment-publisher-not-pinned"
+    },
+    {
       "draftId": "PR1",
       "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
