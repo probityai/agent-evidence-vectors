@@ -1923,6 +1923,8 @@ jobs:
         run: uv run --extra dev --extra generators pytest corpora/vectors-actor-marker-survival/tests -q
       - name: cbor-receipt-chain cases regenerate, force every check and refuse a verifier that checks signatures only
         run: uv run --extra dev pytest corpora/vectors-cbor-receipt-chain/tests -q
+      - name: tool-descriptor-digest cases regenerate, force every check and refuse a verifier that compares digests without their profiles
+        run: uv run --extra dev pytest corpora/vectors-tool-descriptor-digest/tests -q
       - name: agent-card-receipt cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-agent-card-receipt/tests -q
       - name: agent-identity-statement cases regenerate and force every check
