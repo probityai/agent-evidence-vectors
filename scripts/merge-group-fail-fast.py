@@ -5,7 +5,7 @@
 
 WHY THIS EXISTS. The required check is ci-ok, which waits for every job of the run. A merge group
 whose first job failed after five minutes still held its runners until the slowest job finished,
-on a plan that runs 20 jobs at once across the organisation: from 14 to 28 Nov 2026, 286 of 315
+on a plan that runs 20 jobs at once across the organisation: from 14 to 28 Nov 2026, nine in ten
 agent-evidence-vectors merge groups had a failed run, 3.3 failed group runs per queue drop, and a
 failed run's p90 was 54 minutes (research 1424 in the probity repository). The merge queue removes
 the entry as soon as ci-ok fails, so ending the run at the first failure frees the runners and
