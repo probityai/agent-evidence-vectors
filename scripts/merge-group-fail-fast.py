@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Cancel a merge-group CI run at its first failed job, or once GitHub has dropped its group.
+
+    merge-group-fail-fast.py watch      run inside the fail_fast job of ci.yml (merge_group only)
+
+WHY THIS EXISTS. The required check is ci-ok, which waits for every job of the run. A merge group
+whose first job failed after five minutes still held its runners until the slowest job finished,
+on a plan that runs 20 jobs at once across the organisation: from 14 to 28 Nov 2026, 286 of 315
+agent-evidence-vectors merge groups had a failed run, 3.3 failed group runs per queue drop, and a
+failed run's p90 was 54 minutes (research 1424 in the probity repository). The merge queue removes
+the entry as soon as ci-ok fails, so ending the run at the first failure frees the runners and
+lets the queue rebuild the groups behind it an hour sooner.
+
+A group GitHub has already dropped (its gh-readonly-queue ref deleted, because a group ahead
+failed or merged) is tested for nobody, and the run is cancelled as well.
+
+WHAT COUNTS. A job other than this one and ci-ok whose conclusion is failure or timed_out. A
+cancelled job is not a first failure (a cancel is what this script does, and a cancel by hand
+already ends the run). A ref read that fails for any reason but 404 is not a dropped group: an
+unread ref and a deleted one must not act alike, so only two 404s in a row cancel.
+
+Exit 0 when every other job finished with no failure, or after it asked GitHub to cancel the run
+(the run then ends cancelled and ci-ok fails); 2 when the API could not be read for
+MAX_UNREAD polls in a row, or the cancel was refused. Standard library only.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Callable
+from typing import Any
+
+API = "https://api.github.com"
+POLL_S = 20
+MAX_UNREAD = 15
+# A run has about 100 jobs; a listing longer than this is a fault, not a run.
+MAX_PAGES = 10
+FAILED = frozenset({"failure", "timed_out"})
+IGNORED = ("ci-ok",)
+
+# (status, body) of one API call; status 0 when nothing answered.
+Fetch = Callable[[str, str], tuple[int, Any]]
+
+
+def decide(jobs: list[dict[str, Any]], me: str) -> tuple[str, str]:
+    """('cancel', why), ('done', why) or ('wait', '') for one read of the run's jobs."""
+    others = [
+        j for j in jobs if j.get("name") != me and not str(j.get("name", "")).endswith(IGNORED)
+    ]
+    failed = sorted(
+        (str(j.get("name")), str(j.get("conclusion")))
+        for j in others
+        if j.get("conclusion") in FAILED
+    )
+    if failed:
+        return "cancel", f"{failed[0][0]} concluded {failed[0][1]}"
+    if others and all(j.get("status") == "completed" for j in others):
+        return "done", f"{len(others)} other jobs finished with no failure"
+    return "wait", ""
+
+
+def http(method: str, url: str, token: str) -> tuple[int, Any]:
+    req = urllib.request.Request(
+        url,
+        method=method,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "merge-group-fail-fast",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 -- fixed https host
+            raw = resp.read()
+            return resp.status, json.loads(raw) if raw else None
+    except urllib.error.HTTPError as exc:
+        return exc.code, None
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return 0, None
+
+
+def run_jobs(fetch: Fetch, repo: str, run_id: str) -> list[dict[str, Any]] | None:
+    """Every job of the run's latest attempt, or None when any page could not be read."""
+    jobs: list[dict[str, Any]] = []
+    page = 1
+    while True:
+        status, body = fetch(
+            "GET",
+            f"{API}/repos/{repo}/actions/runs/{run_id}/jobs?filter=latest&per_page=100&page={page}",
+        )
+        if status != 200 or not isinstance(body, dict):
+            return None
+        batch = body.get("jobs") or []
+        jobs += batch
+        if len(batch) < 100:
+            return jobs
+        page += 1
+        if page > MAX_PAGES:
+            return None
+
+
+def watch(
+    fetch: Fetch,
+    repo: str,
+    run_id: str,
+    me: str,
+    ref: str,
+    sleep: Callable[[float], None] = time.sleep,
+    say: Callable[[str], None] = print,
+) -> int:
+    unread, gone = 0, 0
+    ref_url = (
+        f"{API}/repos/{repo}/git/ref/{urllib.parse.quote(ref.removeprefix('refs/'), safe='/')}"
+    )
+    while True:
+        jobs = run_jobs(fetch, repo, run_id)
+        if jobs is None:
+            unread += 1
+            if unread >= MAX_UNREAD:
+                say(f"could not read the jobs of run {run_id} {unread} times in a row; not judged")
+                return 2
+        else:
+            unread = 0
+            verdict, why = decide(jobs, me)
+            if verdict == "done":
+                say(why)
+                return 0
+            if verdict == "cancel":
+                return cancel(fetch, repo, run_id, why, say)
+        status, _ = fetch("GET", ref_url)
+        gone = gone + 1 if status == 404 else 0
+        if gone >= 2:
+            return cancel(
+                fetch, repo, run_id, f"the merge queue dropped this group ({ref} is gone)", say
+            )
+        sleep(POLL_S)
+
+
+def cancel(fetch: Fetch, repo: str, run_id: str, why: str, say: Callable[[str], None]) -> int:
+    status, _ = fetch("POST", f"{API}/repos/{repo}/actions/runs/{run_id}/cancel")
+    if status in (202, 409):
+        # 409: the run is already finishing or cancelled; either way it ends now.
+        say(f"cancelled run {run_id}: {why}")
+        return 0
+    say(f"asked to cancel run {run_id} ({why}) and GitHub answered {status}")
+    return 2
+
+
+def main(argv: list[str]) -> int:
+    if argv[1:] != ["watch"]:
+        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        return 2
+    env = os.environ
+    token = env.get("GITHUB_TOKEN", "")
+    missing = [
+        k
+        for k in (
+            "GITHUB_TOKEN",
+            "GITHUB_REPOSITORY",
+            "GITHUB_RUN_ID",
+            "GITHUB_REF",
+            "FAIL_FAST_JOB",
+        )
+        if not env.get(k)
+    ]
+    if missing:
+        print(f"merge-group-fail-fast: not run, {', '.join(missing)} unset", file=sys.stderr)
+        return 2
+    return watch(
+        lambda m, u: http(m, u, token),
+        env["GITHUB_REPOSITORY"],
+        env["GITHUB_RUN_ID"],
+        env["FAIL_FAST_JOB"],
+        env["GITHUB_REF"],
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
