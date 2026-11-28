@@ -1098,12 +1098,23 @@ jobs:
         run: uv sync --locked --extra dev --extra generators
       - name: Install checkout wheel for distribution imports
         run: uv pip install --no-deps .
+      # A sibling repository reaches this job only at the commit sibling-pins.toml pins,
+      # never at its head: one probity commit that named a new identifier once failed
+      # every merge group built after it (28 Nov 2026). The scheduled canary
+      # (sibling-canary.yml) tests each head and opens the pull request that moves a pin.
+      - name: read the sibling pins
+        id: sibling-pins
+        run: echo "probity=$(python3 scripts/sibling-pins.py get probity)" >> "$GITHUB_OUTPUT"
+      - name: every sibling input of a gating workflow is pinned to a commit
+        run: |
+          uv run python scripts/sibling-pins.py lint
+          uv run python scripts/sibling-pins-test.py
       - name: mypy --strict
         run: uv run mypy packaging/run_vectors.py packaging/agent_evidence_vectors/verdictlines.py packaging/agent_evidence_vectors/w3creport.py packaging/agent_evidence_vectors/producer.py scripts/action-producer-test.py scripts/action_checks.py scripts/action-conformance.py scripts/action-controls.py scripts/action-control-verifier.py packaging/agent_evidence_vectors/observedeffect.py packaging/agent_evidence_vectors/auditrecord.py packaging/agent_evidence_vectors/runmetrics.py packaging/agent_evidence_vectors/contextdiscovery.py corpora/vectors-w3c-report/gen_vectors.py corpora/vectors-w3c-report/origin/derive_pairs.py scripts/w3c-rails-parity-test.py scripts/w3c-reader-differential.py scripts/w3c-report-rules-test.py scripts/json-encoding-differential-test.py packaging/agent_evidence_vectors/receiptsignature.py packaging/agent_evidence_vectors/a2ajcs.py scripts/a2a-jcs-rails-test.py packaging/agent_evidence_vectors/changeadmission.py packaging/agent_evidence_vectors/agenticprocess.py scripts/receipt-signature-rails-test.py packaging/agent_evidence_vectors/delegationlifecycle.py scripts/delegation-lifecycle-rails-test.py corpora/vectors-delegation-lifecycle/mutate.py corpora/vectors-receipt-signature/digest.py 
           corpora/vectors-receipt-signature/tools/veritasacta-verify.py scripts/gen-w3c-appendix.py vectors/reject/gen_invalid_vectors.py vectors/accept/gen_valid_vectors.py vectors/gen_manifest.py scripts/spec-drift-gate.py scripts/interpretation-registry-gate.py scripts/interpretation-registry-gate-test.py scripts/coverage-matrix-gate.py scripts/complexity-table-gate.py scripts/specpins.py scripts/spec-anchor-gate.py scripts/spec-anchor-gate-test.py scripts/code-contract-gate.py scripts/code-contract-gate-test.py scripts/receipt-verdict-codes-gate.py scripts/receipt-verdict-codes-gate-test.py scripts/offline-verify-page-test.py docs/guides/offline-verify/make_case.py docs/guides/offline-verify/summary.py scripts/consumer-lag-gate.py scripts/consumer-lag-gate-test.py scripts/independent-runs-gate.py scripts/suite-commit-gate.py scripts/suite-commit-gate-test.py scripts/condition-registry-gate.py scripts/condition-registry-gate-test.py scripts/condition-forcing-gate.py scripts/condition-forcing-gate-test.py scripts/condition-forcing-crosscheck.py scripts/condition-forcing-crosscheck-test.py 
           scripts/external-rail-gate.py scripts/predicate-state-gate.py scripts/forcing-gate.py scripts/forcing-gate-test.py scripts/countcensus.py scripts/countcensus-sparse-test.py scripts/count-gate.py scripts/count-gate-test.py scripts/distribution-gate.py scripts/distribution-gate-test.py scripts/test_doc_gate_migration.py scripts/test_site_navigation.py docs/site/build.py scripts/regenerability-gate.py scripts/mutationdiff.py scripts/accept-anchor-gate.py scripts/accept-anchor-gate-test.py scripts/liveness-probe.py scripts/liveness-probe-test.py scripts/citation-metadata-gate.py scripts/citation-metadata-gate-test.py scripts/expectation-slack-gate.py scripts/expectation-slack-gate-test.py scripts/observed-code-closure-gate.py scripts/observed-code-closure-gate-test.py scripts/uncited-crosscheck-gate.py scripts/reading-differential.py scripts/reading-differential-test.py scripts/vendor-remap-test.py scripts/vector-distinctness-gate.py scripts/vector-distinctness-gate-test.py 
           scripts/surface-leakage-gate.py scripts/surface-leakage-gate-test.py scripts/harness-output-contract-test.py scripts/stage-column-test.py scripts/starhint-test.py packaging/agent_evidence_vectors/starhint.py scripts/verifier-must-run-test.py scripts/report-provenance-test.py scripts/report-default-test.py scripts/action-retention-test.py scripts/action-build-pin-test.py scripts/verify-release-tag.py scripts/verify-release-tag-test.py scripts/workflow-steps-gate.py scripts/workflow-steps-gate-test.py scripts/readme-lint.py scripts/readme-lint-test.py scripts/action-download-budget.py scripts/action-download-budget-test.py scripts/runner-labels-gate.py scripts/runner-labels-gate-test.py scripts/_go_selector.py scripts/go-selector-test.py scripts/_lockfile.py scripts/_lockfile-test.py scripts/manifest-revision-test.py scripts/statement-layer-test.py scripts/independent-runs-gate-test.py scripts/indeterminate-readers-test.py scripts/write-chain-replay-test.py scripts/audit-record-dating-rows-test.py 
-          scripts/indeterminate-scoring-gate.py scripts/indeterminate-scoring-gate-test.py interop/action-tuple-framed-v1/reader.py packaging/agent_evidence_vectors/heldout.py scripts/heldout-runner-test.py scripts/identifier-pages-gate.py scripts/identifier-pages-gate-test.py scripts/oracle-verifier.py scripts/oracle-every-corpus-test.py scripts/pre-queue.py scripts/pre-queue-test.py packaging/agent_evidence_vectors/admission.py scripts/admission-rails-test.py packaging/agent_evidence_vectors/w3cintake.py scripts/w3c-intake-parity-test.py scripts/gen-intake-records.py scripts/badge-grants-gate.py scripts/badge-grants-gate-test.py packaging/agent_evidence_vectors/selfreportedrecord.py scripts/self-reported-record-rails-test.py packaging/agent_evidence_vectors/approvalbinding.py scripts/approval-binding-rails-test.py scripts/conformance_receipt.py
+          scripts/indeterminate-scoring-gate.py scripts/indeterminate-scoring-gate-test.py interop/action-tuple-framed-v1/reader.py packaging/agent_evidence_vectors/heldout.py scripts/heldout-runner-test.py scripts/identifier-pages-gate.py scripts/identifier-pages-gate-test.py scripts/oracle-verifier.py scripts/oracle-every-corpus-test.py scripts/pre-queue.py scripts/pre-queue-test.py packaging/agent_evidence_vectors/admission.py scripts/admission-rails-test.py packaging/agent_evidence_vectors/w3cintake.py scripts/w3c-intake-parity-test.py scripts/gen-intake-records.py scripts/badge-grants-gate.py scripts/badge-grants-gate-test.py packaging/agent_evidence_vectors/selfreportedrecord.py scripts/self-reported-record-rails-test.py packaging/agent_evidence_vectors/approvalbinding.py scripts/approval-binding-rails-test.py scripts/conformance_receipt.py scripts/sibling-pins.py scripts/sibling-pins-test.py
       # Type-checks by DIRECTORY, which is why it sits beside the pass above
       # rather than replacing it. That one is driven from the list of files
       # written out on the line above, and a list is only accurate on the day it
@@ -2111,11 +2122,14 @@ jobs:
           python3 corpora/vectors-ave-id-resolution/check_vectors.py
           uv run --extra dev pytest corpora/vectors-ave-id-resolution/tests -q
       # The decision-record action-binding corpus is judged by the independent
-      # reader published in agent-evidence-verify, pinned to one merge commit:
+      # reader published in agent-evidence-verify, at the probity commit
+      # sibling-pins.toml pins:
       # every member must reach its recorded verdict under the reader's strict
       # and baseline modes.
       - name: the decision-record corpus is judged by the pinned independent reader
-        run: uv run --no-project --with "agent-evidence-verify @ git+https://github.com/probityai/probity@96b302de87a32d3d4d414e7b62d41a2ece2d668f#subdirectory=packages/agent-evidence-verify" python corpora/vectors-decision-record/check_vectors.py
+        env:
+          PROBITY_COMMIT: ${{ steps.sibling-pins.outputs.probity }}
+        run: uv run --no-project --with "agent-evidence-verify @ git+https://github.com/probityai/probity@${PROBITY_COMMIT}#subdirectory=packages/agent-evidence-verify" python corpora/vectors-decision-record/check_vectors.py
       # The OCSF decision-record corpus is judged by the independent reader published in
       # agent-evidence-verify, pinned to release 0.7.0 (it reads a millisecond time on the
       # key window's axis and refuses a list or object ruling member):
@@ -2330,6 +2344,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: probityai/probity
+          ref: ${{ steps.sibling-pins.outputs.probity }}
           path: probity-public
           persist-credentials: false
       - name: every identifier the tree names has a page on a site that serves it
