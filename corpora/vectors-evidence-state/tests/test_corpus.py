@@ -134,6 +134,13 @@ def test_readme_table_is_the_registry_entry_conditions() -> None:
     assert dict(table) == _term()["entry_conditions"]
 
 
+def test_the_check_names_the_checks_in_the_readers_order() -> None:
+    """The reader refuses a malformed record before it looks at the observations' consistency, and the
+    term's check text says so in that order."""
+    check = " ".join(_term()["check"].split())
+    assert check.index("below one") < check.index("contradict")
+
+
 def test_a_threshold_of_zero_is_forced(monkeypatch: pytest.MonkeyPatch) -> None:
     """A reader that accepts a declared threshold of zero reads a record with no anomaly as ES3:
     reject-threshold-zero fails it, where the negative count of reject-record-malformed does not."""

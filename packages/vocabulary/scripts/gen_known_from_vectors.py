@@ -184,10 +184,13 @@ def _negative() -> list[dict[str, Any]]:
         refused("hour-24", o, [entry("operator", "2026-03-10T24:00:00Z", "hour")], "time-malformed"),
         refused("leap-second", o, [entry("operator", "2026-03-10T23:59:60Z", "second")], "time-malformed"),
         # 1900 is divisible by 100 and not by 400, so it has no 29 February.
-        refused("a-leap-day-in-a-century-year-not-divisible-by-400", o,
+        # Occurred on 28 February 1900, so a reader that takes every fourth year as a leap year accepts the
+        # entry (known [29 February, 1 March), lag [0, 2 days)) where this reader refuses it.
+        refused("a-leap-day-in-a-century-year-not-divisible-by-400",
+                {"at": "1900-02-28T00:00:00Z", "precision": "day"},
                 [entry("operator", "1900-02-29T00:00:00Z", "day")], "time-malformed"),
         # The first window past the bound at every precision, each at UTC-00:01, which moves the window one
-        # minute later in UTC. At second precision it is [the bound, plus 1), one second past; at every
+        # minute later in UTC (the day-long second case below is at UTC-23:59, a day later). At second precision it is [the bound, plus 1), one second past; at every
         # coarser precision it ends one minute past the bound, the least an offset in whole minutes allows.
         # A reader that checks the local year, or only month and year windows, or allows any slack past the
         # bound, accepts one of them.
@@ -214,12 +217,19 @@ def _negative() -> list[dict[str, Any]]:
                 "time-out-of-range"),
         refused("a-second-window-before-the-lower-bound", o,
                 [entry("public", "0001-01-01T00:00:59+00:01", "second")], "time-out-of-range"),
+        # Every unit starts at 0001-01-01T00:00:00 here, so at UTC+00:01 each window starts one minute
+        # before the lower bound: a reader that checks the lower bound at some precisions only accepts one.
+        *[refused(f"{article}-{precision}-window-before-the-lower-bound", o,
+                  [entry("public", "0001-01-01T00:00:00+00:01", precision)], "time-out-of-range")
+          for article, precision in (("a", "minute"), ("an", "hour"), ("a", "month"), ("a", "year"))],
+        refused("occurred-window-before-the-lower-bound", {"at": "0001-01-01T00:00:00+00:01", "precision": "day"},
+                [OPERATOR], "occurred-time-out-of-range"),
         refused("year-0000", o, [entry("public", "0000-01-01T00:00:00Z", "year")], "time-out-of-range"),
         refused("occurred-in-year-0000", {"at": "0000-06-01T00:00:00Z", "precision": "month"}, [OPERATOR],
                 "occurred-time-out-of-range"),
         # RFC 9557 section 2 gives Z the meaning RFC 3339 section 4.3 gave -00:00 (the time in UTC is known,
         # its local offset is not), and says Z should be used in its place, as ISO 8601 does not allow
-        # -00:00. Z is this term's one spelling of that meaning; -00:00 is refused as no offset.
+        # -00:00. Z is this term's one spelling of that meaning; -00:00 is refused as a spelling this term does not use.
         refused("offset-unknown", o, [entry("operator", "2026-03-10T14:30:00-00:00", "minute")],
                 "time-without-offset"),
         refused("occurred-offset-unknown", {"at": "2026-03-10T00:00:00-00:00", "precision": "day"}, [OPERATOR],

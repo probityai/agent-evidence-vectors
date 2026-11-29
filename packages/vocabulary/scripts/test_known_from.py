@@ -108,6 +108,10 @@ _MUTANTS = (
      lambda first: first - 1),
     ("takes every year divisible by four as a leap year", "_month_days", lambda _: _leap_every_fourth_year),
     ("takes no year as a leap year", "_month_days", lambda _: _never_leap),
+    ("checks the lower bound at second and day precision only", "_window",
+     lambda window: lambda at, precision: (
+         (-62135596800, -62135596799) if window(at, precision) == "time-out-of-range"
+         and precision not in ("second", "day") and str(at).startswith("0001-") else window(at, precision))),
     ("refuses a time spelled in year 0000 whatever its UTC window", "_window",
      lambda window: lambda at, precision: (
          "time-out-of-range" if isinstance(at, str) and at.startswith("0000-") else window(at, precision))),
@@ -121,11 +125,25 @@ def _check_mutants(registry, cases: list[dict]) -> list[str]:
         original = getattr(registry, attribute)
         setattr(registry, attribute, replace(original))
         try:
-            caught = _check_vectors(registry, cases)
+            caught = [failure for failure in _check_vectors(registry, cases)
+                      if not failure.startswith("no case forces")]
         finally:
             setattr(registry, attribute, original)
         if not caught:
             failures.append(f"a reader that {name} passes every case")
+    return failures
+
+
+def _check_offset_wording(vocab: dict, generator_source: str) -> list[str]:
+    """-00:00 is refused as a spelling this term does not use: RFC 9557 section 2 keeps it a UTC instant."""
+    check = " ".join(str(vocab["evidence_dimensions"]["known_from"]["check"]).split())
+    registry_source = (_ROOT / "registry.py").read_text(encoding="utf-8")
+    failures = [f"{where} says -00:00 is read as no offset: RFC 9557 section 2 keeps it a UTC instant"
+                for where, text in (("vocabulary.yaml", check), ("registry.py", registry_source),
+                                    ("gen_known_from_vectors.py", generator_source))
+                if re.search(r"(read|refused) as no offset|as no offset is", " ".join(text.split()))]
+    if "a spelling this term does not use" not in check:
+        failures.append("vocabulary.yaml: the check does not say -00:00 is a spelling this term does not use")
     return failures
 
 
@@ -155,7 +173,8 @@ def main() -> int:
         print("test_known_from: could not load the registry", file=sys.stderr)
         return 2
     failures = [*_check_term(vocab, index), *_check_generated(), *_check_vectors(registry, cases),
-                *_check_mutants(registry, cases), *_check_release_note(vocab, cases)]
+                *_check_mutants(registry, cases), *_check_release_note(vocab, cases),
+                *_check_offset_wording(vocab, _GENERATOR.read_text(encoding="utf-8"))]
     for failure in failures:
         print(f"FAIL: {failure}")
     if failures:

@@ -900,9 +900,9 @@ def _window(at: object, precision: object) -> tuple[int, int] | str:
     ``at`` is an RFC 3339 timestamp in whole seconds with an upper-case T, written with Z or a numeric
     offset, hours 00 to 23, minutes and seconds 00 to 59 (no leap second) and offsets up to 23:59;
     any other spelling, fractional seconds and lower-case t or z included, and a date the proleptic
-    Gregorian calendar does not have, is time-malformed. An offset of -00:00 is time-without-offset, as
-    no offset is: RFC 9557 section 2 gives Z the meaning RFC 3339 section 4.3 gave -00:00 and says Z
-    should be used in its place, so Z is the one spelling of it. The start of the window's unit is
+    Gregorian calendar does not have, is time-malformed. An offset of -00:00 is refused, with the reason
+    time-without-offset, as a spelling this term does not use: RFC 9557 section 2 gives Z the meaning
+    RFC 3339 section 4.3 gave -00:00 and says Z should be used in its place, so Z is the one spelling of it. The start of the window's unit is
     judged in the timestamp's own offset. A window that starts before 0001-01-01T00:00:00Z or ends
     after 10000-01-01T00:00:00Z, both read in UTC, is time-out-of-range: year 0000 read in UTC is out
     of range whatever year the time spells in its own offset, and a window may end exactly at the end

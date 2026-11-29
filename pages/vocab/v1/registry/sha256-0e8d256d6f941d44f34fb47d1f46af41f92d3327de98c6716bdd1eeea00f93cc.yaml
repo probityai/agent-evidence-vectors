@@ -176,14 +176,15 @@ meta:
     evidence_dimensions, is the earliest time a named party is recorded as
     knowing of an event, with the precision of that time and the record that
     dates it; read against the occurred time it gives that party's
-    knowledge lag, and vectors/known-from holds 58 synthetic cases for it,
-    37 of them refusals. At every precision they include a window that ends
+    knowledge lag, and vectors/known-from holds 63 synthetic cases for it,
+    42 of them refusals. At every precision they include a window that ends
     exactly at the end of year 9999, which is accepted, and the first that
     ends past it, which is refused: one second past at second precision, and
     one minute past, the least an offset in whole minutes allows, at every
-    other. They include a window that starts one second before year 0001,
-    refused, times spelled in year 0000 that fall in year 0001 in UTC,
-    accepted, and 29 February in 2000 and 2028, accepted, and in 1900,
+    other. They include, at every precision, a window that starts before year 0001,
+    refused: one second before at second precision, one minute before at the
+    others. Times spelled in year 0000 that fall in year 0001 in UTC are
+    accepted, and so is 29 February in 2000 and 2028; 29 February 1900 is
     refused. evidence_state
     gains entry_conditions, one per code, beside its value_definitions, of
     which ES2 and ES3 now say a threshold is met, to match the code a
@@ -397,11 +398,11 @@ evidence_dimensions:
       numeric offset; no leap second; a date the proleptic Gregorian calendar
       has, so 29 February only in a year divisible by 4 and, in a year
       divisible by 100, only when it is divisible by 400), a time whose
-      offset is -00:00, read as no offset (RFC 9557 section 2 gives Z the
-      meaning RFC 3339 section 4.3 gave -00:00, a time known in UTC with its
-      local offset unknown, and says Z should be used in its place, as ISO
-      8601 does not allow -00:00; Z is the one spelling of it here), a
-      precision not listed,
+      offset is -00:00, which is refused as a spelling this term does not use
+      (RFC 9557 section 2 gives Z the meaning RFC 3339 section 4.3 gave
+      -00:00, a time known in UTC with its local offset unknown, and says Z
+      should be used in its place, as ISO 8601 does not allow -00:00; Z is
+      the one spelling of it here), a precision not listed,
       an at that does not start its unit in its own offset (a day that does
       not start at midnight, a month that does not start on its first day),
       and a window that, read in UTC, starts before 0001-01-01T00:00:00Z or
@@ -2273,13 +2274,14 @@ incident_response:
       fail-closed: an absent or unregistered value where a record requires one
       makes the statement malformed.
     check: >
-      Before it derives a code, a verifier refuses observations that
+      Before it derives a code, a verifier refuses as malformed a record
+      whose declared change-detection threshold is below one, as a threshold
+      of zero would make a record with no anomaly meet it. It then refuses
+      observations that
       contradict each other: a
       propagation pathway identified with no propagation observed, a
       propagation observed with no anomaly recorded, and a containment
-      verified with no containment recorded. It refuses as malformed a
-      declared change-detection threshold below one, as a threshold of zero
-      would make a record with no anomaly meet it. It then derives the state from
+      verified with no containment recorded. It then derives the state from
       the record's own observations as the highest code whose entry
       condition holds and refuses a declared code that differs. ES1 is never
       accepted without measured coverage, so a missing observation is not
