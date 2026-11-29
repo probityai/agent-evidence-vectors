@@ -2255,7 +2255,9 @@ jobs:
       # between the check and the publish) runs in a private mini checkout, and
       # three mutants of the guard must each turn the test red.
       - name: no harness run replaces a committed record by any route
-        run: python3 scripts/report-clobber-test.py
+        run: |
+          uv run python scripts/report-clobber-test.py --self-test
+          uv run python scripts/report-clobber-test.py
       # A run never refreshes the committed record, so a corpus change leaves it
       # stale. The gate runs the harness and compares, ignoring the stamped header.
       - name: the committed conformance report is the report the harness writes today

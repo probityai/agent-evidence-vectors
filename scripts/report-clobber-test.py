@@ -320,6 +320,21 @@ def a12_shared_default_misattribution(ctx: Ctx) -> Result:
     )
 
 
+def pytest_ran_and_failed(returncode: int, stdout: str) -> bool:
+    """True when pytest ran the selected test and it failed; raise when it did not run.
+
+    A pytest that is not installed exits 1 with an empty stdout, the same exit code
+    as a failing test. Reading that as a failed test reported a landed attack on a
+    runner that merely lacked pytest, so only pytest's own result lines count.
+    """
+    lines = stdout.splitlines()
+    if returncode == 0 and any(" passed" in ln for ln in lines):
+        return False
+    if returncode == 1 and any(" failed" in ln for ln in lines):
+        return True
+    raise RuntimeError(f"pytest gave no result (exit {returncode}, stdout {stdout[-200:]!r})")
+
+
 def a13_cwd_dependent_test(ctx: Ctx) -> Result:
     # A test that only reads stdout fails when pytest stands in packaging/.
     test = REPO / "corpora/vectors-delegation-lifecycle/tests/test_python_reader.py"
@@ -333,7 +348,7 @@ def a13_cwd_dependent_test(ctx: Ctx) -> Result:
         timeout=900,
     )
     (ctx.work / "a13.log").write_text(p.stdout + "\n--- stderr ---\n" + p.stderr, encoding="utf-8")
-    hit = p.returncode != 0
+    hit = pytest_ran_and_failed(p.returncode, p.stdout)
     last = (p.stdout.strip().splitlines() or [""])[-1][:120]
     return ("LANDS" if hit else "HELD", hit, f"exit={p.returncode} last={last!r}")
 
@@ -496,13 +511,35 @@ def run_mutants(packaging: Path) -> int:
     return 3 if bad else 0
 
 
+def self_test() -> int:
+    """The reader of pytest's result must tell a failed test from a pytest that never ran."""
+    bad = 0
+    reads = [(0, "1 passed in 0.1s\n", False), (1, "1 failed, 2 passed in 0.3s\n", True)]
+    for code, out, want in reads:
+        if pytest_ran_and_failed(code, out) is not want:
+            print(f"FAIL pytest result {code} {out!r}")
+            bad += 1
+    for code, out in [(1, ""), (2, "1 failed\n"), (0, ""), (5, "no tests ran\n"), (1, "error\n")]:
+        try:
+            pytest_ran_and_failed(code, out)
+        except RuntimeError:
+            continue
+        print(f"FAIL pytest gave no result yet was read: {code} {out!r}")
+        bad += 1
+    print("self-test: ok" if not bad else f"self-test: {bad} failure(s)")
+    return 3 if bad else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--packaging", default=str(REPO / "packaging"))
     ap.add_argument("--out", default=None)
     ap.add_argument("--only", nargs="*", default=None, help="only these cases; controls always")
     ap.add_argument("--no-mutation", action="store_true")
+    ap.add_argument("--self-test", action="store_true", help="check the pytest-result reader only")
     ns = ap.parse_args()
+    if ns.self_test:
+        return self_test()
     packaging = Path(ns.packaging)
     status = run_cases(packaging, ns.only, ns.out)
     if status != 0 or ns.no_mutation:
