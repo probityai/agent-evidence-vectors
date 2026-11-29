@@ -3,6 +3,7 @@
 
 This checks that known_from starts proposed with no issuer and carries every key a term carries,
 that it lists no closed values, that it sits in evidence_dimensions beside observation_directness,
+that registry.json publishes its check, the refusal rules, word for word,
 that vectors/known-from/manifest.json is the output of its generator, that registry.knowledge_lags
 derives from every case exactly the lags or the refusal the case states, that both polarities are
 present and that every refusal reason the derivation can give is forced by some case.
@@ -22,7 +23,7 @@ import yaml
 
 _ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT / "scripts"))
-import test_principal_identity as shared  # noqa: E402
+import test_principal_identity as shared
 
 _MANIFEST = _ROOT / "vectors" / "known-from" / "manifest.json"
 _GENERATOR = _ROOT / "scripts" / "gen_known_from_vectors.py"
@@ -41,6 +42,8 @@ def _check_term(vocab: dict, index: dict) -> list[str]:
         failures.append("known_from: not beside observation_directness")
     if index["terms"].get("known_from", {}).get("uri") != index["term_uri_base"] + "known_from":
         failures.append("registry.json: known_from has no URI under the term base")
+    if index["terms"].get("known_from", {}).get("check") != " ".join(str(term.get("check", "")).split()):
+        failures.append("registry.json: known_from does not carry its check, the refusal rules, as vocabulary.yaml states it")
     return failures
 
 

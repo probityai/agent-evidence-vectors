@@ -101,6 +101,8 @@ def _check_entry_conditions(section: dict, index: dict) -> list[str]:
     indexed = index["terms"]["evidence_state"].get("entry_conditions")
     if indexed != {k: " ".join(str(v).split()) for k, v in conditions.items()}:
         failures.append("registry.json does not carry evidence_state's entry_conditions as vocabulary.yaml states them")
+    if index["terms"]["evidence_state"].get("check") != " ".join(str(term.get("check", "")).split()):
+        failures.append("registry.json does not carry evidence_state's check, its refusal rules, as vocabulary.yaml states it")
     spec = importlib.util.spec_from_file_location("gen_registry_index", _GENERATOR)
     if spec is None or spec.loader is None:
         return [*failures, "could not load gen_registry_index.py"]

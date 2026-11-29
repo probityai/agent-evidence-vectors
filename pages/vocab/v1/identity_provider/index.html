@@ -23,6 +23,7 @@
    },
    "skos:notation": "identity_provider",
    "skos:prefLabel": "identity_provider",
+   "skos:scopeNote": "Check: A verifier derives the value from principal.issuer by the host and path rules in value_definitions, checking self_issued first against the issuers the relying party declares as its own. Where the derivation names a provider, a declared value that differs is refused, never reconciled. Where the issuer is a custom domain and the derivation gives other, a declared named value is accepted as declared and reported as declared, not derived. An issuer that is not an https URL is malformed. A self_issued principal MUST NOT be read as vouched for by a third party.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -133,6 +134,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="self_issued"><code>https://w3id.org/agent-evidence/vocab/v1/identity_provider#self_issued</code>: The issuer is the deploying party itself, or the OpenID self-issued issuer https://self-issued.me/v2: no third-party identity provider vouches for the principal.</li>
 <li id="other"><code>https://w3id.org/agent-evidence/vocab/v1/identity_provider#other</code>: An identity provider this registry does not name. The issuer URL is the only description, and a consumer requiring one of the named providers refuses it.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier derives the value from principal.issuer by the host and path rules in value_definitions, checking self_issued first against the issuers the relying party declares as its own. Where the derivation names a provider, a declared value that differs is refused, never reconciled. Where the issuer is a custom domain and the derivation gives other, a declared named value is accepted as declared and reported as declared, not derived. An issuer that is not an https URL is malformed. A self_issued principal MUST NOT be read as vouched for by a third party.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
