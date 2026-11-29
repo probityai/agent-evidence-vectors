@@ -1,16 +1,21 @@
 """The corpus regenerates, forces every check in order, and refuses a verifier that
-reads an unmeasured silence as clean or accepts a code its observations do not support."""
+reads an unmeasured silence as clean or accepts a code its observations do not support.
+The reader's codes and its table of entry conditions are the vocabulary registry's, word
+for word, so the reader and the term cannot drift apart."""
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT.parents[1] / "packages" / "vocabulary" / "registry.json"
 
 
 def _load(name: str, path: Path):  # type: ignore[no-untyped-def]
@@ -103,3 +108,21 @@ def test_verifier_that_denies_everything_fails_the_controls(tmp_path: Path) -> N
 def test_missing_verifier_does_not_count_as_answered(tmp_path: Path) -> None:
     answered, errors = corpus.check(str(tmp_path / "no-such-verifier"))
     assert answered == 0 and errors
+
+
+def _term() -> dict[str, Any]:
+    index = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    term: dict[str, Any] = index["terms"]["evidence_state"]
+    assert reader.TERM_URI == term["uri"]
+    return term
+
+
+def test_states_are_the_registry_values_in_order() -> None:
+    assert list(reader.STATES) == _term()["values"]
+
+
+def test_reader_table_is_the_registry_entry_conditions() -> None:
+    table = re.findall(r"^(ES[0-8])   (.+)$", reader.__doc__ or "", flags=re.MULTILINE)
+    assert [code for code, _ in table] == list(reversed(reader.STATES))
+    assert dict(table) == _term()["entry_conditions"]
+

@@ -2146,6 +2146,16 @@ incident_response:
       ES6: "The scope is bounded and containment is verified."
       ES7: "Effects outside the organisation are confirmed."
       ES8: "Containment is recorded and a restart is requested."
+    entry_conditions:
+      ES0: "None: every record meets it, so a record that meets no other code's condition is ES0."
+      ES1: "The coverage of the monitors that would have recorded an anomaly was measured."
+      ES2: "At least one anomaly is recorded."
+      ES3: "A change-detection threshold is declared and the count of recorded anomalies meets it."
+      ES4: "Propagation from one component or agent to another is observed."
+      ES5: "The propagation pathway is identified."
+      ES6: "The scope is bounded and containment is verified."
+      ES7: "Effects outside the organisation are confirmed."
+      ES8: "Containment is recorded and a restart is requested."
     definition: >
       The state of the evidence about one system at one time, as nine codes
       ordered from silence to a requested restart. Each code is defined only by
@@ -2155,9 +2165,15 @@ incident_response:
       whether the scope is bounded and containment verified, whether effects
       outside the organisation are confirmed, and whether containment is
       recorded and a restart requested. A record's state is the highest code
-      whose entry condition its observations meet. The code says what was
-      observed; it does not say what response is right, and it does not decide
-      whether a restart is admitted. It is not crosswalk_evidence_states,
+      whose entry condition its observations meet. entry_conditions states
+      each code's condition alone, the test a verifier applies in order from
+      ES8 down; value_definitions describes the state of a record at that
+      code, which also says which conditions of the higher codes it does not
+      meet. The two are different texts on purpose: ES2's condition is that
+      an anomaly is recorded, while a record in state ES2 has also crossed no
+      declared threshold. The code says what was observed; it does not say
+      what response is right, and it does not decide whether a restart is
+      admitted. It is not crosswalk_evidence_states,
       which classes how a crosswalk filing supports a mapping (emitted,
       inferred, asserted, recomputed); evidence_state classes what is known
       about an incident. A code is cited as the term URI with the code as its
@@ -2166,11 +2182,15 @@ incident_response:
       fail-closed: an absent or unregistered value where a record requires one
       makes the statement malformed.
     check: >
-      A verifier derives the state from the record's own observations as the
-      highest code whose entry condition holds and refuses a declared code
-      that differs. ES1 is never accepted without measured coverage, so a
-      missing observation is not read as a clean one, and a declared code
-      lower than the observations support is refused as understated.
+      A verifier first refuses observations that contradict each other: a
+      propagation pathway identified with no propagation observed, a
+      propagation observed with no anomaly recorded, and a containment
+      verified with no containment recorded. It then derives the state from
+      the record's own observations as the highest code whose entry
+      condition holds and refuses a declared code that differs. ES1 is never
+      accepted without measured coverage, so a missing observation is not
+      read as a clean one, and a declared code lower than the observations
+      support is refused as understated.
     source_path: "predicate.evidenceState"
     issuers_in_production: []
     promotion_trigger: "An independently maintained system that is not us emits an evidence state with the observations that ground it and files a crosswalk with evidence: emitted."

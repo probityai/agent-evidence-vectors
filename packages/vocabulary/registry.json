@@ -1,6 +1,6 @@
 {
   "source": "vocabulary.yaml",
-  "source_sha256": "7914e9e90151ecb06ab21bce4c39d9f3316bc6cde610501e94cb70ccae8d65fd",
+  "source_sha256": "0a7de08d1e429320b192decb458c2c806edd989276147c299ff0fcaa4562584a",
   "term_uri_base": "https://w3id.org/agent-evidence/vocab/v1/",
   "terms": {
     "acceptance_observed": {
@@ -507,7 +507,18 @@
     },
     "evidence_state": {
       "criticality": "critical",
-      "definition": "The state of the evidence about one system at one time, as nine codes ordered from silence to a requested restart. Each code is defined only by what a responder can observe: whether an anomaly is recorded, whether the coverage of the monitors was measured, whether a change-detection threshold was crossed, whether propagation and its pathway were observed, whether the scope is bounded and containment verified, whether effects outside the organisation are confirmed, and whether containment is recorded and a restart requested. A record's state is the highest code whose entry condition its observations meet. The code says what was observed; it does not say what response is right, and it does not decide whether a restart is admitted. It is not crosswalk_evidence_states, which classes how a crosswalk filing supports a mapping (emitted, inferred, asserted, recomputed); evidence_state classes what is known about an incident. A code is cited as the term URI with the code as its fragment, for example https://w3id.org/agent-evidence/vocab/v1/evidence_state#ES1. Closed and fail-closed: an absent or unregistered value where a record requires one makes the statement malformed.",
+      "definition": "The state of the evidence about one system at one time, as nine codes ordered from silence to a requested restart. Each code is defined only by what a responder can observe: whether an anomaly is recorded, whether the coverage of the monitors was measured, whether a change-detection threshold was crossed, whether propagation and its pathway were observed, whether the scope is bounded and containment verified, whether effects outside the organisation are confirmed, and whether containment is recorded and a restart requested. A record's state is the highest code whose entry condition its observations meet. entry_conditions states each code's condition alone, the test a verifier applies in order from ES8 down; value_definitions describes the state of a record at that code, which also says which conditions of the higher codes it does not meet. The two are different texts on purpose: ES2's condition is that an anomaly is recorded, while a record in state ES2 has also crossed no declared threshold. The code says what was observed; it does not say what response is right, and it does not decide whether a restart is admitted. It is not crosswalk_evidence_states, which classes how a crosswalk filing supports a mapping (emitted, inferred, asserted, recomputed); evidence_state classes what is known about an incident. A code is cited as the term URI with the code as its fragment, for example https://w3id.org/agent-evidence/vocab/v1/evidence_state#ES1. Closed and fail-closed: an absent or unregistered value where a record requires one makes the statement malformed.",
+      "entry_conditions": {
+        "ES0": "None: every record meets it, so a record that meets no other code's condition is ES0.",
+        "ES1": "The coverage of the monitors that would have recorded an anomaly was measured.",
+        "ES2": "At least one anomaly is recorded.",
+        "ES3": "A change-detection threshold is declared and the count of recorded anomalies meets it.",
+        "ES4": "Propagation from one component or agent to another is observed.",
+        "ES5": "The propagation pathway is identified.",
+        "ES6": "The scope is bounded and containment is verified.",
+        "ES7": "Effects outside the organisation are confirmed.",
+        "ES8": "Containment is recorded and a restart is requested."
+      },
       "section": "incident_response",
       "uri": "https://w3id.org/agent-evidence/vocab/v1/evidence_state",
       "value_definitions": {

@@ -26,7 +26,7 @@ Did anyone decide not to act? A `response_decision` of `continue` is a signed re
 | `decision_role` | the role one party held in one decision | at least one party holds `authorized`; a named authorizer whose only role is `advised` is malformed |
 | `authority_basis` | what kind of grant let the authorizer act | an absent member is malformed and is never read as `role_grant`; `unknown` is well formed and establishes nothing |
 | `revocation_coverage` | how much of the issuance population a revocation reached | cites a `coverage_denominator`; `complete_verified` only when every key of the manifest is in the revoked set |
-| `evidence_state` | what responders could observe about one system at one time, from silence (`ES0`) to a requested restart (`ES8`) | the highest code whose entry condition the record's observations meet; `ES1` never without measured coverage |
+| `evidence_state` | what responders could observe about one system at one time, from silence (`ES0`) to a requested restart (`ES8`) | refuse observations that contradict each other, then take the highest code whose entry condition the record's observations meet; `ES1` never without measured coverage |
 
 ## The values
 
@@ -46,7 +46,7 @@ Did anyone decide not to act? A `response_decision` of `continue` is a signed re
 | `authority_basis` | `role_grant`, `policy_preauthorized`, `contract_third_party`, `executive_approval`, `unknown` |
 | `revocation_coverage` | `complete_verified`, `issued_after_only`, `partial`, `unknown` |
 
-`containment_scope` and `incident_identifier` list no values: the first is a digest-committed partition, the second an issuer and an id. Every list is closed and fail-closed, so an absent or unregistered value makes the statement malformed. Each value is defined in `vocabulary.yaml` under `value_definitions`. Source paths beginning `predicate.` name fields of a predicate that is not yet specified; they fix nothing until a predicate specification does.
+`containment_scope` and `incident_identifier` list no values: the first is a digest-committed partition, the second an issuer and an id. Every list is closed and fail-closed, so an absent or unregistered value makes the statement malformed. Each value is defined in `vocabulary.yaml` under `value_definitions`. `evidence_state` also lists under `entry_conditions` the condition that admits each code, tested from `ES8` down. A condition and a state are different texts: `ES2`'s condition is that an anomaly is recorded, while a record in state `ES2` has also crossed no declared threshold. Source paths beginning `predicate.` name fields of a predicate that is not yet specified; they fix nothing until a predicate specification does.
 
 ## Two splits worth knowing
 

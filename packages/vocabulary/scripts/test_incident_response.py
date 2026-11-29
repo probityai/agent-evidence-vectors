@@ -4,7 +4,8 @@
 The section's fifteen terms each carry a `check`, the rule a verifier applies to decide
 the term. This checks that every term starts proposed with no issuer, carries a
 criticality, a review date, a definition and a promotion trigger, that a term declaring
-closed values defines each of them, that every term has a non-empty check, that the guide
+closed values defines each of them, that every term has a non-empty check, that evidence_state
+states one entry condition per code in the order of its codes and the index carries them, that the guide
 at docs/incident-response.md names every term and every value, that the five crosswalks
 filed for the section validate, and runs the real validator over one crosswalk that maps
 the section and one that files its term under the wrong section. Nothing is restated here.
@@ -82,6 +83,42 @@ def _check_closed_values(registry, index: dict, section: dict) -> list[str]:
     return failures
 
 
+_GENERATOR = _ROOT / "scripts" / "gen_registry_index.py"
+
+
+def _check_entry_conditions(section: dict, index: dict) -> list[str]:
+    """evidence_state states one entry condition per code, in the order of its codes, and the index carries
+    them unchanged; the generator refuses a condition list that drops, adds or reorders a code."""
+    failures = []
+    term = section.get("evidence_state", {})
+    values = term.get("values") or []
+    conditions = term.get("entry_conditions")
+    if not isinstance(conditions, dict) or list(conditions) != values:
+        return [f"evidence_state: entry_conditions {list(conditions or {})} do not follow its values {values}"]
+    for code, text in conditions.items():
+        if not str(text).strip():
+            failures.append(f"evidence_state: no entry condition for {code}")
+    indexed = index["terms"]["evidence_state"].get("entry_conditions")
+    if indexed != {k: " ".join(str(v).split()) for k, v in conditions.items()}:
+        failures.append("registry.json does not carry evidence_state's entry_conditions as vocabulary.yaml states them")
+    spec = importlib.util.spec_from_file_location("gen_registry_index", _GENERATOR)
+    if spec is None or spec.loader is None:
+        return [*failures, "could not load gen_registry_index.py"]
+    generator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(generator)
+    source = _VOCAB.read_text(encoding="utf-8")
+    first = f'      {values[0]}: {json.dumps(conditions[values[0]])}\n'
+    second = f'      {values[1]}: {json.dumps(conditions[values[1]])}\n'
+    if first + second not in source:
+        return [*failures, "could not find the first two entry conditions to mutate"]
+    for label, mutated in (("reordered", source.replace(first + second, second + first)),
+                           ("dropped", source.replace(first, "", 1))):
+        _, refusals = generator.build(mutated.encode())
+        if not any("evidence_state: entry_conditions" in r for r in refusals):
+            failures.append(f"the generator accepted {label} entry conditions: {refusals}")
+    return failures
+
+
 def _crosswalk(section: str) -> dict:
     return {
         "system": "incident-response-test",
@@ -153,6 +190,7 @@ def main() -> int:
         return 1
     failures = _check_terms(section, page)
     failures.extend(_check_closed_values(registry, index, section))
+    failures.extend(_check_entry_conditions(section, index))
     ok = _run(validator, _crosswalk("incident_response"))
     if ok:
         failures.append(f"a valid mapping was refused: {ok}")
