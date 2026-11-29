@@ -6,7 +6,10 @@ that it lists no closed values, that it sits in evidence_dimensions beside obser
 that registry.json publishes its check, the refusal rules, word for word,
 that vectors/known-from/manifest.json is the output of its generator, that registry.knowledge_lags
 derives from every case exactly the lags or the refusal the case states, that both polarities are
-present and that every refusal reason the derivation can give is forced by some case.
+present, that every refusal reason the derivation can give is forced by some case, that each of a set
+of readers breaking one stated rule by the least it can (a bound off by a second, a wrong leap-year
+rule, a refusal of a time spelled in year 0000) fails some case, and that the release note states the
+manifest's case and refusal counts.
 
 Exit 0 every case behaves, 1 at least one does not, 2 the check could not run.
 """
@@ -85,6 +88,60 @@ def _check_vectors(registry, cases: list[dict]) -> list[str]:
     return failures
 
 
+def _leap_every_fourth_year(year: int, month: int) -> int:
+    return (31, 29 if year % 4 == 0 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[month - 1]
+
+
+def _never_leap(year: int, month: int) -> int:
+    return (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[month - 1]
+
+
+#: Readers that each break one stated rule by the least they can. Each must fail at least one case, or the
+#: vectors do not hold the rule: (name, the registry attribute replaced, a function of the original giving
+#: its replacement).
+_MUTANTS = (
+    ("accepts a window that ends one second past 10000-01-01T00:00:00Z", "KNOWN_FROM_END",
+     lambda end: end + 1),
+    ("accepts a window that ends up to 59 seconds past the bound", "KNOWN_FROM_END",
+     lambda end: end + 59),
+    ("accepts a window that starts one second before 0001-01-01T00:00:00Z", "KNOWN_FROM_FIRST_SECOND",
+     lambda first: first - 1),
+    ("takes every year divisible by four as a leap year", "_month_days", lambda _: _leap_every_fourth_year),
+    ("takes no year as a leap year", "_month_days", lambda _: _never_leap),
+    ("refuses a time spelled in year 0000 whatever its UTC window", "_window",
+     lambda window: lambda at, precision: (
+         "time-out-of-range" if isinstance(at, str) and at.startswith("0000-") else window(at, precision))),
+)
+
+
+def _check_mutants(registry, cases: list[dict]) -> list[str]:
+    """Every mutant reader disagrees with some case, so the vectors force each rule the check states."""
+    failures = []
+    for name, attribute, replace in _MUTANTS:
+        original = getattr(registry, attribute)
+        setattr(registry, attribute, replace(original))
+        try:
+            caught = _check_vectors(registry, cases)
+        finally:
+            setattr(registry, attribute, original)
+        if not caught:
+            failures.append(f"a reader that {name} passes every case")
+    return failures
+
+
+def _check_release_note(vocab: dict, cases: list[dict]) -> list[str]:
+    """The release note states the counts of the manifest it describes."""
+    note = " ".join(str(vocab.get("meta", {}).get("status_at_this_version", "")).split())
+    stated = re.search(r"vectors/known-from holds (\d+) synthetic cases for it, (\d+) of them refusals", note)
+    refusals = sum(1 for case in cases if case["expect"]["refused"])
+    if stated is None:
+        return ["vocabulary.yaml: the release note does not state the known_from case and refusal counts"]
+    if (int(stated.group(1)), int(stated.group(2))) != (len(cases), refusals):
+        return [f"vocabulary.yaml: the release note states {stated.group(1)} cases and {stated.group(2)} refusals; "
+                f"the manifest holds {len(cases)} and {refusals}"]
+    return []
+
+
 def main() -> int:
     try:
         vocab = yaml.safe_load(shared._VOCAB.read_text())
@@ -97,7 +154,8 @@ def main() -> int:
     if registry is None:
         print("test_known_from: could not load the registry", file=sys.stderr)
         return 2
-    failures = [*_check_term(vocab, index), *_check_generated(), *_check_vectors(registry, cases)]
+    failures = [*_check_term(vocab, index), *_check_generated(), *_check_vectors(registry, cases),
+                *_check_mutants(registry, cases), *_check_release_note(vocab, cases)]
     for failure in failures:
         print(f"FAIL: {failure}")
     if failures:

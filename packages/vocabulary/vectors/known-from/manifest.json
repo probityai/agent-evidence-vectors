@@ -317,7 +317,7 @@
         },
         "refused": false
       },
-      "id": "a-hour-window-may-end-at-the-bound",
+      "id": "an-hour-window-may-end-at-the-bound",
       "input": {
         "knownFrom": [
           {
@@ -465,6 +465,114 @@
         "occurred": {
           "at": "0001-01-01T00:00:00Z",
           "precision": "second"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            58,
+            60
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-time-spelled-in-year-0000-is-read-in-utc",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "0000-12-31T23:59:59-00:01",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "second"
+          }
+        ],
+        "occurred": {
+          "at": "0001-01-01T00:00:00Z",
+          "precision": "second"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            60,
+            90060
+          ]
+        },
+        "refused": false
+      },
+      "id": "an-occurred-time-spelled-in-year-0000-is-read-in-utc",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "0001-01-02T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "0000-12-31T23:00:00-23:59",
+          "precision": "hour"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            0,
+            172800
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-leap-day-in-a-year-divisible-by-400",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2000-03-01T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2000-02-29T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "public": [
+            62208000,
+            62380800
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-leap-day-in-2028",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2028-02-29T00:00:00Z",
+            "datedBy": "urn:example:report:4",
+            "party": "public",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
         }
       },
       "polarity": "positive"
@@ -690,6 +798,28 @@
     },
     {
       "expect": {
+        "reason": "time-malformed",
+        "refused": true
+      },
+      "id": "a-leap-day-in-a-century-year-not-divisible-by-400",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "1900-02-29T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
         "reason": "time-out-of-range",
         "refused": true
       },
@@ -697,7 +827,7 @@
       "input": {
         "knownFrom": [
           {
-            "at": "9999-12-31T23:59:59-00:01",
+            "at": "9999-12-31T23:59:00-00:01",
             "datedBy": "urn:example:record:1",
             "party": "public",
             "precision": "second"
@@ -763,7 +893,7 @@
       "input": {
         "knownFrom": [
           {
-            "at": "9999-12-31T23:00:00-01:00",
+            "at": "9999-12-31T23:00:00-00:01",
             "datedBy": "urn:example:record:1",
             "party": "public",
             "precision": "hour"
@@ -807,7 +937,7 @@
       "input": {
         "knownFrom": [
           {
-            "at": "9999-12-01T00:00:00-01:00",
+            "at": "9999-12-01T00:00:00-00:01",
             "datedBy": "urn:example:record:1",
             "party": "public",
             "precision": "month"
@@ -858,7 +988,7 @@
           }
         ],
         "occurred": {
-          "at": "9999-12-01T00:00:00-01:00",
+          "at": "9999-12-01T00:00:00-00:01",
           "precision": "month"
         }
       },
@@ -873,10 +1003,32 @@
       "input": {
         "knownFrom": [
           {
-            "at": "0001-01-01T00:00:00+01:00",
+            "at": "0001-01-01T00:00:00+00:01",
             "datedBy": "urn:example:record:1",
             "party": "public",
             "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-out-of-range",
+        "refused": true
+      },
+      "id": "a-second-window-before-the-lower-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "0001-01-01T00:00:59+00:01",
+            "datedBy": "urn:example:record:1",
+            "party": "public",
+            "precision": "second"
           }
         ],
         "occurred": {
