@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Write vectors/known-from/manifest.json, the cases the known_from term is held to.
+
+    python3 scripts/gen_known_from_vectors.py          # write the manifest
+    python3 scripts/gen_known_from_vectors.py --check  # fail when it is stale
+
+Each case gives an event's occurred time and the known_from entries of one or more parties, and
+states what registry.knowledge_lags must derive: each party's knowledge lag in seconds as
+[at_least, less_than], or a refusal with a stable reason. Every expected lag is worked out by hand
+in the comment beside it, never computed by the code under test. The parties, times and record
+names are synthetic. The file is generated; never edit it by hand. Standard library only.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "vectors" / "known-from" / "manifest.json"
+DAY = 86400
+
+#: The event in most cases: some time on 10 March 2026 (UTC), dated to the day.
+ON_10_MARCH = {"at": "2026-03-10T00:00:00Z", "precision": "day"}
+
+
+def entry(party: str, at: str, precision: str, dated_by: str = "urn:example:record:1") -> dict[str, Any]:
+    return {"party": party, "at": at, "precision": precision, "datedBy": dated_by}
+
+
+def lags(cid: str, occurred: dict, known: list[dict[str, Any]], expected: dict[str, list[int]]) -> dict[str, Any]:
+    return {"id": cid, "polarity": "positive", "input": {"occurred": occurred, "knownFrom": known},
+            "expect": {"refused": False, "lags": expected}}
+
+
+def refused(cid: str, occurred: object, known: object, reason: str) -> dict[str, Any]:
+    return {"id": cid, "polarity": "negative", "input": {"occurred": occurred, "knownFrom": known},
+            "expect": {"refused": True, "reason": reason}}
+
+
+OPERATOR = entry("operator", "2026-03-10T14:30:00Z", "minute", "urn:example:record:operator-log")
+
+
+def _positive() -> list[dict[str, Any]]:
+    return [
+        # Known in [14:30, 14:31) on 10 March; occurred in [10 March, 11 March). The known window
+        # starts before the occurred window ends, so the lag is at least 0; less than 14:31 after
+        # midnight, 14 * 3600 + 31 * 60 = 52260.
+        lags("one-party-dated-to-the-minute", ON_10_MARCH, [OPERATOR], {"operator": [0, 52260]}),
+        # The public knew in [12 March, 13 March): at least 12 March minus 11 March, one day; less
+        # than 13 March minus 10 March, three days. The operator's lag is as above.
+        lags("two-parties-two-lags", ON_10_MARCH,
+             [OPERATOR, entry("public", "2026-03-12T00:00:00Z", "day", "urn:example:report:2")],
+             {"operator": [0, 52260], "public": [DAY, 3 * DAY]}),
+        # Dated only to March: [1 March, 1 April). At least 0; less than 1 April minus 10 March,
+        # 22 days. The coarser date widens the lag instead of fixing it at one day.
+        lags("a-date-to-the-month-widens-the-lag", ON_10_MARCH,
+             [entry("public", "2026-03-01T00:00:00Z", "month", "urn:example:report:2")],
+             {"public": [0, 22 * DAY]}),
+        # 20:00 on 9 March at UTC-5 is 01:00 UTC on 10 March, dated to the hour: [01:00, 02:00).
+        # At least 0; less than two hours. A reader that drops the offset reads 9 March and refuses
+        # the entry as known before the event.
+        lags("an-offset-is-read-in-its-own-zone", ON_10_MARCH,
+             [entry("operator", "2026-03-09T20:00:00-05:00", "hour")], {"operator": [0, 7200]}),
+        # Occurred in February 2026, [1 February, 1 March), 28 days. Known on 2 March, [2 March,
+        # 3 March): at least 2 March minus 1 March, one day; less than 3 March minus 1 February,
+        # 30 days. A reader with a fixed 30-day month ends February on 3 March and reads 0.
+        lags("a-month-runs-to-the-start-of-the-next",
+             {"at": "2026-02-01T00:00:00Z", "precision": "month"},
+             [entry("operator", "2026-03-02T00:00:00Z", "day")], {"operator": [DAY, 30 * DAY]}),
+        # Both to the second: occurred [12:00:00, 12:00:01), known [12:00:30, 12:00:31). At least
+        # 12:00:30 minus 12:00:01, 29 seconds; less than 12:00:31 minus 12:00:00, 31 seconds.
+        lags("both-dated-to-the-second", {"at": "2026-03-10T12:00:00Z", "precision": "second"},
+             [entry("operator", "2026-03-10T12:00:30Z", "second")], {"operator": [29, 31]}),
+        # Dated to the year 2027, [1 January 2027, 1 January 2028), at UTC+00:00 written as an
+        # offset. At least 1 January 2027 minus 11 March 2026, 296 days; less than 1 January 2028
+        # minus 10 March 2026, 662 days.
+        lags("a-year-runs-to-the-start-of-the-next", ON_10_MARCH,
+             [entry("public", "2027-01-01T00:00:00+00:00", "year", "urn:example:report:3")],
+             {"public": [296 * DAY, 662 * DAY]}),
+    ]
+
+
+def _negative() -> list[dict[str, Any]]:
+    o = ON_10_MARCH
+    return [
+        refused("occurred-time-without-offset", {"at": "2026-03-10T00:00:00", "precision": "day"},
+                [OPERATOR], "occurred-time-without-offset"),
+        refused("occurred-without-precision", {"at": "2026-03-10T00:00:00Z"}, [OPERATOR],
+                "occurred-malformed"),
+        refused("known-time-without-offset", o, [entry("operator", "2026-03-10T14:30:00", "minute")],
+                "time-without-offset"),
+        refused("known-date-without-time", o, [entry("operator", "2026-03-10", "day")],
+                "time-not-rfc3339"),
+        refused("known-date-that-does-not-exist", o,
+                [entry("operator", "2026-02-30T00:00:00Z", "day")], "time-not-rfc3339"),
+        refused("precision-not-listed", o, [entry("operator", "2026-03-09T00:00:00Z", "week")],
+                "precision-unregistered"),
+        refused("day-that-does-not-start-at-midnight", o,
+                [entry("operator", "2026-03-10T09:00:00Z", "day")], "time-not-at-the-start-of-its-unit"),
+        refused("month-that-does-not-start-on-its-first-day", o,
+                [entry("operator", "2026-03-10T00:00:00Z", "month")], "time-not-at-the-start-of-its-unit"),
+        refused("no-party", o, [entry("", "2026-03-10T14:30:00Z", "minute")], "party-missing"),
+        refused("no-dating-source", o, [entry("operator", "2026-03-10T14:30:00Z", "minute", "")],
+                "dated-by-missing"),
+        refused("one-party-twice", o, [OPERATOR, entry("operator", "2026-03-11T00:00:00Z", "day")],
+                "party-repeated"),
+        # Known in [9 March, 10 March): the window ends where the occurred window starts.
+        refused("known-before-it-occurred", o, [entry("operator", "2026-03-09T00:00:00Z", "day")],
+                "known-before-occurred"),
+        refused("no-entry", o, [], "no-known-from"),
+        refused("entry-declares-its-own-lag", o, [{**OPERATOR, "lag": 0}], "known-from-malformed"),
+    ]
+
+
+def build() -> dict[str, Any]:
+    return {"term": "known_from", "unit": "seconds", "interval": "[at_least, less_than)",
+            "cases": [*_positive(), *_negative()]}
+
+
+def render() -> str:
+    return json.dumps(build(), indent=2, sort_keys=True) + "\n"
+
+
+def main(argv: list[str]) -> int:
+    text = render()
+    if "--check" in argv:
+        if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
+            print(f"{OUT} is stale: run scripts/gen_known_from_vectors.py", file=sys.stderr)
+            return 1
+        return 0
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(text, encoding="utf-8")
+    print(f"wrote {OUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

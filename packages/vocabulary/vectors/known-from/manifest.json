@@ -1,0 +1,513 @@
+{
+  "cases": [
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            0,
+            52260
+          ]
+        },
+        "refused": false
+      },
+      "id": "one-party-dated-to-the-minute",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00Z",
+            "datedBy": "urn:example:record:operator-log",
+            "party": "operator",
+            "precision": "minute"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            0,
+            52260
+          ],
+          "public": [
+            86400,
+            259200
+          ]
+        },
+        "refused": false
+      },
+      "id": "two-parties-two-lags",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00Z",
+            "datedBy": "urn:example:record:operator-log",
+            "party": "operator",
+            "precision": "minute"
+          },
+          {
+            "at": "2026-03-12T00:00:00Z",
+            "datedBy": "urn:example:report:2",
+            "party": "public",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "public": [
+            0,
+            1900800
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-date-to-the-month-widens-the-lag",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-01T00:00:00Z",
+            "datedBy": "urn:example:report:2",
+            "party": "public",
+            "precision": "month"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            0,
+            7200
+          ]
+        },
+        "refused": false
+      },
+      "id": "an-offset-is-read-in-its-own-zone",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-09T20:00:00-05:00",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "hour"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            86400,
+            2592000
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-month-runs-to-the-start-of-the-next",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-02T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-02-01T00:00:00Z",
+          "precision": "month"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            29,
+            31
+          ]
+        },
+        "refused": false
+      },
+      "id": "both-dated-to-the-second",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T12:00:30Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "second"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T12:00:00Z",
+          "precision": "second"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "public": [
+            25574400,
+            57196800
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-year-runs-to-the-start-of-the-next",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2027-01-01T00:00:00+00:00",
+            "datedBy": "urn:example:report:3",
+            "party": "public",
+            "precision": "year"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "reason": "occurred-time-without-offset",
+        "refused": true
+      },
+      "id": "occurred-time-without-offset",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00Z",
+            "datedBy": "urn:example:record:operator-log",
+            "party": "operator",
+            "precision": "minute"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "occurred-malformed",
+        "refused": true
+      },
+      "id": "occurred-without-precision",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00Z",
+            "datedBy": "urn:example:record:operator-log",
+            "party": "operator",
+            "precision": "minute"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-without-offset",
+        "refused": true
+      },
+      "id": "known-time-without-offset",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "minute"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-not-rfc3339",
+        "refused": true
+      },
+      "id": "known-date-without-time",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-not-rfc3339",
+        "refused": true
+      },
+      "id": "known-date-that-does-not-exist",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-02-30T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "precision-unregistered",
+        "refused": true
+      },
+      "id": "precision-not-listed",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-09T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "week"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-not-at-the-start-of-its-unit",
+        "refused": true
+      },
+      "id": "day-that-does-not-start-at-midnight",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T09:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-not-at-the-start-of-its-unit",
+        "refused": true
+      },
+      "id": "month-that-does-not-start-on-its-first-day",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "month"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "party-missing",
+        "refused": true
+      },
+      "id": "no-party",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "",
+            "precision": "minute"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "dated-by-missing",
+        "refused": true
+      },
+      "id": "no-dating-source",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00Z",
+            "datedBy": "",
+            "party": "operator",
+            "precision": "minute"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "party-repeated",
+        "refused": true
+      },
+      "id": "one-party-twice",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00Z",
+            "datedBy": "urn:example:record:operator-log",
+            "party": "operator",
+            "precision": "minute"
+          },
+          {
+            "at": "2026-03-11T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "known-before-occurred",
+        "refused": true
+      },
+      "id": "known-before-it-occurred",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-09T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "no-known-from",
+        "refused": true
+      },
+      "id": "no-entry",
+      "input": {
+        "knownFrom": [],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "known-from-malformed",
+        "refused": true
+      },
+      "id": "entry-declares-its-own-lag",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00Z",
+            "datedBy": "urn:example:record:operator-log",
+            "lag": 0,
+            "party": "operator",
+            "precision": "minute"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    }
+  ],
+  "interval": "[at_least, less_than)",
+  "term": "known_from",
+  "unit": "seconds"
+}

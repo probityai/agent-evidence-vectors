@@ -18,6 +18,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
+from datetime import datetime
 from importlib import resources
 from urllib.parse import urlsplit
 
@@ -857,3 +858,78 @@ def time_bounds(issued_at: int, check_time: int, anchor_time: int | None, profil
     if anchor_time is not None and anchor_time + profile["anchor_early_allowance"] < issued_at:
         return _refuse("anchor_early_allowance", "anchor-before-issuance")
     return Derived(term, "in-bounds", False, "inside every bound")
+
+
+_RFC3339 = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})?$")
+KNOWN_FROM_PRECISIONS = ("second", "minute", "hour", "day", "month", "year")
+_KNOWN_FROM_MEMBERS = frozenset({"party", "at", "precision", "datedBy"})
+
+
+@dataclass(frozen=True)
+class KnowledgeLags:
+    """Each party's knowledge lag in seconds, as (at_least, less_than), or the reason the record is refused."""
+
+    lags: dict[str, tuple[int, int]]
+    refused: bool
+    reason: str
+
+
+def _window(at: object, precision: object) -> tuple[int, int] | str:
+    """(start, end) in Unix seconds of the window ``at`` and ``precision`` name, or a refusal reason."""
+    shape = _RFC3339.match(at) if isinstance(at, str) else None
+    if shape is None:
+        return "time-not-rfc3339"
+    if shape.group(1) is None:
+        return "time-without-offset"
+    if precision not in KNOWN_FROM_PRECISIONS:
+        return "precision-unregistered"
+    try:
+        start = datetime.fromisoformat(str(at).replace("Z", "+00:00"))
+    except ValueError:
+        return "time-not-rfc3339"
+    fields = ("second", "minute", "hour", "day", "month")
+    zero = {"second": 0, "minute": 0, "hour": 0, "day": 1, "month": 1}
+    if any(getattr(start, name) != zero[name] for name in fields[:KNOWN_FROM_PRECISIONS.index(precision)]):
+        return "time-not-at-the-start-of-its-unit"
+    if precision == "year":
+        end = start.replace(year=start.year + 1)
+    elif precision == "month":
+        end = start.replace(year=start.year + start.month // 12, month=start.month % 12 + 1)
+    else:
+        end = None
+    first = int(start.timestamp())
+    step = {"second": 1, "minute": 60, "hour": 3600, "day": 86400}
+    return first, int(end.timestamp()) if end is not None else first + step[str(precision)]
+
+
+def knowledge_lags(occurred: dict, entries: list) -> KnowledgeLags:
+    """Derive each named party's knowledge lag from its known_from entry and the event's occurred time.
+
+    ``occurred`` carries at and precision; each entry carries party, at, precision and datedBy. A refusal
+    names the first defect: in the occurred time (reasons prefixed ``occurred-``), then entry by entry.
+    """
+    if not isinstance(occurred, dict) or set(occurred) != {"at", "precision"}:
+        return KnowledgeLags({}, True, "occurred-malformed")
+    happened = _window(occurred["at"], occurred["precision"])
+    if isinstance(happened, str):
+        return KnowledgeLags({}, True, f"occurred-{happened}")
+    if not isinstance(entries, list) or not entries:
+        return KnowledgeLags({}, True, "no-known-from")
+    lags: dict[str, tuple[int, int]] = {}
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != _KNOWN_FROM_MEMBERS:
+            return KnowledgeLags({}, True, "known-from-malformed")
+        party, dated_by = entry["party"], entry["datedBy"]
+        if not isinstance(party, str) or not party.strip():
+            return KnowledgeLags({}, True, "party-missing")
+        if not isinstance(dated_by, str) or not dated_by.strip():
+            return KnowledgeLags({}, True, "dated-by-missing")
+        known = _window(entry["at"], entry["precision"])
+        if isinstance(known, str):
+            return KnowledgeLags({}, True, known)
+        if party in lags:
+            return KnowledgeLags({}, True, "party-repeated")
+        if known[1] <= happened[0]:
+            return KnowledgeLags({}, True, "known-before-occurred")
+        lags[party] = (max(0, known[0] - happened[1]), known[1] - happened[0])
+    return KnowledgeLags(lags, False, "every party's lag derived")

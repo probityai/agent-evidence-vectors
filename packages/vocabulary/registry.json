@@ -1,6 +1,6 @@
 {
   "source": "vocabulary.yaml",
-  "source_sha256": "0a7de08d1e429320b192decb458c2c806edd989276147c299ff0fcaa4562584a",
+  "source_sha256": "a9c08e490feb9eab1f99183e58f81b1d2a904847453cfa6b16ba16ed9242239b",
   "term_uri_base": "https://w3id.org/agent-evidence/vocab/v1/",
   "terms": {
     "acceptance_observed": {
@@ -724,6 +724,14 @@
         "agent_origin",
         "verifier_chosen_issuer"
       ]
+    },
+    "known_from": {
+      "criticality": "critical",
+      "definition": "The earliest time a named party is recorded as knowing of an event, or of a statement about it, with the precision of that time and the source that dates it. It is always relative to one party: an incident has as many known_from times as it has parties, where a database's transaction time is one system's clock. Read against the event's occurred time, it gives that party's knowledge lag. A record carries one entry per party, each with party (who knew), at (the start of the time, an RFC 3339 timestamp with its offset), precision (second, minute, hour, day, month or year) and datedBy (the record that dates the time: the party's own record, or a later statement that dates it). The event's occurred time is carried the same way, as at and precision. It is not observation_directness, which says whether an event was watched as it happened or reconstructed afterwards; known_from says when each party had it on record. No published predicate carries the field yet. A verifier MUST NOT read a party with no known_from as a party that did not know, nor as one that knew when the event occurred.",
+      "section": "evidence_dimensions",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/known_from",
+      "value_definitions": {},
+      "values": null
     },
     "lifecycle_binding": {
       "criticality": "critical",

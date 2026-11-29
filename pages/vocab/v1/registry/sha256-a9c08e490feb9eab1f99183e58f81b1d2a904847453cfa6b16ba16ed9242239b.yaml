@@ -338,6 +338,56 @@ evidence_dimensions:
       way to tell which they are holding, and the two carry very different
       weight when the executed party had an interest in the answer.
 
+  known_from:
+    status: proposed
+    criticality: critical
+    review_by: "2027-05-28"
+    values: null
+    definition: >
+      The earliest time a named party is recorded as knowing of an event, or
+      of a statement about it, with the precision of that time and the source
+      that dates it. It is always relative to one party: an incident has as
+      many known_from times as it has parties, where a database's transaction
+      time is one system's clock. Read against the event's occurred time, it
+      gives that party's knowledge lag. A record carries one entry per party,
+      each with party (who knew), at (the start of the time, an RFC 3339
+      timestamp with its offset), precision (second, minute, hour, day, month
+      or year) and datedBy (the record that dates the time: the party's own
+      record, or a later statement that dates it). The event's occurred time
+      is carried the same way, as at and precision. It is not
+      observation_directness, which says whether an event was watched as it
+      happened or reconstructed afterwards; known_from says when each party
+      had it on record. No published predicate carries the field yet. A
+      verifier MUST NOT read a party with no known_from as a party that did not
+      know, nor as one that knew when the event occurred.
+    check: >
+      A verifier reads each time as the window its precision names: from at
+      to at plus one unit, where a month or a year runs to the start of the
+      next one in the same offset. It refuses an entry with no party, no
+      datedBy, a time that is not an RFC 3339 timestamp with its offset, a
+      precision not listed, or an at that
+      does not start its unit (a day that does not start at midnight, a month
+      that does not start on its first day); it refuses two entries for one
+      party, and an entry whose window ends at or before the occurred window
+      starts, because no party is recorded as knowing an event before it could
+      have happened. For every other entry it derives the party's knowledge
+      lag as an interval: at least the known window's start minus the occurred
+      window's end, and never below zero, and less than the known window's end
+      minus the occurred window's start.
+    source_path: "predicate.knownFrom[].{party,at,precision,datedBy}"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us records, for an event, the earliest time each named party knew of it, with its precision and dating source, in a signed record, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      A record that carries one time cannot say whether the reader holds when
+      something happened or when someone learned of it, and an incident
+      timeline assembled from later reports mixes the two. Temporal databases
+      separate valid time from transaction time, but transaction time is one
+      system's clock; an incident has a provider that detected it, an operator
+      that was told, and a public that read about it, each on its own date.
+      Naming the party, the precision and the dating source lets a reader
+      compute each party's lag without treating a date to the day as a date to
+      the minute, or a later report's date as the day the party knew.
+
   witness_scope:
     status: proposed
     criticality: critical
