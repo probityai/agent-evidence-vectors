@@ -4,7 +4,11 @@ package corpusreaders
 // differential over every corpus member and thousands of mutated members. The Python side
 // (scripts/verify-w42-attack-gen.py) writes keys.jsonl, sigs.jsonl and records.jsonl into
 // the directory named by AEV_W42_ATTACK; this test fails when that variable is unset, so a
-// run that did not build the fixtures cannot pass.
+// run that did not build the fixtures cannot pass. Records travel as hex, so the Go readers
+// see exactly the bytes the Python readers judged, invalid UTF-8 and UTF-16 included, and
+// each side judges them through its reader's own bytes-to-decision entry: hbDecideBytes,
+// iaDecideBytes and deDecideBytes here, decide_bytes in Python. Neither side decodes a
+// record itself, so a change to a reader's front end reaches both halves of the harness.
 
 import (
 	"bufio"
@@ -17,7 +21,10 @@ import (
 	"testing"
 )
 
-func attackFile(t *testing.T, name string) *bufio.Scanner {
+// attackLines calls each for every line of the fixture file name and fails the test
+// when the file cannot be read to its end: a read error or an over-long line ends a
+// scan early, and a comparison that silently stopped would read as agreement.
+func attackLines(t *testing.T, name string, each func(line []byte)) {
 	t.Helper()
 	dir := os.Getenv("AEV_W42_ATTACK")
 	if dir == "" {
@@ -30,22 +37,36 @@ func attackFile(t *testing.T, name string) *bufio.Scanner {
 	t.Cleanup(func() { _ = f.Close() })
 	s := bufio.NewScanner(f)
 	s.Buffer(make([]byte, 1<<20), 1<<26)
-	return s
+	for s.Scan() {
+		each(s.Bytes())
+	}
+	if err := s.Err(); err != nil {
+		t.Fatalf("%s was not read to its end: %v", name, err)
+	}
+}
+
+// attackHex is the bytes of a hex fixture field; a field that is not hex fails the test.
+func attackHex(t *testing.T, field, value string) []byte {
+	t.Helper()
+	raw, err := hex.DecodeString(value)
+	if err != nil {
+		t.Fatalf("fixture field %s is not hex: %v", field, err)
+	}
+	return raw
 }
 
 func TestAttackPrimeOrderAgreesWithPython(t *testing.T) {
-	s := attackFile(t, "keys.jsonl")
 	n, bad := 0, 0
-	for s.Scan() {
+	attackLines(t, "keys.jsonl", func(line []byte) {
 		var c struct {
 			Hex string `json:"hex"`
 			Tag string `json:"tag"`
 			Ok  bool   `json:"ok"`
 		}
-		if err := json.Unmarshal(s.Bytes(), &c); err != nil {
+		if err := json.Unmarshal(line, &c); err != nil {
 			t.Fatal(err)
 		}
-		raw, _ := hex.DecodeString(c.Hex)
+		raw := attackHex(t, "hex", c.Hex)
 		n++
 		if got := hbPrimeOrder(raw); got != c.Ok {
 			bad++
@@ -53,7 +74,7 @@ func TestAttackPrimeOrderAgreesWithPython(t *testing.T) {
 				t.Errorf("key %s (%s): go %v, python %v", c.Hex, c.Tag, got, c.Ok)
 			}
 		}
-	}
+	})
 	t.Logf("keys compared: %d, differences: %d", n, bad)
 	if n < 500 || bad > 0 {
 		t.Fatalf("compared %d keys, %d differ", n, bad)
@@ -61,51 +82,48 @@ func TestAttackPrimeOrderAgreesWithPython(t *testing.T) {
 }
 
 func TestAttackSignatureAgreesWithPython(t *testing.T) {
-	s := attackFile(t, "sigs.jsonl")
 	n, bad := 0, 0
-	for s.Scan() {
+	attackLines(t, "sigs.jsonl", func(line []byte) {
 		var c struct {
 			Tag, Key, Msg, Sig string
 			Ok                 bool
 		}
-		if err := json.Unmarshal(s.Bytes(), &c); err != nil {
+		if err := json.Unmarshal(line, &c); err != nil {
 			t.Fatal(err)
 		}
-		key, _ := hex.DecodeString(c.Key)
-		msg, _ := hex.DecodeString(c.Msg)
-		sig, _ := hex.DecodeString(c.Sig)
+		key := attackHex(t, "key", c.Key)
+		msg := attackHex(t, "msg", c.Msg)
+		sig := attackHex(t, "sig", c.Sig)
 		n++
 		got := len(key) == 32 && len(sig) == 64 && ed25519.Verify(ed25519.PublicKey(key), msg, sig)
 		if got != c.Ok {
 			bad++
 			t.Errorf("signature case %s: go %v, python %v", c.Tag, got, c.Ok)
 		}
-	}
+	})
 	t.Logf("signatures compared: %d, differences: %d", n, bad)
 	if n < 30 || bad > 0 {
 		t.Fatalf("compared %d, %d differ", n, bad)
 	}
 }
 
-func attackGo(suite string, text []byte, trust map[string]any) (got scDecision) {
+// attackGo is the Go reader's answer for the bytes of one record: the reader's own
+// bytes-to-decision entry, and a panic is itself an answer Python must not match.
+func attackGo(suite string, body []byte, trust map[string]any) (got scDecision) {
 	defer func() {
 		if r := recover(); r != nil {
 			got = scDecision{Decision: "GOPANIC", Reason: fmt.Sprint(r)}
 		}
 	}()
-	malformed := scDecision{Decision: "reject", Reason: "record_malformed"}
-	value, err := decodeStrictJSON(text)
-	record, isObject := value.(map[string]any)
-	if err != nil || !isObject {
-		return malformed
-	}
 	switch suite {
 	case "hbc":
-		return hbDecide(record)
+		return hbDecideBytes(body)
 	case "ial":
-		return iaDecide(record)
+		return iaDecideBytes(body)
+	case "dne":
+		return deDecideBytes(body, trust)
 	}
-	return deDecide(record, trust)
+	return scDecision{Decision: "UNKNOWN-SUITE", Reason: suite}
 }
 
 func TestAttackReadersAgreeWithPythonOnEveryMutant(t *testing.T) {
@@ -113,36 +131,37 @@ func TestAttackReadersAgreeWithPythonOnEveryMutant(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	value, err := decodeStrictJSON(trustBytes)
-	trust, _ := value.(map[string]any)
-	if err != nil || trust == nil {
-		t.Fatal("TRUST.json does not parse")
+	trust, err := deLoadTrust(trustBytes)
+	if err != nil {
+		t.Fatalf("TRUST.json: %v", err)
 	}
-	s := attackFile(t, "records.jsonl")
 	counts := map[string][2]int{}
 	shown := map[string]int{}
-	for s.Scan() {
+	attackLines(t, "records.jsonl", func(line []byte) {
 		var c struct {
-			Suite, Tag, Text, Decision, Reason string
+			Suite, Tag, Hex, Decision, Reason string
 		}
-		if err := json.Unmarshal(s.Bytes(), &c); err != nil {
+		if err := json.Unmarshal(line, &c); err != nil {
 			t.Fatal(err)
 		}
-		got := attackGo(c.Suite, []byte(c.Text), trust)
+		body := attackHex(t, "hex", c.Hex)
+		got := attackGo(c.Suite, body, trust)
 		cnt := counts[c.Suite]
 		cnt[0]++
 		if got.Decision != c.Decision || got.Reason != c.Reason {
 			cnt[1]++
 			if shown[c.Suite] < 200 {
 				shown[c.Suite]++
-				t.Errorf("%s %s: go %s/%s, python %s/%s\n  text: %.300s", c.Suite, c.Tag, got.Decision, got.Reason, c.Decision, c.Reason, c.Text)
+				t.Errorf("%s %s: go %s/%s, python %s/%s\n  bytes: %q", c.Suite, c.Tag, got.Decision, got.Reason,
+					c.Decision, c.Reason, body[:min(len(body), 300)])
 			}
 		}
 		counts[c.Suite] = cnt
-	}
-	for suite, cnt := range counts {
+	})
+	for _, suite := range []string{"hbc", "ial", "dne"} {
+		cnt := counts[suite]
 		t.Logf("%s: %d compared, %d differ", suite, cnt[0], cnt[1])
-		if cnt[1] > 0 {
+		if cnt[0] == 0 || cnt[1] > 0 {
 			t.Fail()
 		}
 	}

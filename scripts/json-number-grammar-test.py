@@ -405,8 +405,7 @@ def build() -> dict[str, Any]:
     tokens = list(_boundary_tokens())
     tokens += [grammar_token(rng) for _ in range(300)]
     tokens += [broken_token(rng) for _ in range(200)]
-    seen: set[str] = set()
-    rows = [_row(token) for token in tokens if not (token in seen or seen.add(token))]
+    rows = [_row(token) for token in dict.fromkeys(tokens)]
     return {
         "about": (
             "Number tokens and what each profile of corpusreaders/JSON-NUMBERS.md makes of "

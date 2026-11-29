@@ -236,3 +236,98 @@ def test_the_readers_answer_a_far_too_deep_record_without_crashing(tmp_path: Pat
                 "decision": "reject",
                 "reason": "record_malformed",
             }
+
+
+def _encodings(text: str) -> dict[str, bytes]:
+    """The member's bytes in encodings a reader must refuse: only UTF-8 is a record."""
+    body = text.encode("utf-8")
+    at = body.index(b'"', body.index(b":")) + 1  # just inside the first string after a colon
+    return {
+        "a 0xFF byte inside a string": body[:at] + b"\xff" + body[at:],
+        "the UTF-8 form of a surrogate": body[:at] + b"\xed\xa0\x80" + body[at:],
+        "UTF-16-LE with its BOM": b"\xff\xfe" + text.encode("utf-16-le"),
+        "UTF-16-LE without a BOM": text.encode("utf-16-le"),
+        "UTF-16-BE without a BOM": text.encode("utf-16-be"),
+        "UTF-32-LE without a BOM": text.encode("utf-32-le"),
+    }
+
+
+def _ial_control() -> str:
+    path = CORPORA / "vectors-identity-assurance" / "cases" / "bearer-credential" / "record.json"
+    return path.read_text(encoding="utf-8")
+
+
+def _controls() -> dict[str, str]:
+    return {"hbc": _hb_control(), "ial": _ial_control(), "dne": _dne_control()}
+
+
+def _decide_bytes(suite: str, body: bytes) -> dict[str, str]:
+    if suite == "hbc":
+        return holderbound.decide_bytes(body)
+    if suite == "ial":
+        return assurancelevels.decide_bytes(body)
+    return destexchange.decide_bytes(body, destexchange.load_trust(DNE_TRUST))
+
+
+def test_the_readers_refuse_every_encoding_but_utf8() -> None:
+    controls = _controls()
+    malformed = {"decision": "reject", "reason": "record_malformed"}
+    for suite, text in controls.items():
+        for label, body in _encodings(text).items():
+            assert _decide_bytes(suite, body) == malformed, (suite, label)
+
+
+def test_verify_is_decide_bytes_over_the_file(tmp_path: Path) -> None:
+    controls = _controls()
+    for suite, text in controls.items():
+        bodies = [text.encode("utf-8"), _plain(129).encode("utf-8"), b"[" + text.encode() + b"]"]
+        bodies += list(_encodings(text).values())
+        for index, body in enumerate(bodies):
+            case = tmp_path / suite / "cases" / str(index)
+            case.mkdir(parents=True)
+            (case / "record.json").write_bytes(body)
+            if suite == "hbc":
+                via_file = holderbound.verify(case / "record.json")
+            elif suite == "ial":
+                via_file = assurancelevels.verify(case / "record.json")
+            else:
+                via_file = destexchange.verify(case / "record.json", DNE_TRUST)
+            assert via_file == _decide_bytes(suite, body), (suite, index)
+
+
+def test_a_record_that_is_not_an_object_is_malformed() -> None:
+    for suite, text in _controls().items():
+        for body in (b"[" + text.encode() + b"]", b"1", b'"x"', b"null"):
+            assert _decide_bytes(suite, body) == {
+                "decision": "reject",
+                "reason": "record_malformed",
+            }, (suite, body[:20])
+
+
+def test_the_trust_bundle_must_be_an_object(tmp_path: Path) -> None:
+    assert isinstance(destexchange.load_trust(DNE_TRUST), dict)
+    for body in (b"[]", b"1", b"not json", b"\xff\xfe[\x00]\x00"):
+        bundle = tmp_path / "TRUST.json"
+        bundle.write_bytes(body)
+        with pytest.raises(ValueError):
+            destexchange.load_trust(bundle)
+
+
+def test_a_vector_row_of_another_shape_is_refused() -> None:
+    assert reference.document({"hex": "5b5d"}) == b"[]"
+    assert (
+        reference.document({"repeat": {"open": "5b", "core": "30", "close": "5d", "count": 2}})
+        == b"[[0]]"
+    )
+    bad = [
+        {"hex": 5},
+        {},
+        {"repeat": []},
+        {"repeat": {"open": "5b", "core": "30", "close": "5d", "count": True}},
+        {"repeat": {"open": "5b", "core": "30", "close": "5d", "count": -1}},
+        {"repeat": {"open": "5b", "core": "30", "close": "5d", "count": "2"}},
+        {"repeat": {"open": 91, "core": "30", "close": "5d", "count": 2}},
+    ]
+    for row in bad:
+        with pytest.raises(ValueError):
+            reference.document(row)

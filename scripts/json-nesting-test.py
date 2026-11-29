@@ -347,14 +347,31 @@ def hand_rows() -> list[dict[str, Any]]:
     return rows
 
 
+def _hex_field(row: dict[str, Any], key: str) -> bytes:
+    value = row.get(key)
+    if not isinstance(value, str):
+        raise ValueError(f"vector row {row!r}: {key!r} must be a hex string")
+    return bytes.fromhex(value)
+
+
 def document(row: dict[str, Any]) -> bytes:
+    """The bytes a vector row describes: ``hex`` itself, or ``repeat`` built out.
+
+    The vectors file is read as JSON, so every field is checked for its shape here, at the
+    boundary, before any arithmetic on it: a row of another shape raises ``ValueError``.
+    """
     if "hex" in row:
-        return bytes.fromhex(row["hex"])
-    r = row["repeat"]
+        return _hex_field(row, "hex")
+    repeat = row.get("repeat")
+    if not isinstance(repeat, dict):
+        raise ValueError(f"vector row {row!r}: it needs 'hex' or a 'repeat' object")
+    count = repeat.get("count")
+    if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+        raise ValueError(f"vector row {row!r}: 'count' must be an integer of 0 or more")
     return (
-        bytes.fromhex(r["open"]) * r["count"]
-        + bytes.fromhex(r["core"])
-        + bytes.fromhex(r["close"]) * r["count"]
+        _hex_field(repeat, "open") * count
+        + _hex_field(repeat, "core")
+        + _hex_field(repeat, "close") * count
     )
 
 

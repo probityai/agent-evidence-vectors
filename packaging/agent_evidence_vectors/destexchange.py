@@ -555,18 +555,42 @@ def judge(
     return {"decision": ACCEPT, "reason": ACCEPT_REASON}
 
 
-def verify(
-    record_path: Path, trust_path: Path | None = None, skip: frozenset[str] = frozenset()
+def load_trust(path: Path) -> dict[str, Any]:
+    """The trust bundle at ``path``, read as the Go reader's ``deLoadTrust`` reads it.
+
+    A bundle that does not decode, or decodes to something other than an object, raises
+    ``ValueError``: a reader with no trust bundle has nothing to judge a record against.
+    """
+    trust = _load(path)
+    if not isinstance(trust, dict):
+        raise ValueError(f"{path} is not a JSON object")
+    return trust
+
+
+def decide_bytes(
+    body: bytes, trust: dict[str, Any], skip: frozenset[str] = frozenset()
 ) -> dict[str, str]:
-    """The reference reader's decision and reason for one record file."""
-    trust = _load(trust_path or (record_path.parents[2] / "TRUST.json"))
+    """The reference reader's decision and reason for the bytes of one record file.
+
+    This is the one place a record's bytes become a decision: :func:`verify` reads a file and
+    calls it, and the cross-language attack harness calls it with the same bytes it hands the
+    Go reader's ``deDecideBytes``, so both sides judge one front end.
+    """
     try:
-        record = _load(record_path)
+        record = strictjson.loads_record(body)
     except (ValueError, UnicodeDecodeError):
         return {"decision": REJECT, "reason": "record_malformed"}
     if not isinstance(record, dict):
         return {"decision": REJECT, "reason": "record_malformed"}
     return judge(record, trust, skip)
+
+
+def verify(
+    record_path: Path, trust_path: Path | None = None, skip: frozenset[str] = frozenset()
+) -> dict[str, str]:
+    """The reference reader's decision and reason for one record file."""
+    trust = load_trust(trust_path or (record_path.parents[2] / "TRUST.json"))
+    return decide_bytes(record_path.read_bytes(), trust, skip)
 
 
 def retained(record: Record) -> dict[str, Any]:
@@ -604,7 +628,7 @@ def _load_corpus(root: Path) -> tuple[list[dict[str, Any]], Path, dict[str, Any]
     trust_path = root / "TRUST.json"
     if _sha(trust_path.read_bytes()) != manifest["trustSha256"]:
         raise ValueError("TRUST.json does not match the digest the manifest pins")
-    return entries, trust_path, _load(trust_path)
+    return entries, trust_path, load_trust(trust_path)
 
 
 def check(

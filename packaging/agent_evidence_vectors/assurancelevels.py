@@ -234,15 +234,25 @@ def _load(path: Path) -> Any:
     return strictjson.loads_record(path.read_bytes())
 
 
-def verify(record_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
-    """The reference reader's decision and reason for one record file."""
+def decide_bytes(body: bytes, skip: frozenset[str] = frozenset()) -> dict[str, str]:
+    """The reference reader's decision and reason for the bytes of one record file.
+
+    This is the one place a record's bytes become a decision: :func:`verify` reads a file and
+    calls it, and the cross-language attack harness calls it with the same bytes it hands the
+    Go reader's ``iaDecideBytes``, so both sides judge one front end.
+    """
     try:
-        record = _load(record_path)
+        record = strictjson.loads_record(body)
     except (ValueError, UnicodeDecodeError):
         return {"decision": REJECT, "reason": "record_malformed"}
     if not isinstance(record, dict):
         return {"decision": REJECT, "reason": "record_malformed"}
     return judge(record, skip)
+
+
+def verify(record_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
+    """The reference reader's decision and reason for one record file."""
+    return decide_bytes(record_path.read_bytes(), skip)
 
 
 def retained(record: Record) -> dict[str, Any]:

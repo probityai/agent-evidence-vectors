@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/big"
 	"path/filepath"
@@ -697,10 +698,9 @@ func (destExchange) Judge(dir string, raw []byte) (*Result, error) {
 	if sha(trustBytes) != manifest.TrustSHA256 {
 		result.Findings = append(result.Findings, "TRUST.json does not match the digest the manifest pins")
 	}
-	value, err := decodeStrictJSON(trustBytes)
-	trust, isObject := value.(map[string]any)
-	if err != nil || !isObject {
-		return nil, fmt.Errorf("%s/TRUST.json does not parse", dir)
+	trust, err := deLoadTrust(trustBytes)
+	if err != nil {
+		return nil, fmt.Errorf("%s/TRUST.json: %w", dir, err)
 	}
 	for _, entry := range manifest.Vectors {
 		var v deVector
@@ -716,6 +716,21 @@ func (destExchange) Judge(dir string, raw []byte) (*Result, error) {
 		result.Findings = append(result.Findings, finding)
 	}
 	return result, nil
+}
+
+// deLoadTrust is the trust bundle this reader judges against, from the bytes of
+// TRUST.json read by decodeStrictJSON: an error when they do not decode or are
+// not an object. It is the twin of destexchange.load_trust in Python.
+func deLoadTrust(body []byte) (map[string]any, error) {
+	value, err := decodeStrictJSON(body)
+	if err != nil {
+		return nil, fmt.Errorf("does not parse: %w", err)
+	}
+	trust, isObject := value.(map[string]any)
+	if !isObject {
+		return nil, errors.New("is not a JSON object")
+	}
+	return trust, nil
 }
 
 // deReadRecord is the record this reader judges from the bytes of a record

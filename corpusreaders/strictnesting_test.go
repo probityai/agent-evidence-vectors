@@ -16,6 +16,7 @@ package corpusreaders
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -23,6 +24,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf16"
 	"unicode/utf8"
 )
 
@@ -277,10 +279,9 @@ func nestingRecordCases(t *testing.T) (map[string]map[string]string, map[string]
 		"dne": {plain(128): "contract_id_missing", plain(129): "record_malformed",
 			deepStatement(128): "statement_signature_invalid", deepStatement(129): "record_malformed"},
 	}
-	value, err := decodeStrictJSON([]byte(read("vectors-destination-narrowed-exchange", "TRUST.json")))
-	trust, _ := value.(map[string]any)
-	if err != nil || trust == nil {
-		t.Fatal("TRUST.json does not parse")
+	trust, err := deLoadTrust([]byte(read("vectors-destination-narrowed-exchange", "TRUST.json")))
+	if err != nil {
+		t.Fatalf("TRUST.json: %v", err)
 	}
 	return cases, trust
 }
@@ -331,6 +332,103 @@ func TestTheIdentityReadersAnswerAFarTooDeepRecordWithoutCrashing(t *testing.T) 
 					t.Errorf("%s: %s/%s for a record past the limit, want reject/record_malformed", suite, got.Decision, got.Reason)
 				}
 			}()
+		}
+	}
+}
+
+// identityControls are one corpus member of each identity reader, the same members
+// tests/test_json_nesting.py builds its encoding cases from.
+func identityControls(t *testing.T) map[string][]byte {
+	t.Helper()
+	members := map[string][]string{
+		"hbc": {"vectors-holder-bound-credential", "accept-single-presentation"},
+		"ial": {"vectors-identity-assurance", "bearer-credential"},
+		"dne": {"vectors-destination-narrowed-exchange", "accept-single-destination"},
+	}
+	out := map[string][]byte{}
+	for suite, m := range members {
+		b, err := os.ReadFile(filepath.Join("..", "corpora", m[0], "cases", m[1], "record.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		out[suite] = b
+	}
+	return out
+}
+
+func utf16Bytes(text []byte, bigEndian bool) []byte {
+	var out []byte
+	for _, unit := range utf16.Encode([]rune(string(text))) {
+		if bigEndian {
+			out = append(out, byte(unit>>8), byte(unit))
+		} else {
+			out = append(out, byte(unit), byte(unit>>8))
+		}
+	}
+	return out
+}
+
+func utf32LEBytes(text []byte) []byte {
+	var out []byte
+	for _, r := range string(text) {
+		out = append(out, byte(r), byte(r>>8), byte(r>>16), byte(r>>24))
+	}
+	return out
+}
+
+// otherEncodings mirrors _encodings in tests/test_json_nesting.py: the member's bytes
+// in encodings a reader must refuse, since only UTF-8 is a record.
+func otherEncodings(t *testing.T, body []byte) map[string][]byte {
+	t.Helper()
+	// just inside the first string after a colon, as in the Python test
+	colon := bytes.IndexByte(body, ':')
+	quote := -1
+	if colon >= 0 {
+		quote = bytes.IndexByte(body[colon:], '"')
+	}
+	if quote < 0 {
+		t.Fatal("the control has no string after a colon")
+	}
+	at := colon + quote + 1
+	insert := func(extra string) []byte {
+		return append(append(append([]byte{}, body[:at]...), extra...), body[at:]...)
+	}
+	return map[string][]byte{
+		"a 0xFF byte inside a string":   insert("\xff"),
+		"the UTF-8 form of a surrogate": insert("\xed\xa0\x80"),
+		"UTF-16-LE with its BOM":        append([]byte{0xff, 0xfe}, utf16Bytes(body, false)...),
+		"UTF-16-LE without a BOM":       utf16Bytes(body, false),
+		"UTF-16-BE without a BOM":       utf16Bytes(body, true),
+		"UTF-32-LE without a BOM":       utf32LEBytes(body),
+	}
+}
+
+func TestTheIdentityReadersRefuseEveryEncodingButUTF8(t *testing.T) {
+	_, trust := nestingRecordCases(t)
+	for suite, body := range identityControls(t) {
+		for label, encoded := range otherEncodings(t, body) {
+			if got := decideAs(suite, encoded, trust); got.Decision != "reject" || got.Reason != "record_malformed" {
+				t.Errorf("%s, %s: %s/%s, want reject/record_malformed", suite, label, got.Decision, got.Reason)
+			}
+		}
+	}
+}
+
+func TestTheIdentityReadersRefuseARecordThatIsNotAnObject(t *testing.T) {
+	_, trust := nestingRecordCases(t)
+	for suite, body := range identityControls(t) {
+		for _, doc := range [][]byte{append(append([]byte("["), body...), ']'), []byte("1"), []byte(`"x"`), []byte("null")} {
+			if got := decideAs(suite, doc, trust); got.Decision != "reject" || got.Reason != "record_malformed" {
+				t.Errorf("%s, %.20q: %s/%s, want reject/record_malformed", suite, doc, got.Decision, got.Reason)
+			}
+		}
+	}
+}
+
+func TestTheTrustBundleMustBeAnObject(t *testing.T) {
+	for _, body := range []string{"[]", "1", "not json", "\xff\xfe[\x00]\x00"} {
+		if trust, err := deLoadTrust([]byte(body)); err == nil {
+			t.Errorf("deLoadTrust(%q) = %v, want an error", body, trust)
 		}
 	}
 }

@@ -243,18 +243,19 @@ def _decode_proof(item: dict[str, Any]) -> Proof:
     blank = Proof(item["at"], request["htm"], request["htu"], b"", None, None, b"")
     # An unsecured JWS (alg none) has an empty signature segment; it still decodes, so the
     # algorithm check, not a decoding error, is what refuses it.
-    raw = [unb64url(parts[0]), unb64url(parts[1]), b"" if parts[2] == "" else unb64url(parts[2])]
-    if any(part is None for part in raw):
+    head_raw, claims_raw = unb64url(parts[0]), unb64url(parts[1])
+    signature = b"" if parts[2] == "" else unb64url(parts[2])
+    if head_raw is None or claims_raw is None or signature is None:
         return blank
     try:
-        header = strictjson.loads_record(raw[0])  # type: ignore[arg-type]
-        claims = strictjson.loads_record(raw[1])  # type: ignore[arg-type]
+        header = strictjson.loads_record(head_raw)
+        claims = strictjson.loads_record(claims_raw)
     except ValueError:
         return blank
     if not isinstance(header, dict) or not isinstance(claims, dict) or "crit" in header:
         return blank
     signing = f"{parts[0]}.{parts[1]}".encode("ascii")
-    return Proof(item["at"], request["htm"], request["htu"], signing, header, claims, raw[2] or b"")
+    return Proof(item["at"], request["htm"], request["htu"], signing, header, claims, signature)
 
 
 @functools.lru_cache(maxsize=256)
@@ -346,7 +347,7 @@ class _Reading:
         return jwk is not None and thumbprint(jwk) != self.credential().get("cnf", {}).get("jkt")
 
     def replayed(self) -> bool:
-        seen = [p.claims["jti"] for p in self.proofs() if p.claims and "jti" in p.claims]  # type: ignore[index]
+        seen = [p.claims["jti"] for p in self.proofs() if p.claims and "jti" in p.claims]
         return len(seen) != len(set(map(str, seen)))
 
     def any_at(self, test: Callable[[dict[str, Any]], bool]) -> bool:
@@ -425,15 +426,25 @@ def _load(path: Path) -> Any:
     return strictjson.loads_record(path.read_bytes())
 
 
-def verify(record_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
-    """The reference reader's decision and reason for one record file."""
+def decide_bytes(body: bytes, skip: frozenset[str] = frozenset()) -> dict[str, str]:
+    """The reference reader's decision and reason for the bytes of one record file.
+
+    This is the one place a record's bytes become a decision: :func:`verify` reads a file and
+    calls it, and the cross-language attack harness calls it with the same bytes it hands the
+    Go reader's ``hbDecideBytes``, so both sides judge one front end.
+    """
     try:
-        record = _load(record_path)
+        record = strictjson.loads_record(body)
     except (ValueError, UnicodeDecodeError):
         return {"decision": REJECT, "reason": "record_malformed"}
     if not isinstance(record, dict):
         return {"decision": REJECT, "reason": "record_malformed"}
     return judge(record, skip)
+
+
+def verify(record_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
+    """The reference reader's decision and reason for one record file."""
+    return decide_bytes(record_path.read_bytes(), skip)
 
 
 def retained(record: Record) -> dict[str, Any]:
