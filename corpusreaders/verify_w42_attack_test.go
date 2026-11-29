@@ -107,6 +107,54 @@ func TestAttackSignatureAgreesWithPython(t *testing.T) {
 	}
 }
 
+// attackCase is one line of records.jsonl: a record's bytes as hex and Python's answer.
+type attackCase struct{ Suite, Tag, Hex, Decision, Reason string }
+
+// attackRecord decodes one line. Every field must be present and the suite, tag, hex
+// body and decision must be non-empty: a damaged line that decoded to empty strings
+// would otherwise compare an empty body against record_malformed and agree.
+func attackRecord(t *testing.T, line []byte) attackCase {
+	t.Helper()
+	var raw struct {
+		Suite    *string `json:"suite"`
+		Tag      *string `json:"tag"`
+		Hex      *string `json:"hex"`
+		Decision *string `json:"decision"`
+		Reason   *string `json:"reason"`
+	}
+	if err := json.Unmarshal(line, &raw); err != nil {
+		t.Fatal(err)
+	}
+	if raw.Suite == nil || raw.Tag == nil || raw.Hex == nil || raw.Decision == nil || raw.Reason == nil {
+		t.Fatalf("a records.jsonl line lacks a field: %.200s", line)
+	}
+	c := attackCase{*raw.Suite, *raw.Tag, *raw.Hex, *raw.Decision, *raw.Reason}
+	if c.Suite == "" || c.Tag == "" || c.Hex == "" || c.Decision == "" {
+		t.Fatalf("a records.jsonl line has an empty field: %.200s", line)
+	}
+	return c
+}
+
+// attackRecordCounts is records-count.json, the number of lines the generator wrote
+// for each suite; the comparison must reach every one of them.
+func attackRecordCounts(t *testing.T) map[string]int {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(os.Getenv("AEV_W42_ATTACK"), "records-count.json")) // #nosec G304 -- the test's own fixture
+	if err != nil {
+		t.Fatal(err)
+	}
+	var counts map[string]int
+	if err := json.Unmarshal(b, &counts); err != nil {
+		t.Fatal(err)
+	}
+	for _, suite := range []string{"hbc", "ial", "dne"} {
+		if counts[suite] <= 0 {
+			t.Fatalf("records-count.json gives no count for %s: %s", suite, b)
+		}
+	}
+	return counts
+}
+
 // attackGo is the Go reader's answer for the bytes of one record: the reader's own
 // bytes-to-decision entry, and a panic is itself an answer Python must not match.
 func attackGo(suite string, body []byte, trust map[string]any) (got scDecision) {
@@ -135,15 +183,11 @@ func TestAttackReadersAgreeWithPythonOnEveryMutant(t *testing.T) {
 	if err != nil {
 		t.Fatalf("TRUST.json: %v", err)
 	}
+	written := attackRecordCounts(t)
 	counts := map[string][2]int{}
 	shown := map[string]int{}
 	attackLines(t, "records.jsonl", func(line []byte) {
-		var c struct {
-			Suite, Tag, Hex, Decision, Reason string
-		}
-		if err := json.Unmarshal(line, &c); err != nil {
-			t.Fatal(err)
-		}
+		c := attackRecord(t, line)
 		body := attackHex(t, "hex", c.Hex)
 		got := attackGo(c.Suite, body, trust)
 		cnt := counts[c.Suite]
@@ -163,6 +207,9 @@ func TestAttackReadersAgreeWithPythonOnEveryMutant(t *testing.T) {
 		t.Logf("%s: %d compared, %d differ", suite, cnt[0], cnt[1])
 		if cnt[0] == 0 || cnt[1] > 0 {
 			t.Fail()
+		}
+		if cnt[0] != written[suite] {
+			t.Errorf("%s: %d records compared, the generator wrote %d", suite, cnt[0], written[suite])
 		}
 	}
 	if len(counts) != 3 {

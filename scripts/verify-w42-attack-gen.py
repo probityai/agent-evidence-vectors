@@ -506,29 +506,32 @@ def byte_variants(text: str) -> Iterator[tuple[str, bytes]]:
     yield "scalar", b"1"
 
 
-def corpus_members(corpus: str) -> Iterator[tuple[str, str]]:
+def corpus_members(corpus: str) -> Iterator[tuple[str, bytes]]:
+    """Each member's name and its record file's exact bytes."""
     base = ROOT / "corpora" / corpus / "cases"
     for case in sorted(base.iterdir()):
-        yield case.name, (case / "record.json").read_text(encoding="utf-8")
+        yield case.name, (case / "record.json").read_bytes()
 
 
 def dumps(value: Json) -> bytes:
     return json.dumps(value).encode("utf-8")
 
 
-def resealed(record: Json, rng: random.Random) -> Iterator[Json]:
-    """dne mutants whose statements are sealed again, so they reach the checks past the seal."""
-    for mutated in mutants(record, rng, CAP_DEEP):
+def resealed(record: Json, rng: random.Random) -> Iterator[tuple[int, Json]]:
+    """dne mutants whose statements are sealed again, so they reach the checks past the seal,
+    each with its index among all the drawn mutants (a skipped one keeps its number)."""
+    for i, mutated in enumerate(mutants(record, rng, CAP_DEEP)):
         try:
             sealed = de_gen.seal(copy.deepcopy(mutated["statements"]))
         except Exception:  # a mutant the sealer cannot seal has no resealed form
             continue
-        yield {**mutated, "statements": sealed}
+        yield i, {**mutated, "statements": sealed}
 
 
-def member_cases(suite: str, name: str, text: str) -> Iterator[tuple[str, bytes]]:
+def member_cases(suite: str, name: str, member: bytes) -> Iterator[tuple[str, bytes]]:
+    text = member.decode("utf-8")
     record = json.loads(text)
-    yield f"{name}:member", text.encode("utf-8")
+    yield f"{name}:member", member
     rng = random.Random(f"{suite}:{name}")
     for i, mutated in enumerate(mutants(record, rng, CAP_PLAIN)):
         yield f"{name}:plain-{i}", dumps(mutated)
@@ -540,21 +543,26 @@ def member_cases(suite: str, name: str, text: str) -> Iterator[tuple[str, bytes]
         for i, mutated in enumerate(hbc_targeted(record, rng)):
             yield f"{name}:targeted-{i}", dumps(mutated)
     if suite == "dne":
-        for i, mutated in enumerate(resealed(record, rng)):
+        for i, mutated in resealed(record, rng):
             yield f"{name}:resealed-{i}", dumps(mutated)
 
 
 def write_records(path: Path) -> None:
+    """Write records.jsonl and records-count.json, the number of lines of each suite, which the
+    Go test holds its own count to: a fixture cut short at a line boundary cannot pass."""
     suites = {
         "hbc": "vectors-holder-bound-credential",
         "ial": "vectors-identity-assurance",
         "dne": "vectors-destination-narrowed-exchange",
     }
+    counts = dict.fromkeys(suites, 0)
     with path.open("w") as out:
         for suite, corpus in suites.items():
-            for name, text in corpus_members(corpus):
-                for tag, body in member_cases(suite, name, text):
+            for name, member in corpus_members(corpus):
+                for tag, body in member_cases(suite, name, member):
                     emit(out, suite, body, tag)
+                    counts[suite] += 1
+    (path.parent / "records-count.json").write_text(json.dumps(counts, sort_keys=True) + "\n")
 
 
 def main() -> int:
