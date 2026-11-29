@@ -177,8 +177,8 @@ meta:
     knowing of an event, with the precision of that time and the record that
     dates it; read against the occurred time it gives that party's
     knowledge lag, and vectors/known-from holds 52 synthetic cases for it,
-    35 of them refusals, among them the last window accepted and the first
-    refused at the end of year 9999 at every precision. evidence_state
+    35 of them refusals. They include the last window accepted and the
+    first refused at the end of year 9999 at every precision. evidence_state
     gains entry_conditions, one per code, beside its value_definitions, of
     which ES2 and ES3 now say a threshold is met, to match the code a
     reader derives (a count equal to the threshold is ES3), and its check
