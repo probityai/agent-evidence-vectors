@@ -376,6 +376,14 @@ func utf32LEBytes(text []byte) []byte {
 	return out
 }
 
+func utf32BEBytes(text []byte) []byte {
+	var out []byte
+	for _, r := range string(text) {
+		out = append(out, byte(r>>24), byte(r>>16), byte(r>>8), byte(r))
+	}
+	return out
+}
+
 // otherEncodings mirrors _encodings in tests/test_json_nesting.py: the member's bytes
 // in encodings a reader must refuse, since only UTF-8 is a record.
 func otherEncodings(t *testing.T, body []byte) map[string][]byte {
@@ -399,6 +407,8 @@ func otherEncodings(t *testing.T, body []byte) map[string][]byte {
 		"UTF-16-LE with its BOM":        append([]byte{0xff, 0xfe}, utf16Bytes(body, false)...),
 		"UTF-16-LE without a BOM":       utf16Bytes(body, false),
 		"UTF-16-BE without a BOM":       utf16Bytes(body, true),
+		"UTF-16-BE with its BOM":        append([]byte{0xfe, 0xff}, utf16Bytes(body, true)...),
+		"UTF-32-BE with its BOM":        append([]byte{0, 0, 0xfe, 0xff}, utf32BEBytes(body)...),
 		"UTF-32-LE without a BOM":       utf32LEBytes(body),
 	}
 }

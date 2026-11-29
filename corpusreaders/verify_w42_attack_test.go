@@ -59,19 +59,22 @@ func TestAttackPrimeOrderAgreesWithPython(t *testing.T) {
 	n, bad := 0, 0
 	attackLines(t, "keys.jsonl", func(line []byte) {
 		var c struct {
-			Hex string `json:"hex"`
-			Tag string `json:"tag"`
-			Ok  bool   `json:"ok"`
+			Hex *string `json:"hex"`
+			Tag *string `json:"tag"`
+			Ok  *bool   `json:"ok"`
 		}
 		if err := json.Unmarshal(line, &c); err != nil {
 			t.Fatal(err)
 		}
-		raw := attackHex(t, "hex", c.Hex)
+		if c.Hex == nil || c.Tag == nil || c.Ok == nil || *c.Tag == "" {
+			t.Fatalf("a keys.jsonl line lacks a field: %.200s", line)
+		}
+		raw := attackHex(t, "hex", *c.Hex)
 		n++
-		if got := hbPrimeOrder(raw); got != c.Ok {
+		if got := hbPrimeOrder(raw); got != *c.Ok {
 			bad++
 			if bad <= 20 {
-				t.Errorf("key %s (%s): go %v, python %v", c.Hex, c.Tag, got, c.Ok)
+				t.Errorf("key %s (%s): go %v, python %v", *c.Hex, *c.Tag, got, *c.Ok)
 			}
 		}
 	})
@@ -85,20 +88,26 @@ func TestAttackSignatureAgreesWithPython(t *testing.T) {
 	n, bad := 0, 0
 	attackLines(t, "sigs.jsonl", func(line []byte) {
 		var c struct {
-			Tag, Key, Msg, Sig string
-			Ok                 bool
+			Tag *string `json:"tag"`
+			Key *string `json:"key"`
+			Msg *string `json:"msg"`
+			Sig *string `json:"sig"`
+			Ok  *bool   `json:"ok"`
 		}
 		if err := json.Unmarshal(line, &c); err != nil {
 			t.Fatal(err)
 		}
-		key := attackHex(t, "key", c.Key)
-		msg := attackHex(t, "msg", c.Msg)
-		sig := attackHex(t, "sig", c.Sig)
+		if c.Tag == nil || c.Key == nil || c.Msg == nil || c.Sig == nil || c.Ok == nil || *c.Tag == "" {
+			t.Fatalf("a sigs.jsonl line lacks a field: %.200s", line)
+		}
+		key := attackHex(t, "key", *c.Key)
+		msg := attackHex(t, "msg", *c.Msg)
+		sig := attackHex(t, "sig", *c.Sig)
 		n++
 		got := len(key) == 32 && len(sig) == 64 && ed25519.Verify(ed25519.PublicKey(key), msg, sig)
-		if got != c.Ok {
+		if got != *c.Ok {
 			bad++
-			t.Errorf("signature case %s: go %v, python %v", c.Tag, got, c.Ok)
+			t.Errorf("signature case %s: go %v, python %v", *c.Tag, got, *c.Ok)
 		}
 	})
 	t.Logf("signatures compared: %d, differences: %d", n, bad)
@@ -129,8 +138,11 @@ func attackRecord(t *testing.T, line []byte) attackCase {
 		t.Fatalf("a records.jsonl line lacks a field: %.200s", line)
 	}
 	c := attackCase{*raw.Suite, *raw.Tag, *raw.Hex, *raw.Decision, *raw.Reason}
-	if c.Suite == "" || c.Tag == "" || c.Hex == "" || c.Decision == "" {
+	if c.Suite == "" || c.Tag == "" || c.Hex == "" || c.Decision == "" || c.Reason == "" {
 		t.Fatalf("a records.jsonl line has an empty field: %.200s", line)
+	}
+	if c.Suite != "hbc" && c.Suite != "ial" && c.Suite != "dne" {
+		t.Fatalf("a records.jsonl line names an unknown suite: %.200s", line)
 	}
 	return c
 }

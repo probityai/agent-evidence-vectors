@@ -501,6 +501,9 @@ def byte_variants(text: str) -> Iterator[tuple[str, bytes]]:
     yield "utf16le-bom", b"\xff\xfe" + text.encode("utf-16-le")
     yield "utf16le", text.encode("utf-16-le")
     yield "utf16be", text.encode("utf-16-be")
+    yield "utf16be-bom", b"\xfe\xff" + text.encode("utf-16-be")
+    yield "utf32le-bom", b"\xff\xfe\x00\x00" + text.encode("utf-32-le")
+    yield "utf32be-bom", b"\x00\x00\xfe\xff" + text.encode("utf-32-be")
     yield "utf32le", text.encode("utf-32-le")
     yield "array-wrapped", b"[" + body + b"]"
     yield "scalar", b"1"

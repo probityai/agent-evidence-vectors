@@ -248,6 +248,8 @@ def _encodings(text: str) -> dict[str, bytes]:
         "UTF-16-LE with its BOM": b"\xff\xfe" + text.encode("utf-16-le"),
         "UTF-16-LE without a BOM": text.encode("utf-16-le"),
         "UTF-16-BE without a BOM": text.encode("utf-16-be"),
+        "UTF-16-BE with its BOM": b"\xfe\xff" + text.encode("utf-16-be"),
+        "UTF-32-BE with its BOM": b"\x00\x00\xfe\xff" + text.encode("utf-32-be"),
         "UTF-32-LE without a BOM": text.encode("utf-32-le"),
     }
 
