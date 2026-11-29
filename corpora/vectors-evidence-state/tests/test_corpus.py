@@ -126,3 +126,28 @@ def test_reader_table_is_the_registry_entry_conditions() -> None:
     assert [code for code, _ in table] == list(reversed(reader.STATES))
     assert dict(table) == _term()["entry_conditions"]
 
+
+def test_readme_table_is_the_registry_entry_conditions() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    table = re.findall(r"^\| `(ES[0-8])` \| (.+) \|$", readme, flags=re.MULTILINE)
+    assert [code for code, _ in table] == list(reader.STATES)
+    assert dict(table) == _term()["entry_conditions"]
+
+
+def test_a_count_at_the_threshold_meets_it() -> None:
+    """ES3's condition is met at the threshold, not only past it: the corpus forces the two
+    readings apart, and no text that describes the codes says a threshold is crossed."""
+    manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))
+    at = {entry["id"]: entry["expected"] for entry in manifest["vectors"]}
+    assert at["allow-es3-at-threshold"] == {"decision": "allow", "reason": "state_supported"}
+    assert at["reject-es2-at-threshold"] == {"decision": "deny",
+                                             "reason": "evidence_state_understated"}
+    for case in ("allow-es3-at-threshold", "reject-es2-at-threshold"):
+        record = json.loads((ROOT / "cases" / case / "record.json").read_text(encoding="utf-8"))
+        seen = record["observations"]
+        assert seen["anomaliesRecorded"] == seen["changeThreshold"]
+    term = _term()
+    texts = [term["definition"], *term["value_definitions"].values(),
+             *term["entry_conditions"].values(), reader.__doc__ or "",
+             (ROOT / "README.md").read_text(encoding="utf-8")]
+    assert not [text for text in texts if re.search(r"\bcross(?:es|ed|ing)?\b", text, flags=re.I)]

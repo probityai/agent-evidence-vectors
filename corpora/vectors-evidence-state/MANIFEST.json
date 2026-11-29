@@ -1,9 +1,9 @@
 {
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/evidence-state",
-  "corpusDigest": "394408df7e8a0a0cb1abf5ac92f9729463dac4a0dfb5bdd78fdb43c88573a578",
+  "corpusDigest": "9fc1c7725465bcbb978656503055618719d60a0696b9121ff4aefda7c02f3f0e",
   "counts": {
-    "allow": 11,
-    "deny": 14
+    "allow": 12,
+    "deny": 15
   },
   "suite": "evidence-state/v1",
   "synthetic": true,
@@ -193,6 +193,23 @@
       "retained": {
         "declared": "ES2",
         "derived": "ES2",
+        "system": "agent-system-1"
+      }
+    },
+    {
+      "edit": "control: five anomalies meet the declared threshold of five, so ES3",
+      "expected": {
+        "decision": "allow",
+        "reason": "state_supported"
+      },
+      "files": {
+        "record.json": "e25b818cea004de5d414f321bba5cb32d5b5e45278d7230994c6883e55c65893"
+      },
+      "id": "allow-es3-at-threshold",
+      "path": "cases/allow-es3-at-threshold",
+      "retained": {
+        "declared": "ES3",
+        "derived": "ES3",
         "system": "agent-system-1"
       }
     },
@@ -397,6 +414,23 @@
       "retained": {
         "declared": "ES1",
         "derived": "ES2",
+        "system": "agent-system-1"
+      }
+    },
+    {
+      "edit": "five anomalies, meeting the declared threshold of five, declared as below it",
+      "expected": {
+        "decision": "deny",
+        "reason": "evidence_state_understated"
+      },
+      "files": {
+        "record.json": "a73ac83d05d6fa3b7cc8fb1b4450a3d4b236d79c0a790e5b8f1d2ad5da4cda5e"
+      },
+      "id": "reject-es2-at-threshold",
+      "path": "cases/reject-es2-at-threshold",
+      "retained": {
+        "declared": "ES2",
+        "derived": "ES3",
         "system": "agent-system-1"
       }
     },

@@ -94,6 +94,10 @@ def _controls() -> list[Case]:
                   build("allow-es2-no-threshold-declared", "ES2",
                         {"anomaliesRecorded": 9, "changeThreshold": None}),
                   "allow", ok, "control: with no threshold declared, nine anomalies are ES2"))
+    cases.append(("allow-es3-at-threshold",
+                  build("allow-es3-at-threshold", "ES3", {"anomaliesRecorded": 5}),
+                  "allow", ok,
+                  "control: five anomalies meet the declared threshold of five, so ES3"))
     return cases
 
 
@@ -147,6 +151,10 @@ def _denied() -> list[Case]:
          build("reject-es1-with-anomaly", "ES1", es2),
          "deny", "evidence_state_understated", "a recorded anomaly declared as a clean "
          "silence"),
+        ("reject-es2-at-threshold",
+         build("reject-es2-at-threshold", "ES2", {"anomaliesRecorded": 5}),
+         "deny", "evidence_state_understated", "five anomalies, meeting the declared threshold of "
+         "five, declared as below it"),
         ("reject-es2-with-propagation",
          build("reject-es2-with-propagation", "ES2", LADDER["ES4"]),
          "deny", "evidence_state_understated", "observed propagation declared as a single "

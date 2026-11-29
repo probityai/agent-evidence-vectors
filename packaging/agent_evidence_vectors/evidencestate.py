@@ -20,7 +20,7 @@ ES0   None: every record meets it, so a record that meets no other code's condit
 ====  ==================================================================
 
 A condition is not the state it admits. A record in ``ES2`` has an anomaly
-recorded and has also crossed no declared threshold, because ``ES3``'s
+recorded and has also met no declared threshold, because ``ES3``'s
 condition would otherwise hold; the registry's ``value_definitions`` describe
 those states.
 
