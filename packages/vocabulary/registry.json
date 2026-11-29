@@ -1,6 +1,6 @@
 {
   "source": "vocabulary.yaml",
-  "source_sha256": "ca0a57515eb58410e2964f0f99953ff2a60a93a14b4fe9cc136b6941240cb7ac",
+  "source_sha256": "0887dcb23d045e041ec4e17dcda8bfcff1c78c93e01bd9926a4859b51d087c43",
   "term_uri_base": "https://w3id.org/agent-evidence/vocab/v1/",
   "terms": {
     "acceptance_observed": {
@@ -727,7 +727,7 @@
     },
     "known_from": {
       "criticality": "critical",
-      "definition": "The earliest time a named party is recorded as knowing of an event, or of a statement about it, with the precision of that time and the source that dates it. It is always relative to one party: an incident has as many known_from times as it has parties, where a database's transaction time is one system's clock. Read against the event's occurred time, it gives that party's knowledge lag. A record carries one entry per party, each with party (who knew), at (the start of the time, an RFC 3339 timestamp with its offset), precision (second, minute, hour, day, month or year) and datedBy (the record that dates the time: the party's own record, or a later statement that dates it). The event's occurred time is carried the same way, as at and precision. It is not observation_directness, which says whether an event was watched as it happened or reconstructed afterwards; known_from says when each party had it on record. No published predicate carries the field yet. A verifier MUST NOT read a party with no known_from as a party that did not know, nor as one that knew when the event occurred.",
+      "definition": "The earliest time a named party is recorded as knowing of an event, or of a statement about it, with the precision of that time and the source that dates it. It is always relative to one party: an incident has as many known_from times as it has parties, where a database's transaction time is one system's clock. Read against the event's occurred time, it gives that party's knowledge lag. A record carries one entry per party, each with party (who knew), at (the start of the time, an RFC 3339 timestamp in whole seconds with its offset), precision (second, minute, hour, day, month or year) and datedBy (the record that dates the time: the party's own record, or a later statement that dates it). The event's occurred time is carried the same way, as at and precision. It is not observation_directness, which says whether an event was watched as it happened or reconstructed afterwards; known_from says when each party had it on record. No published predicate carries the field yet. A verifier MUST NOT read a party with no known_from as a party that did not know, nor as one that knew when the event occurred.",
       "section": "evidence_dimensions",
       "uri": "https://w3id.org/agent-evidence/vocab/v1/known_from",
       "value_definitions": {},

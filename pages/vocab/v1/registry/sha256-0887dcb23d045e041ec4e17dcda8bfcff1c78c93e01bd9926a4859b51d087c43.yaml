@@ -176,8 +176,8 @@ meta:
     evidence_dimensions, is the earliest time a named party is recorded as
     knowing of an event, with the precision of that time and the record that
     dates it; read against the occurred time it gives that party's
-    knowledge lag, and vectors/known-from holds 21 synthetic cases for it,
-    14 of them refusals. evidence_state gains entry_conditions, one per
+    knowledge lag, and vectors/known-from holds 23 synthetic cases for it,
+    16 of them refusals. evidence_state gains entry_conditions, one per
     code, beside its value_definitions, which do not change, and its check
     now states the three contradictory observations a verifier refuses
     before it derives a code. No published identifier moved and no case of a
@@ -365,7 +365,7 @@ evidence_dimensions:
       time is one system's clock. Read against the event's occurred time, it
       gives that party's knowledge lag. A record carries one entry per party,
       each with party (who knew), at (the start of the time, an RFC 3339
-      timestamp with its offset), precision (second, minute, hour, day, month
+      timestamp in whole seconds with its offset), precision (second, minute, hour, day, month
       or year) and datedBy (the record that dates the time: the party's own
       record, or a later statement that dates it). The event's occurred time
       is carried the same way, as at and precision. It is not
@@ -378,7 +378,8 @@ evidence_dimensions:
       A verifier reads each time as the window its precision names: from at
       to at plus one unit, where a month or a year runs to the start of the
       next one in the same offset. It refuses an entry with no party, no
-      datedBy, a time that is not an RFC 3339 timestamp with its offset, a
+      datedBy, a time that is not an RFC 3339 timestamp in whole seconds
+      with an upper-case T and its offset (Z or a numeric offset), a
       precision not listed, or an at that
       does not start its unit (a day that does not start at midnight, a month
       that does not start on its first day); it refuses two entries for one

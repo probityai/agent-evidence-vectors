@@ -875,10 +875,14 @@ class KnowledgeLags:
 
 
 def _window(at: object, precision: object) -> tuple[int, int] | str:
-    """(start, end) in Unix seconds of the window ``at`` and ``precision`` name, or a refusal reason."""
+    """(start, end) in Unix seconds of the window ``at`` and ``precision`` name, or a refusal reason.
+
+    ``at`` is an RFC 3339 timestamp in whole seconds with an upper-case T, written with Z or a numeric
+    offset; any other spelling, fractional seconds and lower-case t or z included, is time-malformed.
+    """
     shape = _RFC3339.match(at) if isinstance(at, str) else None
     if shape is None:
-        return "time-not-rfc3339"
+        return "time-malformed"
     if shape.group(1) is None:
         return "time-without-offset"
     if precision not in KNOWN_FROM_PRECISIONS:
@@ -886,7 +890,7 @@ def _window(at: object, precision: object) -> tuple[int, int] | str:
     try:
         start = datetime.fromisoformat(str(at).replace("Z", "+00:00"))
     except ValueError:
-        return "time-not-rfc3339"
+        return "time-malformed"
     fields = ("second", "minute", "hour", "day", "month")
     zero = {"second": 0, "minute": 0, "hour": 0, "day": 1, "month": 1}
     if any(getattr(start, name) != zero[name] for name in fields[:KNOWN_FROM_PRECISIONS.index(precision)]):

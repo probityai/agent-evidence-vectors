@@ -266,7 +266,7 @@
     },
     {
       "expect": {
-        "reason": "time-not-rfc3339",
+        "reason": "time-malformed",
         "refused": true
       },
       "id": "known-date-without-time",
@@ -288,7 +288,7 @@
     },
     {
       "expect": {
-        "reason": "time-not-rfc3339",
+        "reason": "time-malformed",
         "refused": true
       },
       "id": "known-date-that-does-not-exist",
@@ -299,6 +299,50 @@
             "datedBy": "urn:example:record:1",
             "party": "operator",
             "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-malformed",
+        "refused": true
+      },
+      "id": "fractional-seconds",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00.5Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "second"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-malformed",
+        "refused": true
+      },
+      "id": "lower-case-separator",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10t14:30:00z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "minute"
           }
         ],
         "occurred": {
