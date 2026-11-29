@@ -74,9 +74,6 @@ def _positive() -> list[dict[str, Any]]:
         # 12:00:30 minus 12:00:01, 29 seconds; less than 12:00:31 minus 12:00:00, 31 seconds.
         lags("both-dated-to-the-second", {"at": "2026-03-10T12:00:00Z", "precision": "second"},
              [entry("operator", "2026-03-10T12:00:30Z", "second")], {"operator": [29, 31]}),
-        # Dated to the year 2027, [1 January 2027, 1 January 2028), at UTC+00:00 written as an
-        # offset. At least 1 January 2027 minus 11 March 2026, 296 days; less than 1 January 2028
-        # minus 10 March 2026, 662 days.
         # Midnight at UTC+05:30 starts a day in its own offset: [18:30 UTC on 9 March, 18:30 UTC on
         # 10 March). At least 0; less than 18.5 hours, 66600. A reader that judges the start of the
         # day in UTC refuses it.
@@ -87,6 +84,9 @@ def _positive() -> list[dict[str, Any]]:
         lags("a-month-in-a-negative-offset", ON_10_MARCH,
              [entry("public", "2026-03-01T00:00:00-05:00", "month", "urn:example:report:2")],
              {"public": [0, 22 * DAY + 5 * 3600]}),
+        # Dated to the year 2027, [1 January 2027, 1 January 2028), at UTC+00:00 written as an
+        # offset. At least 1 January 2027 minus 11 March 2026, 296 days; less than 1 January 2028
+        # minus 10 March 2026, 662 days.
         lags("a-year-runs-to-the-start-of-the-next", ON_10_MARCH,
              [entry("public", "2027-01-01T00:00:00+00:00", "year", "urn:example:report:3")],
              {"public": [296 * DAY, 662 * DAY]}),
