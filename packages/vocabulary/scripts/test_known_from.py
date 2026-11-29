@@ -71,12 +71,12 @@ def _check_vectors(registry, cases: list[dict]) -> list[str]:
     if len(ids) != len(set(ids)):
         failures.append("duplicate case ids")
     # Every reason the derivation can give is forced by a case: each reason _window returns, each
-    # literal reason knowledge_lags returns, and one occurred- reason to show the prefix is applied.
+    # literal reason knowledge_lags returns, and each _window reason again for the occurred time.
     source = (_ROOT / "registry.py").read_text(encoding="utf-8")
     body = source[source.index("def _window("):]
     required = set(re.findall(r'return "([a-z0-9-]+)"', body))
     required |= set(re.findall(r'KnowledgeLags\(\{\}, True, "([a-z0-9-]+)"\)', body))
-    required.add("occurred-time-without-offset")
+    required |= {f"occurred-{reason}" for reason in re.findall(r'return "([a-z0-9-]+)"', body[:body.index("def knowledge_lags(")])}
     forced = {c["expect"]["reason"] for c in cases if c["expect"]["refused"]}
     failures.extend(f"no case forces the refusal {reason!r}" for reason in sorted(required - forced))
     return failures

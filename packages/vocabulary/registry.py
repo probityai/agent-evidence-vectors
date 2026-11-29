@@ -860,7 +860,8 @@ def time_bounds(issued_at: int, check_time: int, anchor_time: int | None, profil
     return Derived(term, "in-bounds", False, "inside every bound")
 
 
-_RFC3339 = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})?$")
+_RFC3339 = re.compile(
+    r"\A\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)?\Z", re.ASCII)
 KNOWN_FROM_PRECISIONS = ("second", "minute", "hour", "day", "month", "year")
 _KNOWN_FROM_MEMBERS = frozenset({"party", "at", "precision", "datedBy"})
 
@@ -878,7 +879,10 @@ def _window(at: object, precision: object) -> tuple[int, int] | str:
     """(start, end) in Unix seconds of the window ``at`` and ``precision`` name, or a refusal reason.
 
     ``at`` is an RFC 3339 timestamp in whole seconds with an upper-case T, written with Z or a numeric
-    offset; any other spelling, fractional seconds and lower-case t or z included, is time-malformed.
+    offset, hours 00 to 23, minutes and seconds 00 to 59 (no leap second) and offsets up to 23:59;
+    any other spelling, fractional seconds and lower-case t or z included, is time-malformed. The
+    start of its unit is judged in the timestamp's own offset. A window that would end past year
+    9999 is time-out-of-range.
     """
     shape = _RFC3339.match(at) if isinstance(at, str) else None
     if shape is None:
@@ -895,12 +899,15 @@ def _window(at: object, precision: object) -> tuple[int, int] | str:
     zero = {"second": 0, "minute": 0, "hour": 0, "day": 1, "month": 1}
     if any(getattr(start, name) != zero[name] for name in fields[:KNOWN_FROM_PRECISIONS.index(precision)]):
         return "time-not-at-the-start-of-its-unit"
-    if precision == "year":
-        end = start.replace(year=start.year + 1)
-    elif precision == "month":
-        end = start.replace(year=start.year + start.month // 12, month=start.month % 12 + 1)
-    else:
-        end = None
+    try:
+        if precision == "year":
+            end = start.replace(year=start.year + 1)
+        elif precision == "month":
+            end = start.replace(year=start.year + start.month // 12, month=start.month % 12 + 1)
+        else:
+            end = None
+    except ValueError:
+        return "time-out-of-range"
     first = int(start.timestamp())
     step = {"second": 1, "minute": 60, "hour": 3600, "day": 86400}
     return first, int(end.timestamp()) if end is not None else first + step[str(precision)]

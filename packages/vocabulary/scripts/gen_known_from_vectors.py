@@ -77,6 +77,16 @@ def _positive() -> list[dict[str, Any]]:
         # Dated to the year 2027, [1 January 2027, 1 January 2028), at UTC+00:00 written as an
         # offset. At least 1 January 2027 minus 11 March 2026, 296 days; less than 1 January 2028
         # minus 10 March 2026, 662 days.
+        # Midnight at UTC+05:30 starts a day in its own offset: [18:30 UTC on 9 March, 18:30 UTC on
+        # 10 March). At least 0; less than 18.5 hours, 66600. A reader that judges the start of the
+        # day in UTC refuses it.
+        lags("a-day-starts-at-midnight-in-its-own-offset", ON_10_MARCH,
+             [entry("operator", "2026-03-10T00:00:00+05:30", "day")], {"operator": [0, 66600]}),
+        # March at UTC-05:00: [05:00 UTC on 1 March, 05:00 UTC on 1 April). At least 0; less than
+        # 1 April 05:00 minus 10 March 00:00, 22 days and 5 hours, 1918800.
+        lags("a-month-in-a-negative-offset", ON_10_MARCH,
+             [entry("public", "2026-03-01T00:00:00-05:00", "month", "urn:example:report:2")],
+             {"public": [0, 22 * DAY + 5 * 3600]}),
         lags("a-year-runs-to-the-start-of-the-next", ON_10_MARCH,
              [entry("public", "2027-01-01T00:00:00+00:00", "year", "urn:example:report:3")],
              {"public": [296 * DAY, 662 * DAY]}),
@@ -100,6 +110,20 @@ def _negative() -> list[dict[str, Any]]:
                 "time-malformed"),
         refused("lower-case-separator", o, [entry("operator", "2026-03-10t14:30:00z", "minute")],
                 "time-malformed"),
+        refused("offset-minutes-out-of-range", o, [entry("operator", "2026-03-10T00:00:00+05:75", "day")],
+                "time-malformed"),
+        refused("hour-24", o, [entry("operator", "2026-03-10T24:00:00Z", "hour")], "time-malformed"),
+        refused("leap-second", o, [entry("operator", "2026-03-10T23:59:60Z", "second")], "time-malformed"),
+        refused("window-past-year-9999", o, [entry("public", "9999-01-01T00:00:00Z", "year")],
+                "time-out-of-range"),
+        refused("occurred-window-past-year-9999", {"at": "9999-12-01T00:00:00Z", "precision": "month"},
+                [OPERATOR], "occurred-time-out-of-range"),
+        refused("occurred-time-malformed", {"at": "2026-03-10", "precision": "day"}, [OPERATOR],
+                "occurred-time-malformed"),
+        refused("occurred-precision-not-listed", {"at": "2026-03-09T00:00:00Z", "precision": "week"},
+                [OPERATOR], "occurred-precision-unregistered"),
+        refused("occurred-day-not-at-midnight", {"at": "2026-03-10T06:00:00Z", "precision": "day"},
+                [OPERATOR], "occurred-time-not-at-the-start-of-its-unit"),
         refused("precision-not-listed", o, [entry("operator", "2026-03-09T00:00:00Z", "week")],
                 "precision-unregistered"),
         refused("day-that-does-not-start-at-midnight", o,

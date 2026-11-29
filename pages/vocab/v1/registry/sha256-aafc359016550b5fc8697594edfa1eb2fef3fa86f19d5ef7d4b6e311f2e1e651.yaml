@@ -176,9 +176,11 @@ meta:
     evidence_dimensions, is the earliest time a named party is recorded as
     knowing of an event, with the precision of that time and the record that
     dates it; read against the occurred time it gives that party's
-    knowledge lag, and vectors/known-from holds 23 synthetic cases for it,
-    16 of them refusals. evidence_state gains entry_conditions, one per
-    code, beside its value_definitions, which do not change, and its check
+    knowledge lag, and vectors/known-from holds 33 synthetic cases for it,
+    24 of them refusals. evidence_state gains entry_conditions, one per
+    code, beside its value_definitions, of which ES2 and ES3 now say a
+    threshold is met, where they said crossed, to match the code a reader
+    derives (a count at the threshold is ES3), and its check
     now states the three contradictory observations a verifier refuses
     before it derives a code. No published identifier moved and no case of a
     published corpus changed: the conditions are the ones the reference
@@ -377,12 +379,14 @@ evidence_dimensions:
     check: >
       A verifier reads each time as the window its precision names: from at
       to at plus one unit, where a month or a year runs to the start of the
-      next one in the same offset. It refuses an entry with no party, no
-      datedBy, a time that is not an RFC 3339 timestamp in whole seconds
-      with an upper-case T and its offset (Z or a numeric offset), a
-      precision not listed, or an at that
-      does not start its unit (a day that does not start at midnight, a month
-      that does not start on its first day); it refuses two entries for one
+      next one in the same offset. It refuses a record with no entry, an
+      entry or an occurred time carrying any member besides those named, an
+      entry with no party or no datedBy, a time that is not an RFC 3339
+      timestamp in whole seconds with an upper-case T and its offset (Z or a
+      numeric offset; no leap second), a window that would end past year
+      9999, a precision not listed, or an at that
+      does not start its unit in its own offset (a day that does not start
+      at midnight, a month that does not start on its first day); it refuses two entries for one
       party, and an entry whose window ends at or before the occurred window
       starts, because no party is recorded as knowing an event before it could
       have happened. For every other entry it derives the party's knowledge
@@ -2204,8 +2208,8 @@ incident_response:
     value_definitions:
       ES0: "No anomaly is recorded and the coverage of the monitors that would have recorded one was not measured."
       ES1: "No anomaly is recorded and the coverage of the monitors that would have recorded one was measured."
-      ES2: "At least one anomaly is recorded and no declared change-detection threshold has been crossed."
-      ES3: "The recorded anomalies have crossed a declared change-detection threshold."
+      ES2: "At least one anomaly is recorded and no declared change-detection threshold has been met."
+      ES3: "The recorded anomalies have met or exceeded a declared change-detection threshold."
       ES4: "Propagation from one component or agent to another is observed and its pathway is not identified."
       ES5: "The propagation pathway is identified and the scope is not yet bounded with containment verified."
       ES6: "The scope is bounded and containment is verified."
@@ -2233,8 +2237,8 @@ incident_response:
       whose entry condition its observations meet. entry_conditions states
       each code's condition alone, the test a verifier applies in order from
       ES8 down; value_definitions describes the state of a record at that
-      code, which also says which conditions of the higher codes it does not
-      meet. The two are different texts on purpose: ES2's condition is that
+      code. A record at a code meets no higher code's condition, and some
+      value_definitions name the higher condition it does not meet. The two are different texts on purpose: ES2's condition is that
       an anomaly is recorded, while a record in state ES2 has also crossed no
       declared threshold. The code says what was observed; it does not say
       what response is right, and it does not decide whether a restart is
@@ -2247,7 +2251,8 @@ incident_response:
       fail-closed: an absent or unregistered value where a record requires one
       makes the statement malformed.
     check: >
-      A verifier first refuses observations that contradict each other: a
+      Before it derives a code, a verifier refuses observations that
+      contradict each other: a
       propagation pathway identified with no propagation observed, a
       propagation observed with no anomaly recorded, and a containment
       verified with no containment recorded. It then derives the state from

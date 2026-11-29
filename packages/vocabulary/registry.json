@@ -1,6 +1,6 @@
 {
   "source": "vocabulary.yaml",
-  "source_sha256": "0887dcb23d045e041ec4e17dcda8bfcff1c78c93e01bd9926a4859b51d087c43",
+  "source_sha256": "aafc359016550b5fc8697594edfa1eb2fef3fa86f19d5ef7d4b6e311f2e1e651",
   "term_uri_base": "https://w3id.org/agent-evidence/vocab/v1/",
   "terms": {
     "acceptance_observed": {
@@ -507,7 +507,7 @@
     },
     "evidence_state": {
       "criticality": "critical",
-      "definition": "The state of the evidence about one system at one time, as nine codes ordered from silence to a requested restart. Each code is defined only by what a responder can observe: whether an anomaly is recorded, whether the coverage of the monitors was measured, whether a change-detection threshold was crossed, whether propagation and its pathway were observed, whether the scope is bounded and containment verified, whether effects outside the organisation are confirmed, and whether containment is recorded and a restart requested. A record's state is the highest code whose entry condition its observations meet. entry_conditions states each code's condition alone, the test a verifier applies in order from ES8 down; value_definitions describes the state of a record at that code, which also says which conditions of the higher codes it does not meet. The two are different texts on purpose: ES2's condition is that an anomaly is recorded, while a record in state ES2 has also crossed no declared threshold. The code says what was observed; it does not say what response is right, and it does not decide whether a restart is admitted. It is not crosswalk_evidence_states, which classes how a crosswalk filing supports a mapping (emitted, inferred, asserted, recomputed); evidence_state classes what is known about an incident. A code is cited as the term URI with the code as its fragment, for example https://w3id.org/agent-evidence/vocab/v1/evidence_state#ES1. Closed and fail-closed: an absent or unregistered value where a record requires one makes the statement malformed.",
+      "definition": "The state of the evidence about one system at one time, as nine codes ordered from silence to a requested restart. Each code is defined only by what a responder can observe: whether an anomaly is recorded, whether the coverage of the monitors was measured, whether a change-detection threshold was crossed, whether propagation and its pathway were observed, whether the scope is bounded and containment verified, whether effects outside the organisation are confirmed, and whether containment is recorded and a restart requested. A record's state is the highest code whose entry condition its observations meet. entry_conditions states each code's condition alone, the test a verifier applies in order from ES8 down; value_definitions describes the state of a record at that code. A record at a code meets no higher code's condition, and some value_definitions name the higher condition it does not meet. The two are different texts on purpose: ES2's condition is that an anomaly is recorded, while a record in state ES2 has also crossed no declared threshold. The code says what was observed; it does not say what response is right, and it does not decide whether a restart is admitted. It is not crosswalk_evidence_states, which classes how a crosswalk filing supports a mapping (emitted, inferred, asserted, recomputed); evidence_state classes what is known about an incident. A code is cited as the term URI with the code as its fragment, for example https://w3id.org/agent-evidence/vocab/v1/evidence_state#ES1. Closed and fail-closed: an absent or unregistered value where a record requires one makes the statement malformed.",
       "entry_conditions": {
         "ES0": "None: every record meets it, so a record that meets no other code's condition is ES0.",
         "ES1": "The coverage of the monitors that would have recorded an anomaly was measured.",
@@ -524,8 +524,8 @@
       "value_definitions": {
         "ES0": "No anomaly is recorded and the coverage of the monitors that would have recorded one was not measured.",
         "ES1": "No anomaly is recorded and the coverage of the monitors that would have recorded one was measured.",
-        "ES2": "At least one anomaly is recorded and no declared change-detection threshold has been crossed.",
-        "ES3": "The recorded anomalies have crossed a declared change-detection threshold.",
+        "ES2": "At least one anomaly is recorded and no declared change-detection threshold has been met.",
+        "ES3": "The recorded anomalies have met or exceeded a declared change-detection threshold.",
         "ES4": "Propagation from one component or agent to another is observed and its pathway is not identified.",
         "ES5": "The propagation pathway is identified and the scope is not yet bounded with containment verified.",
         "ES6": "The scope is bounded and containment is verified.",

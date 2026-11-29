@@ -1,7 +1,7 @@
 package corpusreaders
 
-// The evidence-state codes are the vocabulary registry's values, in order, so
-// the Go reader and the term cannot drift apart. The Python reader's table of
+// The Go reader's evidence-state codes are the vocabulary registry's values,
+// in order, and every code has an entry condition. The Python reader's table of
 // entry conditions is held to the registry by its corpus tests.
 
 import (
