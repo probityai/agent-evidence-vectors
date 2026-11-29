@@ -37,7 +37,7 @@ regen() {
 }
 TMPDIR_CR=$(mktemp -d)
 step cr-vectors-regenerate regen
-mkdir -p /tmp/catch-record-out
-cp "$root/crates/catch-record/Cargo.lock" /tmp/catch-record-out/ 2>/dev/null
+mkdir -p "$root/box-out"
+cp "$root/crates/catch-record/Cargo.lock" "$root/box-out/"
 echo "STEPS overall=$fail total=$total failed=$fail"
 exit "$fail"
