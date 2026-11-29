@@ -134,9 +134,30 @@ def test_readme_table_is_the_registry_entry_conditions() -> None:
     assert dict(table) == _term()["entry_conditions"]
 
 
+def test_a_threshold_of_zero_is_forced(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A reader that accepts a declared threshold of zero reads a record with no anomaly as ES3:
+    reject-threshold-zero fails it, where the negative count of reject-record-malformed does not."""
+    record = _records()["reject-threshold-zero"]
+    assert reader._first_failure(record, frozenset()) == "record_malformed"
+    original = reader._malformed
+
+    def accepts_zero(candidate: dict[str, Any]) -> bool:
+        seen = candidate.get("observations")
+        if isinstance(seen, dict) and seen.get("changeThreshold") == 0:
+            candidate = {**candidate, "observations": {**seen, "changeThreshold": 1}}
+        return bool(original(candidate))
+
+    monkeypatch.setattr(reader, "_malformed", accepts_zero)
+    assert reader._first_failure(record, frozenset()) is None
+    assert reader._first_failure(_records()["reject-record-malformed"], frozenset()) == (
+        "record_malformed")
+
+
 def test_a_count_at_the_threshold_meets_it() -> None:
     """ES3's condition is met at the threshold, not only past it: the corpus forces the two
-    readings apart, and no text that describes the codes says a threshold is crossed."""
+    readings apart. No text scanned here says a threshold is crossed: the term's definition, check,
+    value definitions and entry conditions, the Python and Go readers, this corpus's README,
+    generator and manifest, the incident-response guide and the term page."""
     manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))
     at = {entry["id"]: entry["expected"] for entry in manifest["vectors"]}
     assert at["allow-es3-at-threshold"] == {"decision": "allow", "reason": "state_supported"}
@@ -147,7 +168,12 @@ def test_a_count_at_the_threshold_meets_it() -> None:
         seen = record["observations"]
         assert seen["anomaliesRecorded"] == seen["changeThreshold"]
     term = _term()
-    texts = [term["definition"], *term["value_definitions"].values(),
+    repo = ROOT.parents[1]
+    files = [ROOT / "README.md", ROOT / "gen_vectors.py", ROOT / "MANIFEST.json",
+             repo / "corpusreaders" / "evidencestate.go",
+             repo / "packages" / "vocabulary" / "docs" / "incident-response.md",
+             repo / "pages" / "vocab" / "v1" / "evidence_state" / "index.html"]
+    texts = [term["definition"], term["check"], *term["value_definitions"].values(),
              *term["entry_conditions"].values(), reader.__doc__ or "",
-             (ROOT / "README.md").read_text(encoding="utf-8")]
+             *(path.read_text(encoding="utf-8") for path in files)]
     assert not [text for text in texts if re.search(r"\bcross(?:es|ed|ing)?\b", text, flags=re.I)]

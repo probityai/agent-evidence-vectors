@@ -74,7 +74,7 @@ A record that passes all eight is `allow`, reason `state_supported`.
 Each denied case fails exactly its named check, and every code from `ES0` to `ES8` has
 an accepting control. Two cases sit at the threshold: five anomalies against a threshold of
 five are `ES3` (`allow-es3-at-threshold`), and the same record declared `ES2` is understated
-(`reject-es2-at-threshold`), so a reader that takes `ES3` only above the threshold fails both. Counts are in `MANIFEST.json`.
+(`reject-es2-at-threshold`), so a reader that takes `ES3` only above the threshold fails both. A declared threshold of zero, which a record with no anomaly would meet, is malformed (`reject-threshold-zero`), so a reader that accepts it fails. Counts are in `MANIFEST.json`.
 
 ## Synthetic, and labelled so
 

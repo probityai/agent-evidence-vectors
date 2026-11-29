@@ -115,6 +115,10 @@ def _denied() -> list[Case]:
         ("reject-record-malformed", build("reject-record-malformed", "ES2",
                                           {"anomaliesRecorded": -1}),
          "deny", "record_malformed", "a negative anomaly count"),
+        ("reject-threshold-zero", build("reject-threshold-zero", "ES3",
+                                        {"anomaliesRecorded": 0, "changeThreshold": 0}),
+         "deny", "record_malformed", "a declared threshold of zero, which a record with no "
+         "anomaly would meet"),
         ("reject-state-unregistered", build("reject-state-unregistered", "ES9", es6),
          "deny", "evidence_state_unregistered", "a code the vocabulary does not define"),
         ("reject-pathway-without-propagation",
@@ -136,8 +140,8 @@ def _denied() -> list[Case]:
          "coverage nobody measured"),
         ("reject-es3-below-threshold",
          build("reject-es3-below-threshold", "ES3", {"anomaliesRecorded": 4}),
-         "deny", "evidence_state_unsupported", "four anomalies declared past a threshold of "
-         "five"),
+         "deny", "evidence_state_unsupported", "four anomalies declared as meeting a threshold "
+         "of five"),
         ("reject-es6-containment-unverified",
          build("reject-es6-containment-unverified", "ES6", {**es6, "containmentVerified": False}),
          "deny", "evidence_state_unsupported", "the scope declared bounded and contained with "
