@@ -21,15 +21,23 @@ import (
 	"testing"
 )
 
-// attackLines calls each for every line of the fixture file name and fails the test
-// when the file cannot be read to its end: a read error or an over-long line ends a
-// scan early, and a comparison that silently stopped would read as agreement.
-func attackLines(t *testing.T, name string, each func(line []byte)) {
+// attackDir is the fixture directory; an unset variable fails the test, so no read
+// ever falls back to the working directory.
+func attackDir(t *testing.T) string {
 	t.Helper()
 	dir := os.Getenv("AEV_W42_ATTACK")
 	if dir == "" {
 		t.Fatal("AEV_W42_ATTACK is not set: the fixtures were not generated")
 	}
+	return dir
+}
+
+// attackLines calls each for every line of the fixture file name and fails the test
+// when the file cannot be read to its end: a read error or an over-long line ends a
+// scan early, and a comparison that silently stopped would read as agreement.
+func attackLines(t *testing.T, name string, each func(line []byte)) {
+	t.Helper()
+	dir := attackDir(t)
 	f, err := os.Open(filepath.Join(dir, name)) // #nosec G304 -- a test reading its own fixtures
 	if err != nil {
 		t.Fatal(err)
@@ -151,7 +159,7 @@ func attackRecord(t *testing.T, line []byte) attackCase {
 // for each suite; the comparison must reach every one of them.
 func attackRecordCounts(t *testing.T) map[string]int {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join(os.Getenv("AEV_W42_ATTACK"), "records-count.json")) // #nosec G304 -- the test's own fixture
+	b, err := os.ReadFile(filepath.Join(attackDir(t), "records-count.json")) // #nosec G304 -- the test's own fixture
 	if err != nil {
 		t.Fatal(err)
 	}
