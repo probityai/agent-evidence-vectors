@@ -300,12 +300,21 @@ def the_command_line_exits_as_documented() -> None:
             code = SP.main(["sibling-pins.py", *argv])
         return code, out.getvalue()
 
+    def usage_of(*argv: str) -> str:
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            SP.main(["sibling-pins.py", *argv])
+        return err.getvalue()
+
     code, out = run("get", "probity")
     assert code == 0 and SP.COMMIT.match(out.strip()), (code, out)
     assert run("get", "nobody")[0] == 2
     assert run("set", "nobody", PIN)[0] == 2
     assert run("bogus")[0] == 2
     assert run()[0] == 2
+    for bad_argv in ((), ("bogus",)):
+        text = usage_of(*bad_argv)
+        assert all(verb in text for verb in ("get NAME", "set NAME COMMIT", "lint [ROOT]")), text
     code, out = run("lint")
     assert code == 0 and "0 finding(s)" in out, out
     bad = tree({"w.yml": workflow(checkout("probityai/probity", None))})

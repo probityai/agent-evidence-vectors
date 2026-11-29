@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Hold every sibling repository this repository's CI reads to one pinned commit.
 
-    sibling-pins.py get NAME            print the commit sibling-pins.toml pins for NAME
-    sibling-pins.py set NAME COMMIT     write COMMIT as NAME's pin (the canary's roll)
-    sibling-pins.py lint [ROOT]         refuse an unpinned sibling input in a workflow or action
+Usage: see USAGE below (kept out of the docstring so ``python -OO`` still prints it).
 
 WHY THIS EXISTS. ci__python checked out probityai/probity with no ``ref:``, so it read the
 sibling's default-branch head. On 28 Nov 2026 one probity commit (probityai/probity#467) named a
@@ -41,6 +39,10 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+USAGE = """\
+    sibling-pins.py get NAME            print the commit sibling-pins.toml pins for NAME
+    sibling-pins.py set NAME COMMIT     write COMMIT as NAME's pin (the canary's roll)
+    sibling-pins.py lint [ROOT]         refuse an unpinned sibling input in a workflow or action"""
 ROOT = Path(__file__).resolve().parent.parent
 PINS = "sibling-pins.toml"
 STEP_ID = "sibling-pins"
@@ -281,7 +283,7 @@ def main(argv: list[str]) -> int:
     except Unreadable as exc:
         print(f"sibling-pins: could not run: {exc}", file=sys.stderr)
         return 2
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
+    print(USAGE, file=sys.stderr)
     return 2
 
 
