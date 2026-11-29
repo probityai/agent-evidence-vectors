@@ -13,7 +13,7 @@ under test (the `rfc8785` package), and every signature by `cryptography`, so
 the vectors do not take their verdicts from the code they check.
 
 Output is deterministic (ed25519 signatures are deterministic).
-Run: uv run --group dev python gen_vectors.py ../rule-vectors.json
+Run: uv run --locked --extra dev python -I gen_vectors.py ../rule-vectors.json
 """
 
 from __future__ import annotations
@@ -248,10 +248,13 @@ add("r33_invalid_utf8", ["P1", "P3"], "reject", env(BASE.replace(b'"Handle"', b'
 add("r34_raw_control_char", ["P1", "P3"], "reject", env(BASE.replace(b'"Handle"', b'"H\x01andle"')), "a raw U+0001")
 # U+FF61 sorts after U+1F600 by UTF-16 code unit (0xFF61 > 0xD83D) and before it by code
 # point. RFC 8785 orders by UTF-16 code unit, so the code-point order is not canonical.
+# The names are not ASCII either, and the walk for N1 runs before P3 (RULES.md, Order), so
+# N1 answers. Once N1 holds every name is ASCII, where the two orders agree; r28 pins P3's
+# member order on ASCII names.
 names_cp = '{"\uff61":2,"\U0001f600":1}'
 names_u16 = rfc8785.dumps({"\U0001f600": 1, "\uff61": 2}).decode()
 assert names_u16 != names_cp
-add("r35_code_point_member_order", ["P3"], "reject", env(names_cp.encode()), "members in code-point, not UTF-16, order")
+add("r35_code_point_member_order", ["N1", "P3"], "reject", env(names_cp.encode()), "non-ASCII members in code-point, not UTF-16, order; N1 answers first")
 
 # ------------------------------------------------------------------ reject: member names
 add("r36_name_long_s", ["N1"], "reject", env(jcs_with({"time\u017ftamp": "x"})), "U+017F in a name")

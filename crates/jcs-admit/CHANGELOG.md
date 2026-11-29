@@ -7,6 +7,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## 0.1.5
 
+0.1.4 was never published to crates.io; 0.1.5 is the first release that carries its changes,
+listed under 0.1.4 below.
+
 ### Added
 
 - `admit_value_with` and `Value`: the admitted document's tree and its canonical bytes from one

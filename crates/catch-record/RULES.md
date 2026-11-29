@@ -49,6 +49,8 @@ base64 is decoded, and the payload is read only after the signature holds.
   accepted lexical form: no whitespace, members in UTF-16 code-unit order, no repeated member, the RFC 8785 string
   escapes only (the short forms, lower-case `\u00xx` for U+0000 to U+001F except the short forms, everything else
   raw, U+007F and U+2028 included), integers in plain decimal, nothing after the object.
+  The walk for N1 runs first, so every name P3 orders is ASCII, where UTF-16 code-unit order and code-point
+  order agree.
 - **P4.** Every value is a string, an integer, a boolean, an array or an object. `null` and any number with a fraction
   or exponent are refused at every depth. `1.0` and `1e2` are refused, though their values are integers.
 - **P5.** Every integer has magnitude at most 2^53 - 1 (9007199254740991). 2^53 and -(2^53) are refused.

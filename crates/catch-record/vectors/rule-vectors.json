@@ -473,8 +473,9 @@
   {
    "envelope_b64": "eyJwYXlsb2FkIjoiZXlMdnZhRWlPaklzSXZDZm1JQWlPakY5IiwicGF5bG9hZFR5cGUiOiJhcHBsaWNhdGlvbi92bmQucHJvYml0eS5jYXRjaC1yZWNvcmQudjIranNvbiIsInNpZ25hdHVyZXMiOlt7ImtleWlkIjoiZml4dHVyZS1rZXkiLCJzaWciOiJyNmdZZTFwSFZUaWhYQ2tIUXlvbkcwNEs2MmhYTTJxYVIxb25NRkZwQUZLNmFTSlF1dkhQVFNrTHdhakh3WGZxUkpwS1RJYWN5TXBjK0FCeHpuelVCdz09In1dfQ==",
    "id": "r35_code_point_member_order",
-   "note": "members in code-point, not UTF-16, order",
+   "note": "non-ASCII members in code-point, not UTF-16, order; N1 answers first",
    "rules": [
+    "N1",
     "P3"
    ],
    "want": "reject"
