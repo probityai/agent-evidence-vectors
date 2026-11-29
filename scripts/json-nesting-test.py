@@ -391,16 +391,16 @@ def row_differences(rows: list[dict[str, Any]]) -> list[str]:
     for index, row in enumerate(rows):
         data = document(row)
         label = row.get("note", f"row {index}")
-        valid_utf8 = True
+        text: str | None
         try:
             text = data.decode("utf-8")
         except UnicodeDecodeError:
-            valid_utf8 = False
-        if valid_utf8 and reference_depth(data) != row["depth"]:
+            text = None
+        if text is not None and reference_depth(data) != row["depth"]:
             out.append(
                 f"{label}: the reference counts {reference_depth(data)}, the row {row['depth']}"
             )
-        if valid_utf8 and strictjson.nesting_depth(text) != row["depth"]:
+        if text is not None and strictjson.nesting_depth(text) != row["depth"]:
             out.append(
                 f"{label}: strictjson.nesting_depth gives {strictjson.nesting_depth(text)}, "
                 f"the row says {row['depth']}"
