@@ -1700,6 +1700,8 @@ jobs:
         run: bash scripts/prepush-commit-msg-test.sh
       - name: the pre-push hook runs the pushed commit's own identity scanner and rules
         run: bash scripts/prepush-own-scanner-test.sh --mutate
+      - name: the pre-push hook gates the pushed revision, not the working tree
+        run: bash scripts/prepush-isolation-test.sh
       - name: required native providers bind real tools and refuse unsafe archives
         run: .venv/bin/python -B scripts/native-provider-test.py
       - name: setup-go selects the declared workspace file before dependent commands
