@@ -55,7 +55,7 @@ def _positive() -> list[dict[str, Any]]:
              [OPERATOR, entry("public", "2026-03-12T00:00:00Z", "day", "urn:example:report:2")],
              {"operator": [0, 52260], "public": [DAY, 3 * DAY]}),
         # Dated only to March: [1 March, 1 April). At least 0; less than 1 April minus 10 March,
-        # 22 days. The coarser date widens the lag instead of fixing it at one day.
+        # 22 days. The coarser date widens the lag; it does not fix it at one day.
         lags("a-date-to-the-month-widens-the-lag", ON_10_MARCH,
              [entry("public", "2026-03-01T00:00:00Z", "month", "urn:example:report:2")],
              {"public": [0, 22 * DAY]}),
