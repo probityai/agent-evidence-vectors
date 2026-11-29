@@ -16,6 +16,9 @@ step() {
   [ "$rc" -eq 0 ] || fail=$((fail + 1))
 }
 root=$(pwd)
+# A rustup toolchain in the home directory, where the cluster and most hosts keep it.
+case ":$PATH:" in *":$HOME/.cargo/bin:"*) ;; *) export PATH="$HOME/.cargo/bin:$PATH" ;; esac
+cargo --version && rustc --version
 export CARGO_TERM_COLOR=never GOWORK=off
 cd "$root/crates/jcs-admit" || exit 2
 step jcs-fmt cargo fmt --check
