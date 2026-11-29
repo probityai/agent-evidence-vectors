@@ -383,3 +383,22 @@ condition = "AND"
 paths = ['''(^|/)corpora/vectors-ocsf-decision/source/SAMPLE-OUTPUT-PROVENANCE\.md$''']
 regexTarget = "line"
 regexes = ['''// verify: provenance_key(_rotated)? += QWlJZGVudGl0eS1kZW1vLXByb3ZlbmFuY2Uta2V5LTIwMjYtMTAtMDEt(YQ|Yg)==$''']
+
+[[allowlists]]
+description = "Signed-note verifier keys and the two upstream-published test private keys in the c2sp-witness corpus"
+# A vkey (c2sp.org/signed-note) is name+hex key ID+base64(type || public key): public by definition. The match must
+# start at a vkey field or a *_VKEY constant and the name part holds no plus, so a PRIVATE+KEY string is still
+# reported under any name. The one reject case whose name holds a plus (vkey-name-with-plus) is allowed by
+# exact value. The two
+# PRIVATE+KEY strings are golang.org/x/mod sumdb/note's PeterNeumann test key and transparency-dev/formats' Wit1 test
+# key, each published in that project's test file; they are allowed by exact value only. AND: only this corpus.
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^corpora/vectors-c2sp-witness/(upstream\.py|cases/[^/]+/case\.json)$''']
+regexTarget = "match"
+regexes = [
+  '''^"?(?:vkey|[A-Z0-9_]*_VKEY)["']?\s*[:=]\s*["'][^"'+\s]+\+[0-9a-f]{8}\+[A-Za-z0-9+/]+={0,2}["']$''',
+  '''^"?vkey"\s*:\s*"Peter\+Neumann\+c74f20a3\+ARpc2QcUPDhMQegwxbzhKqiBfsVkmqq/LDE4izWy10TW"$''',
+  '''^PETER_SKEY\s*=\s*"PRIVATE\+KEY\+PeterNeumann\+c74f20a3\+AYEKFALVFGyNhPJEMzD1QIDr\+Y7hfZx09iUvxdXHKDFz"$''',
+  '''^ED_WIT1_SKEY\s*=\s*"PRIVATE\+KEY\+Wit1\+55ee4561\+AeadRiG7XM4XiieCHzD8lxysXMwcViy5nYsoXURWGrlE"$''',
+]
