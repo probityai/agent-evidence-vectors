@@ -206,7 +206,11 @@ def every_page_of_jobs_is_read() -> None:
     malformed.__class__ = type(
         "NoJobsKey",
         (FakeAPI,),
-        {"__call__": lambda self, m, u: (200, {}) if "/jobs" in u else FakeAPI.__call__(self, m, u)},
+        {
+            "__call__": lambda self, m, u: (
+                (200, {}) if "/jobs" in u else FakeAPI.__call__(self, m, u)
+            )
+        },
     )
     code, said = run(malformed)
     assert code == 2 and not malformed.cancelled and "not judged" in said[-1], said
