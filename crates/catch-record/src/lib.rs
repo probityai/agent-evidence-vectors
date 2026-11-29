@@ -275,7 +275,9 @@ fn walk(value: &Value) -> Result<(), Refusal> {
 fn payload_refusal(e: jcs_admit::Error) -> Refusal {
     use jcs_admit::Error as J;
     match e {
-        J::StringNotScalar { .. } => Refusal::new(Rule::P1, "a string is not Unicode scalar values"),
+        J::StringNotScalar { .. } => {
+            Refusal::new(Rule::P1, "a string is not Unicode scalar values")
+        }
         J::NonIntegerNumber { .. } => Refusal::new(Rule::P4, "a number is not an integer"),
         J::UnsafeInteger { .. } | J::NonFiniteNumber { .. } | J::InexactNumber { .. } => {
             Refusal::new(Rule::P5, "an integer is outside +/-(2^53 - 1)")
@@ -322,9 +324,15 @@ fn read_envelope(bytes: &[u8]) -> Result<EnvelopeText, Refusal> {
             ("payload", Value::Str(s)) => payload = Some(s),
             ("payloadType", Value::Str(s)) => payload_type = Some(s),
             ("signatures", Value::Array(entries)) => sigs = Some(read_signatures(entries)?),
-            ("payload" | "payloadType", _) => return Err(bad("payload or payloadType is not a string")),
+            ("payload" | "payloadType", _) => {
+                return Err(bad("payload or payloadType is not a string"))
+            }
             ("signatures", _) => return Err(bad("signatures is not an array")),
-            _ => return Err(bad("the envelope has a member other than payload, payloadType and signatures")),
+            _ => {
+                return Err(bad(
+                    "the envelope has a member other than payload, payloadType and signatures",
+                ))
+            }
         }
     }
     match (payload, payload_type, sigs) {
@@ -355,8 +363,14 @@ fn read_signatures(entries: Vec<Value>) -> Result<Vec<String>, Refusal> {
             match (name.as_str(), v) {
                 ("sig", Value::Str(s)) => sig = Some(s),
                 ("keyid", Value::Str(_) | Value::Null) => {}
-                ("sig" | "keyid", _) => return Err(bad("sig is not a string, or keyid is not a string or null")),
-                _ => return Err(bad("a signature entry has a member other than keyid and sig")),
+                ("sig" | "keyid", _) => {
+                    return Err(bad("sig is not a string, or keyid is not a string or null"))
+                }
+                _ => {
+                    return Err(bad(
+                        "a signature entry has a member other than keyid and sig",
+                    ))
+                }
             }
         }
         out.push(sig.ok_or_else(|| bad("a signature entry has no sig"))?);

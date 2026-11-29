@@ -60,7 +60,11 @@ fn every_vector_gets_its_verdict_and_a_listed_rule() {
     let d = doc();
     let pk = key(&d);
     let vectors = d["vectors"].as_array().expect("vectors");
-    assert!(vectors.len() >= 100, "the vector file shrank: {}", vectors.len());
+    assert!(
+        vectors.len() >= 100,
+        "the vector file shrank: {}",
+        vectors.len()
+    );
     let mut failures = Vec::new();
     let mut refused_by = BTreeSet::new();
     for v in vectors {
@@ -78,12 +82,15 @@ fn every_vector_gets_its_verdict_and_a_listed_rule() {
         match (want, verify_envelope(&envelope, &pk)) {
             ("accept", Ok(ok)) => {
                 // What came back is the exact payload the envelope carries.
-                let outer: Value = serde_json::from_slice(&envelope).expect("accept vector is JSON");
+                let outer: Value =
+                    serde_json::from_slice(&envelope).expect("accept vector is JSON");
                 let carried = STANDARD
                     .decode(outer["payload"].as_str().expect("payload"))
                     .expect("payload base64");
                 if ok.payload() != carried.as_slice() {
-                    failures.push(format!("{id}: returned bytes differ from the signed payload"));
+                    failures.push(format!(
+                        "{id}: returned bytes differ from the signed payload"
+                    ));
                 }
             }
             ("reject", Err(refusal)) => {
@@ -96,15 +103,25 @@ fn every_vector_gets_its_verdict_and_a_listed_rule() {
                     ));
                 }
             }
-            ("accept", Err(refusal)) => failures.push(format!("{id}: want accept, refused: {refusal}")),
+            ("accept", Err(refusal)) => {
+                failures.push(format!("{id}: want accept, refused: {refusal}"))
+            }
             ("reject", Ok(_)) => failures.push(format!("{id}: want reject, accepted")),
             (other, _) => failures.push(format!("{id}: unknown want {other:?}")),
         }
     }
-    assert!(failures.is_empty(), "{} vector(s) failed:\n{}", failures.len(), failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} vector(s) failed:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
     // Every rule is the answer for at least one vector, so no rule is untested.
     for rule in ALL_RULES {
-        assert!(refused_by.contains(rule.code()), "no vector is refused under {rule}");
+        assert!(
+            refused_by.contains(rule.code()),
+            "no vector is refused under {rule}"
+        );
     }
 }
 
@@ -119,7 +136,9 @@ fn a_flipped_signature_bit_is_refused_for_every_accept_vector() {
         if v["want"] != "accept" {
             continue;
         }
-        let envelope = STANDARD.decode(v["envelope_b64"].as_str().expect("b64")).expect("b64");
+        let envelope = STANDARD
+            .decode(v["envelope_b64"].as_str().expect("b64"))
+            .expect("b64");
         let mut outer: Value = serde_json::from_slice(&envelope).expect("json");
         let sig = outer["signatures"][0]["sig"].as_str().expect("sig");
         let mut raw = STANDARD.decode(sig).expect("sig b64");
@@ -140,7 +159,9 @@ fn check_payload_agrees_with_the_payload_vectors() {
     let d = doc();
     let pk = key(&d);
     for v in d["vectors"].as_array().expect("vectors") {
-        let envelope = STANDARD.decode(v["envelope_b64"].as_str().expect("b64")).expect("b64");
+        let envelope = STANDARD
+            .decode(v["envelope_b64"].as_str().expect("b64"))
+            .expect("b64");
         let full = verify_envelope(&envelope, &pk);
         let payload_rule = match &full {
             Ok(_) => None,
@@ -148,8 +169,15 @@ fn check_payload_agrees_with_the_payload_vectors() {
             Err(r) => Some(r.rule()),
         };
         let outer: Value = serde_json::from_slice(&envelope).expect("json");
-        let payload = STANDARD.decode(outer["payload"].as_str().expect("payload")).expect("b64");
-        assert_eq!(check_payload(&payload).err().map(|r| r.rule()), payload_rule, "{}", v["id"]);
+        let payload = STANDARD
+            .decode(outer["payload"].as_str().expect("payload"))
+            .expect("b64");
+        assert_eq!(
+            check_payload(&payload).err().map(|r| r.rule()),
+            payload_rule,
+            "{}",
+            v["id"]
+        );
     }
 }
 
@@ -162,7 +190,9 @@ fn a_wrong_pinned_key_refuses_every_accept_vector() {
         if v["want"] != "accept" {
             continue;
         }
-        let envelope = STANDARD.decode(v["envelope_b64"].as_str().expect("b64")).expect("b64");
+        let envelope = STANDARD
+            .decode(v["envelope_b64"].as_str().expect("b64"))
+            .expect("b64");
         let refusal = verify_envelope(&envelope, &pk).expect_err("another key must not verify");
         assert_eq!(refusal.rule(), Rule::E3, "{}", v["id"]);
     }
@@ -182,7 +212,10 @@ fn refusals_print_rule_and_version() {
 #[test]
 fn an_oversized_envelope_is_refused_before_parsing() {
     let big = vec![b' '; catch_record::MAX_ENVELOPE_BYTES + 1];
-    assert_eq!(verify_envelope(&big, &[0; 32]).expect_err("too big").rule(), Rule::E2);
+    assert_eq!(
+        verify_envelope(&big, &[0; 32]).expect_err("too big").rule(),
+        Rule::E2
+    );
 }
 
 #[test]
@@ -191,7 +224,9 @@ fn into_payload_returns_the_bytes() {
     let pk = key(&d);
     let first = &d["vectors"][0];
     assert_eq!(first["want"], "accept");
-    let envelope = STANDARD.decode(first["envelope_b64"].as_str().expect("b64")).expect("b64");
+    let envelope = STANDARD
+        .decode(first["envelope_b64"].as_str().expect("b64"))
+        .expect("b64");
     let ok = verify_envelope(&envelope, &pk).expect("control accepts");
     let copy = ok.payload().to_vec();
     assert_eq!(ok.into_payload(), copy);
