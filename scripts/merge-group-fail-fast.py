@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cancel a merge-group CI run at its first failed job, or once GitHub has dropped its group.
 
-    merge-group-fail-fast.py watch      run inside the fail_fast job of ci.yml (merge_group only)
+Usage: see USAGE below (kept out of the docstring so ``python -OO`` still prints it).
 
 WHY THIS EXISTS. The required check is ci-ok, which waits for every job of the run. A merge group
 whose first job failed after five minutes still held its runners until the slowest job finished,
@@ -36,6 +36,8 @@ import urllib.request
 from collections.abc import Callable
 from typing import Any
 
+USAGE = """\
+    merge-group-fail-fast.py watch      run inside the fail_fast job of ci.yml (merge_group only)"""
 API = "https://api.github.com"
 POLL_S = 20
 MAX_UNREAD = 15
@@ -97,7 +99,11 @@ def run_jobs(fetch: Fetch, repo: str, run_id: str) -> list[dict[str, Any]] | Non
         )
         if status != 200 or not isinstance(body, dict):
             return None
-        batch = body.get("jobs") or []
+        # A page without a jobs list is unread, never an empty page: an empty read would reset
+        # the unread count and let a malformed answer wait out the whole run as if it were clean.
+        batch = body.get("jobs")
+        if not isinstance(batch, list) or not all(isinstance(j, dict) for j in batch):
+            return None
         jobs += batch
         if len(batch) < 100:
             return jobs
@@ -155,7 +161,7 @@ def cancel(fetch: Fetch, repo: str, run_id: str, why: str, say: Callable[[str], 
 
 def main(argv: list[str]) -> int:
     if argv[1:] != ["watch"]:
-        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        print(USAGE, file=sys.stderr)
         return 2
     env = os.environ
     token = env.get("GITHUB_TOKEN", "")

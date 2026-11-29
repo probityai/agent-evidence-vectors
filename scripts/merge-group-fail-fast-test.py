@@ -198,6 +198,18 @@ def every_page_of_jobs_is_read() -> None:
         is None
     )
     assert FF.run_jobs(lambda m, u: (200, ["not", "a", "dict"]), REPO, RUN) is None
+    # A page whose jobs list is missing, null or malformed is unread, never an empty page.
+    for body in ({}, {"jobs": None}, {"jobs": "x"}, {"jobs": [job("a"), "not a job"]}):
+        assert FF.run_jobs(lambda m, u, b=body: (200, b), REPO, RUN) is None, body
+    code, said = run(FakeAPI([None]))
+    malformed = FakeAPI([[job(ME)]])
+    malformed.__class__ = type(
+        "NoJobsKey",
+        (FakeAPI,),
+        {"__call__": lambda self, m, u: (200, {}) if "/jobs" in u else FakeAPI.__call__(self, m, u)},
+    )
+    code, said = run(malformed)
+    assert code == 2 and not malformed.cancelled and "not judged" in said[-1], said
     endless = FF.run_jobs(lambda m, u: (200, {"jobs": first}), REPO, RUN)
     assert endless is None, "a listing that never ends must be unread, not looped on"
 
@@ -232,6 +244,13 @@ def main_needs_the_runner_environment() -> None:
     with quiet, mock.patch.dict(os.environ, {}, clear=True):
         assert FF.main(["x", "watch"]) == 2
         assert FF.main(["x"]) == 2
+    # A bad command line prints the usage even with no docstring (python -OO sets it to None).
+    for bad_argv in ([], ["bogus"], ["watch", "extra"]):
+        for doc in (FF.__doc__, None):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), mock.patch.object(FF, "__doc__", doc):
+                assert FF.main(["x", *bad_argv]) == 2
+            assert "merge-group-fail-fast.py watch" in err.getvalue(), (bad_argv, doc)
     env = {
         "GITHUB_TOKEN": "t",
         "GITHUB_REPOSITORY": REPO,
