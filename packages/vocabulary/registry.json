@@ -1,6 +1,6 @@
 {
   "source": "vocabulary.yaml",
-  "source_sha256": "a9c08e490feb9eab1f99183e58f81b1d2a904847453cfa6b16ba16ed9242239b",
+  "source_sha256": "ca0a57515eb58410e2964f0f99953ff2a60a93a14b4fe9cc136b6941240cb7ac",
   "term_uri_base": "https://w3id.org/agent-evidence/vocab/v1/",
   "terms": {
     "acceptance_observed": {

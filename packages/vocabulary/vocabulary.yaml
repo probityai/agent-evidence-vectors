@@ -171,6 +171,20 @@ meta:
     response_function, control_failure_posture, response_decision and
     witness_scope and does not redefine them. The incident_response section also
     adds the notification value to response_function.
+    Version 0.10.0 adds, beside the sections purpose names above, two
+    things that are proposed and list no issuer. known_from, in
+    evidence_dimensions, is the earliest time a named party is recorded as
+    knowing of an event, with the precision of that time and the record that
+    dates it; read against the occurred time it gives that party's
+    knowledge lag, and vectors/known-from holds 21 synthetic cases for it,
+    14 of them refusals. evidence_state gains entry_conditions, one per
+    code, beside its value_definitions, which do not change, and its check
+    now states the three contradictory observations a verifier refuses
+    before it derives a code. No published identifier moved and no case of a
+    published corpus changed: the conditions are the ones the reference
+    reader of vectors-evidence-state already applies, and that corpus
+    already refuses the three contradictions, so an implementation that
+    passed it still passes.
   opencre_links: >
     A term whose definition states a requirement that one of OpenCRE's Common
     Requirements organizes carries an opencre list. Each item names the CRE by
