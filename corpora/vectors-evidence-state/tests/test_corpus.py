@@ -135,8 +135,8 @@ def test_readme_table_is_the_registry_entry_conditions() -> None:
 
 
 def test_the_check_names_the_checks_in_the_readers_order() -> None:
-    """The reader refuses a malformed record before it looks at the observations' consistency, and the
-    term's check text says so in that order."""
+    """The reader refuses a malformed record before it looks at the observations' consistency,
+    and the term's check text says so in that order."""
     check = " ".join(_term()["check"].split())
     assert check.index("below one") < check.index("contradict")
 
