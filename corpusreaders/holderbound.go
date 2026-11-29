@@ -492,16 +492,32 @@ func (holderBound) Judge(dir string, raw []byte) (*Result, error) {
 	return result, nil
 }
 
+// hbReadRecord is the record this reader judges from the bytes of a record
+// file: nil when they do not decode under decodeStrictJSON or are not an object.
+func hbReadRecord(body []byte) map[string]any {
+	var record map[string]any
+	if value, err := decodeStrictJSON(body); err == nil {
+		record, _ = value.(map[string]any)
+	}
+	return record
+}
+
+// hbDecideBytes is this reader's answer for the bytes of one record file, the
+// answer holderbound.verify gives in Python.
+func hbDecideBytes(body []byte) scDecision {
+	if record := hbReadRecord(body); record != nil {
+		return hbDecide(record)
+	}
+	return scDecision{Decision: "reject", Reason: "record_malformed"}
+}
+
 func hbJudgeMember(caseDir string, v hbVector) []string {
 	findings := acFileFindings(caseDir, v.Files)
 	body, err := readIn(caseDir, "record.json")
 	if err != nil {
 		return append(findings, "record.json cannot be read")
 	}
-	var record map[string]any
-	if value, err := decodeStrictJSON(body); err == nil {
-		record, _ = value.(map[string]any)
-	}
+	record := hbReadRecord(body)
 	if !reflect.DeepEqual(hbRetain(record), v.Retained) {
 		findings = append(findings, "retained fields: the record gives something other than the manifest declares")
 	}

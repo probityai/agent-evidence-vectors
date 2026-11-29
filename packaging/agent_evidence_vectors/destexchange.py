@@ -49,13 +49,12 @@ from typing import Any
 
 from agent_evidence_vectors.monitorcoverage import _fixture_error, _validated_entries, run_corpus
 
-from . import a2ajcs
+from . import a2ajcs, strictjson
 from .actormarker import (
     Malformed,
     _ed25519_verify,
     _external_answer,
     _is_time,
-    _load,
     _need,
     _seconds,
     _sha,
@@ -64,6 +63,13 @@ from .actormarker import (
     decode,
     signing_input,
 )
+
+
+def _load(path: Path) -> Any:
+    """A record or trust bundle, read as ``decodeStrictJSON`` reads it in the Go reader
+    (``corpusreaders/JSON-NESTING.md``, ``corpusreaders/JSON-NUMBERS.md``)."""
+    return strictjson.loads_record(path.read_bytes())
+
 
 SUITE = "destination-narrowed-exchange/v1"
 CONTRACT_ID = (

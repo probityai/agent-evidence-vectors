@@ -101,7 +101,9 @@ put into the token profile's decoder.
 | token | `strictjson.loads` with `parse_int` and `parse_float` | `decodeJSONNumbers` (`pyjson.go`) |
 
 The readers of holder-bound-credential, identity-assurance-levels and
-destination-narrowed-exchange read the double profile in both languages.
+destination-narrowed-exchange read the double profile in both languages, through the
+record entries `strictjson.loads_record` and `decodeStrictJSON`. Those two entries also hold
+the nesting rule of `JSON-NESTING.md`; `strictjson.loads` alone does not.
 
 ## 6. How the readers are held to this file
 

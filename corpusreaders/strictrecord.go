@@ -34,6 +34,10 @@ import (
 // the double profile reads. It is MAX_INTEGER_DIGITS in strictjson.py.
 const maxIntegerDigits = 4300
 
+// maxNestingDepth is the rule of JSON-NESTING.md: the deepest a record's arrays
+// and objects may nest. It is MAX_NESTING_DEPTH in strictjson.py.
+const maxNestingDepth = 128
+
 // A value whose first digit stands at the place 10^doubleDecadesUp or higher
 // is past every double, and one whose first digit stands below
 // 10^-doubleDecadesDown rounds to zero, so those tokens are decided from the
@@ -50,6 +54,9 @@ var (
 	errNumberNotFinite = errors.New("number-not-finite")
 	// errIntegerTooLong is rule D2.
 	errIntegerTooLong = errors.New("integer-too-long")
+	// errNestingTooDeep is the rule of JSON-NESTING.md: a document whose
+	// arrays and objects nest more than maxNestingDepth deep.
+	errNestingTooDeep = errors.New("nesting-too-deep")
 	// errLoneSurrogate refuses a string or member name holding a surrogate
 	// escape that is not half of a pair.
 	errLoneSurrogate = errors.New("corpora: a string holds a lone surrogate escape")
@@ -58,7 +65,7 @@ var (
 // decodeStrictJSON reads bytes a reader did not write under the double profile.
 // It is the Go twin of the Python readers' strictjson.loads called with no
 // number hook, and refuses, before any field is read, everything that refuses:
-// bytes that are not UTF-8, a string or member name holding a lone surrogate
+// bytes that are not UTF-8, arrays and objects nested past maxNestingDepth, a string or member name holding a lone surrogate
 // escape (encoding/json folds each to U+FFFD, so two distinct names would read
 // as one), a repeated member, and a number the double profile has no reading
 // for. A number it admits stays a json.Number, so a reader still tells the
@@ -67,6 +74,9 @@ var (
 func decodeStrictJSON(raw []byte) (any, error) {
 	if !utf8.Valid(raw) {
 		return nil, errors.New("corpora: the document is not valid UTF-8")
+	}
+	if nestingDepth(raw) > maxNestingDepth {
+		return nil, fmt.Errorf("%w: more than %d levels", errNestingTooDeep, maxNestingDepth)
 	}
 	if err := refuseLoneSurrogates(raw); err != nil {
 		return nil, err
@@ -187,6 +197,48 @@ func refuseOutsideDoubleProfile(value any) error {
 		}
 	}
 	return nil
+}
+
+// nestingDepth is the depth of JSON-NESTING.md, counted on the text before any
+// parser runs: the largest number of arrays and objects open at one point.
+// Outside a string a '[' or '{' opens a level and a ']' or '}' closes one; a
+// closer with no level open counts nothing, so no prefix of closers can hide
+// the levels after it. A string runs from a '"' outside a string to the next
+// '"' no backslash takes, and a backslash takes the byte after it. The scan
+// stops one level past maxNestingDepth, so text of any depth costs one pass and
+// never reaches encoding/json, whose own limit is 10000 levels.
+// strictjson.nesting_depth is the Python twin, step for step.
+func nestingDepth(raw []byte) int {
+	depth, deepest, inString := 0, 0, false
+	for i := 0; i < len(raw); i++ {
+		c := raw[i]
+		if inString {
+			switch c {
+			case '\\':
+				i++
+			case '"':
+				inString = false
+			}
+			continue
+		}
+		switch c {
+		case '"':
+			inString = true
+		case '[', '{':
+			depth++
+			if depth > deepest {
+				deepest = depth
+				if deepest > maxNestingDepth {
+					return deepest
+				}
+			}
+		case ']', '}':
+			if depth > 0 {
+				depth--
+			}
+		}
+	}
+	return deepest
 }
 
 // refuseLoneSurrogates scans the string tokens of raw JSON for a \uD800-\uDFFF

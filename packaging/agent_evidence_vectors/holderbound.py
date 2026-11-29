@@ -247,9 +247,9 @@ def _decode_proof(item: dict[str, Any]) -> Proof:
     if any(part is None for part in raw):
         return blank
     try:
-        header = strictjson.loads(raw[0].decode("utf-8"))  # type: ignore[union-attr]
-        claims = strictjson.loads(raw[1].decode("utf-8"))  # type: ignore[union-attr]
-    except (ValueError, UnicodeDecodeError):
+        header = strictjson.loads_record(raw[0])  # type: ignore[arg-type]
+        claims = strictjson.loads_record(raw[1])  # type: ignore[arg-type]
+    except ValueError:
         return blank
     if not isinstance(header, dict) or not isinstance(claims, dict) or "crit" in header:
         return blank
@@ -422,7 +422,7 @@ def judge(record: Record, skip: frozenset[str] = frozenset()) -> dict[str, str]:
 
 
 def _load(path: Path) -> Any:
-    return strictjson.loads(path.read_text(encoding="utf-8"))
+    return strictjson.loads_record(path.read_bytes())
 
 
 def verify(record_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:

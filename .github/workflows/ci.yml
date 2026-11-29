@@ -1772,6 +1772,12 @@ jobs:
       # have named it.
       - name: both number profiles hold against the grammar's vectors
         run: python3 scripts/json-number-grammar-test.py
+      # corpusreaders/JSON-NESTING.md is the depth rule of the record readers.
+      # The script builds documents of known depth, refuses vectors or a Python
+      # reader that drifted, and the go job's strictnesting_test.go holds the Go
+      # reader to the same file.
+      - name: the nesting rule holds against its vectors
+        run: python3 scripts/json-nesting-test.py
       # The corpus revision has one home, the newest heading in
       # vectors/CHANGES.md, and the manifest copies it. Before it was a field an
       # outside implementer read the suite NAME for it, because that was the only

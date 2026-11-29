@@ -292,16 +292,32 @@ func (identityAssurance) Judge(dir string, raw []byte) (*Result, error) {
 	return result, nil
 }
 
+// iaReadRecord is the record this reader judges from the bytes of a record
+// file: nil when they do not decode under decodeStrictJSON or are not an object.
+func iaReadRecord(body []byte) map[string]any {
+	var record map[string]any
+	if value, err := decodeStrictJSON(body); err == nil {
+		record, _ = value.(map[string]any)
+	}
+	return record
+}
+
+// iaDecideBytes is this reader's answer for the bytes of one record file, the
+// answer assurancelevels.verify gives in Python.
+func iaDecideBytes(body []byte) scDecision {
+	if record := iaReadRecord(body); record != nil {
+		return iaDecide(record)
+	}
+	return scDecision{Decision: "reject", Reason: "record_malformed"}
+}
+
 func iaJudgeMember(caseDir string, v iaVector) []string {
 	findings := acFileFindings(caseDir, v.Files)
 	body, err := readIn(caseDir, "record.json")
 	if err != nil {
 		return append(findings, "record.json cannot be read")
 	}
-	var record map[string]any
-	if value, err := decodeStrictJSON(body); err == nil {
-		record, _ = value.(map[string]any)
-	}
+	record := iaReadRecord(body)
 	if !reflect.DeepEqual(iaRetain(record), v.Retained) {
 		findings = append(findings, "retained fields: the record gives something other than the manifest declares")
 	}

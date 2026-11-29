@@ -28,6 +28,10 @@ with a fraction or an exponent is the nearest double, refused when that is not f
 that passes ``parse_int`` or ``parse_float`` reads the *token* profile for that class of token:
 nothing is refused here and its own encoder decides.
 
+A record reader calls :func:`loads_record`, which also holds the nesting rule of
+``corpusreaders/JSON-NESTING.md``: at most :data:`MAX_NESTING_DEPTH` levels of arrays and
+objects, counted on the text before the parser runs.
+
 The Go twin of the double profile is ``decodeStrictJSON`` in ``corpusreaders/strictrecord.go``;
 the Go twin of the token profile is ``decodeJSONNumbers``. Both languages are held to the
 vectors ``scripts/json-number-grammar-test.py`` writes from the grammar, and that script's
@@ -38,13 +42,17 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from typing import IO, Any
 
 __all__ = [
     "MAX_INTEGER_DIGITS",
+    "MAX_NESTING_DEPTH",
     "NotStrictJson",
     "load",
     "loads",
+    "loads_record",
+    "nesting_depth",
     "refuse_constant",
     "refuse_repeated",
 ]
@@ -53,6 +61,18 @@ __all__ = [
 #: figure CPython's own integer parser stops at by default, written down here so the Go reader
 #: can hold the same line and so an interpreter started with another limit reads no differently.
 MAX_INTEGER_DIGITS = 4300
+
+#: The deepest a record's arrays and objects may nest (``corpusreaders/JSON-NESTING.md``). It is
+#: ``maxNestingDepth`` in ``corpusreaders/strictrecord.go``. It sits far below the first point
+#: either language fails on its own: Go's ``encoding/json`` stops at 10000 levels, CPython's
+#: ``json`` near 10000, and this package's RFC 8785 canonicalizer near 500 under the default
+#: recursion limit.
+MAX_NESTING_DEPTH = 128
+
+#: The characters :func:`nesting_depth` acts on outside a string, and inside one: everything
+#: else it steps over. Outside a string a backslash is not JSON and counts nothing.
+_NESTING_MARKS = re.compile(r'["\[\]{}]')
+_STRING_MARKS = re.compile(r'["\\]')
 
 #: Digits converted per step in :func:`_exact_int`: below the smallest limit an interpreter
 #: can be configured with (640), so no setting of that limit changes what this module reads.
@@ -152,6 +172,63 @@ def loads(data: str | bytes | bytearray, *, parse_float: Any = None, parse_int: 
         # Bytes that are not text in a JSON encoding, or nesting deeper than the
         # interpreter's stack: the same refusal, never a crash a caller has to expect.
         raise NotStrictJson(str(exc) or type(exc).__name__, _text(data), 0) from None
+
+
+def nesting_depth(text: str) -> int:
+    """The depth of ``corpusreaders/JSON-NESTING.md``, counted on the text before any parser runs.
+
+    It is the largest number of arrays and objects open at one point. Outside a string ``[``
+    or ``{`` opens a level and ``]`` or ``}`` closes one; a closer with no level open counts
+    nothing. A string runs from a ``"`` outside a string to the next ``"`` no backslash takes,
+    and a backslash takes the character after it. The scan stops one level past
+    :data:`MAX_NESTING_DEPTH`. ``nestingDepth`` in ``corpusreaders/strictrecord.go`` is the Go
+    twin, step for step; the structural characters are ASCII and no UTF-8 multi-byte sequence
+    holds an ASCII byte, so counting code points here and bytes there counts the same.
+    """
+    depth = deepest = 0
+    at: int | None = 0
+    while at is not None and (mark := _NESTING_MARKS.search(text, at)) is not None:
+        c, at = mark.group(), mark.end()
+        if c == '"':
+            at = _past_string(text, at)
+        elif c in "[{":
+            depth += 1
+            if depth > deepest:
+                deepest = depth
+                if deepest > MAX_NESTING_DEPTH:
+                    return deepest
+        elif depth > 0:
+            depth -= 1
+    return deepest
+
+
+def _past_string(text: str, at: int) -> int | None:
+    """Where the string that opened just before ``at`` ends, or None when it never does."""
+    while (mark := _STRING_MARKS.search(text, at)) is not None:
+        if mark.group() == '"':
+            return mark.end()
+        at = mark.end() + 1  # a backslash takes the character after it
+    return None
+
+
+def loads_record(data: str | bytes | bytearray) -> Any:
+    """Read a record's bytes the way ``decodeStrictJSON`` in ``corpusreaders/strictrecord.go`` does.
+
+    Bytes must be UTF-8 (never the UTF-16 or UTF-32 :mod:`json` would detect on its own), the
+    text may nest at most :data:`MAX_NESTING_DEPTH` deep, and the rest is :func:`loads` with no
+    number hook: the double profile. The depth is refused before the parser runs, so neither the
+    parser's own limit nor the interpreter's recursion limit decides a deeper record.
+    """
+    if isinstance(data, str):
+        text = data
+    else:
+        try:
+            text = bytes(data).decode("utf-8")
+        except UnicodeDecodeError:
+            raise NotStrictJson("the document is not valid UTF-8", "", 0) from None
+    if nesting_depth(text) > MAX_NESTING_DEPTH:
+        raise NotStrictJson(f"nesting-too-deep: more than {MAX_NESTING_DEPTH} levels", "", 0)
+    return loads(text)
 
 
 def load(fp: IO[str] | IO[bytes]) -> Any:

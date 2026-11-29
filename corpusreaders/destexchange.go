@@ -718,17 +718,37 @@ func (destExchange) Judge(dir string, raw []byte) (*Result, error) {
 	return result, nil
 }
 
+// deReadRecord is the record this reader judges from the bytes of a record
+// file, read by decodeStrictJSON; a record that is not an object is nil.
+func deReadRecord(body []byte) (map[string]any, error) {
+	value, err := decodeStrictJSON(body)
+	if err != nil {
+		return nil, err
+	}
+	record, _ := value.(map[string]any)
+	return record, nil
+}
+
+// deDecideBytes is this reader's answer for the bytes of one record file, the
+// answer destexchange.verify gives in Python.
+func deDecideBytes(body []byte, trust map[string]any) scDecision {
+	record, err := deReadRecord(body)
+	if err != nil {
+		return scDecision{Decision: "reject", Reason: "record_malformed"}
+	}
+	return deDecide(record, trust)
+}
+
 func deJudgeMember(caseDir string, v deVector, trust map[string]any) []string {
 	findings := acFileFindings(caseDir, v.Files)
 	body, err := readIn(caseDir, "record.json")
 	if err != nil {
 		return append(findings, "record.json cannot be read")
 	}
-	value, err := decodeStrictJSON(body)
+	record, err := deReadRecord(body)
 	if err != nil {
 		return append(findings, "record.json does not parse: "+err.Error())
 	}
-	record, _ := value.(map[string]any)
 	retained := deRetain(record)
 	if !reflect.DeepEqual(retained, v.Retained) {
 		findings = append(findings, "retained fields: the record gives something other than the manifest declares")

@@ -231,7 +231,7 @@ def _sha(data: bytes) -> str:
 
 
 def _load(path: Path) -> Any:
-    return strictjson.loads(path.read_text(encoding="utf-8"))
+    return strictjson.loads_record(path.read_bytes())
 
 
 def verify(record_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
