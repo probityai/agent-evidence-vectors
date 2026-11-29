@@ -90,7 +90,36 @@ def _positive() -> list[dict[str, Any]]:
         lags("a-year-runs-to-the-start-of-the-next", ON_10_MARCH,
              [entry("public", "2027-01-01T00:00:00+00:00", "year", "urn:example:report:3")],
              {"public": [296 * DAY, 662 * DAY]}),
+        *_at_the_bounds(),
     ]
+
+
+#: The last second of year 9999 (UTC), dated to the second: [10000-01-01T00:00:00Z minus 1, the bound).
+LAST_SECOND = {"at": "9999-12-31T23:59:59Z", "precision": "second"}
+
+
+def _at_the_bounds() -> list[dict[str, Any]]:
+    """A window may end exactly at 10000-01-01T00:00:00Z and start exactly at 0001-01-01T00:00:00Z.
+
+    Each known window below ends at the bound and contains the last second of 9999, so it starts no later
+    than the occurred window and the lag is at least 0; it ends at the bound, one second after the occurred
+    window starts, so the lag is less than 1. A reader that refuses a window ending at the bound, or that
+    takes the end as the last instant inside it, refuses these.
+    """
+    cases = [lags(f"a-{precision}-window-may-end-at-the-bound", LAST_SECOND,
+                  [entry("operator", at, precision)], {"operator": [0, 1]})
+             for precision, at in (("second", "9999-12-31T23:59:59Z"), ("minute", "9999-12-31T23:59:00Z"),
+                                   ("hour", "9999-12-31T23:00:00Z"), ("day", "9999-12-31T00:00:00Z"),
+                                   ("month", "9999-12-01T00:00:00Z"), ("year", "9999-01-01T00:00:00Z"))]
+    # 23:59:59 at UTC+05:00 is 18:59:59 UTC on 31 December 9999, well inside the range: known in
+    # [18:59:59, 19:00:00), occurred in the day [31 December, the bound). At least 0; less than 19 hours.
+    cases.append(lags("a-positive-offset-near-the-bound-is-in-range", {"at": "9999-12-31T00:00:00Z", "precision": "day"},
+                      [entry("operator", "9999-12-31T23:59:59+05:00", "second")], {"operator": [0, 19 * 3600]}))
+    # Occurred in the first second of year 1 (UTC), [the lower bound, plus 1); known in year 1, [the lower
+    # bound, 1 January 2), 365 days, as year 1 is not a leap year. At least 0; less than 365 days.
+    cases.append(lags("a-window-may-start-at-the-lower-bound", {"at": "0001-01-01T00:00:00Z", "precision": "second"},
+                      [entry("operator", "0001-01-01T00:00:00Z", "year")], {"operator": [0, 365 * DAY]}))
+    return cases
 
 
 def _negative() -> list[dict[str, Any]]:
@@ -114,10 +143,37 @@ def _negative() -> list[dict[str, Any]]:
                 "time-malformed"),
         refused("hour-24", o, [entry("operator", "2026-03-10T24:00:00Z", "hour")], "time-malformed"),
         refused("leap-second", o, [entry("operator", "2026-03-10T23:59:60Z", "second")], "time-malformed"),
-        refused("window-past-year-9999", o, [entry("public", "9999-01-01T00:00:00Z", "year")],
+        # The first window past the bound at every precision, each in a negative offset, which moves the
+        # window later in UTC: a reader that checks the local year, or only month and year windows, accepts.
+        refused("a-second-window-past-the-bound", o, [entry("public", "9999-12-31T23:59:59-00:01", "second")],
                 "time-out-of-range"),
-        refused("occurred-window-past-year-9999", {"at": "9999-12-01T00:00:00Z", "precision": "month"},
+        refused("a-second-window-a-day-past-the-bound", o,
+                [entry("public", "9999-12-31T23:59:59-23:59", "second")], "time-out-of-range"),
+        refused("a-minute-window-past-the-bound", o, [entry("public", "9999-12-31T23:59:00-00:01", "minute")],
+                "time-out-of-range"),
+        refused("an-hour-window-past-the-bound", o, [entry("public", "9999-12-31T23:00:00-01:00", "hour")],
+                "time-out-of-range"),
+        refused("a-day-window-past-the-bound", o, [entry("public", "9999-12-31T00:00:00-00:01", "day")],
+                "time-out-of-range"),
+        refused("a-month-window-past-the-bound", o, [entry("public", "9999-12-01T00:00:00-01:00", "month")],
+                "time-out-of-range"),
+        refused("a-year-window-past-the-bound", o, [entry("public", "9999-01-01T00:00:00-00:01", "year")],
+                "time-out-of-range"),
+        refused("occurred-window-past-the-bound", {"at": "9999-12-01T00:00:00-01:00", "precision": "month"},
                 [OPERATOR], "occurred-time-out-of-range"),
+        # Midnight on 1 January of year 1 at UTC+01:00 is 23:00 UTC on 31 December of year 0, before the
+        # lower bound. Year 0000 is RFC 3339's to spell, and out of this term's range of 0001 to 9999.
+        refused("a-window-before-the-lower-bound", o, [entry("public", "0001-01-01T00:00:00+01:00", "day")],
+                "time-out-of-range"),
+        refused("year-0000", o, [entry("public", "0000-01-01T00:00:00Z", "year")], "time-out-of-range"),
+        refused("occurred-in-year-0000", {"at": "0000-06-01T00:00:00Z", "precision": "month"}, [OPERATOR],
+                "occurred-time-out-of-range"),
+        # RFC 3339 section 4.3: -00:00 says the time is in UTC and its local offset is unknown, so the
+        # start of a day or a month in that offset cannot be judged. It is read as no offset.
+        refused("offset-unknown", o, [entry("operator", "2026-03-10T14:30:00-00:00", "minute")],
+                "time-without-offset"),
+        refused("occurred-offset-unknown", {"at": "2026-03-10T00:00:00-00:00", "precision": "day"}, [OPERATOR],
+                "occurred-time-without-offset"),
         refused("occurred-time-malformed", {"at": "2026-03-10", "precision": "day"}, [OPERATOR],
                 "occurred-time-malformed"),
         refused("occurred-precision-not-listed", {"at": "2026-03-09T00:00:00Z", "precision": "week"},

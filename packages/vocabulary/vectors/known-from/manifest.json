@@ -255,6 +255,222 @@
     },
     {
       "expect": {
+        "lags": {
+          "operator": [
+            0,
+            1
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-second-window-may-end-at-the-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-12-31T23:59:59Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "second"
+          }
+        ],
+        "occurred": {
+          "at": "9999-12-31T23:59:59Z",
+          "precision": "second"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            0,
+            1
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-minute-window-may-end-at-the-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-12-31T23:59:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "minute"
+          }
+        ],
+        "occurred": {
+          "at": "9999-12-31T23:59:59Z",
+          "precision": "second"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            0,
+            1
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-hour-window-may-end-at-the-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-12-31T23:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "hour"
+          }
+        ],
+        "occurred": {
+          "at": "9999-12-31T23:59:59Z",
+          "precision": "second"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            0,
+            1
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-day-window-may-end-at-the-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-12-31T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "9999-12-31T23:59:59Z",
+          "precision": "second"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            0,
+            1
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-month-window-may-end-at-the-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-12-01T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "month"
+          }
+        ],
+        "occurred": {
+          "at": "9999-12-31T23:59:59Z",
+          "precision": "second"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            0,
+            1
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-year-window-may-end-at-the-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-01-01T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "year"
+          }
+        ],
+        "occurred": {
+          "at": "9999-12-31T23:59:59Z",
+          "precision": "second"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            0,
+            68400
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-positive-offset-near-the-bound-is-in-range",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-12-31T23:59:59+05:00",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "second"
+          }
+        ],
+        "occurred": {
+          "at": "9999-12-31T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
+        "lags": {
+          "operator": [
+            0,
+            31536000
+          ]
+        },
+        "refused": false
+      },
+      "id": "a-window-may-start-at-the-lower-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "0001-01-01T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "year"
+          }
+        ],
+        "occurred": {
+          "at": "0001-01-01T00:00:00Z",
+          "precision": "second"
+        }
+      },
+      "polarity": "positive"
+    },
+    {
+      "expect": {
         "reason": "occurred-time-without-offset",
         "refused": true
       },
@@ -477,11 +693,143 @@
         "reason": "time-out-of-range",
         "refused": true
       },
-      "id": "window-past-year-9999",
+      "id": "a-second-window-past-the-bound",
       "input": {
         "knownFrom": [
           {
-            "at": "9999-01-01T00:00:00Z",
+            "at": "9999-12-31T23:59:59-00:01",
+            "datedBy": "urn:example:record:1",
+            "party": "public",
+            "precision": "second"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-out-of-range",
+        "refused": true
+      },
+      "id": "a-second-window-a-day-past-the-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-12-31T23:59:59-23:59",
+            "datedBy": "urn:example:record:1",
+            "party": "public",
+            "precision": "second"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-out-of-range",
+        "refused": true
+      },
+      "id": "a-minute-window-past-the-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-12-31T23:59:00-00:01",
+            "datedBy": "urn:example:record:1",
+            "party": "public",
+            "precision": "minute"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-out-of-range",
+        "refused": true
+      },
+      "id": "an-hour-window-past-the-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-12-31T23:00:00-01:00",
+            "datedBy": "urn:example:record:1",
+            "party": "public",
+            "precision": "hour"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-out-of-range",
+        "refused": true
+      },
+      "id": "a-day-window-past-the-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-12-31T00:00:00-00:01",
+            "datedBy": "urn:example:record:1",
+            "party": "public",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-out-of-range",
+        "refused": true
+      },
+      "id": "a-month-window-past-the-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-12-01T00:00:00-01:00",
+            "datedBy": "urn:example:record:1",
+            "party": "public",
+            "precision": "month"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-out-of-range",
+        "refused": true
+      },
+      "id": "a-year-window-past-the-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "9999-01-01T00:00:00-00:01",
             "datedBy": "urn:example:record:1",
             "party": "public",
             "precision": "year"
@@ -499,7 +847,7 @@
         "reason": "occurred-time-out-of-range",
         "refused": true
       },
-      "id": "occurred-window-past-year-9999",
+      "id": "occurred-window-past-the-bound",
       "input": {
         "knownFrom": [
           {
@@ -510,8 +858,118 @@
           }
         ],
         "occurred": {
-          "at": "9999-12-01T00:00:00Z",
+          "at": "9999-12-01T00:00:00-01:00",
           "precision": "month"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-out-of-range",
+        "refused": true
+      },
+      "id": "a-window-before-the-lower-bound",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "0001-01-01T00:00:00+01:00",
+            "datedBy": "urn:example:record:1",
+            "party": "public",
+            "precision": "day"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-out-of-range",
+        "refused": true
+      },
+      "id": "year-0000",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "0000-01-01T00:00:00Z",
+            "datedBy": "urn:example:record:1",
+            "party": "public",
+            "precision": "year"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "occurred-time-out-of-range",
+        "refused": true
+      },
+      "id": "occurred-in-year-0000",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00Z",
+            "datedBy": "urn:example:record:operator-log",
+            "party": "operator",
+            "precision": "minute"
+          }
+        ],
+        "occurred": {
+          "at": "0000-06-01T00:00:00Z",
+          "precision": "month"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "time-without-offset",
+        "refused": true
+      },
+      "id": "offset-unknown",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00-00:00",
+            "datedBy": "urn:example:record:1",
+            "party": "operator",
+            "precision": "minute"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00Z",
+          "precision": "day"
+        }
+      },
+      "polarity": "negative"
+    },
+    {
+      "expect": {
+        "reason": "occurred-time-without-offset",
+        "refused": true
+      },
+      "id": "occurred-offset-unknown",
+      "input": {
+        "knownFrom": [
+          {
+            "at": "2026-03-10T14:30:00Z",
+            "datedBy": "urn:example:record:operator-log",
+            "party": "operator",
+            "precision": "minute"
+          }
+        ],
+        "occurred": {
+          "at": "2026-03-10T00:00:00-00:00",
+          "precision": "day"
         }
       },
       "polarity": "negative"

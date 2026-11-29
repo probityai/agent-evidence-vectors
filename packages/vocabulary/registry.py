@@ -18,7 +18,6 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
-from datetime import datetime
 from importlib import resources
 from urllib.parse import urlsplit
 
@@ -861,7 +860,12 @@ def time_bounds(issued_at: int, check_time: int, anchor_time: int | None, profil
 
 
 _RFC3339 = re.compile(
-    r"\A\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)?\Z", re.ASCII)
+    r"\A(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:(Z)|([+-])([01]\d|2[0-3]):([0-5]\d))?\Z",
+    re.ASCII)
+#: The range a known_from window must lie in, in Unix seconds: from 0001-01-01T00:00:00Z, inclusive, to
+#: 10000-01-01T00:00:00Z, the end of year 9999, which a window may end at and not pass.
+KNOWN_FROM_FIRST_SECOND = -62135596800
+KNOWN_FROM_END = 253402300800
 KNOWN_FROM_PRECISIONS = ("second", "minute", "hour", "day", "month", "year")
 _KNOWN_FROM_MEMBERS = frozenset({"party", "at", "precision", "datedBy"})
 
@@ -875,42 +879,60 @@ class KnowledgeLags:
     reason: str
 
 
+def _days(year: int, month: int, day: int) -> int:
+    """Days from 1970-01-01 to the given date of the proleptic Gregorian calendar, for any year from 0 on."""
+    year -= month <= 2
+    era = year // 400
+    of_era = year - era * 400
+    of_year = (153 * (month + (-3 if month > 2 else 9)) + 2) // 5 + day - 1
+    of_era_days = of_era * 365 + of_era // 4 - of_era // 100 + of_year
+    return era * 146097 + of_era_days - 719468
+
+
+def _month_days(year: int, month: int) -> int:
+    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    return (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[month - 1]
+
+
 def _window(at: object, precision: object) -> tuple[int, int] | str:
     """(start, end) in Unix seconds of the window ``at`` and ``precision`` name, or a refusal reason.
 
     ``at`` is an RFC 3339 timestamp in whole seconds with an upper-case T, written with Z or a numeric
     offset, hours 00 to 23, minutes and seconds 00 to 59 (no leap second) and offsets up to 23:59;
-    any other spelling, fractional seconds and lower-case t or z included, is time-malformed. The
-    start of its unit is judged in the timestamp's own offset. A window that would end past year
-    9999 is time-out-of-range.
+    any other spelling, fractional seconds and lower-case t or z included, and a date the calendar
+    does not have, is time-malformed. An offset of -00:00, which RFC 3339 section 4.3 reserves for a
+    time whose local offset is unknown, is time-without-offset, as no offset is. The start of the
+    window's unit is judged in the timestamp's own offset. A window that starts before
+    0001-01-01T00:00:00Z or ends after 10000-01-01T00:00:00Z, both read in UTC, is time-out-of-range:
+    year 0000 is out of range, and a window may end exactly at the end of year 9999.
     """
     shape = _RFC3339.match(at) if isinstance(at, str) else None
     if shape is None:
         return "time-malformed"
-    if shape.group(1) is None:
+    year, month, day, hour, minute, second = (int(shape.group(n)) for n in range(1, 7))
+    if shape.group(7) is None and (shape.group(8) is None or shape.group(8) + shape.group(9) + shape.group(10) == "-0000"):
         return "time-without-offset"
     if precision not in KNOWN_FROM_PRECISIONS:
         return "precision-unregistered"
-    try:
-        start = datetime.fromisoformat(str(at).replace("Z", "+00:00"))
-    except ValueError:
+    if not 1 <= month <= 12 or not 1 <= day <= _month_days(year, month):
         return "time-malformed"
-    fields = ("second", "minute", "hour", "day", "month")
-    zero = {"second": 0, "minute": 0, "hour": 0, "day": 1, "month": 1}
-    if any(getattr(start, name) != zero[name] for name in fields[:KNOWN_FROM_PRECISIONS.index(precision)]):
+    fields = (second, minute, hour, day, month)
+    zero = (0, 0, 0, 1, 1)
+    if fields[:KNOWN_FROM_PRECISIONS.index(precision)] != zero[:KNOWN_FROM_PRECISIONS.index(precision)]:
         return "time-not-at-the-start-of-its-unit"
-    try:
-        if precision == "year":
-            end = start.replace(year=start.year + 1)
-        elif precision == "month":
-            end = start.replace(year=start.year + start.month // 12, month=start.month % 12 + 1)
-        else:
-            end = None
-    except ValueError:
+    offset = 0
+    if shape.group(8) is not None:
+        offset = (1 if shape.group(8) == "+" else -1) * (int(shape.group(9)) * 3600 + int(shape.group(10)) * 60)
+    start = _days(year, month, day) * 86400 + hour * 3600 + minute * 60 + second - offset
+    if precision == "year":
+        end = _days(year + 1, 1, 1) * 86400 - offset
+    elif precision == "month":
+        end = _days(year + month // 12, month % 12 + 1, 1) * 86400 - offset
+    else:
+        end = start + {"second": 1, "minute": 60, "hour": 3600, "day": 86400}[str(precision)]
+    if start < KNOWN_FROM_FIRST_SECOND or end > KNOWN_FROM_END:
         return "time-out-of-range"
-    first = int(start.timestamp())
-    step = {"second": 1, "minute": 60, "hour": 3600, "day": 86400}
-    return first, int(end.timestamp()) if end is not None else first + step[str(precision)]
+    return start, end
 
 
 def knowledge_lags(occurred: dict, entries: list) -> KnowledgeLags:
