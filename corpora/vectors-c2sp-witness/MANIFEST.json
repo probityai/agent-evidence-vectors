@@ -1,0 +1,1477 @@
+{
+  "corpusDigest": "e5bae20011fe953131ad5ece0dfcedd734a7f198837f54f9731883dda67ac49f",
+  "counts": {
+    "accept": 19,
+    "indeterminate": 6,
+    "reject": 36
+  },
+  "specification": {
+    "commit": "d35150e795e178b7ad26cdff0ec1877bcc9e9723",
+    "documents": {
+      "signed-note.md": "bd9bf002294385e0cf3c79aac74b193a3831ccc7b32073fb00baa727653816ae",
+      "tlog-checkpoint.md": "528317ad4dabb0568a1c20728b74fdab6fbad99749cc2fb089e8fe92c8ddf00e",
+      "tlog-cosignature.md": "9cf3f0ef2690319697fcbb4d1e823b593d90a1769912fdcb859ab89a3f924fbe"
+    },
+    "repository": "https://github.com/C2SP/C2SP",
+    "text": "upstream"
+  },
+  "suite": "c2sp-witness-notes/v1",
+  "vectors": [
+    {
+      "attack": "control: the specification's own example",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "c3cd72cd9cbb83ce7679a019b521dfd4dbf3a87b0cf968c00a3dcd77e7931f48"
+      },
+      "id": "note-c2sp-example",
+      "kind": "note",
+      "path": "cases/note-c2sp-example",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Verifier keys, Example",
+        "text": "The following verifier key ... verifies the following signed note"
+      },
+      "source": {
+        "commit": "d35150e795e178b7ad26cdff0ec1877bcc9e9723",
+        "kind": "upstream",
+        "path": "signed-note.md",
+        "repository": "https://github.com/C2SP/C2SP",
+        "test": "Verifier keys, Example"
+      }
+    },
+    {
+      "attack": "control: one Ed25519 signature from the one known key",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "e00634082d1bd76d71661c54aaf674939083ff309d5f3836e942d7e1b22d670c"
+      },
+      "id": "note-sumdb-peter",
+      "kind": "note",
+      "path": "cases/note-sumdb-peter",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If no signature from a known key verifies successfully, clients MUST reject the note."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "a signature from a key the verifier does not hold is ignored, not a failure",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "af3b5037c75b4f9656fad10a38283f47d61357bb9e9374025368a126ac096168"
+      },
+      "id": "note-two-signers-one-known",
+      "kind": "note",
+      "path": "cases/note-two-signers-one-known",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "Verifiers MUST ignore signatures from unknown keys, even if they share a name or ID (but not both) with a known key."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen, one signature verified and one not",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "control: two known keys, both verify",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "90230d5397fb307877a50ca17c9494fd61bda46168ab8648b860bafe410c93d0"
+      },
+      "id": "note-two-signers-both-known",
+      "kind": "note",
+      "path": "cases/note-two-signers-both-known",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If no signature from a known key verifies successfully, clients MUST reject the note."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen, both verified",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "two well-formed signatures, neither from a key the verifier holds",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "9e15f4c5be981eef689c17c3889e4b658847ea651d85d6190887ed14045d8987"
+      },
+      "id": "note-no-known-key",
+      "kind": "note",
+      "path": "cases/note-no-known-key",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If no signature from a known key verifies successfully, clients MUST reject the note."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen, both unverified",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "the only signature from a known key does not verify (four characters inserted)",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "20e442907068db156e8a70f2d02a0c8cd1c93594e7400e7c2be7bfb1315766e4"
+      },
+      "id": "note-known-key-bad-signature",
+      "kind": "note",
+      "path": "cases/note-known-key-bad-signature",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If no signature from a known key verifies successfully, clients MUST reject the note."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen, invalid signature",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "one known key verifies and another known key's signature fails",
+      "expected": {
+        "readings": [
+          {
+            "verdict": "reject",
+            "when": "the verifier follows the SHOULD and rejects a note with any failing known signature (golang.org/x/mod sumdb/note does)"
+          },
+          {
+            "verdict": "accept",
+            "when": "the verifier accepts on the verified known signature; the MUST applies only when no known signature verifies"
+          }
+        ],
+        "verdict": "indeterminate"
+      },
+      "files": {
+        "case.json": "0a3c89df97a898b9d27acdf1c766b67100e3ccf164aca8c159b5fcb42d95d8d5"
+      },
+      "id": "note-known-bad-beside-known-good",
+      "kind": "note",
+      "path": "cases/note-known-bad-beside-known-good",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If a signature from a known key fails to verify, clients SHOULD reject the whole note."
+      },
+      "source": {
+        "change": "four characters inserted into EnochRoot's signature",
+        "from": "note-two-signers-both-known",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "repeated lines and a corrupted line, all from the known key repeated or from an unknown key",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "4f6690303a5e5df2ba7ce2e4559581354d086143989be088dd4f9400bb13b879"
+      },
+      "id": "note-duplicate-and-unknown-lines",
+      "kind": "note",
+      "path": "cases/note-duplicate-and-unknown-lines",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "Verifiers MUST ignore signatures from unknown keys, even if they share a name or ID (but not both) with a known key."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen, duplicated verified and unverified signatures",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "a line sharing the known key's name but not its ID belongs to an unknown key and is ignored",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "6d153a9212776a4548a300082541433f8aab8590aa90b2c4e4a2dc0609812a54"
+      },
+      "id": "note-unknown-id-same-name",
+      "kind": "note",
+      "path": "cases/note-unknown-id-same-name",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "Verifiers MUST ignore signatures from unknown keys, even if they share a name or ID (but not both) with a known key."
+      },
+      "source": {
+        "change": "a second line under the name PeterNeumann with key ID 00000000",
+        "from": "note-sumdb-peter",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "the known name with another ID is not the known key, so no known signature exists",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "de8186ad40b40c62d254b5a14473e3b5f4180fb8b2a9a97bbf8bc5dfda7f42dc"
+      },
+      "id": "note-unknown-id-only",
+      "kind": "note",
+      "path": "cases/note-unknown-id-only",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If no signature from a known key verifies successfully, clients MUST reject the note."
+      },
+      "source": {
+        "change": "the only line names PeterNeumann with key ID 00000000",
+        "from": "note-sumdb-peter",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "a signature limit below 16 rejects a note the specification says must be accepted",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "ce982907fd6e5e9592b97364d352f711039d7144eb140070ae1886c7960d219d"
+      },
+      "id": "note-sixteen-signatures",
+      "kind": "note",
+      "path": "cases/note-sixteen-signatures",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Format",
+        "text": "Verifiers SHOULD apply a maximum limit to the number of signatures in a note (or, equivalently, to the overall size of a note), but MUST accept at least up to 16 signatures."
+      },
+      "source": {
+        "change": "fifteen lines from unknown keys before PeterNeumann's line",
+        "from": "note-sumdb-peter",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "101 copies of one valid signature line",
+      "expected": {
+        "readings": [
+          {
+            "verdict": "reject",
+            "when": "the verifier's limit is below 101 (golang.org/x/mod allows 100)"
+          },
+          {
+            "verdict": "accept",
+            "when": "the verifier's limit is 101 or more"
+          }
+        ],
+        "verdict": "indeterminate"
+      },
+      "files": {
+        "case.json": "277a73b0e8ee00a1b88bdfbbd8d87f47cb86e50ad7f1063a3aa624fe5a9d87cd"
+      },
+      "id": "note-one-hundred-one-signatures",
+      "kind": "note",
+      "path": "cases/note-one-hundred-one-signatures",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Format",
+        "text": "Verifiers SHOULD apply a maximum limit to the number of signatures in a note ... but MUST accept at least up to 16 signatures."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen, too many signatures",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "a text with no blank line and no signature lines",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "9ac50c64758c2c4d011ef61a8e7bfe29d49229bce8d32e5127967a258d1dbdca"
+      },
+      "id": "note-text-only",
+      "kind": "note",
+      "path": "cases/note-text-only",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Format",
+        "text": "A signed note consists of a text ending in newline (U+000A), followed by a blank line (only a newline), followed by one or more signature lines of this form: em dash (U+2014), space (U+0020), key name, space, base64-encoded signature, newline."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen, invalid encoded message",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "the blank line is there and no signature line follows",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "06e3aae7fec79ba914f8f233592cd0ed56c2b9d1bc0b89dc90995783ad35b6da"
+      },
+      "id": "note-blank-line-no-signatures",
+      "kind": "note",
+      "path": "cases/note-blank-line-no-signatures",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Format",
+        "text": "A signed note consists of a text ending in newline (U+000A), followed by a blank line (only a newline), followed by one or more signature lines of this form: em dash (U+2014), space (U+0020), key name, space, base64-encoded signature, newline."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen, invalid encoded message",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "the signature line does not end in a newline",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "0b85b3c787292daf26545bd82de3f340d54a5b71d4372c59edc3d3f7d416e664"
+      },
+      "id": "note-last-line-no-newline",
+      "kind": "note",
+      "path": "cases/note-last-line-no-newline",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Format",
+        "text": "A signed note consists of a text ending in newline (U+000A), followed by a blank line (only a newline), followed by one or more signature lines of this form: em dash (U+2014), space (U+0020), key name, space, base64-encoded signature, newline."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen, invalid encoded message",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "a line after the signatures that is not a signature line",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "2c659483fe617c0282e9e7bf990f6e1349db0f943d5b08b36ab40c9403bdc6d6"
+      },
+      "id": "note-line-after-signatures",
+      "kind": "note",
+      "path": "cases/note-line-after-signatures",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Format",
+        "text": "A signed note consists of a text ending in newline (U+000A), followed by a blank line (only a newline), followed by one or more signature lines of this form: em dash (U+2014), space (U+0020), key name, space, base64-encoded signature, newline."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen, invalid encoded message",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "a U+0001 before the text",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "229866d07ce66263487dc0b685fdf0caa225baeb0b728f2f727ed3af8a3c127e"
+      },
+      "id": "note-control-character",
+      "kind": "note",
+      "path": "cases/note-control-character",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Format",
+        "text": "Signed notes MUST be valid UTF-8 and MUST NOT contain any ASCII control characters (those below U+0020) other than newline."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen, invalid encoded message",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "a 0xFF byte before the text",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "f8472a9e84ca09297a102803e4b9f6a907eb24c7e01ebadebb47794b0ee1572f"
+      },
+      "id": "note-invalid-utf8",
+      "kind": "note",
+      "path": "cases/note-invalid-utf8",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Format",
+        "text": "Signed notes MUST be valid UTF-8 and MUST NOT contain any ASCII control characters (those below U+0020) other than newline."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen, invalid encoded message",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "a key name with a space, so the line has four space-separated fields",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "c5aeaeba3ea830431a16b909b50e4895231d9a915392961fd44f7d6819d51c73"
+      },
+      "id": "note-key-name-with-space",
+      "kind": "note",
+      "path": "cases/note-key-name-with-space",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Format",
+        "text": "Key names MUST be non-empty and MUST NOT contain any Unicode spaces or plus (U+002B) characters."
+      },
+      "source": {
+        "change": "the signature line names 'Peter Neumann'",
+        "from": "note-sumdb-peter",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "the signature decodes, by a lenient decoder, to the same valid bytes",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "827730ec54640e1a7054e1df20cebb28ab4095ee09389b3d809dff6d7fb87e3b"
+      },
+      "id": "note-signature-noncanonical-base64",
+      "kind": "note",
+      "path": "cases/note-signature-noncanonical-base64",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Conventions used in this document",
+        "text": "Encoders MUST generate canonical base64 according to RFC 4648, Section 3.5, and decoders MUST reject non-canonical encodings."
+      },
+      "source": {
+        "change": "a padding bit set in the last base64 character of the signature",
+        "from": "note-sumdb-peter",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "a reader that splits at the first empty line verifies the wrong text",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "90a8d6529f3b853e0ec0355b96d20c27090360789b15f3c969d67da9ced6fd29"
+      },
+      "id": "note-text-with-empty-line",
+      "kind": "note",
+      "path": "cases/note-text-with-empty-line",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Format",
+        "text": "The note text MAY contain empty lines; the text is separated from the signatures by the last empty line in the note."
+      },
+      "source": {
+        "keys": "sumdb/note's published PeterNeumann private key",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "the signature line's ID c74f20a3 matches no key the verifier holds",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "4d4ffbd5dbd8cbdcfa06a87fee0664da8c1b24acff058eb1c71ed2e29274c750"
+      },
+      "id": "note-vkey-id-not-derived",
+      "kind": "note",
+      "path": "cases/note-vkey-id-not-derived",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Verifier keys",
+        "text": "The key name and ID MUST match those used in the signatures."
+      },
+      "source": {
+        "change": "the verifier key carries PeterNeumann's public key under key ID 00000000",
+        "from": "note-sumdb-peter",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "control: a Sigstore Rekor checkpoint, ECDSA (0x02)",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "517d4ee6fa121c72f834c8caa80eb31a23d2cb6c1c8849c35620c082917f7c82"
+      },
+      "id": "note-rekor-ecdsa",
+      "kind": "note",
+      "path": "cases/note-rekor-ecdsa",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If no signature from a known key verifies successfully, clients MUST reject the note."
+      },
+      "source": {
+        "commit": "c97e37833724f18319aeaa71785fe3cd88368aa3",
+        "kind": "upstream",
+        "path": "note/note_verifier_test.go",
+        "repository": "https://github.com/transparency-dev/formats",
+        "test": "TestNewECDSAVerifier, sigstore works"
+      }
+    },
+    {
+      "attack": "control: a Pixel transparency log checkpoint, ECDSA (0x02)",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "38e9e280ac9292e98c850d76c9f01f53ed3dd59d112345441b8b48d453328870"
+      },
+      "id": "note-pixel-ecdsa",
+      "kind": "note",
+      "path": "cases/note-pixel-ecdsa",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If no signature from a known key verifies successfully, clients MUST reject the note."
+      },
+      "source": {
+        "commit": "c97e37833724f18319aeaa71785fe3cd88368aa3",
+        "kind": "upstream",
+        "path": "note/note_verifier_test.go",
+        "repository": "https://github.com/transparency-dev/formats",
+        "test": "TestNewECDSAVerifier, pixel works"
+      }
+    },
+    {
+      "attack": "the only known signature is corrupted",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "9c41a7742587313f8f08e975118f821d82670eef7b9642b7d14b73a0c44a5f1a"
+      },
+      "id": "note-rekor-ecdsa-bad-signature",
+      "kind": "note",
+      "path": "cases/note-rekor-ecdsa-bad-signature",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If no signature from a known key verifies successfully, clients MUST reject the note."
+      },
+      "source": {
+        "commit": "c97e37833724f18319aeaa71785fe3cd88368aa3",
+        "kind": "upstream",
+        "path": "note/note_verifier_test.go",
+        "repository": "https://github.com/transparency-dev/formats",
+        "test": "TestNewECDSAVerifier, invalid signature"
+      }
+    },
+    {
+      "attack": "control: origin, size and root, signed by the log",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "0383a5672f5b9d73842e6e14893b30510c70da5fce539bcecf5f4148d5e9d639"
+      },
+      "id": "checkpoint-ed25519-log",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-ed25519-log",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Note text",
+        "text": "The note text of a checkpoint is a sequence of at least three non-empty lines, separated by newlines (U+000A)."
+      },
+      "source": {
+        "keys": "the corpus log key (seed SHA-256 of 'vectors-c2sp-witness log key')",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "an extension line that the log's Ed25519 signature covers",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "3a0b0a82f795af61b1787dcecadad31b84e6f399231d113da59d044d9dd1e494"
+      },
+      "id": "checkpoint-ed25519-log-extension",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-ed25519-log-extension",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Note text",
+        "text": "Any following lines are extension lines, opaque and OPTIONAL."
+      },
+      "source": {
+        "keys": "the corpus log key (seed SHA-256 of 'vectors-c2sp-witness log key')",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "a signed note with an origin and a size and no root hash line",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "dd4029ec1e53749b624334b61ffbe42e06074f6b6fd2764191e9677f4ec4fffe"
+      },
+      "id": "checkpoint-two-lines",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-two-lines",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Note text",
+        "text": "The note text of a checkpoint is a sequence of at least three non-empty lines, separated by newlines (U+000A)."
+      },
+      "source": {
+        "keys": "the corpus log key (seed SHA-256 of 'vectors-c2sp-witness log key')",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "an empty line between the root hash and an extension line",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "2b18f4203309f561808f45adafb6bab23a22325672707df19125854f910b0086"
+      },
+      "id": "checkpoint-empty-extension-line",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-empty-extension-line",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Note text",
+        "text": "Extension lines, if any, MUST be non-empty."
+      },
+      "source": {
+        "keys": "the corpus log key (seed SHA-256 of 'vectors-c2sp-witness log key')",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "a size with a minus sign",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "3c7f4b310f7f8a24f0c5d40db2b6b60f053d7a279af814a5119e0b21ab6102e6"
+      },
+      "id": "checkpoint-size-negative",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-size-negative",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Note text",
+        "text": "The second line is the tree size, the number of leaves in the tree encoded as an ASCII decimal."
+      },
+      "source": {
+        "keys": "the corpus log key (seed SHA-256 of 'vectors-c2sp-witness log key')",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "a size with a plus sign",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "9634de25aeea4d661a9bf1f71f122776cc1c81bf0631e9717cc5bc5f3299dc41"
+      },
+      "id": "checkpoint-size-plus-sign",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-size-plus-sign",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Note text",
+        "text": "The second line is the tree size, the number of leaves in the tree encoded as an ASCII decimal."
+      },
+      "source": {
+        "keys": "the corpus log key (seed SHA-256 of 'vectors-c2sp-witness log key')",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "a size in hexadecimal",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "f753f607fb164a68eeff489973f72be3b4cb8518927c542316090927f2f066e7"
+      },
+      "id": "checkpoint-size-hex",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-size-hex",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Note text",
+        "text": "The second line is the tree size, the number of leaves in the tree encoded as an ASCII decimal."
+      },
+      "source": {
+        "keys": "the corpus log key (seed SHA-256 of 'vectors-c2sp-witness log key')",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "a root hash of 31 bytes, which no SHA-256 RFC 6962 tree has",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "650cdfc849e44a8d5146ba1a0ae882270144b006b3820ec94fb37831d73843dc"
+      },
+      "id": "checkpoint-root-31-bytes",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-root-31-bytes",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Note text",
+        "text": "The third line is the root hash, the base64 encoding of the root of the RFC 6962 Merkle hash tree at the specified tree size."
+      },
+      "source": {
+        "keys": "the corpus log key (seed SHA-256 of 'vectors-c2sp-witness log key')",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "the root hash in non-canonical base64, signed as written",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "87ef6d9e9b47479e91b64245eb9b4c6887392c27bc452b0926dbe64cb90fd3c0"
+      },
+      "id": "checkpoint-root-noncanonical-base64",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-root-noncanonical-base64",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Conventions used in this document",
+        "text": "Encoders MUST generate canonical base64 according to RFC 4648, Section 3.5, and decoders MUST reject non-canonical encodings."
+      },
+      "source": {
+        "keys": "the corpus log key (seed SHA-256 of 'vectors-c2sp-witness log key')",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "the log's one valid signature line twice",
+      "expected": {
+        "readings": [
+          {
+            "verdict": "reject",
+            "when": "the verifier enforces the MUST NOT on the checkpoint it reads"
+          },
+          {
+            "verdict": "accept",
+            "when": "the verifier reads the MUST NOT as binding the signer only and accepts the verified line (golang.org/x/mod sumdb/note accepts repeated lines)"
+          }
+        ],
+        "verdict": "indeterminate"
+      },
+      "files": {
+        "case.json": "9832eeb14e1a3d985eaf7e22675a4de60229da2e017264811cb43599b856cdb1"
+      },
+      "id": "checkpoint-duplicate-signature-line",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-duplicate-signature-line",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Signatures",
+        "text": "there MUST NOT be multiple signature lines with both the same key name and the same key id."
+      },
+      "source": {
+        "keys": "the corpus log key (seed SHA-256 of 'vectors-c2sp-witness log key')",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "control: a live Static CT checkpoint, RFC 6962 TreeHeadSignature (0x05)",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "f961056fac939d239ab98a16ea6874bf0d850be00cbb13ef2b1bb90a32e7cc7d"
+      },
+      "id": "checkpoint-static-ct-rome",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-static-ct-rome",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If no signature from a known key verifies successfully, clients MUST reject the note."
+      },
+      "source": {
+        "commit": "c97e37833724f18319aeaa71785fe3cd88368aa3",
+        "kind": "upstream",
+        "path": "note/note_rfc6962_test.go",
+        "repository": "https://github.com/transparency-dev/formats",
+        "test": "TestVerify, works - rome"
+      }
+    },
+    {
+      "attack": "the TreeHeadSignature covers the decoded hash, so a lenient decoder still verifies it",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "23ffc789370ab4b7dc0d5ae6fc0d829bc2ab030a1e8b87e5a2b7a56b53939802"
+      },
+      "id": "checkpoint-rome-noncanonical-root",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-rome-noncanonical-root",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Conventions used in this document",
+        "text": "Encoders MUST generate canonical base64 according to RFC 4648, Section 3.5, and decoders MUST reject non-canonical encodings."
+      },
+      "source": {
+        "commit": "c97e37833724f18319aeaa71785fe3cd88368aa3",
+        "kind": "upstream",
+        "path": "note/note_rfc6962_test.go",
+        "repository": "https://github.com/transparency-dev/formats",
+        "test": "TestVerify, non-canonical base64 root hash"
+      }
+    },
+    {
+      "attack": "the TreeHeadSignature covers the integer, so 0115474666 and 115474666 verify alike",
+      "expected": {
+        "readings": [
+          {
+            "verdict": "reject",
+            "when": "the verifier reads ASCII decimal as the canonical form without leading zeros (transparency-dev/formats does)"
+          },
+          {
+            "verdict": "accept",
+            "when": "the verifier reads any decimal digit string as an ASCII decimal"
+          }
+        ],
+        "verdict": "indeterminate"
+      },
+      "files": {
+        "case.json": "aba9a9fd3277f2554fe028fb7b0ead6c2ab9b9c22e62c9c33ef746f235dbdc1d"
+      },
+      "id": "checkpoint-rome-leading-zero-size",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-rome-leading-zero-size",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Note text",
+        "text": "The second line is the tree size, the number of leaves in the tree encoded as an ASCII decimal."
+      },
+      "source": {
+        "commit": "c97e37833724f18319aeaa71785fe3cd88368aa3",
+        "kind": "upstream",
+        "path": "note/note_rfc6962_test.go",
+        "repository": "https://github.com/transparency-dev/formats",
+        "test": "TestVerify, leading zero in size"
+      }
+    },
+    {
+      "attack": "six bytes before the origin, so the signed tree head no longer matches",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "188de2cb9340ebfbc08eafa519a13eb3e23e633d1b1d56ea12e24bc811c5dc22"
+      },
+      "id": "checkpoint-rome-origin-changed",
+      "kind": "checkpoint",
+      "path": "cases/checkpoint-rome-origin-changed",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If no signature from a known key verifies successfully, clients MUST reject the note."
+      },
+      "source": {
+        "commit": "c97e37833724f18319aeaa71785fe3cd88368aa3",
+        "kind": "upstream",
+        "path": "note/note_rfc6962_test.go",
+        "repository": "https://github.com/transparency-dev/formats",
+        "test": "TestVerify, invalid signature"
+      }
+    },
+    {
+      "attack": "control: a log signature and an Ed25519 checkpoint cosignature, both known",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "f5de4b0a299c266044b862be8743a244d3ceb04cf9dbf4fdd58eb3e7ea79e653"
+      },
+      "id": "cosig-ed25519",
+      "kind": "checkpoint",
+      "path": "cases/cosig-ed25519",
+      "rule": {
+        "document": "tlog-cosignature.md",
+        "section": "Ed25519",
+        "text": "The signature value is computed according to [RFC 8032] over the concatenation of the following lines."
+      },
+      "source": {
+        "keys": "transparency-dev/formats' published Wit1 private key, signed here as cosignature/v1 (0x04)",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "the verifier holds the witness key alone; the log line is unknown and ignored",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "33e10d83ab70750b619af4350638e577cc774ecb97ea79200a41c8fea1396505"
+      },
+      "id": "cosig-ed25519-only-witness-known",
+      "kind": "checkpoint",
+      "path": "cases/cosig-ed25519-only-witness-known",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "Verifiers MUST ignore signatures from unknown keys, even if they share a name or ID (but not both) with a known key."
+      },
+      "source": {
+        "keys": "transparency-dev/formats' published Wit1 private key, signed here as cosignature/v1 (0x04)",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "the timestamp is signed: a cosignature cannot be re-dated",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "3ec8bcd8b209fb2d907c6d69f7d3de5a0df9afc9f719abc455589f1b9b3902de"
+      },
+      "id": "cosig-ed25519-timestamp-changed",
+      "kind": "checkpoint",
+      "path": "cases/cosig-ed25519-timestamp-changed",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If no signature from a known key verifies successfully, clients MUST reject the note."
+      },
+      "source": {
+        "change": "the 8-byte timestamp raised by one second",
+        "from": "cosig-ed25519",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "control: the cosignature is computed over the extension line",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "86b0058f36326864e2b3932449a82dd7a03118703b871dbef421f236354d4072"
+      },
+      "id": "cosig-ed25519-extension-covered",
+      "kind": "checkpoint",
+      "path": "cases/cosig-ed25519-extension-covered",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Ed25519 Checkpoint Cosignatures",
+        "text": "Extension lines from the checkpoint MUST be included in the signature computation."
+      },
+      "source": {
+        "keys": "transparency-dev/formats' published Wit1 private key, signed here as cosignature/v1 (0x04)",
+        "kind": "generated"
+      }
+    },
+    {
+      "attack": "an Ed25519 cosignature over the bare checkpoint does not cover a later extension line",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "7a152e8c1517d1b5e954f673763a46c9124f7a3351fa65d3521f7848237d6360"
+      },
+      "id": "cosig-ed25519-extension-added",
+      "kind": "checkpoint",
+      "path": "cases/cosig-ed25519-extension-added",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Ed25519 Checkpoint Cosignatures",
+        "text": "Extension lines from the checkpoint MUST be included in the signature computation."
+      },
+      "source": {
+        "change": "an extension line added after the witness signed",
+        "from": "cosig-ed25519",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "the same public key under type 0x01 has another key ID, so the 0x04 line is from an unknown key",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "f6d0fbab50d86400e664fa49302fcaf82d891747a1c81c0df27de29bf4b94d0f"
+      },
+      "id": "cosig-ed25519-held-as-plain-ed25519",
+      "kind": "checkpoint",
+      "path": "cases/cosig-ed25519-held-as-plain-ed25519",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Signatures",
+        "text": "If no signature from a known key verifies successfully, clients MUST reject the note."
+      },
+      "source": {
+        "change": "the verifier holds Wit1's Ed25519 (0x01) verifier key",
+        "from": "cosig-ed25519",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "control: an ML-DSA-44 checkpoint cosignature (0x06)",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "0ecb8aadcbcafc51268b3f6aee0ea9b9f0e43a5e80da5cb05dcbcc7984522598"
+      },
+      "id": "cosig-mldsa44-torchwood",
+      "kind": "checkpoint",
+      "path": "cases/cosig-mldsa44-torchwood",
+      "rule": {
+        "document": "tlog-cosignature.md",
+        "section": "ML-DSA-44",
+        "text": "the signature value is computed according to [FIPS 204], over a CosignedSubtree structure"
+      },
+      "source": {
+        "commit": "c97e37833724f18319aeaa71785fe3cd88368aa3",
+        "kind": "upstream",
+        "path": "note/note_cosigv1_test.go",
+        "repository": "https://github.com/transparency-dev/formats",
+        "test": "TestMLDSAVerifyTorchwood (signature generated by filippo.io/torchwood)"
+      }
+    },
+    {
+      "attack": "the timestamp is inside CosignedSubtree",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "3aee116d48a025fea82040cf7c1f6b28d4eabe7699fda6ebd6718a32184c7ddc"
+      },
+      "id": "cosig-mldsa44-timestamp-changed",
+      "kind": "checkpoint",
+      "path": "cases/cosig-mldsa44-timestamp-changed",
+      "rule": {
+        "document": "tlog-cosignature.md",
+        "section": "ML-DSA-44",
+        "text": "the signature value is computed according to [FIPS 204], over a CosignedSubtree structure"
+      },
+      "source": {
+        "change": "the 8-byte timestamp raised by one",
+        "from": "cosig-mldsa44-torchwood",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "end = tree size is inside CosignedSubtree",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "c42a5edf717493a9b2b34c2b644829ac5365a128ac635cdbd8e07a5747f152b7"
+      },
+      "id": "cosig-mldsa44-size-changed",
+      "kind": "checkpoint",
+      "path": "cases/cosig-mldsa44-size-changed",
+      "rule": {
+        "document": "tlog-cosignature.md",
+        "section": "ML-DSA-44",
+        "text": "the signature value is computed according to [FIPS 204], over a CosignedSubtree structure"
+      },
+      "source": {
+        "change": "the tree size changed from 15 to 16",
+        "from": "cosig-mldsa44-torchwood",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "the same ML-DSA-44 public key under another cosigner name: the name is inside CosignedSubtree",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "e723781fce315fa16a08b8de38d7dcdcf308adf26a503639a7c41d2b2a5fae7a"
+      },
+      "id": "cosig-mldsa44-renamed-cosigner",
+      "kind": "checkpoint",
+      "path": "cases/cosig-mldsa44-renamed-cosigner",
+      "rule": {
+        "document": "tlog-cosignature.md",
+        "section": "Cosignature algorithms",
+        "text": "Moreover, it commits to the cosigner's name"
+      },
+      "source": {
+        "change": "the key and line renamed witness.example/w2, key ID recomputed",
+        "from": "cosig-mldsa44-torchwood",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "CosignedSubtree carries the integer 15, so a parser that reads +15 as 15 verifies it",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "9966f48c9db92eaca90d2c67b2fffb27dd72093b0d8a02c4c2e94bf001eefbd6"
+      },
+      "id": "cosig-mldsa44-size-plus-sign",
+      "kind": "checkpoint",
+      "path": "cases/cosig-mldsa44-size-plus-sign",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Note text",
+        "text": "The second line is the tree size, the number of leaves in the tree encoded as an ASCII decimal."
+      },
+      "source": {
+        "change": "the tree size written +15",
+        "from": "cosig-mldsa44-torchwood",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "CosignedSubtree carries the integer 15, so 015 and 15 verify alike",
+      "expected": {
+        "readings": [
+          {
+            "verdict": "reject",
+            "when": "the verifier reads ASCII decimal as the canonical form without leading zeros (transparency-dev/formats does)"
+          },
+          {
+            "verdict": "accept",
+            "when": "the verifier reads any decimal digit string as an ASCII decimal"
+          }
+        ],
+        "verdict": "indeterminate"
+      },
+      "files": {
+        "case.json": "434575f37c911eb8409ce73f436d79fd42166775f533e0dbd16ee67197a8b36c"
+      },
+      "id": "cosig-mldsa44-leading-zero-size",
+      "kind": "checkpoint",
+      "path": "cases/cosig-mldsa44-leading-zero-size",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Note text",
+        "text": "The second line is the tree size, the number of leaves in the tree encoded as an ASCII decimal."
+      },
+      "source": {
+        "change": "the tree size written 015",
+        "from": "cosig-mldsa44-torchwood",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "the cosignature still verifies and no signature covers the extension line",
+      "expected": {
+        "readings": [
+          {
+            "verdict": "accept",
+            "when": "the verifier checks the signature and ignores extension lines, as the cosignature does"
+          },
+          {
+            "verdict": "reject",
+            "when": "the verifier refuses extension lines that no verified signature covers"
+          }
+        ],
+        "verdict": "indeterminate"
+      },
+      "files": {
+        "case.json": "203ff4a909826ead70254ec34c4d9751bd8bb72c9b4a763799f0372c626f8ec2"
+      },
+      "id": "cosig-mldsa44-extension-added",
+      "kind": "checkpoint",
+      "path": "cases/cosig-mldsa44-extension-added",
+      "rule": {
+        "document": "tlog-checkpoint.md",
+        "section": "Signatures",
+        "text": "Note that ML-DSA-44 checkpoint cosignatures don't sign the extension lines, which SHOULD be empty."
+      },
+      "source": {
+        "change": "an extension line added after the witness signed",
+        "from": "cosig-mldsa44-torchwood",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "control: an ML-DSA-44 subtree cosignature over [8, 16), timestamp zero",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "970a6144bd7229d0520db35c84ffe4756b960b55b2ed7f8ae1db0f8a06d1e88d"
+      },
+      "id": "subtree-mldsa44-torchwood",
+      "kind": "subtree-cosignature",
+      "path": "cases/subtree-mldsa44-torchwood",
+      "rule": {
+        "document": "tlog-cosignature.md",
+        "section": "Subtree cosignatures",
+        "text": "A subtree cosignature signs over: A log origin, identifying the log being cosigned. A subtree of the log, defined by its start and end values. A subtree hash, the Merkle Tree hash of the specified subtree of the log."
+      },
+      "source": {
+        "commit": "c97e37833724f18319aeaa71785fe3cd88368aa3",
+        "kind": "upstream",
+        "path": "note/note_cosigv1_test.go",
+        "repository": "https://github.com/transparency-dev/formats",
+        "test": "TestMLDSAVerifySubtreeTorchwood (signature generated by filippo.io/torchwood)"
+      }
+    },
+    {
+      "attack": "another subtree hash",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "24a911c0353def4f154fe4825a709131a8f223ed5ae9584fcfd3d1438e99abcb"
+      },
+      "id": "subtree-mldsa44-hash-changed",
+      "kind": "subtree-cosignature",
+      "path": "cases/subtree-mldsa44-hash-changed",
+      "rule": {
+        "document": "tlog-cosignature.md",
+        "section": "Subtree cosignatures",
+        "text": "A subtree cosignature signs over: A log origin, identifying the log being cosigned. A subtree of the log, defined by its start and end values. A subtree hash, the Merkle Tree hash of the specified subtree of the log."
+      },
+      "source": {
+        "change": "the subtree hash is SHA-256 of 'tesu'",
+        "from": "subtree-mldsa44-torchwood",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "the signature is over [8, 16), not [8, 15)",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "021933e51e9f466489b66ee571449e47784ebe80fa7130603ddb361cd1933e4d"
+      },
+      "id": "subtree-mldsa44-range-changed",
+      "kind": "subtree-cosignature",
+      "path": "cases/subtree-mldsa44-range-changed",
+      "rule": {
+        "document": "tlog-cosignature.md",
+        "section": "Subtree cosignatures",
+        "text": "A subtree cosignature signs over: A log origin, identifying the log being cosigned. A subtree of the log, defined by its start and end values. A subtree hash, the Merkle Tree hash of the specified subtree of the log."
+      },
+      "source": {
+        "change": "end changed from 16 to 15",
+        "from": "subtree-mldsa44-torchwood",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "the log origin is inside CosignedSubtree",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "da9147eef8fcba9ea7fad8738028963b2426e36b51c75c0ea02673eff52a8106"
+      },
+      "id": "subtree-mldsa44-origin-changed",
+      "kind": "subtree-cosignature",
+      "path": "cases/subtree-mldsa44-origin-changed",
+      "rule": {
+        "document": "tlog-cosignature.md",
+        "section": "Subtree cosignatures",
+        "text": "A subtree cosignature signs over: A log origin, identifying the log being cosigned. A subtree of the log, defined by its start and end values. A subtree hash, the Merkle Tree hash of the specified subtree of the log."
+      },
+      "source": {
+        "change": "log origin example.com/other",
+        "from": "subtree-mldsa44-torchwood",
+        "kind": "derived"
+      }
+    },
+    {
+      "attack": "no key material part",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "a723cee537693d042e8d4fd2514ee25f211bb7736c2f33f215f61062dd2999ee"
+      },
+      "id": "vkey-two-parts",
+      "kind": "vkey",
+      "path": "cases/vkey-two-parts",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Verifier keys",
+        "text": "Verifier keys (or vkeys for short) are encoded as text strings composed of three parts separated by a plus (U+002B) character: the key name, the hex encoding of the key ID, and the base64 encoding of the concatenation of the signature type and the public key material."
+      },
+      "source": {
+        "commit": "c97e37833724f18319aeaa71785fe3cd88368aa3",
+        "kind": "upstream",
+        "path": "note/note_verifier_test.go",
+        "repository": "https://github.com/transparency-dev/formats",
+        "test": "TestNewECDSAVerifier, wrong number of parts"
+      }
+    },
+    {
+      "attack": "key material that is not base64",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "afd380562eac2a4be1d5bd5af2dbcd00ba364f6d6ffca0b5679e530303fa2d67"
+      },
+      "id": "vkey-invalid-base64",
+      "kind": "vkey",
+      "path": "cases/vkey-invalid-base64",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Verifier keys",
+        "text": "Verifier keys (or vkeys for short) are encoded as text strings composed of three parts separated by a plus (U+002B) character: the key name, the hex encoding of the key ID, and the base64 encoding of the concatenation of the signature type and the public key material."
+      },
+      "source": {
+        "commit": "c97e37833724f18319aeaa71785fe3cd88368aa3",
+        "kind": "upstream",
+        "path": "note/note_verifier_test.go",
+        "repository": "https://github.com/transparency-dev/formats",
+        "test": "TestNewECDSAVerifier, invalid base64"
+      }
+    },
+    {
+      "attack": "'WLc=' written 'WLd=': the same bytes with a padding bit set",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "ddbacc4570fba47ee44c50cb22d81609b7076c42a6a810d2ef8232b688747a09"
+      },
+      "id": "vkey-noncanonical-base64",
+      "kind": "vkey",
+      "path": "cases/vkey-noncanonical-base64",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Conventions used in this document",
+        "text": "Encoders MUST generate canonical base64 according to RFC 4648, Section 3.5, and decoders MUST reject non-canonical encodings."
+      },
+      "source": {
+        "commit": "c97e37833724f18319aeaa71785fe3cd88368aa3",
+        "kind": "upstream",
+        "path": "note/note_verifier_test.go",
+        "repository": "https://github.com/transparency-dev/formats",
+        "test": "TestNewECDSAVerifier, non-canonical base64"
+      }
+    },
+    {
+      "attack": "control: a well-formed Ed25519 verifier key",
+      "expected": {
+        "verdict": "accept"
+      },
+      "files": {
+        "case.json": "0c1ae4e34809419d4b9025d8321d433a405e7c09d469a850b1e279da72a73387"
+      },
+      "id": "vkey-ed25519-control",
+      "kind": "vkey",
+      "path": "cases/vkey-ed25519-control",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Verifier keys",
+        "text": "Verifier keys (or vkeys for short) are encoded as text strings composed of three parts separated by a plus (U+002B) character: the key name, the hex encoding of the key ID, and the base64 encoding of the concatenation of the signature type and the public key material."
+      },
+      "source": {
+        "commit": "d0a27b2d4a48460806692bf5c87fc157c3c65292",
+        "kind": "upstream",
+        "path": "sumdb/note/note_test.go",
+        "repository": "https://go.googlesource.com/mod",
+        "test": "TestOpen",
+        "version": "v0.41.0"
+      }
+    },
+    {
+      "attack": "four plus-separated parts",
+      "expected": {
+        "verdict": "reject"
+      },
+      "files": {
+        "case.json": "7786538756f5b1eac085a3221beb2a12a7e770f53e25fa8381bbbb7c0ca3f1e7"
+      },
+      "id": "vkey-name-with-plus",
+      "kind": "vkey",
+      "path": "cases/vkey-name-with-plus",
+      "rule": {
+        "document": "signed-note.md",
+        "section": "Format",
+        "text": "Key names MUST be non-empty and MUST NOT contain any Unicode spaces or plus (U+002B) characters."
+      },
+      "source": {
+        "change": "the name written Peter+Neumann",
+        "from": "vkey-ed25519-control",
+        "kind": "derived"
+      }
+    }
+  ]
+}
