@@ -697,7 +697,7 @@ func (destExchange) Judge(dir string, raw []byte) (*Result, error) {
 	if sha(trustBytes) != manifest.TrustSHA256 {
 		result.Findings = append(result.Findings, "TRUST.json does not match the digest the manifest pins")
 	}
-	value, err := decodeJSONNumbers(trustBytes)
+	value, err := decodeStrictJSON(trustBytes)
 	trust, isObject := value.(map[string]any)
 	if err != nil || !isObject {
 		return nil, fmt.Errorf("%s/TRUST.json does not parse", dir)
@@ -724,7 +724,7 @@ func deJudgeMember(caseDir string, v deVector, trust map[string]any) []string {
 	if err != nil {
 		return append(findings, "record.json cannot be read")
 	}
-	value, err := decodeJSONNumbers(body)
+	value, err := decodeStrictJSON(body)
 	if err != nil {
 		return append(findings, "record.json does not parse: "+err.Error())
 	}

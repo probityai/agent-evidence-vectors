@@ -94,7 +94,7 @@ func attackGo(suite string, text []byte, trust map[string]any) (got scDecision) 
 		}
 	}()
 	malformed := scDecision{Decision: "reject", Reason: "record_malformed"}
-	value, err := decodeJSONNumbers(text)
+	value, err := decodeStrictJSON(text)
 	record, isObject := value.(map[string]any)
 	if err != nil || !isObject {
 		return malformed
@@ -113,7 +113,7 @@ func TestAttackReadersAgreeWithPythonOnEveryMutant(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	value, err := decodeJSONNumbers(trustBytes)
+	value, err := decodeStrictJSON(trustBytes)
 	trust, _ := value.(map[string]any)
 	if err != nil || trust == nil {
 		t.Fatal("TRUST.json does not parse")

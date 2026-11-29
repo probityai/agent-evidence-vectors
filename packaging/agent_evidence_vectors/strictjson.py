@@ -21,10 +21,17 @@ for them, and for anything else ``json`` refuses. It subclasses ``json.JSONDecod
 every reader that already maps a parse failure to its own malformed-input refusal maps these
 bytes to the same refusal without a second handler.
 
-The Go readers under ``corpusreaders/`` refuse the same bytes: ``encoding/json`` refuses the
-three constants, ``decodeJSONNumbers`` refuses an overflowing literal (it keeps numbers as
-``json.Number``, so ``encoding/json`` never converts one) and a lone surrogate escape, and
-``strictUnmarshal`` there refuses a repeated member.
+Numbers follow one written grammar, ``corpusreaders/JSON-NUMBERS.md``. :func:`loads` with no
+number hook reads the grammar's *double* profile: an integer token of at most
+:data:`MAX_INTEGER_DIGITS` digits is that exact integer, a longer one is refused, and a token
+with a fraction or an exponent is the nearest double, refused when that is not finite. A caller
+that passes ``parse_int`` or ``parse_float`` reads the *token* profile for that class of token:
+nothing is refused here and its own encoder decides.
+
+The Go twin of the double profile is ``decodeStrictJSON`` in ``corpusreaders/strictrecord.go``;
+the Go twin of the token profile is ``decodeJSONNumbers``. Both languages are held to the
+vectors ``scripts/json-number-grammar-test.py`` writes from the grammar, and that script's
+``--fuzz`` mode compares them over documents no list names.
 """
 
 from __future__ import annotations
@@ -33,7 +40,23 @@ import json
 import math
 from typing import IO, Any
 
-__all__ = ["NotStrictJson", "load", "loads", "refuse_constant", "refuse_repeated"]
+__all__ = [
+    "MAX_INTEGER_DIGITS",
+    "NotStrictJson",
+    "load",
+    "loads",
+    "refuse_constant",
+    "refuse_repeated",
+]
+
+#: The longest integer token the double profile reads (JSON-NUMBERS.md rule D2). It is the
+#: figure CPython's own integer parser stops at by default, written down here so the Go reader
+#: can hold the same line and so an interpreter started with another limit reads no differently.
+MAX_INTEGER_DIGITS = 4300
+
+#: Digits converted per step in :func:`_exact_int`: below the smallest limit an interpreter
+#: can be configured with (640), so no setting of that limit changes what this module reads.
+_INT_CHUNK = 500
 
 
 class NotStrictJson(json.JSONDecodeError):
@@ -64,10 +87,23 @@ def refuse_constant(name: str) -> Any:
 
 
 def _finite_float(literal: str) -> float:
+    """Rules D3 and D4: the nearest double, refused when it is not finite."""
     value = float(literal)
     if not math.isfinite(value):
-        raise _refused(f"number {literal} overflows to a non-finite value")
+        raise _refused(f"number-not-finite: {literal[:40]}")
     return value
+
+
+def _exact_int(literal: str) -> int:
+    """Rules D1 and D2: the exact integer, refused past :data:`MAX_INTEGER_DIGITS` digits."""
+    digits = literal.removeprefix("-")
+    if len(digits) > MAX_INTEGER_DIGITS:
+        raise _refused(f"integer-too-long: {len(digits)} digits")
+    value = 0
+    for start in range(0, len(digits), _INT_CHUNK):
+        chunk = digits[start : start + _INT_CHUNK]
+        value = value * 10 ** len(chunk) + int(chunk)
+    return -value if literal.startswith("-") else value
 
 
 def _refuse_lone_surrogates(value: Any) -> None:
@@ -94,8 +130,9 @@ def _text(data: str | bytes | bytearray) -> str:
 def loads(data: str | bytes | bytearray, *, parse_float: Any = None, parse_int: Any = None) -> Any:
     """Parse one JSON text, refusing what :mod:`json` lets through.
 
-    ``parse_float`` and ``parse_int`` pass through for readers that keep numbers exact
-    (``decimal.Decimal``); the constant and repeated-member refusals cannot be turned off.
+    ``parse_float`` and ``parse_int`` pass through for readers that keep a number's token
+    (the token profile of ``corpusreaders/JSON-NUMBERS.md``); without them a number is read by
+    the double profile. The constant and repeated-member refusals cannot be turned off.
     """
     try:
         value = json.loads(
@@ -103,7 +140,7 @@ def loads(data: str | bytes | bytearray, *, parse_float: Any = None, parse_int: 
             object_pairs_hook=refuse_repeated,
             parse_constant=refuse_constant,
             parse_float=parse_float or _finite_float,
-            parse_int=parse_int,
+            parse_int=parse_int or _exact_int,
         )
         _refuse_lone_surrogates(value)
         return value

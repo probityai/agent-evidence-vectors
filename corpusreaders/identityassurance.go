@@ -299,7 +299,7 @@ func iaJudgeMember(caseDir string, v iaVector) []string {
 		return append(findings, "record.json cannot be read")
 	}
 	var record map[string]any
-	if value, err := decodeJSONNumbers(body); err == nil {
+	if value, err := decodeStrictJSON(body); err == nil {
 		record, _ = value.(map[string]any)
 	}
 	if !reflect.DeepEqual(iaRetain(record), v.Retained) {

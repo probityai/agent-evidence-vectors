@@ -262,7 +262,7 @@ func hbDecode(raw any) hbProof {
 		if !utf8.Valid(b) {
 			return nil
 		}
-		value, err := decodeJSONNumbers(b)
+		value, err := decodeStrictJSON(b)
 		m, _ := value.(map[string]any)
 		if err != nil {
 			return nil
@@ -499,7 +499,7 @@ func hbJudgeMember(caseDir string, v hbVector) []string {
 		return append(findings, "record.json cannot be read")
 	}
 	var record map[string]any
-	if value, err := decodeJSONNumbers(body); err == nil {
+	if value, err := decodeStrictJSON(body); err == nil {
 		record, _ = value.(map[string]any)
 	}
 	if !reflect.DeepEqual(hbRetain(record), v.Retained) {
