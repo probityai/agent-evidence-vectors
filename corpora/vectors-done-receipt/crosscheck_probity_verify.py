@@ -53,8 +53,8 @@ RECEIPT_KEYS = ("decision", "reason", "vantage", "witness_scope", "unwitnessed_s
 KNOWN = {("equivalence-with-sources", "protected_paths/v1"),
          ("equivalence-with-sources", "done_receipt/v2"),
          ("control-probes-pass", "probe_observed/v1")}
-# Members whose receipt axes differ for the same reason. agent-evidence-verify 0.5.0 leaves an
-# import probe that exited zero open (``probe_import_unobserved``), because the probe's own
+# Members whose receipt axes differ for the same reason. agent-evidence-verify (since 0.5.0) leaves
+# an import probe that exited zero open (``probe_import_unobserved``), because the probe's own
 # report cannot be trusted from inside the candidate's process; the corpus still declares
 # ``probes_passed``. Moving the corpus to the verifier's rule changes
 # spec/predicates/done-receipt.md, and that change is still open.

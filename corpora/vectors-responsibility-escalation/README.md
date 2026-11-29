@@ -60,9 +60,9 @@ coverage, so later slots never repair a missing earlier one.
 
 ## Receiver run
 
-Run 20 Nov 2026 with `agent-evidence-verify`, the version `pyproject.toml` pins for its
-cross-check (0.5.0) and the current release on PyPI (0.6.0): both compare 46 verdicts and agree on
-all 46 (`crosscheck_probity_verify.py`, `uv run --group crosscheck python
+Run 29 Nov 2026 with `agent-evidence-verify` 0.10.0, the version `pyproject.toml` pins for its
+cross-check: it compares 46 verdicts and agrees on all 46, the same table as the earlier runs on
+0.5.0 and 0.6.0 (`crosscheck_probity_verify.py`, `uv run --group crosscheck python
 corpora/vectors-responsibility-escalation/crosscheck_probity_verify.py
 corpora/vectors-responsibility-escalation`). The verifier answers two questions per case, and the
 table gives its verdict for each. The authority is `authority_anchor/v1` over a capture of what the

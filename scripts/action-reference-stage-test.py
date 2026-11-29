@@ -45,9 +45,9 @@ LOCK = REPO_ROOT / "action-reference-requirements.txt"
 STAGE = REPO_ROOT / "scripts" / "action-reference-stage.py"
 INSTALL_STEP = "Install the reference verifier"
 CHECK_STEP = "Check against the reference verifier"
-RELEASE = "0.6.0"
-WHEEL_SHA = "c3600fc53e35b8b3d11ac20454efd45129bc83b2f4e8b706cd0b7c166c2f27c8"
-SDIST_SHA = "15d546123c1f78f51700d3bccce358c1108b343bf19d79da51f733d2dda9c368"
+RELEASE = "0.10.0"
+WHEEL_SHA = "e0d289b6fa61f4bc28584731816c69f1ae5b9780988323e8d56b45169026faac"
+SDIST_SHA = "867afc7d3bc36566f00036aa6a8b8989abebd1b2663f254f5c734e899bf0ff32"
 FORBIDDEN_HOST = ".".join(["get" + "prob" + "ity", "dev"])
 
 
