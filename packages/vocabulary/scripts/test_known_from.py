@@ -155,8 +155,8 @@ def _check_release_note(vocab: dict, cases: list[dict]) -> list[str]:
     if stated is None:
         return ["vocabulary.yaml: the release note does not state the known_from case and refusal counts"]
     if (int(stated.group(1)), int(stated.group(2))) != (len(cases), refusals):
-        return [f"vocabulary.yaml: the release note states {stated.group(1)} cases and {stated.group(2)} refusals; "
-                f"the manifest holds {len(cases)} and {refusals}"]
+        return [(f"vocabulary.yaml: the release note states {stated.group(1)} cases and {stated.group(2)} refusals; "
+                 f"the manifest holds {len(cases)} and {refusals}")]
     return []
 
 
