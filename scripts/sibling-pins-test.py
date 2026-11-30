@@ -484,6 +484,18 @@ def only_a_job_that_provably_cannot_gate_may_run_a_head_read() -> None:
 
 
 @case
+def a_git_requirement_is_refused_in_every_job_of_a_gating_workflow() -> None:
+    for condition in (
+        "github.event_name == 'schedule'",
+        "github.event_name == 'workflow_dispatch'",
+    ):
+        extra = f'    if: "{condition}"\n'
+        for script in (f"pip install git+{URL}", f"pip install 'git+{URL}@main'"):
+            assert len(run_step(script, job_extra=extra)) == 1, (condition, script)
+        assert run_step(f"pip install git+{URL}@{PIN}", job_extra=extra) == [], condition
+
+
+@case
 def every_action_file_a_workflow_can_run_is_held() -> None:
     action = "runs:\n  using: composite\n  steps:\n    - shell: bash\n" + (
         f"      run: git clone {URL}\n"

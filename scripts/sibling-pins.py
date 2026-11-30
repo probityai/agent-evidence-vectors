@@ -37,8 +37,8 @@ script, gives it such a value.
 
 A workflow with none of the gating triggers (schedule or a manual run only) cannot hold a merge,
 so it may read a head; that is the canary's place. For rule 3 the same holds for a job whose
-``if:`` is true only on schedule or workflow_dispatch; a condition the lint cannot prove to be
-one is gating.
+``if:`` is true only on schedule or workflow_dispatch, except that a ``git+`` requirement still
+needs its commit there; a condition the lint cannot prove to be one is gating.
 
 WHAT IT DOES NOT SEE. It reads the text of workflows and actions. It does not follow a script a
 step calls, and a URL assembled by a program at run time is not in that text. It is a guard
@@ -618,8 +618,13 @@ RUN_RULES = (
 
 
 def run_reads(label: str, text: str, context: Context) -> list[str]:
-    """Rule 3 over one resolved run: script."""
-    return [f"{label}: {why}" for rule in RUN_RULES for why in rule(text, context)]
+    """Rule 3 over one resolved run: script.
+
+    A git+ requirement is held in every job of a gating workflow; the job-level exemption covers
+    the other rules only.
+    """
+    rules = RUN_RULES if context.gating else (_git_requirements,)
+    return [f"{label}: {why}" for rule in rules for why in rule(text, context)]
 
 
 def check_steps(where: str, steps: Iterable[Any], context: Context) -> list[str]:
@@ -632,7 +637,7 @@ def check_steps(where: str, steps: Iterable[Any], context: Context) -> list[str]
         if "uses" in step:
             findings += _uses(label, str(step["uses"]), context)
         findings += _with(label, step, context, pins_read)
-        if context.gating and "run" in step:
+        if "run" in step:
             env = {**context.env, **(step.get("env") or {})}
             text = resolve_run(str(step["run"]), env, context, pins_read)
             findings += run_reads(label, text, context)
