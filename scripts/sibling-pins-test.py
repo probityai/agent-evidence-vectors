@@ -382,7 +382,9 @@ REFUSED_RUNS = (
     f"curl -L {URL}/archive/main.zip",
     f"curl -L {URL}/zipball/main",
     f"curl -L {URL}/raw/main/README.md",
+    # curl-retry: exempt test fixture text, not a fetch
     f"curl -L {URL}/releases/latest/download/tool",
+    # curl-retry: exempt test fixture text, not a fetch
     f"curl -L {URL}/releases/download/v1/tool",
     "curl https://raw.githubusercontent.com/probityai/probity/main/README.md",
     "curl https://codeload.github.com/probityai/probity/tar.gz/refs/heads/main",
@@ -394,6 +396,7 @@ REFUSED_RUNS = (
     "gh api repos/probityai/probity/git/ref/heads/main",
     "gh api repos/probityai/probity/releases/latest",
     "gh repo clone probityai/probity",
+    # curl-retry: exempt test fixture text, not a fetch
     "gh release download v1 --repo probityai/probity",
     "gh run download 1 -R probityai/probity",
     f"pip install 'git+{URL}@main'",
