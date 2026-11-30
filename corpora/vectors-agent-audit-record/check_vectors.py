@@ -248,9 +248,9 @@ class _Freshness:
         if self.skew is not None and produced - skew_from > self.skew:
             raise auditrecord.Malformed("evaluation-result-after-decision")
         age = (moment - produced).total_seconds()
-        at_bound = (
-            auditrecord.STALE_AT_MAX_AGE[text] if self.stale_at_bound is None else self.stale_at_bound
-        )
+        at_bound = self.stale_at_bound
+        if at_bound is None:
+            at_bound = auditrecord.STALE_AT_MAX_AGE[text]
         return age > entry["maxAge"] or (at_bound and age == entry["maxAge"])
 
     def reference_time(self, pred: dict[str, Any], text: str) -> datetime.datetime:

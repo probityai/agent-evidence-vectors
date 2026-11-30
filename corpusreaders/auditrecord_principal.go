@@ -216,14 +216,14 @@ func arPrincipalShape(raw any, text string) (map[string]any, error) {
 		return nil, arRefuse("principal-malformed")
 	}
 	if provider, has := principal["identityProvider"]; has {
-		text, _ := provider.(string)
-		if !arContains(arIdentityProviders, text) {
+		named, _ := provider.(string)
+		if !arContains(arIdentityProviders, named) {
 			return nil, arRefuse("principal-malformed")
 		}
 	}
 	if pin, has := principal["pinnedThumbprint"]; has {
-		text, _ := pin.(string)
-		if !arThumbprintShape.MatchString(text) {
+		written, _ := pin.(string)
+		if !arThumbprintShape.MatchString(written) {
 			return nil, arRefuse("principal-malformed")
 		}
 	}

@@ -180,7 +180,8 @@ PROPOSED = {"text": "draft-gilda-audit-agent-audit-record-05-proposed"}
 
 def audit_cases() -> list[dict[str, Any]]:
     stale = "2026-09-19T10:04:01Z"  # 3601 s before reportedAt
-    fr21 = dumps(audit_statement([{"input": "standing-source", "lastResult": "2026-09-19T10:30:00Z", "maxAge": 3600}],
+    # FR21's record: standing-source 2042 s old at evaluatedAt and 3842 s old at reportedAt.
+    fr21 = dumps(audit_statement([{"input": "standing-source", "lastResult": "2026-09-19T10:00:00Z", "maxAge": 3600}],
                                  evaluated="2026-09-19T10:34:02Z"))
     return [
         case("fr1-every-input-fresh", "admit", None, "three entries, each inside its maxAge",
@@ -193,12 +194,12 @@ def audit_cases() -> list[dict[str, Any]]:
              "the same record under the text proposed for revision 05, where an age equal to maxAge is stale",
              text=dumps(audit_statement(entries(standing="2026-09-19T10:04:02Z"))), options=PROPOSED),
         case("fr21-published-reads-reported-at", "refuse", "evaluation-inconsistent",
-             "FR21's record under the published text: evaluatedAt is not read, and at reportedAt the input is stale",
+             "FR21's record under the published text: evaluatedAt is not read, and at reportedAt the input is 3842 s old",
              text=fr21),
         case("age-max-age-minus-1ns", "admit", None, "one nanosecond under maxAge is still fresh",
              text=dumps(audit_statement(entries(standing="2026-09-19T10:04:02.000000001Z")))),
         case("fr21-fresh-at-evaluated-at", "admit", None,
-             "evaluatedAt 1800 s before reportedAt: fresh when the decision was made, stale by the time it was reported",
+             "evaluatedAt 1800 s before reportedAt: 2042 s old when the decision was made, 3842 s old when it was reported",
              text=fr21, options=PROPOSED),
         case("fr23-one-second-under-max-age-at-evaluated-at", "admit", None,
              "an age one second under maxAge at evaluatedAt, stale at reportedAt",

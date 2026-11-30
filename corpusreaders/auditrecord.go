@@ -797,11 +797,11 @@ func arReferenceTime(pred map[string]any, text string) (time.Time, error) {
 	if !carried || text != arTextProposed05 {
 		return reportedAt, nil
 	}
-	text, isString := raw.(string)
+	written, isString := raw.(string)
 	if !isString {
 		return time.Time{}, arRefuse("timestamp-malformed")
 	}
-	evaluatedAt, err := arInstant(text)
+	evaluatedAt, err := arInstant(written)
 	if err != nil {
 		return time.Time{}, err
 	}

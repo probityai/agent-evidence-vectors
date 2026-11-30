@@ -65,7 +65,9 @@ def test_the_text_of_a_member_follows_its_label() -> None:
     assert auditrecord.text_of(None) == auditrecord.TEXT_PUBLISHED
     policy = auditrecord.policy_for({"predicateType": "p"}, {"proposed": PROPOSED})
     assert policy.text == auditrecord.TEXT_PROPOSED_05
-    named = auditrecord.policy_for({"predicateType": "p"}, {"proposed": PROPOSED}, auditrecord.TEXT_PUBLISHED)
+    named = auditrecord.policy_for(
+        {"predicateType": "p"}, {"proposed": PROPOSED}, auditrecord.TEXT_PUBLISHED
+    )
     assert named.text == auditrecord.TEXT_PUBLISHED
 
 

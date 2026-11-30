@@ -5728,10 +5728,11 @@ PROPOSALS = "docs/proposals"
 #: PR27 are the principal pins proposed for the next revision. CS55 is the one
 #: moved boundary of a zero settlement, proposed for revision 05; CS54 keeps the
 #: reading revision 04 publishes. FR28 and PS1c are the moved freshness boundary
-#: on bytes of their own; FR2 and PS1b keep the readings revision 04 publishes. Revision 04's Appendix B printed all 68
-#: members proposed for it (CS18 to CS54, PS3 to PS5, PR1 to PR11, DS1 to DS10,
-#: and X1, X4, X5, X6, X7, X17, X18), and the pages under docs/proposals/ are the
-#: record of the text before it was published.
+#: on bytes of their own; FR2 and PS1b keep the readings revision 04 publishes.
+#: Revision 04's Appendix B printed all 68 members proposed for it (CS18 to CS54,
+#: PS3 to PS5, PR1 to PR11, DS1 to DS10, and X1, X4, X5, X6, X7, X17, X18), and
+#: the pages under docs/proposals/ are the record of the text before it was
+#: published.
 PROPOSED: dict[str, str] = {
     **{f"PR{n}": f"{PROPOSALS}/audit-record-04-principal.md" for n in range(12, 28)},
     "CS55": f"{PROPOSALS}/audit-record-05-deadline-boundary.md",

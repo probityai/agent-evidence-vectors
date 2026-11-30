@@ -511,11 +511,11 @@ func arSetUnexpiredHold(group []map[string]any, text string) bool {
 		if held == nil {
 			continue
 		}
-		text, carried := held["deadline"].(string)
+		written, carried := held["deadline"].(string)
 		if !carried {
 			continue
 		}
-		deadline, err := arInstant(text)
+		deadline, err := arInstant(written)
 		if err != nil {
 			continue
 		}

@@ -39,12 +39,12 @@
   },
   {
    "id": "fr21-published-reads-reported-at",
-   "text": "{\"_type\":\"https://in-toto.io/Statement/v1\",\"subject\":[{\"name\":\"record\",\"digest\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"predicateType\":\"https://example.org/agent-audit-record/v1\",\"predicate\":{\"decision\":{\"action\":\"write\",\"reported\":\"permit\",\"reportedAt\":\"2026-09-19T11:04:02Z\",\"evaluatedAt\":\"2026-09-19T10:34:02Z\"},\"evaluation\":{\"inputs\":[{\"input\":\"standing-source\",\"lastResult\":\"2026-09-19T10:30:00Z\",\"maxAge\":3600}],\"status\":\"evaluated\"}}}",
+   "text": "{\"_type\":\"https://in-toto.io/Statement/v1\",\"subject\":[{\"name\":\"record\",\"digest\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"predicateType\":\"https://example.org/agent-audit-record/v1\",\"predicate\":{\"decision\":{\"action\":\"write\",\"reported\":\"permit\",\"reportedAt\":\"2026-09-19T11:04:02Z\",\"evaluatedAt\":\"2026-09-19T10:34:02Z\"},\"evaluation\":{\"inputs\":[{\"input\":\"standing-source\",\"lastResult\":\"2026-09-19T10:00:00Z\",\"maxAge\":3600}],\"status\":\"evaluated\"}}}",
    "expect": {
     "verdict": "refuse",
     "code": "evaluation-inconsistent"
    },
-   "rationale": "FR21's record under the published text: evaluatedAt is not read, and at reportedAt the input is stale"
+   "rationale": "FR21's record under the published text: evaluatedAt is not read, and at reportedAt the input is 3842 s old"
   },
   {
    "id": "age-max-age-minus-1ns",
@@ -56,14 +56,14 @@
   },
   {
    "id": "fr21-fresh-at-evaluated-at",
-   "text": "{\"_type\":\"https://in-toto.io/Statement/v1\",\"subject\":[{\"name\":\"record\",\"digest\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"predicateType\":\"https://example.org/agent-audit-record/v1\",\"predicate\":{\"decision\":{\"action\":\"write\",\"reported\":\"permit\",\"reportedAt\":\"2026-09-19T11:04:02Z\",\"evaluatedAt\":\"2026-09-19T10:34:02Z\"},\"evaluation\":{\"inputs\":[{\"input\":\"standing-source\",\"lastResult\":\"2026-09-19T10:30:00Z\",\"maxAge\":3600}],\"status\":\"evaluated\"}}}",
+   "text": "{\"_type\":\"https://in-toto.io/Statement/v1\",\"subject\":[{\"name\":\"record\",\"digest\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"predicateType\":\"https://example.org/agent-audit-record/v1\",\"predicate\":{\"decision\":{\"action\":\"write\",\"reported\":\"permit\",\"reportedAt\":\"2026-09-19T11:04:02Z\",\"evaluatedAt\":\"2026-09-19T10:34:02Z\"},\"evaluation\":{\"inputs\":[{\"input\":\"standing-source\",\"lastResult\":\"2026-09-19T10:00:00Z\",\"maxAge\":3600}],\"status\":\"evaluated\"}}}",
    "options": {
     "text": "draft-gilda-audit-agent-audit-record-05-proposed"
    },
    "expect": {
     "verdict": "admit"
    },
-   "rationale": "evaluatedAt 1800 s before reportedAt: fresh when the decision was made, stale by the time it was reported"
+   "rationale": "evaluatedAt 1800 s before reportedAt: 2042 s old when the decision was made, 3842 s old when it was reported"
   },
   {
    "id": "fr23-one-second-under-max-age-at-evaluated-at",
