@@ -1,17 +1,18 @@
-"""The checker scores a proposed member on what the corpus claims of it, never on
-the published reader's verdict, and still fails it on its bytes."""
+"""The checker judges every member under the text it is labelled with: a published
+member under the published text, a proposed member under the proposed text, and
+both are scored, so a member whose declared verdict its own text does not give
+fails, a published one above all (release v0.39.0 shipped FR2 and PS1b with the
+proposed verdict under a published label)."""
 
 from __future__ import annotations
 
-import hashlib
 import importlib.util
 import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-PROPOSED = {"revision": "draft-ietf-05", "text": "a record dated at the deadline releases the hold"}
-VERDICT = "CS55 cs55-set-zero-settlement-released-at-deadline-proposed: expected set malformed"
+PROPOSED = {"revision": "draft-gilda-audit-agent-audit-record-05", "text": "docs/proposals/x.md"}
 
 
 def _load(name: str, path: Path) -> Any:
@@ -29,65 +30,25 @@ corpus = _load("audit_record_check_vectors", ROOT / "check_vectors.py")
 from agent_evidence_vectors import auditrecord  # noqa: E402
 
 
-def _member(tmp_path: Path, raw: bytes, *, proposed: bool, identifier: str = "") -> dict[str, Any]:
-    (tmp_path / "member.json").write_bytes(raw)
-    entry: dict[str, Any] = {
-        "id": identifier or "v" + hashlib.sha256(raw).hexdigest()[:16],
-        "draftId": "CS55",
-        "kind": "reject",
-        "file": "member.json",
-        "expected": {"set": {"verdict": "malformed", "codes": ["consumption-set-release-unshown"]}},
+def test_each_member_is_judged_under_the_text_it_is_labelled_with(monkeypatch: Any) -> None:
+    seen: dict[str, str] = {}
+
+    def fails(entry: dict[str, Any], policy: Any) -> bool:
+        seen[entry["draftId"]] = policy.text
+        return False
+
+    monkeypatch.setattr(corpus, "_fails", fails)
+    manifest = {
+        "vectors": [
+            {"draftId": "FR2", "expected": {"verdict": "valid"}, "draftRevision": "x-00"},
+            {"draftId": "FR28", "expected": {"verdict": "malformed"}, "proposed": PROPOSED},
+        ]
     }
-    if proposed:
-        entry["proposed"] = PROPOSED
-    return entry
+    assert corpus._failing(manifest) == ""
+    assert seen == {"FR2": auditrecord.TEXT_PUBLISHED, "FR28": auditrecord.TEXT_PROPOSED_05}
 
 
-def _judged(entry: dict[str, Any], findings: list[str]) -> Any:
-    judged = auditrecord.Judged()
-    judged.members.append((entry["id"], "reject", findings))
-    return judged
-
-
-def test_proposed_member_verdict_is_a_note_not_a_failure(tmp_path: Path, monkeypatch: Any) -> None:
-    monkeypatch.setattr(corpus, "HERE", str(tmp_path))
-    entry = _member(tmp_path, b'{"set": "cs55"}', proposed=True)
-    scored = corpus._score_published_text(_judged(entry, [VERDICT]), {"vectors": [entry]})
-    assert scored.members == [(entry["id"], "reject", [])]
-    assert scored.ok()
-    assert scored.notes == [f"{entry['id']} (proposed text, not scored): {VERDICT}"]
-
-
-def test_proposed_member_still_fails_on_its_bytes(tmp_path: Path, monkeypatch: Any) -> None:
-    monkeypatch.setattr(corpus, "HERE", str(tmp_path))
-    raw = b'{"set": "cs55"}'
-    entry = _member(tmp_path, raw, proposed=True, identifier="vdeadbeefdeadbeef")
-    scored = corpus._score_published_text(_judged(entry, [VERDICT]), {"vectors": [entry]})
-    recomputed = "v" + hashlib.sha256(raw).hexdigest()[:16]
-    assert scored.members == [
-        (
-            "vdeadbeefdeadbeef",
-            "reject",
-            [
-                f"file bytes hash to {recomputed} and the manifest calls this member "
-                "vdeadbeefdeadbeef"
-            ],
-        )
-    ]
-    assert not scored.ok()
-
-
-def test_published_member_verdict_still_fails(tmp_path: Path, monkeypatch: Any) -> None:
-    monkeypatch.setattr(corpus, "HERE", str(tmp_path))
-    entry = _member(tmp_path, b'{"set": "cs54"}', proposed=False)
-    judged = _judged(entry, [VERDICT])
-    scored = corpus._score_published_text(judged, {"vectors": [entry]})
-    assert scored.members == judged.members
-    assert scored.notes == []
-    assert not scored.ok()
-
-
-def test_failing_leaves_proposed_members_out_of_the_section_sweep(monkeypatch: Any) -> None:
+def test_a_proposed_member_is_scored_not_left_out(monkeypatch: Any) -> None:
     monkeypatch.setattr(corpus, "_fails", lambda entry, policy: True)
     manifest = {
         "vectors": [
@@ -95,23 +56,22 @@ def test_failing_leaves_proposed_members_out_of_the_section_sweep(monkeypatch: A
             {"draftId": "CS55", "expected": {"set": {}}, "proposed": PROPOSED},
         ]
     }
-    assert corpus._failing(manifest) == "CS54"
+    assert corpus._failing(manifest) == "CS54,CS55"
 
 
-def test_section_sweep_counts_a_proposed_member_the_reader_already_agrees_with(
-    monkeypatch: Any,
-) -> None:
-    manifest = {
-        "vectors": [
-            {"draftId": "PR12", "expected": {"verdict": "valid"}, "proposed": PROPOSED},
-            {"draftId": "CS55", "expected": {"set": {}}, "proposed": PROPOSED},
-        ]
-    }
-    monkeypatch.setattr(corpus.auditrecord, "policy_for", lambda manifest, entry: None)
-    monkeypatch.setattr(corpus, "_fails", lambda entry, policy: entry["draftId"] == "CS55")
-    counted = corpus._agreeing_proposed(manifest)
-    assert counted == frozenset({"PR12"})
-    assert corpus._failing(manifest, counted) == ""
-    monkeypatch.setattr(corpus, "_fails", lambda entry, policy: True)
-    assert corpus._failing(manifest, counted) == "PR12"
-    assert corpus._failing(manifest) == ""
+def test_the_text_of_a_member_follows_its_label() -> None:
+    assert auditrecord.text_of({"draftRevision": "x-00"}) == auditrecord.TEXT_PUBLISHED
+    assert auditrecord.text_of({"proposed": PROPOSED}) == auditrecord.TEXT_PROPOSED_05
+    assert auditrecord.text_of(None) == auditrecord.TEXT_PUBLISHED
+    policy = auditrecord.policy_for({"predicateType": "p"}, {"proposed": PROPOSED})
+    assert policy.text == auditrecord.TEXT_PROPOSED_05
+    named = auditrecord.policy_for({"predicateType": "p"}, {"proposed": PROPOSED}, auditrecord.TEXT_PUBLISHED)
+    assert named.text == auditrecord.TEXT_PUBLISHED
+
+
+def test_a_text_the_reader_does_not_implement_is_refused() -> None:
+    try:
+        auditrecord.Policy("p", "k", "draft-gilda-audit-agent-audit-record-06")
+    except ValueError:
+        return
+    raise AssertionError("Policy accepted a text no reader implements")
