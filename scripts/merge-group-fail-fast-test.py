@@ -16,6 +16,7 @@ Exit 0 when every case holds; 1 on a summary of failures.
 from __future__ import annotations
 
 import contextlib
+import http.client
 import importlib.util
 import io
 import os
@@ -410,6 +411,37 @@ def a_limited_cancel_is_asked_again() -> None:
 def the_watcher_polls_once_a_minute() -> None:
     # Two job pages and one ref read a poll, two groups at once, within 1,000 requests an hour.
     assert FF.POLL_S >= 60 and 3 * 2 * 3600 / FF.POLL_S <= 500
+
+
+@case
+def a_reply_cut_off_mid_body_is_unread_never_a_crash() -> None:
+    class Cut(io.BytesIO):
+        status = 200
+        headers: dict[str, str] = {}
+
+        def __enter__(self) -> Cut:
+            return self
+
+        def __exit__(self, *exc: object) -> None:
+            return None
+
+        def read(self, *args: object) -> bytes:
+            raise http.client.IncompleteRead(b"{")
+
+    for broken in (http.client.IncompleteRead(b""), http.client.BadStatusLine("x")):
+        with mock.patch("urllib.request.urlopen", side_effect=broken):
+            assert FF.http("GET", "https://api.github.com/x", "t") == (0, None, {}), broken
+    with mock.patch("urllib.request.urlopen", return_value=Cut()):
+        assert FF.http("GET", "https://api.github.com/x", "t") == (0, None, {})
+    refused = urllib.error.HTTPError(
+        "https://api.github.com/x",
+        403,
+        "cut",
+        {"Retry-After": "90"},
+        Cut(),  # type: ignore[arg-type]
+    )
+    with mock.patch("urllib.request.urlopen", side_effect=refused):
+        assert FF.http("GET", "https://api.github.com/x", "t") == (403, None, {"retry-after": "90"})
 
 
 def inline_script(text: str) -> str:

@@ -47,6 +47,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping
+from http.client import HTTPException
 from typing import Any
 
 USAGE = """\
@@ -148,10 +149,11 @@ def http(method: str, url: str, token: str) -> Reply:
         # The error's body names a secondary rate limit, which no header need show.
         try:
             body = json.loads(exc.read() or b"null")
-        except (OSError, ValueError, AttributeError, KeyError):
+        except (OSError, HTTPException, ValueError, AttributeError, KeyError):
             body = None
         return exc.code, body, lower_names(exc.headers)
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+    except (OSError, HTTPException, ValueError):
+        # HTTPException: a reply cut off mid-body or a broken status line, which is no OSError.
         return 0, None, {}
 
 
