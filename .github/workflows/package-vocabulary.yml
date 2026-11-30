@@ -345,11 +345,14 @@ jobs:
       - name: Lint the commit messages this event introduces
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          # A merge group anchors on the branch it lands on: the queue can land
+          # every entry under a green head, so each of their commits is linted.
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref || github.event.merge_group.base_ref }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
           zero=0000000000000000000000000000000000000000
+          PR_BASE_REF="${PR_BASE_REF#refs/heads/}"
           # A pull request's base sha can be older than its target's tip, and
           # HEAD merges into the current tip, so anchor on the current tip when
           # the target branch can be read: only the pull request's own commits.
