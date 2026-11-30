@@ -387,6 +387,8 @@ def inline_code() -> None:
     refused(fixture(run_step("python3 -c 'import markdown'")), "needs markdown")
     refused(fixture(run_step("python3 - <<'PY'\nimport markdown\nPY")), "needs markdown")
     refused(fixture(run_step("python3 <<EOF\nimport markdown\nEOF")), "needs markdown")
+    # A heredoc closes only on a line that is its delimiter alone, as in the shell.
+    refused(fixture(run_step("python3 - <<'PY'\nimport markdown\n  PY")), "cannot be read")
     refused(fixture(run_step("python3 < scripts/x.py"), scripts={"scripts/x.py": "import markdown\n"}), "needs markdown")
     shell_python = "      - name: g\n        shell: python\n        run: |\n          import markdown\n"
     refused(fixture(shell_python), "needs markdown")

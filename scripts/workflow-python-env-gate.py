@@ -599,7 +599,7 @@ def parse_shell(text: str) -> list[Event]:
                     line = lexer.s[lexer.i :] if nl < 0 else lexer.s[lexer.i : nl]
                     lexer.i = len(lexer.s) if nl < 0 else nl + 1
                     check = line.lstrip("\t") if strip else line
-                    if check.strip() == delimiter:
+                    if check.rstrip("\r") == delimiter:
                         break
                     body.append(line)
                     if nl < 0:
