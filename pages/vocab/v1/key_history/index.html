@@ -23,6 +23,7 @@
    },
    "skos:notation": "key_history",
    "skos:prefLabel": "key_history",
+   "skos:scopeNote": "Check: A verifier evaluates the history at the record's issuance time, not at the time of checking, and only when the issuance time is itself bound by the signature. It refuses a history whose entry is not an object or whose window ends (retired_at) before it starts (authorized_from), never reading it as an empty window. A revocation for compromise is applied at its effective time, which may precede its publication. It reads every entry that names the key (a key may hold several authorization windows), never only the first, so a later entry that revokes the key is never hidden behind an earlier one. A key absent from the history gives key_unknown and an indeterminate result.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -120,6 +121,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="key_revoked"><code>https://w3id.org/agent-evidence/vocab/v1/key_history#key_revoked</code>: The signing key was revoked at or before the record&#x27;s issuance time, or revoked afterwards for compromise with an effective time at or before issuance. The record is refused.</li>
 <li id="key_unknown"><code>https://w3id.org/agent-evidence/vocab/v1/key_history#key_unknown</code>: The verifier holds no history that names the signing key. Nothing is decided: the result is indeterminate, never refused as forged and never accepted.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier evaluates the history at the record&#x27;s issuance time, not at the time of checking, and only when the issuance time is itself bound by the signature. It refuses a history whose entry is not an object or whose window ends (retired_at) before it starts (authorized_from), never reading it as an empty window. A revocation for compromise is applied at its effective time, which may precede its publication. It reads every entry that names the key (a key may hold several authorization windows), never only the first, so a later entry that revokes the key is never hidden behind an earlier one. A key absent from the history gives key_unknown and an indeterminate result.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

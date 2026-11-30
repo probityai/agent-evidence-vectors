@@ -23,6 +23,7 @@
    },
    "skos:notation": "clock_skew_tolerance",
    "skos:prefLabel": "clock_skew_tolerance",
+   "skos:scopeNote": "Check: A verifier refuses a value outside 0 to 2^53-1 before any arithmetic, refuses a profile that lacks a bound the check needs (never a default), refuses a profile member it does not define by name (a misspelled allowance is never ignored), refuses a record whose issuance time is later than the check time plus the skew tolerance, accepts one exactly at that bound, and never uses the maximum age for the future bound.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -52,6 +53,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/clock_skew_tolerance">https://w3id.org/agent-evidence/vocab/v1/clock_skew_tolerance</a></p>
 <p>Section: <code>evaluation_claim</code>. Criticality: <code>critical</code>.</p>
 <p>The seconds by which a record&#x27;s issuance time may lie in the verifier&#x27;s future. Freshness is asymmetric: the past bound is the record&#x27;s maximum age plus the uncertainty allowed for its clock, and the future bound is the skew tolerance alone, never the maximum age. A symmetric check of the absolute age against the maximum age admits a record issued up to the maximum age in the future, which is a record that cannot exist yet.</p>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier refuses a value outside 0 to 2^53-1 before any arithmetic, refuses a profile that lacks a bound the check needs (never a default), refuses a profile member it does not define by name (a misspelled allowance is never ignored), refuses a record whose issuance time is later than the check time plus the skew tolerance, accepts one exactly at that bound, and never uses the maximum age for the future bound.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

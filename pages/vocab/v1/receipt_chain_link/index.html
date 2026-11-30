@@ -23,6 +23,7 @@
    },
    "skos:notation": "receipt_chain_link",
    "skos:prefLabel": "receipt_chain_link",
+   "skos:scopeNote": "Check: A verifier walks the records in the order they were emitted. It refuses a linked record whose previous digest is not the digest of the record before it, a record that appears twice and two records naming one predecessor. It reads a stream whose first record carries a previous digest as starting mid-chain, and a later record with no previous digest as a reset, which it reports as unchained and never as continuous. It reports an end it could not establish when no head anchor was supplied, and refuses a stream whose last digest or count differs from a supplied anchor.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -94,6 +95,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="linked"><code>https://w3id.org/agent-evidence/vocab/v1/receipt_chain_link#linked</code>: The record carries the SHA-256 of the previous record its signer emitted.</li>
 <li id="unchained"><code>https://w3id.org/agent-evidence/vocab/v1/receipt_chain_link#unchained</code>: The signer does not chain its records.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier walks the records in the order they were emitted. It refuses a linked record whose previous digest is not the digest of the record before it, a record that appears twice and two records naming one predecessor. It reads a stream whose first record carries a previous digest as starting mid-chain, and a later record with no previous digest as a reset, which it reports as unchained and never as continuous. It reports an end it could not establish when no head anchor was supplied, and refuses a stream whose last digest or count differs from a supplied anchor.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
