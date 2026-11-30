@@ -1260,8 +1260,8 @@ jobs:
       # whole-file question while still printing OK.
       - name: the generator identifier maps the anchor gate resolves rows through
         run: |
-          python3 vectors/accept/gen_valid_vectors.py
-          python3 vectors/reject/gen_invalid_vectors.py
+          .venv/bin/python -B vectors/accept/gen_valid_vectors.py
+          .venv/bin/python -B vectors/reject/gen_invalid_vectors.py
       # Every line anchor into the specification is rewritten when the spec is
       # re-vendored, and that rewrite had never been exercised against an
       # insertion -- which is exactly what the next re-vendor carries. Its
@@ -1309,8 +1309,8 @@ jobs:
       # write an empty ledger and exit zero, and every run after that was green.
       - name: spec anchor gate
         run: |
-          python3 scripts/spec-anchor-gate.py
-          python3 scripts/spec-anchor-gate-test.py
+          .venv/bin/python -B scripts/spec-anchor-gate.py
+          .venv/bin/python -B scripts/spec-anchor-gate-test.py
       # Two artifacts describe the same population of normative sentences, and
       # they are deliberately not merged: the `[[uncited]]` rows in
       # spec/READINGS.toml are the enforced ledger, each pinning a sentence
@@ -1438,8 +1438,8 @@ jobs:
       # cannot go red is the defect it exists to catch.
       - name: every refusal ships beside a vector that must be accepted
         run: |
-          python3 scripts/accept-anchor-gate.py
-          python3 scripts/accept-anchor-gate-test.py
+          .venv/bin/python -B scripts/accept-anchor-gate.py
+          .venv/bin/python -B scripts/accept-anchor-gate-test.py
       # Detector liveness, computed per channel. A check that never fires and a
       # boundary nothing reached emit the same clean run, so the vectors plant a
       # stimulus per channel and the probe recomputes, from the carried bytes,
@@ -1644,8 +1644,8 @@ jobs:
       # independent: regenerating one artifact can move a figure another derives.
       - name: every comparing gate declares how to repair it
         run: |
-          python3 scripts/regen.py --audit
-          python3 scripts/regen-test.py
+          .venv/bin/python -B scripts/regen.py --audit
+          .venv/bin/python -B scripts/regen-test.py
       # And the gate is watched to go red, and to go red at the right moment.
       # Measured against the checked-out tree instead of the default branch it
       # refused correctly and too early: a branch adding vectors could not be
