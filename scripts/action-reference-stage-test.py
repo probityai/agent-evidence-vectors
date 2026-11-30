@@ -328,9 +328,11 @@ def case_the_expectation_comes_from_the_corpus(work: Path) -> None:
 AUDIT_RECORD = "vectors-agent-audit-record"
 
 
-# The audit record members whose declared answer RELEASE does not reach. The corpus added or
-# re-specified them after that release. The list is exact: a member that starts to disagree, or
-# one that a later release reads as declared, turns the case red until the list says so.
+# The audit record members whose declared answer RELEASE does not reach. All but FR2 and PS1b
+# are proposed members, which carry no draftRevision, while the release applies published text.
+# FR2 and PS1b carry a published label, and their declared answers changed after the release.
+# The list is exact: a member that starts to disagree, or one that a later release reads as
+# declared, turns the case red until the list says so.
 AUDIT_RECORD_BEHIND = frozenset(
     {"CS55", "FR2", "FR21", "FR22", "FR23", "FR25", "FR27", "PS1b"}
     | {f"PR{number}" for number in range(17, 28)}
