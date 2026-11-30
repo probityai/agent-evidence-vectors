@@ -68,8 +68,9 @@ from pathlib import Path
 root = Path(sys.argv[1]); corpus = root / sys.argv[2]
 spec = importlib.util.spec_from_file_location("stage", root / "scripts/action-reference-stage.py")
 stage = importlib.util.module_from_spec(spec); spec.loader.exec_module(stage)
-entries = json.loads((corpus / "MANIFEST.json").read_text(encoding="utf-8")).get("vectors", [])
-checked, total, notes = stage.tally(entries, corpus, stage.load_crosscheck())
+if not (corpus / "MANIFEST.json").is_file():
+    sys.exit(f"{corpus} holds no MANIFEST.json")
+checked, total, notes = stage.route(corpus, root / "report.json")
 print(json.dumps({"checked": checked, "total": total, "notes": notes[:5]}))
 """
 TAG_PATHS = (

@@ -13,6 +13,7 @@ import json
 import sys
 import tomllib
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,6 +61,21 @@ def case_a_shield_states_n_of_m_and_a_full_corpus_is_green() -> None:
     assert members(2, 6) in two and "#2ea44f" not in two, "a partly covered corpus is green"
 
 
+def case_a_row_takes_the_route_the_action_takes() -> None:
+    """The stage's `route` is the one place that picks a reader, so a row asks nothing else."""
+    asked: list[Path] = []
+
+    def route(directory: Path, report: Path) -> tuple[int, int, list[str]]:
+        asked.append(directory)
+        return 2, 3, ["one disagreement"]
+
+    registry = tomllib.loads((ROOT / "corpora" / "REGISTRY.toml").read_text(encoding="utf-8"))
+    corpus = registry["corpus"][0]
+    row = COVERAGE.corpus_row(SimpleNamespace(route=route), ROOT, corpus)
+    assert row == {"id": corpus["id"], "checked": 2, "total": 3, "disagreements": 1}, row
+    assert asked == [ROOT / corpus["path"]], asked
+
+
 def case_every_registered_corpus_has_a_row() -> None:
     registry = tomllib.loads((ROOT / "corpora" / "REGISTRY.toml").read_text(encoding="utf-8"))
     ids = [r["id"] for r in committed_status()["corpora"]]
@@ -93,6 +109,7 @@ def case_the_committed_files_match_the_verifier() -> None:
 
 CASES = [
     case_a_shield_states_n_of_m_and_a_full_corpus_is_green,
+    case_a_row_takes_the_route_the_action_takes,
     case_every_registered_corpus_has_a_row,
     case_the_status_names_the_frozen_verifier_and_adds_up,
     case_every_corpus_has_its_own_shield,
