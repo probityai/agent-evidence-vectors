@@ -5,6 +5,8 @@ package corpusreaders_test
 // must move the derived decision, and the reader must report the move.
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"os"
 	"path/filepath"
 	"strings"
@@ -23,6 +25,30 @@ func atdStage(t *testing.T, member, name string, body []byte) string {
 		t.Fatal(err)
 	}
 	return copied
+}
+
+// resealRecord writes the digest of body into the record.json entry of member's row
+// in a staged manifest. A staged record without it is a finding on its own, so a
+// test could not show that an edited record decides as the committed one does.
+func resealRecord(t *testing.T, dir, member string, body []byte) {
+	t.Helper()
+	editManifest(t, dir, func(m map[string]any) {
+		row := firstRowWhere(t, m, func(row map[string]any) bool { return row["id"] == member })
+		files, ok := row["files"].(map[string]any)
+		if !ok {
+			t.Fatalf("the row of %s lists no files", member)
+		}
+		digest := sha256.Sum256(body)
+		files["record.json"] = hex.EncodeToString(digest[:])
+	})
+}
+
+// atdStageSealed stages body as member's record under a manifest row that names it.
+func atdStageSealed(t *testing.T, member string, body []byte) string {
+	t.Helper()
+	dir := atdStage(t, member, "record.json", body)
+	resealRecord(t, dir, member, body)
+	return dir
 }
 
 func atdRead(t *testing.T, member, name string) []byte {
@@ -143,7 +169,7 @@ func TestAuthorityDispatchARestoreMemberThatDoesNotSayWhenIsDenied(t *testing.T)
 	}
 	// A member whose name differs in case is not the restore member.
 	body := strings.Replace(string(atdRead(t, "allow-direct", "record.json")), "{", `{"Restore": null,`, 1)
-	if got := scDerived(t, atdStage(t, "allow-direct", "record.json", []byte(body)), "allow-direct"); strings.Contains(got, "derived ") {
+	if got := scDerived(t, atdStageSealed(t, "allow-direct", []byte(body)), "allow-direct"); got != "" {
 		t.Fatalf("Restore is not restore, got %q", got)
 	}
 }
@@ -179,7 +205,7 @@ func TestAuthorityDispatchARecordOutsideTheGrammarHoldsNoDecision(t *testing.T) 
 	}
 	atBound := strings.Replace(string(atdRead(t, "allow-direct", "record.json")), "{",
 		`{"extra": `+strings.Repeat("[", 127)+strings.Repeat("]", 127)+",", 1)
-	if got := scDerived(t, atdStage(t, "allow-direct", "record.json", []byte(atBound)), "allow-direct"); got != "" {
+	if got := scDerived(t, atdStageSealed(t, "allow-direct", []byte(atBound)), "allow-direct"); got != "" {
 		t.Fatalf("nesting at the bound is read and decides as before, got %q", got)
 	}
 }

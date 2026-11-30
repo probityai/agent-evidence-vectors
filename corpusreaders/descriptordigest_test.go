@@ -131,8 +131,9 @@ func TestDescriptorDigestBytesThatHoldNoRecordAreFindings(t *testing.T) {
 		})
 	}
 	atBound := strings.Replace(ddRead(t, member), "{", `{"extra": `+strings.Repeat("[", 127)+strings.Repeat("]", 127)+",", 1)
-	if got := scDerived(t, ddStage(t, member, atBound), member); strings.Contains(got, "does not parse") ||
-		strings.Contains(got, "derived ") {
+	sealed := ddStage(t, member, atBound)
+	resealRecord(t, sealed, member, []byte(atBound))
+	if got := scDerived(t, sealed, member); got != "" {
 		t.Fatalf("nesting at the bound is read and decides as before, got %q", got)
 	}
 }
