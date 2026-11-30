@@ -57,7 +57,7 @@ import os
 import re
 import sys
 import tomllib
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -88,9 +88,7 @@ _REPO = rf"(?P<repo>{_SEG}/{_SEG}|\$\{{[^}}]*\}}|\$[A-Za-z_]\w*)"
 _END = r"(?=[\s\"'`;|&)<>,\]]|\Z)"
 _HOST = r"(?:(?:https?|git|ssh)://(?:[^/\s\"'@]*@)?(?:www\.)?github\.com[:/]|git@github\.com:)"
 
-GIT_REQ = re.compile(
-    rf"git\+(?:{_HOST}){_REPO}(?P<at>@[^#\s\"';|&)]*)?(?=[#\s\"';|&)]|\Z)", re.I
-)
+GIT_REQ = re.compile(rf"git\+(?:{_HOST}){_REPO}(?P<at>@[^#\s\"';|&)]*)?(?=[#\s\"';|&)]|\Z)", re.I)
 CLONE_URL = re.compile(rf"(?<![+\w]){_HOST}{_REPO}/?{_END}", re.I)
 _TAIL = r"(?P<tail>[^\s\"'`;|&)<>]*)"
 WEB_CONTENT = re.compile(
@@ -106,7 +104,9 @@ API_CONTENT = re.compile(
     rf"(?<![\w.-])repos/{_REPO}/(?P<kind>tarball|zipball|contents|git|commits|branches|releases)"
     rf"(?![\w-])(?:/{_TAIL}|(?P<query>\?[^\s\"'`;|&)<>]*))?"
 )
-GH_VERB = re.compile(r"\bgh\s+(?P<verb>repo\s+clone|release\s+download|run\s+download)\b(?P<args>.*)")
+GH_VERB = re.compile(
+    r"\bgh\s+(?P<verb>repo\s+clone|release\s+download|run\s+download)\b(?P<args>.*)"
+)
 GO_MODULE = re.compile(
     rf"\bgo\s+(?:install|get|run)\b[^\n;|&]*?\bgithub\.com/{_REPO}(?:/[^\s@\"']*)?@(?P<at>[^\s\"';|&)]+)"
 )
@@ -114,14 +114,39 @@ NPM_GITHUB = re.compile(rf"(?<![\w.-])github:{_REPO}(?:#(?P<at>[^\s\"';|&)]+))?"
 ASSIGN = re.compile(
     r"(?:^|[;&|]\s*|\n\s*)(?:(?:export|readonly|local|declare)\s+)?([A-Za-z_]\w*)=([^\s;&|]*)"
 )
-READS_NAME = re.compile(r"\b(?:read|mapfile|readarray)\b[^\n;|&]*\b([A-Za-z_]\w*)\b|\bfor\s+([A-Za-z_]\w*)\s+in\b")
-GIT_REMOTE_VERB = re.compile(r"\bgit\b(?:\s+-[cC]\s+\S+)*\s+(?:fetch|pull|ls-remote)\b(?P<args>[^\n;|&]*)")
-GIT_CLONE = re.compile(r"\bgit\b(?:\s+-[cC]\s+\S+)*\s+(?:clone|submodule\s+add)\b(?P<args>[^\n;|&]*)")
+READS_NAME = re.compile(
+    r"\b(?:read|mapfile|readarray)\b[^\n;|&]*\b([A-Za-z_]\w*)\b|\bfor\s+([A-Za-z_]\w*)\s+in\b"
+)
+GIT_REMOTE_VERB = re.compile(
+    r"\bgit\b(?:\s+-[cC]\s+\S+)*\s+(?:fetch|pull|ls-remote)\b(?P<args>[^\n;|&]*)"
+)
+GIT_CLONE = re.compile(
+    r"\bgit\b(?:\s+-[cC]\s+\S+)*\s+(?:clone|submodule\s+add)\b(?P<args>[^\n;|&]*)"
+)
 # Options of git clone that take the next word as their value.
-CLONE_VALUE = frozenset({"-b", "--branch", "--depth", "-o", "--origin", "--filter", "--reference",
-                         "-j", "--jobs", "--config", "-c", "--separate-git-dir", "--template",
-                         "-u", "--upload-pack", "--server-option", "--shallow-since",
-                         "--shallow-exclude", "--bundle-uri"})
+CLONE_VALUE = frozenset(
+    {
+        "-b",
+        "--branch",
+        "--depth",
+        "-o",
+        "--origin",
+        "--filter",
+        "--reference",
+        "-j",
+        "--jobs",
+        "--config",
+        "-c",
+        "--separate-git-dir",
+        "--template",
+        "-u",
+        "--upload-pack",
+        "--server-option",
+        "--shallow-since",
+        "--shallow-exclude",
+        "--bundle-uri",
+    }
+)
 
 
 class Unreadable(Exception):
@@ -317,10 +342,7 @@ class Context:
             if "$" not in repo and named.lower() != repo.lower().removesuffix(".git"):
                 return f"reads the pin of {named}, not of {repo}"
             return None
-        return (
-            "is not a 40-character commit, a matrix of commits or a "
-            f"steps.{STEP_ID} output"
-        )
+        return f"is not a 40-character commit, a matrix of commits or a steps.{STEP_ID} output"
 
 
 def _pins_step(label: str, step: Mapping[str, Any], context: Context) -> list[str]:
@@ -371,59 +393,62 @@ def _with(label: str, step: Mapping[str, Any], context: Context, pins_read: bool
     return findings
 
 
-def resolve_run(
-    run: str, env: Mapping[str, Any], context: Context, pins_read: bool
-) -> tuple[str, set[str]]:
-    """RUN with each value the lint can prove written in, and the lines joined.
+def _known_value(value: str, context: Context, pins_read: bool) -> str | None:
+    """What a variable holding VALUE may be replaced with, or None when it cannot be proved."""
+    value = value.strip()
+    if context.is_self(value):
+        return context.self_repo
+    if "${{" in value:
+        return PINNED if context.why_not_pinned(value, "$any", pins_read) is None else None
+    return None if re.search(r"[$`]", value) else value
+
+
+def _fixed_variables(
+    text: str, env: Mapping[str, Any], context: Context, pins_read: bool
+) -> dict[str, str]:
+    """The variables one script can only ever give one provable value."""
+    values: dict[str, set[str | None]] = {}
+    for name, value in env.items():
+        values.setdefault(str(name), set()).add(_known_value(str(value), context, pins_read))
+    for match in ASSIGN.finditer(text):
+        raw = match.group(2).strip("\"'")
+        found = _known_value(raw, context, pins_read) if raw else None
+        values.setdefault(match.group(1), set()).add(found)
+    for match in READS_NAME.finditer(text):
+        values.setdefault(match.group(1) or match.group(2), set()).add(None)
+    values.setdefault("GITHUB_REPOSITORY", {context.self_repo})
+    fixed: dict[str, str] = {}
+    for name, found_values in values.items():
+        only = next(iter(found_values))
+        if len(found_values) == 1 and only is not None:
+            fixed[name] = only
+    return fixed
+
+
+def resolve_run(run: str, env: Mapping[str, Any], context: Context, pins_read: bool) -> str:
+    """RUN with each value the lint can prove written in, and its continued lines joined.
 
     A pin becomes PINNED and this repository its own name. A name with two different values, or
     one that the script also reads from elsewhere, stays unresolved.
     """
     text = re.sub(r"\\\n\s*", " ", run)
     text = "\n".join(line for line in text.split("\n") if not line.lstrip().startswith("#"))
-
-    def known(value: str) -> str | None:
-        value = value.strip()
-        if context.is_self(value):
-            return context.self_repo
-        if "${{" in value:
-            if context.why_not_pinned(value, "$any", pins_read) is None:
-                return PINNED
-            return None
-        return None if re.search(r"[$`]", value) else value
-
-    values: dict[str, set[str | None]] = {}
-    for name, value in env.items():
-        values.setdefault(str(name), set()).add(known(str(value)))
-    for match in ASSIGN.finditer(text):
-        raw = match.group(2).strip("\"'")
-        values.setdefault(match.group(1), set()).add(known(raw) if raw else None)
-    for match in READS_NAME.finditer(text):
-        values.setdefault(match.group(1) or match.group(2), set()).add(None)
-    values.setdefault("GITHUB_REPOSITORY", {context.self_repo})
-    fixed = {
-        name: next(iter(found))
-        for name, found in values.items()
-        if len(found) == 1 and next(iter(found)) is not None
-    }
+    fixed = _fixed_variables(text, env, context, pins_read)
 
     def variable(match: re.Match[str]) -> str:
-        found = fixed.get(match.group(1) or match.group(2))
-        return match.group(0) if found is None else found
+        return fixed.get(match.group(1) or match.group(2), match.group(0))
 
     def expression(match: re.Match[str]) -> str:
         inner = match.group(1)
         if inner == "github.repository":
             return context.self_repo
         if inner.startswith("env."):
-            found = fixed.get(inner[4:])
-            return match.group(0) if found is None else found
-        resolved = known(match.group(0))
+            return fixed.get(inner[4:], match.group(0))
+        resolved = _known_value(match.group(0), context, pins_read)
         return match.group(0) if resolved is None else resolved
 
     text = EXPR.sub(expression, text)
-    text = re.sub(r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))", variable, text)
-    return text, set(fixed)
+    return re.sub(r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))", variable, text)
 
 
 def _words(args: str) -> list[str]:
@@ -458,9 +483,11 @@ def _checked_out_at_commit(rest: str, directory: str) -> bool:
             if words[:3] != ["git", "-C", directory] or len(words) < 5:
                 return False
             verb, args = words[3], words[4:]
-            allowed = {"checkout": {"--detach", "-q", "--quiet", "-f"},
-                       "switch": {"--detach", "-q", "--quiet"},
-                       "reset": {"--hard", "-q", "--quiet"}}
+            allowed = {
+                "checkout": {"--detach", "-q", "--quiet", "-f"},
+                "switch": {"--detach", "-q", "--quiet"},
+                "reset": {"--hard", "-q", "--quiet"},
+            }
             if verb not in allowed:
                 return False
             plain = [a for a in args if a not in allowed[verb]]
@@ -495,73 +522,104 @@ def _ref_of(kind: str, tail: str) -> str:
     segments = tail.split("?", 1)[0].split("/")
     if kind == "git":
         # git/commits/SHA, git/trees/SHA, git/blobs/SHA name an object; git/ref moves.
-        return segments[1] if len(segments) > 1 and segments[0] in ("commits", "trees", "blobs") else ""
+        return (
+            segments[1]
+            if len(segments) > 1 and segments[0] in ("commits", "trees", "blobs")
+            else ""
+        )
     if kind in ("contents", "branches", "releases"):
         return ""
     return re.sub(r"\.(?:tar\.gz|tgz|zip)\Z", "", segments[0])
 
 
-def run_reads(label: str, text: str, context: Context) -> list[str]:
-    """Rule 3 over one resolved run: script."""
-    findings: list[str] = []
+def _repo(match: re.Match[str]) -> str:
+    return match.group("repo").removesuffix(".git")
 
-    def refuse(what: str) -> None:
-        findings.append(f"{label}: {what}")
 
+def _git_requirements(text: str, context: Context) -> Iterator[str]:
     for match in GIT_REQ.finditer(text):
-        repo, at = match.group("repo").removesuffix(".git"), match.group("at") or ""
+        repo, at = _repo(match), match.group("at") or ""
         if context.is_self(repo) or COMMIT.match(at[1:]):
             continue
         if not at:
-            refuse(f"git+ requirement on {repo} names no commit")
+            yield f"git+ requirement on {repo} names no commit"
         elif "$" in at:
-            refuse(f"git+ requirement on {repo} at {at[1:]!r}, which no env or assignment pins")
+            yield f"git+ requirement on {repo} at {at[1:]!r}, which no env or assignment pins"
         else:
-            refuse(f"git+ requirement on {repo} at {at[1:]!r}, which is not a 40-character commit")
+            yield f"git+ requirement on {repo} at {at[1:]!r}, which is not a 40-character commit"
+
+
+def _clone_urls(text: str, context: Context) -> Iterator[str]:
     for match in CLONE_URL.finditer(text):
-        repo = match.group("repo").removesuffix(".git")
-        if context.is_self(repo) or _clone_is_pinned(text, match.start(), match.end()):
-            continue
-        refuse(f"reads {repo} by its clone URL and checks out no commit")
+        repo = _repo(match)
+        if not context.is_self(repo) and not _clone_is_pinned(text, match.start(), match.end()):
+            yield f"reads {repo} by its clone URL and checks out no commit"
+
+
+def _content_urls(text: str, context: Context) -> Iterator[str]:
     for pattern in (WEB_CONTENT, RAW_CONTENT, CODELOAD, API_CONTENT):
         for match in pattern.finditer(text):
-            repo = match.group("repo").removesuffix(".git")
+            repo = _repo(match)
             if context.is_self(repo):
                 continue
             groups = match.groupdict()
             kind = groups.get("kind") or ""
             tail = (groups.get("tail") or "") + (groups.get("query") or "")
             if kind.startswith("releases/") or not COMMIT.match(_ref_of(kind, tail)):
-                refuse(f"reads content of {repo} at no commit: {match.group(0)!r}")
+                yield f"reads content of {repo} at no commit: {match.group(0)!r}"
+
+
+def _gh_target(verb: str, words: list[str], context: Context) -> str:
+    if verb == "repo clone":
+        return next((w for w in words if not w.startswith("-")), "")
+    flagged = [words[i + 1] for i, w in enumerate(words[:-1]) if w in ("-R", "--repo")]
+    flagged += [w.split("=", 1)[1] for w in words if w.startswith("--repo=")]
+    return flagged[0] if flagged else context.self_repo
+
+
+def _gh_reads(text: str, context: Context) -> Iterator[str]:
     for match in GH_VERB.finditer(text):
-        verb, args = " ".join(match.group("verb").split()), match.group("args")
-        words = _words(re.split(r";|&&|\|", args)[0])
-        if verb == "repo clone":
-            target = next((w for w in words if not w.startswith("-")), "")
-        else:
-            flagged = [words[i + 1] for i, w in enumerate(words[:-1]) if w in ("-R", "--repo")]
-            flagged += [w.split("=", 1)[1] for w in words if w.startswith("--repo=")]
-            target = flagged[0] if flagged else context.self_repo
+        verb = " ".join(match.group("verb").split())
+        words = _words(re.split(r";|&&|\|", match.group("args"))[0])
+        target = _gh_target(verb, words, context)
         if not context.is_self(target):
-            refuse(f"gh {verb} reads {target or 'a repository it does not name'} at no commit")
+            yield f"gh {verb} reads {target or 'a repository it does not name'} at no commit"
+
+
+def _packages(text: str, context: Context) -> Iterator[str]:
     for match in GO_MODULE.finditer(text):
         repo, at = match.group("repo"), match.group("at")
         if not (context.is_self(repo) or SEMVER.match(at) or COMMIT.match(at)):
-            refuse(f"go module of {repo} at {at!r}, which moves")
+            yield f"go module of {repo} at {at!r}, which moves"
     for match in NPM_GITHUB.finditer(text):
-        repo, at = match.group("repo").removesuffix(".git"), match.group("at") or ""
+        repo, at = _repo(match), match.group("at") or ""
         if not (context.is_self(repo) or COMMIT.match(at)):
-            refuse(f"github: package of {repo} at no commit")
-    # A remote given only as a variable the lint cannot resolve.
+            yield f"github: package of {repo} at no commit"
+
+
+def _unresolved_remotes(text: str, context: Context) -> Iterator[str]:
+    """A remote given only as a variable the lint cannot resolve could be any sibling."""
+    del context
     for pattern in (GIT_CLONE, GIT_REMOTE_VERB):
         for match in pattern.finditer(text):
-            plain = [w for w in _words(match.group("args")) if not w.startswith("-")]
-            if not plain:
-                continue
-            remote = next((w for w in _words(match.group("args")) if w.startswith("$")), "")
-            if remote and remote == plain[0] and not _clone_is_pinned(text, match.start(), match.end()):
-                refuse(f"reads a repository named only by {remote}, which the lint cannot resolve")
-    return findings
+            remote = next((w for w in _words(match.group("args")) if not w.startswith("-")), "")
+            if remote.startswith("$") and not _clone_is_pinned(text, match.start(), match.end()):
+                yield f"reads a repository named only by {remote}, which the lint cannot resolve"
+
+
+RUN_RULES = (
+    _git_requirements,
+    _clone_urls,
+    _content_urls,
+    _gh_reads,
+    _packages,
+    _unresolved_remotes,
+)
+
+
+def run_reads(label: str, text: str, context: Context) -> list[str]:
+    """Rule 3 over one resolved run: script."""
+    return [f"{label}: {why}" for rule in RUN_RULES for why in rule(text, context)]
 
 
 def check_steps(where: str, steps: Iterable[Any], context: Context) -> list[str]:
@@ -576,7 +634,7 @@ def check_steps(where: str, steps: Iterable[Any], context: Context) -> list[str]
         findings += _with(label, step, context, pins_read)
         if context.gating and "run" in step:
             env = {**context.env, **(step.get("env") or {})}
-            text, _ = resolve_run(str(step["run"]), env, context, pins_read)
+            text = resolve_run(str(step["run"]), env, context, pins_read)
             findings += run_reads(label, text, context)
         if step.get("id") == STEP_ID:
             bad = _pins_step(label, step, context)
@@ -590,8 +648,14 @@ def _images(label: str, job: Mapping[str, Any], context: Context) -> list[str]:
     findings = []
     for image in images:
         name = str(image.get("image", "") if isinstance(image, dict) else image or "")
-        owner_repo = "/".join(name.removeprefix("ghcr.io/").split("@")[0].split(":")[0].split("/")[:2])
-        if name.startswith("ghcr.io/") and not context.is_self(owner_repo) and not DIGEST.search(name):
+        owner_repo = "/".join(
+            name.removeprefix("ghcr.io/").split("@")[0].split(":")[0].split("/")[:2]
+        )
+        if (
+            name.startswith("ghcr.io/")
+            and not context.is_self(owner_repo)
+            and not DIGEST.search(name)
+        ):
             findings.append(f"{label}: image {name!r} names no sha256 digest")
     return findings
 
@@ -618,7 +682,8 @@ def action_files(root: Path, local_uses: Iterable[str]) -> list[Path]:
 
 def _local_uses(steps: Iterable[Any]) -> list[str]:
     return [
-        str(s["uses"]) for s in steps
+        str(s["uses"])
+        for s in steps
         if isinstance(s, dict) and str(s.get("uses", "")).startswith("./")
     ]
 

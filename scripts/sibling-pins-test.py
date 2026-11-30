@@ -336,7 +336,9 @@ def any_input_naming_a_sibling_repository_needs_a_ref_in_any_letter_case() -> No
     assert len(findings_for(other)) == 1
     upper = f"- uses: {CHECKOUT}\n  with:\n    Repository: probityai/probity\n    path: s\n"
     assert len(findings_for(upper)) == 1
-    shout = f"- uses: Actions/Checkout@{PIN}\n  with:\n    repository: probityai/probity\n    path: s\n"
+    shout = (
+        f"- uses: Actions/Checkout@{PIN}\n  with:\n    repository: probityai/probity\n    path: s\n"
+    )
     assert len(findings_for(shout)) == 1
 
 

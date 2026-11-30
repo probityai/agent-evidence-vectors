@@ -309,12 +309,24 @@ FORBIDDEN = (
 def a_rate_limit_names_its_wait_and_a_plain_refusal_is_no_limit() -> None:
     for reply, wait in ((PRIMARY, 601.0), (SECONDARY, 120.0), (NAMED, float(FF.POLL_S))):
         assert FF.rate_limit_wait(reply, NOW) == wait, (reply, FF.rate_limit_wait(reply, NOW))
-    for reply in (FORBIDDEN, (429, None, {}), (403, None, {}), (404, None, {"retry-after": "9"}),
-                  (200, None, {"x-ratelimit-remaining": "0"}), (502, None, {})):
+    for reply in (
+        FORBIDDEN,
+        (429, None, {}),
+        (403, None, {}),
+        (404, None, {"retry-after": "9"}),
+        (200, None, {"x-ratelimit-remaining": "0"}),
+        (502, None, {}),
+    ):
         assert FF.rate_limit_wait(reply, NOW) is None, reply
     # A wait is never shorter than a poll, never longer than the hour, whatever the header says.
-    for value, wait in (("1", FF.POLL_S), ("999999", FF.MAX_WAIT_S), ("soon", FF.POLL_S),
-                        ("nan", FF.POLL_S), ("-5", FF.POLL_S), ("inf", FF.MAX_WAIT_S)):
+    for value, wait in (
+        ("1", FF.POLL_S),
+        ("999999", FF.MAX_WAIT_S),
+        ("soon", FF.POLL_S),
+        ("nan", FF.POLL_S),
+        ("-5", FF.POLL_S),
+        ("inf", FF.MAX_WAIT_S),
+    ):
         assert FF.rate_limit_wait((429, None, {"retry-after": value}), NOW) == wait, value
     assert FF.rate_limit_wait((403, None, {"x-ratelimit-remaining": "0"}), NOW) == FF.POLL_S
 
@@ -322,13 +334,21 @@ def a_rate_limit_names_its_wait_and_a_plain_refusal_is_no_limit() -> None:
 class Limited(FakeAPI):
     """Answers the calls that match WHERE with REPLY the first TIMES times."""
 
-    def __init__(self, where: str, reply: tuple[int, Any, dict[str, str]], times: int,
-                 polls: Sequence[list[dict[str, Any]] | None], refs: list[int] | None = None) -> None:
+    def __init__(
+        self,
+        where: str,
+        reply: tuple[int, Any, dict[str, str]],
+        times: int,
+        polls: Sequence[list[dict[str, Any]] | None],
+        refs: list[int] | None = None,
+    ) -> None:
         super().__init__(polls, refs)
         self.where, self.reply, self.times = where, reply, times
 
     def __call__(self, method: str, url: str) -> tuple[int, Any, Mapping[str, str]]:
-        matched = method == "POST" if self.where == "POST" else self.where in url and method == "GET"
+        matched = (
+            method == "POST" if self.where == "POST" else self.where in url and method == "GET"
+        )
         if matched and self.times > 0:
             self.times -= 1
             self.calls.append(("LIMITED " + method, url))
