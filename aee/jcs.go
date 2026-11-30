@@ -92,10 +92,11 @@ var maxSafeIntBig = big.NewInt(maxSafeInteger)
 func checkSafeInteger(s string) error {
 	r, ok := new(big.Rat).SetString(s)
 	if !ok {
-		// Not parseable as a rational here; a json.Number is always valid JSON
-		// number grammar, so this is unreachable for real input. Defer any
-		// rejection to the surrounding parse rather than masking it.
-		return nil
+		// A number token big.Rat will not hold: it refuses an exponent past a
+		// million. The value cannot be shown to be a safe integer, and the float
+		// path would read such a token with a negative exponent as 0, so a
+		// non-integer would canonicalize as an integer.
+		return fmt.Errorf("%w: %.40s", ErrNonIntegerNumber, s)
 	}
 	if !r.IsInt() {
 		return fmt.Errorf("%w: %s", ErrNonIntegerNumber, s)

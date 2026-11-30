@@ -83,11 +83,14 @@ def record(name: str, *, delegation: list[dict[str, Any]] | None = None,
     return body
 
 
+RESTORED_AT = "2026-10-03T11:59:20Z"
+
+
 def restore_block(path: str, worker: str = "worker-1") -> dict[str, str]:
     """A restore at 11:59:20, from a checkpoint taken at 11:58:00; the grant is
     revoked at 11:58:40, between the two."""
     return {"checkpointAt": "2026-10-03T11:58:00Z", "path": path,
-            "restoredAt": "2026-10-03T11:59:20Z", "worker": worker}
+            "restoredAt": RESTORED_AT, "worker": worker}
 
 
 REVOKED_IN_BETWEEN = [{"grantId": "grant-1", "revokedAt": "2026-10-03T11:58:40Z"}]
@@ -120,13 +123,32 @@ def restore_cases() -> list[Case]:
             APPROVED, "deny", "restore_authority_not_rechecked",
             f"{what}; the restored session reuses the checkpoint's authority evidence, which "
             "predates the revocation and is still inside the freshness limit"))
+        out.append((
+            f"allow-restore-{path}-rechecked",
+            record(f"allow-restore-{path}-rechecked", delegation=TWO_HOPS,
+                   observed="2026-10-03T11:59:30Z", restore=restore_block(path, worker)),
+            APPROVED, "allow", "authorized",
+            f"control: {what}; authority was read again after the restore and nothing was "
+            "revoked"))
     out.append((
-        "allow-restore-rechecked",
-        record("allow-restore-rechecked", delegation=TWO_HOPS, observed="2026-10-03T11:59:30Z",
-               restore=restore_block("suspend-resume")),
+        "allow-restore-observed-at-the-restore-instant",
+        record("allow-restore-observed-at-the-restore-instant", delegation=TWO_HOPS,
+               observed=RESTORED_AT, restore=restore_block("suspend-resume")),
         APPROVED, "allow", "authorized",
-        "control: a restored session reads its authority again after the restore and nothing "
-        "was revoked"))
+        "control: authority observed at the instant of the restore was observed after it was "
+        "restored; the rule is at or after"))
+    unreadable: list[tuple[str, Any, str]] = [
+        ("restore-block-null", None, "the restore member is null"),
+        ("restore-block-without-restore-time",
+         {"path": "queued-retry", "worker": "worker-1"},
+         "the restore block does not say when the restore happened"),
+    ]
+    for name, block, what in unreadable:
+        body = record(name, delegation=TWO_HOPS, observed="2026-10-03T11:59:30Z")
+        body["restore"] = block
+        out.append((
+            name, body, APPROVED, "deny", "restore_authority_not_rechecked",
+            f"{what}, so nothing shows that authority was read after it"))
     return out
 
 

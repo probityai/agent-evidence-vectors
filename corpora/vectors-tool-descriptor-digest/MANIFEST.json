@@ -1,11 +1,11 @@
 {
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/tool-descriptor-digest",
-  "corpusDigest": "af3a722fe13f03bb2b944cba6cb027cf2c0a58f5103aae20ab3872a720dc8c81",
+  "corpusDigest": "b241ffccd1b3b9d1ee5e4d206e3c4907d7f20928fd265fc769d1d08afe7d75dd",
   "counts": {
     "contradicted": 5,
-    "gap": 6,
-    "match": 6,
-    "refused": 5
+    "gap": 7,
+    "match": 9,
+    "refused": 24
   },
   "profiles": [
     "name-description-inputschema.omit-absent.jcs",
@@ -148,6 +148,84 @@
       },
       "id": "match-utf16-key-order",
       "path": "cases/match-utf16-key-order",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-JCS",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "MTL/1 writes a missing or non-string description as the empty string. AgentAvow omits a missing member. Same descriptor, two digests.",
+        "section": "issue 4"
+      },
+      "basis": [
+        "issue 4"
+      ],
+      "edit": "control: the pin's description is the number 5 and this profile writes any non-string description as the empty string",
+      "expected": {
+        "decision": "match",
+        "reason": "descriptor_unchanged"
+      },
+      "files": {
+        "record.json": "dd1001e4fbccbfbffc66f3f109222131aea17035321ab69dac72a877ceeff364"
+      },
+      "id": "match-non-string-description-is-empty",
+      "path": "cases/match-non-string-description-is-empty",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema-outputschema.empty-description.jcs",
+        "pin": "name-description-inputschema-outputschema.empty-description.jcs"
+      },
+      "rule": "R-ABSENT",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A pin and an observation are compared only when both carry a profile and the two profiles are equal. A mismatch is a gap, not contradicted.",
+        "section": "issue 4"
+      },
+      "basis": [
+        "issue 4"
+      ],
+      "edit": "control: one side writes the schema bound 100 and the other 100.0; they are one number and have the same RFC 8785 bytes",
+      "expected": {
+        "decision": "match",
+        "reason": "descriptor_unchanged"
+      },
+      "files": {
+        "record.json": "6f0a953a5a4bed6541269737e50de6ea5be60ce273c8c4c1d1cc5e90531911d5"
+      },
+      "id": "match-integer-valued-number-notation",
+      "path": "cases/match-integer-valued-number-notation",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-JCS",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A pin and an observation are compared only when both carry a profile and the two profiles are equal. A mismatch is a gap, not contradicted.",
+        "section": "issue 4"
+      },
+      "basis": [
+        "issue 4"
+      ],
+      "edit": "control: the largest integer the suite admits",
+      "expected": {
+        "decision": "match",
+        "reason": "descriptor_unchanged"
+      },
+      "files": {
+        "record.json": "1e4bea6fb5c37bfe7f69de31ad7cccafc6c972e955506bc0a4d262807f558b8f"
+      },
+      "id": "match-largest-safe-integer",
+      "path": "cases/match-largest-safe-integer",
       "retained": {
         "digestsEqual": "true",
         "observation": "name-description-inputschema.omit-absent.jcs",
@@ -481,6 +559,32 @@
     },
     {
       "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the pin names its profile under Profile; member names are read as spelled, so the pin has none",
+      "expected": {
+        "decision": "gap",
+        "reason": "profile_absent"
+      },
+      "files": {
+        "record.json": "9ce5f3f1dfcca0865cd44fc854ae4a94fa21c964247cf8bef0adeeff75ae9cb2"
+      },
+      "id": "gap-profile-member-in-another-case",
+      "path": "cases/gap-profile-member-in-another-case",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "absent"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
         "quote": "The record names the contract it is written against, as every record of this repository's decision corpora does.",
         "section": "n/a"
       },
@@ -607,6 +711,500 @@
         "pin": "name-description-inputschema.omit-absent.jcs"
       },
       "rule": "R-RECOMPUTE",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "neither side carries a descriptor and the two digest strings are equal: no byte was compared, so this is not a match",
+      "expected": {
+        "decision": "refused",
+        "reason": "side_incomplete"
+      },
+      "files": {
+        "record.json": "656287cd1ac545bd87b2a35731d6c44a2a7a8409f6f8167dcba7763337335956"
+      },
+      "id": "refused-descriptors-absent-digests-equal",
+      "path": "cases/refused-descriptors-absent-digests-equal",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "neither side carries a descriptor and the digest strings differ: no byte was compared, so this is not contradicted",
+      "expected": {
+        "decision": "refused",
+        "reason": "side_incomplete"
+      },
+      "files": {
+        "record.json": "e259e23ca0190f64118883b50b982418ad794cb14f6ebff60545f51141731e04"
+      },
+      "id": "refused-descriptors-absent-digests-differ",
+      "path": "cases/refused-descriptors-absent-digests-differ",
+      "retained": {
+        "digestsEqual": "false",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "no descriptor, and two equal strings that are not digests",
+      "expected": {
+        "decision": "refused",
+        "reason": "side_incomplete"
+      },
+      "files": {
+        "record.json": "21124b1fa85c1d3ac063c4eda839f032c597728fb6116ee2ed37bc050fcd5bfe"
+      },
+      "id": "refused-descriptors-absent-digests-not-digests",
+      "path": "cases/refused-descriptors-absent-digests-not-digests",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "each side names a profile and nothing else",
+      "expected": {
+        "decision": "refused",
+        "reason": "side_incomplete"
+      },
+      "files": {
+        "record.json": "8a554e4a337b77af319acbcb2fbe5df14bfe5626d1c8fca784e3f34ae7c4b8a7"
+      },
+      "id": "refused-descriptors-and-digests-absent",
+      "path": "cases/refused-descriptors-and-digests-absent",
+      "retained": {
+        "digestsEqual": "false",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "only the observation carries its descriptor",
+      "expected": {
+        "decision": "refused",
+        "reason": "side_incomplete"
+      },
+      "files": {
+        "record.json": "6ffaeb469e482a2451d0a4dd00c75fee0eb0a5d7ac32ce9f4b55e2e2330fdf6a"
+      },
+      "id": "refused-pin-descriptor-absent",
+      "path": "cases/refused-pin-descriptor-absent",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "only the pin carries its descriptor",
+      "expected": {
+        "decision": "refused",
+        "reason": "side_incomplete"
+      },
+      "files": {
+        "record.json": "bef1a1623842dbf0bc026e7d0ea98bb518461134a884d041ea45256a3e49f87c"
+      },
+      "id": "refused-observation-descriptor-absent",
+      "path": "cases/refused-observation-descriptor-absent",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the pin states no digest",
+      "expected": {
+        "decision": "refused",
+        "reason": "side_incomplete"
+      },
+      "files": {
+        "record.json": "8f9d63730a8be20688f898613d56f30e4994592fc7fcaf4dcfa0f38a49e70596"
+      },
+      "id": "refused-pin-digest-absent",
+      "path": "cases/refused-pin-digest-absent",
+      "retained": {
+        "digestsEqual": "false",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the observation states no digest",
+      "expected": {
+        "decision": "refused",
+        "reason": "side_incomplete"
+      },
+      "files": {
+        "record.json": "cdc816296b03ebb8ca9d6b794ac3827eac040233668a7847398f743a5981d650"
+      },
+      "id": "refused-observation-digest-absent",
+      "path": "cases/refused-observation-digest-absent",
+      "retained": {
+        "digestsEqual": "false",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "each descriptor member is null",
+      "expected": {
+        "decision": "refused",
+        "reason": "side_incomplete"
+      },
+      "files": {
+        "record.json": "07f85cec5ed43dd6073647b2d23db9347d3a550f315ad91d9bf17cc1992a0920"
+      },
+      "id": "refused-descriptors-null",
+      "path": "cases/refused-descriptors-null",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "a pin with no profile and no descriptor; a gap is a statement about two sides that were read",
+      "expected": {
+        "decision": "refused",
+        "reason": "side_incomplete"
+      },
+      "files": {
+        "record.json": "49bf056f1746e5ca69d35563995d660de5b906d8f386d5380801ad3071fe0973"
+      },
+      "id": "refused-bare-digest-without-descriptor",
+      "path": "cases/refused-bare-digest-without-descriptor",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "absent"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the pin and the observation are strings",
+      "expected": {
+        "decision": "refused",
+        "reason": "side_incomplete"
+      },
+      "files": {
+        "record.json": "819af047ef1b2b72c6a01fbf596b327cc9c0a15c44dbc9c8c0c51e3e9377357e"
+      },
+      "id": "refused-sides-not-objects",
+      "path": "cases/refused-sides-not-objects",
+      "retained": {
+        "digestsEqual": "false",
+        "observation": "absent",
+        "pin": "absent"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "a record that is a contract identifier and nothing else",
+      "expected": {
+        "decision": "refused",
+        "reason": "side_incomplete"
+      },
+      "files": {
+        "record.json": "0bc89a116db84f83bde69ef953ee1ddf68ba9feb5b74827662cfe353bbb0ef2e"
+      },
+      "id": "refused-sides-absent",
+      "path": "cases/refused-sides-absent",
+      "retained": {
+        "digestsEqual": "false",
+        "observation": "absent",
+        "pin": "absent"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the covered description holds the noncharacter U+FDD0; the stated digest is the one a reader with no I-JSON rule computes",
+      "expected": {
+        "decision": "refused",
+        "reason": "record_not_ijson"
+      },
+      "files": {
+        "record.json": "9616f1fbe707ad208068e66f8fe62d0bf5b9e237144b0eb62186c5acc889ff96"
+      },
+      "id": "refused-noncharacter-in-covered-string",
+      "path": "cases/refused-noncharacter-in-covered-string",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the covered description holds a lone surrogate, which is not Unicode text",
+      "expected": {
+        "decision": "refused",
+        "reason": "record_not_ijson"
+      },
+      "files": {
+        "record.json": "cc8870c25e25cc6efbce43db57fbed62bae11e5df3335deb1da9cacca6365bf9"
+      },
+      "id": "refused-lone-surrogate-in-covered-string",
+      "path": "cases/refused-lone-surrogate-in-covered-string",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "a noncharacter in a member no profile covers: the record is not I-JSON wherever the string sits",
+      "expected": {
+        "decision": "refused",
+        "reason": "record_not_ijson"
+      },
+      "files": {
+        "record.json": "eba9c7b42c2bb1a2a833d6b1453aad1e8b7834c1393af135b6a5d99189dea190"
+      },
+      "id": "refused-noncharacter-outside-the-profile",
+      "path": "cases/refused-noncharacter-outside-the-profile",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the member is ContractID; member names are read as spelled",
+      "expected": {
+        "decision": "refused",
+        "reason": "contract_id_missing"
+      },
+      "files": {
+        "record.json": "5a46c30c2c409b1da73b345040ab0fe985b395b5fb6c0cfb01949e5df5441f14"
+      },
+      "id": "refused-contract-id-in-another-case",
+      "path": "cases/refused-contract-id-in-another-case",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "a profile member that is null is present and names none of the three",
+      "expected": {
+        "decision": "refused",
+        "reason": "profile_unknown"
+      },
+      "files": {
+        "record.json": "a9829b590fa372cd598fe868840170455eba0e8a2f0805bf7ca289c7ff948d36"
+      },
+      "id": "refused-profile-null",
+      "path": "cases/refused-profile-null",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "not-a-string",
+        "pin": "not-a-string"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "a covered integer equal to 2^53, which two readers need not read as one value",
+      "expected": {
+        "decision": "refused",
+        "reason": "descriptor_not_canonicalizable"
+      },
+      "files": {
+        "record.json": "e16a17203face72b15a16753d3c98c172c784ecc1ba072f7f4c5856460fd7178"
+      },
+      "id": "refused-integer-outside-the-safe-range",
+      "path": "cases/refused-integer-outside-the-safe-range",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
+      "source": "synthetic"
+    },
+    {
+      "anchor": {
+        "quote": "A verdict is said only of what the reader read: each side carries the descriptor and the digest computed from it, as I-JSON text, with member names as spelled.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the pin's digest is good and the observation's is the pin's, copied over a descriptor that changed",
+      "expected": {
+        "decision": "refused",
+        "reason": "digest_not_recomputed"
+      },
+      "files": {
+        "record.json": "0338ed1a5a18b9a7e8c76a75ecf5dc1acf0ccebef1ac3f49b2a977d116591a8d"
+      },
+      "id": "refused-observation-digest-not-recomputed",
+      "path": "cases/refused-observation-digest-not-recomputed",
+      "retained": {
+        "digestsEqual": "true",
+        "observation": "name-description-inputschema.omit-absent.jcs",
+        "pin": "name-description-inputschema.omit-absent.jcs"
+      },
+      "rule": "R-READ",
       "source": "synthetic"
     }
   ],

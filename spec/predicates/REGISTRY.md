@@ -334,10 +334,14 @@ record the agent could have signed or replayed. The record carries no credential
 - Rails: `corpusreaders/descriptordigest.go`, `packaging/agent_evidence_vectors/descriptordigest.py`
 
 The predicate carries one pin and one observation of an MCP tool descriptor, each a
-profile, a digest and the descriptor the digest was computed from. A pin and an
-observation are compared only when both carry a profile and the two profiles are equal;
-profiles that differ, or a missing profile, are a gap and never a contradiction. A stated
-digest must equal the one recomputed from its descriptor under its own profile. Three
+descriptor, the digest computed from it and, when its producer named one, a profile. A
+side without a descriptor or a digest is refused, so no verdict is given over bytes the
+reader did not read. A pin and an observation are compared only when both carry a profile
+and the two profiles are equal; profiles that differ, or a missing profile, are a gap and
+never a contradiction. A stated digest must equal the one recomputed from its descriptor
+under its own profile. A string that is not I-JSON refuses the record, member names are
+read as spelled, and a covered number is admitted when its value is an integer below 2^53
+in any notation. Three
 profiles are closed: name, description and inputSchema; those plus outputSchema with an
 absent description written as the empty string; and every member but `_meta`. A digest is
 `sha256-` and the base64 of the SHA-256 of the RFC 8785 bytes of the covered members.

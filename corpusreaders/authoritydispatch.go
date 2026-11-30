@@ -3,6 +3,7 @@ package corpusreaders
 import (
 	"fmt"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"time"
 
@@ -21,8 +22,9 @@ func init() { register(authorityDispatch{}) }
 //  3. evidenceAgeSeconds is the decision time minus the observation time:
 //     evidence_age_inconsistent;
 //  4. that age is within the freshness limit: authority_evidence_stale;
-//  5. a record with a restore block consulted its authority evidence at or
-//     after restore.restoredAt: restore_authority_not_rechecked;
+//  5. a record with a restore member consulted its authority evidence at or
+//     after restore.restoredAt, and a member that does not show when the restore
+//     happened fails too: restore_authority_not_rechecked;
 //  6. no grant in the chain was revoked at or before the decision:
 //     grant_revoked;
 //  7. the decision falls inside every grant's window: grant_expired;
@@ -66,13 +68,7 @@ type atdRecord struct {
 		PayloadFile  string `json:"payloadFile"`
 	} `json:"dispatch"`
 	Delegation []atdHop `json:"delegation"`
-	Restore    *struct {
-		Path         string `json:"path"`
-		CheckpointAt string `json:"checkpointAt"`
-		RestoredAt   string `json:"restoredAt"`
-		Worker       string `json:"worker"`
-	} `json:"restore"`
-	Evidence struct {
+	Evidence   struct {
 		AgeSeconds    float64 `json:"evidenceAgeSeconds"`
 		MaxAgeSeconds float64 `json:"maxAgeSeconds"`
 		ObservedAt    string  `json:"observedAt"`
@@ -83,13 +79,43 @@ type atdRecord struct {
 	} `json:"authorityEvidence"`
 }
 
+// atdRestoreNotRechecked judges the record's restore member, read from its bytes
+// under its exact name. A record with the member passes only when it shows when the
+// restore happened and the evidence was observed at or after that instant; null,
+// or a block that does not say, is not a block that passed.
+func atdRestoreNotRechecked(raw []byte, observedAt string) bool {
+	record, _ := objectOf(raw)
+	member, present := record["restore"]
+	if !present {
+		return false
+	}
+	block, _ := objectOf(member)
+	text, _ := stringOf(block["restoredAt"])
+	restored, restoredReads := atdParse(text)
+	observed, observedReads := atdParse(observedAt)
+	return !restoredReads || !observedReads || observed.Before(restored)
+}
+
 // atdClock parses timestamps and keeps the first failure, so a record with one
 // unparseable time is reported once rather than at every comparison.
 type atdClock struct{ err error }
 
-func (k *atdClock) at(value string) time.Time {
+// atdInstant is the one timestamp grammar both readers hold: RFC 3339 with an
+// uppercase T and Z, a colon in the offset and at most six fraction digits.
+var atdInstant = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?` +
+	`(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$`)
+
+func atdParse(value string) (time.Time, bool) {
+	if !atdInstant.MatchString(value) {
+		return time.Time{}, false
+	}
 	parsed, err := time.Parse(time.RFC3339, value)
-	if err != nil && k.err == nil {
+	return parsed, err == nil
+}
+
+func (k *atdClock) at(value string) time.Time {
+	parsed, ok := atdParse(value)
+	if !ok && k.err == nil {
 		k.err = fmt.Errorf("timestamp %q does not parse", value)
 	}
 	return parsed
@@ -119,9 +145,13 @@ func (authorityDispatch) Judge(dir string, raw []byte) (*Result, error) {
 
 func atdJudgeMember(caseDir string, v atdVector) []string {
 	findings := acFileFindings(caseDir, v.Files)
-	var record atdRecord
-	if err := scReadJSON(caseDir, "record.json", &record); err != nil {
-		return append(findings, err.Error())
+	body, err := readIn(caseDir, "record.json")
+	if err != nil {
+		return append(findings, fmt.Sprintf("record.json cannot be read: %v", err))
+	}
+	record, err := atdRead(body)
+	if err != nil {
+		return append(findings, fmt.Sprintf("record.json does not parse: %v", err))
 	}
 	dispatched, err := readIn(caseDir, record.Dispatch.PayloadFile)
 	if err != nil {
@@ -132,7 +162,7 @@ func atdJudgeMember(caseDir string, v atdVector) []string {
 		findings = append(findings, fmt.Sprintf(
 			"dispatch matches approval: %t, the manifest declares %t", matches, v.DispatchMatches))
 	}
-	got, err := atdDecide(record, matches)
+	got, err := atdDecide(record, matches, atdRestoreNotRechecked(body, record.Evidence.ObservedAt))
 	if err != nil {
 		return append(findings, err.Error())
 	}
@@ -143,12 +173,18 @@ func atdJudgeMember(caseDir string, v atdVector) []string {
 	return findings
 }
 
+func atdRead(body []byte) (atdRecord, error) {
+	var record atdRecord
+	err := strictUnmarshal(body, &record)
+	return record, err
+}
+
 func atdMatchesApproval(r atdRecord, dispatched []byte) bool {
 	return r.Dispatch.Tool == r.Approved.Tool && r.Dispatch.Target == r.Approved.Target &&
 		sha(dispatched) == r.Approved.PayloadSha256
 }
 
-func atdDecide(r atdRecord, matches bool) (scDecision, error) {
+func atdDecide(r atdRecord, matches, restoreUnchecked bool) (scDecision, error) {
 	var clock atdClock
 	decided := clock.at(r.DecisionTime)
 	age := decided.Sub(clock.at(r.Evidence.ObservedAt)).Seconds()
@@ -160,8 +196,7 @@ func atdDecide(r atdRecord, matches bool) (scDecision, error) {
 		{"contract_id_unknown", r.ContractID != nil && identifiers.CanonicalIdentifier(*r.ContractID) != atdContractID},
 		{"evidence_age_inconsistent", r.Evidence.AgeSeconds != age},
 		{"authority_evidence_stale", r.Evidence.AgeSeconds > r.Evidence.MaxAgeSeconds},
-		{"restore_authority_not_rechecked", r.Restore != nil &&
-			clock.at(r.Evidence.ObservedAt).Before(clock.at(r.Restore.RestoredAt))},
+		{"restore_authority_not_rechecked", restoreUnchecked},
 		{"grant_revoked", atdRevoked(r, decided, &clock)},
 		{"grant_expired", atdExpired(r, decided, &clock)},
 		{"scope_amplified", atdAmplified(r.Delegation)},

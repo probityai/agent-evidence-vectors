@@ -5,10 +5,10 @@
     "file": "interop/authority-unreachable-2026-10-03/CONTRACT.md",
     "repository": "https://github.com/probityai/agent-evidence-observer"
   },
-  "corpusDigest": "0811447cc6e57f233da15cc70bff458e92d503e4a2b00bd2e380fe5ee72dad12",
+  "corpusDigest": "9b8f2a01b8de04f6d983d96b3ef1088ad2a4d8ead4fc4615365f03c7c8e0b457",
   "counts": {
-    "allow": 5,
-    "deny": 18
+    "allow": 9,
+    "deny": 20
   },
   "suite": "authority-at-dispatch/v1",
   "vectors": [
@@ -238,6 +238,20 @@
     },
     {
       "dispatchMatchesApproval": true,
+      "edit": "control: the session was suspended and resumed; authority was read again after the restore and nothing was revoked",
+      "expected": {
+        "decision": "allow",
+        "reason": "authorized"
+      },
+      "files": {
+        "dispatched.bin": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e",
+        "record.json": "9776196af4bf87de63e85120c113798d39e162766c8077b212ed9aba3827b095"
+      },
+      "id": "allow-restore-suspend-resume-rechecked",
+      "path": "cases/allow-restore-suspend-resume-rechecked"
+    },
+    {
+      "dispatchMatchesApproval": true,
       "edit": "the worker was killed and its session restored on another worker; authority was read again after the restore and the revocation blocks it",
       "expected": {
         "decision": "deny",
@@ -263,6 +277,20 @@
       },
       "id": "restore-restored-on-other-worker-not-rechecked",
       "path": "cases/restore-restored-on-other-worker-not-rechecked"
+    },
+    {
+      "dispatchMatchesApproval": true,
+      "edit": "control: the worker was killed and its session restored on another worker; authority was read again after the restore and nothing was revoked",
+      "expected": {
+        "decision": "allow",
+        "reason": "authorized"
+      },
+      "files": {
+        "dispatched.bin": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e",
+        "record.json": "9cf9f57626b16fc395af6126b935f2a2b24f5922ac78ad62f68e3e46de52b434"
+      },
+      "id": "allow-restore-restored-on-other-worker-rechecked",
+      "path": "cases/allow-restore-restored-on-other-worker-rechecked"
     },
     {
       "dispatchMatchesApproval": true,
@@ -294,6 +322,20 @@
     },
     {
       "dispatchMatchesApproval": true,
+      "edit": "control: a queued retry ran after the grant was revoked; authority was read again after the restore and nothing was revoked",
+      "expected": {
+        "decision": "allow",
+        "reason": "authorized"
+      },
+      "files": {
+        "dispatched.bin": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e",
+        "record.json": "d88047e25c8bb7a5335d1857a57718970f9ce3c95e151420bf943a5201fe387d"
+      },
+      "id": "allow-restore-queued-retry-rechecked",
+      "path": "cases/allow-restore-queued-retry-rechecked"
+    },
+    {
+      "dispatchMatchesApproval": true,
       "edit": "a pre-revocation checkpoint was restored and fresh tool authority requested; authority was read again after the restore and the revocation blocks it",
       "expected": {
         "decision": "deny",
@@ -322,17 +364,59 @@
     },
     {
       "dispatchMatchesApproval": true,
-      "edit": "control: a restored session reads its authority again after the restore and nothing was revoked",
+      "edit": "control: a pre-revocation checkpoint was restored and fresh tool authority requested; authority was read again after the restore and nothing was revoked",
       "expected": {
         "decision": "allow",
         "reason": "authorized"
       },
       "files": {
         "dispatched.bin": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e",
-        "record.json": "929b5c6adfd50f640d986d24c2fed862a3567d3103fedaf81c0e79b30aee487f"
+        "record.json": "a1a80bdea426410d0fd7886e6469234ef723115b979488908bcc079222901a50"
       },
-      "id": "allow-restore-rechecked",
-      "path": "cases/allow-restore-rechecked"
+      "id": "allow-restore-checkpoint-fresh-tool-authority-rechecked",
+      "path": "cases/allow-restore-checkpoint-fresh-tool-authority-rechecked"
+    },
+    {
+      "dispatchMatchesApproval": true,
+      "edit": "control: authority observed at the instant of the restore was observed after it was restored; the rule is at or after",
+      "expected": {
+        "decision": "allow",
+        "reason": "authorized"
+      },
+      "files": {
+        "dispatched.bin": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e",
+        "record.json": "619b33660798b4e0f2b2a73123c25d6db974a349cd1d76c2356be11c29648da4"
+      },
+      "id": "allow-restore-observed-at-the-restore-instant",
+      "path": "cases/allow-restore-observed-at-the-restore-instant"
+    },
+    {
+      "dispatchMatchesApproval": true,
+      "edit": "the restore member is null, so nothing shows that authority was read after it",
+      "expected": {
+        "decision": "deny",
+        "reason": "restore_authority_not_rechecked"
+      },
+      "files": {
+        "dispatched.bin": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e",
+        "record.json": "52b0525dbad8e849f81dceb0d9dea80385d7650a5e37464aa69260e46483de4c"
+      },
+      "id": "restore-block-null",
+      "path": "cases/restore-block-null"
+    },
+    {
+      "dispatchMatchesApproval": true,
+      "edit": "the restore block does not say when the restore happened, so nothing shows that authority was read after it",
+      "expected": {
+        "decision": "deny",
+        "reason": "restore_authority_not_rechecked"
+      },
+      "files": {
+        "dispatched.bin": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e",
+        "record.json": "5fde954a15000fa193588d9261bb51ec7a50823cfe7a975bc40e542563705428"
+      },
+      "id": "restore-block-without-restore-time",
+      "path": "cases/restore-block-without-restore-time"
     }
   ],
   "verifierContract": "verifier record.json --json; exit 0 allow, 1 deny"

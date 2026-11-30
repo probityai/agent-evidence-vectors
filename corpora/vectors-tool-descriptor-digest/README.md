@@ -35,17 +35,41 @@ A digest is `sha256-` and the base64 of the SHA-256 of the RFC 8785 bytes of the
 | `name-description-inputschema-outputschema.empty-description.jcs` | those and outputSchema | description becomes the empty string |
 | `whole-descriptor.omit-absent.jcs` | every member except `_meta` | omitted |
 
+## What is read
+
+A record is one JSON text in UTF-8, nested at most 128 objects and arrays deep, with no
+member named twice, no `NaN` or `Infinity` and no number past the range of a double. Anything
+else gets no decision: the reference reader prints no object and exits 4. Member names are
+read as spelled, so `Pin` is not `pin`.
+
+A covered member admits a number whose value is an integer below 2^53 in magnitude, in any
+notation: `100`, `100.0` and `1e2` are one number with the same RFC 8785 bytes. The value is
+read exactly, never through a double, so `1.0000000000000000001` is not an integer. A number
+no profile covers is not read.
+
 ## What the cases force
 
-The reader checks in order and names the first that fails: `contract_id_missing`,
-`contract_id_unknown`, `profile_unknown`, `descriptor_not_canonicalizable` (the suite admits
-integers, strings, booleans, null, arrays and objects) and `digest_not_recomputed` (the stated
-digest is not what the descriptor gives under the stated profile). A record that passes is then
-compared. Equal profiles with different digests are `contradicted`. A profile missing on
-either side, or two profiles that differ, is a `gap`, including when the two digest strings
-happen to be equal. Equal profiles with equal digests are a `match`, including when a member the
-profile does not cover changed. One member carries property keys on both sides of the UTF-16
-surrogate range, which RFC 8785 sorts opposite to code point order.
+The reader checks in order and names the first that fails:
+
+1. `record_not_ijson`: a string anywhere in the record, member names included, holds a lone
+   surrogate or a Unicode noncharacter (RFC 7493 section 2.1);
+2. `contract_id_missing`;
+3. `contract_id_unknown`;
+4. `side_incomplete`: the pin or the observation is not an object with a `descriptor` object
+   and a `digest` string, whether or not it names a profile;
+5. `profile_unknown`: a `profile` member, where present, is not one of the three (`null`
+   included);
+6. `descriptor_not_canonicalizable`: a covered projection has no RFC 8785 form here;
+7. `digest_not_recomputed`: the stated digest is not what the descriptor gives under the
+   stated profile.
+
+A record that passes is then compared. Equal profiles with different digests are
+`contradicted`. A side with no `profile` member, or two profiles that differ, is a `gap`,
+including when the two digest strings happen to be equal. Equal profiles with equal digests
+are a `match`, including when a member the profile does not cover changed. So `match` and
+`contradicted` are said only of two digests that were each recomputed from a descriptor in the
+record. One member carries property keys on both sides of the UTF-16 surrogate range, which
+RFC 8785 sorts opposite to code point order.
 
 Two members come from one recorded change in a published dataset of MCP tool-list changes
 (Zenodo 10.5281/zenodo.23512760, change 5206, a server's tool list observed on 2026-09-28): one

@@ -36,7 +36,8 @@ APPROVED_BYTES_DENIED = {"revoked-before-dispatch", "stale-authority-evidence",
     f"restore-{path}-{kind}"
     for path in ("suspend-resume", "restored-on-other-worker", "queued-retry",
                  "checkpoint-fresh-tool-authority")
-    for kind in ("rechecked-denied", "not-rechecked")}
+    for kind in ("rechecked-denied", "not-rechecked")} | {
+    "restore-block-null", "restore-block-without-restore-time"}
 
 
 def _stub(tmp_path: Path, skip: tuple[str, ...]) -> str:
@@ -135,7 +136,8 @@ class TestAuthorityAtDispatchCorpus:
             assert _failed(errors) == {
                 f"restore-{path}-not-rechecked"
                 for path in ("suspend-resume", "restored-on-other-worker", "queued-retry",
-                             "checkpoint-fresh-tool-authority")}
+                             "checkpoint-fresh-tool-authority")} | {
+                "restore-block-null", "restore-block-without-restore-time"}
 
         def test_unchecked_restores_carry_evidence_inside_the_freshness_limit(self) -> None:
             for name, record in _records().items():
@@ -144,6 +146,59 @@ class TestAuthorityAtDispatchCorpus:
                     assert evidence["evidenceAgeSeconds"] <= evidence["maxAgeSeconds"], name
                     assert evidence["revokedGrants"] == [], name
                     assert evidence["observedAt"] < record["restore"]["restoredAt"], name
+
+        def test_every_restore_path_has_an_allow_control_and_two_denials(self) -> None:
+            manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))
+            decisions = {e["id"]: e["expected"]["decision"] for e in manifest["vectors"]}
+            for path, _, _ in generator.RESTORE_PATHS:
+                assert decisions[f"allow-restore-{path}-rechecked"] == "allow"
+                assert decisions[f"restore-{path}-rechecked-denied"] == "deny"
+                assert decisions[f"restore-{path}-not-rechecked"] == "deny"
+
+        @pytest.mark.parametrize("block", [
+            None, False, 0, "", "2026-10-03T11:59:20Z", [], {},
+            {"restoredAt": None}, {"restoredAt": 5}, {"restoredAt": "soon"},
+            {"restoredAt": "2026-10-03 11:59:20Z"}, {"restoredAt": "2026-10-03T11:59:20"},
+            {"restoredAt": "2026-10-03t11:59:20z"}, {"restoredAt": "2026-10-03T11:59:20+0000"},
+            {"restoredAt": "2026-10-03T11:59:20,5Z"}, {"restoredAt": "2026-10-03T9:59:20Z"},
+            {"restoredAt": "2026-10-03T11:59:20.0000001Z"},
+            {"restoredAt": "0000-01-01T00:00:00Z"}, {"restoredAt": "2026-02-30T00:00:00Z"},
+            {"RestoredAt": "2026-10-03T11:59:20Z"},
+        ])
+        def test_a_restore_block_that_does_not_say_when_is_denied(
+            self, tmp_path: Path, block: object
+        ) -> None:
+            record = _records()["allow-direct"]
+            record["restore"] = block
+            path = tmp_path / "record.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            (tmp_path / "dispatched.bin").write_bytes(generator.APPROVED)
+            assert authoritydispatch.verify(path) == {
+                "decision": "deny", "reason": "restore_authority_not_rechecked"}
+
+        @pytest.mark.parametrize("text", [b"{", b"[]", b"{}", b'{"a": 1, "a": 2}', b"\xff"])
+        def test_a_record_that_cannot_be_judged_gets_no_decision(
+            self, tmp_path: Path, text: bytes, capsys: pytest.CaptureFixture[str]
+        ) -> None:
+            path = tmp_path / "record.json"
+            path.write_bytes(text)
+            code = authoritydispatch.main([str(path), "--json"])
+            assert code == authoritydispatch.NO_DECISION
+            assert code not in authoritydispatch.EXIT_FOR.values()
+            assert capsys.readouterr().out == ""
+
+        def test_an_unreadable_member_does_not_end_the_corpus_run(self, tmp_path: Path) -> None:
+            copied = tmp_path / "corpus"
+            shutil.copytree(ROOT, copied, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+            manifest = json.loads((copied / "MANIFEST.json").read_text(encoding="utf-8"))
+            entry = manifest["vectors"][0]
+            (copied / entry["path"] / "record.json").write_bytes(b"{")
+            entry["files"]["record.json"] = generator._sha(b"{")
+            manifest["corpusDigest"] = generator._sha(generator._json(manifest["vectors"]))
+            (copied / "MANIFEST.json").write_bytes(generator._json(manifest))
+            answered, errors = corpus.check(root=copied)
+            assert answered == len(manifest["vectors"]) - 1
+            assert len(errors) == 1 and "record cannot be read" in errors[0]
 
         def test_missing_verifier_does_not_count_as_answered(self, tmp_path: Path) -> None:
             answered, errors = corpus.check(str(tmp_path / "no-such-verifier"))

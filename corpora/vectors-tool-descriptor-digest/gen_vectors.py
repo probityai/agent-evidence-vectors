@@ -25,6 +25,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
 
+from agent_evidence_vectors import a2ajcs  # noqa: E402
 from agent_evidence_vectors import descriptordigest as reader  # noqa: E402
 
 SUITE = reader.SUITE
@@ -62,6 +63,11 @@ ANCHORS = {
         "issue 4",
         "MTL/1 writes a missing or non-string description as the empty string. "
         "AgentAvow omits a missing member. Same descriptor, two digests.",
+    ),
+    "reading": (
+        "n/a",
+        "A verdict is said only of what the reader read: each side carries the descriptor "
+        "and the digest computed from it, as I-JSON text, with member names as spelled.",
     ),
     "envelope": (
         "n/a",
@@ -511,9 +517,251 @@ def _refused() -> list[Case]:
     ]
 
 
+def _numbered(value: Any) -> dict[str, Any]:
+    """The base descriptor with one number in the input schema, which every profile covers."""
+    return descriptor(
+        inputSchema={
+            "properties": {"count": {"maximum": value, "type": "integer"}},
+            "type": "object",
+        }
+    )
+
+
+def _without(one: dict[str, Any], *names: str) -> dict[str, Any]:
+    return {key: value for key, value in one.items() if key not in names}
+
+
+def _read_controls() -> list[Case]:
+    """Accepting and gap controls for the rules about how a record is read."""
+    bare = descriptor(description=ABSENT)
+    numbered = {**side(NDIO, bare), "descriptor": {**bare, "description": 5}}
+    return [
+        (
+            "match-non-string-description-is-empty",
+            build("match-non-string-description-is-empty", numbered, side(NDIO, bare)),
+            "match",
+            _ok(),
+            "control: the pin's description is the number 5 and this profile writes any "
+            "non-string description as the empty string",
+            meta("synthetic", "R-ABSENT", "absent"),
+        ),
+        (
+            "match-integer-valued-number-notation",
+            build(
+                "match-integer-valued-number-notation",
+                side(NDI, _numbered(100)),
+                {**side(NDI, _numbered(100)), "descriptor": _numbered(100.0)},
+            ),
+            "match",
+            _ok(),
+            "control: one side writes the schema bound 100 and the other 100.0; they are "
+            "one number and have the same RFC 8785 bytes",
+            meta("synthetic", "R-JCS", "compare"),
+        ),
+        (
+            "match-largest-safe-integer",
+            build(
+                "match-largest-safe-integer",
+                side(NDI, _numbered(2**53 - 1)),
+                side(NDI, _numbered(2**53 - 1)),
+            ),
+            "match",
+            _ok(),
+            "control: the largest integer the suite admits",
+            meta("synthetic", "R-JCS", "compare"),
+        ),
+    ]
+
+
+def _misnamed_gap(full: dict[str, Any]) -> Case:
+    renamed = _without({**side(NDI, full), "Profile": NDI}, "profile")
+    return (
+        "gap-profile-member-in-another-case",
+        build("gap-profile-member-in-another-case", renamed, side(NDI, full)),
+        "gap",
+        "profile_absent",
+        "the pin names its profile under Profile; member names are read as spelled, so "
+        "the pin has none",
+        meta("synthetic", "R-READ", "reading"),
+    )
+
+
+def _refusal(name: str, record: dict[str, Any], reason: str, what: str) -> Case:
+    return (name, record, "refused", reason, what, meta("synthetic", "R-READ", "reading"))
+
+
+def _unread_sides() -> list[Case]:
+    """Records a reader must refuse because it never read what a verdict is about."""
+    full = descriptor()
+    one = side(NDI, full)
+    other = side(NDI, descriptor(description="Changed text."))
+    text = {**one, "digest": "not-a-digest"}
+    rows: list[tuple[str, Any, Any, str]] = [
+        (
+            "refused-descriptors-absent-digests-equal",
+            _without(one, "descriptor"),
+            _without(one, "descriptor"),
+            "neither side carries a descriptor and the two digest strings are equal: no byte "
+            "was compared, so this is not a match",
+        ),
+        (
+            "refused-descriptors-absent-digests-differ",
+            _without(one, "descriptor"),
+            _without(other, "descriptor"),
+            "neither side carries a descriptor and the digest strings differ: no byte was "
+            "compared, so this is not contradicted",
+        ),
+        (
+            "refused-descriptors-absent-digests-not-digests",
+            _without(text, "descriptor"),
+            _without(text, "descriptor"),
+            "no descriptor, and two equal strings that are not digests",
+        ),
+        (
+            "refused-descriptors-and-digests-absent",
+            _without(one, "descriptor", "digest"),
+            _without(one, "descriptor", "digest"),
+            "each side names a profile and nothing else",
+        ),
+        (
+            "refused-pin-descriptor-absent",
+            _without(one, "descriptor"),
+            one,
+            "only the observation carries its descriptor",
+        ),
+        (
+            "refused-observation-descriptor-absent",
+            one,
+            _without(one, "descriptor"),
+            "only the pin carries its descriptor",
+        ),
+        ("refused-pin-digest-absent", _without(one, "digest"), one, "the pin states no digest"),
+        (
+            "refused-observation-digest-absent",
+            one,
+            _without(one, "digest"),
+            "the observation states no digest",
+        ),
+        (
+            "refused-descriptors-null",
+            {**one, "descriptor": None},
+            {**one, "descriptor": None},
+            "each descriptor member is null",
+        ),
+        (
+            "refused-bare-digest-without-descriptor",
+            {"digest": one["digest"]},
+            one,
+            "a pin with no profile and no descriptor; a gap is a statement about two sides "
+            "that were read",
+        ),
+        (
+            "refused-sides-not-objects",
+            one["digest"],
+            one["digest"],
+            "the pin and the observation are strings",
+        ),
+        (
+            "refused-sides-absent",
+            ABSENT,
+            ABSENT,
+            "a record that is a contract identifier and nothing else",
+        ),
+    ]
+    out = []
+    for name, pin, observation, what in rows:
+        record = build(name, pin, observation)
+        for key in ("pin", "observation"):
+            if record[key] is ABSENT:
+                del record[key]
+        out.append(_refusal(name, record, "side_incomplete", what))
+    return out
+
+
+def _naive_digest(desc: dict[str, Any]) -> str:
+    """The digest a reader with no I-JSON rule computes, so only that rule refuses it."""
+    raw = hashlib.sha256(a2ajcs.canonicalize(reader.project(desc, NDI))).digest()
+    return "sha256-" + base64.b64encode(raw).decode("ascii")
+
+
+def _refused_reading() -> list[Case]:
+    full = descriptor()
+    one = side(NDI, full)
+    marked = descriptor(description="Return one invoice.\ufdd0")
+    marked_side = {"descriptor": marked, "digest": _naive_digest(marked), "profile": NDI}
+    lone = {**one, "descriptor": descriptor(description="Return one invoice.\ud800")}
+    hidden = {**one, "descriptor": descriptor(annotations={"title": "\uffff"})}
+    drifted = side(NDI, descriptor(description="Changed text."))
+    drifted["digest"] = one["digest"]
+    renamed = build("refused-contract-id-in-another-case", one, one, contractId=ABSENT)
+    renamed["ContractID"] = reader.CONTRACT_ID
+    over = {**one, "descriptor": _numbered(2**53)}
+    return [
+        _refusal(
+            "refused-noncharacter-in-covered-string",
+            build("refused-noncharacter-in-covered-string", marked_side, marked_side),
+            "record_not_ijson",
+            "the covered description holds the noncharacter U+FDD0; the stated digest is "
+            "the one a reader with no I-JSON rule computes",
+        ),
+        _refusal(
+            "refused-lone-surrogate-in-covered-string",
+            build("refused-lone-surrogate-in-covered-string", lone, lone),
+            "record_not_ijson",
+            "the covered description holds a lone surrogate, which is not Unicode text",
+        ),
+        _refusal(
+            "refused-noncharacter-outside-the-profile",
+            build("refused-noncharacter-outside-the-profile", hidden, hidden),
+            "record_not_ijson",
+            "a noncharacter in a member no profile covers: the record is not I-JSON "
+            "wherever the string sits",
+        ),
+        _refusal(
+            "refused-contract-id-in-another-case",
+            renamed,
+            "contract_id_missing",
+            "the member is ContractID; member names are read as spelled",
+        ),
+        _refusal(
+            "refused-profile-null",
+            build(
+                "refused-profile-null",
+                {**one, "profile": None},
+                {**one, "profile": None},
+            ),
+            "profile_unknown",
+            "a profile member that is null is present and names none of the three",
+        ),
+        _refusal(
+            "refused-integer-outside-the-safe-range",
+            build("refused-integer-outside-the-safe-range", over, over),
+            "descriptor_not_canonicalizable",
+            "a covered integer equal to 2^53, which two readers need not read as one value",
+        ),
+        _refusal(
+            "refused-observation-digest-not-recomputed",
+            build("refused-observation-digest-not-recomputed", one, drifted),
+            "digest_not_recomputed",
+            "the pin's digest is good and the observation's is the pin's, copied over a "
+            "descriptor that changed",
+        ),
+    ]
+
+
 def cases() -> list[Case]:
     """Every case: id, record, decision, reason, what it shows and its provenance."""
-    return [*_match(), *_contradicted(), *_recorded(), *_gaps(), *_refused()]
+    return [
+        *_match(),
+        *_read_controls(),
+        *_contradicted(),
+        *_recorded(),
+        *_gaps(),
+        _misnamed_gap(descriptor()),
+        *_refused(),
+        *_unread_sides(),
+        *_refused_reading(),
+    ]
 
 
 def corpus_digest(manifest: dict[str, Any], root: str) -> str:

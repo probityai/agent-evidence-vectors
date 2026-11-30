@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -208,7 +209,7 @@ def test_canonicalizer_that_sorts_by_code_point_fails_the_utf16_control(
             return "[" + ",".join(by_code_point(i) for i in node) + "]"
         return _json.dumps(node, ensure_ascii=False, separators=(",", ":"))
 
-    monkeypatch.setattr(reader, "_encode", by_code_point)
+    monkeypatch.setattr(reader, "jcs", lambda node: by_code_point(reader._admitted(node)).encode())
     _, errors = corpus.check()
     assert "match-utf16-key-order" in _failed(errors)
 
@@ -238,3 +239,136 @@ def test_verifier_that_accepts_everything_fails_the_rest(tmp_path: Path) -> None
 def test_missing_verifier_does_not_count_as_answered(tmp_path: Path) -> None:
     answered, errors = corpus.check(str(tmp_path / "no-such-verifier"))
     assert answered == 0 and errors
+
+
+def _staged(tmp_path: Path) -> tuple[Path, dict]:  # type: ignore[type-arg]
+    copied = tmp_path / "corpus"
+    shutil.copytree(ROOT, copied, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+    return copied, json.loads((copied / "MANIFEST.json").read_text(encoding="utf-8"))
+
+
+def _write_manifest(root: Path, manifest: dict) -> None:  # type: ignore[type-arg]
+    manifest["corpusDigest"] = generator._sha(generator._json(manifest["vectors"]))
+    (root / "MANIFEST.json").write_bytes(generator._json(manifest))
+
+
+@pytest.mark.parametrize("field", ["digestsEqual", "observation", "pin"])
+def test_a_manifest_row_its_record_does_not_give_is_an_error(tmp_path: Path, field: str) -> None:
+    root, manifest = _staged(tmp_path)
+    entry = manifest["vectors"][0]
+    entry["retained"] = {**entry["retained"], field: "something-else"}
+    _write_manifest(root, manifest)
+    answered, errors = corpus.check(root=root)
+    assert errors == [f"{entry['id']}: declared retained fields do not hold"]
+    assert answered == len(manifest["vectors"])
+
+
+def _record_text(**sides: str) -> str:
+    """A matching record, with any of its members replaced by raw JSON text."""
+    record = _records()["match-descriptor-unchanged"]
+    parts = {key: json.dumps(value) for key, value in record.items()}
+    parts.update(sides)
+    return "{" + ",".join(f"{json.dumps(k)}:{v}" for k, v in parts.items()) + "}"
+
+
+UNREADABLE = {
+    "not JSON": b"{",
+    "trailing text": b"{} {}",
+    "a byte order mark": "\ufeff{}".encode(),
+    "bytes that are not UTF-8": b'{"contractId": "\xff"}',
+    "a repeated member": b'{"pin": 1, "pin": 2}',
+    "NaN": b'{"pin": NaN}',
+    "a number past a double": b'{"pin": 1e400}',
+    "an integer past a double": b'{"pin": 1' + b"0" * 5000 + b"}",
+    "nesting past the bound": b"[" * 129 + b"]" * 129,
+    "nesting past the interpreter's stack": b"[" * 200000,
+}
+
+
+@pytest.mark.parametrize("name", sorted(UNREADABLE))
+def test_bytes_that_hold_no_record_get_no_decision(
+    tmp_path: Path, name: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "record.json"
+    path.write_bytes(UNREADABLE[name])
+    assert reader.main([str(path), "--json"]) == reader.NO_DECISION
+    assert reader.NO_DECISION not in reader.EXIT_FOR.values()
+    assert capsys.readouterr().out == ""
+
+
+def test_a_record_that_is_not_there_gets_no_decision(tmp_path: Path) -> None:
+    assert reader.main([str(tmp_path / "absent.json"), "--json"]) == reader.NO_DECISION
+
+
+def test_a_fault_inside_the_reader_is_not_a_verdict(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "record.json"
+    path.write_text(_record_text(), encoding="utf-8")
+    monkeypatch.setattr(reader, "judge", lambda *a, **k: 1 / 0)
+    assert reader.main([str(path), "--json"]) == reader.NO_DECISION
+
+
+def test_nesting_at_the_bound_is_read(tmp_path: Path) -> None:
+    path = tmp_path / "record.json"
+    path.write_text(_record_text(extra="[" * 127 + "]" * 127), encoding="utf-8")
+    assert reader.verify(path)["decision"] == "match"
+
+
+def test_an_unreadable_member_does_not_end_the_corpus_run(tmp_path: Path) -> None:
+    root, manifest = _staged(tmp_path)
+    entry = manifest["vectors"][0]
+    (root / entry["path"] / "record.json").write_bytes(b"{")
+    entry["files"] = {"record.json": generator._sha(b"{")}
+    _write_manifest(root, manifest)
+    answered, errors = corpus.check(root=root)
+    assert answered == len(manifest["vectors"]) - 1
+    assert len(errors) == 1 and errors[0].startswith(f"{entry['id']}: record cannot be read")
+
+
+@pytest.mark.parametrize(
+    ("token", "admitted"),
+    [
+        ("100", True),
+        ("100.0", True),
+        ("1e2", True),
+        ("1E+2", True),
+        ("-0.0", True),
+        ("0e2000000", True),
+        ("9007199254740991", True),
+        ("9007199254740991.0", True),
+        ("-9007199254740991", True),
+        ("9007199254740992", False),
+        ("-9007199254740992", False),
+        ("9007199254740991.4", False),
+        ("1.0000000000000000001", False),
+        ("0.5", False),
+        ("1e-400", False),
+        ("1e-2000000", False),
+        ("1e308", False),
+    ],
+)
+def test_a_covered_number_is_judged_by_its_exact_value(token: str, admitted: bool) -> None:
+    parsed = reader.parse_record('{"maximum": ' + token + "}")
+    if admitted:
+        assert reader.jcs(parsed) == b'{"maximum":%d}' % int(float(token))
+    else:
+        with pytest.raises(reader.NotCanonicalizable):
+            reader.jcs(parsed)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"a": "\\ud800"}',
+        '{"\\udc00": 1}',
+        '{"a": ["\\ufdd0"]}',
+        '{"a": "\\uffff"}',
+        '{"a": "\\ud83f\\udffe"}',
+        '{"\\ud800": 1, "\\udc00": 2}',
+        '{"a": "\\ud800", "a": "x"}',
+    ],
+)
+def test_a_string_that_is_not_ijson_is_refused_wherever_it_sits(text: str) -> None:
+    record = reader.parse_record(text)
+    assert reader.judge(record) == {"decision": "refused", "reason": "record_not_ijson"}
