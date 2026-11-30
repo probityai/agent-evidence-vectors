@@ -19,6 +19,9 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
+sys.path.append(str(HERE.parents[3] / "scripts"))
+import live_retry  # noqa: E402
+
 SELECTION = HERE / "host-selection.json"
 PACKAGE = "probity_policy_vocabulary_reader"
 MAX_SITE_ENTRIES = 128
@@ -211,12 +214,23 @@ def download(output: Path) -> None:
     if signal.getitimer(signal.ITIMER_REAL)[0]:
         raise ValueError("download needs a standalone CLI without an active alarm timer")
     started = time.monotonic()
-    created = False
     previous = signal.getsignal(signal.SIGALRM)
     def deadline(_signum: int, _frame: object) -> None:
-        raise TimeoutError("selected archive download exceeded 90 seconds")
+        raise live_retry.BudgetExhausted("selected archive download exceeded 90 seconds")
     signal.signal(signal.SIGALRM, deadline)
     signal.setitimer(signal.ITIMER_REAL, 90)
+    try:
+        # One 90-second budget bounds every attempt and every wait between them.
+        live_retry.call(lambda: _download_once(selected, output, started), selected["url"],
+                        deadline=started + 90)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def _download_once(selected: dict, output: Path, started: float) -> None:
+    """One attempt; a failed one leaves no output behind."""
+    created = False
     try:
         with urllib.request.urlopen(selected["url"], timeout=15) as response:
             if urlsplit(response.geturl()).scheme != "https":
@@ -226,7 +240,7 @@ def download(output: Path) -> None:
                 remaining = selected["bytes"]
                 while remaining:
                     if time.monotonic() - started >= 90:
-                        raise TimeoutError("selected archive download exceeded 90 seconds")
+                        raise live_retry.BudgetExhausted("selected archive download exceeded 90 seconds")
                     chunk = response.read(min(65536, remaining))
                     if not chunk:
                         raise ValueError("selected archive response ended early")
@@ -239,9 +253,6 @@ def download(output: Path) -> None:
         if created:
             output.unlink(missing_ok=True)
         raise
-    finally:
-        signal.setitimer(signal.ITIMER_REAL, 0)
-        signal.signal(signal.SIGALRM, previous)
 
 
 def authenticate_archive(archive: Path) -> bytes:

@@ -19,12 +19,14 @@ import hashlib
 import json
 import os
 import sys
-import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "packaging"))
+sys.path.append(str(REPO / "scripts"))
+
+import live_retry  # noqa: E402
 
 from agent_evidence_vectors import traceanchor  # noqa: E402
 
@@ -35,8 +37,7 @@ def fetch(pin: dict[str, object], files: dict[str, str], repository: str, into: 
     assert isinstance(digests, dict)
     for local, remote in files.items():
         url = f"{raw}/{pin['commit']}/{remote}"
-        with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (pinned https)
-            data = response.read()
+        data = live_retry.read(url, timeout=60)
         actual = hashlib.sha256(data).hexdigest()
         if actual != digests[local]:
             raise SystemExit(f"{pin['label']}: {local} is {actual}, pinned {digests[local]}")

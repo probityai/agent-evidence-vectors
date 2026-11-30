@@ -10,12 +10,16 @@ pinned release does not ship.
 Exit 0: every cited path exists. Exit 1: at least one is missing, each named.
 Exit 2: the page or a tree could not be read, so nothing was checked.
 """
+import http.client
 import json
 import os
 import pathlib
 import re
 import sys
 import urllib.request
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[3] / "scripts"))
+import live_retry  # noqa: E402
 
 PAGE = pathlib.Path(__file__).resolve().parent.parent / "docs" / "aimm-levels.md"
 PINS = re.compile(r"<!-- pins: vectors=(\S+) admission=([0-9a-f]{40}) -->")
@@ -53,8 +57,7 @@ def fetch_tree(repo, ref):
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        body = json.load(resp)
+    body = json.loads(live_retry.read(req, timeout=30))
     if body.get("truncated"):
         raise ValueError(f"{repo} tree at {ref} came back truncated")
     return {entry["path"] for entry in body["tree"]}
@@ -65,7 +68,7 @@ def main():
         vref, aref, vpaths, apaths = parse(PAGE.read_text(encoding="utf-8"))
         vtree = fetch_tree("agent-evidence-vectors", vref)
         atree = fetch_tree("agent-evidence-admission", aref)
-    except (OSError, ValueError, KeyError) as exc:
+    except (OSError, ValueError, KeyError, http.client.HTTPException) as exc:
         print(f"check did not run: {exc}", file=sys.stderr)
         return 2
     gone = [f"agent-evidence-vectors@{vref}: {p}" for p in missing(vpaths, vtree)]

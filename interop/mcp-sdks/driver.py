@@ -31,10 +31,12 @@ import os
 import re
 import subprocess
 import sys
-import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.append(str(HERE.parents[1] / "scripts"))
+import live_retry  # noqa: E402
+
 RESULTS = HERE / "results"
 CORPUS_TAG = "v0.17.5"
 CORPUS_URL = (
@@ -81,8 +83,7 @@ def load_corpus() -> list[dict]:
     if local:
         raw = Path(local).read_bytes()
     else:
-        with urllib.request.urlopen(CORPUS_URL, timeout=60) as resp:
-            raw = resp.read()
+        raw = live_retry.read(CORPUS_URL, timeout=60)
     digest = hashlib.sha256(raw).hexdigest()
     if digest != CORPUS_SHA256:
         raise SystemExit(f"corpus sha256 {digest} != pinned {CORPUS_SHA256}")

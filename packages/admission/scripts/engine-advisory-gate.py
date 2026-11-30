@@ -25,18 +25,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import http.client
 import os
 import sys
 import tomllib
-import urllib.error
 import urllib.request
 from datetime import date
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parents[3] / "scripts"))
+import live_retry  # noqa: E402
+
 HERE = Path(__file__).resolve().parent.parent
 DISPOSITIONS = HERE / "ENGINE-ADVISORIES.toml"
 OSV_QUERY = "https://api.osv.dev/v1/query"
-TIMEOUT = 60
+TIMEOUT = 30
 
 # The Go module path OSV indexes each engine under, keyed by the environment
 # variable the workflow sets. The workflow env block is the single source of
@@ -57,8 +60,7 @@ def query(module: str, version: str) -> list[dict]:
     request = urllib.request.Request(
         OSV_QUERY, data=body, headers={"Content-Type": "application/json"}
     )
-    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-        return json.load(response).get("vulns", [])
+    return json.loads(live_retry.read(request, timeout=TIMEOUT)).get("vulns", [])
 
 
 def load_dispositions() -> dict[str, dict]:
@@ -120,7 +122,7 @@ def main() -> int:
     for module, version in sorted(pins.items()):
         try:
             records = query(module, version)
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+        except (OSError, json.JSONDecodeError, http.client.HTTPException) as error:
             print(
                 f"engine-advisory-gate: the OSV query for {module} {version} "
                 f"failed ({error}). Nothing was checked."

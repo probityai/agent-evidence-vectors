@@ -35,15 +35,20 @@ Exit 0 every link holds, 1 at least one does not, 2 the check could not run.
 
 from __future__ import annotations
 
+import http.client
 import importlib.util
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 import yaml
+
+sys.path.append(str(Path(__file__).resolve().parents[3] / "scripts"))
+import live_retry  # noqa: E402
 
 _ROOT = Path(__file__).resolve().parent.parent
 _VOCAB = _ROOT / "vocabulary.yaml"
@@ -63,6 +68,11 @@ IMPORTABLE = re.compile(r"opencre\.org/cre/(?P<id>\d+-\d+)")
 LINK_MATCHES = ("exact", "structural", "partial")
 
 LINK_KEYS = frozenset({"cre", "match", "basis"})
+
+#: Seconds one read of the catalogue may take, and seconds after the first read in
+#: which a failed one may still be asked again.
+READ_TIMEOUT_S = 20.0
+RETRY_BUDGET_S = 240.0
 
 #: A row of the link table in docs/OPENCRE.md: | `section.term` | [NNN-NNN](url) name | match | basis |
 DOC_ROW = re.compile(
@@ -220,22 +230,22 @@ def check(text: str, doc: str, sections: tuple[str, ...]) -> tuple[list[str], li
     return errors, links
 
 
-def resolve(cre_id: str) -> tuple[bool | None, str]:
+def resolve(cre_id: str, deadline: float | None = None) -> tuple[bool | None, str]:
     """(True, name) when opencre.org returns the CRE, (False, why) when it answers otherwise,
-    (None, why) when it could not be asked."""
+    (None, why) when it could not be asked. A timeout, a dropped connection, a 429 or a
+    5xx is asked again (scripts/live_retry.py) until ``deadline``; a 404 is not."""
     url = f"https://www.opencre.org/rest/v1/id/{cre_id}"
     # opencre.org answers urllib's default User-Agent with 403, so the request
     # names itself. Only a 404 says the id is unknown; any other refusal says the
     # catalogue was not asked, and is never read as a finding about the link.
     request = urllib.request.Request(url, headers={"User-Agent": "agent-evidence-vocabulary-check"})
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            body = json.load(response)
+        body = json.loads(live_retry.read(request, timeout=READ_TIMEOUT_S, deadline=deadline))
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return False, f"HTTP 404 from {url}"
         return None, f"HTTP {exc.code} from {url}"
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+    except (OSError, ValueError, http.client.HTTPException) as exc:
         return None, f"{url} could not be read ({exc})"
     data = body.get("data") if isinstance(body, dict) else None
     if not isinstance(data, dict) or data.get("id") != cre_id or data.get("doctype") != "CRE":
@@ -259,8 +269,9 @@ def main(argv: list[str]) -> int:
     errors, links = check(text, doc, sections)
     unreachable = []
     if live and not errors:
+        deadline = time.monotonic() + RETRY_BUDGET_S
         for cre_id in sorted({link[1] for link in links}):
-            ok, detail = resolve(cre_id)
+            ok, detail = resolve(cre_id, deadline)
             if ok is None:
                 unreachable.append(detail)
             elif ok:

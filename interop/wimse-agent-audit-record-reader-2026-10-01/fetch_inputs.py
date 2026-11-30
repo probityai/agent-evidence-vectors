@@ -3,11 +3,13 @@
 
 import hashlib
 import json
+import sys
 from pathlib import Path
-from urllib.request import urlopen
 
 
 HERE = Path(__file__).resolve().parent
+sys.path.append(str(HERE.parents[1] / "scripts"))
+import live_retry  # noqa: E402
 PINS = json.loads((HERE / "INPUTS.json").read_text())
 
 
@@ -20,8 +22,7 @@ def fetch(kind):
             raise ValueError(f"invalid path: {name}")
         source_path = "/".join(filter(None, (pin.get("directory", ""), name)))
         url = f"https://raw.githubusercontent.com/{pin['repo']}/{pin['commit']}/{source_path}"
-        with urlopen(url, timeout=30) as response:
-            data = response.read()
+        data = live_retry.read(url, timeout=30)
         if hashlib.sha256(data).hexdigest() != expected:
             raise ValueError(f"source changed: {kind}/{name}")
         path = target / relative

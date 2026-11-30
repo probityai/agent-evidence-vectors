@@ -40,6 +40,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 HERE = Path(__file__).resolve().parent
+sys.path.append(str(HERE.parents[1] / "scripts"))
+import live_retry  # noqa: E402
 ROWS = json.loads((HERE / "rows.json").read_text(encoding="utf-8"))
 ARCHIVE = ROWS["archive"]
 DEFAULT_MONTH = "2026Oct/"
@@ -100,8 +102,9 @@ def fetch_commit(repository: str, commit: str, dest: Path, log: Path,
     if paths:
         must(run(["git", "sparse-checkout", "set", "--no-cone", *paths], dest, log),
              "git sparse-checkout")
-    must(run(["git", "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit],
-             dest, log), f"git fetch {repository}@{commit}")
+    must(run([sys.executable, str(live_retry.__file__), "git", "fetch", "-q", "--depth", "1",
+              "--filter=blob:none", "origin", commit], dest, log),
+         f"git fetch {repository}@{commit}")
     must(run(["git", "-c", "advice.detachedHead=false", "checkout", "-q", "FETCH_HEAD"],
              dest, log), "git checkout")
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=dest, capture_output=True,
@@ -154,7 +157,6 @@ def venv(work: Path, name: str, python: str, packages: list[str], log: Path) -> 
 
 #: HTTP statuses that say "not now" rather than "no": the archive and GitHub answer a burst
 #: of fetches from a shared CI runner address with 429, and a proxy in front of them with 503.
-RETRYABLE_STATUS = frozenset({429, 503})
 #: Attempts per URL, and the cap on one wait. Five attempts at 2, 4, 8 and 16 seconds wait
 #: 30 seconds in all when the server names no Retry-After; a named wait is honoured up to the cap.
 FETCH_ATTEMPTS = 5
@@ -177,18 +179,20 @@ def retry_after_seconds(value: str | None, attempt: int) -> float:
 
 
 def fetch_url(url: str, sleep: Callable[[float], None] = time.sleep) -> bytes:
-    """The bytes at ``url``. A 429 or 503 is retried with backoff (main CI run 44677737035
-    failed a row on one 429); any other error, and the last retryable one, is raised."""
+    """The bytes at ``url``. A transient failure (``live_retry.transient``: a timeout, a
+    dropped connection, 429 or 5xx) is retried with backoff (main CI run 44677737035 failed
+    a row on one 429); any other error, and the last retryable one, is raised."""
     request = urllib.request.Request(url, headers={"User-Agent": "w3c-v01-appendix-rerun"})
     for attempt in range(FETCH_ATTEMPTS):
         try:
             with urllib.request.urlopen(request, timeout=120) as response:
                 data: bytes = response.read()
                 return data
-        except urllib.error.HTTPError as exc:
-            if exc.code not in RETRYABLE_STATUS or attempt == FETCH_ATTEMPTS - 1:
+        except Exception as exc:
+            if not live_retry.transient(exc) or attempt == FETCH_ATTEMPTS - 1:
                 raise
-            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            headers = exc.headers if isinstance(exc, urllib.error.HTTPError) else None
+            retry_after = headers.get("Retry-After") if headers else None
             sleep(retry_after_seconds(retry_after, attempt))
     raise AssertionError("unreachable: the last attempt returns or raises")
 
