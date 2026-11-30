@@ -294,11 +294,19 @@ def main_needs_the_runner_environment() -> None:
 
 
 NOW = 1_000_000.0
-PRIMARY = (403, None, {"x-ratelimit-remaining": "0", "x-ratelimit-reset": str(int(NOW) + 600)})
-SECONDARY = (429, None, {"retry-after": "120"})
-NAMED = (403, {"message": "You have exceeded a secondary rate limit."}, {})
+PRIMARY: tuple[int, Any, dict[str, str]] = (
+    403,
+    None,
+    {"x-ratelimit-remaining": "0", "x-ratelimit-reset": str(int(NOW) + 600)},
+)
+SECONDARY: tuple[int, Any, dict[str, str]] = (429, None, {"retry-after": "120"})
+NAMED: tuple[int, Any, dict[str, str]] = (
+    403,
+    {"message": "You have exceeded a secondary rate limit."},
+    {},
+)
 # A permission refusal carries the x-ratelimit headers every answer carries.
-FORBIDDEN = (
+FORBIDDEN: tuple[int, Any, dict[str, str]] = (
     403,
     {"message": "Resource not accessible by integration"},
     {"x-ratelimit-remaining": "900", "x-ratelimit-reset": str(int(NOW) + 600)},

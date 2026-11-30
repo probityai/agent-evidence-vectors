@@ -162,9 +162,12 @@ def test_wiring_into_the_required_aggregator() -> None:
     jobs = pre_queue.load_jobs()
     job = jobs.get("pre_queue", {})
     check("pre_queue" in jobs, "ci.yml declares the pre_queue job")
+    # A merge-train pull request runs only the cheap tier of the batch, so pre_queue is
+    # where it gets ruff, mypy, the count gate and the derived files: no pull request is
+    # left out, and no other event is let in.
     check(
-        "pull_request" in str(job.get("if", "")) and "merge-train/" in str(job.get("if", "")),
-        "pre_queue runs on a plain pull request only",
+        job.get("if") == "${{ github.event_name == 'pull_request' }}",
+        "pre_queue runs on every pull request, batch ones included, and on nothing else",
     )
     check(
         any("scripts/pre-queue.py" in str(s.get("run", "")) for s in job.get("steps", [])),
