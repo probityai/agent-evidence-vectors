@@ -25,6 +25,10 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Sequence
+from typing import TypeVar
+
+# A TypeVar, not the 3.12 syntax: callers run this under whatever python3 the job has.
+T = TypeVar("T")
 
 # The waits between attempts, so a read is tried at most len(DELAYS) + 1 times.
 DELAYS = (2.0, 5.0, 10.0)
@@ -88,7 +92,7 @@ def retry_after(error: BaseException) -> float:
     return min(named, RETRY_AFTER_CAP_S) if named > 0 else 0.0
 
 
-def call[T](
+def call(  # noqa: UP047 - see T above
     attempt: Callable[[], T],
     what: str,
     *,
