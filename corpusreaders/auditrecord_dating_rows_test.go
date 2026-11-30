@@ -52,11 +52,11 @@ func TestAuditRecordRevisionOneDatingRows(t *testing.T) {
 		if !ok {
 			t.Fatalf("the corpus carries no %s", c.row)
 		}
-		report, dated := arVerifyRetained(body, manifest.PredicateType, key, heads, "")
+		report, dated := arVerifyRetained(body, manifest.PredicateType, key, arTextPublished, heads, "")
 		if report.verdict != "valid" || !dated.equal(expected[c.row]) {
 			t.Errorf("%s: got %s and %+v, want valid and %+v", c.row, report.verdict, dated, expected[c.row])
 		}
-		if _, weakened := arVerifyRetained(body, manifest.PredicateType, key, heads, c.rule); weakened.equal(expected[c.row]) {
+		if _, weakened := arVerifyRetained(body, manifest.PredicateType, key, arTextPublished, heads, c.rule); weakened.equal(expected[c.row]) {
 			t.Errorf("%s: disabling %s leaves its dating result unmoved", c.row, c.rule)
 		}
 	}
@@ -77,7 +77,7 @@ func TestAuditRecordRevisionOneRejectsFailForOneReason(t *testing.T) {
 		}
 		change(child["retention"].(map[string]any), from["retention"].(map[string]any))
 		body, _ := json.Marshal(child)
-		if _, dated := arVerifyRetained(body, manifest.PredicateType, key, heads, ""); !dated.equal(expected[parent]) {
+		if _, dated := arVerifyRetained(body, manifest.PredicateType, key, arTextPublished, heads, ""); !dated.equal(expected[parent]) {
 			t.Errorf("%s with its mutation restored dates %+v, want %s's %+v", row, dated, parent, expected[parent])
 		}
 	}

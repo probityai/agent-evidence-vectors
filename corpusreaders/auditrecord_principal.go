@@ -25,7 +25,10 @@ var arPrincipalMembers = []string{
 	"issuedAt", "expiresAt", "kid", "key", "keyThumbprint", "jwksDigest",
 }
 
-var arPrincipalOptional = []string{"tenant", "identityProvider", "pinnedThumbprint"}
+var arPrincipalOptional = map[string][]string{
+	arTextPublished:  {"tenant"},
+	arTextProposed05: {"tenant", "identityProvider", "pinnedThumbprint"},
+}
 
 // arIdentityProviders is the closed set of the vocabulary's identity_provider
 // term (agent-evidence-vocabulary 0.10.0, principal_identity).
@@ -179,7 +182,7 @@ func arPrincipalIssuerAudience(principal map[string]any) error {
 	return nil
 }
 
-func arPrincipalShape(raw any) (map[string]any, error) {
+func arPrincipalShape(raw any, text string) (map[string]any, error) {
 	principal, ok := raw.(map[string]any)
 	if !ok {
 		return nil, arRefuse("principal-malformed")
@@ -191,7 +194,7 @@ func arPrincipalShape(raw any) (map[string]any, error) {
 	}
 	if arPrincipalChecks["unknown"] {
 		for name := range principal {
-			if !arContains(arPrincipalMembers, name) && !arContains(arPrincipalOptional, name) {
+			if !arContains(arPrincipalMembers, name) && !arContains(arPrincipalOptional[text], name) {
 				return nil, arRefuse("principal-member-unknown")
 			}
 		}
@@ -264,7 +267,7 @@ func arRulePrincipal(s *arState) error {
 	if !present {
 		return nil
 	}
-	principal, err := arPrincipalShape(raw)
+	principal, err := arPrincipalShape(raw, s.text)
 	if err != nil {
 		return err
 	}

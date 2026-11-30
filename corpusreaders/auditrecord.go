@@ -27,9 +27,11 @@ func init() { register(auditRecord{}) }
 // draft-gilda-wimse-agent-audit-record-02: every evaluation carries inputs,
 // each entry's age runs from lastResult to the reference time, and the
 // unavailable inputs are derived from the entries. The reference time is
-// decision.evaluatedAt when the record carries it and decision.reportedAt
-// otherwise, and an input is fresh only while its age is less than its maxAge
-// (revision 05, FR2 and FR21 to FR27). Rows R1 to R9 are retained
+// decision.reportedAt, and an age equal to maxAge is fresh (FR2), under the
+// published text; under the text proposed for revision 05 it is
+// decision.evaluatedAt when the record carries it (FR21 to FR27) and an age
+// equal to maxAge is stale (FR24, FR28, PS1c). Every member is judged under the
+// text it is labelled with (arManifest.textFor). Rows R1 to R9 are retained
 // records, the envelope beside its retention entry, and each is judged twice:
 // the envelope's verdict, and the dating check of Section 4.7.1, reported
 // beside the verdict.
@@ -182,10 +184,28 @@ var arConsumptionChecks = map[string]bool{
 	"zero-settled-transaction": true, "empty-transaction-nonzero": true, "zero-settled-deadline": true,
 }
 
-// arDeadlineInclusive says whether a record dated exactly at a zero
-// settlement's deadline ends its hold (CS54): the hold ends at or after it. A
+// arTextPublished is the latest revision the IETF has published, the text a
+// member carrying draftRevision is judged under. arTextProposed05 adds the rules
+// docs/proposals/ propose for revision 05: decision.evaluatedAt as the reference
+// time, the at-or-past freshness boundary, the principal members
+// identityProvider and pinnedThumbprint, and a hold released only by a record
+// dated after its deadline. The names are agent-evidence-verify's (0.11.0).
+const (
+	arTextPublished  = "draft-gilda-audit-agent-audit-record-04"
+	arTextProposed05 = "draft-gilda-audit-agent-audit-record-05-proposed"
+)
+
+// arStaleAtMaxAge says, by text, whether an input whose age equals its maxAge
+// is stale: fresh under the published text (-04 Section 5.4, FR2), stale under
+// the proposed text (FR24, FR28, PS1c). A test sets one entry to ask what a
+// reader with the other boundary does.
+var arStaleAtMaxAge = map[string]bool{arTextPublished: false, arTextProposed05: true}
+
+// arDeadlineInclusive says, by text, whether a record dated exactly at a zero
+// settlement's deadline ends its hold: at or after it under the published text
+// (CS54), only after it under the proposed text (CS55). A
 // test sets it false.
-var arDeadlineInclusive = true
+var arDeadlineInclusive = map[string]bool{arTextPublished: true, arTextProposed05: false}
 
 // arSettledReadingHeld reads the held amount, not the settled one, as what a
 // later record of the ledger counts for a call that carries settled. A test
@@ -267,6 +287,7 @@ type arState struct {
 	pred          map[string]any
 	tier          string
 	predicateType string
+	text          string
 }
 
 // arAt walks a dotted path through nested objects. A missing or mistyped step
@@ -481,7 +502,7 @@ type arReport struct {
 
 // arVerify judges one DSSE envelope. disabled names one rule to skip, which is
 // how the mutation test asks whether that rule is load-bearing.
-func arVerify(raw []byte, predicateType, observerKey, disabled string) arReport {
+func arVerify(raw []byte, predicateType, observerKey, text, disabled string) arReport {
 	var envelope struct {
 		Payload     string `json:"payload"`
 		PayloadType string `json:"payloadType"`
@@ -508,7 +529,7 @@ func arVerify(raw []byte, predicateType, observerKey, disabled string) arReport 
 	if _, isList := statement["subject"].([]any); !ok || !isList {
 		return arReport{verdict: "malformed", code: "statement-shape"}
 	}
-	state := &arState{statement: statement, pred: pred, predicateType: predicateType}
+	state := &arState{statement: statement, pred: pred, predicateType: predicateType, text: text}
 	for _, rule := range arRules(predicateType) {
 		if rule.name == disabled {
 			continue
@@ -736,10 +757,10 @@ func arMaxAge(value any) (int64, bool) {
 }
 
 // arEntryUnavailable says whether one entry is stale or never established at
-// the reference time. An input is fresh while its age is less than maxAge, so
-// an age equal to maxAge is stale (FR2, FR24), and a lastResult later than the
+// the reference time: its age passes maxAge, or equals it under a text that
+// puts the boundary there (arStaleAtMaxAge). A lastResult later than the
 // reference time by more than the skew tolerance is malformed (FR9, FR27).
-func arEntryUnavailable(entry map[string]any, maxAge int64, reference time.Time) (bool, error) {
+func arEntryUnavailable(entry map[string]any, maxAge int64, reference time.Time, text string) (bool, error) {
 	last, _ := entry["lastResult"].(string)
 	if last == arNeverHeld {
 		return true, nil
@@ -754,21 +775,26 @@ func arEntryUnavailable(entry map[string]any, maxAge int64, reference time.Time)
 	if maxAge > math.MaxInt64/int64(time.Second) {
 		return false, nil // no age a Duration can hold reaches it
 	}
-	return reference.Sub(produced) >= time.Duration(maxAge)*time.Second, nil
+	age, bound := reference.Sub(produced), time.Duration(maxAge)*time.Second
+	if arStaleAtMaxAge[text] {
+		return age >= bound, nil
+	}
+	return age > bound, nil
 }
 
 // arReferenceTime is the time every evaluation entry's age is measured to:
-// decision.evaluatedAt when the record carries it, decision.reportedAt
-// otherwise. A decision is not reported before it is evaluated, so an
-// evaluatedAt later than reportedAt by more than the skew tolerance is
-// malformed (FR25), and one exactly at the tolerance is not (FR26).
-func arReferenceTime(pred map[string]any) (time.Time, error) {
+// decision.reportedAt under the published text; under the proposed text,
+// decision.evaluatedAt when the record carries it. A decision is not reported
+// before it is evaluated, so an evaluatedAt later than reportedAt by more than
+// the skew tolerance is malformed (FR25), and one exactly at the tolerance is
+// not (FR26).
+func arReferenceTime(pred map[string]any, text string) (time.Time, error) {
 	reportedAt, err := arInstant(arStr(pred, "decision.reportedAt"))
 	if err != nil {
 		return time.Time{}, err
 	}
 	raw, carried := arAt(pred, "decision.evaluatedAt")
-	if !carried {
+	if !carried || text != arTextProposed05 {
 		return reportedAt, nil
 	}
 	text, isString := raw.(string)
@@ -788,13 +814,13 @@ func arReferenceTime(pred map[string]any) (time.Time, error) {
 // arDeriveUnavailable holds every evaluation entry to its shape and returns
 // the inputs that are stale or were never established, in entry order. An
 // entry's input is held to allowed.
-func arDeriveUnavailable(pred map[string]any, allowed []string) ([]string, error) {
+func arDeriveUnavailable(pred map[string]any, allowed []string, text string) ([]string, error) {
 	entries, ok := arAt(pred, "evaluation.inputs")
 	list, isList := entries.([]any)
 	if !ok || !isList {
 		return nil, arRefuse("evaluation-entry-malformed")
 	}
-	reference, err := arReferenceTime(pred)
+	reference, err := arReferenceTime(pred, text)
 	if err != nil {
 		return nil, err
 	}
@@ -825,7 +851,7 @@ func arDeriveUnavailable(pred map[string]any, allowed []string) ([]string, error
 			return nil, arRefuse("evaluation-input-repeated")
 		}
 		seen[name] = true
-		stale, err := arEntryUnavailable(entry, maxAge, reference)
+		stale, err := arEntryUnavailable(entry, maxAge, reference, text)
 		if err != nil {
 			return nil, err
 		}
@@ -848,7 +874,7 @@ func arRuleEvaluation(s *arState) error {
 			return arRefuse("evaluation-malformed")
 		}
 	}
-	derived, err := arDeriveUnavailable(s.pred, arInputsUnder(s.predicateType, arEvaluationInputs))
+	derived, err := arDeriveUnavailable(s.pred, arInputsUnder(s.predicateType, arEvaluationInputs), s.text)
 	if err != nil {
 		return err
 	}
@@ -1233,6 +1259,15 @@ type arManifest struct {
 // typeFor is the URI a member is judged under: its own predicateType where it
 // carries one (PS1 is judged by a verifier configured for the v2 URI), else the
 // manifest's.
+// textFor is the text a member is judged under: the proposed text for a member
+// carrying proposed, the published text for every other member.
+func (m *arManifest) textFor(v arVector) string {
+	if v.proposed() {
+		return arTextProposed05
+	}
+	return arTextPublished
+}
+
 func (m *arManifest) typeFor(v arVector) string {
 	if v.PredicateType != "" {
 		return v.PredicateType
@@ -1279,14 +1314,13 @@ func (v arVector) proposed() bool { return len(v.Proposed) > 0 }
 // proposed member on what the corpus claims of it whatever its text: a known
 // accept parent, readable bytes and an identifier that recomputes from them.
 func (auditRecord) Judge(dir string, raw []byte) (*Result, error) {
-	return arJudge(dir, raw, func(arVector) bool { return false })
+	return arJudge(dir, raw)
 }
 
-// arJudge is Judge with the proposed members whose verdict is scored named by
-// scoreProposed. A weakening test scores the proposed members this reader
-// already reads as declared, so a reading that only they exercise is still
-// shown to be load bearing.
-func arJudge(dir string, raw []byte, scoreProposed func(arVector) bool) (*Result, error) {
+// arJudge judges every member under the text it is labelled with
+// (arManifest.textFor): this reader implements both texts, so a member whose
+// declared verdict its own text does not give fails, a published one above all.
+func arJudge(dir string, raw []byte) (*Result, error) {
 	var manifest arManifest
 	if err := strictUnmarshal(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
@@ -1306,15 +1340,14 @@ func arJudge(dir string, raw []byte, scoreProposed func(arVector) bool) (*Result
 		}
 		seen[v.ID] = true
 		ids, files = append(ids, v.ID), append(files, v.File)
-		scored := !v.proposed() || scoreProposed(v)
-		member.Findings = append(member.Findings, arJudgeMember(dir, &manifest, v, byID, scored)...)
+		member.Findings = append(member.Findings, arJudgeMember(dir, &manifest, v, byID)...)
 		result.Members = append(result.Members, member)
 	}
 	result.Findings = arCorpusFindings(dir, &manifest, ids, files)
 	return result, nil
 }
 
-func arJudgeMember(dir string, manifest *arManifest, v arVector, byID map[string]arVector, scored bool) []string {
+func arJudgeMember(dir string, manifest *arManifest, v arVector, byID map[string]arVector) []string {
 	label := v.DraftID
 	var findings []string
 	if v.Kind == "reject" && byID[v.Parent].Kind != "accept" {
@@ -1327,12 +1360,9 @@ func arJudgeMember(dir string, manifest *arManifest, v arVector, byID map[string
 	if idFromBytes(body) != v.ID {
 		findings = append(findings, label+": identifier does not recompute from the member's own bytes")
 	}
-	if !scored {
-		return findings
-	}
 	if v.Expected.Dating != nil {
 		report, dated := arVerifyRetained(body, manifest.typeFor(v), manifest.Keys.Observer.PublicKey,
-			arHeads(manifest), "")
+			manifest.textFor(v), arHeads(manifest), "")
 		findings = append(findings, arDeclaredFindings(label, v, report)...)
 		if !dated.equal(*v.Expected.Dating) {
 			findings = append(findings, fmt.Sprintf("%s: expected dating %+v, got %+v", label, *v.Expected.Dating, dated))
@@ -1342,7 +1372,7 @@ func arJudgeMember(dir string, manifest *arManifest, v arVector, byID map[string
 	if v.Expected.Set != nil {
 		return append(findings, arSetFindings(label, manifest, v, body)...)
 	}
-	report := arVerify(body, manifest.typeFor(v), manifest.Keys.Observer.PublicKey, "")
+	report := arVerify(body, manifest.typeFor(v), manifest.Keys.Observer.PublicKey, manifest.textFor(v), "")
 	switch v.Kind {
 	case "accept", "reject":
 		findings = append(findings, arDeclaredFindings(label, v, report)...)

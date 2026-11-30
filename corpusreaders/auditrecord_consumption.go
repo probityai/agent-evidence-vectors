@@ -472,17 +472,23 @@ type arSetReport struct {
 type arSetRule struct {
 	name  string
 	code  string
-	check func(group []map[string]any) bool
+	check func(group []map[string]any, text string) bool
 }
 
 // arSetRules are the checks across the records of one ledger, in the
 // order a set is refused. It is a variable so a test can drop one.
 var arSetRules = []arSetRule{
-	{"stale-revision", "consumption-set-stale-revision", arSetStaleRevision},
-	{"release-unshown", "consumption-set-release-unshown", arSetReleaseUnshown},
-	{"asset-mismatch", "consumption-set-asset-mismatch", arSetAssetMismatch},
+	{"stale-revision", "consumption-set-stale-revision", arTextFree(arSetStaleRevision)},
+	{"release-unshown", "consumption-set-release-unshown", arTextFree(arSetReleaseUnshown)},
+	{"asset-mismatch", "consumption-set-asset-mismatch", arTextFree(arSetAssetMismatch)},
 	{"unexpired-hold", "consumption-set-release-unshown", arSetUnexpiredHold},
-	{"settled-uncounted", "consumption-set-settled-uncounted", arSetSettledUncounted},
+	{"settled-uncounted", "consumption-set-settled-uncounted", arTextFree(arSetSettledUncounted)},
+}
+
+// arTextFree adapts a set check that reads no text: only the hold's deadline
+// (arSetUnexpiredHold) differs between the published and proposed texts.
+func arTextFree(check func(group []map[string]any) bool) func([]map[string]any, string) bool {
+	return func(group []map[string]any, _ string) bool { return check(group) }
 }
 
 // arSetUnexpiredHold: the hold of an operation that settled 0 ends only when a
@@ -491,7 +497,7 @@ var arSetRules = []arSetRule{
 // longer holds the key, whether or not the operation's own record shows none,
 // released a permit the facilitator can still settle (CS53); one at or after
 // the deadline is the control (CS54).
-func arSetUnexpiredHold(group []map[string]any) bool {
+func arSetUnexpiredHold(group []map[string]any, text string) bool {
 	for i, settling := range group {
 		consumption := arConsumptionOf(settling)
 		settled, has := consumption["settled"].(map[string]any)
@@ -525,7 +531,7 @@ func arSetUnexpiredHold(group []map[string]any) bool {
 			if err != nil {
 				continue
 			}
-			if !moment.After(deadline) && (!arDeadlineInclusive || !moment.Equal(deadline)) {
+			if !moment.After(deadline) && (!arDeadlineInclusive[text] || !moment.Equal(deadline)) {
 				return true
 			}
 		}
@@ -818,14 +824,14 @@ func arConsumptionGroups(predicates []map[string]any) [][]map[string]any {
 // arConsumptionSetFindings judges the records that carry consumption, grouped
 // by ledger (arConsumptionGroups). A set is malformed on the first check, in
 // arSetRules order, that any group fails. disabled names one check to skip.
-func arConsumptionSetFindings(predicates []map[string]any, disabled string) arSetReport {
+func arConsumptionSetFindings(predicates []map[string]any, text, disabled string) arSetReport {
 	groups := arConsumptionGroups(predicates)
 	for _, rule := range arSetRules {
 		if rule.name == disabled {
 			continue
 		}
 		for _, group := range groups {
-			if rule.check(group) {
+			if rule.check(group, text) {
 				return arSetReport{verdict: "malformed", codes: []string{rule.code}}
 			}
 		}
@@ -898,14 +904,14 @@ type arSetResult struct {
 
 // arVerifySet judges a set member: every record on its own, then the records
 // together. A record that is itself malformed leaves the set unjudged.
-func arVerifySet(raw []byte, predicateType, observerKey, disabled string) arSetResult {
+func arVerifySet(raw []byte, predicateType, observerKey, text, disabled string) arSetResult {
 	envelopes, err := arSetRecords(raw)
 	if err != nil {
 		return arSetResult{joint: arSetReport{verdict: "malformed", codes: []string{"set-unreadable"}}}
 	}
 	var result arSetResult
 	for _, envelope := range envelopes {
-		result.reports = append(result.reports, arVerify(envelope, predicateType, observerKey, disabled))
+		result.reports = append(result.reports, arVerify(envelope, predicateType, observerKey, text, disabled))
 	}
 	for _, report := range result.reports {
 		if report.verdict != "valid" {
@@ -921,7 +927,7 @@ func arVerifySet(raw []byte, predicateType, observerKey, disabled string) arSetR
 		}
 		result.predicates = append(result.predicates, pred)
 	}
-	result.joint = arConsumptionSetFindings(result.predicates, disabled)
+	result.joint = arConsumptionSetFindings(result.predicates, text, disabled)
 	if result.joint.verdict == "valid" {
 		result.joint = arSequenceSetFindings(result.predicates, envelopes)
 	}
@@ -964,7 +970,7 @@ func arLimitsText(values []*bool) string {
 // arSetFindings: each record of a set member reaches the member's verdict, tier
 // and withinLimit, and the records together reach expected.set.
 func arSetFindings(label string, manifest *arManifest, v arVector, body []byte) []string {
-	result := arVerifySet(body, manifest.typeFor(v), manifest.Keys.Observer.PublicKey, "")
+	result := arVerifySet(body, manifest.typeFor(v), manifest.Keys.Observer.PublicKey, manifest.textFor(v), "")
 	var findings []string
 	for index, report := range result.reports {
 		for _, found := range arDeclaredFindings(label, v, report) {
