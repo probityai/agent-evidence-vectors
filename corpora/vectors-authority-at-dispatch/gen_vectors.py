@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -236,11 +237,16 @@ def corpus_digest(manifest: dict[str, Any], root: str) -> str:
 
 
 def generate(root: Path = ROOT) -> dict[str, Any]:
-    """Write every case and the manifest, and return the manifest."""
+    """Write every case and the manifest, and return the manifest.
+
+    The cases directory is written from empty, so a case the generator no longer
+    makes cannot stay behind as a committed file nobody reproduces."""
+    if (root / "cases").exists():
+        shutil.rmtree(root / "cases")
     entries = []
     for name, body, dispatched, decision, reason, edit in cases():
         directory = root / "cases" / name
-        directory.mkdir(parents=True, exist_ok=True)
+        directory.mkdir(parents=True)
         files = {"dispatched.bin": dispatched, "record.json": _json(body)}
         for filename, data in files.items():
             (directory / filename).write_bytes(data)

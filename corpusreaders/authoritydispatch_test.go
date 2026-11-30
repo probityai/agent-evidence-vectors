@@ -134,16 +134,16 @@ func TestAuthorityDispatchARestoreMemberThatDoesNotSayWhenIsDenied(t *testing.T)
 		`{"RestoredAt": "2026-10-03T11:59:20Z"}`}
 	for _, block := range blocks {
 		t.Run(block, func(t *testing.T) {
-			body := strings.Replace(atdRead(t, "allow-direct", "record.json"), "{", `{"restore": `+block+",", 1)
-			dir := atdStage(t, "allow-direct", "record.json", body)
+			body := strings.Replace(string(atdRead(t, "allow-direct", "record.json")), "{", `{"restore": `+block+",", 1)
+			dir := atdStage(t, "allow-direct", "record.json", []byte(body))
 			if got := scDerived(t, dir, "allow-direct"); !strings.Contains(got, "derived deny/restore_authority_not_rechecked") {
 				t.Fatalf("want a restore denial, got %q", got)
 			}
 		})
 	}
 	// A member whose name differs in case is not the restore member.
-	body := strings.Replace(atdRead(t, "allow-direct", "record.json"), "{", `{"Restore": null,`, 1)
-	if got := scDerived(t, atdStage(t, "allow-direct", "record.json", body), "allow-direct"); strings.Contains(got, "derived ") {
+	body := strings.Replace(string(atdRead(t, "allow-direct", "record.json")), "{", `{"Restore": null,`, 1)
+	if got := scDerived(t, atdStage(t, "allow-direct", "record.json", []byte(body)), "allow-direct"); strings.Contains(got, "derived ") {
 		t.Fatalf("Restore is not restore, got %q", got)
 	}
 }

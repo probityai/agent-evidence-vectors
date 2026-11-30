@@ -123,6 +123,16 @@ def index_case(
     return index_text(lambda w: json.dumps({"records": rows(w)}), as_url, tags)
 
 
+def index_source(source: str) -> Setup:
+    """A clean ledger and map, and an --index argument the case names as given."""
+
+    def setup(world: World, _tmp: Path) -> tuple[Path, list[str]]:
+        world.write(world.clone, [world.head], sound_map(world))
+        return world.clone, ["--index", source]
+
+    return setup
+
+
 def index_text(
     text: Callable[[World], str], as_url: bool = False,
     tags: Callable[[World], dict[str, str]] | None = None,
@@ -296,9 +306,9 @@ CASES: list[Case] = [
      2, "not a JSON number"),
     ("an index nested past the parser's stack",
      index_text(lambda w: "[" * 200000), 2, "cannot be read"),
-    ("an index reply cut short", truncated_reply, 2, "IncompleteRead"),
+    ("an index reply cut short", truncated_reply, 2, "cannot be read: IncompleteRead"),
     ("an index URL of a scheme nothing opens",
-     lambda w, tmp: (index_case(lambda x: [])(w, tmp)[0], ["--index", "nope://x"]),
+     index_source("nope://x"),
      2, "cannot be read"),
     ("an index row naming a pre-rewrite ID whose cited tag does not exist",
      index_case(lambda w: [{"suiteCommit": w.head, "suiteCommitBeforeRewrite": OLD}]),

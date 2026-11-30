@@ -367,6 +367,11 @@ def test_a_covered_number_is_judged_by_its_exact_value(token: str, admitted: boo
         '{"a": "\\ud83f\\udffe"}',
         '{"\\ud800": 1, "\\udc00": 2}',
         '{"a": "\\ud800", "a": "x"}',
+        # A faulty member name spelled twice: the string rule outranks the
+        # repeated-member rule only if the walk reads member names.
+        '{"\\ufdd0": 1, "\\ufdd0": 2}',
+        '{"\\ud800": 1, "\\ud800": 2}',
+        '{"a": {"\\uffff": 1, "\\uffff": 1}}',
     ],
 )
 def test_a_string_that_is_not_ijson_is_refused_wherever_it_sits(text: str) -> None:

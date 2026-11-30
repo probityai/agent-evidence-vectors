@@ -225,9 +225,7 @@ func TestDifferentialDescriptorDigestReaders(t *testing.T) {
 		}
 		inputs = append(inputs, variants(t, body, nil)...)
 	}
-	for _, fragment := range fragments() {
-		inputs = append(inputs, fragment)
-	}
+	inputs = append(inputs, fragments()...)
 	lines := make([]string, len(inputs))
 	mine := make([]string, len(inputs))
 	seen := map[string]bool{}

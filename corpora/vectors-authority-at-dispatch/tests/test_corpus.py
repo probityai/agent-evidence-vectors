@@ -75,6 +75,15 @@ class TestAuthorityAtDispatchCorpus:
                            for p in tmp_path.rglob("*") if p.is_file()}
             assert regenerated == committed
 
+        def test_regeneration_removes_a_case_it_no_longer_makes(self, tmp_path: Path) -> None:
+            stale = tmp_path / "cases" / "a-case-the-generator-dropped"
+            stale.mkdir(parents=True)
+            (stale / "record.json").write_text("{}", encoding="utf-8")
+            manifest = generator.generate(tmp_path)
+            assert not stale.exists()
+            assert sorted(p.name for p in (tmp_path / "cases").iterdir()) == sorted(
+                entry["id"] for entry in manifest["vectors"])
+
         def test_reference_reader_agrees_with_every_case(self) -> None:
             answered, errors = corpus.check()
             assert errors == []

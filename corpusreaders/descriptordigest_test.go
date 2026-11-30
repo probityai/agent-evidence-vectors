@@ -142,6 +142,9 @@ func TestDescriptorDigestStringRuleOutranksTheRepeatedMemberRule(t *testing.T) {
 	for name, body := range map[string]string{
 		"two faulty names a decode would merge": `{"\ud800": 1, "\udc00": 2}`,
 		"a faulty string a later member hides":  `{"a": "\ud800", "a": "x"}`,
+		"one faulty name spelled twice":         `{"\ufdd0": 1, "\ufdd0": 2}`,
+		"one lone surrogate name spelled twice": `{"\ud800": 1, "\ud800": 2}`,
+		"a nested faulty name spelled twice":    `{"a": {"\uffff": 1, "\uffff": 1}}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			if got := scDerived(t, ddStage(t, member, body), member); !strings.Contains(got, "derived refused/record_not_ijson") {
