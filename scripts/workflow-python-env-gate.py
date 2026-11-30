@@ -1,52 +1,57 @@
 #!/usr/bin/env python3
 """Refuse a workflow step that runs a Python script where the script's imports are missing.
 
-The defect this exists for, measured 27 Nov 2026. The `resolve` job of pages.yml ran
-`python3 scripts/identifier-pages-gate.py --live` on a bare runner. That gate builds the site by
-launching docs/site/build.py, which imports `markdown`, and a bare python3 sees only the standard
-library, so the job failed with `ModuleNotFoundError: No module named 'markdown'` on every main push
-from 24 Nov 2026 and nothing said so until a person read the run. The same file's build job had
-installed `markdown` from the lock and run green, so the dependency was declared and locked; only
-the job that ran the script never installed it.
+The defect this exists for, measured 27 Nov 2026. The `resolve` job of pages.yml ran `python3
+scripts/identifier-pages-gate.py --live` on a bare runner. That gate builds the site by launching
+docs/site/build.py, which imports `markdown`, and a bare python3 sees only the standard library, so
+the job failed with `ModuleNotFoundError: No module named 'markdown'` on every main push from 24
+Nov 2026 and nothing said so until a person read the run. The same file's build job had installed
+`markdown` from the lock and run green, so the dependency was declared and locked; only the job
+that ran the script never installed it.
 
 What is read. Every `*.yml` and `*.yaml` workflow, and every composite action in the repository
-(`action.yml` or `action.yaml`): inline at each `uses: ./<dir>` that calls it, with the calling job's
-environment, and once on its own, from a fresh runner, as an outside caller would run it. Each job is
-replayed step by step, in order, and each command of a `run` block in order:
+(`action.yml` or `action.yaml`): inline at each `uses: ./<dir>` that calls it, with the calling
+job's environment, and once on its own, from a fresh runner, as an outside caller would run it.
+Each job is replayed step by step, in order, and each command of a `run` block in order:
 
   * `cd`, `pushd` and `popd` move the directory later commands run in, inside one run block; a
-    subshell's `cd` ends with the subshell. `defaults.run.working-directory` comes from the job, else
-    from the workflow. `$GITHUB_WORKSPACE` and `${{ github.workspace }}` are the repository root.
-  * the prefixes `env`, `timeout`, `exec`, `time`, `nice`, `nohup`, `sudo`, `command`, `stdbuf`, the
-    keywords `if`, `then`, `elif`, `else`, `while`, `until`, `do`, `!`, and `NAME=value` are unwrapped;
-    `bash -c` and `sh -c` bodies are read as run blocks; `$(...)`, backquotes and `<(...)` bodies are
-    read as commands; heredoc bodies are data, except where a Python interpreter reads them as code.
+    subshell's `cd` ends with the subshell. `defaults.run.working-directory` comes from the job,
+    else from the workflow. `$GITHUB_WORKSPACE` and `${{ github.workspace }}` are the repository
+    root.
+  * the prefixes `env`, `timeout`, `exec`, `time`, `nice`, `nohup`, `sudo`, `command`, `stdbuf`,
+    the keywords `if`, `then`, `elif`, `else`, `while`, `until`, `do`, `!`, and `NAME=value` are
+    unwrapped; `bash -c` and `sh -c` bodies are read as run blocks; `$(...)`, backquotes and
+    `<(...)` bodies are read as commands; heredoc bodies are data, except where a Python
+    interpreter reads them as code.
   * environments are built in the order the steps build them. `uv sync` replaces the project's
-    `.venv` with what its flags select (unless `--inexact`); `uv run` adds what its flags select to it,
-    except under `--no-sync` or `UV_NO_SYNC`, which add nothing, and `--exact`, which replaces it;
-    `uv run --no-project`, `--isolated` and a PEP 723 script get only what they name. A `pip install`
-    adds to the interpreter that runs it; `python -m venv`, `virtualenv` and `uv venv` make an empty
-    one; `actions/setup-python` puts a fresh interpreter on PATH; `source <venv>/bin/activate`,
-    `<venv>/bin` written to `$GITHUB_PATH`, and `setup-uv` with `activate-environment` make a venv the
-    bare `python`. Each step of a job sees what the steps before it installed, never what comes after.
+    `.venv` with what its flags select (unless `--inexact`); `uv run` adds what its flags select to
+    it, except under `--no-sync` or `UV_NO_SYNC`, which add nothing, and `--exact`, which replaces
+    it; `uv run --no-project`, `--isolated` and a PEP 723 script get only what they name. A `pip
+    install` adds to the interpreter that runs it; `python -m venv`, `virtualenv` and `uv venv`
+    make an empty one; `actions/setup-python` puts a fresh interpreter on PATH; `source
+    <venv>/bin/activate`, `<venv>/bin` written to `$GITHUB_PATH`, and `setup-uv` with
+    `activate-environment` make a venv the bare `python`. Each step of a job sees what the steps
+    before it installed, never what comes after.
   * a Python run is `python`, `python3`, `python3.X`, `<venv>/bin/python*`, `pytest`, `uv run`, a
-    `./script.py` with a Python shebang, `python -c`, `python -` with a heredoc, `python -m <module>`
-    and a `shell: python` step. Every third-party package the run reaches must be in its environment:
-    the imports of the script, of the local modules it imports (resolved on the run's own `sys.path`:
-    the script's directory unless `-I` or `-P`, the working directory for `-m`, `-c` and stdin,
-    `PYTHONPATH`, the `sys.path` inserts of the files it reaches, pytest's rootdir insertion), of the
-    scripts it launches with `sys.executable`, and of the conftest files pytest loads. pytest itself
-    is required for a pytest run, and the module named by `-m` for a module run.
-  * an import inside `try` is optional only when every handler that catches it binds a fallback;
-    a handler that raises or exits makes the import required. Imports under `TYPE_CHECKING` never run.
+    `./script.py` with a Python shebang, `python -c`, `python -` with a heredoc, `python -m
+    <module>` and a `shell: python` step. Every third-party package the run reaches must be in its
+    environment: the imports of the script, of the local modules it imports (resolved on the run's
+    own `sys.path`: the script's directory unless `-I` or `-P`, the working directory for `-m`,
+    `-c` and stdin, `PYTHONPATH`, the `sys.path` inserts of the files it reaches, pytest's rootdir
+    insertion), of the scripts it launches with `sys.executable`, and of the conftest files pytest
+    loads. pytest itself is required for a pytest run, and the module named by `-m` for a module
+    run.
+  * an import inside `try` is optional only when every handler that catches it binds a fallback; a
+    handler that raises or exits makes the import required. Imports under `TYPE_CHECKING` never
+    run.
 
 What is not judged, and is counted and printed instead of passing in silence: a run whose script or
 directory the gate cannot compute (a `$VAR` or glob path, a `cd` it cannot follow), a run under an
 interpreter no step of the job built, a package that may come from an install the gate cannot name
 (a wheel path, a glob), a local import hidden behind a `sys.path` change it cannot compute, imports
-inside functions (they run only when the function is called; the gate cannot know which paths a step
-takes), and imports whose module name is computed. Every run of a step is assumed to happen: an
-`if:` on a step is not evaluated.
+inside functions (they run only when the function is called; the gate cannot know which paths a
+step takes), and imports whose module name is computed. Every run of a step is assumed to happen:
+an `if:` on a step is not evaluated.
 
 The lock is not judged. The gate asks whether a package is present, never whether it came from
 uv.lock. It lists under `LOCK NOT JUDGED` each `uv sync` or `uv run` without `--locked` or
@@ -70,7 +75,7 @@ import posixpath
 import re
 import sys
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -437,7 +442,7 @@ class Lexer:
                 continue
             yield ("word", self._word())
 
-    def _word(self) -> str:
+    def _word(self) -> str:  # noqa: C901
         s = self.s
         out: list[str] = []
         while self.i < len(s):
@@ -522,7 +527,7 @@ def substitute_expressions(text: str, action_dir: str | None) -> str:
 Event = tuple[str, Any]  # ("cmd", Command) | ("push", None) | ("pop", None)
 
 
-def parse_shell(text: str) -> list[Event]:
+def parse_shell(text: str) -> list[Event]:  # noqa: C901
     """The events of a run block: each simple command in order, and subshell starts and ends.
     Substitution bodies come before the command that holds them, each in a subshell."""
     lexer = Lexer(text)
@@ -643,7 +648,7 @@ class Evaluator:
         got = self._eval(node, depth)
         return got if isinstance(got, str) else None
 
-    def _eval(self, node: ast.expr, depth: int) -> str | None:
+    def _eval(self, node: ast.expr, depth: int) -> str | None:  # noqa: C901
         if depth > 20:
             return None
         ev = self._eval
@@ -797,7 +802,7 @@ class RepoIndex:
         self._scan(tree, loc, text, info)
         return info
 
-    def _scan(self, tree: ast.Module, loc: str, text: str, info: FileInfo) -> None:
+    def _scan(self, tree: ast.Module, loc: str, text: str, info: FileInfo) -> None:  # noqa: C901
         optional: set[int] = set()
         in_function: set[int] = set()
         for node in ast.walk(tree):
@@ -869,8 +874,13 @@ class RepoIndex:
         else:
             info.unknown_path_insert = True
 
-    def _launches(
-        self, tree: ast.Module, loc: str, evaluator: Evaluator, info: FileInfo, in_function: set[int]
+    def _launches(  # noqa: C901
+        self,
+        tree: ast.Module,
+        loc: str,
+        evaluator: Evaluator,
+        info: FileInfo,
+        in_function: set[int],
     ) -> None:
         """Scripts and modules this file starts with sys.executable. A script path anywhere in
         the file is followed, as a helper may launch it; a `-m` launch inside a function runs
@@ -977,8 +987,9 @@ def reach(index: RepoIndex, entries: list[Entry], declared: set[str]) -> Reach: 
     it is inline code, and whether something the gate cannot see may change its sys.path. A
     script launched with sys.executable is a new process with its own sys.path; when its
     launcher names PYTHONPATH, or the script is only named by path in a file that launches
-    something (a helper may start it, or the path may be data), that sys.path counts as unknown. Each process is walked again
-    until the sys.path inserts of the files it reaches stop adding paths.
+    something (a helper may start it, or the path may be data), that sys.path counts as
+    unknown. Each process is walked again until the sys.path inserts of the files it reaches
+    stop adding paths.
 
     An import that resolves to no file on the process's sys.path is a third-party package. Where
     the sys.path is unknown and the name is no package the projects declare, the import may be
@@ -1014,7 +1025,9 @@ def reach(index: RepoIndex, entries: list[Entry], declared: set[str]) -> Reach: 
                 unknown |= info.unknown_path_insert
                 fdir = posixpath.dirname(floc) or "."
                 out.in_functions |= {
-                    (name, floc) for name in info.in_functions if name not in sys.stdlib_module_names
+                    (name, floc)
+                    for name in info.in_functions
+                    if name not in sys.stdlib_module_names
                 }
                 out.in_functions |= {
                     (name.split(".")[0], floc)
@@ -1067,7 +1080,9 @@ def reach(index: RepoIndex, entries: list[Entry], declared: set[str]) -> Reach: 
                         launched += [(f, list(paths), None, info.sets_pythonpath) for f in files]
             if not added:
                 break
-        out.third_party += [(name, origin, unknown and dist_of(name) not in declared) for name, origin in third]
+        out.third_party += [
+            (name, origin, unknown and dist_of(name) not in declared) for name, origin in third
+        ]
         queue.extend(launched)
     return out
 
@@ -1113,7 +1128,7 @@ class Run:
 
     label: str
     env: Pkgs | None
-    entries: list[tuple[str, list[str], str | None]]
+    entries: Sequence[tuple[str, list[str], str | None]]
     need: list[tuple[str, str]] = field(default_factory=list)  # (dist, why)
     unknown_paths: bool = False
     project: Project | None = None
@@ -1162,7 +1177,9 @@ class Gate:
             self._declared = set()
             for path in self.root.rglob("pyproject.toml"):
                 rel = path.relative_to(self.root)
-                if SKIPPED_DIRS & set(rel.parts) or "[project]" not in path.read_text(encoding="utf-8"):
+                if SKIPPED_DIRS & set(rel.parts) or "[project]" not in path.read_text(
+                    encoding="utf-8"
+                ):
                     continue
                 try:
                     proj = Project.load(self.root, rel.parent.as_posix() or ".")
@@ -1297,7 +1314,7 @@ class Gate:
             else:
                 self.command(value, ctx, state, dirs)
 
-    def command(self, cmd: Command, ctx: Context, state: State, dirs: list[str | None]) -> None:
+    def command(self, cmd: Command, ctx: Context, state: State, dirs: list[str | None]) -> None:  # noqa: C901
         words = list(cmd.words)
         while words and words[0] in KEYWORDS:
             words = words[1:]
@@ -1313,7 +1330,9 @@ class Gate:
         words = [expand(w, env) for w in words]
         head = words[0]
         name = Path(head).name
-        if head in {"which", "type", "hash"} or (head == "command" and words[1:2] in (["-v"], ["-V"])):
+        if head in {"which", "type", "hash"} or (
+            head == "command" and words[1:2] in (["-v"], ["-V"])
+        ):
             return
         if head in {"cd", "pushd"}:
             target = words[1] if len(words) > 1 else None
@@ -1379,14 +1398,16 @@ class Gate:
             self.shebang(script, words[1:], cmd, sub, state)
             return
         if script and script.endswith(".py"):
-            self.skip(sub, cmd.text, f"{script} is not in the checkout (an earlier step may make it)")
+            self.skip(
+                sub, cmd.text, f"{script} is not in the checkout (an earlier step may make it)"
+            )
             return
         if name in INERT:
             return
         if any(PYTHON_NAMES.match(Path(w).name) or Path(w).name == "pytest" for w in words[1:]):
             self.skip(sub, cmd.text, f"a Python run inside `{name}`")
 
-    def unwrap(
+    def unwrap(  # noqa: C901
         self, words: list[str], local_env: dict[str, str], cwd: str | None, env: dict[str, str]
     ) -> tuple[list[str], str | None]:
         """Drop prefix commands and `NAME=value` words; return the command they run."""
@@ -1413,7 +1434,11 @@ class Gate:
                         rest = rest[1:]
             elif head == "timeout":
                 while rest and rest[0].startswith("-"):
-                    rest = rest[2:] if rest[0] in {"-s", "--signal", "-k", "--kill-after"} else rest[1:]
+                    rest = (
+                        rest[2:]
+                        if rest[0] in {"-s", "--signal", "-k", "--kill-after"}
+                        else rest[1:]
+                    )
                 rest = rest[1:]  # the duration
             elif head in {"nice", "sudo", "stdbuf", "exec", "time", "command"}:
                 takes = {"-n", "-u", "-g", "-o", "-e", "-i", "-a"}
@@ -1520,7 +1545,11 @@ class Gate:
         while i < len(args):
             tok = args[i]
             if tok in {"-r", "--requirement"} or tok.startswith("--requirement="):
-                rel = args[i + 1] if tok in {"-r", "--requirement"} and i + 1 < len(args) else tok.split("=", 1)[-1]
+                rel = (
+                    args[i + 1]
+                    if tok in {"-r", "--requirement"} and i + 1 < len(args)
+                    else tok.split("=", 1)[-1]
+                )
                 got = self.requirements_file(ctx.cwd, rel)
                 if got is None:
                     opaque = True
@@ -1539,23 +1568,34 @@ class Gate:
             if tok.startswith("-"):
                 i += 1
                 continue
-            if "/" in tok or tok.startswith(".") or tok.endswith((".whl", ".tar.gz", ".zip")):
-                opaque |= not self.path_install(tok, ctx, names, no_deps)
-            elif DYNAMIC in tok or "$" in tok:
-                opaque = True
-            else:
-                name = req_name(tok)
-                if name:
-                    names.add(name)
-                    if not re.search(r"===?\s*[0-9A-Za-z]", tok) or "*" in tok:
-                        unpinned.add(name)
+            opaque |= not self.requirement(tok, ctx, names, unpinned, no_deps)
             i += 1
         return names, opaque, unpinned
+
+    def requirement(
+        self, tok: str, ctx: Context, names: set[str], unpinned: set[str], no_deps: bool
+    ) -> bool:
+        """Add what one positional `pip install` argument installs; False when it cannot be
+        named (a path that is no project, a wheel, a value the shell computes)."""
+        if "/" in tok or tok.startswith(".") or tok.endswith((".whl", ".tar.gz", ".zip")):
+            return self.path_install(tok, ctx, names, no_deps)
+        if DYNAMIC in tok or "$" in tok:
+            return False
+        name = req_name(tok)
+        if name:
+            names.add(name)
+            if not re.search(r"===?\s*[0-9A-Za-z]", tok) or "*" in tok:
+                unpinned.add(name)
+        return True
 
     def path_install(self, word: str, ctx: Context, names: set[str], no_deps: bool) -> bool:
         """Add what installing a local project directory adds; False when it cannot be named."""
         loc = join(ctx.cwd, word.split("[")[0])
-        if loc is None or not self.index.is_dir(loc) or not (self.root / loc / "pyproject.toml").is_file():
+        if (
+            loc is None
+            or not self.index.is_dir(loc)
+            or not (self.root / loc / "pyproject.toml").is_file()
+        ):
             return False
         try:
             data = tomllib.loads((self.root / loc / "pyproject.toml").read_text(encoding="utf-8"))
@@ -1569,7 +1609,9 @@ class Gate:
             names |= {req_name(r) for r in proj.get("dependencies", [])}
         return True
 
-    def requirements_file(self, cwd: str | None, rel: str, depth: int = 0) -> tuple[set[str], set[str]] | None:
+    def requirements_file(
+        self, cwd: str | None, rel: str, depth: int = 0
+    ) -> tuple[set[str], set[str]] | None:
         loc = join(cwd, rel)
         if loc is None or not self.index.is_file(loc):
             return None
@@ -1581,7 +1623,9 @@ class Gate:
             if line.startswith(("-r ", "--requirement ", "-c ", "--constraint ")):
                 if line.startswith(("-c ", "--constraint ")) or depth >= 4:
                     continue
-                inc = self.requirements_file(posixpath.dirname(loc) or ".", line.split(None, 1)[1].strip(), depth + 1)
+                inc = self.requirements_file(
+                    posixpath.dirname(loc) or ".", line.split(None, 1)[1].strip(), depth + 1
+                )
                 if inc is None:
                     return None
                 names |= inc[0]
@@ -1633,7 +1677,11 @@ class Gate:
             venv = posixpath.normpath(posixpath.join(here, ".venv"))
             if venv in state.venvs:
                 return state.venvs[venv]
-            here = None if here in {".", "/"} or not in_repo(here) else (posixpath.dirname(here) or ".")
+            here = (
+                None
+                if here in {".", "/"} or not in_repo(here)
+                else (posixpath.dirname(here) or ".")
+            )
         return None
 
     def uv_project(self, flags: list[str], ctx: Context) -> tuple[str | None, Project | None]:
@@ -1674,7 +1722,7 @@ class Gate:
         else:
             state.venvs[venv] = Pkgs(f"the `{venv}` the job's `uv sync` builds", chosen)
 
-    def uv_run(self, args: list[str], cmd: Command, ctx: Context, state: State) -> None:
+    def uv_run(self, args: list[str], cmd: Command, ctx: Context, state: State) -> None:  # noqa: C901
         i = 0
         while i < len(args) and args[i].startswith("-") and args[i] not in {"-m", "--module", "--"}:
             i += 2 if args[i] in UV_VALUE_FLAGS else 1
@@ -1701,7 +1749,9 @@ class Gate:
             with_names |= got[0] if got else set()
         inline = self.inline_metadata(script_loc) if script_loc else None
         if "--no-project" in flags or "--script" in flags or inline is not None or project is None:
-            env: Pkgs = Pkgs("`uv run` without a project (only what it names)", with_names | (inline or set()))
+            env: Pkgs = Pkgs(
+                "`uv run` without a project (only what it names)", with_names | (inline or set())
+            )
         elif "--isolated" in flags:
             env = Pkgs("`uv run --isolated` as written", project.selected(flags) | with_names)
         else:
@@ -1716,7 +1766,9 @@ class Gate:
         else:
             self.python(command[1:], env, cmd, sub, state, head, project)
 
-    def uv_env(self, flags: list[str], project: Project, ctx: Context, state: State, cmd: Command) -> Pkgs:
+    def uv_env(
+        self, flags: list[str], project: Project, ctx: Context, state: State, cmd: Command
+    ) -> Pkgs:
         """The project venv after `uv run` with ``flags`` has synced it (or not)."""
         venv = self.project_venv(project, ctx)
         current = state.venvs.get(venv)
@@ -1737,7 +1789,9 @@ class Gate:
         m = re.search(r"(?m)^# /// script\s*$(.*?)^# ///\s*$", text, re.S)
         if not m:
             return None
-        body = "\n".join(line[2:] if line.startswith("# ") else line[1:] for line in m.group(1).splitlines())
+        body = "\n".join(
+            line[2:] if line.startswith("# ") else line[1:] for line in m.group(1).splitlines()
+        )
         try:
             data = tomllib.loads(body)
         except tomllib.TOMLDecodeError:
@@ -1761,7 +1815,7 @@ class Gate:
                 paths.append(loc)
         return paths, unknown
 
-    def python(
+    def python(  # noqa: C901
         self,
         args: list[str],
         env: Pkgs,
@@ -1791,7 +1845,15 @@ class Gate:
         extra, unknown = self.python_paths(ctx, isolated)
         if not rest:
             if cmd.heredoc is not None:
-                self.judge_code(ctx, cmd.text, env, cmd.heredoc, ([] if no_script_dir else [ctx.cwd]) + extra, state, unknown)
+                self.judge_code(
+                    ctx,
+                    cmd.text,
+                    env,
+                    cmd.heredoc,
+                    [*([] if no_script_dir else [ctx.cwd]), *extra],
+                    state,
+                    unknown,
+                )
             elif any(op == "<" for op, _ in cmd.redirects):
                 self.stdin_file(cmd, ctx, env, extra, unknown, no_script_dir, state)
             else:
@@ -1803,30 +1865,32 @@ class Gate:
         if head.startswith("-m") and len(head) > 2:
             rest = ["-m", head[2:], *rest[1:]]
         head = rest[0]
-        here = [] if no_script_dir else [ctx.cwd]
+        here: list[str | None] = [] if no_script_dir else [ctx.cwd]
         if head == "-c":
             if len(rest) < 2 or DYNAMIC in rest[1] or re.search(r"\$\{?[A-Za-z_]", rest[1]):
                 self.skip(ctx, cmd.text, "`python -c` with code the shell computes")
                 return
-            self.judge_code(ctx, cmd.text, env, rest[1], here + extra, state, unknown)
+            self.judge_code(ctx, cmd.text, env, rest[1], [*here, *extra], state, unknown)
             return
         if head == "-":
             if cmd.heredoc is not None:
-                self.judge_code(ctx, cmd.text, env, cmd.heredoc, here + extra, state, unknown)
+                self.judge_code(ctx, cmd.text, env, cmd.heredoc, [*here, *extra], state, unknown)
             else:
                 self.stdin_file(cmd, ctx, env, extra, unknown, no_script_dir, state)
             return
         if head == "-m":
             if len(rest) < 2:
                 return
-            self.module(rest[1], rest[2:], env, cmd, ctx, state, here + extra, unknown, project)
+            self.module(rest[1], rest[2:], env, cmd, ctx, state, [*here, *extra], unknown, project)
             return
         loc = join(ctx.cwd, head)
         if loc is None:
             self.skip(ctx, cmd.text, "a script path the gate cannot compute")
             return
         if loc.startswith("$"):
-            self.skip(ctx, cmd.text, f"a script path the gate cannot compute (under {loc.split('/')[0]})")
+            self.skip(
+                ctx, cmd.text, f"a script path the gate cannot compute (under {loc.split('/')[0]})"
+            )
             return
         if not in_repo(loc):
             self.skip(ctx, cmd.text, "a script outside the repository")
@@ -1835,10 +1899,19 @@ class Gate:
             self.skip(ctx, cmd.text, f"{loc} is not in the checkout (an earlier step may make it)")
             return
         paths = ([] if no_script_dir else [posixpath.dirname(loc) or "."]) + extra
-        self.judge(Run(cmd.text, env, [(loc, paths, None)], unknown_paths=unknown, project=project), ctx)
+        self.judge(
+            Run(cmd.text, env, [(loc, paths, None)], unknown_paths=unknown, project=project), ctx
+        )
 
     def stdin_file(
-        self, cmd: Command, ctx: Context, env: Pkgs, extra: list[str], unknown: bool, no_dir: bool, state: State
+        self,
+        cmd: Command,
+        ctx: Context,
+        env: Pkgs,
+        extra: list[str],
+        unknown: bool,
+        no_dir: bool,
+        state: State,
     ) -> None:
         source = next((t for op, t in cmd.redirects if op == "<"), None)
         loc = join(ctx.cwd, source) if source else None
@@ -1846,7 +1919,9 @@ class Gate:
             self.skip(ctx, cmd.text, "Python reads its program from a file the gate cannot find")
             return
         text = (self.root / loc).read_text(encoding="utf-8", errors="replace")
-        self.judge_code(ctx, cmd.text, env, text, ([] if no_dir else [ctx.cwd]) + extra, state, unknown)
+        self.judge_code(
+            ctx, cmd.text, env, text, [*([] if no_dir else [ctx.cwd]), *extra], state, unknown
+        )
 
     def judge_code(
         self,
@@ -1902,24 +1977,47 @@ class Gate:
         if files is None:
             if top in sys.stdlib_module_names:
                 return
-            if unknown and top in self.index.tops:
-                self.skip(ctx, cmd.text, f"module {name} may be on a sys.path the gate cannot compute")
+            if unknown and dist_of(top) not in self.declared():
+                self.skip(
+                    ctx, cmd.text, f"module {name} may be on a sys.path the gate cannot compute"
+                )
                 return
-            self.judge(Run(cmd.text, env, [], need=[(dist_of(top), f"`-m {name}`")], project=project), ctx)
+            self.judge(
+                Run(cmd.text, env, [], need=[(dist_of(top), f"`-m {name}`")], project=project), ctx
+            )
             return
         main = files[-1]
         if main.endswith("/__init__.py"):
             candidate = main[: -len("__init__.py")] + "__main__.py"
             files.append(candidate) if self.index.is_file(candidate) else None
-        self.judge(Run(cmd.text, env, [(f, known, None) for f in files], unknown_paths=unknown, project=project), ctx)
+        self.judge(
+            Run(
+                cmd.text,
+                env,
+                [(f, known, None) for f in files],
+                unknown_paths=unknown,
+                project=project,
+            ),
+            ctx,
+        )
 
-    def unittest(self, args: list[str], env: Pkgs, cmd: Command, ctx: Context, paths: list[str], unknown: bool) -> None:
+    def unittest(
+        self,
+        args: list[str],
+        env: Pkgs,
+        cmd: Command,
+        ctx: Context,
+        paths: list[str],
+        unknown: bool,
+    ) -> None:
         if args[:1] == ["discover"] or not [a for a in args if not a.startswith("-")]:
             opts = args[1:] if args[:1] == ["discover"] else args
             start = flag_values(opts, "-s") or flag_values(opts, "--start-directory")
             pattern = (flag_values(opts, "-p") or flag_values(opts, "--pattern") or ["test*.py"])[0]
             top = flag_values(opts, "-t") or flag_values(opts, "--top-level-directory")
-            positional = [a for a in opts if not a.startswith("-") and a not in start + [pattern] + top]
+            positional = [
+                a for a in opts if not a.startswith("-") and a not in start + [pattern] + top
+            ]
             directory = join(ctx.cwd, (start or positional or ["."])[0])
             if directory is None or not self.index.is_dir(directory):
                 self.skip(ctx, cmd.text, "a unittest start directory the gate cannot find")
@@ -1930,20 +2028,26 @@ class Gate:
                 if not SKIPPED_DIRS & set(p.relative_to(self.root).parts)
             ]
             top_dir = join(ctx.cwd, top[0]) if top else directory
-            entries = [(f, [top_dir or directory, *paths], None) for f in files]
-            self.judge(Run(cmd.text, env, entries, unknown_paths=unknown), ctx)
+            discovered = [(f, [top_dir or directory, *paths], None) for f in files]
+            self.judge(Run(cmd.text, env, discovered, unknown_paths=unknown), ctx)
             return
-        entries = []
+        entries: list[tuple[str, list[str], str | None]] = []
         for name in [a for a in args if not a.startswith("-")]:
-            files = self.index.find_module(name, paths)
-            if files is None:
+            found = self.index.find_module(name, paths)
+            if found is None:
                 self.skip(ctx, cmd.text, f"unittest module {name} the gate cannot find")
                 continue
-            entries += [(f, paths, None) for f in files]
+            entries += [(f, paths, None) for f in found]
         self.judge(Run(cmd.text, env, entries, unknown_paths=unknown), ctx)
 
-    def pytest(
-        self, args: list[str], env: Pkgs, cmd: Command, ctx: Context, state: State, project: Project | None = None
+    def pytest(  # noqa: C901
+        self,
+        args: list[str],
+        env: Pkgs,
+        cmd: Command,
+        ctx: Context,
+        state: State,
+        project: Project | None = None,
     ) -> None:
         need = [("pytest", "pytest itself")]
         if has_flag(args, "--cov"):
@@ -1974,7 +2078,11 @@ class Gate:
         for target in targets:
             loc = join(ctx.cwd, target)
             if loc is None:
-                self.skip(ctx, cmd.text, f"a test path the gate cannot compute ({target.replace(DYNAMIC, '')})")
+                self.skip(
+                    ctx,
+                    cmd.text,
+                    f"a test path the gate cannot compute ({target.replace(DYNAMIC, '')})",
+                )
                 continue
             if self.index.is_file(loc):
                 files.append(loc)
@@ -1986,7 +2094,9 @@ class Gate:
                         if not SKIPPED_DIRS & set(p.relative_to(self.root).parts)
                     ]
             else:
-                self.skip(ctx, cmd.text, f"{loc} is not in the checkout (an earlier step may make it)")
+                self.skip(
+                    ctx, cmd.text, f"{loc} is not in the checkout (an earlier step may make it)"
+                )
         conftests: set[str] = set()
         entries = []
         for f in sorted(set(files)):
@@ -2000,7 +2110,9 @@ class Gate:
                 if d == "." or (ctx.cwd and d == ctx.cwd):
                     break
                 d = posixpath.dirname(d) or "."
-        self.judge(Run(cmd.text, env, entries, need=need, unknown_paths=unknown, project=project), ctx)
+        self.judge(
+            Run(cmd.text, env, entries, need=need, unknown_paths=unknown, project=project), ctx
+        )
 
     def pytest_rootdir(self, cwd: str | None) -> tuple[str | None, dict[str, list[str]]]:
         """pytest's rootdir from ``cwd``: the nearest directory with a pytest.ini, or a
@@ -2015,7 +2127,11 @@ class Gate:
                 except (configparser.Error, OSError):
                     return here, {}
                 section = parser["pytest"] if parser.has_section("pytest") else {}
-                return here, {k: str(section[k]).split() for k in ("testpaths", "python_files", "pythonpath") if k in section}
+                return here, {
+                    k: str(section[k]).split()
+                    for k in ("testpaths", "python_files", "pythonpath")
+                    if k in section
+                }
             pyproject = self.root / here / "pyproject.toml"
             if pyproject.is_file():
                 try:
@@ -2028,7 +2144,9 @@ class Gate:
                     for key in ("testpaths", "python_files", "pythonpath"):
                         val = opts.get(key)
                         if val:
-                            got[key] = val.split() if isinstance(val, str) else [str(v) for v in val]
+                            got[key] = (
+                                val.split() if isinstance(val, str) else [str(v) for v in val]
+                            )
                     return here, got
             if here == ".":
                 break
@@ -2050,7 +2168,9 @@ class Gate:
         line = first[0] if first else ""
         if not line.startswith("#!"):
             if loc.endswith(".py"):
-                self.skip(ctx, cmd.text, f"{loc} is run directly but has no `#!` line naming Python")
+                self.skip(
+                    ctx, cmd.text, f"{loc} is run directly but has no `#!` line naming Python"
+                )
             return
         words = line[2:].split()
         if words and Path(words[0]).name == "env":
@@ -2059,7 +2179,9 @@ class Gate:
             return
         name = Path(words[0]).name
         if name == "uv":
-            self.skip(ctx, cmd.text, "a `uv run --script` shebang; its inline metadata is not judged here")
+            self.skip(
+                ctx, cmd.text, "a `uv run --script` shebang; its inline metadata is not judged here"
+            )
             return
         if not PYTHON_NAMES.match(name):
             return
@@ -2068,7 +2190,15 @@ class Gate:
             self.skip(ctx, cmd.text, "an interpreter no step of the job built")
             return
         paths, unknown = self.python_paths(ctx, False)
-        self.judge(Run(cmd.text, env, [(loc, [posixpath.dirname(loc) or ".", *paths], None)], unknown_paths=unknown), ctx)
+        self.judge(
+            Run(
+                cmd.text,
+                env,
+                [(loc, [posixpath.dirname(loc) or ".", *paths], None)],
+                unknown_paths=unknown,
+            ),
+            ctx,
+        )
 
     # -- verdicts
 
@@ -2114,11 +2244,14 @@ class Gate:
             project = run.project or self.project_at(ctx.cwd) or self.project_at(".")
             extra = project.declared_in(dist) if project else []
             fix = (
-                f"run it with `uv run --locked {extra[0]} ...` or after `uv sync --locked {extra[0]}`"
+                f"run it with `uv run --locked {extra[0]} ...` "
+                f"or after `uv sync --locked {extra[0]}`"
                 if extra
                 else "declare it in pyproject.toml, lock it, and install it in this job"
             )
-            self.findings.append(f"{ctx.where}: `{label}` needs {dist} ({why}) but runs under {env.label}; {fix}")
+            self.findings.append(
+                f"{ctx.where}: `{label}` needs {dist} ({why}) but runs under {env.label}; {fix}"
+            )
 
 
 def excerpt(text: str) -> str:
@@ -2132,26 +2265,56 @@ def load_yaml(path: Path) -> dict[str, Any]:
     return doc
 
 
+def load(gate: Gate, workflows: Path) -> dict[str, dict[str, Any]]:
+    """The workflows, and every composite action into ``gate.actions``."""
+    if gate.project_at(".") is None:
+        raise OSError(f"no pyproject.toml with a [project] table at {gate.root}")
+    docs = {
+        p.name: load_yaml(p) for p in sorted([*workflows.glob("*.yml"), *workflows.glob("*.yaml")])
+    }
+    for pattern in ("action.yml", "action.yaml"):
+        for p in sorted(gate.root.rglob(pattern)):
+            rel = p.relative_to(gate.root)
+            if not SKIPPED_DIRS & set(rel.parts):
+                gate.actions[rel.as_posix()] = load_yaml(p)
+    return docs
+
+
+def report(gate: Gate, steps: int, workflows: int, standalone: int) -> None:
+    for line in gate.not_judged:
+        print(f"NOT JUDGED: {line}")
+    for line in gate.findings:
+        print(f"FINDING: {line}")
+    print(
+        f"checked {steps} steps in {workflows} workflows and {len(gate.actions)} actions "
+        f"({standalone} also on their own): {gate.judged} Python runs judged, "
+        f"{len(gate.not_judged)} not judged (listed above), {len(gate.findings)} findings"
+    )
+    for line in gate.unlocked:
+        print(f"LOCK NOT JUDGED: {line}")
+    funcs = sorted({origin for _name, origin in gate.in_functions})
+    computed = ", ".join(sorted(gate.computed)) or "none"
+    launches = ", ".join(sorted(gate.computed_launches)) or "none"
+    print(
+        "not judged by design: "
+        f"{len(gate.in_functions)} third-party imports or `-m` launches inside functions in "
+        f"{len(funcs)} reached files (they run only when called); computed import names in "
+        f"{len(gate.computed)} reached files ({computed}); sys.executable launches of a "
+        f"computed path in {len(gate.computed_launches)} reached files ({launches}); and the "
+        f"lock: {len(gate.unlocked)} installs resolve without `--locked` or an exact pin "
+        "(listed above)"
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     ap.add_argument("--workflows", type=Path, default=None)
     args = ap.parse_args(argv)
     root = args.root.resolve()
-    workflows = args.workflows or root / ".github" / "workflows"
     gate = Gate(root)
     try:
-        if gate.project_at(".") is None:
-            raise OSError(f"no pyproject.toml with a [project] table at {root}")
-        docs = {
-            p.name: load_yaml(p)
-            for p in sorted([*workflows.glob("*.yml"), *workflows.glob("*.yaml")])
-        }
-        for pattern in ("action.yml", "action.yaml"):
-            for p in sorted(root.rglob(pattern)):
-                rel = p.relative_to(root)
-                if not SKIPPED_DIRS & set(rel.parts):
-                    gate.actions[rel.as_posix()] = load_yaml(p)
+        docs = load(gate, args.workflows or root / ".github" / "workflows")
     except (OSError, yaml.YAMLError, tomllib.TOMLDecodeError) as exc:
         print(f"could not read the repository: {exc}", file=sys.stderr)
         return 2
@@ -2164,27 +2327,7 @@ def main(argv: list[str] | None = None) -> int:
         if rel not in gate.used_actions:
             standalone += 1
             steps += gate.check_action(rel, doc, State(), {})
-    for line in gate.not_judged:
-        print(f"NOT JUDGED: {line}")
-    for line in gate.findings:
-        print(f"FINDING: {line}")
-    print(
-        f"checked {steps} steps in {len(docs)} workflows and {len(gate.actions)} actions "
-        f"({standalone} also on their own): {gate.judged} Python runs judged, "
-        f"{len(gate.not_judged)} not judged (listed above), {len(gate.findings)} findings"
-    )
-    for line in gate.unlocked:
-        print(f"LOCK NOT JUDGED: {line}")
-    funcs = sorted({origin for _name, origin in gate.in_functions})
-    print(
-        "not judged by design: "
-        f"{len(gate.in_functions)} third-party imports or `-m` launches inside functions in "
-        f"{len(funcs)} reached files (they run only when called); computed import names in "
-        f"{len(gate.computed)} reached files ({', '.join(sorted(gate.computed)) or 'none'}); "
-        f"sys.executable launches of a computed path in {len(gate.computed_launches)} reached files "
-        f"({', '.join(sorted(gate.computed_launches)) or 'none'}); and the lock: "
-        f"{len(gate.unlocked)} installs resolve without `--locked` or an exact pin (listed above)"
-    )
+    report(gate, steps, len(docs), standalone)
     return 1 if gate.findings else 0
 
 

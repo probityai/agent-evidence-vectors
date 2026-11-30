@@ -74,14 +74,20 @@ def fixture(
     with tempfile.TemporaryDirectory(prefix="wf-pyenv-") as d:
         root = Path(d)
         (root / "pyproject.toml").write_text(pyproject, encoding="utf-8")
-        files = {"scripts/gate.py": GATE_SCRIPT, "docs/site/build.py": BUILD_SCRIPT, **(scripts or {})}
+        files = {
+            "scripts/gate.py": GATE_SCRIPT,
+            "docs/site/build.py": BUILD_SCRIPT,
+            **(scripts or {}),
+        }
         for rel, text in files.items():
             path = root / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
         wf = root / ".github" / "workflows"
         wf.mkdir(parents=True, exist_ok=True)
-        (wf / workflow_name).write_text(workflow(steps, job_extra, workflow_extra), encoding="utf-8")
+        (wf / workflow_name).write_text(
+            workflow(steps, job_extra, workflow_extra), encoding="utf-8"
+        )
         return subprocess.run(
             [sys.executable, str(GATE), "--root", d], capture_output=True, text=True, check=False
         )
@@ -103,13 +109,17 @@ def passed(result: subprocess.CompletedProcess[str]) -> None:
 
 def not_judged(result: subprocess.CompletedProcess[str], *needles: str) -> None:
     out = result.stdout + result.stderr
-    expect(result.returncode == 0, f"expected exit 0 with a listing, got {result.returncode}:\n{out}")
+    expect(
+        result.returncode == 0, f"expected exit 0 with a listing, got {result.returncode}:\n{out}"
+    )
     lines = "\n".join(line for line in result.stdout.splitlines() if line.startswith("NOT JUDGED"))
     expect(bool(lines), f"the unjudged run is not listed:\n{out}")
     for needle in needles:
         expect(needle in lines, f"{needle!r} is not in the NOT JUDGED lines:\n{out}")
     summary = re.search(r"(\d+) not judged", result.stdout)
-    expect(summary is not None and int(summary.group(1)) >= 1, f"the summary does not count it:\n{out}")
+    expect(
+        summary is not None and int(summary.group(1)) >= 1, f"the summary does not count it:\n{out}"
+    )
 
 
 def the_repository_passes() -> None:
@@ -153,7 +163,9 @@ def the_pages_defect_and_its_fix() -> None:
 def venv_interpreters() -> None:
     passed(fixture(SYNC + run_step(".venv/bin/python -B scripts/gate.py")))
     refused(
-        fixture("      - run: uv sync --locked\n" + run_step(".venv/bin/python -B scripts/gate.py")),
+        fixture(
+            "      - run: uv sync --locked\n" + run_step(".venv/bin/python -B scripts/gate.py")
+        ),
         "needs markdown",
         "the `.venv` the job's `uv sync` builds",
     )
@@ -174,7 +186,9 @@ def venv_interpreters() -> None:
     )
     # `uv sync` is exact: a later sync without the extra removes it.
     refused(
-        fixture(SYNC + "      - run: uv sync --locked\n" + run_step(".venv/bin/python scripts/gate.py")),
+        fixture(
+            SYNC + "      - run: uv sync --locked\n" + run_step(".venv/bin/python scripts/gate.py")
+        ),
         "needs markdown",
     )
     passed(
@@ -243,15 +257,23 @@ def bare_interpreters() -> None:
         ),
         "needs markdown",
     )
-    passed(fixture(run_step("python3 scripts/gate.py"), scripts={"docs/site/build.py": "import json\n"}))
+    passed(
+        fixture(
+            run_step("python3 scripts/gate.py"), scripts={"docs/site/build.py": "import json\n"}
+        )
+    )
     # The runner's interpreter carries pip.
-    passed(fixture(run_step("python3 scripts/gate.py"), scripts={"docs/site/build.py": "import pip\n"}))
+    passed(
+        fixture(run_step("python3 scripts/gate.py"), scripts={"docs/site/build.py": "import pip\n"})
+    )
 
 
 def step_order() -> None:
     # Each step sees what the steps before it installed, never what a later one installs.
     refused(
-        fixture(run_step("python3 scripts/gate.py") + run_step("python -m pip install markdown==3.11.3")),
+        fixture(
+            run_step("python3 scripts/gate.py") + run_step("python -m pip install markdown==3.11.3")
+        ),
         "needs markdown",
     )
     refused(fixture(run_step(".venv/bin/python scripts/gate.py") + SYNC), "needs markdown")
@@ -285,7 +307,10 @@ def uv_run_forms() -> None:
         "needs markdown",
     )
     # --isolated gets only what its flags name.
-    refused(fixture(SYNC + run_step("uv run --locked --isolated python scripts/gate.py")), "needs markdown")
+    refused(
+        fixture(SYNC + run_step("uv run --locked --isolated python scripts/gate.py")),
+        "needs markdown",
+    )
     # --no-project gets exactly what --with names.
     passed(fixture(run_step("uv run --no-project --with markdown==3.11.3 python scripts/gate.py")))
     refused(fixture(run_step("uv run --no-project python scripts/gate.py")), "needs markdown")
@@ -330,7 +355,7 @@ def directories() -> None:
         fixture(run_step("(cd docs && true)\npython3 scripts/gate.py")),
         "needs markdown",
     )
-    refused(fixture(run_step('pushd scripts\npython3 gate.py\npopd')), "needs markdown")
+    refused(fixture(run_step("pushd scripts\npython3 gate.py\npopd")), "needs markdown")
     refused(fixture(run_step('cd "$GITHUB_WORKSPACE/scripts"\npython3 gate.py')), "needs markdown")
     # Job-level and workflow-level defaults.
     job_dir = "    defaults:\n      run:\n        working-directory: scripts\n"
@@ -347,7 +372,10 @@ def directories() -> None:
         "needs markdown",
     )
     # A directory the gate cannot follow, and a path no file backs, are listed, never passed.
-    not_judged(fixture(run_step('cd "$SOMEWHERE"\npython3 gate.py')), "a script path the gate cannot compute")
+    not_judged(
+        fixture(run_step('cd "$SOMEWHERE"\npython3 gate.py')),
+        "a script path the gate cannot compute",
+    )
     not_judged(fixture(run_step("python3 $DIR/gate.py")), "a script path the gate cannot compute")
     not_judged(fixture(run_step("python3 scripts/*.py")), "a script path the gate cannot compute")
     not_judged(fixture(run_step("python3 scripts/made-later.py")), "is not in the checkout")
@@ -389,8 +417,13 @@ def inline_code() -> None:
     refused(fixture(run_step("python3 <<EOF\nimport markdown\nEOF")), "needs markdown")
     # A heredoc closes only on a line that is its delimiter alone, as in the shell.
     refused(fixture(run_step("python3 - <<'PY'\nimport markdown\n  PY")), "cannot be read")
-    refused(fixture(run_step("python3 < scripts/x.py"), scripts={"scripts/x.py": "import markdown\n"}), "needs markdown")
-    shell_python = "      - name: g\n        shell: python\n        run: |\n          import markdown\n"
+    refused(
+        fixture(run_step("python3 < scripts/x.py"), scripts={"scripts/x.py": "import markdown\n"}),
+        "needs markdown",
+    )
+    shell_python = (
+        "      - name: g\n        shell: python\n        run: |\n          import markdown\n"
+    )
     refused(fixture(shell_python), "needs markdown")
     refused(fixture(shell_python.replace("shell: python", "shell: python3 {0}")), "needs markdown")
     passed(fixture(shell_python.replace("import markdown", "import json")))
@@ -412,16 +445,26 @@ def modules_and_shebangs() -> None:
         "needs markdown",
     )
     shebang = "#!/usr/bin/env python3\n" + GATE_SCRIPT
-    refused(fixture(run_step("./scripts/gate.py --live"), scripts={"scripts/gate.py": shebang}), "needs markdown")
+    refused(
+        fixture(run_step("./scripts/gate.py --live"), scripts={"scripts/gate.py": shebang}),
+        "needs markdown",
+    )
     not_judged(fixture(run_step("./scripts/gate.py --live")), "has no `#!` line")
 
 
 def pytest_runs() -> None:
     test_file = {"tests/test_a.py": "def test_x():\n    assert True\n"}
     # pytest itself is required.
-    refused(fixture(run_step("python3 -m pytest -q tests/test_a.py"), scripts=test_file), "needs pytest")
+    refused(
+        fixture(run_step("python3 -m pytest -q tests/test_a.py"), scripts=test_file), "needs pytest"
+    )
     refused(fixture(run_step("pytest -q tests/test_a.py"), scripts=test_file), "needs pytest")
-    passed(fixture(run_step("python -m pip install pytest==9.2.0\npython -m pytest tests/test_a.py"), scripts=test_file))
+    passed(
+        fixture(
+            run_step("python -m pip install pytest==9.2.0\npython -m pytest tests/test_a.py"),
+            scripts=test_file,
+        )
+    )
     # The test files, a directory's test files, node ids and conftest files are read.
     for target in ("tests/test_b.py", "tests/test_b.py::test_x", "tests", ""):
         refused(
@@ -440,7 +483,9 @@ def pytest_runs() -> None:
     )
     refused(
         fixture(
-            run_step("python -m pip install pytest==9.2.0\npython -m pytest --cov=x tests/test_a.py"),
+            run_step(
+                "python -m pip install pytest==9.2.0\npython -m pytest --cov=x tests/test_a.py"
+            ),
             scripts=test_file,
         ),
         "needs pytest-cov",
@@ -455,7 +500,10 @@ def imports() -> None:
         scripts={"docs/site/build.py": "def f():\n    import markdown\n"},
     )
     passed(function_import)
-    expect("1 third-party imports or `-m` launches inside functions" in function_import.stdout, function_import.stdout)
+    expect(
+        "1 third-party imports or `-m` launches inside functions" in function_import.stdout,
+        function_import.stdout,
+    )
     for body in (
         "try:\n    import markdown\nexcept ImportError:\n    markdown = None\n",
         "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    import markdown\n",
@@ -463,31 +511,46 @@ def imports() -> None:
         passed(fixture(run_step("python3 scripts/gate.py"), scripts={"docs/site/build.py": body}))
     # A guard whose handler raises or exits makes the import required.
     for body in (
-        "import sys\ntry:\n    import markdown\nexcept ImportError:\n    sys.exit('markdown is required')\n",
-        "try:\n    import markdown\nexcept ImportError as exc:\n    raise SystemExit('no markdown') from exc\n",
+        "import sys\ntry:\n    import markdown\n"
+        "except ImportError:\n    sys.exit('markdown is required')\n",
+        "try:\n    import markdown\n"
+        "except ImportError as exc:\n    raise SystemExit('no markdown') from exc\n",
         "try:\n    import markdown\nexcept (ImportError, OSError):\n    raise\n",
         "try:\n    import markdown\nexcept Exception:\n    raise RuntimeError('x')\n",
     ):
-        refused(fixture(run_step("python3 scripts/gate.py"), scripts={"docs/site/build.py": body}), "needs markdown")
+        refused(
+            fixture(run_step("python3 scripts/gate.py"), scripts={"docs/site/build.py": body}),
+            "needs markdown",
+        )
     # A literal importlib import is an import; a computed one is counted.
     refused(
         fixture(
             run_step("python3 scripts/gate.py"),
-            scripts={"docs/site/build.py": "import importlib\nimportlib.import_module('markdown')\n"},
+            scripts={
+                "docs/site/build.py": "import importlib\nimportlib.import_module('markdown')\n"
+            },
         ),
         "needs markdown",
     )
     computed = fixture(
         run_step("python3 scripts/gate.py"),
-        scripts={"docs/site/build.py": "import importlib, sys\nimportlib.import_module(sys.argv[1])\n"},
+        scripts={
+            "docs/site/build.py": "import importlib, sys\nimportlib.import_module(sys.argv[1])\n"
+        },
     )
     passed(computed)
-    expect("computed import names in 1 reached files (docs/site/build.py)" in computed.stdout, computed.stdout)
+    expect(
+        "computed import names in 1 reached files (docs/site/build.py)" in computed.stdout,
+        computed.stdout,
+    )
     # A module beside the script is local; one elsewhere in the tree is not on its sys.path.
     passed(
         fixture(
             run_step("python3 scripts/gate.py"),
-            scripts={"docs/site/build.py": "import helper\n", "docs/site/helper.py": "import json\n"},
+            scripts={
+                "docs/site/build.py": "import helper\n",
+                "docs/site/helper.py": "import json\n",
+            },
         )
     )
     refused(
@@ -498,7 +561,10 @@ def imports() -> None:
     refused(
         fixture(
             run_step("python3 -I docs/site/build.py"),
-            scripts={"docs/site/build.py": "import helper\n", "docs/site/helper.py": "import json\n"},
+            scripts={
+                "docs/site/build.py": "import helper\n",
+                "docs/site/helper.py": "import json\n",
+            },
         ),
         "needs helper",
     )
@@ -509,7 +575,8 @@ def imports() -> None:
             scripts={
                 "docs/site/build.py": (
                     "import sys\nfrom pathlib import Path\n"
-                    "sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'lib'))\nimport helper\n"
+                    "sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'lib'))\n"
+                    "import helper\n"
                 ),
                 "lib/helper.py": "import json\n",
             },
@@ -518,7 +585,8 @@ def imports() -> None:
     # PYTHONPATH from the step's env.
     passed(
         fixture(
-            "      - name: g\n        env:\n          PYTHONPATH: lib\n        run: python3 docs/site/build.py\n",
+            "      - name: g\n        env:\n          PYTHONPATH: lib\n"
+            "        run: python3 docs/site/build.py\n",
             scripts={"docs/site/build.py": "import helper\n", "lib/helper.py": "import json\n"},
         )
     )
@@ -536,7 +604,10 @@ def imports() -> None:
     refused(
         fixture(
             run_step("python3 scripts/gate.py"),
-            scripts={"scripts/gate.py": "import subprocess, sys\nsubprocess.run([sys.executable, '-m', 'markdown'])\n"},
+            scripts={
+                "scripts/gate.py": "import subprocess, sys\n"
+                "subprocess.run([sys.executable, '-m', 'markdown'])\n"
+            },
         ),
         "needs markdown",
     )
@@ -548,7 +619,8 @@ def files_read() -> None:
     # A composite action is judged inline with the calling job's environment, and on its own.
     action = (
         "name: a\nruns:\n  using: composite\n  steps:\n"
-        "    - shell: bash\n      run: python3 \"${{ github.action_path }}/../../../scripts/gate.py\"\n"
+        "    - shell: bash\n"
+        '      run: python3 "${{ github.action_path }}/../../../scripts/gate.py"\n'
     )
     refused(
         fixture(
@@ -560,7 +632,8 @@ def files_read() -> None:
     )
     passed(
         fixture(
-            run_step("python -m pip install markdown==3.11.3") + "      - uses: ./.github/actions/a\n",
+            run_step("python -m pip install markdown==3.11.3")
+            + "      - uses: ./.github/actions/a\n",
             scripts={".github/actions/a/action.yml": action},
         )
     )
