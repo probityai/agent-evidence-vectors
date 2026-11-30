@@ -144,18 +144,19 @@ def git(argv: Sequence[str], sleep: Callable[[float], None] | None = None) -> in
 
     Returns git's exit status from the last attempt.
     """
-    for number in range(len(DELAYS) + 1):
+    number = 0
+    while True:
         done = subprocess.run(["git", *argv], stderr=subprocess.PIPE, text=True,
                               errors="replace", check=False)
         sys.stderr.write(done.stderr)
         said = done.stderr.lower()
         if done.returncode == 0 or number == len(DELAYS) \
                 or not any(mark in said for mark in _GIT_TRANSIENT):
-            break
+            return done.returncode
         print(f"live-retry: git attempt {number + 1} of {len(DELAYS) + 1} failed, again in "
               f"{DELAYS[number]:g} s", file=sys.stderr)
         (sleep or time.sleep)(DELAYS[number])
-    return done.returncode
+        number += 1
 
 
 def main(argv: list[str]) -> int:
