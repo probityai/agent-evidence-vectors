@@ -25,9 +25,6 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Sequence
-from typing import TypeVar
-
-T = TypeVar("T")
 
 # The waits between attempts, so a read is tried at most len(DELAYS) + 1 times.
 DELAYS = (2.0, 5.0, 10.0)
@@ -91,7 +88,7 @@ def retry_after(error: BaseException) -> float:
     return min(named, RETRY_AFTER_CAP_S) if named > 0 else 0.0
 
 
-def call(
+def call[T](
     attempt: Callable[[], T],
     what: str,
     *,

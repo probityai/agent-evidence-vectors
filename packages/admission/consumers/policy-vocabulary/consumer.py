@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE.parents[3] / "scripts"))
-import live_retry  # noqa: E402
+import live_retry
 
 SELECTION = HERE / "host-selection.json"
 PACKAGE = "probity_policy_vocabulary_reader"

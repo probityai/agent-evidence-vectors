@@ -310,8 +310,8 @@ class AimmLevels(Case):
     parsed = ("v1", "a" * 40, {"corpora/x"}, set())
 
     def run_main(self, host: Host) -> int:
-        with self.served(host), mock.patch.object(self.checker, "parse", return_value=self.parsed), \
-                contextlib.redirect_stdout(io.StringIO()):
+        page = mock.patch.object(self.checker, "parse", return_value=self.parsed)
+        with self.served(host), page, contextlib.redirect_stdout(io.StringIO()):
             code: int = self.checker.main()
         return code
 

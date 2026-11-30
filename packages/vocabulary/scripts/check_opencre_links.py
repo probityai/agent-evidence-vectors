@@ -48,7 +48,7 @@ from pathlib import Path
 import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[3] / "scripts"))
-import live_retry  # noqa: E402
+import live_retry
 
 _ROOT = Path(__file__).resolve().parent.parent
 _VOCAB = _ROOT / "vocabulary.yaml"

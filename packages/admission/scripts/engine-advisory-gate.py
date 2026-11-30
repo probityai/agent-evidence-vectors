@@ -24,8 +24,8 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
-import json
 import http.client
+import json
 import os
 import sys
 import tomllib
@@ -34,7 +34,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[3] / "scripts"))
-import live_retry  # noqa: E402
+import live_retry
 
 HERE = Path(__file__).resolve().parent.parent
 DISPOSITIONS = HERE / "ENGINE-ADVISORIES.toml"

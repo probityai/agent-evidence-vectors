@@ -799,7 +799,7 @@ root = "interop/nist-ai-300-1"
 # A global path would make its generic run.py shadow unrelated native readers.
 [[tool.pyright.executionEnvironments]]
 root = "interop/agentavow-signed-map-v1"
-extraPaths = ["packaging", "interop/agentavow-live-mcp", "interop/agentavow-signed-map-v1"]
+extraPaths = ["packaging", "interop/agentavow-live-mcp", "interop/agentavow-signed-map-v1", "scripts"]
 
 [tool.ruff]
 line-length = 100
