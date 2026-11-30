@@ -228,9 +228,7 @@ def write_input(root: Path, x: int, y: int) -> None:
 
 
 def generate(root: Path) -> None:
-    subprocess.run(
-        [sys.executable, str(root / "scripts" / "regenerate-derived.py")], check=True
-    )
+    subprocess.run([sys.executable, str(root / "scripts" / "regenerate-derived.py")], check=True)
 
 
 def scratch_repo(root: Path) -> None:
@@ -375,9 +373,7 @@ def test_pull_request_runs_the_lenient_form_and_the_batch_the_strict() -> None:
         check(False, "a derived step that no longer ends in --check is refused")
     except pre_queue.MissingStep:
         check(True, "a derived step that no longer ends in --check is refused")
-    probe = (
-        'python3 -c \'import sys; sys.exit(0 if sys.argv[-1] == "origin/main" else 5)\' --check'
-    )
+    probe = "python3 -c 'import sys; sys.exit(0 if sys.argv[-1] == \"origin/main\" else 5)' --check"
     fake: dict[str, Any] = {"j": {"steps": [{"name": "s", "run": probe}]}}
     real = pre_queue.CHECKS
     pre_queue.CHECKS = ((pre_queue.DERIVED_CHECK, "j", "s", None), ("other", "j", "s", None))

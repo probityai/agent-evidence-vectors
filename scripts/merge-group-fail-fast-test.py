@@ -16,6 +16,7 @@ Exit 0 when every case holds; 1 on a summary of failures.
 from __future__ import annotations
 
 import contextlib
+import email.message
 import http.client
 import importlib.util
 import io
@@ -433,13 +434,9 @@ def a_reply_cut_off_mid_body_is_unread_never_a_crash() -> None:
             assert FF.http("GET", "https://api.github.com/x", "t") == (0, None, {}), broken
     with mock.patch("urllib.request.urlopen", return_value=Cut()):
         assert FF.http("GET", "https://api.github.com/x", "t") == (0, None, {})
-    refused = urllib.error.HTTPError(
-        "https://api.github.com/x",
-        403,
-        "cut",
-        {"Retry-After": "90"},
-        Cut(),  # type: ignore[arg-type]
-    )
+    headers = email.message.Message()
+    headers["Retry-After"] = "90"
+    refused = urllib.error.HTTPError("https://api.github.com/x", 403, "cut", headers, Cut())
     with mock.patch("urllib.request.urlopen", side_effect=refused):
         assert FF.http("GET", "https://api.github.com/x", "t") == (403, None, {"retry-after": "90"})
 
