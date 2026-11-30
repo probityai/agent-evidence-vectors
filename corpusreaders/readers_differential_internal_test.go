@@ -92,7 +92,7 @@ func fragments() []string {
 		"9007199254740991", "-9007199254740991", "9007199254740992", "-9007199254740992",
 		"9007199254740991.0", "9007199254740991.4", "1.0000000000000000001", "1e-400", "1e-2000000",
 		"0e2000000", "0e99999999999999999999", "1e-99999999999999999999", "1e308", "1e309", "1e400", "-1e400",
-		"1" + strings.Repeat("0", 5000), "01", "+1", "1.", ".5", "NaN", "Infinity", "-Infinity",
+		"1" + strings.Repeat("0", 5000), "1" + strings.Repeat("0", 400), "01", "+1", "1.", ".5", "NaN", "Infinity", "-Infinity",
 		`""`, `"x"`, `"absent"`, `"not-a-digest"`, `"` + ddNDI + `"`, `"` + ddNDIO + `"`, `"` + ddWhole + `"`,
 		`"\ud800"`, `"\udc00x"`, `"\ud800\ud800"`, `"😀"`, `"﷐"`, `"﷏"`, `"ﷰ"`,
 		`"￿"`, `"￾"`, `"🿾"`, `"􏿿"`, `"�"`, `"\u0000"`, `"<>&"`,
@@ -226,6 +226,17 @@ func TestDifferentialDescriptorDigestReaders(t *testing.T) {
 		inputs = append(inputs, variants(t, body, nil)...)
 	}
 	inputs = append(inputs, fragments()...)
+	// One fragment at one position cannot make the two sides disagree with each other:
+	// set both sides' digest, then both sides' profile, to every pair of strings.
+	strs := []string{`"x"`, `"\ud800"`, `"\udc00"`, `"\ufffd"`, "\"\ufffd\"", `"\ufdd0"`, "\"\ufdd0\"",
+		`"\ud83f\udffe"`, `"` + ddNDI + `"`, `"` + ddWhole + `"`}
+	for _, member := range []string{"digest", "profile"} {
+		for _, first := range strs {
+			for _, second := range strs {
+				inputs = append(inputs, string(ddSeedWith(t, member, first, second)))
+			}
+		}
+	}
 	lines := make([]string, len(inputs))
 	mine := make([]string, len(inputs))
 	seen := map[string]bool{}
@@ -280,7 +291,8 @@ func TestDifferentialAuthorityRestore(t *testing.T) {
 		"2026-10-03T11:59:30.0000001Z", "2026-10-03 11:59:20Z", "2026-10-03t11:59:20z", "2026-10-03T11:59:20",
 		"2026-10-03T11:59:20+0000", "2026-10-03T11:59:20+24:00", "2026-10-03T11:59:20+00:60",
 		"2026-10-03T11:59:20,5Z", "2026-10-03T9:59:20Z", "2026-10-03T24:00:00Z", "2026-10-03T11:59:60Z",
-		"2026-02-30T11:59:20Z", "0000-01-01T00:00:00Z", "0001-01-01T00:00:00Z", "2026-10-03T11:59:20Z\n",
+		"2026-02-30T11:59:20Z", "0000-01-01T00:00:00Z", "0000-12-31T00:00:00Z", "0001-01-01T00:00:00Z",
+		"0001-01-01T00:00:00+23:59", "9999-12-31T23:59:59Z", "9999-12-31T23:59:59-23:59", "2026-10-03T11:59:20Z\n",
 		"2026-10-03", "soon", "",
 	}
 	for _, name := range []string{"allow-restore-suspend-resume-rechecked", "restore-queued-retry-not-rechecked"} {

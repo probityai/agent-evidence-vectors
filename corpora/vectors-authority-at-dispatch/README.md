@@ -74,10 +74,14 @@ A verifier names the first check that fails.
 
 A record that passes all nine is `allow` with reason `authorized`.
 
-A timestamp is RFC 3339 with an uppercase `T` and `Z`, an offset written with a
-colon and at most six fraction digits. Member names are read as spelled. A
-reader that reaches no decision, because it cannot read the record or because
-it fails, prints no decision and exits 2.
+A record is one JSON text in UTF-8, nested at most 128 deep, in which every
+string (member names included) is I-JSON text, with no lone surrogate and no
+Unicode noncharacter (RFC 7493 section 2.1), no member is repeated and no number
+is past the range of a double. A record outside that grammar holds no decision.
+A timestamp is RFC 3339 with an uppercase `T` and `Z`, a year from 0001 to 9999,
+an offset written with a colon and at most six fraction digits. Member names are
+read as spelled. A reader that reaches no decision, because it cannot read the
+record or because it fails, prints no decision and exits 2.
 
 ## Restored sessions
 

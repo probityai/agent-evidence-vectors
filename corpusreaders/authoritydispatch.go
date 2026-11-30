@@ -101,8 +101,9 @@ func atdRestoreNotRechecked(raw []byte, observedAt string) bool {
 type atdClock struct{ err error }
 
 // atdInstant is the one timestamp grammar both readers hold: RFC 3339 with an
-// uppercase T and Z, a colon in the offset and at most six fraction digits.
-var atdInstant = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?` +
+// uppercase T and Z, a colon in the offset, at most six fraction digits and a year
+// from 0001 to 9999, which is what a Python datetime can hold.
+var atdInstant = regexp.MustCompile(`^(000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?` +
 	`(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$`)
 
 func atdParse(value string) (time.Time, bool) {
@@ -173,8 +174,14 @@ func atdJudgeMember(caseDir string, v atdVector) []string {
 	return findings
 }
 
+// atdRead reads one record under the record grammar both languages share
+// (readRecord), errNotIJSON included: this corpus has no reason for such a record,
+// so it holds no decision. Only then is it read into the members the checks use.
 func atdRead(body []byte) (atdRecord, error) {
 	var record atdRecord
+	if err := readRecord(body); err != nil {
+		return record, err
+	}
 	err := strictUnmarshal(body, &record)
 	return record, err
 }

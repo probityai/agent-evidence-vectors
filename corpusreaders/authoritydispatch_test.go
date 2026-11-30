@@ -147,3 +147,51 @@ func TestAuthorityDispatchARestoreMemberThatDoesNotSayWhenIsDenied(t *testing.T)
 		t.Fatalf("Restore is not restore, got %q", got)
 	}
 }
+
+// A record outside the record grammar both languages share holds no decision:
+// the reader reports that it does not parse, whatever member the fault sits in.
+func TestAuthorityDispatchARecordOutsideTheGrammarHoldsNoDecision(t *testing.T) {
+	faults := map[string]string{
+		"nesting past the bound":    strings.Repeat("[", 129) + strings.Repeat("]", 129),
+		"a lone surrogate":          `"\ud800"`,
+		"a lone surrogate name":     `{"\udc00": 1}`,
+		"an escaped noncharacter":   `"\ufdd0"`,
+		"a noncharacter in UTF-8":   "\"\uffff\"",
+		"an astral noncharacter":    `"\ud83f\udffe"`,
+		"a number past a double":    "1e400",
+		"a long integer":            "1" + strings.Repeat("0", 5000),
+		"an integer past a double":  "1" + strings.Repeat("0", 400),
+		"a byte that is not UTF-8":  "\"\xff\"",
+		"a surrogate in UTF-8":      "\"\xed\xa0\x80\"",
+		"two names a decode merges": `{"\ud800": 1, "\udc00": 2}`,
+		"a repeated unread member":  `{"a": 1, "a": 2}`,
+	}
+	for name, fault := range faults {
+		for _, at := range []string{"extra", "restore"} {
+			t.Run(name+" in "+at, func(t *testing.T) {
+				body := strings.Replace(string(atdRead(t, "allow-direct", "record.json")), "{", `{"`+at+`": `+fault+",", 1)
+				dir := atdStage(t, "allow-direct", "record.json", []byte(body))
+				if got := scDerived(t, dir, "allow-direct"); !strings.Contains(got, "record.json does not parse") {
+					t.Fatalf("want a parse finding, got %q", got)
+				}
+			})
+		}
+	}
+	atBound := strings.Replace(string(atdRead(t, "allow-direct", "record.json")), "{",
+		`{"extra": `+strings.Repeat("[", 127)+strings.Repeat("]", 127)+",", 1)
+	if got := scDerived(t, atdStage(t, "allow-direct", "record.json", []byte(atBound)), "allow-direct"); got != "" {
+		t.Fatalf("nesting at the bound is read and decides as before, got %q", got)
+	}
+}
+
+// Year 0000 is outside a Python datetime, so neither reader reads it as an instant.
+func TestAuthorityDispatchAYearOutsideADatetimeIsNotAnInstant(t *testing.T) {
+	for _, instant := range []string{"0000-12-31T23:59:59Z", "0000-01-01T00:00:00+00:00"} {
+		body := strings.Replace(string(atdRead(t, "allow-direct", "record.json")), "{",
+			`{"restore": {"restoredAt": "`+instant+`"},`, 1)
+		got := scDerived(t, atdStage(t, "allow-direct", "record.json", []byte(body)), "allow-direct")
+		if !strings.Contains(got, "derived deny/restore_authority_not_rechecked") {
+			t.Fatalf("%s: want a restore denial, got %q", instant, got)
+		}
+	}
+}

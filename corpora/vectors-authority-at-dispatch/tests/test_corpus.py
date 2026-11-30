@@ -25,7 +25,7 @@ def _load(name: str, path: Path):  # type: ignore[no-untyped-def]
 
 corpus = _load("authority_dispatch_corpus", ROOT / "check_vectors.py")
 generator = _load("authority_dispatch_generator", ROOT / "gen_vectors.py")
-from agent_evidence_vectors import authoritydispatch  # noqa: E402
+from agent_evidence_vectors import authoritydispatch, strictjson  # noqa: E402
 
 # Members whose dispatched bytes match the approved digest exactly, and which a
 # verifier must still deny: authority at dispatch time, not the approval, decides.
@@ -62,6 +62,25 @@ def _failed(errors: list[str]) -> set[str]:
 def _records() -> dict[str, dict]:  # type: ignore[type-arg]
     return {p.parent.name: json.loads(p.read_text(encoding="utf-8"))
             for p in (ROOT / "cases").glob("*/record.json")}
+
+
+# Faults of the record grammar both languages share (strictjson.check_record here,
+# readRecord in Go), each spliced into a committed record as raw bytes.
+GRAMMAR_FAULTS = [
+    b"[" * 129 + b"]" * 129,
+    b'"\ud800"',
+    b'{"\udc00": 1}',
+    b'"\ufdd0"',
+    '"\uffff"'.encode(),
+    b'"\ud83f\udffe"',
+    b"1e400",
+    b"1" + b"0" * 5000,
+    b"1" + b"0" * 400,
+    b'"\xff"',
+    b'"\xed\xa0\x80"',
+    b'{"\ud800": 1, "\udc00": 2}',
+    b'{"a": 1, "a": 2}',
+]
 
 
 class TestAuthorityAtDispatchCorpus:
@@ -196,6 +215,38 @@ class TestAuthorityAtDispatchCorpus:
             assert code not in authoritydispatch.EXIT_FOR.values()
             assert capsys.readouterr().out == ""
 
+        @pytest.mark.parametrize(("fault", "member"), [
+            (fault, member) for fault in GRAMMAR_FAULTS for member in ("extra", "restore")])
+        def test_a_record_outside_the_grammar_gets_no_decision(
+            self, tmp_path: Path, fault: bytes, member: str
+        ) -> None:
+            body = (ROOT / "cases" / "allow-direct" / "record.json").read_bytes()
+            path = tmp_path / "record.json"
+            path.write_bytes(body.replace(b"{", b'{"' + member.encode() + b'": ' + fault + b",", 1))
+            (tmp_path / "dispatched.bin").write_bytes(generator.APPROVED)
+            with pytest.raises(ValueError):
+                authoritydispatch.verify(path)
+            assert authoritydispatch.main([str(path), "--json"]) == authoritydispatch.NO_DECISION
+
+        def test_nesting_at_the_bound_is_read(self, tmp_path: Path) -> None:
+            body = (ROOT / "cases" / "allow-direct" / "record.json").read_bytes()
+            path = tmp_path / "record.json"
+            path.write_bytes(body.replace(b"{", b'{"extra": ' + b"[" * 127 + b"]" * 127 + b",", 1))
+            (tmp_path / "dispatched.bin").write_bytes(generator.APPROVED)
+            assert authoritydispatch.verify(path) == {"decision": "allow", "reason": "authorized"}
+
+        @pytest.mark.parametrize("instant", ["0000-12-31T23:59:59Z", "0000-01-01T00:00:00+00:00"])
+        def test_a_year_outside_a_datetime_is_not_an_instant(
+            self, tmp_path: Path, instant: str
+        ) -> None:
+            record = _records()["allow-direct"]
+            record["restore"] = {"restoredAt": instant}
+            path = tmp_path / "record.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            (tmp_path / "dispatched.bin").write_bytes(generator.APPROVED)
+            assert authoritydispatch.verify(path) == {
+                "decision": "deny", "reason": "restore_authority_not_rechecked"}
+
         def test_an_unreadable_member_does_not_end_the_corpus_run(self, tmp_path: Path) -> None:
             copied = tmp_path / "corpus"
             shutil.copytree(ROOT, copied, ignore=shutil.ignore_patterns("tests", "__pycache__"))
@@ -220,3 +271,31 @@ class TestAuthorityAtDispatchCorpus:
             (copied / "cases" / "allow-direct" / "dispatched.bin").write_bytes(b"other")
             _, errors = corpus.check(root=copied)
             assert "allow-direct: fixture digest mismatch" in errors
+
+
+
+@pytest.mark.parametrize("fault", GRAMMAR_FAULTS)
+def test_check_record_refuses_each_grammar_fault(fault: bytes) -> None:
+    try:
+        text = (b'{"a": ' + fault + b"}").decode("utf-8")
+    except UnicodeDecodeError:
+        return  # bytes that are not UTF-8 never reach check_record: _load refuses them
+    with pytest.raises(strictjson.NotStrictJson):
+        strictjson.check_record(text)
+
+
+@pytest.mark.parametrize(("text", "ijson"), [
+    ('{"a": "\\ud800"}', False), ('{"\\ufdd0": 1}', False), ('["\\ud83f\\udffe"]', False),
+    ('{"a": "\\ufffd"}', True), ('{"a": "\\ud83d\\ude00"}', True), ('{"a": 1e308}', True),
+])
+def test_check_record_names_a_string_that_is_not_ijson(text: str, ijson: bool) -> None:
+    if ijson:
+        strictjson.check_record(text)
+    else:
+        with pytest.raises(strictjson.NotIJsonText):
+            strictjson.check_record(text)
+
+
+def test_check_record_refuses_nesting_past_the_interpreter_stack() -> None:
+    with pytest.raises(strictjson.NotStrictJson):
+        strictjson.check_record("[" * 200000)

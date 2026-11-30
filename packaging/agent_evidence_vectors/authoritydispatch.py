@@ -93,9 +93,10 @@ def _json(value: object) -> bytes:
 
 
 # One timestamp grammar for both readers: RFC 3339 with an uppercase T and Z, a colon in
-# the offset and at most six fraction digits, which is what a Python datetime can hold.
+# the offset, at most six fraction digits and a year from 0001 to 9999, which is what a
+# Python datetime can hold.
 _INSTANT = re.compile(
-    r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?"
+    r"(000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?"
     r"(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])"
 )
 
@@ -159,7 +160,14 @@ def dispatch_matches_approval(record: dict[str, Any], dispatched: bytes) -> bool
 
 
 def _load(record_path: Path) -> tuple[dict[str, Any], bytes]:
-    record = strictjson.loads(record_path.read_text(encoding="utf-8"))
+    """The record and the dispatched bytes it names. A record outside the record grammar
+    (:func:`strictjson.check_record`) raises :class:`strictjson.NotStrictJson`."""
+    try:
+        text = record_path.read_bytes().decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise strictjson.NotStrictJson(f"record is not UTF-8: {exc.reason}", "", 0) from None
+    strictjson.check_record(text)
+    record = strictjson.loads(text)
     dispatched = (record_path.parent / record["dispatch"]["payloadFile"]).read_bytes()
     return record, dispatched
 
