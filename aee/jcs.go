@@ -77,8 +77,7 @@ var maxSafeIntBig = big.NewInt(maxSafeInteger)
 // number token, in ANY notation: the safe-integer bound the specification pins
 // (spec:req-wireprofile-toto-attestation-framework-plus-understanding@9b70dfbc01b9a3f6,req-fields-fields-divide-identity-whose-signature@80666d820c397ce5), tightened to integers only.
 //   - a non-integer (1.5) is rejected: every numeric member the specification
-//     defines is an integer, and rejecting non-integers keeps the two rails in
-//     lockstep (the Python rail rejects all non-integers) without needing
+//     defines is an integer, and rejecting non-integers means no rail needs
 //     cross-language float-format parity;
 //   - an integer with magnitude at or above 2^53 is rejected, including one
 //     written in exponent form (1e21) or with a decimal point (1.0e21) that a

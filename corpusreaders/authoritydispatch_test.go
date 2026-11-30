@@ -125,3 +125,25 @@ func TestAuthorityDispatchDamagedManifestIsAFinding(t *testing.T) {
 		t.Fatal("a manifest whose rows are not a list must be an error")
 	}
 }
+
+func TestAuthorityDispatchARestoreMemberThatDoesNotSayWhenIsDenied(t *testing.T) {
+	blocks := []string{"null", "false", "0", `""`, "[]", "{}", `{"restoredAt": null}`, `{"restoredAt": 5}`,
+		`{"restoredAt": "soon"}`, `{"restoredAt": "2026-10-03 11:59:20Z"}`, `{"restoredAt": "2026-10-03T11:59:20,5Z"}`,
+		`{"restoredAt": "2026-10-03T9:59:20Z"}`, `{"restoredAt": "2026-10-03T11:59:20.0000001Z"}`,
+		`{"restoredAt": "0000-01-01T00:00:00Z"}`, `{"restoredAt": "2026-02-30T00:00:00Z"}`,
+		`{"RestoredAt": "2026-10-03T11:59:20Z"}`}
+	for _, block := range blocks {
+		t.Run(block, func(t *testing.T) {
+			body := strings.Replace(atdRead(t, "allow-direct", "record.json"), "{", `{"restore": `+block+",", 1)
+			dir := atdStage(t, "allow-direct", "record.json", body)
+			if got := scDerived(t, dir, "allow-direct"); !strings.Contains(got, "derived deny/restore_authority_not_rechecked") {
+				t.Fatalf("want a restore denial, got %q", got)
+			}
+		})
+	}
+	// A member whose name differs in case is not the restore member.
+	body := strings.Replace(atdRead(t, "allow-direct", "record.json"), "{", `{"Restore": null,`, 1)
+	if got := scDerived(t, atdStage(t, "allow-direct", "record.json", body), "allow-direct"); strings.Contains(got, "derived ") {
+		t.Fatalf("Restore is not restore, got %q", got)
+	}
+}
