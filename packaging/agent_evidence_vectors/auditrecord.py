@@ -34,10 +34,19 @@ PS2). A manifest entry carrying ``predicateType`` is judged under that URI.
 
 ``evaluation.inputs`` is required under both statuses, each entry's age runs
 from its ``lastResult`` to the reference time, and the unavailable inputs are
-derived from the entries, so a record shaped for revision 02 is malformed. The
-reference time is ``decision.evaluatedAt`` when the record carries it and
-``decision.reportedAt`` otherwise, and an input is fresh only while its age is
-less than its ``maxAge`` (revision 05, FR2 and FR21 to FR27).
+derived from the entries, so a record shaped for revision 02 is malformed.
+
+Every record is judged under a text the caller names (``Policy.text``), never
+one the record chooses. ``TEXT_PUBLISHED`` is the latest revision the IETF has
+published: ages run to ``decision.reportedAt`` and an age equal to ``maxAge`` is
+fresh (FR2). ``TEXT_PROPOSED_05`` adds the rules docs/proposals/ propose for
+revision 05: the reference time is ``decision.evaluatedAt`` when the record
+carries it (FR21 to FR27), an age equal to ``maxAge`` is stale (FR28, PS1c), a
+principal may carry ``identityProvider`` and ``pinnedThumbprint`` (PR17 to
+PR27), and only a record dated after a held permit's deadline ends its hold
+(CS55). The judge reads each member under the text it is labelled with: a
+member carrying ``draftRevision`` under the published text, one carrying
+``proposed`` under the proposed text.
 Rows R1 to R9 are retained records: the envelope beside the retention entry of
 Section 4.7, judged twice, once for the record's verdict and once by the dating
 check of Section 4.7.1, whose result is reported beside the verdict.
@@ -402,16 +411,35 @@ class Malformed(Exception):
         self.code = code
 
 
+#: The texts a record is judged under. ``TEXT_PUBLISHED`` is the latest revision the
+#: IETF has published, and the default. ``TEXT_PROPOSED_05`` applies, in addition, the
+#: rules proposed for revision 05 and not yet published: ``decision.evaluatedAt`` as the
+#: reference time with its two skew bounds, the at-or-past freshness boundary, the
+#: principal members ``identityProvider`` and ``pinnedThumbprint``, and a hold released
+#: only by a record dated after the deadline. Where a proposed rule contradicts the
+#: published text (the freshness boundary, the deadline), one record reaches different
+#: verdicts under the two texts. The names are agent-evidence-verify's (0.11.0).
+TEXT_PUBLISHED = "draft-gilda-audit-agent-audit-record-04"
+TEXT_PROPOSED_05 = "draft-gilda-audit-agent-audit-record-05-proposed"
+TEXTS = (TEXT_PUBLISHED, TEXT_PROPOSED_05)
+
+
 @dataclass(frozen=True)
 class Policy:
-    """What a consumer brings: the predicate type it expects and the observer's key.
+    """What a consumer brings: the predicate type it expects, the observer's key, and
+    the text it judges under.
 
-    Neither is read from the record, because a record carrying its own expected
-    type or its own key would be grading its own homework.
+    None is read from the record, because a record carrying its own expected
+    type, its own key or its own rules would be grading its own homework.
     """
 
     predicate_type: str
     observer_public_key: str
+    text: str = TEXT_PUBLISHED
+
+    def __post_init__(self) -> None:
+        if self.text not in TEXTS:
+            raise ValueError(f"text: expected one of {', '.join(TEXTS)}")
 
 
 @dataclass
@@ -787,28 +815,41 @@ def _one_of(value: Any, allowed: frozenset[str]) -> bool:
     return isinstance(value, str) and value in allowed
 
 
-def _entry_unavailable(entry: dict[str, Any], reference: datetime.datetime) -> bool:
-    """Stale or never established at ``reference``. An input is fresh while its
-    age is less than maxAge, so an age equal to maxAge is stale (FR2, FR24); a
-    lastResult later than ``reference`` by more than the skew tolerance is
-    malformed (FR9, FR27)."""
+#: Whether an input whose age equals its maxAge is stale, by text. Revisions 00 to
+#: 04 call it fresh (Section 5.4 of -04: "an age equal to maxAge is fresh (vector
+#: FR2)"); the text proposed for revision 05 calls it stale, the boundary of
+#: draft-jackson-wimse-evaluation-05 Section 3 (FR24, FR28, PS1c). A test sets one
+#: entry to ask what a reader with the other boundary does.
+STALE_AT_MAX_AGE = {TEXT_PUBLISHED: False, TEXT_PROPOSED_05: True}
+
+
+def _entry_unavailable(
+    entry: dict[str, Any], reference: datetime.datetime, text: str = TEXT_PUBLISHED
+) -> bool:
+    """Stale or never established at ``reference``. Stale when the age passes
+    maxAge, or equals it under a text that puts the boundary there
+    (``STALE_AT_MAX_AGE``); a lastResult later than ``reference`` by more than
+    the skew tolerance is malformed under both texts (FR9, FR27)."""
     if entry["lastResult"] == NEVER_HELD:
         return True
     produced = _instant(entry["lastResult"])
     if produced - reference > SKEW_TOLERANCE:
         raise Malformed("evaluation-result-after-decision")
     age = (reference - produced).total_seconds()
-    return bool(age >= entry["maxAge"])
+    if STALE_AT_MAX_AGE[text]:
+        return bool(age >= entry["maxAge"])
+    return bool(age > entry["maxAge"])
 
 
-def reference_time(pred: dict[str, Any]) -> datetime.datetime:
-    """The time every evaluation entry's age is measured to: ``decision.evaluatedAt``
-    when the record carries it, ``decision.reportedAt`` otherwise (revision 05).
-    A decision is not reported before it is evaluated, so an evaluatedAt later
-    than reportedAt by more than the skew tolerance is malformed (FR25), and one
-    exactly at the tolerance is not (FR26)."""
+def reference_time(pred: dict[str, Any], text: str = TEXT_PUBLISHED) -> datetime.datetime:
+    """The time every evaluation entry's age is measured to. Under the published
+    text it is ``decision.reportedAt``. Under the proposed text it is
+    ``decision.evaluatedAt`` when the record carries it (FR21 to FR24), and a
+    decision is not reported before it is evaluated, so an evaluatedAt later than
+    reportedAt by more than the skew tolerance is malformed (FR25) and one exactly
+    at the tolerance is not (FR26)."""
     reported_at = _instant(pred["decision"]["reportedAt"])
-    if "evaluatedAt" not in pred["decision"]:
+    if text != TEXT_PROPOSED_05 or "evaluatedAt" not in pred["decision"]:
         return reported_at
     evaluated_at = _instant(pred["decision"]["evaluatedAt"])
     if evaluated_at - reported_at > SKEW_TOLERANCE:
@@ -870,16 +911,18 @@ def aggregate_values(values: list[dict[str, Any]]) -> dict[str, Any]:
     return {"lastResult": chosen["lastResult"], "maxAge": chosen["maxAge"]}
 
 
-def derive_unavailable(pred: dict[str, Any], predicate_type: str = PREDICATE_TYPE_V1) -> list[str]:
+def derive_unavailable(
+    pred: dict[str, Any], predicate_type: str = PREDICATE_TYPE_V1, text: str = TEXT_PUBLISHED
+) -> list[str]:
     """The inputs a verifier derives as unavailable from ``evaluation.inputs``,
     in entry order, after holding every entry to its shape (FR5, FR6, FR9 to FR13)
     and its input to the set ``predicate_type`` names, each measured to the
-    reference time (FR21 to FR27)."""
+    reference time ``text`` sets."""
     allowed = evaluation_inputs(predicate_type)
     entries = pred["evaluation"]["inputs"]
     if not isinstance(entries, list):
         raise Malformed("evaluation-entry-malformed")
-    reference = reference_time(pred)
+    reference = reference_time(pred, text)
     seen: set[str] = set()
     unavailable: list[str] = []
     for entry in entries:
@@ -887,7 +930,7 @@ def derive_unavailable(pred: dict[str, Any], predicate_type: str = PREDICATE_TYP
         if entry["input"] in seen:
             raise Malformed("evaluation-input-repeated")
         seen.add(entry["input"])
-        if _entry_unavailable(entry, reference):
+        if _entry_unavailable(entry, reference, text):
             unavailable.append(entry["input"])
     return unavailable
 
@@ -900,7 +943,7 @@ def _rule_evaluation(state: _State) -> None:
     if set(evaluation) - EVALUATION_MEMBERS:
         raise Malformed("evaluation-malformed")
     predicate_type = state.policy.predicate_type
-    derived = derive_unavailable(state.predicate, predicate_type)
+    derived = derive_unavailable(state.predicate, predicate_type, state.policy.text)
     if evaluation["status"] == "evaluated":
         if "unavailableInput" in evaluation or derived:
             raise Malformed("evaluation-inconsistent")
@@ -1224,9 +1267,9 @@ def _rule_delegation(state: _State) -> None:
 # The authenticated principal (revision 04, rows PR1 to PR16).
 # --------------------------------------------------------------------------
 
-#: The members ``principal`` carries, each required, and the one it may carry
-#: beside them. Any other member is refused, so a producer cannot add a claim a
-#: verifier would read past.
+#: The members ``principal`` carries, each required. Any member beside them and
+#: the optional ones of the text (``PRINCIPAL_OPTIONAL``) is refused, so a producer
+#: cannot add a claim a verifier would read past.
 PRINCIPAL_MEMBERS = (
     "issuer",
     "subject",
@@ -1242,7 +1285,14 @@ PRINCIPAL_MEMBERS = (
     "keyThumbprint",
     "jwksDigest",
 )
-PRINCIPAL_OPTIONAL = ("tenant", "identityProvider", "pinnedThumbprint")
+#: The members a principal may carry beside the required ones, by text: the published
+#: text allows ``tenant`` only, so a principal carrying anything else is malformed there
+#: (principal-member-unknown, -04 Section 5.12: the principal "MUST NOT carry any other
+#: member"); the proposed text adds ``identityProvider`` and ``pinnedThumbprint``.
+PRINCIPAL_OPTIONAL = {
+    TEXT_PUBLISHED: ("tenant",),
+    TEXT_PROPOSED_05: ("tenant", "identityProvider", "pinnedThumbprint"),
+}
 #: The identity providers the vocabulary's ``identity_provider`` term names
 #: (agent-evidence-vocabulary 0.10.0, ``principal_identity``). Closed: any other
 #: value is malformed.
@@ -1328,12 +1378,12 @@ def _principal_issuer_audience(principal: dict[str, Any]) -> None:
         raise Malformed("principal-malformed")
 
 
-def _principal_shape(principal: Any) -> None:
+def _principal_shape(principal: Any, text: str = TEXT_PUBLISHED) -> None:
     if not isinstance(principal, dict):
         raise Malformed("principal-malformed")
     if any(name not in principal for name in PRINCIPAL_MEMBERS):
         raise Malformed("principal-member-missing")
-    if set(principal) - set(PRINCIPAL_MEMBERS) - set(PRINCIPAL_OPTIONAL):
+    if set(principal) - set(PRINCIPAL_MEMBERS) - set(PRINCIPAL_OPTIONAL[text]):
         raise Malformed("principal-member-unknown")
     texts = ("subject", "clientId", "kid", "keyThumbprint")
     if not all(_text(principal[name]) for name in texts):
@@ -1353,7 +1403,9 @@ def _principal_optional_shape(principal: dict[str, Any]) -> None:
     """The optional members tenant, identityProvider and pinnedThumbprint."""
     if "tenant" in principal and not _text(principal["tenant"]):
         raise Malformed("principal-malformed")
-    if "identityProvider" in principal and principal["identityProvider"] not in IDENTITY_PROVIDERS:
+    if "identityProvider" in principal and not _one_of(
+        principal["identityProvider"], IDENTITY_PROVIDERS
+    ):
         raise Malformed("principal-malformed")
     if "pinnedThumbprint" in principal and not (
         isinstance(principal["pinnedThumbprint"], str)
@@ -1412,14 +1464,14 @@ def _principal_lifetime(principal: dict[str, Any], reported_at: Any) -> None:
 def _rule_principal(state: _State) -> None:
     """The optional principal member: the IdP-authenticated principal the
     decision point established, bound to the agent's credential by its digest
-    and to the issuer's key by its RFC 7638 thumbprint (PR1 to PR16); a declared
-    identity provider agrees with the one its issuer names, and a pinned
-    thumbprint equals the key's (PR17 to PR27)."""
+    and to the issuer's key by its RFC 7638 thumbprint (PR1 to PR16); under the
+    proposed text, a declared identity provider agrees with the one its issuer
+    names, and a pinned thumbprint equals the key's (PR17 to PR27)."""
     pred = state.predicate
     if "principal" not in pred:
         return
     principal = pred["principal"]
-    _principal_shape(principal)
+    _principal_shape(principal, state.policy.text)
     delegation = pred["delegation"]
     if delegation["subjectKind"] == "user" and principal["subject"] != delegation["subject"]:
         raise Malformed("principal-subject-mismatch")
@@ -2457,17 +2509,20 @@ def _set_settled_uncounted(group: list[dict[str, Any]]) -> bool:
     return False
 
 
-#: Whether a record dated exactly at the deadline ends a zero settlement's hold
-#: (CS54): the hold ends at or after the deadline.
-DEADLINE_READING = {"inclusive": True}
+#: Whether a record dated exactly at the deadline ends a zero settlement's hold, by
+#: text: under the published text the hold ends at or after the deadline (-04
+#: Section 5.9, "at or after the held entry's deadline", CS54); under the proposed
+#: text only a record dated after it ends the hold (CS55). A test sets one entry to
+#: ask what a reader with the other boundary does.
+DEADLINE_INCLUSIVE = {TEXT_PUBLISHED: True, TEXT_PROPOSED_05: False}
 
 
-def _hold_ended(later: dict[str, Any], deadline: datetime.datetime) -> bool:
+def _hold_ended(later: dict[str, Any], deadline: datetime.datetime, text: str) -> bool:
     moment = _instant(later["decision"]["reportedAt"])
-    return moment >= deadline if DEADLINE_READING["inclusive"] else moment > deadline
+    return moment >= deadline if DEADLINE_INCLUSIVE[text] else moment > deadline
 
 
-def _set_unexpired_hold(group: list[dict[str, Any]]) -> bool:
+def _set_unexpired_hold(group: list[dict[str, Any]], text: str = TEXT_PUBLISHED) -> bool:
     """The hold of an operation that settled 0 ends only when a later record of
     the ledger is at or after the held entry's deadline, or a record of that
     operation shows occurred. A record before the deadline that no longer holds
@@ -2490,17 +2545,22 @@ def _set_unexpired_hold(group: list[dict[str, Any]]) -> bool:
         for later in group:
             if later is settling or _revision(later) <= _revision(settling):
                 continue
-            if key not in _held_keys(later) and not _hold_ended(later, deadline):
+            if key not in _held_keys(later) and not _hold_ended(later, deadline, text):
                 return True
     return False
 
 
-SET_RULES: list[tuple[str, str, Callable[[list[dict[str, Any]]], bool]]] = [
-    ("stale-revision", "consumption-set-stale-revision", _set_stale_revision),
-    ("release-unshown", "consumption-set-release-unshown", _set_release_unshown),
-    ("asset-mismatch", "consumption-set-asset-mismatch", _set_asset_mismatch),
+#: Each set check takes the group and the text; only the hold's deadline reads the text.
+SET_RULES: list[tuple[str, str, Callable[[list[dict[str, Any]], str], bool]]] = [
+    ("stale-revision", "consumption-set-stale-revision", lambda g, _t: _set_stale_revision(g)),
+    ("release-unshown", "consumption-set-release-unshown", lambda g, _t: _set_release_unshown(g)),
+    ("asset-mismatch", "consumption-set-asset-mismatch", lambda g, _t: _set_asset_mismatch(g)),
     ("unexpired-hold", "consumption-set-release-unshown", _set_unexpired_hold),
-    ("settled-uncounted", "consumption-set-settled-uncounted", _set_settled_uncounted),
+    (
+        "settled-uncounted",
+        "consumption-set-settled-uncounted",
+        lambda g, _t: _set_settled_uncounted(g),
+    ),
 ]
 
 
@@ -2595,14 +2655,14 @@ def consumption_groups(predicates: list[dict[str, Any]]) -> list[list[dict[str, 
 
 
 def consumption_set_findings(
-    predicates: list[dict[str, Any]], *, disabled: str | None = None
+    predicates: list[dict[str, Any]], *, disabled: str | None = None, text: str = TEXT_PUBLISHED
 ) -> SetReport:
     """Judge records that carry consumption, grouped by ledger
     (``consumption_groups``). A set is malformed on the first check, in
     SET_RULES order, that any group fails."""
     groups = consumption_groups(predicates)
     for name, code, check in SET_RULES:
-        if name != disabled and any(check(group) for group in groups):
+        if name != disabled and any(check(group, text) for group in groups):
             return SetReport("malformed", [code])
     ledger_of = {id(pred): index for index, group in enumerate(groups) for pred in group}
     claim_on = CLAIM_READING["check"] and disabled != "retry-as-new"
@@ -2667,7 +2727,7 @@ def verify_set(
         return reports, SetReport("malformed", ["set-record-malformed"])
     payloads = [_envelope_payload(env)[1] for env in envelopes]
     predicates = [parse_statement(payload)["predicate"] for payload in payloads]
-    joint = consumption_set_findings(predicates, disabled=disabled)
+    joint = consumption_set_findings(predicates, disabled=disabled, text=policy.text)
     if joint.verdict != "valid":
         return reports, joint
     return reports, sequence_set_findings(predicates, payloads)
@@ -2700,13 +2760,24 @@ class Judged:
         return counts
 
 
-def policy_for(manifest: dict[str, Any], entry: dict[str, Any] | None = None) -> Policy:
+def text_of(entry: dict[str, Any] | None) -> str:
+    """The text one manifest entry is judged under: the proposed text for a member
+    carrying ``proposed``, the published text for every other member, whichever
+    published revision first printed its row (Section 9 of -04 scores a verifier of
+    that revision on every member labelled with it or an earlier one)."""
+    return TEXT_PROPOSED_05 if entry is not None and "proposed" in entry else TEXT_PUBLISHED
+
+
+def policy_for(
+    manifest: dict[str, Any], entry: dict[str, Any] | None = None, text: str | None = None
+) -> Policy:
     """The policy a member is judged under: the manifest's predicate type URI,
     or the member's own ``predicateType`` where it carries one (PS1 is judged by
-    a verifier configured for the v2 URI)."""
+    a verifier configured for the v2 URI), and ``text``, by default the one the
+    member is labelled with (``text_of``)."""
     key = str(manifest.get("keys", {}).get("observer", {}).get("publicKey", ""))
     configured = (entry or {}).get("predicateType", manifest.get("predicateType", ""))
-    return Policy(str(configured), key)
+    return Policy(str(configured), key, text_of(entry) if text is None else text)
 
 
 def _declared_findings(entry: dict[str, Any], report: Report) -> list[str]:
@@ -2966,21 +3037,12 @@ def judge(directory: str) -> Judged:
         return judged
     heads = tree_heads(manifest)
     for entry in entries:
+        # Each member is judged under the text it is labelled with (``text_of``):
+        # this reader implements both, so a member whose declared verdict its own
+        # text does not print fails here, a published one above all.
         identifier, kind, findings = _judge_member(
             directory, entry, policy_for(manifest, entry), heads
         )
-        if text_status(entry) == "proposed":
-            # A proposed member tests a rule no published revision states, so a
-            # verifier of the published text that differs on it has not failed:
-            # its verdicts are notes. The corpus's own claims bind whatever the
-            # text: the member's bytes and its aggregation block.
-            own = own_findings(entry, _member_bytes(directory, entry))
-            judged.notes.extend(
-                f"{identifier} (proposed text, not scored): {finding}"
-                for finding in findings
-                if finding not in own
-            )
-            findings = [finding for finding in findings if finding in own]
         judged.members.append((identifier, kind, findings))
     judged.findings.extend(_corpus_findings(directory, manifest))
     return judged
