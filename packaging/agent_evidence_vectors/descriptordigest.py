@@ -78,12 +78,10 @@ import argparse
 import base64
 import hashlib
 import json
-import math
-import re
 import shlex
 import subprocess
 import sys
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -117,14 +115,6 @@ CHECKS = (
     "digest_not_recomputed",
 )
 GAPS = ("profile_absent", "profiles_differ")
-MAX_DEPTH = 128
-# The code points RFC 7493 section 2.1 keeps out of every string: the surrogates (a lone
-# one is all a parsed string can still hold) and the 66 noncharacters.
-_NOT_IJSON = re.compile(
-    "[\ud800-\udfff\ufdd0-\ufdef"
-    + "".join(chr(plane * 0x10000 + low) for plane in range(17) for low in (0xFFFE, 0xFFFF))
-    + "]"
-)
 _HERE = Path(__file__).resolve().parent
 ROOT = (
     _HERE / "corpora" / "vectors-tool-descriptor-digest"
@@ -139,39 +129,14 @@ class NotCanonicalizable(ValueError):
     """A value the suite has no RFC 8785 form for."""
 
 
-def _walk(node: Any) -> Iterator[tuple[Any, int]]:
-    """Every value and member name in a parsed record with the number of containers
-    it sits in, itself included. Iterative, so no record overflows the stack.
-
-    A list of pairs read by :func:`load_record` is an object as spelled, so a member
-    a later one of the same name would hide is walked too."""
-    stack: list[tuple[Any, int]] = [(node, 0)]
-    while stack:
-        value, depth = stack.pop()
-        if isinstance(value, dict):
-            depth += 1
-            stack.extend((item, depth) for pair in value.items() for item in pair)
-        elif isinstance(value, _Pairs):
-            depth += 1
-            stack.extend((item, depth) for pair in value for item in pair)
-        elif isinstance(value, list):
-            depth += 1
-            stack.extend((item, depth) for item in value)
-        yield value, depth
-
-
 def _strings_are_ijson(node: Any) -> bool:
-    return not any(isinstance(v, str) and _NOT_IJSON.search(v) for v, _ in _walk(node))
-
-
-class _Pairs(list):  # type: ignore[type-arg]
-    """One object's members as spelled, repeated ones included."""
+    return not any(
+        isinstance(v, str) and strictjson.NOT_IJSON.search(v) for v, _ in strictjson.walk(node)
+    )
 
 
 def _unheld(token: str) -> Decimal:
-    """A number token as an exact value."""
-    if not math.isfinite(float(token)):
-        raise strictjson.NotStrictJson(f"number {token[:40]} is past the range of a double", "", 0)
+    """A number token as an exact value. check_record has refused one past a double."""
     try:
         return Decimal(token)
     except ArithmeticError:
@@ -189,18 +154,8 @@ def parse_record(text: str) -> Any:
     a replacement character cannot apply faithfully.
     """
     try:
-        spelled = json.loads(
-            text,
-            object_pairs_hook=_Pairs,
-            parse_constant=strictjson.refuse_constant,
-            parse_int=str,
-            parse_float=str,
-        )
-    except RecursionError as exc:
-        raise strictjson.NotStrictJson("nested past the parser's stack", text, 0) from exc
-    if any(depth > MAX_DEPTH for _, depth in _walk(spelled)):
-        raise strictjson.NotStrictJson(f"nested deeper than {MAX_DEPTH}", text, 0)
-    if not _strings_are_ijson(spelled):
+        strictjson.check_record(text)
+    except strictjson.NotIJsonText:
         # judge() is told by the type, not by walking the dict: the string may sit in a
         # member that a later one of the same name hides.
         return _NotIJson(_members(json.loads(text, parse_int=float, parse_float=float)))
@@ -220,7 +175,7 @@ def _admitted(node: Any) -> Any:
     if node is None or isinstance(node, bool):
         return node
     if isinstance(node, str):
-        if _NOT_IJSON.search(node):
+        if strictjson.NOT_IJSON.search(node):
             raise NotCanonicalizable("a string that is not I-JSON")
         return node
     if isinstance(node, int | float | Decimal):
@@ -268,18 +223,30 @@ def _sides(record: Any) -> list[dict[str, Any]]:
     return [_members(_members(record).get(name)) for name in ("pin", "observation")]
 
 
+def _ijson_text(value: Any) -> bool:
+    """A string that is I-JSON text, which every reader holds as the same code points."""
+    return isinstance(value, str) and not strictjson.NOT_IJSON.search(value)
+
+
 def _stated_profile(side: dict[str, Any]) -> str:
     if "profile" not in side:
         return "absent"
     profile = side["profile"]
-    return profile if isinstance(profile, str) else "not-a-string"
+    if not isinstance(profile, str):
+        return "not-a-string"
+    # A string that is not I-JSON text has no bytes two readers agree on: Go's decoder
+    # holds a lone surrogate as U+FFFD. It is kept as one token instead.
+    return profile if _ijson_text(profile) else "not-ijson"
 
 
 def retained(record: Any) -> dict[str, str]:
-    """The two profiles and whether two stated digests are equal, as a verifier keeps them."""
+    """The two profiles and whether two stated digests are equal, as a verifier keeps them.
+
+    Two digests are equal only when both are I-JSON text: ``"\\ud800"`` and ``"\\udc00"``
+    are different strings that a decoder replacing lone surrogates reads as the same."""
     pin, observation = _sides(record)
     digests = [pin.get("digest"), observation.get("digest")]
-    equal = all(isinstance(d, str) for d in digests) and digests[0] == digests[1]
+    equal = all(_ijson_text(d) for d in digests) and digests[0] == digests[1]
     return {
         "digestsEqual": "true" if equal else "false",
         "observation": _stated_profile(observation),

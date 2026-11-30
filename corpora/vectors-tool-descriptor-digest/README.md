@@ -71,6 +71,13 @@ are a `match`, including when a member the profile does not cover changed. So `m
 record. One member carries property keys on both sides of the UTF-16 surrogate range, which
 RFC 8785 sorts opposite to code point order.
 
+Each manifest row also declares what a verifier retains: each side's stated profile and whether
+the two stated digests are equal (`digestsEqual`). A side with no `profile` member retains
+`absent`, one whose profile is not a string retains `not-a-string`, and one whose profile is a
+string that is not I-JSON text retains `not-ijson`, because readers do not hold such a string
+alike (one decoder keeps a lone surrogate, another replaces it with U+FFFD). For the same
+reason, two digests are equal only when both are I-JSON strings with the same code points.
+
 Two members come from one recorded change in a published dataset of MCP tool-list changes
 (Zenodo 10.5281/zenodo.23512760, change 5206, a server's tool list observed on 2026-09-28): one
 tool whose description was rewritten, and the unchanged tool beside it. The change rewrote the

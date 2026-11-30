@@ -1,6 +1,7 @@
 package corpusreaders
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
@@ -65,12 +66,16 @@ type ddVector struct {
 
 // ddSide is one side of a record. profile and digest are nil, and descriptor is
 // nil, when the member is absent or is not of the type the side needs; named says
-// whether a profile member is there at all.
+// whether a profile member is there at all. profileNotIJSON and digestNotIJSON say
+// that the member is a string which is not I-JSON text: encoding/json holds a lone
+// surrogate as U+FFFD, so the decoded value is not what the record spells.
 type ddSide struct {
-	named      bool
-	profile    *string
-	digest     *string
-	descriptor rawObject
+	named           bool
+	profile         *string
+	profileNotIJSON bool
+	digest          *string
+	digestNotIJSON  bool
+	descriptor      rawObject
 }
 
 type ddRecord struct {
@@ -87,9 +92,11 @@ func ddReadSide(raw json.RawMessage) ddSide {
 	side.named = named
 	if text, ok := stringOf(profile); ok {
 		side.profile = &text
+		side.profileNotIJSON = aee.CheckIJSON(bytes.TrimSpace(profile)) != nil
 	}
 	if text, ok := stringOf(members["digest"]); ok {
 		side.digest = &text
+		side.digestNotIJSON = aee.CheckIJSON(bytes.TrimSpace(members["digest"])) != nil
 	}
 	side.descriptor, _ = objectOf(members["descriptor"])
 	return side
@@ -159,12 +166,17 @@ func ddStated(s ddSide) string {
 		return "absent"
 	case s.profile == nil:
 		return "not-a-string"
+	case s.profileNotIJSON:
+		return "not-ijson"
 	}
 	return *s.profile
 }
 
+// ddSameDigest says whether both digests are I-JSON strings and equal. Two strings
+// that are not I-JSON text are never equal: "\ud800" and "\udc00" differ, and both
+// decode to U+FFFD.
 func ddSameDigest(a, b ddSide) bool {
-	return a.digest != nil && b.digest != nil && *a.digest == *b.digest
+	return a.digest != nil && b.digest != nil && !a.digestNotIJSON && !b.digestNotIJSON && *a.digest == *b.digest
 }
 
 func ddRetain(r ddRecord) ddRetained {

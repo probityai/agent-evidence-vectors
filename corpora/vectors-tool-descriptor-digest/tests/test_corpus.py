@@ -280,6 +280,7 @@ UNREADABLE = {
     "NaN": b'{"pin": NaN}',
     "a number past a double": b'{"pin": 1e400}',
     "an integer past a double": b'{"pin": 1' + b"0" * 5000 + b"}",
+    "an integer past a double within the digit limit": b'{"pin": 1' + b"0" * 400 + b"}",
     "nesting past the bound": b"[" * 129 + b"]" * 129,
     "nesting past the interpreter's stack": b"[" * 200000,
 }
@@ -383,3 +384,35 @@ def test_a_string_that_is_not_ijson_is_refused_wherever_it_sits(text: str) -> No
 def test_the_encoder_refuses_a_string_that_is_not_ijson(value: object) -> None:
     with pytest.raises(reader.NotCanonicalizable):
         reader.jcs(value)
+
+
+# A stated profile, or a digest, that is not I-JSON text has no value two readers hold
+# alike: Go's decoder reads a lone surrogate as U+FFFD. The profile is kept as one token,
+# and such digests are never equal.
+NOT_IJSON_STRINGS = ['"\\ud800"', '"\\udc00x"', '"\\ud800\\ud800"', '"\ufdd0"', '"\\ufdd0"',
+                     '"\\ud83f\\udffe"', '"\U0001fffe"', '"\\uffff"']
+
+
+def _with_side_member(member: str, pin: str, observation: str) -> str:
+    record = json.loads((ROOT / "cases" / "match-descriptor-unchanged" / "record.json").read_text())
+    record["pin"][member] = "PIN-SLOT"
+    record["observation"][member] = "OBSERVATION-SLOT"
+    return json.dumps(record).replace('"PIN-SLOT"', pin).replace('"OBSERVATION-SLOT"', observation)
+
+
+@pytest.mark.parametrize("literal", NOT_IJSON_STRINGS)
+def test_a_profile_that_is_not_ijson_is_retained_as_one_token(literal: str) -> None:
+    record = reader.parse_record(_with_side_member("profile", literal, '"x"'))
+    assert reader.judge(record) == {"decision": "refused", "reason": "record_not_ijson"}
+    assert reader.retained(record)["pin"] == "not-ijson"
+    assert reader.retained(record)["observation"] == "x"
+
+
+@pytest.mark.parametrize(
+    ("pin", "observation"),
+    [('"\\ud800"', '"\\udc00"'), ('"\\ud800"', '"\\ud800"'), ('"\\ud800"', '"\\ufffd"'),
+     ('"\\ufdd0"', '"\\ufdd0"')],
+)
+def test_digests_that_are_not_ijson_are_never_equal(pin: str, observation: str) -> None:
+    record = reader.parse_record(_with_side_member("digest", pin, observation))
+    assert reader.retained(record)["digestsEqual"] == "false"
