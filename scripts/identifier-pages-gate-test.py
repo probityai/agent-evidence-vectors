@@ -100,33 +100,42 @@ def helper_keeps_types() -> str | None:
 
 
 def transient_answers_are_asked_again() -> str | None:
-    """One busy answer does not fail the live check; an answer that stays wrong still does."""
+    """One busy answer does not fail the live check; an answer that stays wrong still does.
+
+    Each transient status is a case of its own, so dropping one from the set fails here, and the
+    waits are compared with the written schedule, so a retry that stops waiting fails too.
+    """
     spec = importlib.util.spec_from_file_location("identifier_pages_gate", GATE)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     stalled = "the request did not complete (timed out)"
-    cases: tuple[tuple[list[int | str], int | str, int], ...] = (
-        ([503, 200], 200, 2),
-        ([stalled, 429, 200], 200, 3),
-        ([503, 503, 503, 503, 200], 503, 4),
-        ([stalled] * 5, stalled, 4),
-        ([404, 200], 404, 1),
-        ([200, 503], 200, 1),
+    cases: tuple[tuple[list[int | str], int | str, list[float]], ...] = (
+        ([503, 200], 200, [2.0]),
+        ([500, 200], 200, [2.0]),
+        ([502, 200], 200, [2.0]),
+        ([504, 200], 200, [2.0]),
+        ([stalled, 429, 200], 200, [2.0, 5.0]),
+        ([500, 502, 504, 200], 200, [2.0, 5.0, 10.0]),
+        ([503, 503, 503, 503, 200], 503, [2.0, 5.0, 10.0]),
+        ([stalled] * 5, stalled, [2.0, 5.0, 10.0]),
+        ([502, 404, 200], 404, [2.0]),
+        ([404, 200], 404, []),
+        ([200, 503], 200, []),
     )
-    for answers, want, asked in cases:
-        got, used, waits = replay(module.settled_status, answers)
-        if (got, used, waits) != (want, asked, asked - 1):
-            return f"answers {answers} gave {got!r} after {used} request(s) and {waits} wait(s)"
+    for answers, want, delays in cases:
+        got, used, waited = replay(module.settled_status, answers)
+        if (got, used, waited) != (want, len(delays) + 1, delays):
+            return f"answers {answers} gave {got!r} after {used} request(s) and waits {waited}"
     return None
 
 
-def replay(settled: Any, answers: list[int | str]) -> tuple[int | str, int, int]:
-    """The settled answer for a host that gives ``answers`` in turn, with requests and waits."""
+def replay(settled: Any, answers: list[int | str]) -> tuple[int | str, int, list[float]]:
+    """The settled answer for a host that gives ``answers`` in turn, the requests and the waits."""
     left = list(answers)
     waited: list[float] = []
     got: int | str = settled(HOST, lambda _url: left.pop(0), waited.append)
-    return got, len(answers) - len(left), len(waited)
+    return got, len(answers) - len(left), waited
 
 
 def in_process_checks() -> list[str]:
