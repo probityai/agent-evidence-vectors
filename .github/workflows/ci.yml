@@ -1443,9 +1443,13 @@ jobs:
       # An outside implementation that publishes an index of its runs names a suite
       # commit per record. The same question applies to each: would a fresh clone of
       # this repository carry it, and does its cited tag still point where the
-      # record says. An index that cannot be fetched exits 2 and fails the step.
+      # record says. The index is read at one commit of the other project, so this
+      # job's result changes only when this repository changes; reading a newer
+      # index is a change to this line, and scripts/suite-commit-gate-test.py
+      # refuses a branch name here. An index that cannot be fetched or yields no
+      # commit exits 2 and fails the step.
       - name: every suite commit an outside index cites is reachable in a clone
-        run: python3 scripts/suite-commit-gate.py --index https://raw.githubusercontent.com/Rul1an/aee-checker/main/reports/INDEX.json
+        run: python3 scripts/suite-commit-gate.py --index https://raw.githubusercontent.com/Rul1an/aee-checker/e4d03fedaa45be14e2c5963db63489704d24f159/reports/INDEX.json
       # The two files that decide how this corpus is cited carried an author, an
       # address and an identifier that nothing read back. They were correct when
       # written and checked by nothing afterwards, which is indistinguishable

@@ -41,10 +41,20 @@ the shape of ``reports/INDEX.json`` in an implementation's repository: a
 ``records`` list whose rows carry ``suiteCommit`` and, for a record made before
 the rewrite, ``suiteCommitBeforeRewrite``. Every non-null ``suiteCommit`` must
 pass the same reachability test, and when a row also names its pre-rewrite ID,
-the tag ``cited/<first seven characters of that ID>``, if it exists, must point
-at the row's ``suiteCommit``, so a cited tag that was moved is refused. An index
-that cannot be read or has no ``records`` list is a gate that did not run (exit
-2), never an empty pass.
+the tag ``cited/<first seven characters of that ID>`` must exist and point at
+the row's ``suiteCommit``, so a cited tag that was moved or never pushed is
+refused. A row whose pre-rewrite value is not a commit ID is refused too.
+
+A gate that checked nothing did not run. Each of these is exit 2, never a pass:
+a file that cannot be read or is not strict JSON (a repeated member included), an
+index with no ``records`` list, a row that is not an object or has no
+``suiteCommit`` member (null is a stated "no commit"; a missing member is a shape
+this gate does not read, such as a renamed key), and an index, a run ledger or a
+rewrite map that yields no commit to check. Any other failure of the gate itself
+is exit 2 as well: exit 1 means only that a cited commit failed the test.
+
+A cited ID, full or short, must be a prefix of the commit it resolves to, so the
+ID of an annotated tag object is not accepted as the ID of the commit it tags.
 
 What it does not catch: a commit ID cited somewhere this repository does not
 record. The map lists the IDs found in public records when it was written, and
@@ -58,6 +68,7 @@ clone cannot answer.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import re
@@ -71,7 +82,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 LEDGER = Path("docs") / "INDEPENDENT-RUNS.json"
 REWRITE_MAP = Path("docs") / "REWRITE-MAP-2026-09-18.json"
 DEFAULT_REF = "refs/remotes/origin/main"
-HEX = re.compile(r"^[0-9a-f]{7,40}$")
+HEX = re.compile(r"[0-9a-f]{7,40}")
 
 
 class CannotAnswer(Exception):
@@ -98,10 +109,15 @@ def check_clone(repo: Path) -> None:
 
 
 def resolve(repo: Path, cited: str) -> str | None:
-    if not HEX.match(cited):
-        return None
+    """The full ID of the commit ``cited`` is an ID of, or None.
+
+    ``^{commit}`` peels a tag object, and ``rev-parse`` also reads a ref name that
+    happens to be hexadecimal; neither is a commit ID, and both resolve to a commit
+    whose ID does not start with what was cited.
+    """
     done = git(repo, "rev-parse", "-q", "--verify", f"{cited}^{{commit}}")
-    return done.stdout.strip() if done.returncode == 0 else None
+    full = done.stdout.strip()
+    return full if done.returncode == 0 and full.startswith(cited) else None
 
 
 def reachable(repo: Path, commit: str) -> bool:
@@ -114,9 +130,13 @@ def reachable(repo: Path, commit: str) -> bool:
     return bool(done.stdout.strip())
 
 
+def is_commit_id(cited: Any) -> bool:
+    return isinstance(cited, str) and HEX.fullmatch(cited) is not None
+
+
 def commit_failure(repo: Path, where: str, cited: Any) -> tuple[str | None, str | None]:
     """Return (full ID, failure). Exactly one of the two is None."""
-    if not isinstance(cited, str) or not HEX.match(cited):
+    if not is_commit_id(cited):
         return None, f"{where}: {cited!r} is not a commit ID"
     full = resolve(repo, cited)
     if full is None:
@@ -133,12 +153,38 @@ def commit_failure(repo: Path, where: str, cited: Any) -> tuple[str | None, str 
     return full, None
 
 
+def cited_rows(source: str, name: str, rows: Any) -> list[tuple[str, dict[str, Any]]]:
+    """Every row of one list that cites suite commits, each an object, or CannotAnswer."""
+    if not isinstance(rows, list):
+        raise CannotAnswer(f"{source} has no {name} list")
+    out = []
+    for position, row in enumerate(rows):
+        if not isinstance(row, dict):
+            raise CannotAnswer(f"{source} {name}[{position}] is not an object")
+        out.append((f"{source} {name}[{position}]", row))
+    return out
+
+
+def suite_commits(rows: list[tuple[str, dict[str, Any]]]) -> list[tuple[str, dict[str, Any]]]:
+    """The rows that name a suite commit. A null says there is none; a row without the
+    member is a shape this gate does not read, so the gate cannot answer for it."""
+    for where, row in rows:
+        if "suiteCommit" not in row:
+            raise CannotAnswer(f"{where} has no suiteCommit member")
+    return [(where, row) for where, row in rows if row["suiteCommit"] is not None]
+
+
+def checked_some(source: str, found: list[Any]) -> None:
+    if not found:
+        raise CannotAnswer(f"{source} yields no commit to check")
+
+
 def ledger_commits(ledger: dict[str, Any]) -> list[tuple[str, Any]]:
     out = []
     for group in ("runs", "attempts"):
-        for index, row in enumerate(ledger.get(group, [])):
-            if row.get("suiteCommit") is not None:
-                out.append((f"{LEDGER.as_posix()} {group}[{index}]", row["suiteCommit"]))
+        rows = cited_rows(LEDGER.as_posix(), group, ledger.get(group))
+        out += [(where, row["suiteCommit"]) for where, row in suite_commits(rows)]
+    checked_some(LEDGER.as_posix(), out)
     return out
 
 
@@ -153,9 +199,9 @@ def tag_failure(repo: Path, where: str, tag: str, full: str) -> str | None:
 
 def map_failures(repo: Path, rewrite_map: dict[str, Any]) -> tuple[int, list[str]]:
     failures = []
-    rows = rewrite_map.get("commits", [])
-    for index, row in enumerate(rows):
-        where = f"{REWRITE_MAP.as_posix()} commits[{index}]"
+    rows = cited_rows(REWRITE_MAP.as_posix(), "commits", rewrite_map.get("commits"))
+    checked_some(REWRITE_MAP.as_posix(), rows)
+    for where, row in rows:
         full, failure = commit_failure(repo, where, row.get("rewritten"))
         if failure:
             failures.append(failure)
@@ -164,53 +210,77 @@ def map_failures(repo: Path, rewrite_map: dict[str, Any]) -> tuple[int, list[str
     return len(rows), failures
 
 
+def _refuse_repeated(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out = dict(pairs)
+    if len(out) != len(pairs):
+        raise ValueError("an object names one member twice")
+    return out
+
+
+def _refuse_constant(name: str) -> Any:
+    raise ValueError(f"{name} is not a JSON number")
+
+
+def strict_object(source: str, raw: bytes) -> dict[str, Any]:
+    """One JSON object, read strictly: a reader that keeps the last of two members
+    would check one list while another reader reads the other."""
+    try:
+        loaded = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=_refuse_repeated,
+            parse_constant=_refuse_constant,
+        )
+    except (ValueError, RecursionError) as why:
+        raise CannotAnswer(f"{source} cannot be read: {why}") from why
+    if not isinstance(loaded, dict):
+        raise CannotAnswer(f"{source} is not a JSON object")
+    return loaded
+
+
 def load(repo: Path, rel: Path) -> dict[str, Any]:
     path = repo / rel
     if not path.is_file():
         raise CannotAnswer(f"{rel.as_posix()} is missing")
-    loaded: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-    return loaded
+    return strict_object(rel.as_posix(), path.read_bytes())
 
 
-def read_index(source: str) -> list[dict[str, Any]]:
+def read_index(source: str) -> list[tuple[str, dict[str, Any]]]:
     """The rows of an outside implementation's INDEX.json, from a path or a URL."""
     try:
         if "://" in source:
             with urllib.request.urlopen(source, timeout=30) as response:  # noqa: S310
-                raw = response.read().decode("utf-8")
+                raw = response.read()
         else:
-            raw = Path(source).read_text(encoding="utf-8")
-        loaded = json.loads(raw)
-    except (OSError, ValueError) as why:
+            raw = Path(source).read_bytes()
+    except (OSError, ValueError, http.client.HTTPException) as why:
         raise CannotAnswer(f"index {source} cannot be read: {why}") from why
-    rows = loaded.get("records") if isinstance(loaded, dict) else None
-    if not isinstance(rows, list) or not rows:
-        raise CannotAnswer(f"index {source} has no records list")
-    return [row for row in rows if isinstance(row, dict)]
+    rows = strict_object(f"index {source}", raw).get("records")
+    return cited_rows(source, "records", rows)
+
+
+def cited_tag_failure(repo: Path, where: str, row: dict[str, Any], full: str) -> str | None:
+    """The tag a row's pre-rewrite ID names must exist and hold the row's commit."""
+    old = row.get("suiteCommitBeforeRewrite")
+    if old is None:
+        return None
+    if not is_commit_id(old):
+        return f"{where}: suiteCommitBeforeRewrite {old!r} is not a commit ID"
+    return tag_failure(repo, where, f"cited/{old[:7]}", full)
 
 
 def index_failures(repo: Path, source: str) -> tuple[int, list[str]]:
     """Failures of every suiteCommit in one index, and how many were checked."""
     failures: list[str] = []
-    checked = 0
-    for position, row in enumerate(read_index(source)):
-        if row.get("suiteCommit") is None:
-            continue
-        checked += 1
-        where = f"{source} records[{position}] ({row.get('file', 'no file name')})"
+    cited = suite_commits(read_index(source))
+    checked_some(f"index {source}", cited)
+    for place, row in cited:
+        where = f"{place} ({row.get('file', 'no file name')})"
         full, failure = commit_failure(repo, where, row["suiteCommit"])
+        if full is not None:
+            failure = cited_tag_failure(repo, where, row, full)
         if failure:
             failures.append(failure)
-            continue
-        old = row.get("suiteCommitBeforeRewrite")
-        if full is not None and isinstance(old, str) and HEX.match(old):
-            tag = f"cited/{old[:7]}"
-            exists = git(repo, "rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}")
-            if exists.returncode == 0 and exists.stdout.strip() != full:
-                failures.append(
-                    f"{where}: tag {tag} points at {exists.stdout.strip()}, not {full}"
-                )
-    return checked, failures
+    return len(cited), failures
 
 
 def check(repo: Path, indexes: list[str] | None = None) -> int:
@@ -227,8 +297,9 @@ def check(repo: Path, indexes: list[str] | None = None) -> int:
             count, found = index_failures(repo, source)
             indexed += count
             index_more += found
-    except CannotAnswer as why:
-        print(f"suite-commit gate did not run: {why}", file=sys.stderr)
+    except Exception as why:  # every fault of the gate itself, not only CannotAnswer
+        fault = "" if isinstance(why, CannotAnswer) else f"{type(why).__name__}: "
+        print(f"suite-commit gate did not run: {fault}{why}", file=sys.stderr)
         return 2
     failures += more + index_more
     if failures:
