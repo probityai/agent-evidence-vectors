@@ -32,7 +32,25 @@ to `X16` are -03 members that -04 prints). A proposed member carries
 `proposed`, naming the next revision its rule is proposed for and the proposed
 text under [`docs/proposals/`](../../docs/proposals/), and no `draftRevision`,
 because no published revision states the rule it tests. `textCounts` gives the
-split: 235 published and 0 proposed at this commit.
+split: 235 published and 26 proposed at this commit. The reference readers (Python
+and Go) judge a published member under the latest published text and a proposed
+member under the proposed text, and the generator refuses a published member
+whose declared verdict is not the one the latest published text prints: its
+Appendix B row, or the sentence that names a member open.
+
+**Correction to v0.39.0.** Release v0.39.0 declared `FR2` malformed and `PS1b`
+valid, the readings of the freshness boundary proposed for revision 05
+([proposed text](../../docs/proposals/audit-record-04-evaluated-at.md)), while
+both kept their published labels. The published text says otherwise: Section
+5.4 of -04 says "an age equal to maxAge is fresh (vector FR2)", its Appendix B
+prints `FR2` as valid, and the same section says both `valid` and `malformed`
+are conforming verdicts for `PS1b`. The member bytes never changed. This
+release restores both to what v0.38.0 declared (`FR2` valid, `PS1b` open with
+two readings), and the proposed boundary is tested on bytes of its own: `FR28`
+(`FR2` as a record of its own, malformed under the proposed text) and `PS1c`
+(`PS1b` as a record of its own, valid under the proposed text), both labelled
+proposed. A verifier of the published text scored against v0.39.0 should score
+`FR2` and `PS1b` against this release instead.
 
 [Revision 04](https://datatracker.ietf.org/doc/draft-gilda-audit-agent-audit-record/04/)
 was published on 19 November 2026, and its Appendix B prints all 68 members
