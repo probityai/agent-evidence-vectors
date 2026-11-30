@@ -61,6 +61,35 @@ mkdir -p "$repo/.githooks" "$repo/scripts"
 cp "$hook" "$repo/.githooks/pre-push"
 chmod +x "$repo/.githooks/pre-push"
 
+# The hook reads every other guard from the pushed revision too and refuses a
+# push that lacks one, so the throwaway repository carries each of them. They
+# are stand-ins that pass, except the secret scan, which is this repository's
+# own (with its rules and its tool fetcher): only the workflow gate's answer
+# varies between the cases, so only it can decide one.
+here="$(cd "$(dirname "$0")/.." && pwd -P)"
+printf 'import sys\nsys.stdin.read()\nsys.exit(0)\n' >"$repo/scripts/pre-push-identity-scan.py"
+printf 'import sys\nsys.exit(0)\n' >"$repo/scripts/push-hygiene.py"
+printf 'import sys\nsys.exit(0)\n' >"$repo/scripts/runner-labels-gate.py"
+cp "$here/scripts/secret-scan.sh" "$repo/scripts/secret-scan.sh"
+cp "$here/scripts/fetch-tool.py" "$repo/scripts/fetch-tool.py"
+cp "$here/.gitleaks.toml" "$repo/.gitleaks.toml"
+cp "$here/.githooks/commit-msg" "$repo/.githooks/commit-msg"
+chmod +x "$repo/.githooks/commit-msg"
+chmod +x "$repo/scripts/secret-scan.sh"
+# The `local` venue syncs the pushed revision's locked environment before it
+# runs the gate, so the fixture is a project with no dependencies and its lock.
+cat >"$repo/pyproject.toml" <<'TOML'
+[project]
+name = "prepush-isolation-fixture"
+version = "0"
+requires-python = ">=3.13"
+
+[project.optional-dependencies]
+dev = []
+TOML
+(cd "$repo" && uv lock -q --python 3.13)
+printf '.venv/\n' >"$repo/.gitignore"
+
 cat >"$repo/scripts/workflow-steps-gate.py" <<'PY'
 #!/usr/bin/env python3
 """Stand-in gate: passes when MARKER says OK, and says which tree it read."""
@@ -73,13 +102,26 @@ print(f"GATE-SAW: {marker}")
 sys.exit(0 if marker == "OK" else 1)
 PY
 
+# The hook judges the commit messages a push adds against the published base,
+# so the guards above go in as that base, on a local bare origin. Nothing is
+# ever pushed to it after this.
+git -C "$repo" add -A
+git -C "$repo" commit -q --no-verify -m "test: add the guards the hook reads"
+git init -q --bare "$work/origin.git"
+git -C "$repo" remote add origin "$work/origin.git"
+git -C "$repo" push -q --no-verify origin HEAD:refs/heads/main
+git -C "$repo" fetch -q origin
+
 commit_marker() {
 	printf '%s\n' "$1" >"$repo/MARKER"
 	git -C "$repo" add -A
-	git -C "$repo" commit -q -m "marker: $1"
+	git -C "$repo" commit -q --no-verify -m "test: set the marker to $1"
 	git -C "$repo" rev-parse HEAD
 }
 
+# The isolated checkout is the `local` venue's step; the default `leak` venue
+# runs only the leak checks and never checks out the pushed revision, so the
+# cases below would prove nothing under it.
 # Run the hook the way git runs it: at the top of the working tree, with the
 # repository environment exported, the remote name and URL in argv, and one
 # protocol line per ref on stdin. Exporting GIT_DIR and friends is not
@@ -93,6 +135,7 @@ run_hook() {
 			GIT_DIR="$repo/.git" \
 			GIT_WORK_TREE="$repo" \
 			GIT_INDEX_FILE="$repo/.git/index" \
+			AEV_PRE_PUSH_VENUE=local \
 			./.githooks/pre-push origin "file://$repo" 2>&1
 	)"
 	rc=$?
