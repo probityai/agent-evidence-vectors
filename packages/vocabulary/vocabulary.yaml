@@ -171,6 +171,34 @@ meta:
     response_function, control_failure_posture, response_decision and
     witness_scope and does not redefine them. The incident_response section also
     adds the notification value to response_function.
+    Version 0.10.0 adds, beside the sections named in purpose above, two
+    things that are proposed and list no issuer. known_from, in
+    evidence_dimensions, is the earliest time a named party is recorded as
+    knowing of an event, with the precision of that time and the record that
+    dates it; read against the occurred time it gives that party's
+    knowledge lag, and vectors/known-from holds 63 synthetic cases for it,
+    42 of them refusals. At every precision they include a window that ends
+    exactly at the end of year 9999, which is accepted, and the first that
+    ends past it, which is refused: one second past at second precision, and
+    one minute past, the least an offset in whole minutes allows, at every
+    other. They include, at every precision, a window that starts before year 0001,
+    refused: one second before at second precision, one minute before at the
+    others. Times spelled in year 0000 that fall in year 0001 in UTC are
+    accepted, and so is 29 February in 2000 and 2028; 29 February 1900 is
+    refused. evidence_state
+    gains entry_conditions, one per code, beside its value_definitions, of
+    which ES2 and ES3 now say a threshold is met, to match the code a
+    reader derives (a count equal to the threshold is ES3), and its check
+    now states the three contradictory observations a verifier refuses
+    before it derives a code and that a declared threshold is at least one.
+    registry.json and the term pages now carry each term's check beside its
+    definition. No published identifier moved. vectors-evidence-state gains
+    three cases: two at the threshold, allow-es3-at-threshold and
+    reject-es2-at-threshold, which a reader that takes ES3 only above the
+    threshold passed before and fails now, and reject-threshold-zero, which
+    a reader that accepts a threshold of zero fails. It changes no other
+    case's record, and one case description now says meeting a threshold
+    where it said past one.
   opencre_links: >
     A term whose definition states a requirement that one of OpenCRE's Common
     Requirements organizes carries an opencre list. Each item names the CRE by
@@ -337,6 +365,70 @@ evidence_dimensions:
       afterwards from what was left behind. Without this field a consumer has no
       way to tell which they are holding, and the two carry very different
       weight when the executed party had an interest in the answer.
+
+  known_from:
+    status: proposed
+    criticality: critical
+    review_by: "2027-05-28"
+    values: null
+    definition: >
+      The earliest time a named party is recorded as knowing of an event, or
+      of a statement about it, with the precision of that time and the source
+      that dates it. It is always relative to one party: an incident has as
+      many known_from times as it has parties, where a database's transaction
+      time is one system's clock. Read against the event's occurred time, it
+      gives that party's knowledge lag. A record carries one entry per party,
+      each with party (who knew), at (the start of the time, an RFC 3339
+      timestamp in whole seconds with its offset), precision (second, minute, hour, day, month
+      or year) and datedBy (the record that dates the time: the party's own
+      record, or a later statement that dates it). The event's occurred time
+      is carried the same way, as at and precision. It is not
+      observation_directness, which says whether an event was watched as it
+      happened or reconstructed afterwards; known_from says when each party
+      had it on record. No published predicate carries the field yet. A
+      verifier MUST NOT read a party with no known_from as a party that did not
+      know, nor as one that knew when the event occurred.
+    check: >
+      A verifier reads each time as the window its precision names: from at
+      to at plus one unit, where a month or a year runs to the start of the
+      next one in the same offset. It refuses a record with no entry, an
+      entry or an occurred time carrying any member besides those named, an
+      entry with no party or no datedBy, a time that is not an RFC 3339
+      timestamp in whole seconds with an upper-case T and its offset (Z or a
+      numeric offset; no leap second; a date the proleptic Gregorian calendar
+      has, so 29 February only in a year divisible by 4 and, in a year
+      divisible by 100, only when it is divisible by 400), a time whose
+      offset is -00:00, which is refused as a spelling this term does not use
+      (RFC 9557 section 2 gives Z the meaning RFC 3339 section 4.3 gave
+      -00:00, a time known in UTC with its local offset unknown, and says Z
+      should be used in its place, as ISO 8601 does not allow -00:00; Z is
+      the one spelling of it here), a precision not listed,
+      an at that does not start its unit in its own offset (a day that does
+      not start at midnight, a month that does not start on its first day),
+      and a window that, read in UTC, starts before 0001-01-01T00:00:00Z or
+      ends after 10000-01-01T00:00:00Z: read in UTC, the years 0001 to 9999
+      are in range and year 0000 is not, whatever year a time spells in its
+      own offset (0000-12-31T23:59:59-00:01 is in year 0001 in UTC), and a
+      window may end exactly at the end of year 9999. It refuses two entries for one
+      party, and an entry whose window ends at or before the occurred window
+      starts, because no party is recorded as knowing an event before it could
+      have happened. For every other entry it derives the party's knowledge
+      lag as an interval: at least the known window's start minus the occurred
+      window's end, and never below zero, and less than the known window's end
+      minus the occurred window's start.
+    source_path: "predicate.knownFrom[].{party,at,precision,datedBy}"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us records, for an event, the earliest time each named party knew of it, with its precision and dating source, in a signed record, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      A record that carries one time cannot say whether the reader holds when
+      something happened or when someone learned of it, and an incident
+      timeline assembled from later reports mixes the two. Temporal databases
+      separate valid time from transaction time, but transaction time is one
+      system's clock; an incident has a provider that detected it, an operator
+      that was told, and a public that read about it, each on its own date.
+      Naming the party, the precision and the dating source lets a reader
+      compute each party's lag without treating a date to the day as a date to
+      the minute, or a later report's date as the day the party knew.
 
   witness_scope:
     status: proposed
@@ -2139,10 +2231,20 @@ incident_response:
     value_definitions:
       ES0: "No anomaly is recorded and the coverage of the monitors that would have recorded one was not measured."
       ES1: "No anomaly is recorded and the coverage of the monitors that would have recorded one was measured."
-      ES2: "At least one anomaly is recorded and no declared change-detection threshold has been crossed."
-      ES3: "The recorded anomalies have crossed a declared change-detection threshold."
+      ES2: "At least one anomaly is recorded and no declared change-detection threshold has been met."
+      ES3: "The recorded anomalies have met or exceeded a declared change-detection threshold."
       ES4: "Propagation from one component or agent to another is observed and its pathway is not identified."
       ES5: "The propagation pathway is identified and the scope is not yet bounded with containment verified."
+      ES6: "The scope is bounded and containment is verified."
+      ES7: "Effects outside the organisation are confirmed."
+      ES8: "Containment is recorded and a restart is requested."
+    entry_conditions:
+      ES0: "None: every record meets it, so a record that meets no other code's condition is ES0."
+      ES1: "The coverage of the monitors that would have recorded an anomaly was measured."
+      ES2: "At least one anomaly is recorded."
+      ES3: "A change-detection threshold is declared and the count of recorded anomalies meets it."
+      ES4: "Propagation from one component or agent to another is observed."
+      ES5: "The propagation pathway is identified."
       ES6: "The scope is bounded and containment is verified."
       ES7: "Effects outside the organisation are confirmed."
       ES8: "Containment is recorded and a restart is requested."
@@ -2151,13 +2253,19 @@ incident_response:
       ordered from silence to a requested restart. Each code is defined only by
       what a responder can observe: whether an anomaly is recorded, whether the
       coverage of the monitors was measured, whether a change-detection
-      threshold was crossed, whether propagation and its pathway were observed,
+      threshold was met, whether propagation and its pathway were observed,
       whether the scope is bounded and containment verified, whether effects
       outside the organisation are confirmed, and whether containment is
       recorded and a restart requested. A record's state is the highest code
-      whose entry condition its observations meet. The code says what was
-      observed; it does not say what response is right, and it does not decide
-      whether a restart is admitted. It is not crosswalk_evidence_states,
+      whose entry condition its observations meet. entry_conditions states
+      each code's condition alone, the test a verifier applies in order from
+      ES8 down; value_definitions describes the state of a record at that
+      code. A record at a code meets no higher code's condition, and some
+      value_definitions name the higher condition it does not meet. The two are different texts on purpose: ES2's condition is that
+      an anomaly is recorded, while a record in state ES2 has also met no
+      declared threshold. The code says what was observed; it does not say
+      what response is right, and it does not decide whether a restart is
+      admitted. It is not crosswalk_evidence_states,
       which classes how a crosswalk filing supports a mapping (emitted,
       inferred, asserted, recomputed); evidence_state classes what is known
       about an incident. A code is cited as the term URI with the code as its
@@ -2166,11 +2274,19 @@ incident_response:
       fail-closed: an absent or unregistered value where a record requires one
       makes the statement malformed.
     check: >
-      A verifier derives the state from the record's own observations as the
-      highest code whose entry condition holds and refuses a declared code
-      that differs. ES1 is never accepted without measured coverage, so a
-      missing observation is not read as a clean one, and a declared code
-      lower than the observations support is refused as understated.
+      Before it derives a code, a verifier refuses as malformed a record
+      whose declared change-detection threshold is below one, as a threshold
+      of zero would make a record with no anomaly meet it. It then refuses
+      observations that
+      contradict each other: a
+      propagation pathway identified with no propagation observed, a
+      propagation observed with no anomaly recorded, and a containment
+      verified with no containment recorded. It then derives the state from
+      the record's own observations as the highest code whose entry
+      condition holds and refuses a declared code that differs. ES1 is never
+      accepted without measured coverage, so a missing observation is not
+      read as a clean one, and a declared code lower than the observations
+      support is refused as understated.
     source_path: "predicate.evidenceState"
     issuers_in_production: []
     promotion_trigger: "An independently maintained system that is not us emits an evidence state with the observations that ground it and files a crosswalk with evidence: emitted."

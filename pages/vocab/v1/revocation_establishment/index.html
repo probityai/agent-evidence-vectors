@@ -23,6 +23,7 @@
    },
    "skos:notation": "revocation_establishment",
    "skos:prefLabel": "revocation_establishment",
+   "skos:scopeNote": "Check: A verifier checks, in order, that the query returned an answer (query_failed otherwise), that the ledger's federation is the verifier's or a synchronisation record bridges to it (cross_federation_unsynchronised otherwise), that the statement and the checkpoint verify under the ledger's key, that the checkpoint carries a signing time and covers the end of the interval, that every event verifies and links to the one before, and that the checkpoint names the head it holds. A failure of any of these is undetermined. It then reads the events for the credential inside the interval from the ledger itself, never from the statement: one revocation makes the value recorded, whatever the statement lists; none makes it not_recorded.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -120,6 +121,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="cross_federation_unsynchronised"><code>https://w3id.org/agent-evidence/vocab/v1/revocation_establishment#cross_federation_unsynchronised</code>: The credential&#x27;s ledger belongs to a federation the verifier&#x27;s own checkpoint does not cover, and no synchronisation record bridges the two, so a missing event may only mean the federations have not yet exchanged it.</li>
 <li id="undetermined"><code>https://w3id.org/agent-evidence/vocab/v1/revocation_establishment#undetermined</code>: The record gives the verifier too little to reach another value, or fails one of its checks: a signature that does not verify, a chain that is broken, a checkpoint that stops short of the interval or carries no time. It is the fallback and is never read as not_recorded.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier checks, in order, that the query returned an answer (query_failed otherwise), that the ledger&#x27;s federation is the verifier&#x27;s or a synchronisation record bridges to it (cross_federation_unsynchronised otherwise), that the statement and the checkpoint verify under the ledger&#x27;s key, that the checkpoint carries a signing time and covers the end of the interval, that every event verifies and links to the one before, and that the checkpoint names the head it holds. A failure of any of these is undetermined. It then reads the events for the credential inside the interval from the ledger itself, never from the statement: one revocation makes the value recorded, whatever the statement lists; none makes it not_recorded.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

@@ -23,6 +23,7 @@
    },
    "skos:notation": "signing_construction",
    "skos:prefLabel": "signing_construction",
+   "skos:scopeNote": "Check: A verifier takes the construction as an input, never searches for one, refuses an unregistered construction under cases 1 and 2 of the open value rule, and states in every verdict which construction it applied. It reports the same object under two constructions as two verdicts.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -107,6 +108,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="ai_catalog_snapshot"><code>https://w3id.org/agent-evidence/vocab/v1/signing_construction#ai_catalog_snapshot</code>: ADR-0028, section on signing catalog snapshots, at the same pinned commit: the RFC 8785 canonical form of the whole catalog minus the immediate root signature.jws and additionalSignatures members, removed non-recursively, with protected typ ai-catalog+jws. Nested Trust Manifests and their signatures stay in the signed bytes.</li>
 <li id="field_whole_entry"><code>https://w3id.org/agent-evidence/vocab/v1/signing_construction#field_whole_entry</code>: Measured practice in published catalogs, defined by no normative document: the RFC 8785 canonical form of the whole catalog entry minus trustManifest.signature.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier takes the construction as an input, never searches for one, refuses an unregistered construction under cases 1 and 2 of the open value rule, and states in every verdict which construction it applied. It reports the same object under two constructions as two verdicts.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
