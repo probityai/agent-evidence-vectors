@@ -3,9 +3,10 @@
 
 The first planted input is the step that failed every merge group on 28 Nov 2026: a checkout
 of probityai/probity with no ref. Each other case plants one way a sibling's moving head can
-still reach a gating workflow (a branch, an event field, a step that runs later, a matrix that
-names a branch, a git requirement with no commit) and one form that must keep passing, so a lint
-that refused everything would fail here as surely as one that refused nothing.
+still reach a gating workflow (a branch, an event field, a step that resolves a branch, a matrix
+that leaves a combination unpinned, a ``uses:`` at a branch, a clone, an archive or an API read
+in a ``run:``) beside a form that must keep passing, so a lint that refused everything would
+fail here as surely as one that refused nothing.
 
 Usage: uv run python scripts/sibling-pins-test.py
 Exit 0 when every case holds; 1 on a summary of failures.
@@ -27,6 +28,8 @@ HERE = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("sibling_pins", HERE / "sibling-pins.py")
 assert SPEC and SPEC.loader
 SP = importlib.util.module_from_spec(SPEC)
+# dataclass looks its module up by name while the class is built.
+sys.modules[SPEC.name] = SP
 SPEC.loader.exec_module(SP)
 
 PIN = "ac88e562d7da8249af5cb4d459b091054b667253"
@@ -46,7 +49,7 @@ commit = "{OTHER}"
 """
 READ_PINS = """      - name: read the sibling pins
         id: sibling-pins
-        run: echo "probity=$(python3 scripts/sibling-pins.py get probity)" >> "$GITHUB_OUTPUT"
+        run: python3 scripts/sibling-pins.py outputs
 """
 
 
@@ -152,11 +155,52 @@ def an_unpinned_sibling_name_is_refused() -> None:
 
 
 @case
-def a_pin_read_by_an_earlier_step_of_the_job_passes() -> None:
-    steps = '- id: pin\n  run: echo commit=x >> "$GITHUB_OUTPUT"\n' + checkout(
-        "Witnessability/witnessability-research", "${{ steps.pin.outputs.commit }}"
+def a_step_that_resolves_the_head_is_not_a_pin() -> None:
+    steps = (
+        "- id: head\n  run: |\n"
+        "    sha=$(git ls-remote https://github.com/probityai/probity refs/heads/main | cut -f1)\n"
+        '    echo "sha=$sha" >> "$GITHUB_OUTPUT"\n'
+    ) + checkout("probityai/probity", "${{ steps.head.outputs.sha }}")
+    found = findings_for(steps)
+    assert any("by its clone URL" in f for f in found), found
+    assert any("steps.head.outputs.sha" in f and "not a 40-character" in f for f in found), found
+    quiet = '- id: pin\n  run: echo commit=x >> "$GITHUB_OUTPUT"\n' + checkout(
+        "probityai/probity", "${{ steps.pin.outputs.commit }}"
     )
-    assert findings_for(steps) == []
+    assert len(findings_for(quiet)) == 1, findings_for(quiet)
+
+
+@case
+def the_pins_step_runs_the_committed_command_and_nothing_else() -> None:
+    use = checkout("probityai/probity", "${{ steps.sibling-pins.outputs.probity }}")
+    base = "- id: sibling-pins\n  run: python3 scripts/sibling-pins.py outputs\n"
+    assert findings_for(base + use) == []
+    forged = (
+        '- id: sibling-pins\n  run: echo "probity=main" >> "$GITHUB_OUTPUT"\n',
+        "- id: sibling-pins\n  run: |\n    python3 scripts/sibling-pins.py outputs\n"
+        '    echo "probity=main" >> "$GITHUB_OUTPUT"\n',
+        base + "  working-directory: sib\n",
+        base + "  env:\n    PATH: ./sib\n",
+        base + "  shell: bash -c 'echo probity=main' {0}\n",
+        base + "  if: false\n",
+        f"- id: sibling-pins\n  uses: owner/action@{PIN}\n",
+    )
+    for step in forged:
+        found = findings_for(step + use)
+        assert any("sibling-pins step" in f for f in found), (step, found)
+        assert any("not an earlier step" in f for f in found), (step, found)
+    defaults = "    defaults:\n      run:\n        working-directory: sib\n"
+    found = findings_for(base + use, job_extra=defaults)
+    assert any("defaults.run" in f for f in found), found
+
+
+@case
+def one_siblings_pin_does_not_pin_another() -> None:
+    steps = textwrap.dedent(READ_PINS) + checkout(
+        "probityai/probity", "${{ steps.sibling-pins.outputs.other }}"
+    )
+    found = findings_for(steps)
+    assert len(found) == 1 and "reads the pin of probityai/other" in found[0], found
 
 
 @case
@@ -167,6 +211,19 @@ def a_matrix_of_commits_passes_and_a_matrix_with_a_branch_is_refused() -> None:
         f"          - ref: {PIN}\n          - ref: {OTHER}\n"
     )
     assert findings_for(step, job_extra=good) == []
+    # An include entry without the key builds a combination whose ref is empty.
+    gap = (
+        f"    strategy:\n      matrix:\n        ref: [{PIN}]\n"
+        "        include:\n          - os: other\n"
+    )
+    assert len(findings_for(step, job_extra=gap)) == 1, "an include without the key"
+    other_axis = (
+        "    strategy:\n      matrix:\n        os: [a, b]\n"
+        f"        include:\n          - os: a\n            ref: {PIN}\n"
+    )
+    assert len(findings_for(step, job_extra=other_axis)) == 1, "an axis the include misses"
+    built = "    strategy:\n      matrix: ${{ fromJSON(needs.a.outputs.m) }}\n"
+    assert len(findings_for(step, job_extra=built)) == 1, "a matrix built at run time"
     listed = f"    strategy:\n      matrix:\n        ref: [{PIN}, main]\n"
     found = findings_for(step, job_extra=listed)
     assert len(found) == 1 and "matrix.ref" in found[0], found
@@ -212,7 +269,7 @@ def a_git_requirement_may_read_the_pin_through_the_step_env() -> None:
     assert findings_for(bare) == [], findings_for(bare)
     unset = textwrap.dedent(READ_PINS) + "- name: judged\n" + req.replace("{{V}}", "{V}")
     found = findings_for(unset)
-    assert len(found) == 1 and "does not set" in found[0], found
+    assert len(found) == 1 and "no env or assignment pins" in found[0], found
     moving = textwrap.dedent(READ_PINS) + (
         "- name: judged\n  env:\n    V: ${{ github.event.inputs.ref }}\n"
         + req.replace("{{V}}", "{V}")
@@ -240,6 +297,256 @@ def a_composite_action_is_held() -> None:
     )
     found = SP.lint(tree({}, {"a": action}))
     assert len(found) == 1 and ".github/actions/a/action.yml" in found[0], found
+
+
+def run_step(script: str, env: str = "", **kw: str) -> list[str]:
+    step = "- run: |\n" + textwrap.indent(script, "    ") + "\n"
+    return findings_for(step + env, **kw)
+
+
+@case
+def uses_of_a_sibling_names_a_commit_on_a_step_and_on_a_job() -> None:
+    for ref in ("main", "v1", "v1.2.3", PIN[:12]):
+        step = f"- uses: probityai/probity/.github/actions/foo@{ref}\n"
+        assert len(findings_for(step)) == 1, ref
+        job = (
+            "name: t\non:\n  merge_group:\njobs:\n  j:\n"
+            f"    uses: probityai/probity/.github/workflows/x.yml@{ref}\n"
+        )
+        assert len(SP.lint(tree({"w.yml": job}))) == 1, ref
+    assert findings_for("- uses: astral-sh/setup-uv@v7\n") != []
+    for fine in (
+        f"- uses: probityai/probity/.github/actions/foo@{PIN}\n",
+        "- uses: probityai/agent-evidence-vectors@main\n",
+        "- uses: ./\n",
+        f"- uses: docker://ghcr.io/probityai/probity@sha256:{'a' * 64}\n",
+    ):
+        assert findings_for(fine) == [], fine
+    assert len(findings_for("- uses: docker://ghcr.io/probityai/probity:latest\n")) == 1
+    for extra in (
+        "    container: ghcr.io/probityai/probity:latest\n",
+        "    services:\n      s:\n        image: ghcr.io/probityai/probity\n",
+    ):
+        assert len(findings_for("- run: true\n", job_extra=extra)) == 1, extra
+
+
+@case
+def any_input_naming_a_sibling_repository_needs_a_ref_in_any_letter_case() -> None:
+    other = f"- uses: owner/fetch@{PIN}\n  with:\n    repository: probityai/probity\n"
+    assert len(findings_for(other)) == 1
+    upper = f"- uses: {CHECKOUT}\n  with:\n    Repository: probityai/probity\n    path: s\n"
+    assert len(findings_for(upper)) == 1
+    shout = f"- uses: Actions/Checkout@{PIN}\n  with:\n    repository: probityai/probity\n    path: s\n"
+    assert len(findings_for(shout)) == 1
+
+
+@case
+def a_sibling_checkout_cannot_replace_the_tree_under_test() -> None:
+    for path in ("", "    path: .\n", "    path: ./\n", "    path: a/../..\n"):
+        step = (
+            f"- uses: {CHECKOUT}\n  with:\n    repository: probityai/probity\n"
+            f"    ref: {PIN}\n{path}"
+        )
+        found = findings_for(step)
+        assert len(found) == 1 and "path:" in found[0], (path, found)
+
+
+URL = "https://github.com/probityai/probity"
+REFUSED_RUNS = (
+    f"git clone {URL}",
+    f"git clone {URL}.git sib",
+    f"git clone --depth 1 --branch main {URL} sib",
+    "git clone https://GitHub.com/probityai/probity",
+    "git clone git@github.com:probityai/probity.git",
+    "git clone ssh://git@github.com/probityai/probity.git",
+    'git clone "https://x-access-token:${TOKEN}@github.com/probityai/probity.git" sib',
+    f"git clone \\\n  --quiet \\\n  {URL} sib",
+    f"git clone {URL} sib\nbash sib/run.sh\ngit -C sib checkout {PIN}",
+    f"git clone {URL} sib\ngit -C sib checkout main",
+    f"git clone {URL} sib\ngit -C other checkout {PIN}",
+    f"git clone {URL} sib\ngit -C sib checkout -b work {PIN}",
+    f"git clone {URL} sib\ncd sib && git checkout {PIN}",
+    f"git ls-remote {URL} refs/heads/main",
+    f"git fetch {URL} main\ngit checkout FETCH_HEAD",
+    f"git fetch {URL}",
+    f"git pull {URL} main",
+    f"git submodule add {URL} sib",
+    f"git remote add up {URL}",
+    'git clone "https://github.com/$OWNER/probity" sib',
+    'git clone "$MIRROR" sib',
+    f"pin={PIN}\npin=$(date)\ncurl https://raw.githubusercontent.com/probityai/probity/$pin/a",
+    f"pin={PIN}\nread -r pin\ncurl https://raw.githubusercontent.com/probityai/probity/$pin/a",
+    f"curl -L {URL}/archive/refs/heads/main.tar.gz",
+    f"curl -L {URL}/archive/main.zip",
+    f"curl -L {URL}/zipball/main",
+    f"curl -L {URL}/raw/main/README.md",
+    f"curl -L {URL}/releases/latest/download/tool",
+    f"curl -L {URL}/releases/download/v1/tool",
+    "curl https://raw.githubusercontent.com/probityai/probity/main/README.md",
+    "curl https://codeload.github.com/probityai/probity/tar.gz/refs/heads/main",
+    "curl -L https://api.github.com/repos/probityai/probity/tarball",
+    "curl -L https://api.github.com/repos/probityai/probity/zipball/main",
+    "gh api repos/probityai/probity/contents/a.json",
+    "gh api repos/probityai/probity/contents/a.json?ref=main",
+    "gh api repos/probityai/probity/commits/main --jq .sha",
+    "gh api repos/probityai/probity/git/ref/heads/main",
+    "gh api repos/probityai/probity/releases/latest",
+    "gh repo clone probityai/probity",
+    "gh release download v1 --repo probityai/probity",
+    "gh run download 1 -R probityai/probity",
+    f"pip install 'git+{URL}@main'",
+    "pip install git+ssh://git@github.com/probityai/probity",
+    f"cargo install --git {URL} tool",
+    f"cargo install --git {URL} --branch main tool",
+    "go install github.com/probityai/probity/cmd/x@latest",
+    "go run github.com/probityai/probity@main",
+    "npm install github:probityai/probity",
+    "npm install github:probityai/probity#main",
+)
+PASSING_RUNS = (
+    f"git clone {URL} sib\ngit -C sib checkout --detach {PIN}",
+    f"git clone --quiet --depth 1 {URL}.git sib && git -C sib checkout -q {PIN}",
+    f"git clone {URL}\ngit -C probity reset --hard {PIN}",
+    f"git fetch {URL} {PIN}",
+    f"cargo install --git {URL} --rev {PIN} tool",
+    f"pip install git+{URL}@{PIN}",
+    f"curl -L {URL}/archive/{PIN}.tar.gz",
+    f"curl https://raw.githubusercontent.com/probityai/probity/{PIN}/README.md",
+    f"gh api repos/probityai/probity/contents/a.json?ref={PIN}",
+    f"gh api repos/probityai/probity/git/commits/{PIN}",
+    f"pin={PIN}\ncurl https://raw.githubusercontent.com/probityai/probity/$pin/a",
+    "gh api repos/probityai/probity --jq .full_name",
+    f"curl -sS {URL}/blob/main/docs/page.md",
+    "go install github.com/fzipp/gocyclo/cmd/gocyclo@v0.6.0",
+    "git clone https://github.com/probityai/agent-evidence-vectors self",
+    'git clone "https://github.com/$GITHUB_REPOSITORY" self',
+    "gh api repos/$GITHUB_REPOSITORY/releases/latest",
+    "git fetch --force origin main",
+    f"# git clone {URL}\ntrue",
+)
+
+
+@case
+def a_run_step_that_reads_a_sibling_at_no_commit_is_refused() -> None:
+    quiet = [s for s in REFUSED_RUNS if not run_step(s)]
+    assert not quiet, quiet
+
+
+@case
+def a_run_step_that_reads_a_commit_or_no_content_passes() -> None:
+    loud = {s: f for s in PASSING_RUNS if (f := run_step(s))}
+    assert not loud, loud
+
+
+@case
+def a_run_variable_is_pinned_by_workflow_job_or_step_env() -> None:
+    script = 'curl "https://raw.githubusercontent.com/probityai/probity/${C}/README.md"'
+    assert run_step(script, env=f"  env:\n    C: {PIN}\n") == []
+    assert run_step(script, job_extra=f"    env:\n      C: {PIN}\n") == []
+    whole = workflow(f"- run: {script}\n").replace("jobs:\n", f"env:\n  C: {PIN}\njobs:\n")
+    assert SP.lint(tree({"w.yml": whole})) == []
+    assert len(run_step(script)) == 1
+    assert len(run_step(script, env="  env:\n    C: main\n")) == 1
+    assert len(run_step(script, env="  env:\n    C: ${{ github.event.inputs.c }}\n")) == 1
+    moved = f"C=$(date)\n{script}"
+    assert len(run_step(moved, env=f"  env:\n    C: {PIN}\n")) == 1
+    own = 'git clone "https://github.com/${REPO}" self'
+    assert run_step(own, env="  env:\n    REPO: ${{ github.repository }}\n") == []
+    via_env = 'git clone "$SOURCE" sib'
+    assert len(run_step(via_env, env=f"  env:\n    SOURCE: {URL}\n")) == 1
+
+
+@case
+def only_a_job_that_provably_cannot_gate_may_run_a_head_read() -> None:
+    script = f"git clone {URL}"
+    schedule = "github.event_name == 'schedule'"
+    manual = "github.event_name == 'workflow_dispatch'"
+    for condition in (
+        schedule,
+        f"{schedule} || {manual}",
+        f"${{{{ fromJSON(needs.c.outputs.run)['x'] && ({schedule} || {manual}) }}}}",
+    ):
+        extra = f'    if: "{condition}"\n'
+        assert run_step(script, job_extra=extra) == [], condition
+    for condition in (
+        f"{schedule} || github.event_name == 'merge_group'",
+        f"{schedule} || always()",
+        f"a && {schedule} || b",
+        f"!({schedule})",
+        "github.event_name != 'schedule'",
+        f"contains('{schedule}', 'x')",
+        "github.event_name == 'merge_group'",
+    ):
+        extra = f'    if: "{condition}"\n'
+        assert len(run_step(script, job_extra=extra)) == 1, condition
+
+
+@case
+def every_action_file_a_workflow_can_run_is_held() -> None:
+    action = "runs:\n  using: composite\n  steps:\n    - shell: bash\n" + (
+        f"      run: git clone {URL}\n"
+    )
+    root = tree({"w.yml": workflow("- uses: ./tools/local\n")}, {"a/b": action})
+    (root / "action.yml").write_text(action, encoding="utf-8")
+    local = root / "tools" / "local"
+    local.mkdir(parents=True)
+    (local / "action.yaml").write_text(action, encoding="utf-8")
+    found = SP.lint(root)
+    for name in ("action.yml step", ".github/actions/a/b/action.yml", "tools/local/action.yaml"):
+        assert any(f.startswith(name) for f in found), (name, found)
+    assert len(found) == 3, found
+
+
+@case
+def a_pin_file_entry_reads_its_commit_from_the_committed_file() -> None:
+    root = tree({})
+    text = PINS_TEXT + '\n[sibling.filed]\nrepository = "o/r"\nfile = "pin.json"\n'
+    (root / "sibling-pins.toml").write_text(text, encoding="utf-8")
+    pin = root / "pin.json"
+    pin.write_text(f'{{"repository": "o/r", "commit": "{PIN}"}}', encoding="utf-8")
+    assert SP.load_pins(root)[1]["filed"] == PIN
+    for bad in (f'{{"repository": "o/other", "commit": "{PIN}"}}', '{"commit": "main"}', "{}", "x"):
+        pin.write_text(bad, encoding="utf-8")
+        try:
+            SP.load_pins(root)
+        except SP.Unreadable:
+            continue
+        raise AssertionError(f"accepted the pin file {bad!r}")
+    both = text.replace('file = "pin.json"', f'file = "pin.json"\ncommit = "{PIN}"')
+    (root / "sibling-pins.toml").write_text(both, encoding="utf-8")
+    try:
+        SP.load_pins(root)
+    except SP.Unreadable:
+        return
+    raise AssertionError("accepted an entry with both commit and file")
+
+
+@case
+def outputs_writes_every_pin_and_refuses_to_write_nowhere() -> None:
+    root = tree({})
+    out = root / "out"
+    out.write_text("kept=1\n", encoding="utf-8")
+    SP.write_outputs(str(out), root)
+    assert out.read_text(encoding="utf-8") == f"kept=1\nprobity={PIN}\nother={OTHER}\n"
+    done = subprocess.run(
+        [sys.executable, "-B", str(HERE / "sibling-pins.py"), "outputs"],
+        env={"PATH": "/usr/bin:/bin"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 2 and "GITHUB_OUTPUT" in done.stderr, done
+    target = root / "step-output"
+    done = subprocess.run(
+        [sys.executable, "-B", str(HERE / "sibling-pins.py"), "outputs"],
+        env={"PATH": "/usr/bin:/bin", "GITHUB_OUTPUT": str(target)},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done
+    written = dict(line.split("=", 1) for line in target.read_text().splitlines())
+    assert written == SP.load_pins()[1], written
 
 
 @case

@@ -1,4 +1,4 @@
-# The one commit of each sibling repository that this repository's CI reads.
+# The commit of each sibling repository that this repository's CI reads.
 #
 # A sibling's default-branch head is an input nobody here reviewed. When ci__python read
 # probityai/probity at its head, one probity commit that named a new identifier in a test
@@ -9,6 +9,16 @@
 # opens the pull request that moves its line here. A head that fails the canary leaves the pin
 # where it is and main green; the red canary run names the failing check.
 repository = "probityai/agent-evidence-vectors"
+
+# A sibling whose checks read their own pin file keeps that file as the one source: the entry
+# names it with `file`, and a pin update stays a change to that one file.
+[sibling.witnessability-adjudication]
+repository = "Witnessability/witnessability-research"
+file = "interop/adjudication-disagreement-d1/CHECKER-PIN.json"
+
+[sibling.witnessability-event-absence]
+repository = "Witnessability/witnessability-research"
+file = "interop/event-absence-c1-sergeev/CHECKER-PIN.json"
 
 [sibling.probity]
 repository = "probityai/probity"
