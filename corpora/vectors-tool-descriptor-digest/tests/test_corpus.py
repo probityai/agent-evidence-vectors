@@ -372,3 +372,9 @@ def test_a_covered_number_is_judged_by_its_exact_value(token: str, admitted: boo
 def test_a_string_that_is_not_ijson_is_refused_wherever_it_sits(text: str) -> None:
     record = reader.parse_record(text)
     assert reader.judge(record) == {"decision": "refused", "reason": "record_not_ijson"}
+
+
+@pytest.mark.parametrize("value", ["﷐", "\ud800", {"￿": 1}, ["\U0001fffe"]])
+def test_the_encoder_refuses_a_string_that_is_not_ijson(value: object) -> None:
+    with pytest.raises(reader.NotCanonicalizable):
+        reader.jcs(value)
