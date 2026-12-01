@@ -300,7 +300,8 @@ def test_a_reader_number_hook_does_not_lift_the_profile() -> None:
         Decimal("1e-400"), Decimal(2)]
 
 
-_LONE = st.sampled_from(["\\ud800", "\\udfff", "\\udc00\\ud800", "\\ud800\\u0041"])
+# Each lone form is lone whatever follows it, so two drawn in a row never make a pair.
+_LONE = st.sampled_from(["\\ud800a", "\\udfff", "\\udc00\\ud800a", "\\ud800\\u0041"])
 _UNIT = st.sampled_from(["a", "\\n", "\\\\", '\\"', "\\u00e9", "\u00e9", "\\ud83d\\ude00",
                          "\\\\ud800", "[", "{", "1e400"])
 

@@ -38,7 +38,9 @@ func TestStrictProfileTable(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.Name, err)
 		}
-		var v any
+		// json.RawMessage, so only the profile and the syntax decide: a reader's own
+		// target type (a float64 for a 640-digit integer) refuses for its own reasons.
+		var v json.RawMessage
 		_, numErr := decodeJSONNumbers(data)
 		entry := map[string]error{
 			"strictUnmarshal":   strictUnmarshal(data, &v),
@@ -46,7 +48,7 @@ func TestStrictProfileTable(t *testing.T) {
 			"decodeJSONNumbers": numErr,
 		}
 		if len(data) > 0 && data[0] == '{' {
-			var top map[string]any
+			var top json.RawMessage
 			entry["strictUnmarshalExcept"] = strictUnmarshalExcept(data, &top, "none")
 		}
 		for name, err := range entry {
@@ -129,12 +131,13 @@ func (g *profileGen) container(depth int, deep bool) string {
 }
 
 func (g *profileGen) str() string {
-	units := []string{"a", `\n`, `\\`, `\"`, `é`, "é", `😀`, `\\ud800`, "[", "{", "1e400"}
+	units := []string{"a", `\n`, `\\`, `\"`, `\u00e9`, "\u00e9", `\ud83d\ude00`, `\\ud800`, "[", "{", "1e400"}
 	var b strings.Builder
 	b.WriteByte('"')
 	for i := 0; i < g.rng.Intn(5); i++ {
 		if g.rng.Intn(12) == 0 {
-			b.WriteString([...]string{`\ud800`, `\udfff`, `\udc00\ud800`, `\ud800A`}[g.rng.Intn(4)])
+			// Each lone form is lone whatever follows it, so two in a row never pair.
+			b.WriteString([...]string{`\ud800a`, `\udfff`, `\udc00\ud800a`, `\ud800\u0041`}[g.rng.Intn(4)])
 			g.lone = true
 			continue
 		}
