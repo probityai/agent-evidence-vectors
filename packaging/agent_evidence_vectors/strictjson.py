@@ -94,13 +94,14 @@ def refuse_constant(name: str) -> Any:
 
 def _finite(convert: Callable[[str], Any] | None) -> Callable[[str], Any]:
     """A ``parse_float`` hook: a literal that overflows a double is refused, whatever the
-    reader converts it to, since the Go readers refuse it whatever they keep."""
+    reader converts it to, since the Go readers refuse it whatever they keep. A reader's own
+    hook runs first, so a reader that refuses every float keeps its own refusal."""
 
     def parse(literal: str) -> Any:
-        value = float(literal)
-        if not math.isfinite(value):
+        value = float(literal) if convert is None else convert(literal)
+        if not math.isfinite(float(literal)):
             raise _refused(f"number {literal[:40]} overflows to a non-finite value")
-        return value if convert is None else convert(literal)
+        return value
 
     return parse
 
