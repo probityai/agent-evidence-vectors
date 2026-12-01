@@ -725,6 +725,58 @@ def _encoding_cases() -> tuple[int, list[str]]:
     return ran, bad
 
 
+def _deep_document_cases() -> tuple[int, list[str]]:
+    """A document nested past the recursion limit is scanned, never a crash.
+
+    A reader corpus commits payloads nested 2000 and 20000 deep to hold its
+    readers' depth refusal. The string walk recursed once per level, so with
+    the decoding layers above it on the stack such a payload raised
+    RecursionError and the push was refused as if it carried a forbidden name.
+    The walk is held here directly, in order, and through the real scanner:
+    a deep clean payload is clean, and a forbidden URI at the bottom of a deep
+    document is still found.
+    """
+    import _decoding
+
+    bad: list[str] = []
+    leaf: object = "bottom"
+    for _ in range(50_000):
+        leaf = [leaf]
+    walked = list(_decoding._json_strings({"a": "first", "b": leaf, "c": ["last"]}, "$"))
+    if [v for _, v in walked] != ["first", "bottom", "last"] or walked[1][0] != "$.b" + "[0]" * 50_000:
+        bad.append("the string walk over a 50000-deep document lost a string or its order")
+    else:
+        print("ok   deep       the string walk reaches a 50000-deep string in document order")
+    for depth in (900, 2000, 20_000):
+        status = history_status("[" * depth + '"deep"' + "]" * depth)
+        if status != 0:
+            bad.append(f"a clean document nested {depth} deep: exit {status}, expected a clean 0")
+        else:
+            print(f"ok   deep       a clean document nested {depth} deep is clean")
+    hidden = json.dumps({"x": [[[{"href": FORBIDDEN_URI}]]]})
+    for depth in (900, 20_000):
+        status = history_status("[" * depth + hidden + "]" * depth)
+        if status != 1:
+            bad.append(f"a forbidden URI under {depth} levels: exit {status}, expected a hit (1)")
+        else:
+            print(f"ok   deep       a forbidden URI under {depth} levels is found")
+    real = scan.scan_range
+
+    def raising(*_args: object) -> object:
+        raise RecursionError("a walk that ran out of stack")
+
+    scan.scan_range = raising
+    try:
+        status = scan.entry(["scan", "--range", "HEAD~1..HEAD"])
+    finally:
+        scan.scan_range = real
+    if status != 2:
+        bad.append(f"a scan that raised: exit {status}, expected 2 (did not scan), never a hit")
+    else:
+        print("ok   deep       a scan that raised answers 2, did not scan")
+    return 7, bad
+
+
 def _long_line_cases() -> tuple[int, list[str]]:
     """A single very long line costs time linear in its length, not its square.
 
@@ -843,7 +895,7 @@ def main() -> int:
     else:
         print("skip content scanner: this repository does not carry one")
     for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases,
-                  _long_line_cases, _import_exemption_cases):
+                  _long_line_cases, _deep_document_cases, _import_exemption_cases):
         more, bad = cases()
         total += more
         failures += bad
