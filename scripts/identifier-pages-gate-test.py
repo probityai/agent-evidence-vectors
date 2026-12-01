@@ -14,6 +14,7 @@ probity repository, which the gate scans with this one.
 from __future__ import annotations
 
 import base64
+import importlib.util
 import json
 import os
 import shutil
@@ -96,6 +97,62 @@ def helper_keeps_types() -> str | None:
     if table.get(canonical_identifier(member)) != 1 or canonical_identifier(None) is not None:
         return "the helper did not return an identifier unchanged, or a non-string as it was"
     return None
+
+
+def transient_answers_are_asked_again() -> str | None:
+    """One busy answer does not fail the live check; an answer that stays wrong still does.
+
+    Each transient status is a case of its own, so dropping one from the set fails here, and the
+    waits are compared with the written schedule, so a retry that stops waiting fails too.
+    """
+    spec = importlib.util.spec_from_file_location("identifier_pages_gate", GATE)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    stalled = "the request did not complete (timed out)"
+    cases: tuple[tuple[list[int | str], int | str, list[float]], ...] = (
+        ([503, 200], 200, [2.0]),
+        ([500, 200], 200, [2.0]),
+        ([502, 200], 200, [2.0]),
+        ([504, 200], 200, [2.0]),
+        ([stalled, 429, 200], 200, [2.0, 5.0]),
+        ([500, 502, 504, 200], 200, [2.0, 5.0, 10.0]),
+        ([503, 503, 503, 503, 200], 503, [2.0, 5.0, 10.0]),
+        ([stalled] * 5, stalled, [2.0, 5.0, 10.0]),
+        ([502, 404, 200], 404, [2.0]),
+        ([404, 200], 404, []),
+        ([200, 503], 200, []),
+    )
+    for answers, want, delays in cases:
+        got, used, waited = replay(module.settled_status, answers)
+        if (got, used, waited) != (want, len(delays) + 1, delays):
+            return f"answers {answers} gave {got!r} after {used} request(s) and waits {waited}"
+    return None
+
+
+def replay(settled: Any, answers: list[int | str]) -> tuple[int | str, int, list[float]]:
+    """The settled answer for a host that gives ``answers`` in turn, the requests and the waits."""
+    left = list(answers)
+    waited: list[float] = []
+    got: int | str = settled(HOST, lambda _url: left.pop(0), waited.append)
+    return got, len(answers) - len(left), waited
+
+
+def in_process_checks() -> list[str]:
+    """The checks that read the gate and its helper directly, without a copy of the tree."""
+    checks = (
+        (transient_answers_are_asked_again,
+         "PASS control: a transient answer is asked again and a lasting one still fails"),
+        (helper_keeps_types, "PASS the helper keeps the type of what it is given"),
+    )
+    failures = []
+    for check, passed in checks:
+        failure = check()
+        if failure:
+            failures.append(failure)
+        else:
+            print(passed)
+    return failures
 
 
 def main() -> int:
@@ -183,11 +240,7 @@ def main() -> int:
         else:
             print("PASS control: a URI under the new host is checked like one under the old host")
 
-    typing_failure = helper_keeps_types()
-    if typing_failure:
-        failures.append(typing_failure)
-    else:
-        print("PASS the helper keeps the type of what it is given")
+    failures.extend(in_process_checks())
 
     for failure in failures:
         print(f"FAIL {failure}")

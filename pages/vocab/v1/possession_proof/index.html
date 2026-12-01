@@ -23,6 +23,7 @@
    },
    "skos:notation": "possession_proof",
    "skos:prefLabel": "possession_proof",
+   "skos:scopeNote": "Check: A verifier reads bound only when the field is a signature of the length the scheme names, verifies it against the holder key the record's authority names over the request digest and the window recomputed from the record's timestamp, and refuses an allow whose proof is absent or does not verify. The same proof carried by two allows is a replay and the second is refused.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -81,6 +82,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="bound"><code>https://w3id.org/agent-evidence/vocab/v1/possession_proof#bound</code>: The record carries the holder&#x27;s proof-of-possession signature over this invocation.</li>
 <li id="absent"><code>https://w3id.org/agent-evidence/vocab/v1/possession_proof#absent</code>: The record carries no proof-of-possession signature.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier reads bound only when the field is a signature of the length the scheme names, verifies it against the holder key the record&#x27;s authority names over the request digest and the window recomputed from the record&#x27;s timestamp, and refuses an allow whose proof is absent or does not verify. The same proof carried by two allows is a replay and the second is refused.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
