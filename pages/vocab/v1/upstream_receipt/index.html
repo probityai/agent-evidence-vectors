@@ -23,6 +23,7 @@
    },
    "skos:notation": "upstream_receipt",
    "skos:prefLabel": "upstream_receipt",
+   "skos:scopeNote": "Check: A verifier refuses a receipt whose re-check address is not an https URL, whose provider or generation id is empty, or whose fact is not named. It fetches the address, compares the named fact with the provider's record field by field, returns agrees only on equality, returns disagrees on any difference, and returns unreachable for every other outcome. It counts unreachable and not_checked as unchecked in any tally of passes.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -107,6 +108,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="unreachable"><code>https://w3id.org/agent-evidence/vocab/v1/upstream_receipt#unreachable</code>: The verifier asked and the provider did not answer with a record, for any reason, including a record that has expired.</li>
 <li id="not_checked"><code>https://w3id.org/agent-evidence/vocab/v1/upstream_receipt#not_checked</code>: The verifier did not ask.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier refuses a receipt whose re-check address is not an https URL, whose provider or generation id is empty, or whose fact is not named. It fetches the address, compares the named fact with the provider&#x27;s record field by field, returns agrees only on equality, returns disagrees on any difference, and returns unreachable for every other outcome. It counts unreachable and not_checked as unchecked in any tally of passes.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

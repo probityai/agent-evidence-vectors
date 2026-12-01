@@ -1,0 +1,25 @@
+# The commit of each sibling repository that this repository's CI reads.
+#
+# A sibling's default-branch head is an input nobody here reviewed. When ci__python read
+# probityai/probity at its head, one probity commit that named a new identifier in a test
+# (probityai/probity#467, 28 Nov 2026) failed every merge group built after it, on a change
+# none of the queued pull requests made. Every workflow that can gate a merge reads a sibling
+# only at the commit written here (scripts/sibling-pins.py lint refuses any other form), and
+# the scheduled canary (.github/workflows/sibling-canary.yml) tests each sibling's head and
+# opens the pull request that moves its line here. A head that fails the canary leaves the pin
+# where it is and main green; the red canary run names the failing check.
+repository = "probityai/agent-evidence-vectors"
+
+# A sibling whose checks read their own pin file keeps that file as the one source: the entry
+# names it with `file`, and a pin update stays a change to that one file.
+[sibling.witnessability-adjudication]
+repository = "Witnessability/witnessability-research"
+file = "interop/adjudication-disagreement-d1/CHECKER-PIN.json"
+
+[sibling.witnessability-event-absence]
+repository = "Witnessability/witnessability-research"
+file = "interop/event-absence-c1-sergeev/CHECKER-PIN.json"
+
+[sibling.probity]
+repository = "probityai/probity"
+commit = "ac88e562d7da8249af5cb4d459b091054b667253"

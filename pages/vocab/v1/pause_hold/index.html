@@ -23,6 +23,7 @@
    },
    "skos:notation": "pause_hold",
    "skos:prefLabel": "pause_hold",
+   "skos:scopeNote": "Check: A verifier returns effect_after_pause only for an effect whose initiating operation is timed at or after effectiveAt, never for state created earlier, and never returns held while an in-flight operation has no confirmed outcome or created state is still active.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -120,6 +121,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="residual_state_remains"><code>https://w3id.org/agent-evidence/vocab/v1/pause_hold#residual_state_remains</code>: No effect by the paused subject after effectiveAt, but state it created before effectiveAt (an account, credential, pod or job) is still active.</li>
 <li id="not_established"><code>https://w3id.org/agent-evidence/vocab/v1/pause_hold#not_established</code>: There was no substrate observation.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier returns effect_after_pause only for an effect whose initiating operation is timed at or after effectiveAt, never for state created earlier, and never returns held while an in-flight operation has no confirmed outcome or created state is still active.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
