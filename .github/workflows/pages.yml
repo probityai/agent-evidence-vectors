@@ -87,6 +87,7 @@ jobs:
   # this job installs from the lock like the build job and runs the gate under
   # `uv run`. A bare python3 sees only the standard library: that is what turned
   # this job red from 24 Nov 2026 (ModuleNotFoundError: markdown).
+  # scripts/workflow-python-env-gate.py refuses the same mistake in any job.
   resolve:
     needs: deploy
     runs-on: ubuntu-latest
