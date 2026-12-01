@@ -229,6 +229,7 @@ only-include = [
     "corpora/vectors-test-tampering",
     "corpora/vectors-trace-anchor",
     "corpora/vectors-uncertain-effect",
+    "corpora/vectors-verification-fee",
     "corpora/vectors-w3c-intake",
     "corpora/vectors-w3c-report",
     "corpora/vectors-x402-evidence-join",
@@ -333,6 +334,7 @@ exclude = [
     "corpora/vectors-test-tampering/**/*.py",
     "corpora/vectors-trace-anchor/**/*.py",
     "corpora/vectors-uncertain-effect/**/*.py",
+    "corpora/vectors-verification-fee/**/*.py",
     "corpora/vectors-w3c-intake/**/*.py",
     "corpora/vectors-w3c-report/**/*.py",
     "corpora/vectors-x402-evidence-join/**/*.py",
@@ -436,6 +438,7 @@ exclude = [
 "corpora/vectors-test-tampering" = "agent_evidence_vectors/corpora/vectors-test-tampering"
 "corpora/vectors-trace-anchor" = "agent_evidence_vectors/corpora/vectors-trace-anchor"
 "corpora/vectors-uncertain-effect" = "agent_evidence_vectors/corpora/vectors-uncertain-effect"
+"corpora/vectors-verification-fee" = "agent_evidence_vectors/corpora/vectors-verification-fee"
 "corpora/vectors-w3c-intake" = "agent_evidence_vectors/corpora/vectors-w3c-intake"
 "corpora/vectors-w3c-report" = "agent_evidence_vectors/corpora/vectors-w3c-report"
 "corpora/vectors-x402-evidence-join" = "agent_evidence_vectors/corpora/vectors-x402-evidence-join"
@@ -614,6 +617,7 @@ only-include = [
     "corpora/vectors-test-tampering",
     "corpora/vectors-trace-anchor",
     "corpora/vectors-uncertain-effect",
+    "corpora/vectors-verification-fee",
     "corpora/vectors-w3c-intake",
     "corpora/vectors-w3c-report",
     "corpora/vectors-x402-evidence-join",
