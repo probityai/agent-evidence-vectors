@@ -51,6 +51,7 @@ RUNS_A_VERIFIER = (
     "vectors-key-revocation-list",
     "vectors-revocation-fence",
     "vectors-authority-epoch-fence",
+    "vectors-model-preservation",
     "vectors-approval-binding",
     "vectors-delegator-right",
     "vectors-oasf-record",
