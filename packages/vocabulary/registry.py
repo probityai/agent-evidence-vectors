@@ -857,3 +857,114 @@ def time_bounds(issued_at: int, check_time: int, anchor_time: int | None, profil
     if anchor_time is not None and anchor_time + profile["anchor_early_allowance"] < issued_at:
         return _refuse("anchor_early_allowance", "anchor-before-issuance")
     return Derived(term, "in-bounds", False, "inside every bound")
+
+
+_RFC3339 = re.compile(
+    r"\A(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:(Z)|([+-])([01]\d|2[0-3]):([0-5]\d))?\Z",
+    re.ASCII)
+#: The range a known_from window must lie in, in Unix seconds: from 0001-01-01T00:00:00Z, inclusive, to
+#: 10000-01-01T00:00:00Z, the end of year 9999, which a window may end at and not pass.
+KNOWN_FROM_FIRST_SECOND = -62135596800
+KNOWN_FROM_END = 253402300800
+KNOWN_FROM_PRECISIONS = ("second", "minute", "hour", "day", "month", "year")
+_KNOWN_FROM_MEMBERS = frozenset({"party", "at", "precision", "datedBy"})
+
+
+@dataclass(frozen=True)
+class KnowledgeLags:
+    """Each party's knowledge lag in seconds, as (at_least, less_than), or the reason the record is refused."""
+
+    lags: dict[str, tuple[int, int]]
+    refused: bool
+    reason: str
+
+
+def _days(year: int, month: int, day: int) -> int:
+    """Days from 1970-01-01 to the given date of the proleptic Gregorian calendar, for any year from 0 on."""
+    year -= month <= 2
+    era = year // 400
+    of_era = year - era * 400
+    of_year = (153 * (month + (-3 if month > 2 else 9)) + 2) // 5 + day - 1
+    of_era_days = of_era * 365 + of_era // 4 - of_era // 100 + of_year
+    return era * 146097 + of_era_days - 719468
+
+
+def _month_days(year: int, month: int) -> int:
+    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    return (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[month - 1]
+
+
+def _window(at: object, precision: object) -> tuple[int, int] | str:
+    """(start, end) in Unix seconds of the window ``at`` and ``precision`` name, or a refusal reason.
+
+    ``at`` is an RFC 3339 timestamp in whole seconds with an upper-case T, written with Z or a numeric
+    offset, hours 00 to 23, minutes and seconds 00 to 59 (no leap second) and offsets up to 23:59;
+    any other spelling, fractional seconds and lower-case t or z included, and a date the proleptic
+    Gregorian calendar does not have, is time-malformed. An offset of -00:00 is refused, with the reason
+    time-without-offset, as a spelling this term does not use: RFC 9557 section 2 gives Z the meaning
+    RFC 3339 section 4.3 gave -00:00 and says Z should be used in its place, so Z is the one spelling of it. The start of the window's unit is
+    judged in the timestamp's own offset. A window that starts before 0001-01-01T00:00:00Z or ends
+    after 10000-01-01T00:00:00Z, both read in UTC, is time-out-of-range: year 0000 read in UTC is out
+    of range whatever year the time spells in its own offset, and a window may end exactly at the end
+    of year 9999.
+    """
+    shape = _RFC3339.match(at) if isinstance(at, str) else None
+    if shape is None:
+        return "time-malformed"
+    year, month, day, hour, minute, second = (int(shape.group(n)) for n in range(1, 7))
+    if shape.group(7) is None and (shape.group(8) is None or shape.group(8) + shape.group(9) + shape.group(10) == "-0000"):
+        return "time-without-offset"
+    if precision not in KNOWN_FROM_PRECISIONS:
+        return "precision-unregistered"
+    if not 1 <= month <= 12 or not 1 <= day <= _month_days(year, month):
+        return "time-malformed"
+    fields = (second, minute, hour, day, month)
+    zero = (0, 0, 0, 1, 1)
+    if fields[:KNOWN_FROM_PRECISIONS.index(precision)] != zero[:KNOWN_FROM_PRECISIONS.index(precision)]:
+        return "time-not-at-the-start-of-its-unit"
+    offset = 0
+    if shape.group(8) is not None:
+        offset = (1 if shape.group(8) == "+" else -1) * (int(shape.group(9)) * 3600 + int(shape.group(10)) * 60)
+    start = _days(year, month, day) * 86400 + hour * 3600 + minute * 60 + second - offset
+    if precision == "year":
+        end = _days(year + 1, 1, 1) * 86400 - offset
+    elif precision == "month":
+        end = _days(year + month // 12, month % 12 + 1, 1) * 86400 - offset
+    else:
+        end = start + {"second": 1, "minute": 60, "hour": 3600, "day": 86400}[str(precision)]
+    if start < KNOWN_FROM_FIRST_SECOND or end > KNOWN_FROM_END:
+        return "time-out-of-range"
+    return start, end
+
+
+def knowledge_lags(occurred: dict, entries: list) -> KnowledgeLags:
+    """Derive each named party's knowledge lag from its known_from entry and the event's occurred time.
+
+    ``occurred`` carries at and precision; each entry carries party, at, precision and datedBy. A refusal
+    names the first defect: in the occurred time (reasons prefixed ``occurred-``), then entry by entry.
+    """
+    if not isinstance(occurred, dict) or set(occurred) != {"at", "precision"}:
+        return KnowledgeLags({}, True, "occurred-malformed")
+    happened = _window(occurred["at"], occurred["precision"])
+    if isinstance(happened, str):
+        return KnowledgeLags({}, True, f"occurred-{happened}")
+    if not isinstance(entries, list) or not entries:
+        return KnowledgeLags({}, True, "no-known-from")
+    lags: dict[str, tuple[int, int]] = {}
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != _KNOWN_FROM_MEMBERS:
+            return KnowledgeLags({}, True, "known-from-malformed")
+        party, dated_by = entry["party"], entry["datedBy"]
+        if not isinstance(party, str) or not party.strip():
+            return KnowledgeLags({}, True, "party-missing")
+        if not isinstance(dated_by, str) or not dated_by.strip():
+            return KnowledgeLags({}, True, "dated-by-missing")
+        known = _window(entry["at"], entry["precision"])
+        if isinstance(known, str):
+            return KnowledgeLags({}, True, known)
+        if party in lags:
+            return KnowledgeLags({}, True, "party-repeated")
+        if known[1] <= happened[0]:
+            return KnowledgeLags({}, True, "known-before-occurred")
+        lags[party] = (max(0, known[0] - happened[1]), known[1] - happened[0])
+    return KnowledgeLags(lags, False, "every party's lag derived")

@@ -4,7 +4,10 @@
     python3 scripts/gen_registry_index.py --check  # fail when it is stale
 
 registry.json carries, for every term, its section, URI, criticality and
-registered values, plus the verdict classes and the SHA-256 of the exact
+registered values, its check (the rule a verifier applies to decide it) where
+it states one, a term's entry_conditions where it orders its values by
+them (one condition per value, in the order of values), plus the verdict
+classes and the SHA-256 of the exact
 vocabulary.yaml bytes it was made from (source_sha256). That digest is the
 registryDigest a record carries. registry.py reads this file, so a verifier
 needs no YAML parser, and the Pages builder reads it to make the term pages.
@@ -64,6 +67,21 @@ def build(source: bytes) -> tuple[dict, list[str]]:
                 "definition": " ".join(str(entry.get("definition", "")).split()),
                 "value_definitions": {k: " ".join(str(v).split()) for k, v in (entry.get("value_definitions") or {}).items()},
             }
+            if "check" in entry:
+                check = entry["check"]
+                if not isinstance(check, str) or not check.strip():
+                    failures.append(f"{name}: a check must be non-empty text")
+                else:
+                    terms[name]["check"] = " ".join(check.split())
+            if "entry_conditions" in entry:
+                conditions = entry["entry_conditions"]
+                ordered = list(values) if isinstance(values, list) else []
+                if not isinstance(conditions, dict) or list(conditions) != ordered:
+                    failures.append(f"{name}: entry_conditions must give one condition per value, in the order of values")
+                elif not all(isinstance(text, str) and text.strip() for text in conditions.values()):
+                    failures.append(f"{name}: every entry condition must be non-empty text")
+                else:
+                    terms[name]["entry_conditions"] = {k: " ".join(v.split()) for k, v in conditions.items()}
     classes = data["verdict_classes"]
     parent_term = classes["parent_term"]
     parents = terms.get(parent_term, {}).get("values") or []

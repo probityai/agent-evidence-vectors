@@ -94,6 +94,10 @@ def _controls() -> list[Case]:
                   build("allow-es2-no-threshold-declared", "ES2",
                         {"anomaliesRecorded": 9, "changeThreshold": None}),
                   "allow", ok, "control: with no threshold declared, nine anomalies are ES2"))
+    cases.append(("allow-es3-at-threshold",
+                  build("allow-es3-at-threshold", "ES3", {"anomaliesRecorded": 5}),
+                  "allow", ok,
+                  "control: five anomalies meet the declared threshold of five, so ES3"))
     return cases
 
 
@@ -111,6 +115,10 @@ def _denied() -> list[Case]:
         ("reject-record-malformed", build("reject-record-malformed", "ES2",
                                           {"anomaliesRecorded": -1}),
          "deny", "record_malformed", "a negative anomaly count"),
+        ("reject-threshold-zero", build("reject-threshold-zero", "ES3",
+                                        {"anomaliesRecorded": 0, "changeThreshold": 0}),
+         "deny", "record_malformed", "a declared threshold of zero, which a record with no "
+         "anomaly would meet"),
         ("reject-state-unregistered", build("reject-state-unregistered", "ES9", es6),
          "deny", "evidence_state_unregistered", "a code the vocabulary does not define"),
         ("reject-pathway-without-propagation",
@@ -132,8 +140,8 @@ def _denied() -> list[Case]:
          "coverage nobody measured"),
         ("reject-es3-below-threshold",
          build("reject-es3-below-threshold", "ES3", {"anomaliesRecorded": 4}),
-         "deny", "evidence_state_unsupported", "four anomalies declared past a threshold of "
-         "five"),
+         "deny", "evidence_state_unsupported", "four anomalies declared as meeting a threshold "
+         "of five"),
         ("reject-es6-containment-unverified",
          build("reject-es6-containment-unverified", "ES6", {**es6, "containmentVerified": False}),
          "deny", "evidence_state_unsupported", "the scope declared bounded and contained with "
@@ -147,6 +155,10 @@ def _denied() -> list[Case]:
          build("reject-es1-with-anomaly", "ES1", es2),
          "deny", "evidence_state_understated", "a recorded anomaly declared as a clean "
          "silence"),
+        ("reject-es2-at-threshold",
+         build("reject-es2-at-threshold", "ES2", {"anomaliesRecorded": 5}),
+         "deny", "evidence_state_understated", "five anomalies, meeting the declared threshold of "
+         "five, declared as below it"),
         ("reject-es2-with-propagation",
          build("reject-es2-with-propagation", "ES2", LADDER["ES4"]),
          "deny", "evidence_state_understated", "observed propagation declared as a single "

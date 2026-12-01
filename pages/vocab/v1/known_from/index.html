@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>known_from: Agent Evidence vocabulary</title>
+<meta name="description" content="The known_from term of the Agent Evidence vocabulary.">
+<link rel="canonical" href="https://w3id.org/agent-evidence/vocab/v1/known_from">
+<script type="application/ld+json">
+{
+ "@context": {
+  "owl": "http://www.w3.org/2002/07/owl#",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "skos": "http://www.w3.org/2004/02/skos/core#"
+ },
+ "@graph": [
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/known_from",
+   "@type": "skos:Concept",
+   "skos:definition": "The earliest time a named party is recorded as knowing of an event, or of a statement about it, with the precision of that time and the source that dates it. It is always relative to one party: an incident has as many known_from times as it has parties, where a database's transaction time is one system's clock. Read against the event's occurred time, it gives that party's knowledge lag. A record carries one entry per party, each with party (who knew), at (the start of the time, an RFC 3339 timestamp in whole seconds with its offset), precision (second, minute, hour, day, month or year) and datedBy (the record that dates the time: the party's own record, or a later statement that dates it). The event's occurred time is carried the same way, as at and precision. It is not observation_directness, which says whether an event was watched as it happened or reconstructed afterwards; known_from says when each party had it on record. No published predicate carries the field yet. A verifier MUST NOT read a party with no known_from as a party that did not know, nor as one that knew when the event occurred.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "known_from",
+   "skos:prefLabel": "known_from",
+   "skos:scopeNote": "Check: A verifier reads each time as the window its precision names: from at to at plus one unit, where a month or a year runs to the start of the next one in the same offset. It refuses a record with no entry, an entry or an occurred time carrying any member besides those named, an entry with no party or no datedBy, a time that is not an RFC 3339 timestamp in whole seconds with an upper-case T and its offset (Z or a numeric offset; no leap second; a date the proleptic Gregorian calendar has, so 29 February only in a year divisible by 4 and, in a year divisible by 100, only when it is divisible by 400), a time whose offset is -00:00, which is refused as a spelling this term does not use (RFC 9557 section 2 gives Z the meaning RFC 3339 section 4.3 gave -00:00, a time known in UTC with its local offset unknown, and says Z should be used in its place, as ISO 8601 does not allow -00:00; Z is the one spelling of it here), a precision not listed, an at that does not start its unit in its own offset (a day that does not start at midnight, a month that does not start on its first day), and a window that, read in UTC, starts before 0001-01-01T00:00:00Z or ends after 10000-01-01T00:00:00Z: read in UTC, the years 0001 to 9999 are in range and year 0000 is not, whatever year a time spells in its own offset (0000-12-31T23:59:59-00:01 is in year 0001 in UTC), and a window may end exactly at the end of year 9999. It refuses two entries for one party, and an entry whose window ends at or before the occurred window starts, because no party is recorded as knowing an event before it could have happened. For every other entry it derives the party's knowledge lag as an interval: at least the known window's start minus the occurred window's end, and never below zero, and less than the known window's end minus the occurred window's start.",
+   "skos:topConceptOf": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   }
+  }
+ ]
+}
+</script>
+<style>
+:root{color-scheme:light dark;--page:#f6f8fb;--surface:#fff;--ink:#14202e;--body:#33404f;--link:#1f4fd1;--rule:#cfd8e3;font-family:system-ui,sans-serif;color:var(--ink);background:var(--page)}
+@media (prefers-color-scheme:dark){:root{--page:#10151b;--surface:#18202a;--ink:#e8edf3;--body:#c3ccd6;--link:#8fb0ff;--rule:#2c3846}}
+*{box-sizing:border-box}body{margin:0;font:400 1rem/1.6 system-ui,sans-serif;background:var(--page)}
+.shell{max-width:52rem;margin-inline:auto;padding-inline:16px}
+header,footer{padding-block:1.25rem}header a{font-weight:700;color:var(--ink);text-decoration:none}
+footer{border-top:1px solid var(--rule);color:var(--body);font-size:.9375rem;margin-top:3rem}
+a{color:var(--link)}p,li,td{color:var(--body)}h1{line-height:1.2}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.875em}code{overflow-wrap:anywhere}
+pre{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:1rem;overflow-x:auto}
+blockquote{margin:1rem 0;padding:.25rem 1rem;border-left:4px solid var(--rule);background:var(--surface)}
+table{border-collapse:collapse;display:block;overflow-x:auto}
+th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<header class="shell"><a href="https://github.com/probityai/agent-evidence-vectors">Agent Evidence</a></header>
+<main class="shell">
+<h1><code>known_from</code></h1>
+<p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/known_from">https://w3id.org/agent-evidence/vocab/v1/known_from</a></p>
+<p>Section: <code>evidence_dimensions</code>. Criticality: <code>critical</code>.</p>
+<p>The earliest time a named party is recorded as knowing of an event, or of a statement about it, with the precision of that time and the source that dates it. It is always relative to one party: an incident has as many known_from times as it has parties, where a database&#x27;s transaction time is one system&#x27;s clock. Read against the event&#x27;s occurred time, it gives that party&#x27;s knowledge lag. A record carries one entry per party, each with party (who knew), at (the start of the time, an RFC 3339 timestamp in whole seconds with its offset), precision (second, minute, hour, day, month or year) and datedBy (the record that dates the time: the party&#x27;s own record, or a later statement that dates it). The event&#x27;s occurred time is carried the same way, as at and precision. It is not observation_directness, which says whether an event was watched as it happened or reconstructed afterwards; known_from says when each party had it on record. No published predicate carries the field yet. A verifier MUST NOT read a party with no known_from as a party that did not know, nor as one that knew when the event occurred.</p>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier reads each time as the window its precision names: from at to at plus one unit, where a month or a year runs to the start of the next one in the same offset. It refuses a record with no entry, an entry or an occurred time carrying any member besides those named, an entry with no party or no datedBy, a time that is not an RFC 3339 timestamp in whole seconds with an upper-case T and its offset (Z or a numeric offset; no leap second; a date the proleptic Gregorian calendar has, so 29 February only in a year divisible by 4 and, in a year divisible by 100, only when it is divisible by 400), a time whose offset is -00:00, which is refused as a spelling this term does not use (RFC 9557 section 2 gives Z the meaning RFC 3339 section 4.3 gave -00:00, a time known in UTC with its local offset unknown, and says Z should be used in its place, as ISO 8601 does not allow -00:00; Z is the one spelling of it here), a precision not listed, an at that does not start its unit in its own offset (a day that does not start at midnight, a month that does not start on its first day), and a window that, read in UTC, starts before 0001-01-01T00:00:00Z or ends after 10000-01-01T00:00:00Z: read in UTC, the years 0001 to 9999 are in range and year 0000 is not, whatever year a time spells in its own offset (0000-12-31T23:59:59-00:01 is in year 0001 in UTC), and a window may end exactly at the end of year 9999. It refuses two entries for one party, and an entry whose window ends at or before the occurred window starts, because no party is recorded as knowing an event before it could have happened. For every other entry it derives the party&#x27;s knowledge lag as an interval: at least the known window&#x27;s start minus the occurred window&#x27;s end, and never below zero, and less than the known window&#x27;s end minus the occurred window&#x27;s start.</p>
+</main>
+<footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
+</body>
+</html>
