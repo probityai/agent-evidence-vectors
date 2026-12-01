@@ -92,6 +92,9 @@ func fragments() []string {
 		"9007199254740991", "-9007199254740991", "9007199254740992", "-9007199254740992",
 		"9007199254740991.0", "9007199254740991.4", "1.0000000000000000001", "1e-400", "1e-2000000",
 		"0e2000000", "0e99999999999999999999", "1e-99999999999999999999", "1e308", "1e309", "1e400", "-1e400",
+		"0e1000000", "0e1000001", "0e-1000000", "0e-1000001", "-0e1000001", "0.0e1000001", "0.0e-1000000",
+		"0e1000000000000000000", "-0e1000000000000000000", "0e-1000000000000000000", "0e9223372036854775807",
+		"0.5e-9223372036854775808",
 		"1" + strings.Repeat("0", 5000), "1" + strings.Repeat("0", 400), "01", "+1", "1.", ".5", "NaN", "Infinity", "-Infinity",
 		`""`, `"x"`, `"absent"`, `"not-a-digest"`, `"` + ddNDI + `"`, `"` + ddNDIO + `"`, `"` + ddWhole + `"`,
 		`"\ud800"`, `"\udc00x"`, `"\ud800\ud800"`, `"😀"`, `"﷐"`, `"﷏"`, `"ﷰ"`,
@@ -226,6 +229,16 @@ func TestDifferentialDescriptorDigestReaders(t *testing.T) {
 		inputs = append(inputs, variants(t, body, nil)...)
 	}
 	inputs = append(inputs, fragments()...)
+	// Tokens of a million digits, once each rather than at every position: equal in
+	// value to the covered 100.0 they replace, with a decimal exponent just inside
+	// and just past the bound.
+	notation := string(members["match-integer-valued-number-notation"])
+	zeros := strings.Repeat("0", 1_000_000)
+	for _, token := range []string{
+		"100" + zeros + "e-1000000", "100." + zeros, "100" + zeros + "0e-1000001", "100." + zeros + "0", "1" + zeros + "e-999998",
+	} {
+		inputs = append(inputs, strings.Replace(notation, `"maximum": 100.0`, `"maximum": `+token, 1))
+	}
 	// One fragment at one position cannot make the two sides disagree with each other:
 	// set both sides' digest, then both sides' profile, to every pair of strings.
 	strs := []string{`"x"`, `"\ud800"`, `"\udc00"`, `"\ufffd"`, "\"\ufffd\"", `"\ufdd0"`, "\"\ufdd0\"",
@@ -293,7 +306,9 @@ func TestDifferentialAuthorityRestore(t *testing.T) {
 		"2026-10-03T11:59:20,5Z", "2026-10-03T9:59:20Z", "2026-10-03T24:00:00Z", "2026-10-03T11:59:60Z",
 		"2026-02-30T11:59:20Z", "0000-01-01T00:00:00Z", "0000-12-31T00:00:00Z", "0001-01-01T00:00:00Z",
 		"0001-01-01T00:00:00+23:59", "9999-12-31T23:59:59Z", "9999-12-31T23:59:59-23:59", "2026-10-03T11:59:20Z\n",
-		"2026-10-03", "soon", "",
+		"2026-10-03", "soon", "", "2026-13-03T11:59:20Z", "2026-00-03T11:59:20Z", "2026-10-00T11:59:20Z",
+		"2026-10-32T11:59:20Z", "2026-10-03T11:60:20Z", "2026-10-03T11:59:61Z", "2026-10-03T25:00:00Z",
+		"2026-12-31T24:00:00Z", "2026-10-03T23:59:59.999999Z",
 	}
 	for _, name := range []string{"allow-restore-suspend-resume-rechecked", "restore-queued-retry-not-rechecked"} {
 		body, ok := members[name]
@@ -308,15 +323,31 @@ func TestDifferentialAuthorityRestore(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, member := range []string{`"restoredAt": `, `"observedAt": `} {
+			for _, member := range []string{`"restoredAt": `, `"observedAt": `, `"decisionTime": `, `"notBefore": `, `"expiresAt": `} {
 				start := bytes.Index(body, []byte(member))
 				if start < 0 {
 					t.Fatalf("no %s in %s", member, name)
 				}
 				start += len(member)
 				end := start + 1 + bytes.IndexByte(body[start+1:], '"') + 1
-				add(name, string(body[:start])+string(quoted)+string(body[end:]))
+				changed := string(body[:start]) + string(quoted) + string(body[end:])
+				add(name, changed)
+				// Two faults at once: the reader that checks in order names the
+				// earlier one, whichever check reads the instant.
+				add(name, strings.Replace(changed, `"contractId": `, `"contractIdX": `, 1))
 			}
+		}
+		// Member names read exactly: a case variant alone is absent, and beside the
+		// exact name it is not read.
+		for _, swap := range [][2]string{
+			{`"observedAt": `, `"ObservedAt": `},
+			{`"observedAt": `, `"OBSERVEDAT": "2026-10-03T11:59:59Z", "observedAt": `},
+			{`"observedAt": "2026-10-03T11:59:30Z"`, `"observedAt": "2026-10-03T11:59:30Z", "OBSERVEDAT": "2026-10-03T11:59:10Z"`},
+			{`"restoredAt": `, `"RestoredAt": `},
+			{`"tool": "ticket.create"`, `"tool": "ticket.create", "TOOL": "other.tool"`},
+			{`"target": `, `"TARGET": "queue/other", "target": `},
+		} {
+			add(name, strings.Replace(string(body), swap[0], swap[1], 1))
 		}
 	}
 	mine := make([]string, len(inputs))

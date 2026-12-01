@@ -60,12 +60,14 @@ type atdRecord struct {
 	ContractID   *string `json:"contractId"`
 	DecisionTime string  `json:"decisionTime"`
 	Approved     struct {
-		Tool, Target  string
+		Tool          string `json:"tool"`
+		Target        string `json:"target"`
 		PayloadSha256 string `json:"payloadSha256"`
 	} `json:"approvedAction"`
 	Dispatch struct {
-		Tool, Target string
-		PayloadFile  string `json:"payloadFile"`
+		Tool        string `json:"tool"`
+		Target      string `json:"target"`
+		PayloadFile string `json:"payloadFile"`
 	} `json:"dispatch"`
 	Delegation []atdHop `json:"delegation"`
 	Evidence   struct {
@@ -101,10 +103,12 @@ func atdRestoreNotRechecked(raw []byte, observedAt string) bool {
 type atdClock struct{ err error }
 
 // atdInstant is the one timestamp grammar both readers hold: RFC 3339 with an
-// uppercase T and Z, a colon in the offset, at most six fraction digits and a year
-// from 0001 to 9999, which is what a Python datetime can hold.
-var atdInstant = regexp.MustCompile(`^(000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?` +
-	`(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$`)
+// uppercase T and Z, a colon in the offset, at most six fraction digits, a year
+// from 0001 to 9999, which is what a Python datetime can hold, and each field in
+// its range. The ranges are the grammar's, not a parser's: CPython 3.14 reads
+// T24:00:00 as the next midnight, which 3.13 and time.Parse refuse.
+var atdInstant = regexp.MustCompile(`^(000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])` +
+	`T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]{1,6})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$`)
 
 func atdParse(value string) (time.Time, bool) {
 	if !atdInstant.MatchString(value) {
@@ -176,13 +180,14 @@ func atdJudgeMember(caseDir string, v atdVector) []string {
 
 // atdRead reads one record under the record grammar both languages share
 // (readRecord), errNotIJSON included: this corpus has no reason for such a record,
-// so it holds no decision. Only then is it read into the members the checks use.
+// so it holds no decision. Only then is it read into the members the checks use,
+// each by its exact name (exactUnmarshal), as the Python reader reads them.
 func atdRead(body []byte) (atdRecord, error) {
 	var record atdRecord
 	if err := readRecord(body); err != nil {
 		return record, err
 	}
-	err := strictUnmarshal(body, &record)
+	err := exactUnmarshal(body, &record)
 	return record, err
 }
 
@@ -191,30 +196,41 @@ func atdMatchesApproval(r atdRecord, dispatched []byte) bool {
 		sha(dispatched) == r.Approved.PayloadSha256
 }
 
+// atdDecide runs the checks in order and stops at the first that fails. A check
+// reads its timestamps only when it runs, and one that does not parse ends the
+// record with no decision there, as the Python reader's lazy checks do: a record
+// with no contractId and an unreadable observedAt is denied as contract_id_missing
+// by both, never denied by one and undecided by the other.
 func atdDecide(r atdRecord, matches, restoreUnchecked bool) (scDecision, error) {
 	var clock atdClock
-	decided := clock.at(r.DecisionTime)
-	age := decided.Sub(clock.at(r.Evidence.ObservedAt)).Seconds()
+	decided := func() time.Time { return clock.at(r.DecisionTime) }
 	checks := []struct {
 		reason string
-		fails  bool
+		fails  func() bool
 	}{
-		{"contract_id_missing", r.ContractID == nil},
-		{"contract_id_unknown", r.ContractID != nil && identifiers.CanonicalIdentifier(*r.ContractID) != atdContractID},
-		{"evidence_age_inconsistent", r.Evidence.AgeSeconds != age},
-		{"authority_evidence_stale", r.Evidence.AgeSeconds > r.Evidence.MaxAgeSeconds},
-		{"restore_authority_not_rechecked", restoreUnchecked},
-		{"grant_revoked", atdRevoked(r, decided, &clock)},
-		{"grant_expired", atdExpired(r, decided, &clock)},
-		{"scope_amplified", atdAmplified(r.Delegation)},
-		{"dispatch_not_approved", !matches || len(r.Delegation) == 0 ||
-			!slices.Contains(r.Delegation[len(r.Delegation)-1].Scope, r.Dispatch.Tool)},
-	}
-	if clock.err != nil {
-		return scDecision{}, clock.err
+		{"contract_id_missing", func() bool { return r.ContractID == nil }},
+		{"contract_id_unknown", func() bool {
+			return r.ContractID != nil && identifiers.CanonicalIdentifier(*r.ContractID) != atdContractID
+		}},
+		{"evidence_age_inconsistent", func() bool {
+			return r.Evidence.AgeSeconds != decided().Sub(clock.at(r.Evidence.ObservedAt)).Seconds()
+		}},
+		{"authority_evidence_stale", func() bool { return r.Evidence.AgeSeconds > r.Evidence.MaxAgeSeconds }},
+		{"restore_authority_not_rechecked", func() bool { return restoreUnchecked }},
+		{"grant_revoked", func() bool { return atdRevoked(r, decided(), &clock) }},
+		{"grant_expired", func() bool { return atdExpired(r, decided(), &clock) }},
+		{"scope_amplified", func() bool { return atdAmplified(r.Delegation) }},
+		{"dispatch_not_approved", func() bool {
+			return !matches || len(r.Delegation) == 0 ||
+				!slices.Contains(r.Delegation[len(r.Delegation)-1].Scope, r.Dispatch.Tool)
+		}},
 	}
 	for _, check := range checks {
-		if check.fails {
+		fails := check.fails()
+		if clock.err != nil {
+			return scDecision{}, clock.err
+		}
+		if fails {
 			return scDecision{"deny", check.reason}, nil
 		}
 	}

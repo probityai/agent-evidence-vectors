@@ -191,6 +191,8 @@ class TestAuthorityAtDispatchCorpus:
             {"restoredAt": "2026-10-03T11:59:20,5Z"}, {"restoredAt": "2026-10-03T9:59:20Z"},
             {"restoredAt": "2026-10-03T11:59:20.0000001Z"},
             {"restoredAt": "0000-01-01T00:00:00Z"}, {"restoredAt": "2026-02-30T00:00:00Z"},
+            {"restoredAt": "2026-10-03T24:00:00Z"}, {"restoredAt": "2026-10-03T11:59:60Z"},
+            {"restoredAt": "2026-13-03T11:59:20Z"}, {"restoredAt": "2026-10-32T11:59:20Z"},
             {"RestoredAt": "2026-10-03T11:59:20Z"},
         ])
         def test_a_restore_block_that_does_not_say_when_is_denied(
@@ -246,6 +248,32 @@ class TestAuthorityAtDispatchCorpus:
             (tmp_path / "dispatched.bin").write_bytes(generator.APPROVED)
             assert authoritydispatch.verify(path) == {
                 "decision": "deny", "reason": "restore_authority_not_rechecked"}
+
+        @pytest.mark.parametrize(("edits", "want"), [
+            # The checks run in order, and a timestamp is read only by the check that
+            # needs it: an earlier failing check decides first.
+            ({"contractId": None, "observedAt": "soon"}, "contract_id_missing"),
+            ({"contractId": None, "decisionTime": "2026-10-03T24:00:00Z"}, "contract_id_missing"),
+            ({"observedAt": "soon"}, None),
+            ({"decisionTime": "2026-10-03T24:00:00Z"}, None),
+        ])
+        def test_an_earlier_failing_check_decides_before_an_unreadable_timestamp(
+            self, tmp_path: Path, edits: dict[str, str | None], want: str | None
+        ) -> None:
+            record = _records()["allow-direct"]
+            for member, value in edits.items():
+                holder = record["authorityEvidence"] if member == "observedAt" else record
+                if value is None:
+                    del holder[member]
+                else:
+                    holder[member] = value
+            path = tmp_path / "record.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            (tmp_path / "dispatched.bin").write_bytes(generator.APPROVED)
+            if want is None:
+                assert authoritydispatch.main([str(path), "--json"]) == authoritydispatch.NO_DECISION
+            else:
+                assert authoritydispatch.verify(path) == {"decision": "deny", "reason": want}
 
         def test_an_unreadable_member_does_not_end_the_corpus_run(self, tmp_path: Path) -> None:
             copied = tmp_path / "corpus"

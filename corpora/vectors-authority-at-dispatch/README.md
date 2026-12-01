@@ -79,8 +79,12 @@ string (member names included) is I-JSON text, with no lone surrogate and no
 Unicode noncharacter (RFC 7493 section 2.1), no member is repeated and no number
 is past the range of a double. A record outside that grammar holds no decision.
 A timestamp is RFC 3339 with an uppercase `T` and `Z`, a year from 0001 to 9999,
-an offset written with a colon and at most six fraction digits. Member names are
-read as spelled. A reader that reaches no decision, because it cannot read the
+a month from 01 to 12, a day from 01 to 31 that the month has, an hour from 00 to
+23, minutes and seconds from 00 to 59 (so neither `T24:00:00` nor a leap second),
+an offset written with a colon and at most six fraction digits. A reader reaches
+no decision on a timestamp outside that grammar when a check reads it, and checks
+in order, so an earlier check that fails decides first. Member names are read as
+spelled: `ObservedAt` is not `observedAt`. A reader that reaches no decision, because it cannot read the
 record or because it fails, prints no decision and exits 2.
 
 ## Restored sessions

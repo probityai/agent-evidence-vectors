@@ -73,6 +73,38 @@ const maxSafeInteger = int64(1) << 53 // exclusive bound: |i| must be < 2^53
 // magnitude comparison in checkSafeInteger.
 var maxSafeIntBig = big.NewInt(maxSafeInteger)
 
+// maxDecimalExponent bounds a number token's decimal exponent: the exponent it
+// writes less the digits it writes after the point, so 1.50e3 has exponent 1.
+// A token outside the bound, zero included, is refused before its value is
+// read. Without one stated bound the value reader decides: big.Rat refuses a
+// nonzero token past a million but reads 0e1000000000000000000 as 0, and
+// Python's Decimal refuses that zero but reads 1.000...0 with a million and one
+// zeros as 1, so two readers of one record disagreed on which tokens have a
+// value. The Python readers apply the same bound
+// (packaging/agent_evidence_vectors/descriptordigest.py, MAX_DECIMAL_EXPONENT).
+const maxDecimalExponent = 1_000_000
+
+// decimalExponent is the decimal exponent of a JSON number token, and false
+// when it does not fit an int64.
+func decimalExponent(s string) (int64, bool) {
+	mantissa, written, hasExponent := strings.Cut(strings.ToLower(s), "e")
+	var exponent int64
+	if hasExponent {
+		parsed, err := strconv.ParseInt(written, 10, 64)
+		if err != nil {
+			return 0, false
+		}
+		exponent = parsed
+	}
+	if _, fraction, ok := strings.Cut(mantissa, "."); ok {
+		if exponent < math.MinInt64+int64(len(fraction)) {
+			return 0, false
+		}
+		exponent -= int64(len(fraction))
+	}
+	return exponent, true
+}
+
 // checkSafeInteger enforces the number profile the rails share for a JSON
 // number token, in ANY notation: the safe-integer bound the specification pins
 // (spec:req-wireprofile-toto-attestation-framework-plus-understanding@9b70dfbc01b9a3f6,req-fields-fields-divide-identity-whose-signature@80666d820c397ce5), tightened to integers only.
@@ -89,12 +121,14 @@ var maxSafeIntBig = big.NewInt(maxSafeInteger)
 // and was never range-checked. A safe integer written in exponent or
 // decimal-point form (1e2, 100.0) passes here and canonicalizes to plain form.
 func checkSafeInteger(s string) error {
+	if exponent, ok := decimalExponent(s); !ok || exponent < -maxDecimalExponent || exponent > maxDecimalExponent {
+		return fmt.Errorf("%w: decimal exponent past %d: %.40s", ErrNonIntegerNumber, maxDecimalExponent, s)
+	}
 	r, ok := new(big.Rat).SetString(s)
 	if !ok {
-		// A number token big.Rat will not hold: it refuses an exponent past a
-		// million. The value cannot be shown to be a safe integer, and the float
-		// path would read such a token with a negative exponent as 0, so a
-		// non-integer would canonicalize as an integer.
+		// Not reached for a JSON number token within the exponent bound; kept so
+		// that a token nobody can read exactly is refused, never read through the
+		// float path, which reads a negative exponent past its range as 0.
 		return fmt.Errorf("%w: %.40s", ErrNonIntegerNumber, s)
 	}
 	if !r.IsInt() {

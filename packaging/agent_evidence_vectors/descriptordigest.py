@@ -38,8 +38,10 @@ reader gives no decision. Member names are read as spelled, so ``Pin`` is not
 Numbers. A covered member admits a number whose value is an integer below 2^53
 in magnitude, in any notation: ``100``, ``100.0`` and ``1e2`` are one number and
 have the same RFC 8785 bytes. The value is read exactly, never through a double,
-so ``1.0000000000000000001`` is not an integer. Any other number has no digest
-here. A number no profile covers is not read.
+so ``1.0000000000000000001`` is not an integer. A token whose decimal exponent
+(the exponent written less the digits after the point) is past 1,000,000 either
+way has no value here, zero included, so ``0e1000001`` is refused. Any other
+number has no digest here. A number no profile covers is not read.
 
 The reader checks in a fixed order and names the first check that fails:
 
@@ -135,14 +137,28 @@ def _strings_are_ijson(node: Any) -> bool:
     )
 
 
+MAX_DECIMAL_EXPONENT = 1_000_000
+"""The bound on a number token's decimal exponent (the exponent written less the digits
+after the point), zero included, as ``maxDecimalExponent`` in Go's aee/jcs.go. Without one
+stated bound each value reader decides: Decimal refuses ``0e1000000000000000000`` and reads
+``1.`` followed by a million and one zeros as 1, and Go's big.Rat does the reverse."""
+
+_NO_VALUE = Decimal("0.5")
+"""What a token without a value this suite reads stands for: a non-integer, so a covered
+member that holds it has no digest."""
+
+
 def _unheld(token: str) -> Decimal:
     """A number token as an exact value. check_record has refused one past a double."""
     try:
-        return Decimal(token)
+        value = Decimal(token)
     except ArithmeticError:
-        # An exponent no Decimal holds, on a number a double reads as finite: its value
-        # is not an integer this suite admits (a zero written so is refused with it).
-        return Decimal("0.5")
+        # An exponent no Decimal holds: past the bound below as well.
+        return _NO_VALUE
+    exponent = value.as_tuple().exponent
+    if not isinstance(exponent, int) or abs(exponent) > MAX_DECIMAL_EXPONENT:
+        return _NO_VALUE
+    return value
 
 
 def parse_record(text: str) -> Any:

@@ -44,8 +44,10 @@ read as spelled, so `Pin` is not `pin`.
 
 A covered member admits a number whose value is an integer below 2^53 in magnitude, in any
 notation: `100`, `100.0` and `1e2` are one number with the same RFC 8785 bytes. The value is
-read exactly, never through a double, so `1.0000000000000000001` is not an integer. A number
-no profile covers is not read.
+read exactly, never through a double, so `1.0000000000000000001` is not an integer. A token
+whose decimal exponent (the exponent written less the digits after the point) is past 1,000,000
+either way has no value here, zero included: `0e1000001` has no digest. A number no profile
+covers is not read.
 
 ## What the cases force
 

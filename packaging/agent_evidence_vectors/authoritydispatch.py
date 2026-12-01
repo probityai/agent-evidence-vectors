@@ -35,7 +35,8 @@ in a fixed order and names the first check that fails:
 A record that passes all nine is ``allow`` with reason ``authorized``.
 
 A timestamp is RFC 3339 with an uppercase ``T`` and ``Z``, an offset written
-with a colon and at most six fraction digits. Member names are read as spelled.
+with a colon, at most six fraction digits and each field in its range (hour 00 to
+23, no leap second). Member names are read as spelled.
 
 The external-verifier contract: ``<verifier> <case-dir>/record.json --json``
 prints one JSON object carrying ``decision`` and ``reason``, and exits 0 for
@@ -93,11 +94,12 @@ def _json(value: object) -> bytes:
 
 
 # One timestamp grammar for both readers: RFC 3339 with an uppercase T and Z, a colon in
-# the offset, at most six fraction digits and a year from 0001 to 9999, which is what a
-# Python datetime can hold.
+# the offset, at most six fraction digits, a year from 0001 to 9999, which is what a
+# Python datetime can hold, and each field in its range. The ranges are the grammar's, not
+# the parser's: CPython 3.14 reads T24:00:00 as the next midnight, which 3.13 and Go refuse.
 _INSTANT = re.compile(
-    r"(000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?"
-    r"(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])"
+    r"(000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])"
+    r"T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]{1,6})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])"
 )
 
 
