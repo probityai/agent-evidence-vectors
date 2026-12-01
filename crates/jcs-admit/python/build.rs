@@ -26,8 +26,12 @@ fn pinned_version(manifest: &str, name: &str) -> Result<String, String> {
 fn main() -> Result<(), String> {
     let dir = env::var("CARGO_MANIFEST_DIR").map_err(|e| e.to_string())?;
     let manifest_path = Path::new(&dir).join("Cargo.toml");
-    let manifest = fs::read_to_string(&manifest_path).map_err(|e| format!("{}: {e}", manifest_path.display()))?;
-    for (name, var) in [("jcs-admit", "JCS_ADMIT_BOUND_VERSION"), ("dsse", "DSSE_BOUND_VERSION")] {
+    let manifest = fs::read_to_string(&manifest_path)
+        .map_err(|e| format!("{}: {e}", manifest_path.display()))?;
+    for (name, var) in [
+        ("jcs-admit", "JCS_ADMIT_BOUND_VERSION"),
+        ("dsse", "DSSE_BOUND_VERSION"),
+    ] {
         println!("cargo:rustc-env={var}={}", pinned_version(&manifest, name)?);
     }
     println!("cargo:rerun-if-changed=Cargo.toml");
