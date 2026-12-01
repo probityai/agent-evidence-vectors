@@ -598,6 +598,24 @@ def _erasure(line: Line) -> dict[str, Any]:
     return block
 
 
+def _nest(predicate: dict[str, Any]) -> dict[str, Any]:
+    """The sealed form keeps a member of a split object under its dotted path
+    (``revocation.list_seq``); read it as the clear form nests it."""
+    out: dict[str, Any] = {}
+    for key, value in predicate.items():
+        head, dot, rest = key.partition(".")
+        if not dot or key == "erasure":
+            if head in out:
+                raise _malformed(head)
+            out[key] = value
+            continue
+        node = out.setdefault(head, {})
+        if not isinstance(node, dict) or rest in node or "." in rest:
+            raise _malformed(head)
+        node[rest] = value
+    return out
+
+
 def _read_decision(line: Line, sealed: bool) -> Decision:
     p = line.predicate
     if not isinstance(p.get("forwarded"), bool):
@@ -708,6 +726,7 @@ def read_journal(raw_lines: list[bytes], keys: Mapping[str, bytes], variant: fro
         tenant = line.predicate["tenant_id"]
         if sealed:
             _erasure(line)
+            line.predicate = _nest(line.predicate)
         elif "erasure" in line.predicate:
             raise _malformed("erasure")
         if line.kind == "decision":

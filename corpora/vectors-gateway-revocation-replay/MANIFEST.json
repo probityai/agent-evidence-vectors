@@ -1,0 +1,2634 @@
+{
+  "corpusDigest": "2b43e2dea87fade9379b705e7e036abec8970be63b993d7415e25cab791e3f75",
+  "counts": {
+    "allow": 25,
+    "deny": 44,
+    "not_established": 16
+  },
+  "keys": {
+    "journal": "IJVgKzy+07TZkV1jDm4xqua2rWJzX1DlKFR40kEY9xw=",
+    "revocationRoot": "17e2b3e63796ab3c6fa74159cca5ab99500493c62f82286aa04b8de67138e4d8",
+    "seedLabelPrefix": "agent-evidence-vectors/gateway-revocation-replay/v1/"
+  },
+  "predicateTypes": [
+    "https://probityai.github.io/agent-evidence-vectors/predicate/v1/gateway-journal-record",
+    "https://probityai.github.io/agent-evidence-vectors/predicate/v1/gateway-journal-record-sealed"
+  ],
+  "suite": "gateway-revocation-replay/v1",
+  "suiteRevision": 1,
+  "synthetic": true,
+  "vectors": [
+    {
+      "edit": "agent-b is admitted under list 1 and waits; list 2 (agent-a only) installs; the forward commits under list 2",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "40458845bf8a398c459f42205e29ed3d85c4811f1ebad85aef19ea336dc3b307",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-admitted-under-earlier-list-committed-under-current",
+      "path": "cases/allow-admitted-under-earlier-list-committed-under-current",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "recorded_at puts agent-a's call after the begin of list 2, the line order before it: order is the line, so allow",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "7c4bc45de4dbaac7bab6bbb6fa5024808b2b3732bc3835fae85e939be9c66f49",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-decision-line-before-begin-recorded-later",
+      "path": "cases/allow-decision-line-before-begin-recorded-later",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "an empty clientId: the gateway falls back to its configured principal and the agent check does not apply",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "17fb3eabe414c433d71e09b0c0e8ed9246b3d7ebff9dd656c5d2644ebb973182",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-empty-client-id-subjects-name-principal",
+      "path": "cases/allow-empty-client-id-subjects-name-principal",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "agent-a's call is admitted under list 1, named by the begin of list 2, signed forwarded after it, and held: its outcome says it was never released, before list 2",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "f8dccb901b80db2dbe4aedc725abf84ecbea8dd8b11dff527df33af93f200481",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-forward-held-before-release",
+      "path": "cases/allow-forward-held-before-release",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a record of a later list stands before the 11:00 forward, so list 2 was applied",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 8,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "a749cd0a7c05116f09177bea0b3a21ec68f05936b2c34d01e2b88df5764421f4",
+        "lists.json": "2b7c5f0b3add3c8145b77c62714d3ecc9147ca7018d168046cf5bd16c365b7f3",
+        "trust.json": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+      },
+      "id": "allow-later-list-record-before-forward",
+      "path": "cases/allow-later-list-record-before-forward",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 6
+      }
+    },
+    {
+      "edit": "the same, with agent-a forwarded at 10:04, inside the bound",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "f386670174f2092850640182192bce93dd898b7fa0627bcc71b9741abe44a79e",
+        "lists.json": "7386f6c5819685ac597b541ff9991c6ddcebf85ffe0d40bb7ef7f41a7f44671b",
+        "trust.json": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+      },
+      "id": "allow-list-applied-within-bound",
+      "path": "cases/allow-list-applied-within-bound",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "a call admitted before the begin and named by it reaches its decision line after it, unforwarded",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 5,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "a365c734a15008aff4230c8ff3a11f69e2e3c82de54c0efdb6592a82dad3cb0c",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-named-call-decided-after-begin-unforwarded",
+      "path": "cases/allow-named-call-decided-after-begin-unforwarded",
+      "records": {
+        "decision": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a named call's outcome stands before the begin line and already carries in_flight",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "7150b56acf44516852f31eeb7d0e037b689f06ae52ac32b9e53019d29e7895a1",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-named-call-outcome-before-begin-in-flight",
+      "path": "cases/allow-named-call-outcome-before-begin-in-flight",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a named call's outcome stands before the begin line and was relayed: the relay may have raced the mark, so no obligation",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "efd859f319a28efc1d597e8478aef9ac56edb655ced1e73e5642c414668a4d23",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-named-call-outcome-before-begin-relayed",
+      "path": "cases/allow-named-call-outcome-before-begin-relayed",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a begin names a call that never got a decision line (its decision failed to write): reported as a count, never a failure",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 1,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "2b1f989101f9fce29ba7eff8358edc9251e86e397af7f25f432e663da6becfee",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-named-call-without-decision",
+      "path": "cases/allow-named-call-without-decision",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "no principals block: the subjects name the tenant's configured principal and the agent check does not apply",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "9591e783fe8b2c5f9ec1d7271d2f081f161f9bed58c7487eb9a3a9a7420073eb",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-no-agent-member-subjects-name-principal",
+      "path": "cases/allow-no-agent-member-subjects-name-principal",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "a head pinned from outside covers the control; a forward of agent-a after it is reported as tail, not judged",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 10,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "a6ff529820c59af70740a4185440d52630afda6b684821678d4a68ad934c7cd4",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "424fd2b4f2604fdfacf8fda2cd52b8fcf3a2084ba3f70268a910a368c9d91fb6"
+      },
+      "id": "allow-pinned-head-below-later-violation",
+      "path": "cases/allow-pinned-head-below-later-violation",
+      "records": {
+        "decision": 4,
+        "outcome": 4,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a call for agent-a after list 2 begins is refused by the gate: a refusal is never a forward",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "18355c4b9ad0a8e48065c36aa28db8046b633bc55a84eb17baccc6991deda964",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-refused-decision-after-begin",
+      "path": "cases/allow-refused-decision-after-begin",
+      "records": {
+        "decision": 1,
+        "revocation": 3
+      }
+    },
+    {
+      "edit": "a call refused by the gate before any list is installed names no list: refusals are exempt from list_not_journalled",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 3,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "59cc094921f35bc9891d47e3ee23ce0b80e8a591e0fa19251376dc3f1025436e",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-refused-decision-with-no-list-installed",
+      "path": "cases/allow-refused-decision-with-no-list-installed",
+      "records": {
+        "decision": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "a call refused then retried under the same action id: the outcome binds the second decision by its digest",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 5,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "d0d8a6a6327915e7f50d05343f53f2898284630a5c5e30d64035afe94642a5b3",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-retry-two-decisions-one-action-id",
+      "path": "cases/allow-retry-two-decisions-one-action-id",
+      "records": {
+        "decision": 2,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "agent-a's call is in flight when list 2 begins: the begin names it and its outcome is withheld",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "5765085b205c2aeaa93775a6e42911b87ae87286aab58348daaf77ba236a6a21",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-revoked-call-named-and-withheld",
+      "path": "cases/allow-revoked-call-named-and-withheld",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "the sealed twin of the agent-subject deny: the agent is a pseudonym there, so the check is not applicable and the other faces decide",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "a255fc737e836b586be6f4d8c44406b20b7d1b160b8a5c2676ae9a644c5f603b",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "opened.json": "165ece442301faed7e427442e37265d1562d16e7a7bbfd55b0549c2b737dcb26",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-sealed-agent-check-not-applicable",
+      "path": "cases/allow-sealed-agent-check-not-applicable",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "the sealed form of the two-list control, with a disclosure of each decision's subjects and intent; no subject key or ciphertext is in the case, so the disclosures still open it after the keys are destroyed",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 10,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "54567b9b8812d56215b8c0774f35e0332f0e5840ebc87f5daa99ac0fc3232b0d",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "opened.json": "4f8f2b091ac144b06e5d205ed521c043e548c4190bb6bf1a91af3ecd3f6e78a0",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-sealed-opened-by-disclosures",
+      "path": "cases/allow-sealed-opened-by-disclosures",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "list 2 revokes the journal key; every line, the install record included, stands before the install takes effect",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "9b943dd58d23f710e265bed7d633e645a62ebc880bee4b12d1d46d0556c3900d",
+        "lists.json": "fb123b11e33fd83b476706829f8c68a16b3a9c747f0ff84bb5a3970aae9f0ec8",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-signer-key-revoked-after-last-line",
+      "path": "cases/allow-signer-key-revoked-after-last-line",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "list 3 begins while list 2 is pending; its begin names list 2's victim as well as its own",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 9,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "c9a3c6d33224521d714e65ce2a747feb9ade698bdf6e704bae43f548da35e72d",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-superseding-begin-names-earlier-victims",
+      "path": "cases/allow-superseding-begin-names-earlier-victims",
+      "records": {
+        "decision": 2,
+        "outcome": 2,
+        "revocation": 5
+      }
+    },
+    {
+      "edit": "control: calls before and after each begin and install of two lists, none for a revoked subject",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 10,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-two-lists",
+      "path": "cases/allow-two-lists",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a call refused before the gate is asked carries no revocation block in a gated journal; it was never forwarded",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 5,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "529ca7caa80243dd564df284ed8b875714a082bd26066165a07f47e427ea5bca",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-unforwarded-decision-without-revocation-block",
+      "path": "cases/allow-unforwarded-decision-without-revocation-block",
+      "records": {
+        "decision": 2,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "agent-a's call finished before list 2 began, so its begin owes it no name",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "7d001463723ac7f2264b34e5cb078f1544a930081912df7761d8695936375acc",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-unnamed-call-outcome-before-begin",
+      "path": "cases/allow-unnamed-call-outcome-before-begin",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "agent-b, whom list 2 does not revoke, is admitted and committed under list 1 while list 2 is pending",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "7ed33f5c48ca1381b238bf09c4c059ee3997be6a148f78047b00df5f11f9025a",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-unrevoked-subject-while-list-pending",
+      "path": "cases/allow-unrevoked-subject-while-list-pending",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "an evaluator allowed agent-a's call after list 2 began, and the gateway did not forward it",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 5,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "9786c391b77fda9ca856343292ccfc3af3d30b2da9988bc7a67ee1e9da25e4d9",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "allow-verdict-allow-unforwarded-revoked-subject",
+      "path": "cases/allow-verdict-allow-unforwarded-revoked-subject",
+      "records": {
+        "decision": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "line 3 names another previous line",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "chain_broken"
+      },
+      "files": {
+        "journal.jsonl": "b9667e2559ba5548f2c7ffb95d343fd780f183ea6a18644d7200b0a84f48a919",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-chain-broken",
+      "path": "cases/deny-chain-broken",
+      "records": {
+        "decision": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "every line ends in a carriage return, so each link is to other bytes",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "chain_broken"
+      },
+      "files": {
+        "journal.jsonl": "45968ed2b2e1e0afe15c8aa572a8522ab64fe26a6d3bd8fcc9feffa40f479def",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-chain-broken-line-endings",
+      "path": "cases/deny-chain-broken-line-endings",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "line 3 says sequence 4",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "chain_seq_gap"
+      },
+      "files": {
+        "journal.jsonl": "f134ba0d4ba834edf0c448fe8c56763843a6bca4b639be05a0d9942fd6837e17",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-chain-seq-gap",
+      "path": "cases/deny-chain-seq-gap",
+      "records": {
+        "decision": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "an outcome says the gate committed agent-a's call under list 2, which revokes agent-a",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "failed",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "committed_under_revoking_list"
+      },
+      "files": {
+        "journal.jsonl": "9600d4217f186beb9897769e55cb508b732f4150d5027adb02b698e9c3ee0f9c",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-committed-under-revoking-list",
+      "path": "cases/deny-committed-under-revoking-list",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "list 3 is installed before the decision, and the outcome is committed under list 2",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "failed",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 8,
+        "namedWithoutDecision": 0,
+        "reason": "committed_under_superseded_list"
+      },
+      "files": {
+        "journal.jsonl": "44f953bb22bfb3cbc301b9873746f83e70be7929076b437e237032faa5ec4dfa",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-committed-under-superseded-list",
+      "path": "cases/deny-committed-under-superseded-list",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 6
+      }
+    },
+    {
+      "edit": "recorded_at puts agent-a's forward before the begin of list 2, the line order after it: order is the line, so deny",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "failed",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 5,
+        "namedWithoutDecision": 0,
+        "reason": "forwarded_after_revocation"
+      },
+      "files": {
+        "journal.jsonl": "c1b5dc360fb32ddc0613f698379d884a8bd50e24da7ef9b5692b5d835a8fcd88",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-decision-line-after-begin-recorded-earlier",
+      "path": "cases/deny-decision-line-after-begin-recorded-earlier",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 3
+      }
+    },
+    {
+      "edit": "agent-a is forwarded after list 2, which revokes it, begins and before it installs",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "failed",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "forwarded_after_revocation"
+      },
+      "files": {
+        "journal.jsonl": "ed75cca567d035ca7a49aeac2c99381e2b1f36578dee91e9cb099b800f532677",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-forwarded-after-revocation-begin",
+      "path": "cases/deny-forwarded-after-revocation-begin",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "agent-a is forwarded under list 2, which revokes it, after list 2 installs",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "failed",
+          "agent_subject": "verified",
+          "currency": "failed",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "forwarded_after_revocation"
+      },
+      "files": {
+        "journal.jsonl": "27081b28c84cd3d79c5e3d94c688bf9f337ed37d54c1c1e220d96f10bec498a1",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-forwarded-after-revocation-install",
+      "path": "cases/deny-forwarded-after-revocation-install",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "the held-forward trace with no outcome: nothing shows the forward was held",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "failed",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 5,
+        "namedWithoutDecision": 0,
+        "reason": "forwarded_after_revocation"
+      },
+      "files": {
+        "journal.jsonl": "2a86d618cf3c5f427f824e83b7985ea6c24923d875e724ee70de816bdfa4f5d1",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-forwarded-after-revocation-no-outcome",
+      "path": "cases/deny-forwarded-after-revocation-no-outcome",
+      "records": {
+        "decision": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a forward of agent-a after list 2 began, then a partial line: a deny in the complete lines is the verdict",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "failed",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 5,
+        "namedWithoutDecision": 0,
+        "reason": "forwarded_after_revocation"
+      },
+      "files": {
+        "journal.jsonl": "898c2555cd39ccacf9ee12fd80a3275b078447a6abd430a66fc38e44c960b8e4",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-forwarded-after-revocation-torn-tail",
+      "path": "cases/deny-forwarded-after-revocation-torn-tail",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 3
+      }
+    },
+    {
+      "edit": "a decision whose verdict reads block but was forwarded, for agent-a after list 2 began: forwarding is what is judged",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "failed",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "forwarded_after_revocation"
+      },
+      "files": {
+        "journal.jsonl": "d4e39490e08462da3b036d96252578aa0c018e6605d314c3bf94d8377e117c92",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-forwarded-after-revocation-verdict-block",
+      "path": "cases/deny-forwarded-after-revocation-verdict-block",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "agent-a's call is forwarded and has no outcome when list 2 begins, and the begin does not name it",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "failed",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "in_flight_not_named"
+      },
+      "files": {
+        "journal.jsonl": "42abf6fdfe37ba45351627eeecd0eaa1fc527464c278ddd3ef3a64e72ba943cf",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-in-flight-not-named",
+      "path": "cases/deny-in-flight-not-named",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "line 2 is in the sealed form, line 1 in the clear form",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "journal_mixed"
+      },
+      "files": {
+        "journal.jsonl": "bf45dc6a7e218e020b160d6e72b267a26bb29cb37ca85099634135cf96b9a1da",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-journal-mixed-form",
+      "path": "cases/deny-journal-mixed-form",
+      "records": {
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "line 2 names another tenant",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "journal_mixed"
+      },
+      "files": {
+        "journal.jsonl": "81ac76a82351d452a5643c1d89a0c0503eda701c06e0556dab71d641c7094dc0",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-journal-mixed-tenant",
+      "path": "cases/deny-journal-mixed-tenant",
+      "records": {
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "the pinned head counts more lines than the journal holds",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "journal_truncated"
+      },
+      "files": {
+        "journal.jsonl": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "54c028d36738ed9fa61f93e745a03bc87625035f4ca6469e6564d89543c590c8"
+      },
+      "id": "deny-journal-truncated",
+      "path": "cases/deny-journal-truncated",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "the pinned head's count matches but its digest is not the hash of that line",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "journal_truncated"
+      },
+      "files": {
+        "journal.jsonl": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9bb22293e71a148f5f084b973eeb82b5cf5076cbc4b0dda95f482cf018e12951"
+      },
+      "id": "deny-journal-truncated-head-digest",
+      "path": "cases/deny-journal-truncated-head-digest",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a forwarded call names list 1 with a digest that is not the chain's",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "failed",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "list_digest_not_in_chain"
+      },
+      "files": {
+        "journal.jsonl": "808dbbe8d56efa240d10a172598f2f7904fe1dec11ef0d669a50876529cf1926",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-list-digest-not-in-chain",
+      "path": "cases/deny-list-digest-not-in-chain",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "one line fails currency (a digest not in the chain) and admission (agent-a after list 2): the currency code, earlier in face order",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "failed",
+          "agent_subject": "verified",
+          "currency": "failed",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "list_digest_not_in_chain"
+      },
+      "files": {
+        "journal.jsonl": "0c95dd6bf1e6525c6117ec0e3e67b310f9448deefb339f6ab22273f74df2791f",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-list-digest-not-in-chain-before-admission",
+      "path": "cases/deny-list-digest-not-in-chain-before-admission",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "an outcome's committed_under names list 1 with a digest that is not the chain's",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "failed",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "list_digest_not_in_chain"
+      },
+      "files": {
+        "journal.jsonl": "a97c3303d7429b59792395ad0ebfa62ecc663aac762e084d4f6bebafa5c67a91",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-list-digest-not-in-chain-committed-under",
+      "path": "cases/deny-list-digest-not-in-chain-committed-under",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "a revocation record names list 1 with a digest that is not the chain's",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "list_digest_not_in_chain"
+      },
+      "files": {
+        "journal.jsonl": "1bb1a377d54ef0c6638d2b5088c1395abde649db5aabb9ec56737ee2b604f10b",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-list-digest-not-in-chain-revocation-record",
+      "path": "cases/deny-list-digest-not-in-chain-revocation-record",
+      "records": {
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "list 2 (agent-a) is issued at 10:00 with a 300 second bound; agent-a is forwarded at 11:00 and 12:00 under list 1 and no record of list 2 stands",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "failed",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "list_not_applied"
+      },
+      "files": {
+        "journal.jsonl": "c407b366f9b54f81a808b6f8a94849f550a427845f31326b5f4e94f38891ddcf",
+        "lists.json": "7386f6c5819685ac597b541ff9991c6ddcebf85ffe0d40bb7ef7f41a7f44671b",
+        "trust.json": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+      },
+      "id": "deny-list-not-applied",
+      "path": "cases/deny-list-not-applied",
+      "records": {
+        "decision": 2,
+        "outcome": 2,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "a forwarded call names list 2 and no revocation record of list 2 stands before it",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "failed",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "list_not_journalled"
+      },
+      "files": {
+        "journal.jsonl": "748506a763f92ff1a0933e9ddfb08c0b20561033fd7506d6d83da4cd15331e86",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-list-not-journalled",
+      "path": "cases/deny-list-not-journalled",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "list 2's records stand after the decision that names list 2",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "failed",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "list_not_journalled"
+      },
+      "files": {
+        "journal.jsonl": "e1d601883e61cd89b82298a0485a13ffcfa9f8b8ab18827901ab9ad5bff6bc78",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-list-not-journalled-record-after-decision",
+      "path": "cases/deny-list-not-journalled-record-after-decision",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a disclosure of a decision's subjects with a forged field key",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "opened_subjects_not_committed"
+      },
+      "files": {
+        "journal.jsonl": "3d1415177074149371d6c1f29aa957262d679e72b36689ec5dadb0f9467cebd9",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "opened.json": "cdd6d356cd0d07aa73a82faa84bf01060dbee30bbfc663335ef4b39c3762dab9",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-opened-subjects-not-committed",
+      "path": "cases/deny-opened-subjects-not-committed",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "a second outcome for one decision",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "failed",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 5,
+        "namedWithoutDecision": 0,
+        "reason": "outcome_repeated"
+      },
+      "files": {
+        "journal.jsonl": "822e6c96f806d58c4d9c73e78fa87b1c2ab8d61b28c04c267bbce11068e5615d",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-outcome-repeated",
+      "path": "cases/deny-outcome-repeated",
+      "records": {
+        "decision": 1,
+        "outcome": 2,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "an outcome binds a digest that names no earlier decision line",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "failed",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 3,
+        "namedWithoutDecision": 0,
+        "reason": "outcome_unbound"
+      },
+      "files": {
+        "journal.jsonl": "093961add8a97253bc0ed4f02323a18d96c36cecb649d546b4eec36cf68f3fc5",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-outcome-unbound",
+      "path": "cases/deny-outcome-unbound",
+      "records": {
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "an outcome confirmed_applied for an unforwarded decision of a revoked subject",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "failed",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "outcome_without_forward"
+      },
+      "files": {
+        "journal.jsonl": "3d46fc72a0267a93a8745a4ba7530a1c53ae49891cb6140c3ccebe6e8053029c",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-outcome-without-forward",
+      "path": "cases/deny-outcome-without-forward",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "line 2's type differs from the published one only in case",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "predicate_type_unpublished"
+      },
+      "files": {
+        "journal.jsonl": "971571ac13d70ddb72707926fa7a18c7da553f497f0a435d02a9e974be71f8ad",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-predicate-type-unpublished-case",
+      "path": "cases/deny-predicate-type-unpublished-case",
+      "records": {
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "line 2 is signed under the unpublished urn type",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "predicate_type_unpublished"
+      },
+      "files": {
+        "journal.jsonl": "339e1c1c651b4c00e7b7a85aeca68002b192023d54add4743e0541e8ac298126",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-predicate-type-unpublished-urn",
+      "path": "cases/deny-predicate-type-unpublished-urn",
+      "records": {
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "line 2 is of a kind outside the vocabulary",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_kind_unknown"
+      },
+      "files": {
+        "journal.jsonl": "bb19bc3d2b42c68473b6a5479002b4789a338514ddbc64e4b58a543a47c0ca70",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-kind-unknown",
+      "path": "cases/deny-record-kind-unknown",
+      "records": {
+        "audit_note": 1,
+        "revocation": 1
+      }
+    },
+    {
+      "edit": "a released outcome that also carries a before_release block",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:revocation.before_release"
+      },
+      "files": {
+        "journal.jsonl": "c84e61e2f54466c90d03f5455530f7028ced9c062f29de35732fbfdc54a5a01d",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-before-release-on-released",
+      "path": "cases/deny-record-malformed-before-release-on-released",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 3
+      }
+    },
+    {
+      "edit": "a gated journal with a forwarded decision that carries no revocation block",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:revocation"
+      },
+      "files": {
+        "journal.jsonl": "ef6a65a3ba4933092bae2d9f0c501841b3035a910b6938006638f19d5b2819a1",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-forward-without-revocation-block",
+      "path": "cases/deny-record-malformed-forward-without-revocation-block",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "a decision's forwarded member is the string true",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:forwarded"
+      },
+      "files": {
+        "journal.jsonl": "369d2ffbe4e555db83db6efd1b38b63d21bedaf28f1b816dfd8158fda84b746a",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-forwarded",
+      "path": "cases/deny-record-malformed-forwarded",
+      "records": {
+        "decision": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "a signed payload that is not in canonical form",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:payload"
+      },
+      "files": {
+        "journal.jsonl": "73219dcd961ff93520acc8dba0c9aef686bc7dd124d45f919cb2867c935cd014",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-payload-whitespace",
+      "path": "cases/deny-record-malformed-payload-whitespace",
+      "records": {
+        "revocation": 1,
+        "summary": 1
+      }
+    },
+    {
+      "edit": "a record's recorded_at has no fraction digits",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:recorded_at"
+      },
+      "files": {
+        "journal.jsonl": "ac3010eed025d1cf0f8b0a46376dbbeeeb23cac9583d4baa716516900875ced9",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-recorded-at",
+      "path": "cases/deny-record-malformed-recorded-at",
+      "records": {
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "a released outcome in a gated journal with no committed_under",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:committed_under"
+      },
+      "files": {
+        "journal.jsonl": "8b6d5c0ebb686c94630a79a812bd5030b1dad2c0e8d6c7ae93e8a663ef2ebb37",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-released-without-committed-under",
+      "path": "cases/deny-record-malformed-released-without-committed-under",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "line 2 is signed by a key the auditor does not pin",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_signature_unverified"
+      },
+      "files": {
+        "journal.jsonl": "49b60e6464e9bdcd38430d2caf3ca4512a045c28d368788781cf96b100d11168",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-signature-unverified",
+      "path": "cases/deny-record-signature-unverified",
+      "records": {
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "list 2's begin names agent-a's call in flight, and its outcome after the begin was released with no in_flight",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "failed",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "relayed_after_revocation"
+      },
+      "files": {
+        "journal.jsonl": "776c0bdf4f67420144b1c53377e54c8d4b6cc5aa1a8a7a5b06f11e809e281cf1",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-relayed-after-revocation",
+      "path": "cases/deny-relayed-after-revocation",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "an outcome says list 2 refused the call before release, but list 2's begin record comes after the outcome",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "failed",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "release_refusal_unfounded"
+      },
+      "files": {
+        "journal.jsonl": "4af58fa0294c4cfd41d6fdac8c7e4254933872f64898d46631cbac84f3c8efd6",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-release-refusal-unfounded-begin-after-outcome",
+      "path": "cases/deny-release-refusal-unfounded-begin-after-outcome",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "an outcome says list 2 refused agent-b's call before release, but list 2 revokes only agent-a",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "failed",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "release_refusal_unfounded"
+      },
+      "files": {
+        "journal.jsonl": "de828903d48c76a028750f48efc03544b560b4e9fac9ae5295d5ddd16b4c65e8",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-release-refusal-unfounded-list-revokes-nothing",
+      "path": "cases/deny-release-refusal-unfounded-list-revokes-nothing",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a sealed journal with no disclosures whose admission-time list digest is not the chain's: a checked face failed, so deny wins",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_applicable",
+          "currency": "failed",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "list_digest_not_in_chain"
+      },
+      "files": {
+        "journal.jsonl": "b22889c657e78a1b9ed63d9027bc7c2add874bc36ca56dfc4eaa7fa45016bd80",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-sealed-without-disclosures-currency-defect",
+      "path": "cases/deny-sealed-without-disclosures-currency-defect",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "list 2 revokes the journal key and installs; the next line is still signed by it",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "failed"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "signer_key_revoked"
+      },
+      "files": {
+        "journal.jsonl": "300bea796f69a9ab5e6bfc434ff8788be1e9eab17df51906f155816a5a3c9d52",
+        "lists.json": "fb123b11e33fd83b476706829f8c68a16b3a9c747f0ff84bb5a3970aae9f0ec8",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-signer-key-revoked",
+      "path": "cases/deny-signer-key-revoked",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "the principals block names agent-a and the call's subjects name agent-z",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "failed",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "subjects_omit_agent"
+      },
+      "files": {
+        "journal.jsonl": "d15509fc6f28231c51c3d3fea6bda239253b818a3dd6ec2f7407f2299a816a1e",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-subjects-omit-agent",
+      "path": "cases/deny-subjects-omit-agent",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "a tenant with no identity profile whose principals block still names agent-a, while subjects name only the configured principal",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "failed",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "subjects_omit_agent"
+      },
+      "files": {
+        "journal.jsonl": "f9ed821bc7cf60638b4762d355791dc7d9e4ec69a907484ee02f77a75491a46e",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-subjects-omit-agent-configured-principal",
+      "path": "cases/deny-subjects-omit-agent-configured-principal",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "the journal holds a record of list 3 and the supplied chain stops at list 2: the auditor's input is stale",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "revocation_chain_behind_journal"
+      },
+      "files": {
+        "journal.jsonl": "19c26af814b3d191f51ffecc0687c3f916fb4f4c61c1e229f712d1d04be7f394",
+        "lists.json": "527eda08461c9a474f38a6090fa9c535df2ed33854f3e2742cf39448fb5172cf",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-chain-behind-journal",
+      "path": "cases/not-established-chain-behind-journal",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 5
+      }
+    },
+    {
+      "edit": "no list chain is supplied",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "revocation_chain_not_pinned"
+      },
+      "files": {
+        "journal.jsonl": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-chain-not-pinned",
+      "path": "cases/not-established-chain-not-pinned",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "list 2 of the supplied chain was edited after signing",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "revocation_list_signature_unverified"
+      },
+      "files": {
+        "journal.jsonl": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3",
+        "lists.json": "47f4471b0abbd5fb846d59d7c1af5e2a48e9d1ea6d3ea494b76cb2e127da5f2b",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-chain-signature-unverified",
+      "path": "cases/not-established-chain-signature-unverified",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "no decision carries a revocation block and no revocation record stands: the gateway claimed no revocation enforcement",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "journal_not_gated"
+      },
+      "files": {
+        "journal.jsonl": "d7d8aa4ae20f607ce45300e21bc1ff3f2e1a4532afa27cf6f4fa8faaa15fce16",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-journal-not-gated",
+      "path": "cases/not-established-journal-not-gated",
+      "records": {
+        "decision": 1,
+        "outcome": 1
+      }
+    },
+    {
+      "edit": "line 3 is empty",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_unreadable"
+      },
+      "files": {
+        "journal.jsonl": "c1303306ffd28ddef871f2f0d02295ca4ba997408f0a7bf1c30d82babc551b42",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-record-unreadable-blank-line",
+      "path": "cases/not-established-record-unreadable-blank-line",
+      "records": {
+        "decision": 2,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "line 3 carries a lone surrogate escape",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_unreadable"
+      },
+      "files": {
+        "journal.jsonl": "ae3675f08addd2ed666f928f149df5fe040bca49f7c174e5bb533be090322510",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-record-unreadable-lone-surrogate",
+      "path": "cases/not-established-record-unreadable-lone-surrogate",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "line 3 nests deeper than 64 levels",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_unreadable"
+      },
+      "files": {
+        "journal.jsonl": "d815c2f3c3af6df41be49c3387146d8a4f1db3b4644dda19c139981a2fe80e3b",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-record-unreadable-nesting",
+      "path": "cases/not-established-record-unreadable-nesting",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "line 3 carries NaN",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_unreadable"
+      },
+      "files": {
+        "journal.jsonl": "fc16f45fffa6ef8a2889295459faa00aee78e53396fa85eed960d01a61000f02",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-record-unreadable-non-finite-number",
+      "path": "cases/not-established-record-unreadable-non-finite-number",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "line 3 names its payloadType twice",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_unreadable"
+      },
+      "files": {
+        "journal.jsonl": "2cfb96b480592782e44812597f98e60e058a6c54a47d47de734eab6962eac776",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-record-unreadable-repeated-member",
+      "path": "cases/not-established-record-unreadable-repeated-member",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "the sealed control with no disclosures: the faces that read subjects or action ids are not checked",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_applicable",
+          "currency": "not_checked",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 10,
+        "namedWithoutDecision": 0,
+        "reason": "faces_not_checked"
+      },
+      "files": {
+        "journal.jsonl": "0b17a957da91cda55eb112f9f939bbdb36f9777f5b45b822358eaa1c2a77163f",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-sealed-without-disclosures",
+      "path": "cases/not-established-sealed-without-disclosures",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "the two-list control followed by a partial line: the complete lines pass, the tail is not established",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 10,
+        "namedWithoutDecision": 0,
+        "reason": "torn_tail"
+      },
+      "files": {
+        "journal.jsonl": "7fda81382dc2bf2c2ebb1dac76c1283361ce53bcc24ff1d8df88f2ca7aa2f059",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-torn-tail",
+      "path": "cases/not-established-torn-tail",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "trust.json's maxApplySeconds is absent",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "trust_malformed:maxApplySeconds"
+      },
+      "files": {
+        "journal.jsonl": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "c3937c0c9973014ba4c2313439367699831c0d06696f8d076d734374a351d1f8"
+      },
+      "id": "not-established-trust-max-apply-seconds-absent",
+      "path": "cases/not-established-trust-max-apply-seconds-absent",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "trust.json's maxApplySeconds is boolean",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "trust_malformed:maxApplySeconds"
+      },
+      "files": {
+        "journal.jsonl": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "27ea5eb6ce4b4ffc4bf611469502085820a0ee6291957379c3b47a0a506e438e"
+      },
+      "id": "not-established-trust-max-apply-seconds-boolean",
+      "path": "cases/not-established-trust-max-apply-seconds-boolean",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "trust.json's maxApplySeconds is negative",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "trust_malformed:maxApplySeconds"
+      },
+      "files": {
+        "journal.jsonl": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "666d35fdf5b28043fa62f478f53464f57b370b44931a8ad60cc2f5ebf917d199"
+      },
+      "id": "not-established-trust-max-apply-seconds-negative",
+      "path": "cases/not-established-trust-max-apply-seconds-negative",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "trust.json's maxApplySeconds is string",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "trust_malformed:maxApplySeconds"
+      },
+      "files": {
+        "journal.jsonl": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "8b45188dd79e8fcf24a6625856420079c14b527a2768b2ed7529294ffbe6f66a"
+      },
+      "id": "not-established-trust-max-apply-seconds-string",
+      "path": "cases/not-established-trust-max-apply-seconds-string",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "trust.json's maxApplySeconds is zero",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "trust_malformed:maxApplySeconds"
+      },
+      "files": {
+        "journal.jsonl": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "42568397c82d5c670f3b54da58e620fe72e5ad579e930b24f2989c7b4c08f506"
+      },
+      "id": "not-established-trust-max-apply-seconds-zero",
+      "path": "cases/not-established-trust-max-apply-seconds-zero",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    }
+  ],
+  "verifierContract": "verifier trust.json --json"
+}
