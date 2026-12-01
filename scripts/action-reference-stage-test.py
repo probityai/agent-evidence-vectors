@@ -45,9 +45,9 @@ LOCK = REPO_ROOT / "action-reference-requirements.txt"
 STAGE = REPO_ROOT / "scripts" / "action-reference-stage.py"
 INSTALL_STEP = "Install the reference verifier"
 CHECK_STEP = "Check against the reference verifier"
-RELEASE = "0.6.0"
-WHEEL_SHA = "c3600fc53e35b8b3d11ac20454efd45129bc83b2f4e8b706cd0b7c166c2f27c8"
-SDIST_SHA = "15d546123c1f78f51700d3bccce358c1108b343bf19d79da51f733d2dda9c368"
+RELEASE = "0.9.0"
+WHEEL_SHA = "9e1b2cf581e6f26160ac89ae0911380f726218480d0e1ade9871c67b3e7ba0a7"
+SDIST_SHA = "1fcfe5b7efc7bc75f66973e861fea428aa80795b46a3169cbab7c66c4257c18f"
 FORBIDDEN_HOST = ".".join(["get" + "prob" + "ity", "dev"])
 
 
@@ -219,11 +219,7 @@ _REFERENCE_PYTHON: list[str] = []
 
 
 def reference_python() -> str:
-    """A python with the locked reference verifier, installed as the Action installs it.
-
-    The `crosscheck` group pins another agent-evidence-verify release for the done-corpus
-    readers, so the stage runs from a venv of its own built from the hashed lock.
-    """
+    """A python with the locked reference verifier, installed as the Action installs it."""
     if not _REFERENCE_PYTHON:
         venv = Path(tempfile.mkdtemp(prefix="aev-reference-venv-")) / "venv"
         subprocess.run(["uv", "venv", "--quiet", str(venv)], check=True)
@@ -332,31 +328,38 @@ def case_the_expectation_comes_from_the_corpus(work: Path) -> None:
 AUDIT_RECORD = "vectors-agent-audit-record"
 
 
-def _audit_record_claim_installed() -> bool:
-    """Whether the reference verifier this test runs under has agent_audit_record/v1."""
-    try:
-        return importlib.util.find_spec("agent_evidence_verify.adapters.audit_record") is not None
-    except ModuleNotFoundError:
-        return False
+# The audit record members whose declared answer RELEASE does not reach. All but FR2 and PS1b
+# are proposed members, which carry no draftRevision, while the release applies published text.
+# FR2 and PS1b carry a published label, and their declared answers changed after the release.
+# The list is exact: a member that starts to disagree, or one that a later release reads as
+# declared, turns the case red until the list says so.
+AUDIT_RECORD_BEHIND = frozenset(
+    {"CS55", "FR2", "FR21", "FR22", "FR23", "FR25", "FR27", "PS1b"}
+    | {f"PR{number}" for number in range(17, 28)}
+)
 
 
-def case_the_audit_record_corpus_reads_m_of_m_once_the_claim_exists(work: Path) -> None:
-    """Every audit record member is routed: M of M with the claim type, 0 of M without it."""
+def case_the_audit_record_corpus_disagrees_only_where_the_release_is_behind(work: Path) -> None:
+    """Every audit record member is routed, and N leaves out exactly the listed members."""
     manifest = json.loads((REPO_ROOT / "corpora" / AUDIT_RECORD / "MANIFEST.json").read_text())
     total = len(manifest["vectors"])
     proc, report = _run_stage(work, AUDIT_RECORD, total)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     lines = proc.stdout.splitlines()
-    if _audit_record_claim_installed():
-        assert lines[0] == f"reference-checked conformance {total} of {total}", lines[:5]
-        assert "FULL-RELEASE" in lines and report["reference"]["fullRelease"] is True
-    else:
-        assert lines[0] == f"reference-checked conformance 0 of {total}", lines[:5]
-        assert any("could not run" in line for line in lines), lines[:5]
+    verifier = next(i for i, text in enumerate(lines) if text.startswith("reference.verifier.id "))
+    named = {note.split(":", 1)[0] for note in lines[verifier + 1 :]}
+    assert named == AUDIT_RECORD_BEHIND, (
+        f"newly disagreeing: {sorted(named - AUDIT_RECORD_BEHIND)}; "
+        f"listed but now agreeing: {sorted(AUDIT_RECORD_BEHIND - named)}"
+    )
+    agreed = total - len(AUDIT_RECORD_BEHIND)
+    assert lines[0] == f"reference-checked conformance {agreed} of {total}", lines[:5]
+    full = not AUDIT_RECORD_BEHIND
+    assert ("FULL-RELEASE" in lines) is full and report["reference"]["fullRelease"] is full
 
 
 def case_an_audit_record_expectation_comes_from_the_corpus(work: Path) -> None:
-    """A member whose declared code is changed leaves N, whether the claim type exists or not."""
+    """A member whose declared code is changed leaves N."""
     stage = load_stage()
     root = REPO_ROOT / "corpora" / AUDIT_RECORD
     manifest = json.loads((root / "MANIFEST.json").read_text())
@@ -441,7 +444,7 @@ CASES: list[Callable[[Path], None]] = [
     case_the_default_corpus_is_reference_checked_in_full,
     case_dropping_a_member_kind_lowers_n,
     case_the_expectation_comes_from_the_corpus,
-    case_the_audit_record_corpus_reads_m_of_m_once_the_claim_exists,
+    case_the_audit_record_corpus_disagrees_only_where_the_release_is_behind,
     case_an_audit_record_expectation_comes_from_the_corpus,
     case_an_audit_record_set_judged_short_is_not_checked,
     case_a_skippable_stage_goes_red,

@@ -44,22 +44,20 @@ def load(name: str, file: str) -> Any:
     return module
 
 
-def corpus_row(stage: Any, crosscheck: Any, root: Path, corpus: dict[str, Any]) -> dict[str, Any]:
+def corpus_row(stage: Any, root: Path, corpus: dict[str, Any]) -> dict[str, Any]:
     directory = root / corpus["path"]
-    document = json.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
-    entries = document["vectors"]
-    if document.get("predicateType") == stage.AEE_PREDICATE:
-        checked, total, notes = stage.aee_tally(entries, directory)
-    else:
-        checked, total, notes = stage.tally(entries, directory, crosscheck)
+    if not (directory / "MANIFEST.json").is_file():
+        sys.exit(f"reference-coverage: {corpus['path']} holds no MANIFEST.json")
+    # The stage picks the route, so a row is the count the Action prints. The stage reads
+    # the report path only for a corpus without a manifest, which is refused above.
+    checked, total, notes = stage.route(directory, directory / "report.json")
     return {"id": corpus["id"], "checked": checked, "total": total, "disagreements": len(notes)}
 
 
 def build_status(root: Path) -> dict[str, Any]:
     stage = load("aev_reference_stage", "action-reference-stage.py")
-    crosscheck = stage.load_crosscheck()
     registry = tomllib.loads((root / "corpora" / "REGISTRY.toml").read_text(encoding="utf-8"))
-    rows = [corpus_row(stage, crosscheck, root, c) for c in registry["corpus"]]
+    rows = [corpus_row(stage, root, c) for c in registry["corpus"]]
     return {
         "verifier": stage.reference_id(),
         "checked": sum(r["checked"] for r in rows),
