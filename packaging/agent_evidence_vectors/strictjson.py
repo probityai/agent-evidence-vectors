@@ -35,8 +35,8 @@ The Go readers under ``corpusreaders/`` refuse the same bytes: ``strictProfile``
 ``corpusreaders/strictjson.go`` refuses text that is not UTF-8, a lone surrogate escape,
 nesting past the same depth, an integer past the same length and a number that overflows a
 double (``encoding/json`` with ``UseNumber`` keeps ``1e400`` as text and would not), and
-``strictUnmarshal`` there refuses a repeated member. ``corpusreaders/testdata/strict-json-profile.json``
-holds both readers to one table.
+``strictUnmarshal`` there refuses a repeated member. One table,
+``corpusreaders/testdata/strict-json-profile.json``, holds both readers to the same answers.
 """
 
 from __future__ import annotations
@@ -111,7 +111,7 @@ def _bounded(convert: Callable[[str], Any] | None) -> Callable[[str], Any]:
 
     def parse(literal: str) -> Any:
         if len(literal) - literal.startswith("-") > MAX_INTEGER_DIGITS:
-            raise _refused(f"integer of {len(literal)} characters, past {MAX_INTEGER_DIGITS} digits")
+            raise _refused(f"integer past {MAX_INTEGER_DIGITS} digits")
         return int(literal) if convert is None else convert(literal)
 
     return parse

@@ -271,7 +271,7 @@ def _first_failure(record: Record, skip: frozenset[str]) -> str | None:
 
 
 def _load(record_path: Path) -> Record:
-    loaded: Record = strictjson.loads(record_path.read_text(encoding="utf-8"))
+    loaded: Record = strictjson.load_path(record_path)
     return loaded
 
 
@@ -299,7 +299,7 @@ def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str)
 def signer_pairs(root: Path = ROOT) -> list[dict[str, Any]]:
     """The signer pairs, after their digest is checked against the manifest."""
     raw = (root / "signer-pairs.json").read_bytes()
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     if hashlib.sha256(raw).hexdigest() != manifest["signerPairsSha256"]:
         raise ValueError("signer-pairs.json does not match its manifest digest")
     pairs: list[dict[str, Any]] = strictjson.loads(raw)

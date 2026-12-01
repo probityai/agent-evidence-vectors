@@ -63,7 +63,7 @@ def _execute(
 
 def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
     """Check manifest commitments and return its members."""
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text())
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     entries = manifest["vectors"]
     if _digest(_json(entries)) != manifest["corpusDigest"]:
         return [], "manifest digest mismatch"
@@ -115,7 +115,7 @@ def run_external(root: str, verifier: list[str], report_path: str, rail_note: st
     executed, errors = check(verifier, directory)
     manifest: dict[str, Any] = {}
     try:
-        manifest = strictjson.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
+        manifest = strictjson.load_path(directory / "MANIFEST.json")
         total = len(manifest["vectors"])
     except (OSError, ValueError, KeyError, TypeError):
         total = 0
@@ -159,7 +159,7 @@ def main() -> int:
     executed, errors = check(args.verifier)
     for error in errors:
         print(error)
-    total = len(strictjson.loads((ROOT / "MANIFEST.json").read_text())["vectors"])
+    total = len(strictjson.load_path(ROOT / "MANIFEST.json")["vectors"])
     print(f"executed {executed} of {total} vectors")
     return 1 if errors else 0
 
