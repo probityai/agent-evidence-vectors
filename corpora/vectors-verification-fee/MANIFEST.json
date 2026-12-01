@@ -1,16 +1,19 @@
 {
-  "corpusDigest": "de9eaf36325ae830677bd346e8e5dd6fde55dabad065c34fe77a8674b358992c",
+  "corpusDigest": "729730388c53c053623789bd25cefbd2edefed209872f7b607245565f7268bc7",
   "counts": {
     "accepted": 13,
-    "rejected": 28
+    "rejected": 40
   },
   "schema": "verification-fee-record/v1",
   "specification": {
     "decided_here": [
       "not_run names a verification the facilitator never requested because it refused first (a missing quote, a fee requirement the quote does not bind); the source returns an invalid verify response before any verdict",
       "a facilitator went past its fee check when it requested a verdict, attempted the fee settlement or granted access; the quote rules judge only such an attempt, so a refusal before the verdict is the fail-closed answer, not a defect",
-      "a fee quote is fresh when it was fetched at or after the verification request it serves; the quote served with the 402 response comes before that request",
-      "an amount is a canonical base-unit integer string: no decimal point, no leading zero, at most 2^256 - 1",
+      "a fee quote is fresh when it was fetched at or after the verification request it serves and not after the next verification's request, which it can no longer have served; the quote served with the 402 response comes before that request. Timestamps are whole seconds, so a quote fetched up to a second before its request reads as fetched in the same second and counts as fresh",
+      "an amount is a canonical base-unit integer string: no decimal point, no leading zero, at most 78 digits and at most 2^256 - 1",
+      "a network names a chain only in its canonical spelling: an eip155 reference is the chain id in base 10 with no leading zero, so eip155:08453 and eip155:0x2105 name no chain and the record is malformed",
+      "the record is a strict JSON text: UTF-8 with no byte order mark, no lone surrogate escape, at most 128 arrays and objects open at once, integers of at most 640 digits, no number that overflows a double and no repeated member; any other text is a malformed record",
+      "a timestamp names a second of the proleptic Gregorian calendar from year 0001 to 9999; year 0000 is malformed",
       "a completed verification with a fee leg whose settlement was not attempted is refused: the source settles the fee on either terminal outcome"
     ],
     "scope": "Whether a facilitator that charges a payer a fee for running a verification before a payment charged it only for a completed verification (outcome approved or rejected), at the terms of a quote it fetched itself during that verification (network, asset contract, payee and base-unit amount), with an authorization of the payer's that is not the merchant authorization and pays for no other verification, and granted access only on approval with the merchant payment and the fee settled. Quotes, authorizations and settlements are modelled fields: no signature is verified and no chain is read.",
@@ -20,7 +23,7 @@
         "commit": "542e05025b63a542606124a55f86aaf85add23a7",
         "path": "ERCS/erc-3009.md",
         "repository": "https://github.com/ethereum/ERCs",
-        "used": "an authorization's nonce is unique to its authorizer on one contract"
+        "used": "nonces are unique to the authorizer's address (lines 70-81) and are read through authorizationState on the token contract; that the scope is one contract is inferred from where the interface lives, not quoted"
       },
       "facilitator-contract": {
         "captured": "2026-12-01T18:05:00Z",
@@ -28,6 +31,7 @@
         "sha256": "bfa03107330b3d48890b033f23b03893dcc23221f26b4b41f805abbd7bf8115d",
         "status": "Developer Preview documentation of one x402 facilitator that charges a separate verification fee; it pins its own implementation at source ref gateway, commit 1f5a60c",
         "used": {
+          "line 3586": "/verify and /settle refuse a requirement outside the facilitator's configured network and asset; the fee network rule compares the requirement's network with the quote's on that ground, since the quote binding at line 3587 names payee, amount and asset only",
           "lines 3355-3364": "the fee is settled on either terminal outcome, approved or rejected, never on timeout or error; the facilitator re-fetches the authoritative quote and binds payee, amount and asset exactly; access is denied when an approved fee fails to settle",
           "lines 3489-3531": "the fee is a separate authorization from the merchant payment; the merchant payment settles only after approval; the fee is validated against a fresh quote during verification",
           "lines 3540-3544": "a new verification after a failed settlement may need a fresh fee authorization when the earlier fee already settled",
@@ -487,6 +491,174 @@
       "path": "cases/fee-transaction-claimed-twice",
       "rationale": "One settlement transaction cannot pay for two verifications.",
       "twin": "reverify-after-failed-settlement-fresh-fee"
+    },
+    {
+      "description": "the second verification settles the first fee authorization again, its network spelled eip155:08453",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "2a98de3dffb23fcf4c75513a3c9743a79277d680d8eca30d86f91454a1b94f46"
+      },
+      "id": "fee-network-leading-zero-settled-twice",
+      "path": "cases/fee-network-leading-zero-settled-twice",
+      "rationale": "An eip155 reference is the chain id in base 10; a reader that keeps eip155:08453 as served reads a chain other than eip155:8453 and lets one authorization pay twice.",
+      "twin": "reverify-after-failed-settlement-fresh-fee"
+    },
+    {
+      "description": "the second verification settles the first fee authorization again, its network spelled eip155:0x2105",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "f41f40f192827edf2f3bd4b305bb14ef44d24291d8e2302c75cff45854b5511b"
+      },
+      "id": "fee-network-hex-settled-twice",
+      "path": "cases/fee-network-hex-settled-twice",
+      "rationale": "eth_chainId answers in base 16 and the reference is that id in base 10, so a hexadecimal reference names no chain.",
+      "twin": "reverify-after-failed-settlement-fresh-fee"
+    },
+    {
+      "description": "the fee authorization is the merchant authorization, its network spelled eip155:08453",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "cb9029ef8d3d83e7b034bd898e3129b1ee84efae5c534d73ba9c6ff6c24c3342"
+      },
+      "id": "fee-network-leading-zero-merchant-authorization",
+      "path": "cases/fee-network-leading-zero-merchant-authorization",
+      "rationale": "Spelling the chain another way must not make one authorization two.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the request and the quote are dated in year 0000",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "b996b43d54ccad5c88cec26cd6c83f7a55fe92ee9383f06b12a9fe5ba8595cf1"
+      },
+      "id": "request-in-year-zero",
+      "path": "cases/request-in-year-zero",
+      "rationale": "A timestamp names a second from year 0001: one reader's calendar holds year 0000 and another's does not.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee requirement, the quote and the authorization state an amount of 4301 digits",
+      "expected": {
+        "decision": "rejected",
+        "reason": "amount_not_base_units"
+      },
+      "files": {
+        "case.json": "2560da4a42dca047175a6ed47c2aaf7ca41ba0f579e3a4b5ee8201a52acbf381"
+      },
+      "id": "fee-amount-4301-digits",
+      "path": "cases/fee-amount-4301-digits",
+      "rationale": "An amount has at most 78 digits; the length is refused before any integer conversion, whose own limit is a setting of the interpreter.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the first verification's quote is dated after the second verification's request",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_quote_not_fresh"
+      },
+      "files": {
+        "case.json": "ff08df4d15fd6361445de4715806245e8e9320ae4f29aeb121804a119d1e6632"
+      },
+      "id": "quote-fetched-after-next-request",
+      "path": "cases/quote-fetched-after-next-request",
+      "rationale": "A quote serves the verification it was fetched for; one fetched after the next request began can no longer have served the earlier one.",
+      "twin": "reverify-after-failed-settlement-fresh-fee"
+    },
+    {
+      "description": "an extension member holds an integer of 5000 digits",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "36f181f41c9b2f419bda3b0a01cc3070f1b56472c755f7171cc35c263e59c6b9"
+      },
+      "id": "member-integer-5000-digits",
+      "path": "cases/member-integer-5000-digits",
+      "rationale": "Integers have at most 640 digits: past that one reader keeps the text and another refuses it by an interpreter setting.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "an extension member holds the number 1e400",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "a7346344b114357d1f33199aa55167de2175c987b00a57c2c17c9707a1db0b4d"
+      },
+      "id": "member-number-overflows-double",
+      "path": "cases/member-number-overflows-double",
+      "rationale": "A number that overflows a double is infinity to one reader and text to another.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "an extension member nests 128 arrays inside the record, 129 open at once",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "aadbf0ed673e107fc96ba5eb2d312b50e8b0de297bed8cd024bd850957f6f3f3"
+      },
+      "id": "member-nested-past-profile",
+      "path": "cases/member-nested-past-profile",
+      "rationale": "Nesting is bounded at 128; past it, whether a parser reads the record depends on its stack.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "an extension member's string holds bytes that are not UTF-8",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "8085709052a3de3b0102d21ebaef05f61f5caa35cbc28612b554c1a2a0462ff3"
+      },
+      "id": "member-not-utf8",
+      "path": "cases/member-not-utf8",
+      "rationale": "One reader replaces the bytes with U+FFFD and reads on; another refuses the text.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "an extension object names two members by lone surrogate escapes",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "13dc212c135bd796b5ba885e8e90f07c0c91261b589ab8d03dd61c640f478836"
+      },
+      "id": "member-names-lone-surrogates",
+      "path": "cases/member-names-lone-surrogates",
+      "rationale": "One reader keeps two lone surrogates as two names; another reads both as U+FFFD, one repeated name.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the whole record is written in UTF-16 with a byte order mark",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "662dea672b13a2898927c33deeef4b2280b27e2716a89c8b72cbbd904073b4b7"
+      },
+      "id": "record-in-utf16",
+      "path": "cases/record-in-utf16",
+      "rationale": "A JSON text is UTF-8; a reader that detects UTF-16 reads a record another refuses.",
+      "twin": "approved-fee-settled-access-granted"
     },
     {
       "description": "the verdict timed out and the fee settled",
