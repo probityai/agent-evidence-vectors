@@ -696,7 +696,7 @@ def _cycle_guard_cases() -> tuple[int, list[str]]:
     try:
         layers = scan.views(deep)
     except RecursionError:
-        bad.append("a document nested %d levels deep crashed the scan" % depth)
+        bad.append(f"a document nested {depth} levels deep crashed the scan")
     else:
         if any(SITE in dec for _, dec in layers):
             print(f"ok   nested     a document nested {depth} levels deep is walked to its bottom")
