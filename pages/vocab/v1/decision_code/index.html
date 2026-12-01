@@ -23,6 +23,7 @@
    },
    "skos:notation": "decision_code",
    "skos:prefLabel": "decision_code",
+   "skos:scopeNote": "Check: A verifier matches the value against ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ with at most 64 characters, refuses a record whose verdict is not allow and whose code is absent, refuses one whose verdict is allow and whose code is present, and refuses a code that is not in a code list the relying party holds when it holds one.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -52,6 +53,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/decision_code">https://w3id.org/agent-evidence/vocab/v1/decision_code</a></p>
 <p>Section: <code>decision_receipt</code>. Criticality: <code>critical</code>.</p>
 <p>A canonical kebab-case name for why a decision was not allow, drawn from a list the decision point publishes. It is required whenever the verdict is not allow and absent when it is allow. It never holds free text, an argument value or an identifier from the request, because the field is meant to be safe to retain indefinitely.</p>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier matches the value against ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ with at most 64 characters, refuses a record whose verdict is not allow and whose code is absent, refuses one whose verdict is allow and whose code is present, and refuses a code that is not in a code list the relying party holds when it holds one.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

@@ -23,6 +23,7 @@
    },
    "skos:notation": "evaluator",
    "skos:prefLabel": "evaluator",
+   "skos:scopeNote": "Check: A verifier refuses an evaluator value that is not an absolute https URI with a host (https:// alone is refused, never read as unknown), re-derives the verdict when it holds the named function, and returns evaluator_unknown (an indeterminate result) when it does not. It never substitutes a function it holds for the one the record names.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -52,6 +53,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/evaluator">https://w3id.org/agent-evidence/vocab/v1/evaluator</a></p>
 <p>Section: <code>evaluation_claim</code>. Criticality: <code>critical</code>.</p>
 <p>The URI of a published, versioned evaluation function that turns a record&#x27;s recorded inputs into its verdict. The function is normative and complete: it names its inputs, its output values and the order in which it checks, so two implementations given the same inputs return the same verdict and the same first failing dimension. A version is never edited after publication; a change is a new version under a new URI. The first registered evaluator is https://probityai.github.io/agent-evidence-vectors/evaluator/payment-scope/v1, which judges a payment against the scope a principal granted.</p>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier refuses an evaluator value that is not an absolute https URI with a host (https:// alone is refused, never read as unknown), re-derives the verdict when it holds the named function, and returns evaluator_unknown (an indeterminate result) when it does not. It never substitutes a function it holds for the one the record names.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

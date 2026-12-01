@@ -23,6 +23,7 @@
    },
    "skos:notation": "vacuity_witness",
    "skos:prefLabel": "vacuity_witness",
+   "skos:scopeNote": "Check: A verifier reads a pass as a pass only with a witnessed result for the same variant. A pass with a falsified witness is refused as vacuous_pass and the case is counted as not run. A pass with no witness is reported as no_witness and never counted toward coverage that the case set claims to have exercised. A failing result whose witness is falsified is refused as contradictory: a property over an unreachable guarded state has no trace that can violate it. A result or a witness that is not a boolean is refused, never read by truthiness.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -94,6 +95,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="vacuous_pass"><code>https://w3id.org/agent-evidence/vocab/v1/vacuity_witness#vacuous_pass</code>: The property was reported as holding, and the witness for its precondition is falsified: no honest execution reaches the guarded state, so the property holds because nothing happens. The pass is refused.</li>
 <li id="no_witness"><code>https://w3id.org/agent-evidence/vocab/v1/vacuity_witness#no_witness</code>: No witness was declared or run for the property.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier reads a pass as a pass only with a witnessed result for the same variant. A pass with a falsified witness is refused as vacuous_pass and the case is counted as not run. A pass with no witness is reported as no_witness and never counted toward coverage that the case set claims to have exercised. A failing result whose witness is falsified is refused as contradictory: a property over an unreachable guarded state has no trace that can violate it. A result or a witness that is not a boolean is refused, never read by truthiness.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
