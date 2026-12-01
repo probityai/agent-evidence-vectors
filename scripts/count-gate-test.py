@@ -1160,6 +1160,32 @@ def octal_escape_failures() -> list[str]:
     return failures
 
 
+def date_and_encoding_failures() -> list[str]:
+    """Dates and encoding names are masked; the same digits written bare are not.
+
+    In process, against the census masks, so it holds whatever the live totals
+    are: the staged case above only shows the gate quiet, which it also is on a
+    day when no figure equals 29, 32 or 16. Here the dates and encoding names
+    must leave no digit for the census to read, and the same integers written as
+    counts must all stay.
+    """
+    gate = load_gate(REPO_ROOT)
+    import countcensus as cc
+
+    failures: list[str] = []
+    shaped = "Measured 29 Nov 2026 and 1 December 2026; it refuses UTF-32, UTF8 and utf-16-le."
+    left = re.findall(r"\d+", cc.mask(gate.CENSUS, shaped))
+    if left:
+        failures.append(f"dates and encodings: the census still reads {left} in {shaped!r}")
+    bare = "the run kept 29 of 32 cases and 16 of 8 readers"
+    kept = re.findall(r"\d+", cc.mask(gate.CENSUS, bare))
+    if kept != ["29", "32", "16", "8"]:
+        failures.append(
+            f"dates and encodings: the mask took bare integers, leaving {kept} of {bare!r}"
+        )
+    return failures
+
+
 def measure_scope_failures() -> list[str]:
     """On the tree as it stands, a measure context takes out no counted integer.
 
@@ -1379,7 +1405,7 @@ ACCEPT_CASES: list[Case] = [
         lambda root: append(
             root,
             "BUILD-NOTES.md",
-            f"\nMeasured {TOTAL} Nov 2026, the reader refuses UTF-{TOTAL} and utf-{TOTAL}-le.\n",
+            "\nMeasured 29 Nov 2026, the reader refuses UTF-32 and utf-16-le.\n",
         ),
         ("are accounted for",),
     ),
@@ -1484,8 +1510,9 @@ def main() -> int:
     # a measure context removes is one the tree accounts for as a count.
     failures.extend(measure_scope_failures())
     failures.extend(octal_escape_failures())
+    failures.extend(date_and_encoding_failures())
     accepting = sum(len(cases) for _, cases, want_refusal in groups if not want_refusal)
-    total = staged + 2
+    total = staged + 3
     if failures:
         print(f"FAIL: {len(failures)} of {total} case(s) do not hold:", file=sys.stderr)
         for failure in failures:
