@@ -70,33 +70,33 @@
     },
     "vectors-scitt-cose": {
       "fingerprint": {
-        "accept": 6,
+        "accept": 7,
         "reject": 17
       },
       "surfaces": {
         "identifier": {
-          "separability": 0.5637,
-          "null": 0.5637
+          "separability": 0.5504,
+          "null": 0.5504
         },
         "file": {
-          "separability": 0.5029,
-          "null": 0.5814
+          "separability": 0.505,
+          "null": 0.5693
         },
         "shape": {
-          "separability": 0.5637,
-          "null": 0.5637
+          "separability": 0.5504,
+          "null": 0.5504
         },
         "paths": {
-          "separability": 0.5637,
-          "null": 0.5637
+          "separability": 0.5504,
+          "null": 0.5504
         },
         "lexicon": {
-          "separability": 0.5637,
-          "null": 0.5637
+          "separability": 0.5504,
+          "null": 0.5504
         },
         "all": {
-          "separability": 0.5304,
-          "null": 0.5814
+          "separability": 0.5353,
+          "null": 0.5693
         }
       }
     }
