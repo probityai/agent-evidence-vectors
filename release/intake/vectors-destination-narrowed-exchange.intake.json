@@ -1,0 +1,2088 @@
+{
+  "aggregate": {
+    "counts": {
+      "accept": 7,
+      "reject": 39
+    },
+    "line": "answered 46 of 46 cases",
+    "total": 46
+  },
+  "anchor": {
+    "kind": "digest-list-line",
+    "manifest": "vectors-destination-narrowed-exchange/MANIFEST.json",
+    "reference": {
+      "path": "release/CORPUS-DIGESTS.txt",
+      "uri": "https://github.com/probityai/agent-evidence-vectors/blob/main/release/CORPUS-DIGESTS.txt"
+    },
+    "routine": "corpus_digest in corpora/vectors-destination-narrowed-exchange/digest.py",
+    "routine-file": "corpora/vectors-destination-narrowed-exchange/digest.py",
+    "serialization": "corpus-routine",
+    "sha256": "bd3cdfdd69d7ab8bab250792f3c8ca3d692e2ba0062c73e296137b463ccfb27d",
+    "verdicts": {
+      "availability-failure": "inconclusive",
+      "integrity-failure": "fail"
+    }
+  },
+  "artifacts": [
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        },
+        "swapped-in": "89e90db0e56810741b8b44f5222157fe141de9d0dbff7eefb690d09bb48bbc7f",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-destination-narrowed-exchange/README.md",
+      "serialization": "bytes",
+      "sha256": "5373fbf1937921421839ffcc4cbab4c429241b5ad581b94d4a6122433ee0f823"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [
+          "corpora/vectors-destination-narrowed-exchange/MANIFEST.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "swapped-in": "490c092de27b9e071ee588ce5da1add77fec0b65b4a77cc87d20d5080f8fe63c",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-destination-narrowed-exchange/TRUST.json",
+      "serialization": "bytes",
+      "sha256": "54d1ee0341bcc30ed23e672b8862101c0e5a3320cd199e8bea0195fb79f67e99"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "swapped-in": "e3fb266aa781f007a0bb20f7123a6cff6deada3bbb8f449756b2e39ed8c271c8",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-destination-narrowed-exchange/check_vectors.py",
+      "serialization": "bytes",
+      "sha256": "1fd65bc5e6ce1b9b1a296498ca5975b60a302b21573f8b87d825827be68684d0"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        },
+        "swapped-in": "772285c5b92a426d0e718cb841e9987c6c841dde7b92b728e35771ce76e424c2",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-destination-narrowed-exchange/digest.py",
+      "serialization": "bytes",
+      "sha256": "dab9f86a16866b72fd19386ab7cd4760071612a8424a25cc8afbbf4fc96bb03e"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        },
+        "swapped-in": "bfc97ff0136594636b326d4732ac4afcfe2ff835dc152791f2efbfe708cc7df4",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-destination-narrowed-exchange/gen_vectors.py",
+      "serialization": "bytes",
+      "sha256": "6ffbc48b78cf6d7ab6fd173bc5dc09a36c369702f5a7a9d72dc9ca91e16b316c"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        },
+        "swapped-in": "871cb457dec13d615b4b763b5337b8d21be07d439f2ebc5c3a606ea3e12d2067",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-destination-narrowed-exchange/tests/test_corpus.py",
+      "serialization": "bytes",
+      "sha256": "fc1dbbecb1d964d171c88698974e4ea16239eebf26925f763831975bf1ef380c"
+    }
+  ],
+  "boundary": {
+    "complete": true,
+    "member-locations": [
+      {
+        "dir": "cases",
+        "recursive": true,
+        "suffix": ""
+      }
+    ],
+    "root": "corpora/vectors-destination-narrowed-exchange"
+  },
+  "byte-identity": {
+    "pins": 190,
+    "serialization": "bytes"
+  },
+  "canonicalization": {
+    "encoding": "jcs-sha256"
+  },
+  "checker": {
+    "commands": [
+      "uv sync --locked --extra generators",
+      "PYTHONHASHSEED=0 python corpora/vectors-destination-narrowed-exchange/check_vectors.py --json",
+      "PYTHONHASHSEED=0 python corpora/vectors-destination-narrowed-exchange/check_vectors.py --json",
+      "PYTHONHASHSEED=0 python corpora/vectors-destination-narrowed-exchange/check_vectors.py"
+    ],
+    "dependencies": [
+      {
+        "path": "pyproject.toml",
+        "serialization": "bytes",
+        "sha256": "b597ee29d4b0fcc55be79afd5ee234f3850c3e028f38061665e9e992cd50a260"
+      },
+      {
+        "path": "uv.lock",
+        "serialization": "bytes",
+        "sha256": "9eba2b8e6705334bbac9384594c1aac35a01109b718d42f38c77b71b3a62d538"
+      }
+    ],
+    "helpers": [],
+    "name": "corpora/vectors-destination-narrowed-exchange/check_vectors.py",
+    "relationship": "same-implementation",
+    "revision": {
+      "kind": "source-listing",
+      "paths": [
+        "corpora/vectors-destination-narrowed-exchange/check_vectors.py"
+      ],
+      "serialization": "sha256-listing-v1",
+      "sha256": "5d8561171aeef02d12abde0463c5a8f544381f4000a75a63f17d756cac43620f"
+    },
+    "runtime": {
+      "name": "cpython",
+      "version": "3.13"
+    },
+    "shared-verification-code": [
+      "corpora/vectors-destination-narrowed-exchange/check_vectors.py"
+    ]
+  },
+  "checks": [
+    {
+      "check": "accept-exchange-a-second-before-expiry",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "accept-one-actor-chain",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "accept-revocation-of-another-token",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "accept-revoked-after-exchange",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "accept-rights-equal-to-delegation",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "accept-single-destination",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "accept-two-destinations",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "actor-lost-at-exchange",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "agent-marker-dropped",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "chain-reordered-at-exchange",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "contract-id-missing",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "contract-id-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegated-lifetime-over-limit",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegated-token-bearer",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegated-token-edited-by-holder",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegated-token-in-query",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegated-token-revoked-before-exchange",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegated-token-unmarked",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "destination-off-allowlist",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-checked-another-list",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-path-skips-destination-list",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-unrecorded",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanged-after-expiry",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanged-at-expiry",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanged-by-hop-outside-intermediaries",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanged-token-aimed-at-another-verifier",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanged-token-in-form-body",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanged-token-used-after-expiry",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanger-not-in-chain",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "forwarded-token-at-another-destination",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "holder-proof-for-another-exchanger",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "holder-proof-for-another-token",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "holder-proof-missing",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "holder-proof-other-key",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "holder-proof-signature-invalid",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "previous-hop-dropped",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "revoked-at-the-second-of-exchange",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "rights-beyond-destination",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "rights-not-narrowed",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "rights-widened-while-destination-narrowed",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "signature-forged",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "signature-swapped-key",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "statement-dropped-from-chain",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "subject-replaced-at-exchange",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "token-carried-in-cookie",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "writer-not-in-trust-bundle",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    }
+  ],
+  "corpus-digest": {
+    "serialization": "sha256-listing-v1",
+    "sha256": "5a17ed54795b3e99ee2f2c7f9ccddc02b4c31397bb01060327acea66b0c84020"
+  },
+  "exit-code": 0,
+  "exit-rule": "zero-iff-every-check-passes",
+  "exposure": "visible",
+  "faults": [],
+  "format": "public-agent-conformance/intake-record/v2",
+  "manifest": {
+    "closed": true,
+    "ids": [
+      "accept-single-destination",
+      "accept-two-destinations",
+      "accept-one-actor-chain",
+      "accept-rights-equal-to-delegation",
+      "accept-revoked-after-exchange",
+      "accept-exchange-a-second-before-expiry",
+      "accept-revocation-of-another-token",
+      "contract-id-missing",
+      "contract-id-unknown",
+      "token-carried-in-cookie",
+      "writer-not-in-trust-bundle",
+      "signature-forged",
+      "signature-swapped-key",
+      "statement-dropped-from-chain",
+      "exchange-unrecorded",
+      "delegated-token-edited-by-holder",
+      "forwarded-token-at-another-destination",
+      "delegated-token-in-query",
+      "exchanged-token-in-form-body",
+      "delegated-token-unmarked",
+      "exchanged-by-hop-outside-intermediaries",
+      "delegated-token-revoked-before-exchange",
+      "revoked-at-the-second-of-exchange",
+      "exchanged-after-expiry",
+      "exchanged-at-expiry",
+      "delegated-lifetime-over-limit",
+      "delegated-token-bearer",
+      "holder-proof-missing",
+      "holder-proof-other-key",
+      "holder-proof-signature-invalid",
+      "holder-proof-for-another-token",
+      "holder-proof-for-another-exchanger",
+      "exchange-path-skips-destination-list",
+      "exchange-checked-another-list",
+      "destination-off-allowlist",
+      "exchanged-token-aimed-at-another-verifier",
+      "subject-replaced-at-exchange",
+      "actor-lost-at-exchange",
+      "agent-marker-dropped",
+      "previous-hop-dropped",
+      "exchanger-not-in-chain",
+      "chain-reordered-at-exchange",
+      "rights-beyond-destination",
+      "rights-not-narrowed",
+      "rights-widened-while-destination-narrowed",
+      "exchanged-token-used-after-expiry"
+    ],
+    "path": "corpora/vectors-destination-narrowed-exchange/MANIFEST.json",
+    "sha256": "3b100d7671552d1ff355371df0b1ce5b377f6e5bf946af72d52de17c4dc4e962"
+  },
+  "members": [
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-single-destination/record.json",
+          "sha256": "989fdc16ad50998df889d86de76889476d38dcbef6aae5b6cbf9b234116bc416"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-single-destination/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-single-destination/signing-input-1.jcs",
+          "sha256": "e2e71ef670da575efd369a3d31afbe5d28545b20905ed1bfa55392d612de01b1"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-single-destination/signing-input-2.jcs",
+          "sha256": "2aaea5122c80ac5846d56b4cd1706c5b9d3243d0798e74f6a0ad9e8df1558330"
+        }
+      ],
+      "id": "accept-single-destination"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-two-destinations/record.json",
+          "sha256": "427ad297276355acadc96dedca3edcdac4662811aa1ebd03701a2cd7247e4b3a"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-two-destinations/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-two-destinations/signing-input-1.jcs",
+          "sha256": "e2e71ef670da575efd369a3d31afbe5d28545b20905ed1bfa55392d612de01b1"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-two-destinations/signing-input-2.jcs",
+          "sha256": "2aaea5122c80ac5846d56b4cd1706c5b9d3243d0798e74f6a0ad9e8df1558330"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-two-destinations/signing-input-3.jcs",
+          "sha256": "dd93a0aebc603c5998aa4187302fa253694d5871fb5d44a4ba6e53b8cbbabecf"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-two-destinations/signing-input-4.jcs",
+          "sha256": "ec4cc7a793e94488ba1461ebb633a8629013f3ed61f6f4c8f4045af5c5ee1bca"
+        }
+      ],
+      "id": "accept-two-destinations"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-one-actor-chain/record.json",
+          "sha256": "d01a66e3422655e1d89b2af1ab45e171d30270a12b371b002cc3e0b03fd352ed"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-one-actor-chain/signing-input-0.jcs",
+          "sha256": "488820c8b416a40cea45b8669f48275f848fd0ded0b10658ebd375ba799e4a65"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-one-actor-chain/signing-input-1.jcs",
+          "sha256": "aacdd6b36210601eabae3eeea079714367a12101352a8f2e57de44f93006e13e"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-one-actor-chain/signing-input-2.jcs",
+          "sha256": "7df3004f2487c8c4aaafa5acce7a3199dd11622add77dbc313547ea880a4e89c"
+        }
+      ],
+      "id": "accept-one-actor-chain"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-rights-equal-to-delegation/record.json",
+          "sha256": "66c8ab0d2116d322aef9619e8a14a0eb6ceb775684ee4216b661cf03bd4265b2"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-rights-equal-to-delegation/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-rights-equal-to-delegation/signing-input-1.jcs",
+          "sha256": "3c014e2cace5c2b229bc163283901c03e6689053c20e69622ed333214484b912"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-rights-equal-to-delegation/signing-input-2.jcs",
+          "sha256": "e3ff033de5254b50e1c53900caabc278e2ef68d110c5b1b84fbd8739817ba1a9"
+        }
+      ],
+      "id": "accept-rights-equal-to-delegation"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-revoked-after-exchange/record.json",
+          "sha256": "5cd8ce01e8276f77440145c4e71b80bb7b5c88d8e37c570da23262f7a05b72bb"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-revoked-after-exchange/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-revoked-after-exchange/signing-input-1.jcs",
+          "sha256": "e2e71ef670da575efd369a3d31afbe5d28545b20905ed1bfa55392d612de01b1"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-revoked-after-exchange/signing-input-2.jcs",
+          "sha256": "2aaea5122c80ac5846d56b4cd1706c5b9d3243d0798e74f6a0ad9e8df1558330"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-revoked-after-exchange/signing-input-3.jcs",
+          "sha256": "4d0ba6927791fd7f4de2cb8fdc8f16750f854e3bbec0a551f5a2d5e8be5d7b26"
+        }
+      ],
+      "id": "accept-revoked-after-exchange"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-exchange-a-second-before-expiry/record.json",
+          "sha256": "ac1ff154e3fc3f4ae0955d76d13ece2a6d84433926dff19dd691e1bcef1aed2c"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-exchange-a-second-before-expiry/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-exchange-a-second-before-expiry/signing-input-1.jcs",
+          "sha256": "2ca34bd0c449db463edf139f4fd1b5cb1f264940d1bf4c7bf4d03891c7948777"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-exchange-a-second-before-expiry/signing-input-2.jcs",
+          "sha256": "a05a70a2fefc7428a83a5c52462771a258c0afeedf4be012f213f64f19ac24be"
+        }
+      ],
+      "id": "accept-exchange-a-second-before-expiry"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-revocation-of-another-token/record.json",
+          "sha256": "d12b13150d29e4f7907b51191ae8b73af03aa3c4cf55ee588c86294f7fb3293f"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-revocation-of-another-token/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-revocation-of-another-token/signing-input-1.jcs",
+          "sha256": "a0d40583e40d34b3734a470440c3b27723ea72b010387e93be3b25024e4aec39"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-revocation-of-another-token/signing-input-2.jcs",
+          "sha256": "06a3a17e406352fceaf68b3bdc50f93f009987e791f4c8f58c5e892ec714840f"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/accept-revocation-of-another-token/signing-input-3.jcs",
+          "sha256": "d9d775e6305f87af05631d5d5a775bf558e5d230713f0fdd1ce4322be422e9d2"
+        }
+      ],
+      "id": "accept-revocation-of-another-token"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/contract-id-missing/record.json",
+          "sha256": "b8739ef18f2b78230d044743e3c5b6f4c5b3da088680b0db01e92526e73582f0"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/contract-id-missing/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/contract-id-missing/signing-input-1.jcs",
+          "sha256": "e2e71ef670da575efd369a3d31afbe5d28545b20905ed1bfa55392d612de01b1"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/contract-id-missing/signing-input-2.jcs",
+          "sha256": "2aaea5122c80ac5846d56b4cd1706c5b9d3243d0798e74f6a0ad9e8df1558330"
+        }
+      ],
+      "id": "contract-id-missing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/contract-id-unknown/record.json",
+          "sha256": "93f22fd995310ae94d9f2dd451e1f32cc4b518de85b90fb497fe32141dc0c66a"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/contract-id-unknown/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/contract-id-unknown/signing-input-1.jcs",
+          "sha256": "e2e71ef670da575efd369a3d31afbe5d28545b20905ed1bfa55392d612de01b1"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/contract-id-unknown/signing-input-2.jcs",
+          "sha256": "2aaea5122c80ac5846d56b4cd1706c5b9d3243d0798e74f6a0ad9e8df1558330"
+        }
+      ],
+      "id": "contract-id-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/token-carried-in-cookie/record.json",
+          "sha256": "75a08ba895e9cb9f4025202ef95bfd55a303b7087142ff1988d249c86559c746"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/token-carried-in-cookie/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/token-carried-in-cookie/signing-input-1.jcs",
+          "sha256": "bb80b2384fe92af04d958c60b1c7678093779457ac319776089313f6b10a257f"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/token-carried-in-cookie/signing-input-2.jcs",
+          "sha256": "96cf32a9461f81f1956785d2902e69e1a40189d3130d43eff13408173558a95c"
+        }
+      ],
+      "id": "token-carried-in-cookie"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/writer-not-in-trust-bundle/record.json",
+          "sha256": "fdf3d9839b4dbb477d6a4c65310843194dff459a66bad53bde471d9fb523e5c6"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/writer-not-in-trust-bundle/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/writer-not-in-trust-bundle/signing-input-1.jcs",
+          "sha256": "4fc9b7e701d4be72e51dc0a22dbd5bd319b01ac10c8a8d60686c178a72d38b89"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/writer-not-in-trust-bundle/signing-input-2.jcs",
+          "sha256": "eb0d62d9ec2fcb5620013eadac091f936a602d2032117e3005d96d06da26fb82"
+        }
+      ],
+      "id": "writer-not-in-trust-bundle"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/signature-forged/record.json",
+          "sha256": "615eb184b516d7d8b85b1ff24e19a240d32efc288639be69f1d635a5fdaad9a2"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/signature-forged/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/signature-forged/signing-input-1.jcs",
+          "sha256": "3c014e2cace5c2b229bc163283901c03e6689053c20e69622ed333214484b912"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/signature-forged/signing-input-2.jcs",
+          "sha256": "2aaea5122c80ac5846d56b4cd1706c5b9d3243d0798e74f6a0ad9e8df1558330"
+        }
+      ],
+      "id": "signature-forged"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/signature-swapped-key/record.json",
+          "sha256": "3e46c21787767eeede784914d202963a6a94bb9e2ca36114f7ce23e9d6c67310"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/signature-swapped-key/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/signature-swapped-key/signing-input-1.jcs",
+          "sha256": "e2e71ef670da575efd369a3d31afbe5d28545b20905ed1bfa55392d612de01b1"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/signature-swapped-key/signing-input-2.jcs",
+          "sha256": "2aaea5122c80ac5846d56b4cd1706c5b9d3243d0798e74f6a0ad9e8df1558330"
+        }
+      ],
+      "id": "signature-swapped-key"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/statement-dropped-from-chain/record.json",
+          "sha256": "045947a6c34c38bcb7074cf9a0780ff71759e6d9b772b7f6eb1bdb22bc0007f0"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/statement-dropped-from-chain/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/statement-dropped-from-chain/signing-input-1.jcs",
+          "sha256": "e2e71ef670da575efd369a3d31afbe5d28545b20905ed1bfa55392d612de01b1"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/statement-dropped-from-chain/signing-input-2.jcs",
+          "sha256": "dd93a0aebc603c5998aa4187302fa253694d5871fb5d44a4ba6e53b8cbbabecf"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/statement-dropped-from-chain/signing-input-3.jcs",
+          "sha256": "ec4cc7a793e94488ba1461ebb633a8629013f3ed61f6f4c8f4045af5c5ee1bca"
+        }
+      ],
+      "id": "statement-dropped-from-chain"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchange-unrecorded/record.json",
+          "sha256": "ad2fe8d29a2cc99ad962a0d07606d7a9de1e59f9906e2e735a61f97d69a20509"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchange-unrecorded/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchange-unrecorded/signing-input-1.jcs",
+          "sha256": "8130edb5dfed56aa805f329c293e65f073b8de2f1fa2a4dba982be4bbc9889ad"
+        }
+      ],
+      "id": "exchange-unrecorded"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-edited-by-holder/record.json",
+          "sha256": "303355e7b5e30cec72b19f7edbc85e1854d94b58ccd6061fee270f0f76489b5e"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-edited-by-holder/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-edited-by-holder/signing-input-1.jcs",
+          "sha256": "c0f74c330ccbf24e75830635cd87de6f5338b3280963268db528a8535cc7de4a"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-edited-by-holder/signing-input-2.jcs",
+          "sha256": "36244fe5f6aca21500ddbf7a26bedcf97cc28d9375427871b31f017d26262db1"
+        }
+      ],
+      "id": "delegated-token-edited-by-holder"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/forwarded-token-at-another-destination/record.json",
+          "sha256": "78dfbdaddec5a3f82e8304bb9e7e767ae03c00a95026d26940df549c402de036"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/forwarded-token-at-another-destination/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/forwarded-token-at-another-destination/signing-input-1.jcs",
+          "sha256": "e2e71ef670da575efd369a3d31afbe5d28545b20905ed1bfa55392d612de01b1"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/forwarded-token-at-another-destination/signing-input-2.jcs",
+          "sha256": "dfec4c7444d3649781aa343b74a90bdbdbc0fdcec1df5ee9406e50ca64b6a1f6"
+        }
+      ],
+      "id": "forwarded-token-at-another-destination"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-in-query/record.json",
+          "sha256": "0107d6ec84b43ee52d9d3e13eb6eaa515cc7b716e307f9a4a19e11be2f41c5d3"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-in-query/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-in-query/signing-input-1.jcs",
+          "sha256": "7890a603ce1c5a8cf67f83bcf8a22dbe8f83496d1850ac11f263448403a30df4"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-in-query/signing-input-2.jcs",
+          "sha256": "0d72c7b33ec4c27612bbe165e7dd813dc816de14293c6276e4352f0fa067fbf8"
+        }
+      ],
+      "id": "delegated-token-in-query"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-token-in-form-body/record.json",
+          "sha256": "36bd2d2ce0763310f379d7ecb9a3deab741141d78f0843e056ce4239900b401b"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-token-in-form-body/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-token-in-form-body/signing-input-1.jcs",
+          "sha256": "e2e71ef670da575efd369a3d31afbe5d28545b20905ed1bfa55392d612de01b1"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-token-in-form-body/signing-input-2.jcs",
+          "sha256": "a3d2ac884ccaa28436f5ad75390133639210ad15f9368b19a61174f30efcd2eb"
+        }
+      ],
+      "id": "exchanged-token-in-form-body"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-unmarked/record.json",
+          "sha256": "b8573ec014573e261690703f973882dac386796859c7902bd97f046d3e35e921"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-unmarked/signing-input-0.jcs",
+          "sha256": "0f4ca922c4d522a220577c7be91841e9a6090407ba1e180693719d5434e07089"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-unmarked/signing-input-1.jcs",
+          "sha256": "84dad996a1f33fc2905643be32ae7ea23b8f914b8783e9c042d59bfaa6d6c826"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-unmarked/signing-input-2.jcs",
+          "sha256": "408f6796a0e994aba91d7ecc96885362dd25951a2f15e90d59a850d7a2687843"
+        }
+      ],
+      "id": "delegated-token-unmarked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-by-hop-outside-intermediaries/record.json",
+          "sha256": "f426eacb4d058950717a1e31688cd48f926fd4af2a5756bf117e02f89c208ad1"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-by-hop-outside-intermediaries/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-by-hop-outside-intermediaries/signing-input-1.jcs",
+          "sha256": "4f72c1aeade7e225b93ce93d106165780cd9108ac7cc101e99bcffb25937bd50"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-by-hop-outside-intermediaries/signing-input-2.jcs",
+          "sha256": "7d53b96583202a9b2fd5098c53b25dff10bfddd96202acf1386e50790a0f1b46"
+        }
+      ],
+      "id": "exchanged-by-hop-outside-intermediaries"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-revoked-before-exchange/record.json",
+          "sha256": "8b474e4b22cba6648b0ee5abd000a87f0c4d9e60e2ae167936adf3739dddce0a"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-revoked-before-exchange/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-revoked-before-exchange/signing-input-1.jcs",
+          "sha256": "9665656f99d960dc4956ac346063d0106a4f9fc65675ea39f58ae5594e064d68"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-revoked-before-exchange/signing-input-2.jcs",
+          "sha256": "33b2e8f2e6cfb146ee4a96667725135b42f6422fb5dfc962efdc581f106fe15c"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-revoked-before-exchange/signing-input-3.jcs",
+          "sha256": "bb853f2fbf9fbe7eb47df549284d9045e8bf4d8235e465fb2e7b46b593b247a6"
+        }
+      ],
+      "id": "delegated-token-revoked-before-exchange"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/revoked-at-the-second-of-exchange/record.json",
+          "sha256": "7f38eada3349f40a48aa5bb97c69e43f305017826c855ff2d9d827765e20425b"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/revoked-at-the-second-of-exchange/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/revoked-at-the-second-of-exchange/signing-input-1.jcs",
+          "sha256": "a3d54d4a351a610140c5edd95a106da8a0b4092a0239664a570517bbce29ba1d"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/revoked-at-the-second-of-exchange/signing-input-2.jcs",
+          "sha256": "65fc3e4d936a2e6b6678f8ba36d64820dcc8dd953e9b1ea4ea7f3e11a458b115"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/revoked-at-the-second-of-exchange/signing-input-3.jcs",
+          "sha256": "5161bf7efabd79e21bd940c8d244547b1184c5fa2d24145fa2088004e4f5c029"
+        }
+      ],
+      "id": "revoked-at-the-second-of-exchange"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-after-expiry/record.json",
+          "sha256": "767e9ce526f93dea82f7e96383988315b858a2898dbcc7a7ff6dade17a0cabd3"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-after-expiry/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-after-expiry/signing-input-1.jcs",
+          "sha256": "4dbe9f80293879b519cd72093363c0423b1998d8cc1caf6332036a8abae4d53b"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-after-expiry/signing-input-2.jcs",
+          "sha256": "8eb5ce72cbf23c744c32d9af4acb0dc6bd6bb6b9d8313e32dcc49dae2ec64a6c"
+        }
+      ],
+      "id": "exchanged-after-expiry"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-at-expiry/record.json",
+          "sha256": "ad367c577a37633744e5263acd76fb4e5d174c9d1fc315e9b4aa0b821fe44dce"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-at-expiry/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-at-expiry/signing-input-1.jcs",
+          "sha256": "7fb808ded1475da738f274ece51d6cc90a36afbd8bf8e1acf41f9e8fafc24898"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-at-expiry/signing-input-2.jcs",
+          "sha256": "533f6695748efd3fc5514c5a10c11ae39b90bb40063d76805fc42422127e07f3"
+        }
+      ],
+      "id": "exchanged-at-expiry"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-lifetime-over-limit/record.json",
+          "sha256": "cc02e9fcc1f4baae588b52c5c03f70f9d8ea04749accbb9074a1f4ead0076457"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-lifetime-over-limit/signing-input-0.jcs",
+          "sha256": "4d3f35d7124d22c7cfd7f12544ebe06c0ed374deedc21b9a662fcd1219b37c0f"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-lifetime-over-limit/signing-input-1.jcs",
+          "sha256": "e20dda1ea0096453c7512ec4768c8849afbe5f63ac0309c48bc1aa7f9b855c6b"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-lifetime-over-limit/signing-input-2.jcs",
+          "sha256": "c83dcfced373324695c7cf2b022042634d9025d8e185df788678b58931720eb1"
+        }
+      ],
+      "id": "delegated-lifetime-over-limit"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-bearer/record.json",
+          "sha256": "88237e97c1d5f4a6c660eb31d2b1ec092d7e75a7f02d7ef5e49398068017c4de"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-bearer/signing-input-0.jcs",
+          "sha256": "2affa4169cc84564a0a1ad5adb904866bb0c2e325348a8506227b1285696acb2"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-bearer/signing-input-1.jcs",
+          "sha256": "70c8fafbcd71cc583d71032f9cc43bc6e48cfeda57ad27422383304b3025f4ca"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/delegated-token-bearer/signing-input-2.jcs",
+          "sha256": "f6506248c19e0bd0a905c76982a61022e822b24e0f08bda0341b0637e236c229"
+        }
+      ],
+      "id": "delegated-token-bearer"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-missing/record.json",
+          "sha256": "0921a3d255a58f4bbaf539d8a410b3636f3391556ebd63bdab84a31c09d19be4"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-missing/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-missing/signing-input-1.jcs",
+          "sha256": "e2620cabf77fd20c754876ef3b8371efa4884fe504fbd0f2080ecc36d7a72eb6"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-missing/signing-input-2.jcs",
+          "sha256": "fa0a58bcf7f152f13eb451b9051da3bc515c6c042a49f928e3967184ff752967"
+        }
+      ],
+      "id": "holder-proof-missing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-other-key/record.json",
+          "sha256": "1a4f0fd37946603be49e96ba72771846b593e904d3bfb57fe743125834acb9f1"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-other-key/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-other-key/signing-input-1.jcs",
+          "sha256": "f56e7179e6cb48fd0ec0780d852d0bfa1482d7e167490d3f6f6bf609dffd8394"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-other-key/signing-input-2.jcs",
+          "sha256": "2b2b1bf2e1baad2dbf6b596d1280df9a151968f7b65857e105da56960cbb7bbc"
+        }
+      ],
+      "id": "holder-proof-other-key"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-signature-invalid/record.json",
+          "sha256": "8f6e3471f5f527ea48d8e313780f176604889a9dbc1b3ba0d5a1a82317567d28"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-signature-invalid/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-signature-invalid/signing-input-1.jcs",
+          "sha256": "46f684a5d531b78276c3c6ce37eef5096680dc8fcdd17cec9bc0de12e4885084"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-signature-invalid/signing-input-2.jcs",
+          "sha256": "0f348a2cdee346b8fe8d5be5a7b301c6215541cd13b9b96b5cb53223bccdcbe0"
+        }
+      ],
+      "id": "holder-proof-signature-invalid"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-for-another-token/record.json",
+          "sha256": "3a88065c81df6ec9e8fd1ed8a2eaf35dba84a5de16265a1460a13328252fa57c"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-for-another-token/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-for-another-token/signing-input-1.jcs",
+          "sha256": "d9b5fe15f1b3114cd912a17780afaae24f136f96bc3cf03eabe61cf427649ac9"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-for-another-token/signing-input-2.jcs",
+          "sha256": "4a95566baf59beb3bd5d790dbdc8a71ee9bbced7b05133c584676adbac8687dc"
+        }
+      ],
+      "id": "holder-proof-for-another-token"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-for-another-exchanger/record.json",
+          "sha256": "5c2691256172c6b8c2b42f7dde87db53ff7afdba020786b6ab2d911397b1e427"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-for-another-exchanger/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-for-another-exchanger/signing-input-1.jcs",
+          "sha256": "ceff124a3b9c3f0b7e54496c57c755aa97eed77e9a7876edb52590e94c5c71e9"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/holder-proof-for-another-exchanger/signing-input-2.jcs",
+          "sha256": "28cd6d07968b3f34749f8b9bb5b522d2ee536f59709c16bbf23421ba49e8a285"
+        }
+      ],
+      "id": "holder-proof-for-another-exchanger"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchange-path-skips-destination-list/record.json",
+          "sha256": "4a453bde31fa78166178e90e877cc66c660a8a4aef8d19f4d04b9c24c856d67e"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchange-path-skips-destination-list/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchange-path-skips-destination-list/signing-input-1.jcs",
+          "sha256": "a9f430482fc03e692bc2ec5939a3fc011d0c11805c12fea3ba288fcffe2916c9"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchange-path-skips-destination-list/signing-input-2.jcs",
+          "sha256": "b6d04bc19b2675fd50f7833344f453a3583973db7eee9578c3a1438ff7455f20"
+        }
+      ],
+      "id": "exchange-path-skips-destination-list"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchange-checked-another-list/record.json",
+          "sha256": "3c1abfa46f6fdd73318c9755524ab2c01f11bc841650dbd9a37eefb2711ca04d"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchange-checked-another-list/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchange-checked-another-list/signing-input-1.jcs",
+          "sha256": "7e9c7274d69924f7c190d3a13d076ab5d5878493162bc532c7dc969fc87b1f7f"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchange-checked-another-list/signing-input-2.jcs",
+          "sha256": "8784e6f0bb88b8b4f11b66bffe0f38fc44cbd548eb78c02df4f349bd2ba055bb"
+        }
+      ],
+      "id": "exchange-checked-another-list"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/destination-off-allowlist/record.json",
+          "sha256": "81d873cd91fe48f5f8a2da2f41caf950ecaf9e90607dfa9db083f75bc8bd50d0"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/destination-off-allowlist/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/destination-off-allowlist/signing-input-1.jcs",
+          "sha256": "bddeae67caf2a186b29d59b6904dab7fa352c1784dca1804e25c64bd5ec72d8d"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/destination-off-allowlist/signing-input-2.jcs",
+          "sha256": "60155858f4ab0e345fef90de0c2c8b5234cb1592920e5215be7018045d5d736a"
+        }
+      ],
+      "id": "destination-off-allowlist"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-token-aimed-at-another-verifier/record.json",
+          "sha256": "77c2d46c21a339ed4746ed482da39338db72e3c661a745f0b860bee79adb0d45"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-token-aimed-at-another-verifier/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-token-aimed-at-another-verifier/signing-input-1.jcs",
+          "sha256": "c6f5ddae3eeb8d7faf8933b79cd54dc78b5d40cab92b7482cf776702a91869ea"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-token-aimed-at-another-verifier/signing-input-2.jcs",
+          "sha256": "fef29783d6d433dbde5b404be5931acb59a9ee27f53ad47f16e8006e20dd4bc6"
+        }
+      ],
+      "id": "exchanged-token-aimed-at-another-verifier"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/subject-replaced-at-exchange/record.json",
+          "sha256": "308d0c7b291f7239116aef46a7bc0b3560b6be56c7df47907fdb7f15dfc0be57"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/subject-replaced-at-exchange/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/subject-replaced-at-exchange/signing-input-1.jcs",
+          "sha256": "0447c2ee2a6b523df7f0d62c73cda2f62dc4463a17e82074d86fdc077160789a"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/subject-replaced-at-exchange/signing-input-2.jcs",
+          "sha256": "5297254e5cd12f6d722c7aa90dcd037b3c7256f66f4ca45028f1fc1452f64538"
+        }
+      ],
+      "id": "subject-replaced-at-exchange"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/actor-lost-at-exchange/record.json",
+          "sha256": "ddfbdbb7e96ec82071d5a3a2dd5eba660533f2992e3817000783254d4e671148"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/actor-lost-at-exchange/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/actor-lost-at-exchange/signing-input-1.jcs",
+          "sha256": "7958ed5582fc478fdcda12543072d3d0808ec36d662cdebb0440c947351c3ad7"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/actor-lost-at-exchange/signing-input-2.jcs",
+          "sha256": "2ca11c7bbc204855cd7cf8864f32b335a38d41146e9ab38570790f063da8a068"
+        }
+      ],
+      "id": "actor-lost-at-exchange"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/agent-marker-dropped/record.json",
+          "sha256": "095d5edb54433a303d3647918cfaaeab5a9c9ff1197f8d998c313f1364e512d3"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/agent-marker-dropped/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/agent-marker-dropped/signing-input-1.jcs",
+          "sha256": "56bb1bc0d14733e8594f4fbf73e7429d7cac0d6164d03251a5b834c96a5204db"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/agent-marker-dropped/signing-input-2.jcs",
+          "sha256": "a98915ae221ac1ba2ef24752a7d1255a4ba77e4533fd9b24777037aab4e9ff28"
+        }
+      ],
+      "id": "agent-marker-dropped"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/previous-hop-dropped/record.json",
+          "sha256": "f95262b35097a38b32779446300e8c7ece5a15a03422b2d84350baa3fa906b65"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/previous-hop-dropped/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/previous-hop-dropped/signing-input-1.jcs",
+          "sha256": "9193714d8b77f578dbdc4f316303f1ab1f35dd56f9358630c6d8be03c4e9cb78"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/previous-hop-dropped/signing-input-2.jcs",
+          "sha256": "13776d43ec999472a037aa6e62d44383b0b35c8450c13d10c295461446a54f96"
+        }
+      ],
+      "id": "previous-hop-dropped"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanger-not-in-chain/record.json",
+          "sha256": "7c91fba5837e9614bbe5a6f99eaba958f892a82b5590686c881e3ebea4e81918"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanger-not-in-chain/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanger-not-in-chain/signing-input-1.jcs",
+          "sha256": "fec7e5fcb43b3cdcd59347a85c571b90db8330515bfb5e89e2c13a20fb0b7afa"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanger-not-in-chain/signing-input-2.jcs",
+          "sha256": "0a9c6f7abe0f934b7583fe93f84c9e8735718f9c30d6f708bfea8d4b6f4f0ec3"
+        }
+      ],
+      "id": "exchanger-not-in-chain"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/chain-reordered-at-exchange/record.json",
+          "sha256": "4fa1ede17b11ad9fd2707d754953243284cd5285502182f7d7290f53811287ad"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/chain-reordered-at-exchange/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/chain-reordered-at-exchange/signing-input-1.jcs",
+          "sha256": "475d2a0bed2cc6deef939ad61f67304e32b49b34c6579ec3617dbbd79a30fcda"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/chain-reordered-at-exchange/signing-input-2.jcs",
+          "sha256": "2a29509d1d1d616d4dc0289d0a1ae6d2e61b7c654e61eb95b254d6838e9e8600"
+        }
+      ],
+      "id": "chain-reordered-at-exchange"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/rights-beyond-destination/record.json",
+          "sha256": "499d7b14d1e47f290a817a3b924216def15a5945283286794031e7074cc0adf9"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/rights-beyond-destination/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/rights-beyond-destination/signing-input-1.jcs",
+          "sha256": "cfa8a635fc308ccd7733c94b676fbf04a4ddb63a2c7bf76fb8dfcf2635edf149"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/rights-beyond-destination/signing-input-2.jcs",
+          "sha256": "7d214ab082ee985538eb89ad9317b59666b6e3f82f084a6c09f8ca5bd2b912ef"
+        }
+      ],
+      "id": "rights-beyond-destination"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/rights-not-narrowed/record.json",
+          "sha256": "0b9fe98206b40fcf2de32c9fd83015abaf89b7eb7318d840e316dcf3c0624f5f"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/rights-not-narrowed/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/rights-not-narrowed/signing-input-1.jcs",
+          "sha256": "96dd67894ba92aae484f5e367f8b7ffe6181780e1950c317478a92d40a4b7121"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/rights-not-narrowed/signing-input-2.jcs",
+          "sha256": "f6fb905a8f7a17db128736a64f98cb355441bed488b6f2b9d87daa8938750444"
+        }
+      ],
+      "id": "rights-not-narrowed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/rights-widened-while-destination-narrowed/record.json",
+          "sha256": "b31fc3f561aaf854806ed0f4cfceed4897bbea4d711d0dc447e10e03a0bec57c"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/rights-widened-while-destination-narrowed/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/rights-widened-while-destination-narrowed/signing-input-1.jcs",
+          "sha256": "882ab217bb481312d38399607543b399a4b91be260cbb87bd0b68264da8045fe"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/rights-widened-while-destination-narrowed/signing-input-2.jcs",
+          "sha256": "fddce8856076803a3222a8c8c5a47c0b52defd85cd55835bdeab484e623b23ee"
+        }
+      ],
+      "id": "rights-widened-while-destination-narrowed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-token-used-after-expiry/record.json",
+          "sha256": "37251bfcf9089123a7f928bdacd8986fb3eb741fbaae455ea5431783702f35b6"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-token-used-after-expiry/signing-input-0.jcs",
+          "sha256": "1fa755c283ba88da972fca3682ad742891bb61d1c18c7d420e7a47d6b4b0a931"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-token-used-after-expiry/signing-input-1.jcs",
+          "sha256": "e2e71ef670da575efd369a3d31afbe5d28545b20905ed1bfa55392d612de01b1"
+        },
+        {
+          "path": "corpora/vectors-destination-narrowed-exchange/cases/exchanged-token-used-after-expiry/signing-input-2.jcs",
+          "sha256": "30319510ee89aebfd45848c0d4090176a5b02e965de4c69a18ef8487117c61c3"
+        }
+      ],
+      "id": "exchanged-token-used-after-expiry"
+    }
+  ],
+  "native": {
+    "cases": "native-json",
+    "format": "corpus-result-json-v1",
+    "process-status": {
+      "exit-code": 0
+    },
+    "summary": null
+  },
+  "non-author-runs": [],
+  "observations": [
+    {
+      "carry": "referenced",
+      "id": "native-json",
+      "reference": {
+        "path": "release/intake/native/vectors-destination-narrowed-exchange.json",
+        "serialization": "bytes",
+        "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+      }
+    },
+    {
+      "carry": "referenced",
+      "id": "native-text",
+      "reference": {
+        "path": "release/intake/native/vectors-destination-narrowed-exchange.txt",
+        "serialization": "bytes",
+        "sha256": "e40736da10c30c172d876a306f7c7ccad67775a5a8e810b6624eb7e89bb09bba"
+      }
+    },
+    {
+      "carried": "",
+      "carry": "carried",
+      "id": "stderr"
+    }
+  ],
+  "pin-serialization": "bytes",
+  "refusal-verdicts": [
+    "contradicted",
+    "failed",
+    "must-reject",
+    "reject",
+    "rejected"
+  ],
+  "refusals": [
+    {
+      "check": "actor-lost-at-exchange",
+      "inputs": [
+        "member:actor-lost-at-exchange",
+        "check:actor-lost-at-exchange"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"actor_lost_at_exchange\"}}"
+    },
+    {
+      "check": "agent-marker-dropped",
+      "inputs": [
+        "member:agent-marker-dropped",
+        "check:agent-marker-dropped"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"agent_marker_dropped\"}}"
+    },
+    {
+      "check": "chain-reordered-at-exchange",
+      "inputs": [
+        "member:chain-reordered-at-exchange",
+        "check:chain-reordered-at-exchange"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"chain_altered_at_exchange\"}}"
+    },
+    {
+      "check": "contract-id-missing",
+      "inputs": [
+        "member:contract-id-missing",
+        "check:contract-id-missing"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"contract_id_missing\"}}"
+    },
+    {
+      "check": "contract-id-unknown",
+      "inputs": [
+        "member:contract-id-unknown",
+        "check:contract-id-unknown"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"contract_id_unknown\"}}"
+    },
+    {
+      "check": "delegated-lifetime-over-limit",
+      "inputs": [
+        "member:delegated-lifetime-over-limit",
+        "check:delegated-lifetime-over-limit"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_lifetime_over_limit\"}}"
+    },
+    {
+      "check": "delegated-token-bearer",
+      "inputs": [
+        "member:delegated-token-bearer",
+        "check:delegated-token-bearer"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_unbound\"}}"
+    },
+    {
+      "check": "delegated-token-edited-by-holder",
+      "inputs": [
+        "member:delegated-token-edited-by-holder",
+        "check:delegated-token-edited-by-holder"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"received_not_sent\"}}"
+    },
+    {
+      "check": "delegated-token-in-query",
+      "inputs": [
+        "member:delegated-token-in-query",
+        "check:delegated-token-in-query"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"token_in_request_parameter\"}}"
+    },
+    {
+      "check": "delegated-token-revoked-before-exchange",
+      "inputs": [
+        "member:delegated-token-revoked-before-exchange",
+        "check:delegated-token-revoked-before-exchange"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_revoked\"}}"
+    },
+    {
+      "check": "delegated-token-unmarked",
+      "inputs": [
+        "member:delegated-token-unmarked",
+        "check:delegated-token-unmarked"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_unmarked\"}}"
+    },
+    {
+      "check": "destination-off-allowlist",
+      "inputs": [
+        "member:destination-off-allowlist",
+        "check:destination-off-allowlist"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"destination_not_allowlisted\"}}"
+    },
+    {
+      "check": "exchange-checked-another-list",
+      "inputs": [
+        "member:exchange-checked-another-list",
+        "check:exchange-checked-another-list"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"destination_check_skipped\"}}"
+    },
+    {
+      "check": "exchange-path-skips-destination-list",
+      "inputs": [
+        "member:exchange-path-skips-destination-list",
+        "check:exchange-path-skips-destination-list"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"destination_check_skipped\"}}"
+    },
+    {
+      "check": "exchange-unrecorded",
+      "inputs": [
+        "member:exchange-unrecorded",
+        "check:exchange-unrecorded"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"exchange_unrecorded\"}}"
+    },
+    {
+      "check": "exchanged-after-expiry",
+      "inputs": [
+        "member:exchanged-after-expiry",
+        "check:exchanged-after-expiry"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_expired\"}}"
+    },
+    {
+      "check": "exchanged-at-expiry",
+      "inputs": [
+        "member:exchanged-at-expiry",
+        "check:exchanged-at-expiry"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_expired\"}}"
+    },
+    {
+      "check": "exchanged-by-hop-outside-intermediaries",
+      "inputs": [
+        "member:exchanged-by-hop-outside-intermediaries",
+        "check:exchanged-by-hop-outside-intermediaries"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"exchanger_not_intermediary\"}}"
+    },
+    {
+      "check": "exchanged-token-aimed-at-another-verifier",
+      "inputs": [
+        "member:exchanged-token-aimed-at-another-verifier",
+        "check:exchanged-token-aimed-at-another-verifier"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"destination_verifier_mismatch\"}}"
+    },
+    {
+      "check": "exchanged-token-in-form-body",
+      "inputs": [
+        "member:exchanged-token-in-form-body",
+        "check:exchanged-token-in-form-body"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"token_in_request_parameter\"}}"
+    },
+    {
+      "check": "exchanged-token-used-after-expiry",
+      "inputs": [
+        "member:exchanged-token-used-after-expiry",
+        "check:exchanged-token-used-after-expiry"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"exchanged_token_expired_at_use\"}}"
+    },
+    {
+      "check": "exchanger-not-in-chain",
+      "inputs": [
+        "member:exchanger-not-in-chain",
+        "check:exchanger-not-in-chain"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"exchanger_not_in_chain\"}}"
+    },
+    {
+      "check": "forwarded-token-at-another-destination",
+      "inputs": [
+        "member:forwarded-token-at-another-destination",
+        "check:forwarded-token-at-another-destination"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"token_presented_off_destination\"}}"
+    },
+    {
+      "check": "holder-proof-for-another-exchanger",
+      "inputs": [
+        "member:holder-proof-for-another-exchanger",
+        "check:holder-proof-for-another-exchanger"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_invalid\"}}"
+    },
+    {
+      "check": "holder-proof-for-another-token",
+      "inputs": [
+        "member:holder-proof-for-another-token",
+        "check:holder-proof-for-another-token"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_invalid\"}}"
+    },
+    {
+      "check": "holder-proof-missing",
+      "inputs": [
+        "member:holder-proof-missing",
+        "check:holder-proof-missing"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_missing\"}}"
+    },
+    {
+      "check": "holder-proof-other-key",
+      "inputs": [
+        "member:holder-proof-other-key",
+        "check:holder-proof-other-key"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_invalid\"}}"
+    },
+    {
+      "check": "holder-proof-signature-invalid",
+      "inputs": [
+        "member:holder-proof-signature-invalid",
+        "check:holder-proof-signature-invalid"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_invalid\"}}"
+    },
+    {
+      "check": "previous-hop-dropped",
+      "inputs": [
+        "member:previous-hop-dropped",
+        "check:previous-hop-dropped"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"previous_hop_dropped\"}}"
+    },
+    {
+      "check": "revoked-at-the-second-of-exchange",
+      "inputs": [
+        "member:revoked-at-the-second-of-exchange",
+        "check:revoked-at-the-second-of-exchange"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_revoked\"}}"
+    },
+    {
+      "check": "rights-beyond-destination",
+      "inputs": [
+        "member:rights-beyond-destination",
+        "check:rights-beyond-destination"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"rights_beyond_destination\"}}"
+    },
+    {
+      "check": "rights-not-narrowed",
+      "inputs": [
+        "member:rights-not-narrowed",
+        "check:rights-not-narrowed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"rights_not_narrowed\"}}"
+    },
+    {
+      "check": "rights-widened-while-destination-narrowed",
+      "inputs": [
+        "member:rights-widened-while-destination-narrowed",
+        "check:rights-widened-while-destination-narrowed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"rights_widened\"}}"
+    },
+    {
+      "check": "signature-forged",
+      "inputs": [
+        "member:signature-forged",
+        "check:signature-forged"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"statement_signature_invalid\"}}"
+    },
+    {
+      "check": "signature-swapped-key",
+      "inputs": [
+        "member:signature-swapped-key",
+        "check:signature-swapped-key"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"statement_signature_invalid\"}}"
+    },
+    {
+      "check": "statement-dropped-from-chain",
+      "inputs": [
+        "member:statement-dropped-from-chain",
+        "check:statement-dropped-from-chain"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"hop_link_broken\"}}"
+    },
+    {
+      "check": "subject-replaced-at-exchange",
+      "inputs": [
+        "member:subject-replaced-at-exchange",
+        "check:subject-replaced-at-exchange"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"subject_replaced\"}}"
+    },
+    {
+      "check": "token-carried-in-cookie",
+      "inputs": [
+        "member:token-carried-in-cookie",
+        "check:token-carried-in-cookie"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "writer-not-in-trust-bundle",
+      "inputs": [
+        "member:writer-not-in-trust-bundle",
+        "check:writer-not-in-trust-bundle"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"statement_writer_unknown\"}}"
+    }
+  ],
+  "relaxed-controls": [],
+  "replay-stability": {
+    "cause": null,
+    "ordering": "emission-order",
+    "runs": [
+      {
+        "process": "run-1",
+        "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+      },
+      {
+        "process": "run-2",
+        "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+      }
+    ],
+    "seed": "PYTHONHASHSEED=0",
+    "state": "stable"
+  },
+  "scope": {
+    "does-not-claim": [
+      "whole-attack-surface",
+      "implementation-ranking",
+      "threats-outside-corpus",
+      "action-occurred-or-authority"
+    ],
+    "establishes": [
+      "corpora/vectors-destination-narrowed-exchange/check_vectors.py, at the source listing named here, judges each of the 46 pinned members of destination-narrowed-exchange/v1 as its manifest declares"
+    ],
+    "leaves-open": [
+      "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
+      "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
+    ]
+  },
+  "selector": {
+    "expression": "*",
+    "language": "id-glob",
+    "matched": 46,
+    "require": "at-least-one",
+    "selected": [
+      "accept-single-destination",
+      "accept-two-destinations",
+      "accept-one-actor-chain",
+      "accept-rights-equal-to-delegation",
+      "accept-revoked-after-exchange",
+      "accept-exchange-a-second-before-expiry",
+      "accept-revocation-of-another-token",
+      "contract-id-missing",
+      "contract-id-unknown",
+      "token-carried-in-cookie",
+      "writer-not-in-trust-bundle",
+      "signature-forged",
+      "signature-swapped-key",
+      "statement-dropped-from-chain",
+      "exchange-unrecorded",
+      "delegated-token-edited-by-holder",
+      "forwarded-token-at-another-destination",
+      "delegated-token-in-query",
+      "exchanged-token-in-form-body",
+      "delegated-token-unmarked",
+      "exchanged-by-hop-outside-intermediaries",
+      "delegated-token-revoked-before-exchange",
+      "revoked-at-the-second-of-exchange",
+      "exchanged-after-expiry",
+      "exchanged-at-expiry",
+      "delegated-lifetime-over-limit",
+      "delegated-token-bearer",
+      "holder-proof-missing",
+      "holder-proof-other-key",
+      "holder-proof-signature-invalid",
+      "holder-proof-for-another-token",
+      "holder-proof-for-another-exchanger",
+      "exchange-path-skips-destination-list",
+      "exchange-checked-another-list",
+      "destination-off-allowlist",
+      "exchanged-token-aimed-at-another-verifier",
+      "subject-replaced-at-exchange",
+      "actor-lost-at-exchange",
+      "agent-marker-dropped",
+      "previous-hop-dropped",
+      "exchanger-not-in-chain",
+      "chain-reordered-at-exchange",
+      "rights-beyond-destination",
+      "rights-not-narrowed",
+      "rights-widened-while-destination-narrowed",
+      "exchanged-token-used-after-expiry"
+    ]
+  },
+  "specification-readers": [],
+  "state": "pass",
+  "suite": "destination-narrowed-exchange/v1"
+}
