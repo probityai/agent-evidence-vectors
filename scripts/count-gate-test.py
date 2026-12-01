@@ -1186,6 +1186,89 @@ def date_and_encoding_failures() -> list[str]:
     return failures
 
 
+def date_and_encoding_attack_failures() -> list[str]:
+    """Attack the date and encoding masks, one family per block.
+
+    Every block checks the direction that would hide a count (a mask that takes a
+    bare integer) as well as the one that would raise a false alarm. A shape the
+    mask leaves alone is read as a count and reported, which fails closed.
+    """
+    import threading
+
+    gate = load_gate(REPO_ROOT)
+    import countcensus as cc
+
+    failures: list[str] = []
+
+    def digits(text: str) -> list[str]:
+        return re.findall(r"\d+", cc.mask(gate.CENSUS, text))
+
+    def expect(family: str, text: str, want: list[str]) -> None:
+        got = digits(text)
+        if got != want:
+            failures.append(f"attack {family}: {text!r} leaves {got}, wanted {want}")
+
+    # encoding-case: any case of the name, with or without the hyphen, is masked.
+    for text in ("UTF-32", "utf-32", "Utf-16-LE", "UTF8", "uTf-8", "UTF-16-be"):
+        expect("encoding-case", text, [])
+    # whitespace-separators: tab, no-break space and newlines between the date
+    # fields are the same date; a space inside the encoding name is not the name.
+    for text in ("29\tNov\t2026", "29 Nov 2026", "29 \n Nov 2026"):
+        expect("whitespace-separators", text, [])
+    expect("whitespace-separators", "UTF - 32", ["32"])
+    expect("whitespace-separators", "29 Nov​ 2026", ["29", "2026"])
+    # order-duplicates: repeated names mask each, a bare integer after a masked
+    # form still counts, and the reversed date order is not the masked shape.
+    expect("order-duplicates", "UTF-8 UTF-8 UTF-16", [])
+    expect("order-duplicates", "29 Nov 2026 29", ["29"])
+    expect("order-duplicates", "UTF-32-32", ["32"])
+    expect("order-duplicates", "Nov 29 2026", ["29", "2026"])
+    # limits-integer-time: the day is one or two digits and the year is four. A
+    # third day digit, a fifth year digit or a huge integer is not a date.
+    expect("limits-integer-time", "100 Nov 2026", ["100", "2026"])
+    expect("limits-integer-time", "29 Nov 20266", ["29", "20266"])
+    expect("limits-integer-time", "9" * 40 + " Nov 2026", ["9" * 40, "2026"])
+    expect("limits-integer-time", "99 Nov 2026", [])
+    expect("limits-integer-time", "UTF-1", ["1"])
+    # concurrency-crash: the mask is a pure function of its text. Eight threads
+    # over one text agree with a single call, and an empty text, a lone
+    # surrogate and a 100000-character text neither raise nor leak a digit.
+    sample = "Measured 29 Nov 2026 and UTF-32; kept 251."
+    want = cc.mask(gate.CENSUS, sample)
+    seen: list[str] = []
+    workers = [
+        threading.Thread(target=lambda: seen.append(cc.mask(gate.CENSUS, sample)))
+        for _ in range(8)
+    ]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join()
+    if seen != [want] * 8:
+        failures.append("attack concurrency-crash: the mask differs between threads")
+    for text in ("", "\ud800 29 Nov 2026", "29 Nov 2026 " * 8000):
+        try:
+            if digits(text):
+                failures.append(f"attack concurrency-crash: digits left in {text[:30]!r}")
+        except Exception as error:  # a crash is the finding
+            failures.append(f"attack concurrency-crash: {type(error).__name__} on {text[:30]!r}")
+    # second-reader: the gate run end to end, a second reader of the same masks,
+    # takes the sentence the in-process mask leaves no digit in.
+    sentence = "Measured 29 Nov 2026, the reader refuses UTF-32 and utf-16-le."
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "tree"
+        root.mkdir()
+        stage(root)
+        append(root, "BUILD-NOTES.md", f"\n{sentence}\n")
+        code, output = run(root)
+    if digits(sentence) or code != 0:
+        failures.append(
+            f"attack second-reader: the mask leaves {digits(sentence)} and the gate "
+            f"exits {code} on {sentence!r}:\n{output}"
+        )
+    return failures
+
+
 def measure_scope_failures() -> list[str]:
     """On the tree as it stands, a measure context takes out no counted integer.
 
@@ -1511,8 +1594,9 @@ def main() -> int:
     failures.extend(measure_scope_failures())
     failures.extend(octal_escape_failures())
     failures.extend(date_and_encoding_failures())
+    failures.extend(date_and_encoding_attack_failures())
     accepting = sum(len(cases) for _, cases, want_refusal in groups if not want_refusal)
-    total = staged + 3
+    total = staged + 4
     if failures:
         print(f"FAIL: {len(failures)} of {total} case(s) do not hold:", file=sys.stderr)
         for failure in failures:
