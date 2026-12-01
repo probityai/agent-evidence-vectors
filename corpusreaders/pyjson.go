@@ -71,11 +71,11 @@ func jsonNumberIsZero(n json.Number) bool {
 	return f == 0
 }
 
-// decodeJSONNumbers parses raw JSON with numbers kept as json.Number, so a
-// re-encoding can tell an integer from a float instead of routing both through
-// float64 and printing 1 as 1.0.
+// decodeJSONNumbers parses raw JSON inside the strict profile (strictCheck)
+// with numbers kept as json.Number, so a re-encoding can tell an integer from a
+// float instead of routing both through float64 and printing 1 as 1.0.
 func decodeJSONNumbers(raw []byte) (any, error) {
-	if err := refuseRepeatedMembers(raw); err != nil {
+	if err := strictCheck(raw); err != nil {
 		return nil, err
 	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
