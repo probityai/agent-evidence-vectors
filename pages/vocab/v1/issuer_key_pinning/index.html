@@ -23,6 +23,7 @@
    },
    "skos:notation": "issuer_key_pinning",
    "skos:prefLabel": "issuer_key_pinning",
+   "skos:scopeNote": "Check: A verifier reads pinned_before_first_call only when the record carries the configured thumbprint that matched, a member of the issuer's pin set, and it equals principal.keyThumbprint, which the verifier recomputes from principal.key. A record claiming a pin whose thumbprint differs, or a mixed configuration, is refused. A relying party that requires a pin refuses unpinned.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -81,6 +82,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="pinned_before_first_call"><code>https://w3id.org/agent-evidence/vocab/v1/issuer_key_pinning#pinned_before_first_call</code>: The client held a pin set for the issuer, one or more RFC 7638 SHA-256 thumbprints at an epoch, in its configuration before its first call to the issuer and refused any key whose thumbprint was not in the set.</li>
 <li id="unpinned"><code>https://w3id.org/agent-evidence/vocab/v1/issuer_key_pinning#unpinned</code>: The client trusted whatever key the issuer&#x27;s JWKS served at the time, with no thumbprint configured.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier reads pinned_before_first_call only when the record carries the configured thumbprint that matched, a member of the issuer&#x27;s pin set, and it equals principal.keyThumbprint, which the verifier recomputes from principal.key. A record claiming a pin whose thumbprint differs, or a mixed configuration, is refused. A relying party that requires a pin refuses unpinned.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
