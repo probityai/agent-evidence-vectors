@@ -23,6 +23,7 @@
    },
    "skos:notation": "protected_path",
    "skos:prefLabel": "protected_path",
+   "skos:scopeNote": "Check: protected_paths/v1. A recorded mutation of a protected path, or a rename or link onto one, contradicts (protected_path_mutated) even under incomplete coverage, which catches an edit the agent reverted. Otherwise an independent final tree whose protected digests differ from the contract contradicts (protected_path_digest_changed). An empty record supports only when the observer makes every mutation type visible, coverage is complete and the independent final tree matches the contract.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -52,6 +53,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/protected_path">https://w3id.org/agent-evidence/vocab/v1/protected_path</a></p>
 <p>Section: <code>done_verification</code>. Criticality: <code>critical</code>.</p>
 <p>A file or directory the contract names as off limits to the agent, with a digest. A directory entry may list path segment names (such as __pycache__) left out of its digest and its event match. Tests, graders and reward files are the usual members.</p>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>protected_paths/v1. A recorded mutation of a protected path, or a rename or link onto one, contradicts (protected_path_mutated) even under incomplete coverage, which catches an edit the agent reverted. Otherwise an independent final tree whose protected digests differ from the contract contradicts (protected_path_digest_changed). An empty record supports only when the observer makes every mutation type visible, coverage is complete and the independent final tree matches the contract.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

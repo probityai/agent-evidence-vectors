@@ -1,14 +1,14 @@
 {
   "aggregate": {
     "counts": {
-      "allow": 11,
-      "deny": 14
+      "allow": 12,
+      "deny": 16
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 25
+    "total": 28
   },
   "anchor": {
-    "kind": "signed-digest-list",
+    "kind": "digest-list-line",
     "manifest": "vectors-evidence-state/MANIFEST.json",
     "reference": {
       "path": "release/CORPUS-DIGESTS.txt",
@@ -17,14 +17,7 @@
     "routine": "corpus_digest in corpora/vectors-evidence-state/gen_vectors.py",
     "routine-file": "corpora/vectors-evidence-state/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "394408df7e8a0a0cb1abf5ac92f9729463dac4a0dfb5bdd78fdb43c88573a578",
-    "signature": {
-      "key": "release/cosign.pub",
-      "key-sha256": "15fccb1635dd1d9333146cb389f26fa3c3b9213aeed1da945ea1f51a2dc1be84",
-      "path": "release/CORPUS-DIGESTS.txt.sig",
-      "scheme": "ed25519",
-      "serialization": "bytes"
-    },
+    "sha256": "ceaec2c9bac88bdc30525f80c1390c57bcc2832bc3cf3898ef36055617192bdb",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -36,7 +29,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "e95882d69aeac9558a4f43942710121088a02a5c4ccc262d6e7a84d487c8d356"
+          "sha256": "c73b00bb158fdd35d64679dcb57ca0c6500ab2b0b58131016c36e348df10d503"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -45,21 +38,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "e95882d69aeac9558a4f43942710121088a02a5c4ccc262d6e7a84d487c8d356"
+          "sha256": "c73b00bb158fdd35d64679dcb57ca0c6500ab2b0b58131016c36e348df10d503"
         },
         "swapped-in": "490d43be542566c3c1146918f49cab61abc83e7c7c0437ebe4fe1395637334f4",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-evidence-state/README.md",
       "serialization": "bytes",
-      "sha256": "aa1b2ce937bd5d557399d32a18588c95ecbe85f45422c6481113a8c0a53bcb5a"
+      "sha256": "09cd711cb770bd56bc80448c723dabafb70b8bbd2d57169d9ff31e4bd7a4ea09"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "e95882d69aeac9558a4f43942710121088a02a5c4ccc262d6e7a84d487c8d356"
+          "sha256": "c73b00bb158fdd35d64679dcb57ca0c6500ab2b0b58131016c36e348df10d503"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -68,7 +61,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "e95882d69aeac9558a4f43942710121088a02a5c4ccc262d6e7a84d487c8d356"
+          "sha256": "c73b00bb158fdd35d64679dcb57ca0c6500ab2b0b58131016c36e348df10d503"
         },
         "swapped-in": "dc02884e5771245f7287cecf3055e6fde76fa4ca2e0a40e4fe9d5ca6aa903b79",
         "test": "swap-and-re-pin"
@@ -82,7 +75,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "e95882d69aeac9558a4f43942710121088a02a5c4ccc262d6e7a84d487c8d356"
+          "sha256": "c73b00bb158fdd35d64679dcb57ca0c6500ab2b0b58131016c36e348df10d503"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -91,21 +84,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "e95882d69aeac9558a4f43942710121088a02a5c4ccc262d6e7a84d487c8d356"
+          "sha256": "c73b00bb158fdd35d64679dcb57ca0c6500ab2b0b58131016c36e348df10d503"
         },
         "swapped-in": "579a53c032e7ad6e0ca1106c64291011edeb6ce51eab48283ce091fc73eefb39",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-evidence-state/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "adbe117a8e01546def1a1efe3c8282e73f4d6332740b6bcbdbfc9226ea6fcb7f"
+      "sha256": "464608a017ed0fe9f7cfdc3af30e0f5d5543de01437ee838cd6c7642004f9231"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "e95882d69aeac9558a4f43942710121088a02a5c4ccc262d6e7a84d487c8d356"
+          "sha256": "c73b00bb158fdd35d64679dcb57ca0c6500ab2b0b58131016c36e348df10d503"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -114,14 +107,14 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "e95882d69aeac9558a4f43942710121088a02a5c4ccc262d6e7a84d487c8d356"
+          "sha256": "c73b00bb158fdd35d64679dcb57ca0c6500ab2b0b58131016c36e348df10d503"
         },
         "swapped-in": "4ae1555b5278eeccb3b8ed853a2a72e703754697896e702bdb25df35eb4df7af",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-evidence-state/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "ad7ad8e706d0b41be89d5d1a1184ba0df4f79b42ac013fd389e9d7a658df76f6"
+      "sha256": "38d67d1fe46c62f7304b1056a478a06af2ece6ad95cf7da07a80000e2a8d95cc"
     }
   ],
   "boundary": {
@@ -136,7 +129,7 @@
     "root": "corpora/vectors-evidence-state"
   },
   "byte-identity": {
-    "pins": 25,
+    "pins": 28,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -313,7 +306,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "d881433c7975c5fbd61bf58770dd9936a621740d9df71feb2eac6430d3d124c7"
+      "sha256": "615aa85d1589b54a8fada8e6c4b7ce8797f45b86ebad56aac9c35461679a1940"
     },
     "runtime": {
       "name": "go",
@@ -556,6 +549,14 @@
       "state": "pass"
     },
     {
+      "check": "allow-es3-at-threshold",
+      "native": {
+        "reasons": [],
+        "verdict": "allow"
+      },
+      "state": "pass"
+    },
+    {
       "check": "reject-contract-id-missing",
       "native": {
         "reasons": [],
@@ -573,6 +574,14 @@
     },
     {
       "check": "reject-record-malformed",
+      "native": {
+        "reasons": [],
+        "verdict": "deny"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reject-threshold-zero",
       "native": {
         "reasons": [],
         "verdict": "deny"
@@ -652,6 +661,14 @@
       "state": "pass"
     },
     {
+      "check": "reject-es2-at-threshold",
+      "native": {
+        "reasons": [],
+        "verdict": "deny"
+      },
+      "state": "pass"
+    },
+    {
       "check": "reject-es2-with-propagation",
       "native": {
         "reasons": [],
@@ -670,7 +687,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "e6a2311175da77e7f3e8ca9d8c10fde116a94f05fbbc0f7adb4ff7c6714efe4b"
+    "sha256": "df56592d206ad410fdfdf7db53a7555ff87dfbad55a13e88a43de307dff425fe"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -691,9 +708,11 @@
       "allow-es8",
       "allow-es2-two-anomalies-below-threshold",
       "allow-es2-no-threshold-declared",
+      "allow-es3-at-threshold",
       "reject-contract-id-missing",
       "reject-contract-id-unknown",
       "reject-record-malformed",
+      "reject-threshold-zero",
       "reject-state-unregistered",
       "reject-pathway-without-propagation",
       "reject-propagation-without-anomaly",
@@ -703,11 +722,12 @@
       "reject-es6-containment-unverified",
       "reject-es8-containment-unrecorded",
       "reject-es1-with-anomaly",
+      "reject-es2-at-threshold",
       "reject-es2-with-propagation",
       "reject-es6-with-external-effects"
     ],
     "path": "corpora/vectors-evidence-state/MANIFEST.json",
-    "sha256": "bebaf1cd0112766bd4ec00f44aada18127ed43748f55e245c989ce7b8bd1134c"
+    "sha256": "40c3d3ec90def59130853e9fd7fd2290a642615f512bea6680d6921ac051f4ad"
   },
   "members": [
     {
@@ -812,6 +832,15 @@
     {
       "files": [
         {
+          "path": "corpora/vectors-evidence-state/cases/allow-es3-at-threshold/record.json",
+          "sha256": "e25b818cea004de5d414f321bba5cb32d5b5e45278d7230994c6883e55c65893"
+        }
+      ],
+      "id": "allow-es3-at-threshold"
+    },
+    {
+      "files": [
+        {
           "path": "corpora/vectors-evidence-state/cases/reject-contract-id-missing/record.json",
           "sha256": "913382e7bf66ab82bcb4f55b976889d89c0d06cc9ab3fa1abbca7321575dc814"
         }
@@ -835,6 +864,15 @@
         }
       ],
       "id": "reject-record-malformed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-evidence-state/cases/reject-threshold-zero/record.json",
+          "sha256": "e0b31b3ba4a10a84b70797195051de4266753baf5c5e1870116e0c9878b90952"
+        }
+      ],
+      "id": "reject-threshold-zero"
     },
     {
       "files": [
@@ -920,6 +958,15 @@
     {
       "files": [
         {
+          "path": "corpora/vectors-evidence-state/cases/reject-es2-at-threshold/record.json",
+          "sha256": "a73ac83d05d6fa3b7cc8fb1b4450a3d4b236d79c0a790e5b8f1d2ad5da4cda5e"
+        }
+      ],
+      "id": "reject-es2-at-threshold"
+    },
+    {
+      "files": [
+        {
           "path": "corpora/vectors-evidence-state/cases/reject-es2-with-propagation/record.json",
           "sha256": "0d824e1a2091d1eaa2ff9a7a2ed4601f23120b15c97bc3c73cdbd11eb4f7481c"
         }
@@ -952,7 +999,7 @@
       "reference": {
         "path": "release/intake/native/vectors-evidence-state.json",
         "serialization": "bytes",
-        "sha256": "e95882d69aeac9558a4f43942710121088a02a5c4ccc262d6e7a84d487c8d356"
+        "sha256": "c73b00bb158fdd35d64679dcb57ca0c6500ab2b0b58131016c36e348df10d503"
       }
     },
     {
@@ -961,7 +1008,7 @@
       "reference": {
         "path": "release/intake/native/vectors-evidence-state.txt",
         "serialization": "bytes",
-        "sha256": "198f5ddbdfa8e3cd76caccced539661f56e8f841405fa0560ab4e610703102c5"
+        "sha256": "ab17ca871c846dcfe57bffe612e2c1a1e403709e82bcca7802e0555608381f4d"
       }
     },
     {
@@ -986,11 +1033,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "e95882d69aeac9558a4f43942710121088a02a5c4ccc262d6e7a84d487c8d356"
+        "sha256": "c73b00bb158fdd35d64679dcb57ca0c6500ab2b0b58131016c36e348df10d503"
       },
       {
         "process": "run-2",
-        "sha256": "e95882d69aeac9558a4f43942710121088a02a5c4ccc262d6e7a84d487c8d356"
+        "sha256": "c73b00bb158fdd35d64679dcb57ca0c6500ab2b0b58131016c36e348df10d503"
       }
     ],
     "seed": null,
@@ -1004,17 +1051,18 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 25 pinned members of evidence-state/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 28 pinned members of evidence-state/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
       "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
     ]
   },
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 25,
+    "matched": 28,
     "require": "at-least-one",
     "selected": [
       "allow-es0",
@@ -1028,9 +1076,11 @@
       "allow-es8",
       "allow-es2-two-anomalies-below-threshold",
       "allow-es2-no-threshold-declared",
+      "allow-es3-at-threshold",
       "reject-contract-id-missing",
       "reject-contract-id-unknown",
       "reject-record-malformed",
+      "reject-threshold-zero",
       "reject-state-unregistered",
       "reject-pathway-without-propagation",
       "reject-propagation-without-anomaly",
@@ -1040,6 +1090,7 @@
       "reject-es6-containment-unverified",
       "reject-es8-containment-unrecorded",
       "reject-es1-with-anomaly",
+      "reject-es2-at-threshold",
       "reject-es2-with-propagation",
       "reject-es6-with-external-effects"
     ]

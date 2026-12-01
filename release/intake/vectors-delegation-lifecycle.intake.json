@@ -9,7 +9,7 @@
     "total": 54
   },
   "anchor": {
-    "kind": "signed-digest-list",
+    "kind": "digest-list-line",
     "manifest": "vectors-delegation-lifecycle/MANIFEST.json",
     "reference": {
       "path": "release/CORPUS-DIGESTS.txt",
@@ -19,13 +19,6 @@
     "routine-file": "corpora/vectors-delegation-lifecycle/digest.py",
     "serialization": "corpus-routine",
     "sha256": "9ca18b93dfa3b02d331c6831b994bf0b176bc87d587754c7f7a3716d6ed6ad0f",
-    "signature": {
-      "key": "release/cosign.pub",
-      "key-sha256": "15fccb1635dd1d9333146cb389f26fa3c3b9213aeed1da945ea1f51a2dc1be84",
-      "path": "release/CORPUS-DIGESTS.txt.sig",
-      "scheme": "ed25519",
-      "serialization": "bytes"
-    },
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -214,7 +207,7 @@
       },
       "path": "corpora/vectors-delegation-lifecycle/tests/test_python_reader.py",
       "serialization": "bytes",
-      "sha256": "abbc564eec8b43a440a81cc1eb2a47f892d8bf5804714af579f69d5e3637d4ad"
+      "sha256": "e958fcc9fb71af30f2265ff01a8d672e45e13041ea90e17bf668e3eec6227d63"
     }
   ],
   "boundary": {
@@ -406,7 +399,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "d881433c7975c5fbd61bf58770dd9936a621740d9df71feb2eac6430d3d124c7"
+      "sha256": "615aa85d1589b54a8fada8e6c4b7ce8797f45b86ebad56aac9c35461679a1940"
     },
     "runtime": {
       "name": "go",
@@ -995,7 +988,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "17f00ad76234d80678c1cd5362831a9a37bf9fb7c889403e874997a60d1d3d6e"
+    "sha256": "46ae291ece32ecdc4e6418411cb213923cf314f2da9fcb4e7efe88afcd281800"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -4148,6 +4141,7 @@
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
       "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
     ]
   },

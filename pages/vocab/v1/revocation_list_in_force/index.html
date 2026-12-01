@@ -23,6 +23,7 @@
    },
    "skos:notation": "revocation_list_in_force",
    "skos:prefLabel": "revocation_list_in_force",
+   "skos:scopeNote": "Check: A verifier derives the value from which fields are present: a list digest with a version is versioned_list, a list digest with no version is unversioned_list, and neither is no_list_loaded. A version with no digest, a zero-filled digest and a null in either field are malformed. A relying party that requires revocation to have been consulted refuses no_list_loaded and accepts a versioned_list whose digest is the digest of the empty list. A verifier holding a published list recomputes its digest and refuses a mismatch.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -94,6 +95,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="unversioned_list"><code>https://w3id.org/agent-evidence/vocab/v1/revocation_list_in_force#unversioned_list</code>: The decision point held a revocation list with no version; the record carries the list digest and no version.</li>
 <li id="no_list_loaded"><code>https://w3id.org/agent-evidence/vocab/v1/revocation_list_in_force#no_list_loaded</code>: The decision point held no revocation data; the record carries neither a digest nor a version.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier derives the value from which fields are present: a list digest with a version is versioned_list, a list digest with no version is unversioned_list, and neither is no_list_loaded. A version with no digest, a zero-filled digest and a null in either field are malformed. A relying party that requires revocation to have been consulted refuses no_list_loaded and accepts a versioned_list whose digest is the digest of the empty list. A verifier holding a published list recomputes its digest and refuses a mismatch.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
