@@ -578,8 +578,8 @@ func utf16Less(a, b string) bool {
 // admits only integers below 2^53 in magnitude, whose ES6 form is their decimal
 // digits, so the value is written from its exact reading. A float64 reading would
 // mis-read a token with a long mantissa: strconv stops accumulating the written
-// exponent past 10000, so 1 followed by 20000 zeros and e-20000, which is 1,
-// read as 0.
+// exponent once it reaches 10000, so 1 followed by a hundred thousand zeros and
+// e-100000, which is 1, is read with an exponent of -10000.
 func es6Number(n json.Number) (string, error) {
 	// Independently enforce the safe-integer profile so canonicalization can
 	// never emit an unsafe integer even if reached without a prior CheckIJSON
