@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import hashlib
+import email.message
 import json
 import sys
+import urllib.error
 from pathlib import Path
+from typing import Callable
 
 import pytest
 
@@ -198,3 +201,73 @@ def test_r3_v01_recount_refuses_an_edited_program(tmp_path: Path) -> None:
     with pytest.raises(rerun.Refused, match="not the pinned recount program"):
         rerun.r3_v01_recount(Path(sys.executable), records, report, tmp_path,
                              tmp_path / "log.txt", pin)
+
+
+class _Response:
+    def __init__(self, body: bytes) -> None:
+        self.body = body
+
+    def __enter__(self) -> "_Response":
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def read(self) -> bytes:
+        return self.body
+
+
+def _http_error(code: int, retry_after: str | None = None) -> urllib.error.HTTPError:
+    headers = email.message.Message()
+    if retry_after is not None:
+        headers["Retry-After"] = retry_after
+    return urllib.error.HTTPError("https://example.invalid/x", code, "status", headers, None)
+
+
+def _opener(answers: list[bytes | Exception]) -> tuple[Callable[..., _Response], list[int]]:
+    calls: list[int] = []
+
+    def urlopen(request: object, timeout: float) -> _Response:
+        calls.append(1)
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return _Response(answer)
+
+    return urlopen, calls
+
+
+def test_fetch_url_retries_429_and_503_then_returns(monkeypatch: pytest.MonkeyPatch) -> None:
+    urlopen, calls = _opener([_http_error(429, "3"), _http_error(503), b"served"])
+    monkeypatch.setattr(rerun.urllib.request, "urlopen", urlopen)
+    waits: list[float] = []
+    assert rerun.fetch_url("https://example.invalid/x", sleep=waits.append) == b"served"
+    assert len(calls) == 3
+    assert waits == [3.0, 4.0]
+
+
+def test_fetch_url_gives_up_after_the_last_attempt(monkeypatch: pytest.MonkeyPatch) -> None:
+    answers: list[bytes | Exception] = [_http_error(429) for _ in range(rerun.FETCH_ATTEMPTS)]
+    urlopen, calls = _opener(answers)
+    monkeypatch.setattr(rerun.urllib.request, "urlopen", urlopen)
+    waits: list[float] = []
+    with pytest.raises(urllib.error.HTTPError) as caught:
+        rerun.fetch_url("https://example.invalid/x", sleep=waits.append)
+    assert caught.value.code == 429
+    assert len(calls) == rerun.FETCH_ATTEMPTS
+    assert len(waits) == rerun.FETCH_ATTEMPTS - 1
+
+
+def test_fetch_url_does_not_retry_a_refusal(monkeypatch: pytest.MonkeyPatch) -> None:
+    urlopen, calls = _opener([_http_error(404)])
+    monkeypatch.setattr(rerun.urllib.request, "urlopen", urlopen)
+    with pytest.raises(urllib.error.HTTPError):
+        rerun.fetch_url("https://example.invalid/x", sleep=lambda s: None)
+    assert len(calls) == 1
+
+
+def test_retry_after_is_capped_and_a_date_falls_back_to_backoff() -> None:
+    assert rerun.retry_after_seconds("3600", 0) == rerun.FETCH_WAIT_CAP_S
+    assert rerun.retry_after_seconds("Wed, 21 Oct 2026 07:28:00 GMT", 1) == 4.0
+    assert rerun.retry_after_seconds(None, 0) == 2.0
+    assert rerun.retry_after_seconds("-5", 2) == 8.0

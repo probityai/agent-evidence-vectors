@@ -23,6 +23,7 @@
    },
    "skos:notation": "message_delivery_disposition",
    "skos:prefLabel": "message_delivery_disposition",
+   "skos:scopeNote": "Check: A verifier refuses a delivery whose edgeInForce flag differs from the recomputed edge, refuses a drop over a present edge, and refuses a delivery over an absent edge when the run is enforced. A relying party MUST NOT read an edge removed by a decision as a closed channel while any delivery over an absent edge is recorded or while the run is advisory.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -94,6 +95,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="delivered_over_absent_edge"><code>https://w3id.org/agent-evidence/vocab/v1/message_delivery_disposition#delivered_over_absent_edge</code>: The message was delivered over an edge absent from the topology in force.</li>
 <li id="dropped_over_absent_edge"><code>https://w3id.org/agent-evidence/vocab/v1/message_delivery_disposition#dropped_over_absent_edge</code>: The router refused the message because its edge was absent from the topology in force.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier refuses a delivery whose edgeInForce flag differs from the recomputed edge, refuses a drop over a present edge, and refuses a delivery over an absent edge when the run is enforced. A relying party MUST NOT read an edge removed by a decision as a closed channel while any delivery over an absent edge is recorded or while the run is advisory.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

@@ -23,6 +23,7 @@
    },
    "skos:notation": "response_decision",
    "skos:prefLabel": "response_decision",
+   "skos:scopeNote": "Check: A verifier requires every continue to carry the identity of the deciding authority and a non-empty reason, and requires every act to carry at least one response_function value. A continue with either missing is read as a record that establishes nothing about the decision, and is never counted as a considered choice.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -94,6 +95,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="continue"><code>https://w3id.org/agent-evidence/vocab/v1/response_decision#continue</code>: The decision was to take no action and let the activity run on; the record carries the authority that decided and the reason.</li>
 <li id="escalate"><code>https://w3id.org/agent-evidence/vocab/v1/response_decision#escalate</code>: The decision was to hand the matter to a party with wider authority; the record names that party.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier requires every continue to carry the identity of the deciding authority and a non-empty reason, and requires every act to carry at least one response_function value. A continue with either missing is read as a record that establishes nothing about the decision, and is never counted as a considered choice.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

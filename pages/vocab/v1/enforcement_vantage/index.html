@@ -23,6 +23,7 @@
    },
    "skos:notation": "enforcement_vantage",
    "skos:prefLabel": "enforcement_vantage",
+   "skos:scopeNote": "Check: A verifier MUST NOT return supported for a claim that a restriction, isolation or pause held when the only evidence is at subject_self.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -107,6 +108,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="substrate"><code>https://w3id.org/agent-evidence/vocab/v1/enforcement_vantage#substrate</code>: A layer beneath the subject that the subject cannot configure (hypervisor, network, IAM).</li>
 <li id="relying_party"><code>https://w3id.org/agent-evidence/vocab/v1/enforcement_vantage#relying_party</code>: The service whose access was cut reports refusing the subject.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier MUST NOT return supported for a claim that a restriction, isolation or pause held when the only evidence is at subject_self.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

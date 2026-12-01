@@ -32,6 +32,8 @@ import subprocess
 import sys
 import tarfile
 import tomllib
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -150,10 +152,45 @@ def venv(work: Path, name: str, python: str, packages: list[str], log: Path) -> 
     return py
 
 
-def fetch_url(url: str) -> bytes:
+#: HTTP statuses that say "not now" rather than "no": the archive and GitHub answer a burst
+#: of fetches from a shared CI runner address with 429, and a proxy in front of them with 503.
+RETRYABLE_STATUS = frozenset({429, 503})
+#: Attempts per URL, and the cap on one wait. Five attempts at 2, 4, 8 and 16 seconds wait
+#: 30 seconds in all when the server names no Retry-After; a named wait is honoured up to the cap.
+FETCH_ATTEMPTS = 5
+FETCH_WAIT_CAP_S = 60.0
+
+
+def retry_after_seconds(value: str | None, attempt: int) -> float:
+    """The wait before the next attempt: the server's Retry-After in seconds when it gives
+    one, else 2, 4, 8, ... seconds; never more than FETCH_WAIT_CAP_S. An HTTP-date, a negative
+    or a malformed value falls back to the backoff rather than to no wait."""
+    backoff = float(2 ** (attempt + 1))
+    if value is not None:
+        try:
+            named = float(value.strip())
+        except ValueError:
+            named = -1.0
+        if named >= 0:
+            backoff = named
+    return min(backoff, FETCH_WAIT_CAP_S)
+
+
+def fetch_url(url: str, sleep: Callable[[float], None] = time.sleep) -> bytes:
+    """The bytes at ``url``. A 429 or 503 is retried with backoff (main CI run 44677737035
+    failed a row on one 429); any other error, and the last retryable one, is raised."""
     request = urllib.request.Request(url, headers={"User-Agent": "w3c-v01-appendix-rerun"})
-    with urllib.request.urlopen(request, timeout=120) as response:
-        return response.read()
+    for attempt in range(FETCH_ATTEMPTS):
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                data: bytes = response.read()
+                return data
+        except urllib.error.HTTPError as exc:
+            if exc.code not in RETRYABLE_STATUS or attempt == FETCH_ATTEMPTS - 1:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            sleep(retry_after_seconds(retry_after, attempt))
+    raise AssertionError("unreachable: the last attempt returns or raises")
 
 
 def unittest_summary(text: str) -> dict[str, Any]:
