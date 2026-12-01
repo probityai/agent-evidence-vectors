@@ -739,7 +739,12 @@ def record(
     for run in runs:
         if run.stderr:
             raise SystemExit(f"FAIL: {run.shown} wrote to stderr: {run.stderr[:200]!r}")
-    native = json.loads(first.stdout)
+    try:
+        native = json.loads(first.stdout)
+    except ValueError as error:
+        raise SystemExit(
+            f"FAIL: {first.shown} exited {first.code} and its stdout is not JSON ({error}); "
+            f"stdout began {first.stdout[:200]!r}") from error
     manifest_path = f"{where(directory)}/MANIFEST.json"
     manifest = json.loads(read(manifest_path))
     if manifest.get("corpusDigest") != digest:
