@@ -1375,6 +1375,15 @@ ACCEPT_CASES: list[Case] = [
         ("are accounted for",),
     ),
     (
+        "a day of the month and a text-encoding width count nothing",
+        lambda root: append(
+            root,
+            "BUILD-NOTES.md",
+            f"\nMeasured {TOTAL} Nov 2026, the reader refuses UTF-{TOTAL} and utf-{TOTAL}-le.\n",
+        ),
+        ("are accounted for",),
+    ),
+    (
         "an exponent and a span of days count nothing",
         lambda root: append(
             root,
