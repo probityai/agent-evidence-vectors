@@ -9,6 +9,8 @@ import json
 import shutil
 import sys
 from pathlib import Path
+from types import ModuleType
+from typing import Any
 
 import pytest
 
@@ -16,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
 
 
-def _load(name: str, path: Path):  # type: ignore[no-untyped-def]
+def _load(name: str, path: Path) -> ModuleType:
     spec = importlib.util.spec_from_file_location(name, path)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
@@ -33,8 +35,11 @@ REJECTED = {c[0]: c[3] for c in generator.cases() if c[2] == "reject"}
 ACCEPTED = [c[0] for c in generator.cases() if c[2] == "accept"]
 
 
-def _record(name: str) -> dict:  # type: ignore[type-arg]
-    return json.loads((ROOT / "cases" / name / "record.json").read_text(encoding="utf-8"))
+def _record(name: str) -> dict[str, Any]:
+    record: dict[str, Any] = json.loads(
+        (ROOT / "cases" / name / "record.json").read_text(encoding="utf-8")
+    )
+    return record
 
 
 def test_regeneration_is_byte_identical(tmp_path: Path) -> None:
@@ -50,7 +55,7 @@ def test_regeneration_is_byte_identical(tmp_path: Path) -> None:
     assert regenerated == committed
 
 
-def _digest_module():  # type: ignore[no-untyped-def]
+def _digest_module() -> ModuleType:
     return _load("holder_bound_digest_under_test", ROOT / "digest.py")
 
 

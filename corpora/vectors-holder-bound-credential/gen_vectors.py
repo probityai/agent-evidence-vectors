@@ -559,7 +559,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
     """Write every case and the manifest; the reference reader must agree with each case."""
     if (root / "cases").exists():
         shutil.rmtree(root / "cases")
-    entries = []
+    entries: list[dict[str, Any]] = []
     for name, body, decision, reason, edit, anchors in cases():
         directory = root / "cases" / name
         directory.mkdir(parents=True)
