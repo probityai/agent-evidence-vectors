@@ -56,6 +56,7 @@ the nearest of these and what it does not ask for.
 | term | why no CRE fits |
 | --- | --- |
 | `evidence_dimensions.observation_directness` | no standard in OpenCRE separates a live capture from a post-hoc reconstruction |
+| `evidence_dimensions.known_from` | the time requirements (770-362, NIST AU-8) give an event one system timestamp, and none records when each party knew of it |
 | `evidence_dimensions.witness_scope` | a label for whose account a record is; segregation of duties (284-521) is an anti-fraud authorization control |
 | `evidence_dimensions.field_evidence_partition` | no requirement splits one signed object's fields by which signer backs each |
 | `evidence_dimensions.issuance_time_basis` | the time requirements (770-362, NIST AU-8) trust the system clock, the opposite of an issuer-independent time floor |
