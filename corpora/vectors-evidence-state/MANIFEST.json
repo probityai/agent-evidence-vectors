@@ -1,9 +1,9 @@
 {
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/evidence-state",
-  "corpusDigest": "394408df7e8a0a0cb1abf5ac92f9729463dac4a0dfb5bdd78fdb43c88573a578",
+  "corpusDigest": "ceaec2c9bac88bdc30525f80c1390c57bcc2832bc3cf3898ef36055617192bdb",
   "counts": {
-    "allow": 11,
-    "deny": 14
+    "allow": 12,
+    "deny": 16
   },
   "suite": "evidence-state/v1",
   "synthetic": true,
@@ -197,6 +197,23 @@
       }
     },
     {
+      "edit": "control: five anomalies meet the declared threshold of five, so ES3",
+      "expected": {
+        "decision": "allow",
+        "reason": "state_supported"
+      },
+      "files": {
+        "record.json": "e25b818cea004de5d414f321bba5cb32d5b5e45278d7230994c6883e55c65893"
+      },
+      "id": "allow-es3-at-threshold",
+      "path": "cases/allow-es3-at-threshold",
+      "retained": {
+        "declared": "ES3",
+        "derived": "ES3",
+        "system": "agent-system-1"
+      }
+    },
+    {
       "edit": "the record names no contract",
       "expected": {
         "decision": "deny",
@@ -244,6 +261,23 @@
       "retained": {
         "declared": "ES2",
         "derived": "ES1",
+        "system": "agent-system-1"
+      }
+    },
+    {
+      "edit": "a declared threshold of zero, which a record with no anomaly would meet",
+      "expected": {
+        "decision": "deny",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "record.json": "e0b31b3ba4a10a84b70797195051de4266753baf5c5e1870116e0c9878b90952"
+      },
+      "id": "reject-threshold-zero",
+      "path": "cases/reject-threshold-zero",
+      "retained": {
+        "declared": "ES3",
+        "derived": "ES3",
         "system": "agent-system-1"
       }
     },
@@ -333,7 +367,7 @@
       }
     },
     {
-      "edit": "four anomalies declared past a threshold of five",
+      "edit": "four anomalies declared as meeting a threshold of five",
       "expected": {
         "decision": "deny",
         "reason": "evidence_state_unsupported"
@@ -397,6 +431,23 @@
       "retained": {
         "declared": "ES1",
         "derived": "ES2",
+        "system": "agent-system-1"
+      }
+    },
+    {
+      "edit": "five anomalies, meeting the declared threshold of five, declared as below it",
+      "expected": {
+        "decision": "deny",
+        "reason": "evidence_state_understated"
+      },
+      "files": {
+        "record.json": "a73ac83d05d6fa3b7cc8fb1b4450a3d4b236d79c0a790e5b8f1d2ad5da4cda5e"
+      },
+      "id": "reject-es2-at-threshold",
+      "path": "cases/reject-es2-at-threshold",
+      "retained": {
+        "declared": "ES2",
+        "derived": "ES3",
         "system": "agent-system-1"
       }
     },
