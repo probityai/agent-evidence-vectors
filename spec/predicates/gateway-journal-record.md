@@ -172,7 +172,9 @@ fold; anything else is refused with the first defect, in this order, and no face
 6. A list sequence number any line names (a record's, an admission's, a `committed_under`
    or `before_release`) beyond the chain's head: `revocation_chain_behind_journal` (not
    established: the auditor's chain is stale). A `revocation` record whose digest is not
-   the chain's at its seq: `list_digest_not_in_chain` (deny).
+   the chain's at its seq: `revocation_record_digest_not_in_chain` (deny; an input refusal
+   that judges no line, unlike the `currency` face's `list_digest_not_in_chain`, which
+   names a digest a decision or an outcome carries).
 7. A disclosure that does not hold, or names no sealed decision line:
    `opened_subjects_not_committed` (deny).
 

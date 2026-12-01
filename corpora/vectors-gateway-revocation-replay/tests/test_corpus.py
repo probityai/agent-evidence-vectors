@@ -3,6 +3,7 @@ changes at least one answer, and the inputs an attacker or a crash can shape are
 
 from __future__ import annotations
 
+import ast
 import base64
 import copy
 import hashlib
@@ -98,7 +99,34 @@ def test_every_input_refusal_has_a_case() -> None:
     reasons = {e["reason"].split(":", 1)[0] for e in EXPECTED.values()}
     folded = set(reader.INPUT_CODES[2:12]) - {"revocation_list_signature_unverified"}
     assert set(reader.INPUT_CODES) - folded <= reasons
-    assert "list_digest_not_in_chain" in reasons
+
+
+def test_a_code_names_one_stage_only() -> None:
+    """An input refusal answers before any face runs and a face code answers from one, so a
+    code on both lists would name two different verdict shapes."""
+    face_codes = [c for codes in reader.FACE_CODES.values() for c in codes]
+    assert len(set(reader.INPUT_CODES)) == len(reader.INPUT_CODES)
+    assert len(set(face_codes)) == len(face_codes)
+    assert set(reader.INPUT_CODES).isdisjoint(face_codes)
+    assert reader.DENY_INPUTS <= set(reader.INPUT_CODES)
+
+
+def _literal_codes(callee: str, position: int) -> set[str]:
+    tree = ast.parse(Path(reader.__file__).read_text(encoding="utf-8"))
+    return {
+        node.args[position].value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and ast.unparse(node.func).rsplit(".", 1)[-1] == callee
+        and len(node.args) > position
+        and isinstance(node.args[position], ast.Constant)
+        and isinstance(node.args[position].value, str)
+    }
+
+
+def test_every_code_the_reader_raises_belongs_to_its_stage() -> None:
+    assert _literal_codes("Refused", 0) | _literal_codes("_check", 0) <= set(reader.INPUT_CODES)
+    assert _literal_codes("fail", 2) <= {c for codes in reader.FACE_CODES.values() for c in codes}
 
 
 @pytest.mark.parametrize("code", [c for codes in reader.FACE_CODES.values() for c in codes])

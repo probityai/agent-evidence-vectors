@@ -170,6 +170,7 @@ INPUT_CODES = (
     "record_kind_unknown",
     "journal_not_gated",
     "revocation_chain_behind_journal",
+    "revocation_record_digest_not_in_chain",
     "opened_subjects_not_committed",
 )
 DENY_INPUTS = frozenset(
@@ -182,7 +183,7 @@ DENY_INPUTS = frozenset(
         "chain_seq_gap",
         "chain_broken",
         "record_kind_unknown",
-        "list_digest_not_in_chain",
+        "revocation_record_digest_not_in_chain",
         "opened_subjects_not_committed",
     }
 )
@@ -1450,7 +1451,7 @@ def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[s
         named = _named_seqs(journal, line)
         if any(seq > head for seq in named):
             if "behind-chain-is-deny" in variant:
-                _check("list_digest_not_in_chain", True, skip)
+                _check("revocation_record_digest_not_in_chain", True, skip)
             _check(
                 "revocation_chain_behind_journal",
                 True,
@@ -1459,7 +1460,7 @@ def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[s
             )
     for r in journal.records:
         _check(
-            "list_digest_not_in_chain",
+            "revocation_record_digest_not_in_chain",
             chain[r.seq].digest != r.digest,
             skip,
             f"sequence {r.line.predicate['sequence']}",

@@ -1,5 +1,5 @@
 {
-  "corpusDigest": "2b43e2dea87fade9379b705e7e036abec8970be63b993d7415e25cab791e3f75",
+  "corpusDigest": "274de051e0de08657b315410ab50025c3fe61e1a6931649ca27f863650d57e6b",
   "counts": {
     "allow": 25,
     "deny": 44,
@@ -1389,7 +1389,7 @@
         },
         "judgedLines": 0,
         "namedWithoutDecision": 0,
-        "reason": "list_digest_not_in_chain"
+        "reason": "revocation_record_digest_not_in_chain"
       },
       "files": {
         "journal.jsonl": "1bb1a377d54ef0c6638d2b5088c1395abde649db5aabb9ec56737ee2b604f10b",

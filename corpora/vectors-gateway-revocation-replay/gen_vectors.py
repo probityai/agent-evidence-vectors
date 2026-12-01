@@ -1727,7 +1727,7 @@ def record_digest() -> Spec:
         w.name,
         "a revocation record names list 1 with a digest that is not the chain's",
         "deny",
-        "list_digest_not_in_chain",
+        "revocation_record_digest_not_in_chain",
         files(w),
     )
 
