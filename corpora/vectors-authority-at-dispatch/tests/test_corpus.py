@@ -271,7 +271,8 @@ class TestAuthorityAtDispatchCorpus:
             path.write_text(json.dumps(record), encoding="utf-8")
             (tmp_path / "dispatched.bin").write_bytes(generator.APPROVED)
             if want is None:
-                assert authoritydispatch.main([str(path), "--json"]) == authoritydispatch.NO_DECISION
+                decision = authoritydispatch.main([str(path), "--json"])
+                assert decision == authoritydispatch.NO_DECISION
             else:
                 assert authoritydispatch.verify(path) == {"decision": "deny", "reason": want}
 
