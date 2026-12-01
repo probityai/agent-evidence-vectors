@@ -11,6 +11,7 @@ import importlib.util
 import json
 import shutil
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -111,22 +112,92 @@ def test_a_code_names_one_stage_only() -> None:
     assert reader.DENY_INPUTS <= set(reader.INPUT_CODES)
 
 
-def _literal_codes(callee: str, position: int) -> set[str]:
-    tree = ast.parse(Path(reader.__file__).read_text(encoding="utf-8"))
-    return {
-        node.args[position].value
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Call)
-        and ast.unparse(node.func).rsplit(".", 1)[-1] == callee
-        and len(node.args) > position
-        and isinstance(node.args[position], ast.Constant)
-        and isinstance(node.args[position].value, str)
-    }
+#: Where each code-carrying call takes its code, and the functions that only pass on a code
+#: their own caller named.
+CODE_ARGUMENT = {"Refused": 0, "_check": 0, "fail": 2}
+FORWARDERS = {"Refused": {"_check"}, "_check": set(), "fail": {"fail"}}
+
+
+def _code_literals(node: ast.expr) -> list[str] | None:
+    """The codes an expression can name when every branch of it is a string literal."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return [node.value]
+    if isinstance(node, ast.IfExp):
+        left, right = _code_literals(node.body), _code_literals(node.orelse)
+        return None if left is None or right is None else left + right
+    return None
+
+
+def _code_sites(source: str) -> tuple[dict[str, set[str]], list[str]]:
+    """Every code each callee is handed, and every call site whose code is not a literal: a
+    variable, a keyword, a formatted string, or no code at all. A forwarder (``_check`` for
+    ``Refused``, ``fail`` for ``fail``) may pass on a parameter its own callers are scanned for."""
+    tree = ast.parse(source)
+    enclosing: dict[ast.AST, ast.FunctionDef | ast.AsyncFunctionDef | None] = {}
+
+    def visit(node: ast.AST, function: ast.FunctionDef | ast.AsyncFunctionDef | None) -> None:
+        for child in ast.iter_child_nodes(node):
+            enclosing[child] = function
+            inner = child if isinstance(child, ast.FunctionDef | ast.AsyncFunctionDef) else function
+            visit(child, inner)
+
+    visit(tree, None)
+    codes: dict[str, set[str]] = {callee: set() for callee in CODE_ARGUMENT}
+    opaque: list[str] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        callee = ast.unparse(node.func).rsplit(".", 1)[-1]
+        if callee not in CODE_ARGUMENT:
+            continue
+        function = enclosing.get(node)
+        where = f"{function.name if function else '<module>'}:{node.lineno}"
+        position = CODE_ARGUMENT[callee]
+        if node.keywords and any(k.arg in (None, "code") for k in node.keywords):
+            opaque.append(f"{where} passes its code by keyword")
+            continue
+        if len(node.args) <= position or any(isinstance(a, ast.Starred) for a in node.args):
+            opaque.append(f"{where} passes no code it names")
+            continue
+        argument = node.args[position]
+        literal = _code_literals(argument)
+        if literal is not None:
+            codes[callee].update(literal)
+        elif not (
+            function is not None
+            and function.name in FORWARDERS[callee]
+            and isinstance(argument, ast.Name)
+            and argument.id in {a.arg for a in function.args.args}
+        ):
+            opaque.append(f"{where} passes {ast.unparse(argument)}")
+    return codes, opaque
 
 
 def test_every_code_the_reader_raises_belongs_to_its_stage() -> None:
-    assert _literal_codes("Refused", 0) | _literal_codes("_check", 0) <= set(reader.INPUT_CODES)
-    assert _literal_codes("fail", 2) <= {c for codes in reader.FACE_CODES.values() for c in codes}
+    codes, opaque = _code_sites(Path(reader.__file__).read_text(encoding="utf-8"))
+    face_codes = {c for codes in reader.FACE_CODES.values() for c in codes}
+    assert opaque == []
+    assert codes["Refused"] | codes["_check"] <= set(reader.INPUT_CODES)
+    assert codes["fail"] == face_codes
+
+
+def test_the_code_site_scan_flags_a_code_it_cannot_read() -> None:
+    """A variable, a keyword, a formatted string or a spread code is flagged, so a code can
+    not escape the stage test by being spelled another way; a literal branch is read."""
+    source = (
+        "def g(c):\n"
+        "    Refused(c)\n"
+        "    _check(code='x', failed=True)\n"
+        "    self.fail(line, 'face', f'{c}')\n"
+        "    _check(*c)\n"
+        "    _check('ok' if c else 'also', True)\n"
+        "def _check(code, failed):\n"
+        "    Refused(code)\n"
+        "Refused(name)\n"
+    )
+    codes, opaque = _code_sites(source)
+    assert codes["_check"] == {"ok", "also"}
+    assert [o.split(" ", 1)[0] for o in opaque] == ["g:2", "g:3", "g:4", "g:5", "<module>:9"]
 
 
 @pytest.mark.parametrize("code", [c for codes in reader.FACE_CODES.values() for c in codes])
@@ -437,9 +508,14 @@ ORIGIN = {
 }
 
 
-def _rewrite(statements: list[dict[str, Any]], key: Any = None) -> bytes:
+def _rewrite(
+    statements: list[dict[str, Any]],
+    key: Any = None,
+    edit: Callable[[int, dict[str, Any]], dict[str, Any]] | None = None,
+) -> bytes:
     """Re-chain and re-sign statements in order, following each outcome to its decision's
-    new digest."""
+    new digest. ``edit`` sees each statement after its chain members are set and before it
+    is signed, so it can reach those members too."""
     key = key or gen.JOURNAL_KEY
     moved: dict[int, str] = {}
     lines: list[bytes] = []
@@ -453,6 +529,8 @@ def _rewrite(statements: list[dict[str, Any]], key: Any = None) -> bytes:
             target = moved.get(ORIGIN.get(bound, 0))
             if target is not None:
                 p["decision_record_sha256"] = st["subject"][0]["digest"]["sha256"] = target
+        if edit is not None:
+            st = edit(n - 1, st)
         line = gen.envelope(gen.jcs(st), key)
         previous = hashlib.sha256(line).hexdigest()
         if isinstance(was, int) and not isinstance(was, bool):
@@ -478,24 +556,140 @@ def test_rewrite_keeps_the_control_allowed(tmp_path: Path) -> None:
     assert _judge(tmp_path, CONTROL, _rewrite(_statements(data))) == EXPECTED[CONTROL]
 
 
-HOSTILE = (None, True, -1, 0, 2**53 - 1, "", "x", [], {}, ["x"], {"x": 1})
-
-
-@pytest.mark.parametrize(
-    "cid", [CONTROL, "allow-forward-held-before-release", "allow-revoked-call-named-and-withheld"]
+HOSTILE: tuple[Any, ...] = (None, True, -1, 0, 2**53 - 1, "", "x", [], {}, ["x"], {"x": 1})
+#: The in-range ends of every bounded type the inputs carry: the top exact integer, the first
+#: and last instant each time form admits, and the last calendar second a list may name.
+EDGES: tuple[Any, ...] = (
+    -(2**53 - 1),
+    1,
+    "0001-01-01T00:00:00.000000Z",
+    "9999-12-31T23:59:59.999999Z",
+    "0001-01-01T00:00:00Z",
+    "9999-12-31T23:59:59Z",
 )
-def test_any_value_in_any_member_gets_an_answer_never_an_exception(
+VALUES = HOSTILE + EDGES
+
+JsonPath = tuple[str | int, ...]
+
+
+def _paths(value: Any, prefix: JsonPath = ()) -> list[JsonPath]:
+    """Every member and element path inside a JSON value, the value itself excluded."""
+    items = (
+        value.items()
+        if isinstance(value, dict)
+        else enumerate(value)
+        if isinstance(value, list)
+        else ()
+    )
+    out: list[JsonPath] = []
+    for key, child in items:
+        out.append((*prefix, key))
+        out += _paths(child, (*prefix, key))
+    return out
+
+
+def _set(value: Any, path: JsonPath, new: Any) -> Any:
+    edited = copy.deepcopy(value)
+    node = edited
+    for key in path[:-1]:
+        node = node[key]
+    node[path[-1]] = new
+    return edited
+
+
+def _answered(answer: dict[str, Any], where: Any) -> None:
+    assert answer["decision"] in reader.EXIT_FOR, where
+    assert set(answer) == {"decision", "reason", "faces", "judgedLines", "namedWithoutDecision"}
+
+
+SWEPT = [CONTROL, "allow-forward-held-before-release", "allow-revoked-call-named-and-withheld"]
+
+
+@pytest.mark.parametrize("cid", SWEPT)
+def test_any_value_at_any_depth_of_any_line_gets_an_answer_never_an_exception(
     tmp_path: Path, cid: str
 ) -> None:
+    """Every member and element of every signed statement, the subject and the predicate at
+    every depth, takes every hostile and every edge value, re-signed and re-chained."""
     statements = _statements((ROOT / "cases" / cid / "journal.jsonl").read_bytes())
     for index, st in enumerate(statements):
-        for member in sorted(st["predicate"]):
-            for value in HOSTILE:
-                edited = copy.deepcopy(statements)
-                edited[index]["predicate"][member] = value
-                answer = _judge(tmp_path / f"{index}-{member}", cid, _rewrite(edited))
-                assert answer["decision"] in reader.EXIT_FOR, (index, member, value)
-                shutil.rmtree(tmp_path / f"{index}-{member}")
+        for path in _paths(st):
+            for n, value in enumerate(VALUES):
+
+                def edit(
+                    at: int,
+                    s: dict[str, Any],
+                    i: int = index,
+                    at_path: JsonPath = path,
+                    v: Any = value,
+                ) -> Any:
+                    return _set(s, at_path, v) if at == i else s
+
+                where = tmp_path / f"{index}-{n}"
+                _answered(_judge(where, cid, _rewrite(statements, edit=edit)), (index, path, value))
+                shutil.rmtree(where)
+
+
+def test_any_value_at_any_depth_of_the_trust_file_gets_an_answer(tmp_path: Path) -> None:
+    base = gen.trust(journalHead={"count": 3, "sha256": "0" * 64})
+    for path in _paths(base):
+        for n, value in enumerate(VALUES):
+            where = tmp_path / f"{n}"
+            _answered(_judge(where, CONTROL, trust=_set(base, path, value)), (path, value))
+            shutil.rmtree(where)
+
+
+def test_any_value_at_any_depth_of_a_signed_list_gets_an_answer(tmp_path: Path) -> None:
+    """Each list body is edited and signed again by the pinned root, so the edit reaches the
+    fold's checks after the signature, not only the signature check."""
+    lists = json.loads((ROOT / "cases" / CONTROL / "lists.json").read_text(encoding="utf-8"))
+    for index, signed in enumerate(lists):
+        for path in _paths(signed["body"]):
+            for n, value in enumerate(VALUES):
+                edited = list(lists)
+                edited[index] = gen.sign_list(_set(signed["body"], path, value))
+                where = tmp_path / f"{index}-{n}"
+                _answered(_judge(where, CONTROL, lists=edited), (index, path, value))
+                shutil.rmtree(where)
+
+
+def test_any_value_at_any_depth_of_the_opened_file_gets_an_answer(tmp_path: Path) -> None:
+    cid = "allow-sealed-opened-by-disclosures"
+    opened = json.loads((ROOT / "cases" / cid / "opened.json").read_text(encoding="utf-8"))
+    for path in _paths(opened):
+        for n, value in enumerate(VALUES):
+            where = tmp_path / f"{n}"
+            _answered(_judge(where, cid, opened=_set(opened, path, value)), (path, value))
+            shutil.rmtree(where)
+
+
+def test_a_missing_journal_file_gets_an_answer(tmp_path: Path) -> None:
+    staged = _staged(tmp_path, CONTROL)
+    (staged / "journal.jsonl").unlink()
+    _answered(reader.verify(staged / "trust.json"), "no journal")
+    (staged / "journal.jsonl").mkdir()
+    _answered(reader.verify(staged / "trust.json"), "a directory for a journal")
+
+
+def test_the_command_line_always_prints_one_answer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A fault inside the reader is never an exit 1 (read as deny) with nothing printed: it
+    is not_established reader_fault, exit 2."""
+    trust = ROOT / "cases" / CONTROL / "trust.json"
+    assert reader.main([str(trust), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["decision"] == "allow"
+
+    def broken(*_: Any, **__: Any) -> dict[str, Any]:
+        raise RuntimeError("a fault inside the reader")
+
+    monkeypatch.setattr(reader, "verify", broken)
+    assert reader.main([str(trust), "--json"]) == 2
+    printed = json.loads(capsys.readouterr().out)
+    assert (printed["decision"], printed["reason"]) == ("not_established", "reader_fault")
+    assert set(printed["faces"].values()) == {"not_checked"}
+    assert reader.main([str(trust)]) == 2
+    assert capsys.readouterr().out.strip() == "not_established reader_fault"
 
 
 def test_a_cut_inside_any_line_never_reads_as_allow(tmp_path: Path) -> None:

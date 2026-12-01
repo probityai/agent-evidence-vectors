@@ -115,10 +115,7 @@ def chain(*lists: tuple[str, list[tuple[str, str]]]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     previous = None
     for seq, (issued, entries) in enumerate(lists, start=1):
-        rows = (
-            sorted({"kind": k, "id": i, "revokedAt": issued} for k, i in entries) if entries else []
-        )
-        rows = sorted(rows, key=lambda e: (e["kind"], e["id"]))
+        rows = [{"kind": k, "id": i, "revokedAt": issued} for k, i in sorted(set(entries))]
         body = {
             "entries": rows,
             "issuedAt": issued,
