@@ -11,7 +11,7 @@ signer that are not this crate.
 
 ```rust,no_run
 let envelope: &[u8] = b"...";        // the envelope text exactly as read
-let pinned: [u8; 32] = [0; 32];      // the producer's ed25519 public key
+let pinned = producer_public_key();  // the producer's ed25519 public key, pinned by the caller
 match catch_record::verify_envelope(envelope, &pinned) {
     Ok(ok) => { let _signed_bytes = ok.payload(); /* then the record schema */ }
     Err(refusal) => eprintln!("refused: {refusal}"), // e.g. "E3 (catch-record-rules/1): ..."

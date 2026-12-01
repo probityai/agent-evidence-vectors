@@ -2,7 +2,7 @@
 
 Rules: ../../RULES.md. Each vector is the exact text of one envelope (base64 in
 `envelope_b64`, so the bytes survive any JSON reader unchanged), signed with
-the fixture key (ed25519 seed 0x2A * 32), and carries:
+the fixture key (ed25519 seed: the byte 0x2A repeated for the whole key), and carries:
 
   want   "accept" or "reject": the verdict of layers E, P and N.
   rules  the rules the vector breaks. A refusal must name one of them. An
