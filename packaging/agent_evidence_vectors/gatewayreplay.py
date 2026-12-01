@@ -289,7 +289,7 @@ def sha256_hex(data: bytes) -> str:
 
 
 def key_id(public: bytes) -> str:
-    """A key's id: the hex SHA-256 of its 32 raw Ed25519 bytes."""
+    """A key's id: the hex SHA-256 of its raw Ed25519 public key bytes."""
     return sha256_hex(public)
 
 

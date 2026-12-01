@@ -230,7 +230,8 @@ The answer is one JSON object: `decision`, `reason`, `faces` (every face and its
 
 Monotonicity. Adding a `revocation` record before a forward never turns a deny into allow,
 except a deny whose only failures are `list_not_journalled` or `list_not_applied` for that
-record's seq. Removing one never turns a deny into allow.
+record's list, or `release_refusal_unfounded` that the added begin now founds. Removing a
+record carries no such guarantee: it lowers B and I, so it can lift an obligation.
 
 ## 5. Out of scope in this revision
 
