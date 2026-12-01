@@ -1975,6 +1975,8 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-propagation-step/tests -q
       - name: containment-journal cases regenerate, force every check and refuse a cut edge that still delivers
         run: uv run --extra dev pytest corpora/vectors-containment-journal/tests -q
+      - name: gateway-revocation-replay cases regenerate, force every face and refuse a forward after a list was taken up
+        run: uv run --extra dev pytest corpora/vectors-gateway-revocation-replay/tests -q
       - name: decision-client cases regenerate, force every check and fail a client that reads a fault as an allow
         run: uv run --extra dev pytest corpora/vectors-decision-client-failure-modes/tests -q
       - name: refusal-reason-priority cases regenerate, force every check and refuse a checker that scores any applicable value

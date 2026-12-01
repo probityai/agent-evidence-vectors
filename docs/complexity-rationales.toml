@@ -317,3 +317,80 @@ value, node ids, the rootdir and its testpaths, python_files and pythonpath, tes
 directories and the conftest files above each test. Each branch is one part of
 pytest's collection rules that decides which files the run imports.
 """
+
+
+["packaging/agent_evidence_vectors/gatewayreplay.py::fold"]
+complexity = 16
+rationale = """
+fold ports the revocation list v2 apply rules: shape, signer among the roots,
+signature, list id, rollback, gap, previous digest, time order, entries from the
+future and repeated entries. Each branch is one refusal code of that format,
+pinned by its shared vectors.
+"""
+
+["packaging/agent_evidence_vectors/gatewayreplay.py::_read_line"]
+complexity = 11
+rationale = """
+_read_line refuses a journal line in the published order: size, I-JSON, envelope
+members, one signature, a pinned key, a canonical payload, the statement shape
+and a published type. Each branch is one refusal the predicate document lists.
+"""
+
+["packaging/agent_evidence_vectors/gatewayreplay.py::_structure"]
+complexity = 12
+rationale = """
+_structure checks the structure members every record carries: each typed member,
+the sequence, the previous digest and the record kind. Each branch is one member
+or one chain refusal of the predicate document.
+"""
+
+["packaging/agent_evidence_vectors/gatewayreplay.py::_read_decision"]
+complexity = 14
+rationale = """
+_read_decision reads a decision's forwarded, verdict, principals and revocation
+members, where the revocation block is absent, a gate refusal or an admission
+with five subject kinds. Each branch is one member shape the predicate document
+defines.
+"""
+
+["packaging/agent_evidence_vectors/gatewayreplay.py::_read_outcome"]
+complexity = 13
+rationale = """
+_read_outcome reads an outcome's binding, released flag, committed_under and the
+in_flight or before_release revocation block, with the rule that before_release
+stands only on an unreleased outcome. Each branch is one member shape the
+predicate document defines.
+"""
+
+["packaging/agent_evidence_vectors/gatewayreplay.py::read_journal"]
+complexity = 11
+rationale = """
+read_journal splits complete lines from a torn tail, reads each line, refuses a
+mixed form or tenant, nests the sealed dotted members and sorts records by kind.
+Each branch is one step of the reading order.
+"""
+
+["packaging/agent_evidence_vectors/gatewayreplay.py::read_trust"]
+complexity = 11
+rationale = """
+read_trust checks each member of the auditor's trust file: journal keys, root
+ids, the apply bound as an exact positive integer and the optional pinned head.
+Each branch is one member and its range.
+"""
+
+["packaging/agent_evidence_vectors/gatewayreplay.py::_verify"]
+complexity = 18
+rationale = """
+_verify runs the replay's refusal order: trust, chain present, fold, torn tail
+and pinned head, reading, gating, chain behind the journal, record digests,
+disclosures, then the faces and the verdict. Each branch is one step of the
+order the predicate document fixes, and splitting it would hide that order.
+"""
+
+["packaging/agent_evidence_vectors/gatewayreplay.py::check"]
+complexity = 11
+rationale = """
+check runs every case through the reference reader or a named verifier: manifest
+digest, fixture digests, the verifier's exit and its JSON answer. Each branch is
+one way a case can fail to conform.
+"""

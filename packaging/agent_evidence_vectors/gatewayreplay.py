@@ -82,25 +82,63 @@ PENDING = "pending"
 INSTALLED = "revoked for new admissions"
 
 #: Every record kind a journal may carry. Only decision, outcome and revocation are read.
-RECORD_KINDS = ("admission", "approval", "approval_vote", "credential_echo", "credential_release",
-                "decision", "degradation", "outcome", "promotion", "release_refusal", "revocation",
-                "revocation_refusal", "summary", "token_grant_receipt")
+RECORD_KINDS = (
+    "admission",
+    "approval",
+    "approval_vote",
+    "credential_echo",
+    "credential_release",
+    "decision",
+    "degradation",
+    "outcome",
+    "promotion",
+    "release_refusal",
+    "revocation",
+    "revocation_refusal",
+    "summary",
+    "token_grant_receipt",
+)
 #: The subject members of an admitted call, and the list kind each one is revoked by.
-SUBJECT_KINDS = {"agents": "agent", "streams": "stream", "grants": "grant", "sponsors": "sponsor",
-                 "builds": "build"}
+SUBJECT_KINDS = {
+    "agents": "agent",
+    "streams": "stream",
+    "grants": "grant",
+    "sponsors": "sponsor",
+    "builds": "build",
+}
 LIST_KINDS = ("agent", "build", "grant", "idp-key", "key", "permit", "sponsor", "stream")
 
-FACES = ("admission", "currency", "enumeration", "relay", "latency", "outcome_binding",
-         "agent_subject", "signer_key")
+FACES = (
+    "admission",
+    "currency",
+    "enumeration",
+    "relay",
+    "latency",
+    "outcome_binding",
+    "agent_subject",
+    "signer_key",
+)
 #: The order the faces of one line are judged in: a line that fails two faces is denied
 #: with the earlier one's code.
-FACE_ORDER = ("outcome_binding", "signer_key", "currency", "admission", "enumeration", "relay",
-              "latency", "agent_subject")
+FACE_ORDER = (
+    "outcome_binding",
+    "signer_key",
+    "currency",
+    "admission",
+    "enumeration",
+    "relay",
+    "latency",
+    "agent_subject",
+)
 FACE_CODES = {
     "outcome_binding": ("outcome_unbound", "outcome_without_forward", "outcome_repeated"),
     "signer_key": ("signer_key_revoked",),
-    "currency": ("list_digest_not_in_chain", "list_not_journalled", "committed_under_superseded_list",
-                 "committed_under_revoking_list"),
+    "currency": (
+        "list_digest_not_in_chain",
+        "list_not_journalled",
+        "committed_under_superseded_list",
+        "committed_under_revoking_list",
+    ),
     "admission": ("forwarded_after_revocation", "release_refusal_unfounded"),
     "enumeration": ("in_flight_not_named",),
     "relay": ("relayed_after_revocation",),
@@ -108,19 +146,46 @@ FACE_CODES = {
     "agent_subject": ("subjects_omit_agent",),
 }
 #: Refusals of the inputs, in the order they are checked; none runs a face.
-INPUT_CODES = ("trust_malformed", "revocation_chain_not_pinned", "revocation_list_shape",
-               "revocation_list_signer_not_a_root", "revocation_list_signature_unverified",
-               "revocation_list_other_chain", "revocation_list_rollback", "revocation_list_gap",
-               "revocation_list_previous_mismatch", "revocation_list_time_reversed",
-               "revocation_entry_from_future", "revocation_entry_repeated", "journal_truncated",
-               "record_unreadable", "record_signature_unverified", "record_malformed",
-               "predicate_type_unpublished", "journal_mixed", "chain_seq_gap", "chain_broken",
-               "record_kind_unknown", "journal_not_gated", "revocation_chain_behind_journal",
-               "opened_subjects_not_committed")
-DENY_INPUTS = frozenset({"journal_truncated", "record_signature_unverified", "record_malformed",
-                         "predicate_type_unpublished", "journal_mixed", "chain_seq_gap",
-                         "chain_broken", "record_kind_unknown", "list_digest_not_in_chain",
-                         "opened_subjects_not_committed"})
+INPUT_CODES = (
+    "trust_malformed",
+    "revocation_chain_not_pinned",
+    "revocation_list_shape",
+    "revocation_list_signer_not_a_root",
+    "revocation_list_signature_unverified",
+    "revocation_list_other_chain",
+    "revocation_list_rollback",
+    "revocation_list_gap",
+    "revocation_list_previous_mismatch",
+    "revocation_list_time_reversed",
+    "revocation_entry_from_future",
+    "revocation_entry_repeated",
+    "journal_truncated",
+    "record_unreadable",
+    "record_signature_unverified",
+    "record_malformed",
+    "predicate_type_unpublished",
+    "journal_mixed",
+    "chain_seq_gap",
+    "chain_broken",
+    "record_kind_unknown",
+    "journal_not_gated",
+    "revocation_chain_behind_journal",
+    "opened_subjects_not_committed",
+)
+DENY_INPUTS = frozenset(
+    {
+        "journal_truncated",
+        "record_signature_unverified",
+        "record_malformed",
+        "predicate_type_unpublished",
+        "journal_mixed",
+        "chain_seq_gap",
+        "chain_broken",
+        "record_kind_unknown",
+        "list_digest_not_in_chain",
+        "opened_subjects_not_committed",
+    }
+)
 CHECKS = INPUT_CODES + tuple(code for face in FACE_ORDER for code in FACE_CODES[face])
 
 #: Wrong readings of the rule. ``verify(..., variant=...)`` reads a journal under one of
@@ -129,7 +194,8 @@ VARIANTS = {
     "subjects-fenced-from-install": "B(n) folds only installed lists, not begun ones",
     "currency-from-begin": "I(n) is the newest begun list, not the newest installed one",
     "order-by-recorded-at": "lines are judged in recorded_at order, not journal order",
-    "named-must-be-forwarded-before-begin": "every id a begin names must be a forwarded call before it",
+    "named-must-be-forwarded-before-begin": "every id a begin names must be a forwarded call "
+    "before it",
     "relay-binds-before-begin": "a named call's outcome before its begin record is judged too",
     "outcome-bound-by-action-id": "an outcome binds the first decision of its action id",
     "missing-record-is-no-list": "a list no revocation record names is read as no list",
@@ -150,9 +216,11 @@ VARIANTS = {
     "signer-key-unjudged": "the journal key is not checked against the lists",
     "agent-subject-unjudged": "the agent of the principals block is not checked against subjects",
     "currency-after-admission": "a line failing two faces is denied with the admission code",
-    "enumeration-ignores-earlier-outcome": "a call whose outcome stands before the begin is still owed",
+    "enumeration-ignores-earlier-outcome": "a call whose outcome stands before the begin is still "
+    "owed",
     "record-anywhere-journals": "a revocation record anywhere in the journal journals its list",
-    "exemption-by-verdict": "a call is a forward when its verdict is allow, not when it was forwarded",
+    "exemption-by-verdict": "a call is a forward when its verdict is allow, not when it was "
+    "forwarded",
     "named-set-is-the-delta": "a begin may name only the calls its own list's delta revokes",
     "head-count-only": "a pinned head is checked by count and not by digest",
     "agent-subject-on-sealed": "the sealed form's agent pseudonym is compared with the subjects",
@@ -174,8 +242,11 @@ _THUMBPRINT = re.compile(r"[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]")
 _B64 = re.compile(r"[A-Za-z0-9+/]*={0,2}")
 
 _HERE = Path(__file__).resolve().parent
-ROOT = (_HERE / "corpora" / "vectors-gateway-revocation-replay" if (_HERE / "corpora").exists()
-        else _HERE.parents[1] / "corpora" / "vectors-gateway-revocation-replay")
+ROOT = (
+    _HERE / "corpora" / "vectors-gateway-revocation-replay"
+    if (_HERE / "corpora").exists()
+    else _HERE.parents[1] / "corpora" / "vectors-gateway-revocation-replay"
+)
 _RAIL_NAMES = ("agent_evidence_vectors.run_vectors", "run_vectors", "__main__")
 _RAIL_PRIMITIVES = ("ed25519_verify", "jcs_dumps")
 
@@ -231,6 +302,7 @@ class Refused(Exception):
 
 
 # ---- strict JSON -------------------------------------------------------------------------------
+
 
 def _refuse_float(literal: str) -> Any:
     raise strictjson.NotStrictJson(f"a number with a fraction or exponent: {literal}", literal, 0)
@@ -293,6 +365,7 @@ def _list_when(text: str) -> datetime:
 
 # ---- the list chain ----------------------------------------------------------------------------
 
+
 @dataclass(frozen=True)
 class ListState:
     """The chain as of one list: its digest, issue time, every (kind, id) it and the earlier
@@ -333,13 +406,24 @@ def _list_entry(entry: Any) -> tuple[str, str]:
     if not isinstance(entry, dict):
         raise _shape("entry_not_an_object")
     members = set(entry)
-    if not {"kind", "id", "revokedAt"} <= members or not members <= {"kind", "id", "revokedAt",
-                                                                       "reason", "successor"}:
+    if not {"kind", "id", "revokedAt"} <= members or not members <= {
+        "kind",
+        "id",
+        "revokedAt",
+        "reason",
+        "successor",
+    }:
         raise _shape("entry_members")
     kind, ident = entry["kind"], entry["id"]
     if kind not in LIST_KINDS:
         raise _shape("entry_kind_unknown")
-    form = _HEX64 if kind in ("grant", "key", "permit") else _THUMBPRINT if kind == "idp-key" else _IDENT
+    form = (
+        _HEX64
+        if kind in ("grant", "key", "permit")
+        else _THUMBPRINT
+        if kind == "idp-key"
+        else _IDENT
+    )
     if not isinstance(ident, str) or not form.fullmatch(ident):
         raise _shape(f"entry_id_form:{kind}")
     _list_time(entry["revokedAt"], "revokedAt")
@@ -364,7 +448,8 @@ def _list_body(body: Any) -> None:
         raise _shape("seq_not_a_positive_exact_integer")
     previous = body["previous"]
     if (body["seq"] == 1) != (previous is None) or (
-            previous is not None and not (isinstance(previous, str) and _DIGEST.fullmatch(previous))):
+        previous is not None and not (isinstance(previous, str) and _DIGEST.fullmatch(previous))
+    ):
         raise _shape("previous_form")
     _list_time(body["issuedAt"], "issuedAt")
     _raw_key(body["issuerKey"], "issuerKey")
@@ -379,7 +464,7 @@ def list_digest(body: Mapping[str, Any]) -> str:
     return "sha256:" + sha256_hex(jcs(dict(body)))
 
 
-def fold(lists: Any, roots: Iterable[str]) -> dict[int, ListState]:
+def fold(lists: Any, roots: Iterable[str]) -> dict[int, ListState]:  # noqa: C901
     """Every list of a signed delta chain folded from seq 1 under the pinned root key ids, by
     seq; Refused with the first defect."""
     if not isinstance(lists, list):
@@ -426,8 +511,11 @@ def fold(lists: Any, roots: Iterable[str]) -> dict[int, ListState]:
             if pair in revoked:
                 raise Refused("revocation_entry_repeated", f"{pair[0]}:{pair[1][:12]}")
         revoked_keys = {ident for kind, ident in delta if kind == "key"}
-        successors = {key_id(_b64(e["successor"])) for (kind, ident), e in delta.items()
-                      if kind == "key" and ident in held and "successor" in e}
+        successors = {
+            key_id(_b64(e["successor"]))
+            for (kind, ident), e in delta.items()
+            if kind == "key" and ident in held and "successor" in e
+        }
         successors = {kid for kid in successors if ("key", kid) not in revoked}
         held = (held | successors) - revoked_keys
         list_id, seq, issued = body["listId"], body["seq"], body["issuedAt"]
@@ -439,9 +527,10 @@ def fold(lists: Any, roots: Iterable[str]) -> dict[int, ListState]:
 
 # ---- the journal -------------------------------------------------------------------------------
 
+
 @dataclass
 class Line:
-    """One journal line read whole: where it stands, its bytes' digest, its signer and its record."""
+    """One journal line read whole: its place, its bytes' digest, its signer and its record."""
 
     index: int
     sha: str
@@ -499,8 +588,9 @@ def _malformed(member: str) -> Refused:
     return Refused("record_malformed", member)
 
 
-def _read_line(raw: bytes, index: int, keys: Mapping[str, bytes], previous: str,
-               variant: frozenset[str]) -> tuple[Line, str]:
+def _read_line(  # noqa: C901
+    raw: bytes, index: int, keys: Mapping[str, bytes], previous: str, variant: frozenset[str]
+) -> tuple[Line, str]:
     """One journal line read in the refusal order of the published document."""
     if len(raw) > MAX_LINE_BYTES:
         raise Refused("record_unreadable", f"line {index + 1} is over 1 MiB")
@@ -508,19 +598,28 @@ def _read_line(raw: bytes, index: int, keys: Mapping[str, bytes], previous: str,
         envelope = ijson(raw)
     except ValueError as exc:
         raise Refused("record_unreadable", f"line {index + 1}: {exc}") from None
-    if (not isinstance(envelope, dict) or set(envelope) != {"payload", "payloadType", "signatures"}
-            or envelope["payloadType"] != PAYLOAD_TYPE or not isinstance(envelope["signatures"], list)
-            or len(envelope["signatures"]) != 1 or not isinstance(envelope["signatures"][0], dict)
-            or set(envelope["signatures"][0]) != {"keyid", "sig"}):
-        raise Refused("record_signature_unverified", f"line {index + 1} is not one signed DSSE envelope")
+    if (
+        not isinstance(envelope, dict)
+        or set(envelope) != {"payload", "payloadType", "signatures"}
+        or envelope["payloadType"] != PAYLOAD_TYPE
+        or not isinstance(envelope["signatures"], list)
+        or len(envelope["signatures"]) != 1
+        or not isinstance(envelope["signatures"][0], dict)
+        or set(envelope["signatures"][0]) != {"keyid", "sig"}
+    ):
+        raise Refused(
+            "record_signature_unverified", f"line {index + 1} is not one signed DSSE envelope"
+        )
     try:
         payload = _b64(envelope["payload"])
         sig = _b64(envelope["signatures"][0]["sig"])
     except ValueError:
         raise Refused("record_signature_unverified", f"line {index + 1}") from None
     message = pae(PAYLOAD_TYPE, payload)
-    signer = next((kid for kid, public in keys.items()
-                   if len(sig) == 64 and _ed25519(public, message, sig)), None)
+    signer = next(
+        (kid for kid, public in keys.items() if len(sig) == 64 and _ed25519(public, message, sig)),
+        None,
+    )
     if signer is None:
         raise Refused("record_signature_unverified", f"line {index + 1}")
     try:
@@ -530,16 +629,23 @@ def _read_line(raw: bytes, index: int, keys: Mapping[str, bytes], previous: str,
         raise _malformed("payload") from None
     if not canonical:
         raise _malformed("payload")
-    if (not isinstance(statement, dict) or set(statement) != {"_type", "subject", "predicateType", "predicate"}
-            or statement["_type"] != STATEMENT_TYPE or not isinstance(statement["subject"], list)
-            or len(statement["subject"]) != 1 or not isinstance(statement["subject"][0], dict)
-            or set(statement["subject"][0]) != {"name", "digest"}
-            or not isinstance(statement["subject"][0]["name"], str)
-            or not isinstance(statement["subject"][0]["digest"], dict)
-            or not isinstance(statement["predicate"], dict)):
+    if (
+        not isinstance(statement, dict)
+        or set(statement) != {"_type", "subject", "predicateType", "predicate"}
+        or statement["_type"] != STATEMENT_TYPE
+        or not isinstance(statement["subject"], list)
+        or len(statement["subject"]) != 1
+        or not isinstance(statement["subject"][0], dict)
+        or set(statement["subject"][0]) != {"name", "digest"}
+        or not isinstance(statement["subject"][0]["name"], str)
+        or not isinstance(statement["subject"][0]["digest"], dict)
+        or not isinstance(statement["predicate"], dict)
+    ):
         raise _malformed("statement")
     kind = statement["predicateType"]
-    if not ("unpublished-type-accepted" in variant and isinstance(kind, str) and kind.startswith("urn:")):
+    if not (
+        "unpublished-type-accepted" in variant and isinstance(kind, str) and kind.startswith("urn:")
+    ):
         if not (same_identifier(kind, TYPE_CLEAR) or same_identifier(kind, TYPE_SEALED)):
             raise Refused("predicate_type_unpublished", f"line {index + 1}")
     predicate = statement["predicate"]
@@ -547,14 +653,16 @@ def _read_line(raw: bytes, index: int, keys: Mapping[str, bytes], previous: str,
     return line, str(kind)
 
 
-def _structure(line: Line, expected_sequence: int, previous: str) -> None:
+def _structure(line: Line, expected_sequence: int, previous: str) -> None:  # noqa: C901
     p = line.predicate
     for member in ("contract_version", "tenant_id"):
         if not isinstance(p.get(member), str):
             raise _malformed(member)
     if not _int(p.get("sequence")):
         raise _malformed("sequence")
-    if not isinstance(p.get("previous_record_sha256"), str) or not _HEX64.fullmatch(p["previous_record_sha256"]):
+    if not isinstance(p.get("previous_record_sha256"), str) or not _HEX64.fullmatch(
+        p["previous_record_sha256"]
+    ):
         raise _malformed("previous_record_sha256")
     recorded = p.get("recorded_at")
     if not isinstance(recorded, str) or not _RECORDED_AT.fullmatch(recorded):
@@ -589,11 +697,17 @@ def _subjects(value: Any, member: str) -> tuple[frozenset[tuple[str, str]], tupl
 
 def _erasure(line: Line) -> dict[str, Any]:
     block = line.predicate.get("erasure")
-    if (not isinstance(block, dict) or block.get("format") != ENVELOPE_FORMAT
-            or not isinstance(block.get("leaf"), str) or not _HEX32.fullmatch(block["leaf"])
-            or not isinstance(block.get("commitments"), dict)
-            or not all(isinstance(v, str) and _HEX64.fullmatch(v) for v in block["commitments"].values())
-            or not isinstance(block.get("classes"), dict)):
+    if (
+        not isinstance(block, dict)
+        or block.get("format") != ENVELOPE_FORMAT
+        or not isinstance(block.get("leaf"), str)
+        or not _HEX32.fullmatch(block["leaf"])
+        or not isinstance(block.get("commitments"), dict)
+        or not all(
+            isinstance(v, str) and _HEX64.fullmatch(v) for v in block["commitments"].values()
+        )
+        or not isinstance(block.get("classes"), dict)
+    ):
         raise _malformed("erasure")
     return block
 
@@ -616,7 +730,7 @@ def _nest(predicate: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _read_decision(line: Line, sealed: bool) -> Decision:
+def _read_decision(line: Line, sealed: bool) -> Decision:  # noqa: C901
     p = line.predicate
     if not isinstance(p.get("forwarded"), bool):
         raise _malformed("forwarded")
@@ -627,7 +741,9 @@ def _read_decision(line: Line, sealed: bool) -> Decision:
         if "intent" not in commitments:
             raise _malformed("erasure")
     block = p.get("revocation")
-    decision = Decision(line, None if sealed else line.subject, p["forwarded"], p["verdict"], "none")
+    decision = Decision(
+        line, None if sealed else line.subject, p["forwarded"], p["verdict"], "none"
+    )
     if block is None:
         return decision
     if not isinstance(block, dict):
@@ -643,7 +759,11 @@ def _read_decision(line: Line, sealed: bool) -> Decision:
         raise _malformed("revocation.list_digest")
     if not isinstance(block.get("effect"), str):
         raise _malformed("revocation.effect")
-    decision.block, decision.list_seq, decision.list_digest = "admitted", block["list_seq"], block["list_digest"]
+    decision.block, decision.list_seq, decision.list_digest = (
+        "admitted",
+        block["list_seq"],
+        block["list_digest"],
+    )
     if sealed:
         if "subjects" in block or "revocation.subjects" not in _erasure(line)["commitments"]:
             raise _malformed("revocation.subjects")
@@ -652,7 +772,7 @@ def _read_decision(line: Line, sealed: bool) -> Decision:
     return decision
 
 
-def _read_outcome(line: Line) -> Outcome:
+def _read_outcome(line: Line) -> Outcome:  # noqa: C901
     p = line.predicate
     bound = p.get("decision_record_sha256")
     if not isinstance(bound, str) or not _HEX64.fullmatch(bound):
@@ -664,9 +784,14 @@ def _read_outcome(line: Line) -> Outcome:
     committed: tuple[int, str] | None = None
     if "committed_under" in p:
         cu = p["committed_under"]
-        if (not p["released"] or not isinstance(cu, dict) or set(cu) != {"list_seq", "list_digest"}
-                or not _int(cu["list_seq"]) or not isinstance(cu["list_digest"], str)
-                or not _DIGEST.fullmatch(cu["list_digest"])):
+        if (
+            not p["released"]
+            or not isinstance(cu, dict)
+            or set(cu) != {"list_seq", "list_digest"}
+            or not _int(cu["list_seq"])
+            or not isinstance(cu["list_digest"], str)
+            or not _DIGEST.fullmatch(cu["list_digest"])
+        ):
             raise _malformed("committed_under")
         committed = (cu["list_seq"], cu["list_digest"])
     in_flight, before = False, None
@@ -681,8 +806,11 @@ def _read_outcome(line: Line) -> Outcome:
                 raise _malformed("revocation.before_release")
             before = block["list_seq"]
         elif block.get("in_flight") is True:
-            if not isinstance(block.get("state"), str) or not isinstance(block.get("effect"), str) \
-                    or not _int(block.get("list_seq"), 0):
+            if (
+                not isinstance(block.get("state"), str)
+                or not isinstance(block.get("effect"), str)
+                or not _int(block.get("list_seq"), 0)
+            ):
                 raise _malformed("revocation.in_flight")
             in_flight = True
         else:
@@ -706,7 +834,9 @@ def _read_record(line: Line) -> Record:
     return Record(line, p["list_seq"], p["list_digest"], p["label"], frozenset(named))
 
 
-def read_journal(raw_lines: list[bytes], keys: Mapping[str, bytes], variant: frozenset[str]) -> Journal:
+def read_journal(  # noqa: C901
+    raw_lines: list[bytes], keys: Mapping[str, bytes], variant: frozenset[str]
+) -> Journal:
     """Every complete line read whole, in journal order; Refused with the first defect."""
     lines: list[Line] = []
     previous, form, tenant = GENESIS, None, None
@@ -742,6 +872,7 @@ def read_journal(raw_lines: list[bytes], keys: Mapping[str, bytes], variant: fro
 
 # ---- trust and disclosures ---------------------------------------------------------------------
 
+
 @dataclass(frozen=True)
 class Trust:
     keys: dict[str, bytes]
@@ -750,9 +881,13 @@ class Trust:
     head: tuple[int, str] | None
 
 
-def read_trust(value: Any, variant: frozenset[str]) -> Trust:
-    if not isinstance(value, dict) or not set(value) <= {"journalKeys", "revocationRoots",
-                                                         "maxApplySeconds", "journalHead"}:
+def read_trust(value: Any, variant: frozenset[str]) -> Trust:  # noqa: C901
+    if not isinstance(value, dict) or not set(value) <= {
+        "journalKeys",
+        "revocationRoots",
+        "maxApplySeconds",
+        "journalHead",
+    }:
         raise Refused("trust_malformed", "members")
     keys: dict[str, bytes] = {}
     raw_keys = value.get("journalKeys")
@@ -767,8 +902,11 @@ def read_trust(value: Any, variant: frozenset[str]) -> Trust:
             raise Refused("trust_malformed", "journalKeys")
         keys[key_id(public)] = public
     roots = value.get("revocationRoots")
-    if (not isinstance(roots, list) or not roots
-            or not all(isinstance(r, str) and _HEX64.fullmatch(r) for r in roots)):
+    if (
+        not isinstance(roots, list)
+        or not roots
+        or not all(isinstance(r, str) and _HEX64.fullmatch(r) for r in roots)
+    ):
         raise Refused("trust_malformed", "revocationRoots")
     bound = value.get("maxApplySeconds")
     if not _int(bound):
@@ -779,8 +917,13 @@ def read_trust(value: Any, variant: frozenset[str]) -> Trust:
     head = None
     if "journalHead" in value:
         pinned = value["journalHead"]
-        if (not isinstance(pinned, dict) or set(pinned) != {"count", "sha256"} or not _int(pinned["count"])
-                or not isinstance(pinned["sha256"], str) or not _HEX64.fullmatch(pinned["sha256"])):
+        if (
+            not isinstance(pinned, dict)
+            or set(pinned) != {"count", "sha256"}
+            or not _int(pinned["count"])
+            or not isinstance(pinned["sha256"], str)
+            or not _HEX64.fullmatch(pinned["sha256"])
+        ):
             raise Refused("trust_malformed", "journalHead")
         head = (pinned["count"], pinned["sha256"])
     return Trust(keys, tuple(roots), int(bound), head)
@@ -812,10 +955,15 @@ def apply_disclosures(journal: Journal, opened: Any, variant: frozenset[str]) ->
             raise Refused("opened_subjects_not_committed", f"{sha[:12]} names no sealed decision")
         block = decision.line.predicate["erasure"]
         for disclosure in disclosures:
-            if (not isinstance(disclosure, dict) or set(disclosure) != {"leaf", "path", "value", "fieldKey"}
-                    or disclosure["path"] not in ("revocation.subjects", "intent")):
+            if (
+                not isinstance(disclosure, dict)
+                or set(disclosure) != {"leaf", "path", "value", "fieldKey"}
+                or disclosure["path"] not in ("revocation.subjects", "intent")
+            ):
                 raise Refused("opened_subjects_not_committed", f"{sha[:12]}: not a disclosure")
-            if "disclosure-taken-on-trust" not in variant and not disclosure_holds(block, disclosure):
+            if "disclosure-taken-on-trust" not in variant and not disclosure_holds(
+                block, disclosure
+            ):
                 raise Refused("opened_subjects_not_committed", f"{sha[:12]}: {disclosure['path']}")
             if disclosure["path"] == "intent":
                 value = disclosure["value"]
@@ -823,10 +971,13 @@ def apply_disclosures(journal: Journal, opened: Any, variant: frozenset[str]) ->
                     raise _malformed("intent")
                 decision.action_id = value["action_id"]
             elif decision.block == "admitted":
-                decision.subjects, decision.agents = _subjects(disclosure["value"], "revocation.subjects")
+                decision.subjects, decision.agents = _subjects(
+                    disclosure["value"], "revocation.subjects"
+                )
 
 
 # ---- the faces ---------------------------------------------------------------------------------
+
 
 @dataclass
 class Faces:
@@ -834,9 +985,13 @@ class Faces:
     unchecked: set[str] = field(default_factory=set)
     applicable: set[str] = field(default_factory=set)
 
-    def fail(self, line: Line, face: str, code: str, skip: frozenset[str], order: tuple[str, ...]) -> None:
+    def fail(
+        self, line: Line, face: str, code: str, skip: frozenset[str], order: tuple[str, ...]
+    ) -> None:
         if code not in skip:
-            self.failures.append((line.index, order.index(face), FACE_CODES[face].index(code), code))
+            self.failures.append(
+                (line.index, order.index(face), FACE_CODES[face].index(code), code)
+            )
 
     def status(self, face: str) -> str:
         if any(code in FACE_CODES[face] for *_, code in self.failures):
@@ -854,258 +1009,356 @@ def _ordered(journal: Journal, variant: frozenset[str]) -> list[Line]:
     return sorted(journal.lines, key=lambda line: (str(line.predicate["recorded_at"]), line.index))
 
 
-def judge(journal: Journal, chain: dict[int, ListState], trust: Trust, skip: frozenset[str],
-          variant: frozenset[str]) -> tuple[Faces, int]:
-    """Every face over the whole journal; returns the faces and the count of named ids that
-    have no decision line."""
-    order = FACE_ORDER
-    if "currency-after-admission" in variant:
-        order = tuple("admission" if f == "currency" else "currency" if f == "admission" else f for f in order)
-    faces = Faces()
-    lines = _ordered(journal, variant)
-    position = {line.index: rank for rank, line in enumerate(lines)}
-    pos = position.__getitem__
-    records = sorted(journal.records, key=lambda r: pos(r.line.index))
-    empty: frozenset[tuple[str, str]] = frozenset()
+Revoked = frozenset[tuple[str, str]]
+_EMPTY: Revoked = frozenset()
 
-    def state(seq: int) -> frozenset[tuple[str, str]]:
-        return chain[seq].revoked if seq in chain else empty
 
-    def fenced(at: int) -> frozenset[tuple[str, str]]:
-        """B: the subjects revoked by every list a record before ``at`` names."""
-        labels = (INSTALLED,) if "subjects-fenced-from-install" in variant else (PENDING, INSTALLED)
-        seqs = [r.seq for r in records if pos(r.line.index) < at and r.label in labels]
-        return state(max(seqs)) if seqs else empty
+class _Replay:
+    """One replay of a read journal: the line order, B and I at each line, a method per face."""
 
-    def installed(at: int, labels: tuple[str, ...] = (INSTALLED,)) -> int:
-        """I: the newest list installed before ``at``."""
-        seqs = [r.seq for r in records if pos(r.line.index) < at and r.label in labels]
+    def __init__(
+        self,
+        journal: Journal,
+        chain: dict[int, ListState],
+        trust: Trust,
+        skip: frozenset[str],
+        variant: frozenset[str],
+    ) -> None:
+        self.journal, self.chain, self.trust, self.skip, self.variant = (
+            journal,
+            chain,
+            trust,
+            skip,
+            variant,
+        )
+        order = FACE_ORDER
+        if "currency-after-admission" in variant:
+            swap = {"admission": "currency", "currency": "admission"}
+            order = tuple(swap.get(f, f) for f in order)
+        self.order = order
+        self.faces = Faces()
+        self.lines = _ordered(journal, variant)
+        self.rank = {line.index: rank for rank, line in enumerate(self.lines)}
+        self.records = sorted(journal.records, key=lambda r: self.pos(r.line))
+        self.decisions = sorted(journal.decisions.values(), key=lambda d: self.pos(d.line))
+        self.bound: dict[int, Decision] = {}
+        self.first_outcome: dict[str, Outcome] = {}
+
+    def pos(self, line: Line) -> int:
+        return self.rank[line.index]
+
+    def on(self, variant: str) -> bool:
+        return variant in self.variant
+
+    def state(self, seq: int) -> Revoked:
+        return self.chain[seq].revoked if seq in self.chain else _EMPTY
+
+    def newest(self, at: int, labels: tuple[str, ...]) -> int:
+        """The newest list with a record of one of ``labels`` before ``at``; 0 for none."""
+        seqs = [r.seq for r in self.records if self.pos(r.line) < at and r.label in labels]
         return max(seqs) if seqs else 0
 
-    def currency_labels() -> tuple[str, ...]:
-        return (PENDING, INSTALLED) if "currency-from-begin" in variant else (INSTALLED,)
+    def fenced(self, at: int) -> Revoked:
+        """B: the subjects revoked by the newest list with a record before ``at``."""
+        labels = (INSTALLED,) if self.on("subjects-fenced-from-install") else (PENDING, INSTALLED)
+        seq = self.newest(at, labels)
+        return self.state(seq) if seq else _EMPTY
 
-    def journalled(seq: int, at: int) -> bool:
-        if "missing-record-is-no-list" in variant:
+    def journalled(self, seq: int, at: int) -> bool:
+        if self.on("missing-record-is-no-list"):
             return True
-        if "record-anywhere-journals" in variant:
-            return any(r.seq == seq for r in records)
-        return any(r.seq == seq and pos(r.line.index) < at for r in records)
+        if self.on("record-anywhere-journals"):
+            return any(r.seq == seq for r in self.records)
+        return any(r.seq == seq and self.pos(r.line) < at for r in self.records)
 
-    def fail(line: Line, face: str, code: str) -> None:
-        faces.fail(Line(pos(line.index), line.sha, line.signer, line.subject, line.predicate), face, code,
-                   skip, order)
+    def fail(self, line: Line, face: str, code: str) -> None:
+        moved = Line(self.pos(line), line.sha, line.signer, line.subject, line.predicate)
+        self.faces.fail(moved, face, code, self.skip, self.order)
 
-    def forward(d: Decision) -> bool:
-        if "refusals-are-forwards" in variant and d.block == "refusal":
+    def forward(self, d: Decision) -> bool:
+        if self.on("refusals-are-forwards") and d.block == "refusal":
             return True
-        if "exemption-by-verdict" in variant:
+        if self.on("exemption-by-verdict"):
             return d.verdict == "allow" and d.block == "admitted"
         return d.forwarded and d.block == "admitted"
 
-    def subjects(d: Decision) -> frozenset[tuple[str, str]] | None:
-        if d.subjects is None and "sealed-subjects-empty" in variant:
-            return empty
+    def subjects(self, d: Decision, face: str) -> Revoked | None:
+        """The call's subjects, or None (``face`` not checked) when sealed and unopened."""
+        if d.subjects is None and self.on("sealed-subjects-empty"):
+            return _EMPTY
+        if d.subjects is None:
+            self.faces.unchecked.add(face)
         return d.subjects
 
-    # outcome binding
-    bound: dict[int, Decision] = {}
-    first_outcome: dict[str, Outcome] = {}
-    seen: set[str] = set()
-    for o in sorted(journal.outcomes, key=lambda o: pos(o.line.index)):
-        if "outcome-bound-by-action-id" in variant:
-            d = next((x for x in sorted(journal.decisions.values(), key=lambda x: pos(x.line.index))
-                      if pos(x.line.index) < pos(o.line.index) and x.line.subject == o.line.subject), None)
-        else:
-            d = journal.decisions.get(o.bound)
-            d = d if d is not None and pos(d.line.index) < pos(o.line.index) else None
-        if "outcome-binding-unjudged" not in variant:
+    # ---- faces ---------------------------------------------------------------------------------
+
+    def _binding_of(self, o: Outcome) -> Decision | None:
+        if self.on("outcome-bound-by-action-id"):
+            return next(
+                (
+                    x
+                    for x in self.decisions
+                    if self.pos(x.line) < self.pos(o.line) and x.line.subject == o.line.subject
+                ),
+                None,
+            )
+        d = self.journal.decisions.get(o.bound)
+        return d if d is not None and self.pos(d.line) < self.pos(o.line) else None
+
+    def outcome_binding(self) -> None:
+        seen: set[str] = set()
+        for o in sorted(self.journal.outcomes, key=lambda o: self.pos(o.line)):
+            d = self._binding_of(o)
+            if not self.on("outcome-binding-unjudged"):
+                code = (
+                    "outcome_unbound"
+                    if d is None
+                    else "outcome_without_forward"
+                    if not d.forwarded
+                    else "outcome_repeated"
+                    if d.line.sha in seen
+                    else None
+                )
+                if code is not None:
+                    self.fail(o.line, "outcome_binding", code)
+                    continue
             if d is None:
-                fail(o.line, "outcome_binding", "outcome_unbound")
                 continue
-            if not d.forwarded:
-                fail(o.line, "outcome_binding", "outcome_without_forward")
-                continue
-            if d.line.sha in seen:
-                fail(o.line, "outcome_binding", "outcome_repeated")
-                continue
-        if d is None:
-            continue
-        seen.add(d.line.sha)
-        bound[o.line.index] = d
-        first_outcome.setdefault(d.line.sha, o)
+            seen.add(d.line.sha)
+            self.bound[o.line.index] = d
+            self.first_outcome.setdefault(d.line.sha, o)
 
-    # signer key
-    if "signer-key-unjudged" not in variant:
-        labels = (PENDING, INSTALLED) if "signer-key-from-begin" in variant else (INSTALLED,)
-        for line in lines:
-            if ("key", line.signer) in state(installed(pos(line.index), labels)):
-                fail(line, "signer_key", "signer_key_revoked")
+    def signer_key(self) -> None:
+        if self.on("signer-key-unjudged"):
+            return
+        labels = (PENDING, INSTALLED) if self.on("signer-key-from-begin") else (INSTALLED,)
+        for line in self.lines:
+            if ("key", line.signer) in self.state(self.newest(self.pos(line), labels)):
+                self.fail(line, "signer_key", "signer_key_revoked")
 
-    decisions = sorted(journal.decisions.values(), key=lambda d: pos(d.line.index))
-    # currency: the admission-time list, then each released outcome's committed-under list
-    for d in decisions:
-        if not forward(d) or d.list_seq is None:
-            continue
-        at = pos(d.line.index)
-        if "committed-digest-unjudged" not in variant and chain[d.list_seq].digest != d.list_digest:
-            fail(d.line, "currency", "list_digest_not_in_chain")
-        if not journalled(d.list_seq, at):
-            fail(d.line, "currency", "list_not_journalled")
-        if "admission-seq-against-install" in variant and d.list_seq < installed(at):
-            fail(d.line, "currency", "committed_under_superseded_list")
-    for o in journal.outcomes:
-        d = bound.get(o.line.index)
-        if d is None or not o.released or not forward(d) or "committed-under-ignored" in variant:
-            continue
+    def _named_list(self, line: Line, seq: int, digest: str | None) -> None:
+        """A list a forward or commit names: the chain's digest, and a record of it before."""
+        if not self.on("committed-digest-unjudged") and self.chain[seq].digest != digest:
+            self.fail(line, "currency", "list_digest_not_in_chain")
+        if not self.journalled(seq, self.pos(line)):
+            self.fail(line, "currency", "list_not_journalled")
+
+    def currency(self) -> None:
+        for d in self.decisions:
+            if not self.forward(d) or d.list_seq is None:
+                continue
+            self._named_list(d.line, d.list_seq, d.list_digest)
+            if self.on("admission-seq-against-install") and d.list_seq < self.newest(
+                self.pos(d.line), (INSTALLED,)
+            ):
+                self.fail(d.line, "currency", "committed_under_superseded_list")
+        for o in self.journal.outcomes:
+            d = self.bound.get(o.line.index)
+            if d is not None and o.released and self.forward(d):
+                self._committed(o, d)
+
+    def _committed(self, o: Outcome, d: Decision) -> None:
+        """A released forward's committed_under: a list the chain and the journal hold, no older
+        than the list installed at its decision, and revoking none of its subjects."""
+        if self.on("committed-under-ignored"):
+            return
         if o.committed is None:
-            if "released-without-commit-skipped" not in variant:
+            if not self.on("released-without-commit-skipped"):
                 raise _malformed("committed_under")
-            continue
+            return
         seq, digest = o.committed
-        at = pos(o.line.index)
-        if "committed-digest-unjudged" not in variant and chain[seq].digest != digest:
-            fail(o.line, "currency", "list_digest_not_in_chain")
-        if not journalled(seq, at):
-            fail(o.line, "currency", "list_not_journalled")
-        if seq < installed(pos(d.line.index), currency_labels()):
-            fail(o.line, "currency", "committed_under_superseded_list")
-        if "revoking-list-unjudged" not in variant:
-            subs = subjects(d)
-            if subs is None:
-                faces.unchecked.add("currency")
-            elif subs & state(seq):
-                fail(o.line, "currency", "committed_under_revoking_list")
+        self._named_list(o.line, seq, digest)
+        labels = (PENDING, INSTALLED) if self.on("currency-from-begin") else (INSTALLED,)
+        if seq < self.newest(self.pos(d.line), labels):
+            self.fail(o.line, "currency", "committed_under_superseded_list")
+        if not self.on("revoking-list-unjudged"):
+            subs = self.subjects(d, "currency")
+            if subs is not None and subs & self.state(seq):
+                self.fail(o.line, "currency", "committed_under_revoking_list")
 
-    # admission
-    for d in decisions:
-        if not forward(d):
-            continue
-        subs = subjects(d)
-        if subs is None:
-            faces.unchecked.add("admission")
-            continue
-        if subs & fenced(pos(d.line.index)):
-            held = first_outcome.get(d.line.sha)
-            if held is not None and not held.released and "held-forward-not-exempt" not in variant:
+    def admission(self) -> None:
+        for d in self.decisions:
+            if not self.forward(d):
                 continue
-            fail(d.line, "admission", "forwarded_after_revocation")
-    if "before-release-on-trust" not in variant:
-        for o in journal.outcomes:
-            d = bound.get(o.line.index)
+            subs = self.subjects(d, "admission")
+            if subs is None or not subs & self.fenced(self.pos(d.line)):
+                continue
+            held = self.first_outcome.get(d.line.sha)
+            if held is not None and not held.released and not self.on("held-forward-not-exempt"):
+                continue
+            self.fail(d.line, "admission", "forwarded_after_revocation")
+        if self.on("before-release-on-trust"):
+            return
+        for o in self.journal.outcomes:
+            d = self.bound.get(o.line.index)
             if d is None or o.before_release is None:
                 continue
-            subs = subjects(d)
+            subs = self.subjects(d, "admission")
             if subs is None:
-                faces.unchecked.add("admission")
                 continue
-            begun = any(r.seq == o.before_release and r.label == PENDING and pos(r.line.index) < pos(o.line.index)
-                        for r in records)
-            if not begun or not subs & state(o.before_release):
-                fail(o.line, "admission", "release_refusal_unfounded")
+            begun = any(
+                r.seq == o.before_release
+                and r.label == PENDING
+                and self.pos(r.line) < self.pos(o.line)
+                for r in self.records
+            )
+            if not begun or not subs & self.state(o.before_release):
+                self.fail(o.line, "admission", "release_refusal_unfounded")
 
-    # enumeration and relay
-    known_ids = {d.action_id for d in decisions if d.action_id is not None}
-    for r in records:
-        if r.label != PENDING:
-            continue
-        b = pos(r.line.index)
+    def _owed(self, r: Record) -> set[str]:
+        """The action ids a begin must name: forwards before it, without an earlier outcome, of a
+        subject its list revokes."""
+        b = self.pos(r.line)
         owed: set[str] = set()
-        for d in decisions:
-            if not forward(d) or pos(d.line.index) >= b:
+        for d in self.decisions:
+            if not self.forward(d) or self.pos(d.line) >= b:
                 continue
-            o = first_outcome.get(d.line.sha)
-            if o is not None and pos(o.line.index) < b and "enumeration-ignores-earlier-outcome" not in variant:
+            o = self.first_outcome.get(d.line.sha)
+            if (
+                o is not None
+                and self.pos(o.line) < b
+                and not self.on("enumeration-ignores-earlier-outcome")
+            ):
                 continue
-            subs = subjects(d)
+            subs = self.subjects(d, "enumeration")
             if subs is None or d.action_id is None:
-                faces.unchecked.add("enumeration")
+                self.faces.unchecked.add("enumeration")
                 continue
-            if "named-set-is-the-delta" in variant:
-                if subs & chain[r.seq].delta:
-                    owed.add(d.action_id)
-            elif subs & state(r.seq):
+            revoked = (
+                self.chain[r.seq].delta if self.on("named-set-is-the-delta") else self.state(r.seq)
+            )
+            if subs & revoked:
                 owed.add(d.action_id)
+        return owed
+
+    def _enumerated(self, r: Record) -> bool:
+        owed = self._owed(r)
         if not owed <= r.named:
-            fail(r.line, "enumeration", "in_flight_not_named")
-        elif "named-set-is-the-delta" in variant and not r.named <= owed:
-            fail(r.line, "enumeration", "in_flight_not_named")
-        elif "named-must-be-forwarded-before-begin" in variant:
-            before = {d.action_id for d in decisions if forward(d) and pos(d.line.index) < b}
-            if not r.named <= before:
-                fail(r.line, "enumeration", "in_flight_not_named")
-        for o in journal.outcomes:
-            d = bound.get(o.line.index)
-            if d is None or (pos(o.line.index) < b and "relay-binds-before-begin" not in variant):
+            return False
+        if self.on("named-set-is-the-delta"):
+            return r.named <= owed
+        if self.on("named-must-be-forwarded-before-begin"):
+            b = self.pos(r.line)
+            return r.named <= {
+                d.action_id for d in self.decisions if self.forward(d) and self.pos(d.line) < b
+            }
+        return True
+
+    def _relayed(self, r: Record) -> None:
+        b = self.pos(r.line)
+        for o in self.journal.outcomes:
+            d = self.bound.get(o.line.index)
+            if d is None or (self.pos(o.line) < b and not self.on("relay-binds-before-begin")):
                 continue
             if d.action_id is None:
                 if r.named:
-                    faces.unchecked.add("relay")
+                    self.faces.unchecked.add("relay")
                 continue
-            if d.action_id in r.named and not (o.in_flight or not o.released):
-                fail(o.line, "relay", "relayed_after_revocation")
-    named_ids = {n for r in records for n in r.named}
-    without = len(named_ids - known_ids) if all(d.action_id is not None for d in decisions) else 0
+            if d.action_id in r.named and o.released and not o.in_flight:
+                self.fail(o.line, "relay", "relayed_after_revocation")
 
-    # latency
-    if "latency-unjudged" not in variant:
-        bound_s = timedelta(seconds=trust.max_apply)
-        for d in decisions:
-            if not forward(d):
+    def enumeration_and_relay(self) -> None:
+        for r in self.records:
+            if r.label != PENDING:
                 continue
-            at = pos(d.line.index)
+            if not self._enumerated(r):
+                self.fail(r.line, "enumeration", "in_flight_not_named")
+            self._relayed(r)
+
+    def latency(self) -> None:
+        if self.on("latency-unjudged"):
+            return
+        bound = timedelta(seconds=self.trust.max_apply)
+        for d in self.decisions:
+            if not self.forward(d):
+                continue
+            at = self.pos(d.line)
             when = _when(str(d.line.predicate["recorded_at"]))
-            for seq, listed in chain.items():
-                deadline = listed.issued_at + bound_s
-                late = when < deadline if "latency-inverted" in variant else when > deadline
-                if late and not any(r.seq >= seq and pos(r.line.index) < at for r in records):
-                    fail(d.line, "latency", "list_not_applied")
+            for seq, listed in self.chain.items():
+                deadline = listed.issued_at + bound
+                late = when < deadline if self.on("latency-inverted") else when > deadline
+                if late and not any(r.seq >= seq and self.pos(r.line) < at for r in self.records):
+                    self.fail(d.line, "latency", "list_not_applied")
                     break
 
-    # agent subject
-    if "agent-subject-unjudged" not in variant:
-        for d in decisions:
+    def _agent(self, d: Decision) -> str | None:
+        """The agent the call's subjects must name, or None when the face does not apply to it."""
+        if self.journal.sealed:
+            if not self.on("agent-subject-on-sealed") or d.agents is None:
+                return None
+            tag = d.line.predicate["erasure"].get("pseudonyms", {}).get("principals.agent")
+            return tag if isinstance(tag, str) else None
+        principals = d.line.predicate.get("principals")
+        agent = principals.get("agent") if isinstance(principals, dict) else None
+        client = agent.get("clientId") if isinstance(agent, dict) else None
+        if self.on("agent-subject-on-any-string"):
+            return client if isinstance(client, str) else ""
+        return client if isinstance(client, str) and client else None
+
+    def agent_subject(self) -> None:
+        if self.on("agent-subject-unjudged"):
+            return
+        for d in self.decisions:
             if d.block != "admitted":
                 continue
-            if journal.sealed:
-                if "agent-subject-on-sealed" not in variant or d.agents is None:
-                    continue
-                tag = d.line.predicate["erasure"].get("pseudonyms", {}).get("principals.agent")
-                if isinstance(tag, str):
-                    faces.applicable.add("agent_subject")
-                    if tag not in d.agents:
-                        fail(d.line, "agent_subject", "subjects_omit_agent")
+            agent = self._agent(d)
+            if agent is None:
                 continue
-            principals = d.line.predicate.get("principals")
-            agent = principals.get("agent") if isinstance(principals, dict) else None
-            client = agent.get("clientId") if isinstance(agent, dict) else None
-            if "agent-subject-on-any-string" in variant:
-                client = client if isinstance(client, str) else ""
-                faces.applicable.add("agent_subject")
-                if client not in (d.agents or ()):
-                    fail(d.line, "agent_subject", "subjects_omit_agent")
-                continue
-            if not isinstance(client, str) or not client:
-                continue
-            faces.applicable.add("agent_subject")
-            if client not in (d.agents or ()):
-                fail(d.line, "agent_subject", "subjects_omit_agent")
-    return faces, without
+            self.faces.applicable.add("agent_subject")
+            if agent not in (d.agents or ()):
+                self.fail(d.line, "agent_subject", "subjects_omit_agent")
+
+    def without_decision(self) -> int:
+        if any(d.action_id is None for d in self.decisions):
+            return 0
+        known = {d.action_id for d in self.decisions}
+        return len({n for r in self.records for n in r.named} - known)
+
+
+def judge(
+    journal: Journal,
+    chain: dict[int, ListState],
+    trust: Trust,
+    skip: frozenset[str],
+    variant: frozenset[str],
+) -> tuple[Faces, int]:
+    """Every face over the whole journal; returns the faces and the count of named ids that
+    have no decision line."""
+    replay = _Replay(journal, chain, trust, skip, variant)
+    replay.outcome_binding()
+    replay.signer_key()
+    replay.currency()
+    replay.admission()
+    replay.enumeration_and_relay()
+    replay.latency()
+    replay.agent_subject()
+    return replay.faces, replay.without_decision()
 
 
 # ---- the reader --------------------------------------------------------------------------------
 
-def _answer(decision: str, reason: str, faces: Faces | None = None, judged: int = 0,
-            without: int = 0) -> dict[str, Any]:
+
+def _answer(
+    decision: str, reason: str, faces: Faces | None = None, judged: int = 0, without: int = 0
+) -> dict[str, Any]:
     status = {face: (faces.status(face) if faces is not None else "not_checked") for face in FACES}
-    return {"decision": decision, "reason": reason, "faces": status, "judgedLines": judged,
-            "namedWithoutDecision": without}
+    return {
+        "decision": decision,
+        "reason": reason,
+        "faces": status,
+        "judgedLines": judged,
+        "namedWithoutDecision": without,
+    }
 
 
 def _refusal(exc: Refused, skip: frozenset[str]) -> dict[str, Any] | None:
     if exc.code in skip:
         return None
-    reason = exc.code if exc.code not in ("record_malformed", "trust_malformed") else f"{exc.code}:{exc.args[0].split(': ', 1)[1]}"
+    reason = (
+        exc.code
+        if exc.code not in ("record_malformed", "trust_malformed")
+        else f"{exc.code}:{exc.args[0].split(': ', 1)[1]}"
+    )
     return _answer(DENY if exc.code in DENY_INPUTS else NOT_ESTABLISHED, reason)
 
 
@@ -1119,8 +1372,9 @@ def _load_json(path: Path) -> Any:
 _UNREADABLE = object()
 
 
-def verify(trust_path: Path, skip: frozenset[str] = frozenset(),
-           variant: frozenset[str] = frozenset()) -> dict[str, Any]:
+def verify(
+    trust_path: Path, skip: frozenset[str] = frozenset(), variant: frozenset[str] = frozenset()
+) -> dict[str, Any]:
     """The reference reader's answer for one case: ``trust.json`` and the files beside it."""
     try:
         return _verify(Path(trust_path).parent, skip, variant)
@@ -1132,7 +1386,9 @@ def verify(trust_path: Path, skip: frozenset[str] = frozenset(),
     except (KeyError, TypeError, AttributeError, ValueError, IndexError):
         if not skip and not variant:
             raise
-        return _answer(ALLOW, ALLOWED_REASON)  # a check a test switched off let a malformed input through
+        return _answer(
+            ALLOW, ALLOWED_REASON
+        )  # a check a test switched off let a malformed input through
 
 
 def _check(code: str, failed: bool, skip: frozenset[str], detail: str = "") -> None:
@@ -1140,7 +1396,7 @@ def _check(code: str, failed: bool, skip: frozenset[str], detail: str = "") -> N
         raise Refused(code, detail)
 
 
-def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[str, Any]:
+def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[str, Any]:  # noqa: C901
     trust_doc = _load_json(case / "trust.json")
     if trust_doc is _UNREADABLE:
         raise Refused("trust_malformed", "members")
@@ -1158,10 +1414,16 @@ def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[s
     judged = complete
     if trust.head is not None:
         count, digest = trust.head
-        _check("journal_truncated", len(complete) < count, skip, f"{len(complete)} of {count} lines")
+        _check(
+            "journal_truncated", len(complete) < count, skip, f"{len(complete)} of {count} lines"
+        )
         judged = complete[:count]
-        _check("journal_truncated", "head-count-only" not in variant and bool(judged)
-               and sha256_hex(judged[-1]) != digest, skip, "the pinned head's digest")
+        _check(
+            "journal_truncated",
+            "head-count-only" not in variant and bool(judged) and sha256_hex(judged[-1]) != digest,
+            skip,
+            "the pinned head's digest",
+        )
         torn = b""
     if torn and "torn-tail-refuses" in variant:
         return _answer(NOT_ESTABLISHED, "torn_tail")
@@ -1171,19 +1433,37 @@ def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[s
     if "ungated-judged-as-gated" not in variant:
         _check("journal_not_gated", not gated, skip)
     for d in decisions:
-        _check("record_malformed", gated and d.forwarded and d.block != "admitted", skip, "revocation")
+        _check(
+            "record_malformed", gated and d.forwarded and d.block != "admitted", skip, "revocation"
+        )
     for o in journal.outcomes:
-        _check("record_malformed", gated and o.released and o.committed is None
-               and "released-without-commit-skipped" not in variant, skip, "committed_under")
+        _check(
+            "record_malformed",
+            gated
+            and o.released
+            and o.committed is None
+            and "released-without-commit-skipped" not in variant,
+            skip,
+            "committed_under",
+        )
     for line in journal.lines:  # every list a line names, against the supplied chain
         named = _named_seqs(journal, line)
         if any(seq > head for seq in named):
             if "behind-chain-is-deny" in variant:
                 _check("list_digest_not_in_chain", True, skip)
-            _check("revocation_chain_behind_journal", True, skip, f"sequence {line.predicate['sequence']}")
+            _check(
+                "revocation_chain_behind_journal",
+                True,
+                skip,
+                f"sequence {line.predicate['sequence']}",
+            )
     for r in journal.records:
-        _check("list_digest_not_in_chain", chain[r.seq].digest != r.digest, skip,
-               f"sequence {r.line.predicate['sequence']}")
+        _check(
+            "list_digest_not_in_chain",
+            chain[r.seq].digest != r.digest,
+            skip,
+            f"sequence {r.line.predicate['sequence']}",
+        )
     if (case / "opened.json").is_file():
         opened = _load_json(case / "opened.json")
         if opened is _UNREADABLE:
@@ -1216,6 +1496,7 @@ def _named_seqs(journal: Journal, line: Line) -> list[int]:
 
 # ---- the corpus --------------------------------------------------------------------------------
 
+
 def _json_bytes(value: object) -> bytes:
     return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode()
 
@@ -1223,14 +1504,21 @@ def _json_bytes(value: object) -> bytes:
 def external_answer(command: list[str], path: Path) -> tuple[bool, dict[str, Any] | str]:
     """Run one verifier on one case's trust.json and read its answer."""
     try:
-        result = subprocess.run([*command, str(path), "--json"], capture_output=True, text=True,
-                                timeout=120, check=False)
+        result = subprocess.run(
+            [*command, str(path), "--json"],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
     except (OSError, subprocess.TimeoutExpired) as exc:
         return False, f"verifier did not run: {exc}"
     try:
         answer = strictjson.loads(result.stdout)
-        observed = {key: answer[key] for key in ("decision", "reason", "faces", "judgedLines",
-                                                  "namedWithoutDecision")}
+        observed = {
+            key: answer[key]
+            for key in ("decision", "reason", "faces", "judgedLines", "namedWithoutDecision")
+        }
     except (ValueError, KeyError, TypeError):
         return True, f"verifier returned no answer (exit {result.returncode})"
     if EXIT_FOR.get(str(observed["decision"])) != result.returncode:
@@ -1238,8 +1526,12 @@ def external_answer(command: list[str], path: Path) -> tuple[bool, dict[str, Any
     return True, observed
 
 
-def check(verifier: str | list[str] | None = None, root: Path = ROOT, skip: frozenset[str] = frozenset(),
-          variant: frozenset[str] = frozenset()) -> tuple[int, list[str]]:
+def check(  # noqa: C901
+    verifier: str | list[str] | None = None,
+    root: Path = ROOT,
+    skip: frozenset[str] = frozenset(),
+    variant: frozenset[str] = frozenset(),
+) -> tuple[int, list[str]]:
     """Check every case, through the named verifier or the reference reader."""
     try:
         manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
@@ -1261,7 +1553,8 @@ def check(verifier: str | list[str] | None = None, root: Path = ROOT, skip: froz
         name, directory = entry["id"], root / entry["path"]
         actual = {p.name for p in directory.iterdir() if p.is_file()}
         if actual != set(entry["files"]) or any(
-                sha256_hex((directory / n).read_bytes()) != d for n, d in entry["files"].items()):
+            sha256_hex((directory / n).read_bytes()) != d for n, d in entry["files"].items()
+        ):
             errors.append(f"{name}: fixture digest mismatch")
             continue
         observed: dict[str, Any] | str
@@ -1293,25 +1586,40 @@ def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str)
     if not answered or not total:
         print("no report written: no case was answered")
         return 2
-    report = {"suite": SUITE, "rail": "own-reader" if verifier is None else "external",
-              "verifier": {"command": verifier, "vectorsExecuted": answered, "note": rail_note},
-              "corpusDigest": manifest["corpusDigest"],
-              "totals": {"vectors": total, "conform": total - len(errors), "fail": len(errors),
-                         "suiteRefusals": 0},
-              "failures": errors}
-    Path(report_path).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    report = {
+        "suite": SUITE,
+        "rail": "own-reader" if verifier is None else "external",
+        "verifier": {"command": verifier, "vectorsExecuted": answered, "note": rail_note},
+        "corpusDigest": manifest["corpusDigest"],
+        "totals": {
+            "vectors": total,
+            "conform": total - len(errors),
+            "fail": len(errors),
+            "suiteRefusals": 0,
+        },
+        "failures": errors,
+    }
+    Path(report_path).write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     return 1 if errors or answered != total else 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument("trust", nargs="?", help="judge one case's trust.json with the reference reader")
+    parser.add_argument(
+        "trust", nargs="?", help="judge one case's trust.json with the reference reader"
+    )
     parser.add_argument("--json", action="store_true", help="print the answer as JSON")
     parser.add_argument("--verifier", help="run every case through this verifier instead")
     args = parser.parse_args(argv)
     if args.trust:
         answer = verify(Path(args.trust))
-        print(json.dumps(answer, sort_keys=True) if args.json else f"{answer['decision']} {answer['reason']}")
+        print(
+            json.dumps(answer, sort_keys=True)
+            if args.json
+            else f"{answer['decision']} {answer['reason']}"
+        )
         return EXIT_FOR[answer["decision"]]
     answered, errors = check(args.verifier)
     for error in errors:

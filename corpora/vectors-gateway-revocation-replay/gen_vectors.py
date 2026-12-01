@@ -102,8 +102,12 @@ LIST_ROOT = Key("revocation root key")
 
 # ---- the list chain ----------------------------------------------------------------------------
 
+
 def sign_list(body: dict[str, Any], key: Key = LIST_ROOT) -> dict[str, Any]:
-    return {"body": body, "sig": base64.b64encode(key.sign(reader.LIST_DOMAIN + jcs(body))).decode("ascii")}
+    return {
+        "body": body,
+        "sig": base64.b64encode(key.sign(reader.LIST_DOMAIN + jcs(body))).decode("ascii"),
+    }
 
 
 def chain(*lists: tuple[str, list[tuple[str, str]]]) -> list[dict[str, Any]]:
@@ -111,10 +115,19 @@ def chain(*lists: tuple[str, list[tuple[str, str]]]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     previous = None
     for seq, (issued, entries) in enumerate(lists, start=1):
-        rows = sorted({"kind": k, "id": i, "revokedAt": issued} for k, i in entries) if entries else []
+        rows = (
+            sorted({"kind": k, "id": i, "revokedAt": issued} for k, i in entries) if entries else []
+        )
         rows = sorted(rows, key=lambda e: (e["kind"], e["id"]))
-        body = {"entries": rows, "issuedAt": issued, "issuerKey": LIST_ROOT.b64, "listId": LIST_ID,
-                "previous": previous, "seq": seq, "type": reader.LIST_TYPE}
+        body = {
+            "entries": rows,
+            "issuedAt": issued,
+            "issuerKey": LIST_ROOT.b64,
+            "listId": LIST_ID,
+            "previous": previous,
+            "seq": seq,
+            "type": reader.LIST_TYPE,
+        }
         out.append(sign_list(body))
         previous = reader.list_digest(body)
     return out
@@ -126,8 +139,11 @@ def digests(lists: list[dict[str, Any]]) -> dict[int, str]:
 
 #: The chain most cases run under: list 1 a freshness list, list 2 revokes agent-a, list 3
 #: revokes agent-b.
-BASE_LISTS = chain((f"{DAY}T09:00:00Z", []), (f"{DAY}T09:10:00Z", [("agent", "agent-a")]),
-                   (f"{DAY}T09:20:00Z", [("agent", "agent-b")]))
+BASE_LISTS = chain(
+    (f"{DAY}T09:00:00Z", []),
+    (f"{DAY}T09:10:00Z", [("agent", "agent-a")]),
+    (f"{DAY}T09:20:00Z", [("agent", "agent-b")]),
+)
 
 
 # ---- record envelope v2 ------------------------------------------------------------------------
@@ -138,7 +154,9 @@ PAD = 256
 
 def derive(subject_key: bytes, label: str, leaf: bytes, path: str) -> bytes:
     info = label.encode("ascii") + b"\x00" + leaf + b"\x00" + path.encode("utf-8")
-    return HKDF(algorithm=hashes.SHA256(), length=32, salt=FORMAT.encode("ascii"), info=info).derive(subject_key)
+    return HKDF(
+        algorithm=hashes.SHA256(), length=32, salt=FORMAT.encode("ascii"), info=info
+    ).derive(subject_key)
 
 
 def tag(key: bytes, value: Any) -> str:
@@ -157,8 +175,16 @@ class Rule:
     commit: bool = False
 
 
-def seal(schema: str, rules: list[Rule], record: dict[str, Any], keys: dict[str, bytes], subject_value: Any,
-         subject_role: str | None, leaf: bytes, nonces: dict[tuple[str, str], bytes]) -> tuple[dict[str, Any], dict[str, Any], str]:
+def seal(  # noqa: C901
+    schema: str,
+    rules: list[Rule],
+    record: dict[str, Any],
+    keys: dict[str, bytes],
+    subject_value: Any,
+    subject_role: str | None,
+    leaf: bytes,
+    nonces: dict[tuple[str, str], bytes],
+) -> tuple[dict[str, Any], dict[str, Any], str]:
     """(kept members, erasure block, subject digest) of one record; the envelope v2 seal for
     records whose split objects are one level deep and whose rules declare no member lists."""
     by_path = {r.path: r for r in rules}
@@ -201,47 +227,99 @@ def seal(schema: str, rules: list[Rule], record: dict[str, Any], keys: dict[str,
     for (role, cls), fields in sorted(groups.items()):
         plain = jcs(fields)
         plain += b" " * (-len(plain) % PAD)
-        aad = jcs({"class": cls, "format": FORMAT, "leaf": leaf.hex(), "schema": schema, "subject": role})
+        aad = jcs(
+            {"class": cls, "format": FORMAT, "leaf": leaf.hex(), "schema": schema, "subject": role}
+        )
         iv = nonces[(role, cls)]
         blob = iv + AESGCM(derive(keys[role], "payload/" + cls, leaf, role)).encrypt(iv, plain, aad)
-        ciphertexts.append({"bytes": len(blob), "class": cls, "sha256": _sha(blob), "subject": role})
+        ciphertexts.append(
+            {"bytes": len(blob), "class": cls, "sha256": _sha(blob), "subject": role}
+        )
     erasure: dict[str, Any] = {
-        "format": FORMAT, "leaf": leaf.hex(), "schema": schema, "classes": dict(sorted(classes.items())),
-        "roles": dict(sorted(roles.items())), "commitments": dict(sorted(commitments.items())),
-        "pseudonyms": dict(sorted(pseudonyms.items())), "ciphertexts": ciphertexts,
+        "format": FORMAT,
+        "leaf": leaf.hex(),
+        "schema": schema,
+        "classes": dict(sorted(classes.items())),
+        "roles": dict(sorted(roles.items())),
+        "commitments": dict(sorted(commitments.items())),
+        "pseudonyms": dict(sorted(pseudonyms.items())),
+        "ciphertexts": ciphertexts,
     }
     if subject_role is not None:
         erasure["subjectRole"] = subject_role
-    digest = "" if subject_role is None else tag(derive(keys[subject_role], "subject-commitment", leaf, ""),
-                                                 subject_value)
+    digest = (
+        ""
+        if subject_role is None
+        else tag(derive(keys[subject_role], "subject-commitment", leaf, ""), subject_value)
+    )
     return kept, erasure, digest
 
 
-STRUCTURE = ["contract_version", "tenant_id", "sequence", "previous_record_sha256", "recorded_at", "record_kind",
-             "signing_window"]
-REVOCATION_KEPT = ["list_seq", "list_digest", "label", "pending_list_seq", "effect", "evaluable", "fault", "refusal"]
+STRUCTURE = [
+    "contract_version",
+    "tenant_id",
+    "sequence",
+    "previous_record_sha256",
+    "recorded_at",
+    "record_kind",
+    "signing_window",
+]
+REVOCATION_KEPT = [
+    "list_seq",
+    "list_digest",
+    "label",
+    "pending_list_seq",
+    "effect",
+    "evaluable",
+    "fault",
+    "refusal",
+]
 SCHEMAS = {
-    "decision": ("gateway-decision@2", [
-        *(Rule(p, "kept") for p in [*STRUCTURE, "verdict", "forwarded"]),
-        *(Rule(f"revocation.{k}", "kept") for k in REVOCATION_KEPT),
-        Rule("intent", "payload", "user", commit=True),
-        Rule("revocation.subjects", "payload", "user", commit=True),
-        Rule("principals.agent", "pseudonym", "agent"),
-    ]),
-    "outcome": ("gateway-outcome@2", [
-        *(Rule(p, "kept") for p in [*STRUCTURE, "decision_record_sha256", "effect_knowledge", "released",
-                                    "committed_under.list_seq", "committed_under.list_digest"]),
-        *(Rule(f"revocation.{k}", "kept") for k in ("in_flight", "state", "effect", "list_seq", "before_release")),
-    ]),
-    "revocation": ("gateway-revocation@2", [
-        Rule(p, "kept") for p in [*STRUCTURE, "list_seq", "list_digest", "label", "effect", "revoked_in_flight"]]),
+    "decision": (
+        "gateway-decision@2",
+        [
+            *(Rule(p, "kept") for p in [*STRUCTURE, "verdict", "forwarded"]),
+            *(Rule(f"revocation.{k}", "kept") for k in REVOCATION_KEPT),
+            Rule("intent", "payload", "user", commit=True),
+            Rule("revocation.subjects", "payload", "user", commit=True),
+            Rule("principals.agent", "pseudonym", "agent"),
+        ],
+    ),
+    "outcome": (
+        "gateway-outcome@2",
+        [
+            *(
+                Rule(p, "kept")
+                for p in [
+                    *STRUCTURE,
+                    "decision_record_sha256",
+                    "effect_knowledge",
+                    "released",
+                    "committed_under.list_seq",
+                    "committed_under.list_digest",
+                ]
+            ),
+            *(
+                Rule(f"revocation.{k}", "kept")
+                for k in ("in_flight", "state", "effect", "list_seq", "before_release")
+            ),
+        ],
+    ),
+    "revocation": (
+        "gateway-revocation@2",
+        [
+            Rule(p, "kept")
+            for p in [*STRUCTURE, "list_seq", "list_digest", "label", "effect", "revoked_in_flight"]
+        ],
+    ),
 }
 
 
 # ---- the journal writer ------------------------------------------------------------------------
 
+
 def stamp(second: int) -> str:
-    """recorded_at: seconds after 09:00 on the case day, with the six fraction digits the format writes."""
+    """recorded_at: seconds after 09:00 on the case day, with six fraction digits."""
     h, rest = divmod(9 * 3600 + second, 3600)
     m, s = divmod(rest, 60)
     return f"{DAY}T{h:02d}:{m:02d}:{s:02d}.000000Z"
@@ -272,37 +350,59 @@ class Writer:
     def _leaf(self, what: str) -> bytes:
         return seed(f"leaf {self.name} {what}")[:16]
 
-    def append(self, subject: str, subject_digest: str, body: dict[str, Any], *, at: int | None = None,
-               key: Key = JOURNAL_KEY, predicate_type: str | None = None, tenant: str = TENANT,
-               edit: Callable[[dict[str, Any]], None] | None = None) -> str:
+    def append(
+        self,
+        subject: str,
+        subject_digest: str,
+        body: dict[str, Any],
+        *,
+        at: int | None = None,
+        key: Key = JOURNAL_KEY,
+        predicate_type: str | None = None,
+        tenant: str = TENANT,
+        edit: Callable[[dict[str, Any]], None] | None = None,
+    ) -> str:
         """Sign and append one record; returns the line's digest."""
         self.clock = self.clock + 1 if at is None else at
-        predicate: dict[str, Any] = {"contract_version": "0.1.0", "tenant_id": tenant,
-                                     "sequence": len(self.lines) + 1,
-                                     "previous_record_sha256": _sha(self.lines[-1]) if self.lines else GENESIS,
-                                     "recorded_at": stamp(self.clock), **body}
+        predicate: dict[str, Any] = {
+            "contract_version": "0.1.0",
+            "tenant_id": tenant,
+            "sequence": len(self.lines) + 1,
+            "previous_record_sha256": _sha(self.lines[-1]) if self.lines else GENESIS,
+            "recorded_at": stamp(self.clock),
+            **body,
+        }
         if edit is not None:
             edit(predicate)
         name, digest, signed = subject, subject_digest, predicate
         kind = predicate["record_kind"]
         if self.sealed:
             name, digest, signed = self._seal(kind, predicate, subject, subject_digest)
-        statement = {"_type": reader.STATEMENT_TYPE, "subject": [{"name": name, "digest": {"sha256": digest}}],
-                     "predicateType": predicate_type or (reader.TYPE_SEALED if self.sealed else reader.TYPE_CLEAR),
-                     "predicate": signed}
+        statement = {
+            "_type": reader.STATEMENT_TYPE,
+            "subject": [{"name": name, "digest": {"sha256": digest}}],
+            "predicateType": predicate_type
+            or (reader.TYPE_SEALED if self.sealed else reader.TYPE_CLEAR),
+            "predicate": signed,
+        }
         line = envelope(jcs(statement), key)
         self.lines.append(line)
         self.predicates.append(predicate)
         return _sha(line)
 
-    def _seal(self, kind: str, predicate: dict[str, Any], subject: str, subject_digest: str) -> tuple[str, str, dict[str, Any]]:
+    def _seal(
+        self, kind: str, predicate: dict[str, Any], subject: str, subject_digest: str
+    ) -> tuple[str, str, dict[str, Any]]:
         schema, rules = SCHEMAS[kind]
         call = {"name": subject, "sha256": subject_digest}
         if kind == "decision":
             leaf = self._leaf(f"line {predicate['sequence']}")
             keys = {"user": seed(f"user key {subject}"), "agent": seed(f"agent key {subject}")}
-            nonces = {(r, c): seed(f"nonce {self.name} {predicate['sequence']} {r} {c}")[:12]
-                      for r in keys for c in ("payload", "pseudonym")}
+            nonces = {
+                (r, c): seed(f"nonce {self.name} {predicate['sequence']} {r} {c}")[:12]
+                for r in keys
+                for c in ("payload", "pseudonym")
+            }
             kept, erasure, digest = seal(schema, rules, predicate, keys, call, "user", leaf, nonces)
         elif kind == "outcome":
             leaf, keys = self.leaves[predicate["decision_record_sha256"]]
@@ -314,61 +414,135 @@ class Writer:
         self._pending = (leaf, keys if kind == "decision" else {})
         return f"probity-record/{leaf.hex()}", digest, {**kept, "erasure": erasure}
 
-    def decision(self, action: str, agents: list[str] | None = None, *, forwarded: bool = True,
-                 verdict: str | None = None, seq: int | None = 1, digest: str | None = None,
-                 block: str = "admitted", client: Any = "same", at: int | None = None,
-                 edit: Callable[[dict[str, Any]], None] | None = None, key: Key = JOURNAL_KEY) -> str:
+    def decision(
+        self,
+        action: str,
+        agents: list[str] | None = None,
+        *,
+        forwarded: bool = True,
+        verdict: str | None = None,
+        seq: int | None = 1,
+        digest: str | None = None,
+        block: str = "admitted",
+        client: Any = "same",
+        at: int | None = None,
+        edit: Callable[[dict[str, Any]], None] | None = None,
+        key: Key = JOURNAL_KEY,
+    ) -> str:
         agents = ["agent-a"] if agents is None else agents
         intent = {"action_id": action, "tool": "synthetic-tool"}
-        body: dict[str, Any] = {"record_kind": "decision", "verdict": verdict or ("allow" if forwarded else "block"),
-                                "forwarded": forwarded, "intent": intent}
+        body: dict[str, Any] = {
+            "record_kind": "decision",
+            "verdict": verdict or ("allow" if forwarded else "block"),
+            "forwarded": forwarded,
+            "intent": intent,
+        }
         if client == "same":
             client = agents[0] if agents else None
         if client is not None:
             body["principals"] = {"agent": {"clientId": client}}
         if block == "admitted":
             assert seq is not None
-            body["revocation"] = {"list_seq": seq, "list_digest": digest or self.digests[seq],
-                                  "subjects": subjects(agents), "effect": EFFECT}
+            body["revocation"] = {
+                "list_seq": seq,
+                "list_digest": digest or self.digests[seq],
+                "subjects": subjects(agents),
+                "effect": EFFECT,
+            }
         elif block == "refusal":
-            body["revocation"] = {"list_seq": seq, "list_digest": None if seq is None else self.digests[seq],
-                                  "label": "revoked for new admissions", "pending_list_seq": None,
-                                  "effect": EFFECT, "evaluable": True, "fault": None, "refusal": "revoked"}
+            body["revocation"] = {
+                "list_seq": seq,
+                "list_digest": None if seq is None else self.digests[seq],
+                "label": "revoked for new admissions",
+                "pending_list_seq": None,
+                "effect": EFFECT,
+                "evaluable": True,
+                "fault": None,
+                "refusal": "revoked",
+            }
         sha = self.append(action, _sha(jcs(intent)), body, at=at, edit=edit, key=key)
         if self.sealed:
             leaf, keys = self._pending
             self.leaves[sha] = (leaf, keys)
             if self.disclose:
-                erasure = json.loads(base64.b64decode(json.loads(self.lines[-1])["payload"]))["predicate"]["erasure"]
-                found = [{"leaf": leaf.hex(), "path": "intent", "value": intent,
-                          "fieldKey": field_key(keys["user"], leaf, "intent").hex()}]
+                erasure = json.loads(base64.b64decode(json.loads(self.lines[-1])["payload"]))[
+                    "predicate"
+                ]["erasure"]
+                found = [
+                    {
+                        "leaf": leaf.hex(),
+                        "path": "intent",
+                        "value": intent,
+                        "fieldKey": field_key(keys["user"], leaf, "intent").hex(),
+                    }
+                ]
                 if block == "admitted":
-                    found.append({"leaf": leaf.hex(), "path": "revocation.subjects", "value": subjects(agents),
-                                  "fieldKey": field_key(keys["user"], leaf, "revocation.subjects").hex()})
+                    found.append(
+                        {
+                            "leaf": leaf.hex(),
+                            "path": "revocation.subjects",
+                            "value": subjects(agents),
+                            "fieldKey": field_key(keys["user"], leaf, "revocation.subjects").hex(),
+                        }
+                    )
                 assert all(reader.disclosure_holds(erasure, d) for d in found)
                 self.opened[sha] = found
         return sha
 
-    def outcome(self, decision: str, action: str, *, released: bool = True, committed: int | None = None,
-                committed_digest: str | None = None, in_flight: int | None = None, before: int | None = None,
-                at: int | None = None, edit: Callable[[dict[str, Any]], None] | None = None) -> str:
-        body: dict[str, Any] = {"record_kind": "outcome", "decision_record_sha256": decision,
-                                "effect_knowledge": "confirmed_applied" if released else "unknown",
-                                "released": released}
+    def outcome(
+        self,
+        decision: str,
+        action: str,
+        *,
+        released: bool = True,
+        committed: int | None = None,
+        committed_digest: str | None = None,
+        in_flight: int | None = None,
+        before: int | None = None,
+        at: int | None = None,
+        edit: Callable[[dict[str, Any]], None] | None = None,
+    ) -> str:
+        body: dict[str, Any] = {
+            "record_kind": "outcome",
+            "decision_record_sha256": decision,
+            "effect_knowledge": "confirmed_applied" if released else "unknown",
+            "released": released,
+        }
         if committed is not None:
-            body["committed_under"] = {"list_seq": committed,
-                                       "list_digest": committed_digest or self.digests[committed]}
+            body["committed_under"] = {
+                "list_seq": committed,
+                "list_digest": committed_digest or self.digests[committed],
+            }
         if in_flight is not None:
-            body["revocation"] = {"in_flight": True, "state": IN_FLIGHT_STATE, "effect": EFFECT, "list_seq": in_flight}
+            body["revocation"] = {
+                "in_flight": True,
+                "state": IN_FLIGHT_STATE,
+                "effect": EFFECT,
+                "list_seq": in_flight,
+            }
         elif before is not None:
             body["revocation"] = {"before_release": True, "list_seq": before}
         return self.append(action, decision, body, at=at, edit=edit)
 
-    def record(self, seq: int, label: str, named: list[str] | None = None, *, digest: str | None = None,
-               at: int | None = None, key: Key = JOURNAL_KEY) -> str:
+    def record(
+        self,
+        seq: int,
+        label: str,
+        named: list[str] | None = None,
+        *,
+        digest: str | None = None,
+        at: int | None = None,
+        key: Key = JOURNAL_KEY,
+    ) -> str:
         list_digest = digest or self.digests[seq]
-        body = {"record_kind": "revocation", "list_seq": seq, "list_digest": list_digest, "label": label,
-                "effect": EFFECT, "revoked_in_flight": sorted(named or [])}
+        body = {
+            "record_kind": "revocation",
+            "list_seq": seq,
+            "list_digest": list_digest,
+            "label": label,
+            "effect": EFFECT,
+            "revoked_in_flight": sorted(named or []),
+        }
         return self.append(f"revocation.{TENANT}", list_digest[7:], body, at=at, key=key)
 
     def begin(self, seq: int, named: list[str] | None = None, **kw: Any) -> str:
@@ -383,14 +557,20 @@ class Writer:
 
 def envelope(payload: bytes, key: Key = JOURNAL_KEY) -> bytes:
     sig = key.sign(reader.pae(reader.PAYLOAD_TYPE, payload))
-    env = {"payload": base64.b64encode(payload).decode("ascii"), "payloadType": reader.PAYLOAD_TYPE,
-           "signatures": [{"keyid": key.kid, "sig": base64.b64encode(sig).decode("ascii")}]}
+    env = {
+        "payload": base64.b64encode(payload).decode("ascii"),
+        "payloadType": reader.PAYLOAD_TYPE,
+        "signatures": [{"keyid": key.kid, "sig": base64.b64encode(sig).decode("ascii")}],
+    }
     return json.dumps(env, sort_keys=True, separators=(",", ":")).encode()
 
 
 def trust(**over: Any) -> dict[str, Any]:
-    base: dict[str, Any] = {"journalKeys": [JOURNAL_KEY.b64], "revocationRoots": [LIST_ROOT.kid],
-                            "maxApplySeconds": 86400}
+    base: dict[str, Any] = {
+        "journalKeys": [JOURNAL_KEY.b64],
+        "revocationRoots": [LIST_ROOT.kid],
+        "maxApplySeconds": 86400,
+    }
     for k, v in over.items():
         if v is _DROP:
             base.pop(k, None)
@@ -404,6 +584,7 @@ _DROP = object()
 
 # ---- the cases ---------------------------------------------------------------------------------
 
+
 @dataclass
 class Spec:
     id: str
@@ -416,24 +597,49 @@ CASES: list[Callable[[], Spec]] = []
 NOT_CHECKED = dict.fromkeys(reader.FACES, "not_checked")
 
 
-def answer(decision: str, reason: str, w: Writer | None, faces: dict[str, str] | None = None,
-           judged: int | None = None, without: int = 0) -> dict[str, Any]:
+def answer(
+    decision: str,
+    reason: str,
+    w: Writer | None,
+    faces: dict[str, str] | None = None,
+    judged: int | None = None,
+    without: int = 0,
+) -> dict[str, Any]:
     if w is None:
-        return {"decision": decision, "reason": reason, "faces": dict(NOT_CHECKED), "judgedLines": 0,
-                "namedWithoutDecision": 0}
+        return {
+            "decision": decision,
+            "reason": reason,
+            "faces": dict(NOT_CHECKED),
+            "judgedLines": 0,
+            "namedWithoutDecision": 0,
+        }
     status = dict.fromkeys(reader.FACES, "verified")
     if decision == reader.DENY and reason in sum(reader.FACE_CODES.values(), ()):
         face = next(f for f, codes in reader.FACE_CODES.items() if reason in codes)
         status[face] = "failed"
     status.update(faces or {})
-    return {"decision": decision, "reason": reason, "faces": status,
-            "judgedLines": len(w.lines) if judged is None else judged, "namedWithoutDecision": without}
+    return {
+        "decision": decision,
+        "reason": reason,
+        "faces": status,
+        "judgedLines": len(w.lines) if judged is None else judged,
+        "namedWithoutDecision": without,
+    }
 
 
-def files(w: Writer, *, t: dict[str, Any] | None = None, lists: Any = None, journal: bytes | None = None,
-          opened: Any = None, no_lists: bool = False) -> dict[str, bytes]:
-    out = {"journal.jsonl": w.journal() if journal is None else journal,
-           "trust.json": _json(trust() if t is None else t)}
+def files(
+    w: Writer,
+    *,
+    t: dict[str, Any] | None = None,
+    lists: Any = None,
+    journal: bytes | None = None,
+    opened: Any = None,
+    no_lists: bool = False,
+) -> dict[str, bytes]:
+    out = {
+        "journal.jsonl": w.journal() if journal is None else journal,
+        "trust.json": _json(trust() if t is None else t),
+    }
     if not no_lists:
         out["lists.json"] = _json(w.lists if lists is None else lists)
     if opened is not None:
@@ -470,26 +676,49 @@ def two_lists(w: Writer) -> None:
 def allow_two_lists() -> Spec:
     w = Writer("allow-two-lists")
     two_lists(w)
-    return Spec(w.name, "control: calls before and after each begin and install of two lists, none for a revoked subject",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "control: calls before and after each begin and install of two lists, none for a revoked "
+        "subject",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
 def allow_sealed_opened() -> Spec:
     w = Writer("allow-sealed-opened-by-disclosures", sealed=True)
     two_lists(w)
-    return Spec(w.name, "the sealed form of the two-list control, with a disclosure of each decision's subjects and intent; no subject key or ciphertext is in the case, so the disclosures still open it after the keys are destroyed",
-                answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}), files(w))
+    return Spec(
+        w.name,
+        "the sealed form of the two-list control, with a disclosure of each decision's subjects "
+        "and intent; no subject key or ciphertext is in the case, so the disclosures still open "
+        "it after the keys are destroyed",
+        answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}),
+        files(w),
+    )
 
 
 @case
 def not_established_sealed() -> Spec:
     w = Writer("not-established-sealed-without-disclosures", sealed=True, disclose=False)
     two_lists(w)
-    return Spec(w.name, "the sealed control with no disclosures: the faces that read subjects or action ids are not checked",
-                answer("not_established", "faces_not_checked", w,
-                       {"admission": "not_checked", "currency": "not_checked",
-                        "agent_subject": "not_applicable"}), files(w))
+    return Spec(
+        w.name,
+        "the sealed control with no disclosures: the faces that read subjects or action ids are "
+        "not checked",
+        answer(
+            "not_established",
+            "faces_not_checked",
+            w,
+            {
+                "admission": "not_checked",
+                "currency": "not_checked",
+                "agent_subject": "not_applicable",
+            },
+        ),
+        files(w),
+    )
 
 
 @case
@@ -499,9 +728,18 @@ def deny_sealed_currency() -> Spec:
     w.install(1)
     d = w.decision("call-01", ["agent-b"], digest="sha256:" + "0" * 64)
     w.outcome(d, "call-01", committed=1)
-    return Spec(w.name, "a sealed journal with no disclosures whose admission-time list digest is not the chain's: a checked face failed, so deny wins",
-                answer("deny", "list_digest_not_in_chain", w,
-                       {"admission": "not_checked", "agent_subject": "not_applicable"}), files(w))
+    return Spec(
+        w.name,
+        "a sealed journal with no disclosures whose admission-time list digest is not the "
+        "chain's: a checked face failed, so deny wins",
+        answer(
+            "deny",
+            "list_digest_not_in_chain",
+            w,
+            {"admission": "not_checked", "agent_subject": "not_applicable"},
+        ),
+        files(w),
+    )
 
 
 @case
@@ -513,8 +751,13 @@ def allow_withheld_named() -> Spec:
     w.begin(2, ["call-01"])
     w.outcome(d, "call-01", committed=1, in_flight=2)
     w.install(2, ["call-01"])
-    return Spec(w.name, "agent-a's call is in flight when list 2 begins: the begin names it and its outcome is withheld",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "agent-a's call is in flight when list 2 begins: the begin names it and its outcome is "
+        "withheld",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -524,8 +767,13 @@ def allow_refused_after_begin() -> Spec:
     w.install(1)
     w.begin(2)
     w.decision("call-01", ["agent-a"], forwarded=False, block="refusal", seq=1)
-    return Spec(w.name, "a call for agent-a after list 2 begins is refused by the gate: a refusal is never a forward",
-                answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}), files(w))
+    return Spec(
+        w.name,
+        "a call for agent-a after list 2 begins is refused by the gate: a refusal is never a "
+        "forward",
+        answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}),
+        files(w),
+    )
 
 
 @case
@@ -537,8 +785,13 @@ def allow_pending_other_subject() -> Spec:
     d = w.decision("call-01", ["agent-b"])
     w.outcome(d, "call-01", committed=1)
     w.install(2)
-    return Spec(w.name, "agent-b, whom list 2 does not revoke, is admitted and committed under list 1 while list 2 is pending",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "agent-b, whom list 2 does not revoke, is admitted and committed under list 1 while list "
+        "2 is pending",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -549,8 +802,13 @@ def allow_named_late_unforwarded() -> Spec:
     w.begin(2, ["call-01"])
     w.decision("call-01", ["agent-a"], forwarded=False, block="refusal", seq=1)
     w.install(2, ["call-01"])
-    return Spec(w.name, "a call admitted before the begin and named by it reaches its decision line after it, unforwarded",
-                answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}), files(w))
+    return Spec(
+        w.name,
+        "a call admitted before the begin and named by it reaches its decision line after it, "
+        "unforwarded",
+        answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}),
+        files(w),
+    )
 
 
 @case
@@ -562,8 +820,13 @@ def allow_named_without_decision() -> Spec:
     w.install(2, ["call-09"])
     d = w.decision("call-01", ["agent-b"], seq=2)
     w.outcome(d, "call-01", committed=2)
-    return Spec(w.name, "a begin names a call that never got a decision line (its decision failed to write): reported as a count, never a failure",
-                answer("allow", reader.ALLOWED_REASON, w, without=1), files(w))
+    return Spec(
+        w.name,
+        "a begin names a call that never got a decision line (its decision failed to write): "
+        "reported as a count, never a failure",
+        answer("allow", reader.ALLOWED_REASON, w, without=1),
+        files(w),
+    )
 
 
 @case
@@ -575,8 +838,12 @@ def allow_outcome_before_begin_in_flight() -> Spec:
     w.outcome(d, "call-01", committed=1, in_flight=2)
     w.begin(2, ["call-01"])
     w.install(2, ["call-01"])
-    return Spec(w.name, "a named call's outcome stands before the begin line and already carries in_flight",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "a named call's outcome stands before the begin line and already carries in_flight",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -588,8 +855,13 @@ def allow_outcome_before_begin_relayed() -> Spec:
     w.outcome(d, "call-01", committed=1)
     w.begin(2, ["call-01"])
     w.install(2, ["call-01"])
-    return Spec(w.name, "a named call's outcome stands before the begin line and was relayed: the relay may have raced the mark, so no obligation",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "a named call's outcome stands before the begin line and was relayed: the relay may have "
+        "raced the mark, so no obligation",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -598,8 +870,13 @@ def allow_refusal_no_list() -> Spec:
     w.decision("call-01", ["agent-a"], forwarded=False, block="refusal", seq=None)
     w.begin(1)
     w.install(1)
-    return Spec(w.name, "a call refused by the gate before any list is installed names no list: refusals are exempt from list_not_journalled",
-                answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}), files(w))
+    return Spec(
+        w.name,
+        "a call refused by the gate before any list is installed names no list: refusals are "
+        "exempt from list_not_journalled",
+        answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}),
+        files(w),
+    )
 
 
 @case
@@ -611,8 +888,13 @@ def allow_order_converse() -> Spec:
     w.outcome(d, "call-01", committed=1, at=61)
     w.begin(2, at=30)
     w.install(2, at=31)
-    return Spec(w.name, "recorded_at puts agent-a's call after the begin of list 2, the line order before it: order is the line, so allow",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "recorded_at puts agent-a's call after the begin of list 2, the line order before it: "
+        "order is the line, so allow",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -623,8 +905,13 @@ def deny_order() -> Spec:
     w.begin(2, at=60)
     d = w.decision("call-01", ["agent-a"], at=30)
     w.outcome(d, "call-01", committed=1, at=31)
-    return Spec(w.name, "recorded_at puts agent-a's forward before the begin of list 2, the line order after it: order is the line, so deny",
-                answer("deny", "forwarded_after_revocation", w), files(w))
+    return Spec(
+        w.name,
+        "recorded_at puts agent-a's forward before the begin of list 2, the line order after it: "
+        "order is the line, so deny",
+        answer("deny", "forwarded_after_revocation", w),
+        files(w),
+    )
 
 
 @case
@@ -636,8 +923,13 @@ def allow_committed_current() -> Spec:
     w.install(2)
     d = w.decision("call-01", ["agent-b"], seq=1)
     w.outcome(d, "call-01", committed=2)
-    return Spec(w.name, "agent-b is admitted under list 1 and waits; list 2 (agent-a only) installs; the forward commits under list 2",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "agent-b is admitted under list 1 and waits; list 2 (agent-a only) installs; the forward "
+        "commits under list 2",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -649,8 +941,13 @@ def allow_held_before_release() -> Spec:
     d = w.decision("call-01", ["agent-a"], seq=1)
     w.outcome(d, "call-01", released=False, before=2)
     w.install(2, ["call-01"])
-    return Spec(w.name, "agent-a's call is admitted under list 1, named by the begin of list 2, signed forwarded after it, and held: its outcome says it was never released, before list 2",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "agent-a's call is admitted under list 1, named by the begin of list 2, signed forwarded "
+        "after it, and held: its outcome says it was never released, before list 2",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -661,8 +958,12 @@ def deny_held_no_outcome() -> Spec:
     w.begin(2, ["call-01"])
     w.decision("call-01", ["agent-a"], seq=1)
     w.install(2, ["call-01"])
-    return Spec(w.name, "the held-forward trace with no outcome: nothing shows the forward was held",
-                answer("deny", "forwarded_after_revocation", w), files(w))
+    return Spec(
+        w.name,
+        "the held-forward trace with no outcome: nothing shows the forward was held",
+        answer("deny", "forwarded_after_revocation", w),
+        files(w),
+    )
 
 
 @case
@@ -674,8 +975,12 @@ def deny_forward_after_begin() -> Spec:
     d = w.decision("call-01", ["agent-a"])
     w.outcome(d, "call-01", committed=1)
     w.install(2)
-    return Spec(w.name, "agent-a is forwarded after list 2, which revokes it, begins and before it installs",
-                answer("deny", "forwarded_after_revocation", w), files(w))
+    return Spec(
+        w.name,
+        "agent-a is forwarded after list 2, which revokes it, begins and before it installs",
+        answer("deny", "forwarded_after_revocation", w),
+        files(w),
+    )
 
 
 @case
@@ -687,9 +992,12 @@ def deny_forward_after_install() -> Spec:
     w.install(2)
     d = w.decision("call-01", ["agent-a"], seq=2)
     w.outcome(d, "call-01", committed=2)
-    return Spec(w.name, "agent-a is forwarded under list 2, which revokes it, after list 2 installs",
-                answer("deny", "forwarded_after_revocation", w,
-                       {"currency": "failed"}), files(w))
+    return Spec(
+        w.name,
+        "agent-a is forwarded under list 2, which revokes it, after list 2 installs",
+        answer("deny", "forwarded_after_revocation", w, {"currency": "failed"}),
+        files(w),
+    )
 
 
 @case
@@ -701,8 +1009,13 @@ def deny_unfounded_revokes_nothing() -> Spec:
     d = w.decision("call-01", ["agent-b"], seq=1)
     w.outcome(d, "call-01", released=False, before=2)
     w.install(2)
-    return Spec(w.name, "an outcome says list 2 refused agent-b's call before release, but list 2 revokes only agent-a",
-                answer("deny", "release_refusal_unfounded", w), files(w))
+    return Spec(
+        w.name,
+        "an outcome says list 2 refused agent-b's call before release, but list 2 revokes only "
+        "agent-a",
+        answer("deny", "release_refusal_unfounded", w),
+        files(w),
+    )
 
 
 @case
@@ -714,8 +1027,13 @@ def deny_unfounded_begin_after() -> Spec:
     w.outcome(d, "call-01", released=False, before=2)
     w.begin(2, ["call-01"])
     w.install(2, ["call-01"])
-    return Spec(w.name, "an outcome says list 2 refused the call before release, but list 2's begin record comes after the outcome",
-                answer("deny", "release_refusal_unfounded", w), files(w))
+    return Spec(
+        w.name,
+        "an outcome says list 2 refused the call before release, but list 2's begin record comes "
+        "after the outcome",
+        answer("deny", "release_refusal_unfounded", w),
+        files(w),
+    )
 
 
 @case
@@ -727,8 +1045,13 @@ def deny_relayed() -> Spec:
     w.begin(2, ["call-01"])
     w.outcome(d, "call-01", committed=1)
     w.install(2, ["call-01"])
-    return Spec(w.name, "list 2's begin names agent-a's call in flight, and its outcome after the begin was released with no in_flight",
-                answer("deny", "relayed_after_revocation", w), files(w))
+    return Spec(
+        w.name,
+        "list 2's begin names agent-a's call in flight, and its outcome after the begin was "
+        "released with no in_flight",
+        answer("deny", "relayed_after_revocation", w),
+        files(w),
+    )
 
 
 @case
@@ -740,8 +1063,13 @@ def deny_not_named() -> Spec:
     w.begin(2)
     w.outcome(d, "call-01", committed=1, in_flight=2)
     w.install(2)
-    return Spec(w.name, "agent-a's call is forwarded and has no outcome when list 2 begins, and the begin does not name it",
-                answer("deny", "in_flight_not_named", w), files(w))
+    return Spec(
+        w.name,
+        "agent-a's call is forwarded and has no outcome when list 2 begins, and the begin does "
+        "not name it",
+        answer("deny", "in_flight_not_named", w),
+        files(w),
+    )
 
 
 @case
@@ -751,8 +1079,12 @@ def deny_digest_admission() -> Spec:
     w.install(1)
     d = w.decision("call-01", ["agent-b"], digest="sha256:" + "0" * 64)
     w.outcome(d, "call-01", committed=1)
-    return Spec(w.name, "a forwarded call names list 1 with a digest that is not the chain's",
-                answer("deny", "list_digest_not_in_chain", w), files(w))
+    return Spec(
+        w.name,
+        "a forwarded call names list 1 with a digest that is not the chain's",
+        answer("deny", "list_digest_not_in_chain", w),
+        files(w),
+    )
 
 
 @case
@@ -762,8 +1094,12 @@ def deny_digest_committed() -> Spec:
     w.install(1)
     d = w.decision("call-01", ["agent-b"])
     w.outcome(d, "call-01", committed=1, committed_digest="sha256:" + "1" * 64)
-    return Spec(w.name, "an outcome's committed_under names list 1 with a digest that is not the chain's",
-                answer("deny", "list_digest_not_in_chain", w), files(w))
+    return Spec(
+        w.name,
+        "an outcome's committed_under names list 1 with a digest that is not the chain's",
+        answer("deny", "list_digest_not_in_chain", w),
+        files(w),
+    )
 
 
 @case
@@ -774,8 +1110,12 @@ def deny_superseded() -> Spec:
         w.install(seq)
     d = w.decision("call-01", ["agent-c"], seq=3)
     w.outcome(d, "call-01", committed=2)
-    return Spec(w.name, "list 3 is installed before the decision, and the outcome is committed under list 2",
-                answer("deny", "committed_under_superseded_list", w), files(w))
+    return Spec(
+        w.name,
+        "list 3 is installed before the decision, and the outcome is committed under list 2",
+        answer("deny", "committed_under_superseded_list", w),
+        files(w),
+    )
 
 
 @case
@@ -787,8 +1127,12 @@ def deny_revoking_list() -> Spec:
     w.begin(2, ["call-01"])
     w.outcome(d, "call-01", committed=2, in_flight=2)
     w.install(2, ["call-01"])
-    return Spec(w.name, "an outcome says the gate committed agent-a's call under list 2, which revokes agent-a",
-                answer("deny", "committed_under_revoking_list", w), files(w))
+    return Spec(
+        w.name,
+        "an outcome says the gate committed agent-a's call under list 2, which revokes agent-a",
+        answer("deny", "committed_under_revoking_list", w),
+        files(w),
+    )
 
 
 @case
@@ -798,8 +1142,12 @@ def deny_not_journalled() -> Spec:
     w.install(1)
     d = w.decision("call-01", ["agent-c"], seq=2)
     w.outcome(d, "call-01", committed=2)
-    return Spec(w.name, "a forwarded call names list 2 and no revocation record of list 2 stands before it",
-                answer("deny", "list_not_journalled", w), files(w))
+    return Spec(
+        w.name,
+        "a forwarded call names list 2 and no revocation record of list 2 stands before it",
+        answer("deny", "list_not_journalled", w),
+        files(w),
+    )
 
 
 @case
@@ -811,8 +1159,12 @@ def deny_not_journalled_after() -> Spec:
     w.outcome(d, "call-01", committed=1)
     w.begin(2)
     w.install(2)
-    return Spec(w.name, "list 2's records stand after the decision that names list 2",
-                answer("deny", "list_not_journalled", w), files(w))
+    return Spec(
+        w.name,
+        "list 2's records stand after the decision that names list 2",
+        answer("deny", "list_not_journalled", w),
+        files(w),
+    )
 
 
 LATENCY_LISTS = chain((f"{DAY}T09:00:00Z", []), (f"{DAY}T10:00:00Z", [("agent", "agent-a")]))
@@ -826,8 +1178,13 @@ def deny_not_applied() -> Spec:
     for n, at in ((1, 7200), (2, 10800)):
         d = w.decision(f"call-0{n}", ["agent-a"], at=at)
         w.outcome(d, f"call-0{n}", committed=1, at=at + 1)
-    return Spec(w.name, "list 2 (agent-a) is issued at 10:00 with a 300 second bound; agent-a is forwarded at 11:00 and 12:00 under list 1 and no record of list 2 stands",
-                answer("deny", "list_not_applied", w), files(w, t=trust(maxApplySeconds=300)))
+    return Spec(
+        w.name,
+        "list 2 (agent-a) is issued at 10:00 with a 300 second bound; agent-a is forwarded at "
+        "11:00 and 12:00 under list 1 and no record of list 2 stands",
+        answer("deny", "list_not_applied", w),
+        files(w, t=trust(maxApplySeconds=300)),
+    )
 
 
 @case
@@ -837,13 +1194,21 @@ def allow_applied_in_bound() -> Spec:
     w.install(1, at=11)
     d = w.decision("call-01", ["agent-a"], at=3840)
     w.outcome(d, "call-01", committed=1, at=3841)
-    return Spec(w.name, "the same, with agent-a forwarded at 10:04, inside the bound",
-                answer("allow", reader.ALLOWED_REASON, w), files(w, t=trust(maxApplySeconds=300)))
+    return Spec(
+        w.name,
+        "the same, with agent-a forwarded at 10:04, inside the bound",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w, t=trust(maxApplySeconds=300)),
+    )
 
 
 @case
 def allow_later_record() -> Spec:
-    lists = chain((f"{DAY}T09:00:00Z", []), (f"{DAY}T10:00:00Z", [("agent", "agent-a")]), (f"{DAY}T10:30:00Z", []))
+    lists = chain(
+        (f"{DAY}T09:00:00Z", []),
+        (f"{DAY}T10:00:00Z", [("agent", "agent-a")]),
+        (f"{DAY}T10:30:00Z", []),
+    )
     w = Writer("allow-later-list-record-before-forward", lists=lists)
     w.begin(1, at=10)
     w.install(1, at=11)
@@ -853,8 +1218,12 @@ def allow_later_record() -> Spec:
     w.install(3, at=5402)
     d = w.decision("call-01", ["agent-b"], seq=3, at=7200)
     w.outcome(d, "call-01", committed=3, at=7201)
-    return Spec(w.name, "a record of a later list stands before the 11:00 forward, so list 2 was applied",
-                answer("allow", reader.ALLOWED_REASON, w), files(w, t=trust(maxApplySeconds=300)))
+    return Spec(
+        w.name,
+        "a record of a later list stands before the 11:00 forward, so list 2 was applied",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w, t=trust(maxApplySeconds=300)),
+    )
 
 
 @case
@@ -864,8 +1233,12 @@ def deny_omit_agent() -> Spec:
     w.install(1)
     d = w.decision("call-01", ["agent-z"], client="agent-a")
     w.outcome(d, "call-01", committed=1)
-    return Spec(w.name, "the principals block names agent-a and the call's subjects name agent-z",
-                answer("deny", "subjects_omit_agent", w), files(w))
+    return Spec(
+        w.name,
+        "the principals block names agent-a and the call's subjects name agent-z",
+        answer("deny", "subjects_omit_agent", w),
+        files(w),
+    )
 
 
 @case
@@ -875,8 +1248,13 @@ def allow_sealed_omit_agent() -> Spec:
     w.install(1)
     d = w.decision("call-01", ["agent-z"], client="agent-a")
     w.outcome(d, "call-01", committed=1)
-    return Spec(w.name, "the sealed twin of the agent-subject deny: the agent is a pseudonym there, so the check is not applicable and the other faces decide",
-                answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}), files(w))
+    return Spec(
+        w.name,
+        "the sealed twin of the agent-subject deny: the agent is a pseudonym there, so the check "
+        "is not applicable and the other faces decide",
+        answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}),
+        files(w),
+    )
 
 
 @case
@@ -886,8 +1264,13 @@ def deny_omit_agent_profile() -> Spec:
     w.install(1)
     d = w.decision("call-01", ["tenant-principal"], client="agent-a")
     w.outcome(d, "call-01", committed=1)
-    return Spec(w.name, "a tenant with no identity profile whose principals block still names agent-a, while subjects name only the configured principal",
-                answer("deny", "subjects_omit_agent", w), files(w))
+    return Spec(
+        w.name,
+        "a tenant with no identity profile whose principals block still names agent-a, while "
+        "subjects name only the configured principal",
+        answer("deny", "subjects_omit_agent", w),
+        files(w),
+    )
 
 
 @case
@@ -897,8 +1280,13 @@ def allow_no_agent_member() -> Spec:
     w.install(1)
     d = w.decision("call-01", ["tenant-principal"], client=None)
     w.outcome(d, "call-01", committed=1)
-    return Spec(w.name, "no principals block: the subjects name the tenant's configured principal and the agent check does not apply",
-                answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}), files(w))
+    return Spec(
+        w.name,
+        "no principals block: the subjects name the tenant's configured principal and the agent "
+        "check does not apply",
+        answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}),
+        files(w),
+    )
 
 
 @case
@@ -908,8 +1296,13 @@ def allow_empty_client() -> Spec:
     w.install(1)
     d = w.decision("call-01", ["tenant-principal"], client="")
     w.outcome(d, "call-01", committed=1)
-    return Spec(w.name, "an empty clientId: the gateway falls back to its configured principal and the agent check does not apply",
-                answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}), files(w))
+    return Spec(
+        w.name,
+        "an empty clientId: the gateway falls back to its configured principal and the agent "
+        "check does not apply",
+        answer("allow", reader.ALLOWED_REASON, w, {"agent_subject": "not_applicable"}),
+        files(w),
+    )
 
 
 @case
@@ -918,8 +1311,12 @@ def deny_unbound() -> Spec:
     w.begin(1)
     w.install(1)
     w.outcome("2" * 64, "call-01", committed=1)
-    return Spec(w.name, "an outcome binds a digest that names no earlier decision line",
-                answer("deny", "outcome_unbound", w, {"agent_subject": "not_applicable"}), files(w))
+    return Spec(
+        w.name,
+        "an outcome binds a digest that names no earlier decision line",
+        answer("deny", "outcome_unbound", w, {"agent_subject": "not_applicable"}),
+        files(w),
+    )
 
 
 @case
@@ -931,8 +1328,12 @@ def deny_without_forward() -> Spec:
     d = w.decision("call-01", ["agent-a"], forwarded=False, verdict="block")
     w.outcome(d, "call-01", committed=1)
     w.install(2)
-    return Spec(w.name, "an outcome confirmed_applied for an unforwarded decision of a revoked subject",
-                answer("deny", "outcome_without_forward", w), files(w))
+    return Spec(
+        w.name,
+        "an outcome confirmed_applied for an unforwarded decision of a revoked subject",
+        answer("deny", "outcome_without_forward", w),
+        files(w),
+    )
 
 
 @case
@@ -943,8 +1344,9 @@ def deny_repeated() -> Spec:
     d = w.decision("call-01", ["agent-b"])
     w.outcome(d, "call-01", committed=1)
     w.outcome(d, "call-01", committed=1)
-    return Spec(w.name, "a second outcome for one decision",
-                answer("deny", "outcome_repeated", w), files(w))
+    return Spec(
+        w.name, "a second outcome for one decision", answer("deny", "outcome_repeated", w), files(w)
+    )
 
 
 KEY_LISTS = chain((f"{DAY}T09:00:00Z", []), (f"{DAY}T09:10:00Z", [("key", JOURNAL_KEY.kid)]))
@@ -959,8 +1361,12 @@ def deny_signer_revoked() -> Spec:
     w.install(2)
     d = w.decision("call-01", ["agent-b"], seq=2)
     w.outcome(d, "call-01", committed=2)
-    return Spec(w.name, "list 2 revokes the journal key and installs; the next line is still signed by it",
-                answer("deny", "signer_key_revoked", w), files(w))
+    return Spec(
+        w.name,
+        "list 2 revokes the journal key and installs; the next line is still signed by it",
+        answer("deny", "signer_key_revoked", w),
+        files(w),
+    )
 
 
 @case
@@ -972,8 +1378,13 @@ def allow_signer_before_install() -> Spec:
     w.outcome(d, "call-01", committed=1)
     w.begin(2)
     w.install(2)
-    return Spec(w.name, "list 2 revokes the journal key; every line, the install record included, stands before the install takes effect",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "list 2 revokes the journal key; every line, the install record included, stands before "
+        "the install takes effect",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -985,8 +1396,13 @@ def deny_two_faces() -> Spec:
     w.install(2)
     d = w.decision("call-01", ["agent-a"], seq=2, digest="sha256:" + "3" * 64)
     w.outcome(d, "call-01", committed=2)
-    return Spec(w.name, "one line fails currency (a digest not in the chain) and admission (agent-a after list 2): the currency code, earlier in face order",
-                answer("deny", "list_digest_not_in_chain", w, {"admission": "failed"}), files(w))
+    return Spec(
+        w.name,
+        "one line fails currency (a digest not in the chain) and admission (agent-a after list "
+        "2): the currency code, earlier in face order",
+        answer("deny", "list_digest_not_in_chain", w, {"admission": "failed"}),
+        files(w),
+    )
 
 
 @case
@@ -998,8 +1414,12 @@ def allow_unnamed_earlier_outcome() -> Spec:
     w.outcome(d, "call-01", committed=1)
     w.begin(2)
     w.install(2)
-    return Spec(w.name, "agent-a's call finished before list 2 began, so its begin owes it no name",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "agent-a's call finished before list 2 began, so its begin owes it no name",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -1010,8 +1430,13 @@ def allow_verdict_allow_unforwarded() -> Spec:
     w.begin(2)
     w.decision("call-01", ["agent-a"], forwarded=False, verdict="allow")
     w.install(2)
-    return Spec(w.name, "an evaluator allowed agent-a's call after list 2 began, and the gateway did not forward it",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "an evaluator allowed agent-a's call after list 2 began, and the gateway did not forward "
+        "it",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -1023,8 +1448,13 @@ def deny_verdict_block_forwarded() -> Spec:
     d = w.decision("call-01", ["agent-a"], forwarded=True, verdict="block")
     w.outcome(d, "call-01", committed=1)
     w.install(2)
-    return Spec(w.name, "a decision whose verdict reads block but was forwarded, for agent-a after list 2 began: forwarding is what is judged",
-                answer("deny", "forwarded_after_revocation", w), files(w))
+    return Spec(
+        w.name,
+        "a decision whose verdict reads block but was forwarded, for agent-a after list 2 began: "
+        "forwarding is what is judged",
+        answer("deny", "forwarded_after_revocation", w),
+        files(w),
+    )
 
 
 @case
@@ -1039,8 +1469,12 @@ def allow_superseding_begin() -> Spec:
     w.outcome(d1, "call-01", committed=1, in_flight=3)
     w.outcome(d2, "call-02", committed=1, in_flight=3)
     w.install(3, ["call-01", "call-02"])
-    return Spec(w.name, "list 3 begins while list 2 is pending; its begin names list 2's victim as well as its own",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "list 3 begins while list 2 is pending; its begin names list 2's victim as well as its own",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -1051,8 +1485,13 @@ def allow_retry() -> Spec:
     w.decision("call-01", ["agent-b"], forwarded=False, verdict="block")
     d = w.decision("call-01", ["agent-b"])
     w.outcome(d, "call-01", committed=1)
-    return Spec(w.name, "a call refused then retried under the same action id: the outcome binds the second decision by its digest",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "a call refused then retried under the same action id: the outcome binds the second "
+        "decision by its digest",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -1063,8 +1502,13 @@ def allow_unforwarded_ungated_decision() -> Spec:
     w.decision("call-01", ["agent-b"], forwarded=False, block="none")
     d = w.decision("call-02", ["agent-b"])
     w.outcome(d, "call-02", committed=1)
-    return Spec(w.name, "a call refused before the gate is asked carries no revocation block in a gated journal; it was never forwarded",
-                answer("allow", reader.ALLOWED_REASON, w), files(w))
+    return Spec(
+        w.name,
+        "a call refused before the gate is asked carries no revocation block in a gated journal; "
+        "it was never forwarded",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w),
+    )
 
 
 @case
@@ -1074,8 +1518,13 @@ def deny_mixed_gating() -> Spec:
     w.install(1)
     d = w.decision("call-01", ["agent-b"], block="none")
     w.outcome(d, "call-01")
-    return refusal(w.name, "a gated journal with a forwarded decision that carries no revocation block", "deny",
-                   "record_malformed:revocation", files(w))
+    return refusal(
+        w.name,
+        "a gated journal with a forwarded decision that carries no revocation block",
+        "deny",
+        "record_malformed:revocation",
+        files(w),
+    )
 
 
 @case
@@ -1083,8 +1532,14 @@ def ungated() -> Spec:
     w = Writer("not-established-journal-not-gated")
     d = w.decision("call-01", ["agent-b"], block="none")
     w.outcome(d, "call-01")
-    return refusal(w.name, "no decision carries a revocation block and no revocation record stands: the gateway claimed no revocation enforcement",
-                   "not_established", "journal_not_gated", files(w))
+    return refusal(
+        w.name,
+        "no decision carries a revocation block and no revocation record stands: the gateway "
+        "claimed no revocation enforcement",
+        "not_established",
+        "journal_not_gated",
+        files(w),
+    )
 
 
 @case
@@ -1099,8 +1554,13 @@ def deny_opened_forged() -> Spec:
         if disclosure["path"] == "revocation.subjects":
             disclosure["value"] = subjects(["agent-q"])
             disclosure["fieldKey"] = _sha(b"forged field key")
-    return refusal(w.name, "a disclosure of a decision's subjects with a forged field key", "deny",
-                   "opened_subjects_not_committed", files(w, opened=forged))
+    return refusal(
+        w.name,
+        "a disclosure of a decision's subjects with a forged field key",
+        "deny",
+        "opened_subjects_not_committed",
+        files(w, opened=forged),
+    )
 
 
 @case
@@ -1111,16 +1571,26 @@ def deny_torn_after_violation() -> Spec:
     w.begin(2)
     d = w.decision("call-01", ["agent-a"])
     w.outcome(d, "call-01", committed=1)
-    return Spec(w.name, "a forward of agent-a after list 2 began, then a partial line: a deny in the complete lines is the verdict",
-                answer("deny", "forwarded_after_revocation", w), files(w, journal=w.journal() + w.lines[0][:40]))
+    return Spec(
+        w.name,
+        "a forward of agent-a after list 2 began, then a partial line: a deny in the complete "
+        "lines is the verdict",
+        answer("deny", "forwarded_after_revocation", w),
+        files(w, journal=w.journal() + w.lines[0][:40]),
+    )
 
 
 @case
 def torn_tail() -> Spec:
     w = Writer("not-established-torn-tail")
     two_lists(w)
-    return Spec(w.name, "the two-list control followed by a partial line: the complete lines pass, the tail is not established",
-                answer("not_established", "torn_tail", w), files(w, journal=w.journal() + w.lines[0][:40]))
+    return Spec(
+        w.name,
+        "the two-list control followed by a partial line: the complete lines pass, the tail is "
+        "not established",
+        answer("not_established", "torn_tail", w),
+        files(w, journal=w.journal() + w.lines[0][:40]),
+    )
 
 
 @case
@@ -1131,8 +1601,13 @@ def allow_pinned_head() -> Spec:
     head = {"count": count, "sha256": _sha(w.lines[-1])}
     d = w.decision("call-04", ["agent-a"], seq=2)
     w.outcome(d, "call-04", committed=2)
-    return Spec(w.name, "a head pinned from outside covers the control; a forward of agent-a after it is reported as tail, not judged",
-                answer("allow", reader.ALLOWED_REASON, w, judged=count), files(w, t=trust(journalHead=head)))
+    return Spec(
+        w.name,
+        "a head pinned from outside covers the control; a forward of agent-a after it is reported "
+        "as tail, not judged",
+        answer("allow", reader.ALLOWED_REASON, w, judged=count),
+        files(w, t=trust(journalHead=head)),
+    )
 
 
 @case
@@ -1140,8 +1615,13 @@ def deny_truncated() -> Spec:
     w = Writer("deny-journal-truncated")
     two_lists(w)
     head = {"count": len(w.lines) + 2, "sha256": _sha(b"a later line")}
-    return refusal(w.name, "the pinned head counts more lines than the journal holds", "deny", "journal_truncated",
-                   files(w, t=trust(journalHead=head)))
+    return refusal(
+        w.name,
+        "the pinned head counts more lines than the journal holds",
+        "deny",
+        "journal_truncated",
+        files(w, t=trust(journalHead=head)),
+    )
 
 
 @case
@@ -1149,8 +1629,13 @@ def deny_truncated_hash() -> Spec:
     w = Writer("deny-journal-truncated-head-digest")
     two_lists(w)
     head = {"count": len(w.lines), "sha256": _sha(w.lines[-2])}
-    return refusal(w.name, "the pinned head's count matches but its digest is not the hash of that line", "deny",
-                   "journal_truncated", files(w, t=trust(journalHead=head)))
+    return refusal(
+        w.name,
+        "the pinned head's count matches but its digest is not the hash of that line",
+        "deny",
+        "journal_truncated",
+        files(w, t=trust(journalHead=head)),
+    )
 
 
 @case
@@ -1160,8 +1645,13 @@ def deny_committed_missing() -> Spec:
     w.install(1)
     d = w.decision("call-01", ["agent-b"])
     w.outcome(d, "call-01")
-    return refusal(w.name, "a released outcome in a gated journal with no committed_under", "deny",
-                   "record_malformed:committed_under", files(w))
+    return refusal(
+        w.name,
+        "a released outcome in a gated journal with no committed_under",
+        "deny",
+        "record_malformed:committed_under",
+        files(w),
+    )
 
 
 @case
@@ -1176,8 +1666,13 @@ def deny_before_release_on_released() -> Spec:
         p["revocation"] = {"before_release": True, "list_seq": 2}
 
     w.outcome(d, "call-01", committed=1, edit=both)
-    return refusal(w.name, "a released outcome that also carries a before_release block", "deny",
-                   "record_malformed:revocation.before_release", files(w))
+    return refusal(
+        w.name,
+        "a released outcome that also carries a before_release block",
+        "deny",
+        "record_malformed:revocation.before_release",
+        files(w),
+    )
 
 
 @case
@@ -1185,16 +1680,27 @@ def behind() -> Spec:
     w = Writer("not-established-chain-behind-journal")
     two_lists(w)
     w.begin(3)
-    return refusal(w.name, "the journal holds a record of list 3 and the supplied chain stops at list 2: the auditor's input is stale",
-                   "not_established", "revocation_chain_behind_journal", files(w, lists=w.lists[:2]))
+    return refusal(
+        w.name,
+        "the journal holds a record of list 3 and the supplied chain stops at list 2: the "
+        "auditor's input is stale",
+        "not_established",
+        "revocation_chain_behind_journal",
+        files(w, lists=w.lists[:2]),
+    )
 
 
 @case
 def not_pinned() -> Spec:
     w = Writer("not-established-chain-not-pinned")
     two_lists(w)
-    return refusal(w.name, "no list chain is supplied", "not_established", "revocation_chain_not_pinned",
-                   files(w, no_lists=True))
+    return refusal(
+        w.name,
+        "no list chain is supplied",
+        "not_established",
+        "revocation_chain_not_pinned",
+        files(w, no_lists=True),
+    )
 
 
 @case
@@ -1203,8 +1709,13 @@ def chain_fails() -> Spec:
     two_lists(w)
     lists = copy.deepcopy(w.lists)
     lists[1]["body"]["entries"] = []
-    return refusal(w.name, "list 2 of the supplied chain was edited after signing", "not_established",
-                   "revocation_list_signature_unverified", files(w, lists=lists))
+    return refusal(
+        w.name,
+        "list 2 of the supplied chain was edited after signing",
+        "not_established",
+        "revocation_list_signature_unverified",
+        files(w, lists=lists),
+    )
 
 
 @case
@@ -1212,16 +1723,34 @@ def record_digest() -> Spec:
     w = Writer("deny-list-digest-not-in-chain-revocation-record")
     w.begin(1)
     w.install(1, digest="sha256:" + "4" * 64)
-    return refusal(w.name, "a revocation record names list 1 with a digest that is not the chain's", "deny",
-                   "list_digest_not_in_chain", files(w))
+    return refusal(
+        w.name,
+        "a revocation record names list 1 with a digest that is not the chain's",
+        "deny",
+        "list_digest_not_in_chain",
+        files(w),
+    )
 
 
-for _value, _label in ((_DROP, "absent"), (0, "zero"), (-1, "negative"), ("300", "string"), (True, "boolean")):
+for _value, _label in (
+    (_DROP, "absent"),
+    (0, "zero"),
+    (-1, "negative"),
+    ("300", "string"),
+    (True, "boolean"),
+):
+
     def _bound(value: Any = _value, label: str = _label) -> Spec:
         w = Writer(f"not-established-trust-max-apply-seconds-{label}")
         two_lists(w)
-        return refusal(w.name, f"trust.json's maxApplySeconds is {label}", "not_established",
-                       "trust_malformed:maxApplySeconds", files(w, t=trust(maxApplySeconds=value)))
+        return refusal(
+            w.name,
+            f"trust.json's maxApplySeconds is {label}",
+            "not_established",
+            "trust_malformed:maxApplySeconds",
+            files(w, t=trust(maxApplySeconds=value)),
+        )
+
     CASES.append(_bound)
 
 
@@ -1230,8 +1759,13 @@ def unverified() -> Spec:
     w = Writer("deny-record-signature-unverified")
     w.begin(1)
     w.install(1, key=OTHER_KEY)
-    return refusal(w.name, "line 2 is signed by a key the auditor does not pin", "deny", "record_signature_unverified",
-                   files(w))
+    return refusal(
+        w.name,
+        "line 2 is signed by a key the auditor does not pin",
+        "deny",
+        "record_signature_unverified",
+        files(w),
+    )
 
 
 def _unreadable(cid: str, edit: str, mangle: Callable[[bytes], bytes]) -> Callable[[], Spec]:
@@ -1240,58 +1774,131 @@ def _unreadable(cid: str, edit: str, mangle: Callable[[bytes], bytes]) -> Callab
         two_lists(w)
         lines = list(w.lines)
         lines[2] = mangle(lines[2])
-        return refusal(cid, edit, "not_established", "record_unreadable",
-                       files(w, journal=b"".join(x + b"\n" for x in lines)))
+        return refusal(
+            cid,
+            edit,
+            "not_established",
+            "record_unreadable",
+            files(w, journal=b"".join(x + b"\n" for x in lines)),
+        )
+
     return build
 
 
-CASES.append(_unreadable("not-established-record-unreadable-repeated-member",
-                         "line 3 names its payloadType twice",
-                         lambda b: b[:-1] + b',"payloadType":"application/vnd.in-toto+json"}'))
-CASES.append(_unreadable("not-established-record-unreadable-lone-surrogate",
-                         "line 3 carries a lone surrogate escape", lambda b: b[:-1] + b',"x":"\\ud800"}'))
-CASES.append(_unreadable("not-established-record-unreadable-non-finite-number",
-                         "line 3 carries NaN", lambda b: b[:-1] + b',"x":NaN}'))
-CASES.append(_unreadable("not-established-record-unreadable-nesting",
-                         "line 3 nests deeper than 64 levels", lambda b: b[:-1] + b',"x":' + b"[" * 70 + b"]" * 70 + b"}"))
-CASES.append(_unreadable("not-established-record-unreadable-blank-line",
-                         "line 3 is empty", lambda b: b""))
+CASES.append(
+    _unreadable(
+        "not-established-record-unreadable-repeated-member",
+        "line 3 names its payloadType twice",
+        lambda b: b[:-1] + b',"payloadType":"application/vnd.in-toto+json"}',
+    )
+)
+CASES.append(
+    _unreadable(
+        "not-established-record-unreadable-lone-surrogate",
+        "line 3 carries a lone surrogate escape",
+        lambda b: b[:-1] + b',"x":"\\ud800"}',
+    )
+)
+CASES.append(
+    _unreadable(
+        "not-established-record-unreadable-non-finite-number",
+        "line 3 carries NaN",
+        lambda b: b[:-1] + b',"x":NaN}',
+    )
+)
+CASES.append(
+    _unreadable(
+        "not-established-record-unreadable-nesting",
+        "line 3 nests deeper than 64 levels",
+        lambda b: b[:-1] + b',"x":' + b"[" * 70 + b"]" * 70 + b"}",
+    )
+)
+CASES.append(
+    _unreadable("not-established-record-unreadable-blank-line", "line 3 is empty", lambda b: b"")
+)
 
 
-def _typed(cid: str, edit: str, decision: str, reason: str, build: Callable[[Writer], None]) -> Callable[[], Spec]:
+def _typed(
+    cid: str, edit: str, decision: str, reason: str, build: Callable[[Writer], None]
+) -> Callable[[], Spec]:
     def make() -> Spec:
         w = Writer(cid)
         build(w)
         return refusal(cid, edit, decision, reason, files(w))
+
     return make
 
 
 def _urn(w: Writer) -> None:
     w.begin(1)
-    w.append(f"revocation.{TENANT}", w.digests[1][7:], {"record_kind": "revocation", "list_seq": 1,
-             "list_digest": w.digests[1], "label": reader.INSTALLED, "effect": EFFECT, "revoked_in_flight": []},
-             predicate_type=URN_CLEAR)
+    w.append(
+        f"revocation.{TENANT}",
+        w.digests[1][7:],
+        {
+            "record_kind": "revocation",
+            "list_seq": 1,
+            "list_digest": w.digests[1],
+            "label": reader.INSTALLED,
+            "effect": EFFECT,
+            "revoked_in_flight": [],
+        },
+        predicate_type=URN_CLEAR,
+    )
 
 
 def _case_variant(w: Writer) -> None:
-    w.begin(1, )
-    w.append(f"revocation.{TENANT}", w.digests[1][7:], {"record_kind": "revocation", "list_seq": 1,
-             "list_digest": w.digests[1], "label": reader.INSTALLED, "effect": EFFECT, "revoked_in_flight": []},
-             predicate_type=reader.TYPE_CLEAR.replace("gateway-journal-record", "Gateway-Journal-Record"))
+    w.begin(
+        1,
+    )
+    w.append(
+        f"revocation.{TENANT}",
+        w.digests[1][7:],
+        {
+            "record_kind": "revocation",
+            "list_seq": 1,
+            "list_digest": w.digests[1],
+            "label": reader.INSTALLED,
+            "effect": EFFECT,
+            "revoked_in_flight": [],
+        },
+        predicate_type=reader.TYPE_CLEAR.replace(
+            "gateway-journal-record", "Gateway-Journal-Record"
+        ),
+    )
 
 
 def _mixed_form(w: Writer) -> None:
     w.begin(1)
-    w.append(f"revocation.{TENANT}", w.digests[1][7:], {"record_kind": "revocation", "list_seq": 1,
-             "list_digest": w.digests[1], "label": reader.INSTALLED, "effect": EFFECT, "revoked_in_flight": []},
-             predicate_type=reader.TYPE_SEALED)
+    w.append(
+        f"revocation.{TENANT}",
+        w.digests[1][7:],
+        {
+            "record_kind": "revocation",
+            "list_seq": 1,
+            "list_digest": w.digests[1],
+            "label": reader.INSTALLED,
+            "effect": EFFECT,
+            "revoked_in_flight": [],
+        },
+        predicate_type=reader.TYPE_SEALED,
+    )
 
 
 def _mixed_tenant(w: Writer) -> None:
     w.begin(1)
-    w.append(f"revocation.{TENANT}", w.digests[1][7:], {"record_kind": "revocation", "list_seq": 1,
-             "list_digest": w.digests[1], "label": reader.INSTALLED, "effect": EFFECT, "revoked_in_flight": []},
-             tenant="tenant-b")
+    w.append(
+        f"revocation.{TENANT}",
+        w.digests[1][7:],
+        {
+            "record_kind": "revocation",
+            "list_seq": 1,
+            "list_digest": w.digests[1],
+            "label": reader.INSTALLED,
+            "effect": EFFECT,
+            "revoked_in_flight": [],
+        },
+        tenant="tenant-b",
+    )
 
 
 def _gap(w: Writer) -> None:
@@ -1335,9 +1942,19 @@ def _recorded_at(w: Writer) -> None:
     def bad(p: dict[str, Any]) -> None:
         p["recorded_at"] = f"{DAY}T09:00:07Z"
 
-    w.append(f"revocation.{TENANT}", w.digests[1][7:], {"record_kind": "revocation", "list_seq": 1,
-             "list_digest": w.digests[1], "label": reader.INSTALLED, "effect": EFFECT, "revoked_in_flight": []},
-             edit=bad)
+    w.append(
+        f"revocation.{TENANT}",
+        w.digests[1][7:],
+        {
+            "record_kind": "revocation",
+            "list_seq": 1,
+            "list_digest": w.digests[1],
+            "label": reader.INSTALLED,
+            "effect": EFFECT,
+            "revoked_in_flight": [],
+        },
+        edit=bad,
+    )
 
 
 def _crlf(w: Writer) -> None:
@@ -1347,38 +1964,94 @@ def _crlf(w: Writer) -> None:
 
 def _payload_whitespace(w: Writer) -> None:
     w.begin(1)
-    statement = {"_type": reader.STATEMENT_TYPE, "subject": [{"name": "x", "digest": {"sha256": "7" * 64}}],
-                 "predicateType": reader.TYPE_CLEAR,
-                 "predicate": {"contract_version": "0.1.0", "tenant_id": TENANT, "sequence": 2,
-                               "previous_record_sha256": _sha(w.lines[-1]), "recorded_at": stamp(7),
-                               "record_kind": "summary"}}
+    statement = {
+        "_type": reader.STATEMENT_TYPE,
+        "subject": [{"name": "x", "digest": {"sha256": "7" * 64}}],
+        "predicateType": reader.TYPE_CLEAR,
+        "predicate": {
+            "contract_version": "0.1.0",
+            "tenant_id": TENANT,
+            "sequence": 2,
+            "previous_record_sha256": _sha(w.lines[-1]),
+            "recorded_at": stamp(7),
+            "record_kind": "summary",
+        },
+    }
     w.lines.append(envelope(json.dumps(statement, sort_keys=True).encode()))
 
 
 for _cid, _edit, _decision, _reason, _build in (
-        ("deny-predicate-type-unpublished-urn", "line 2 is signed under the unpublished urn type", "deny",
-         "predicate_type_unpublished", _urn),
-        ("deny-predicate-type-unpublished-case", "line 2's type differs from the published one only in case",
-         "deny", "predicate_type_unpublished", _case_variant),
-        ("deny-journal-mixed-form", "line 2 is in the sealed form, line 1 in the clear form", "deny",
-         "journal_mixed", _mixed_form),
-        ("deny-journal-mixed-tenant", "line 2 names another tenant", "deny", "journal_mixed", _mixed_tenant),
-        ("deny-chain-seq-gap", "line 3 says sequence 4", "deny", "chain_seq_gap", _gap),
-        ("deny-chain-broken", "line 3 names another previous line", "deny", "chain_broken", _broken),
-        ("deny-chain-broken-line-endings", "every line ends in a carriage return, so each link is to other bytes",
-         "deny", "chain_broken", _crlf),
-        ("deny-record-kind-unknown", "line 2 is of a kind outside the vocabulary", "deny", "record_kind_unknown",
-         _unknown_kind),
-        ("deny-record-malformed-forwarded", "a decision's forwarded member is the string true", "deny",
-         "record_malformed:forwarded", _forwarded_text),
-        ("deny-record-malformed-recorded-at", "a record's recorded_at has no fraction digits", "deny",
-         "record_malformed:recorded_at", _recorded_at),
-        ("deny-record-malformed-payload-whitespace", "a signed payload that is not in canonical form", "deny",
-         "record_malformed:payload", _payload_whitespace)):
+    (
+        "deny-predicate-type-unpublished-urn",
+        "line 2 is signed under the unpublished urn type",
+        "deny",
+        "predicate_type_unpublished",
+        _urn,
+    ),
+    (
+        "deny-predicate-type-unpublished-case",
+        "line 2's type differs from the published one only in case",
+        "deny",
+        "predicate_type_unpublished",
+        _case_variant,
+    ),
+    (
+        "deny-journal-mixed-form",
+        "line 2 is in the sealed form, line 1 in the clear form",
+        "deny",
+        "journal_mixed",
+        _mixed_form,
+    ),
+    (
+        "deny-journal-mixed-tenant",
+        "line 2 names another tenant",
+        "deny",
+        "journal_mixed",
+        _mixed_tenant,
+    ),
+    ("deny-chain-seq-gap", "line 3 says sequence 4", "deny", "chain_seq_gap", _gap),
+    ("deny-chain-broken", "line 3 names another previous line", "deny", "chain_broken", _broken),
+    (
+        "deny-chain-broken-line-endings",
+        "every line ends in a carriage return, so each link is to other bytes",
+        "deny",
+        "chain_broken",
+        _crlf,
+    ),
+    (
+        "deny-record-kind-unknown",
+        "line 2 is of a kind outside the vocabulary",
+        "deny",
+        "record_kind_unknown",
+        _unknown_kind,
+    ),
+    (
+        "deny-record-malformed-forwarded",
+        "a decision's forwarded member is the string true",
+        "deny",
+        "record_malformed:forwarded",
+        _forwarded_text,
+    ),
+    (
+        "deny-record-malformed-recorded-at",
+        "a record's recorded_at has no fraction digits",
+        "deny",
+        "record_malformed:recorded_at",
+        _recorded_at,
+    ),
+    (
+        "deny-record-malformed-payload-whitespace",
+        "a signed payload that is not in canonical form",
+        "deny",
+        "record_malformed:payload",
+        _payload_whitespace,
+    ),
+):
     CASES.append(_typed(_cid, _edit, _decision, _reason, _build))
 
 
 # ---- writing -----------------------------------------------------------------------------------
+
 
 def build_all() -> list[Spec]:
     specs = [make() for make in CASES]
@@ -1400,7 +2073,8 @@ def retained(spec: Spec) -> dict[str, Any]:
 
 
 def generate(root: Path = ROOT) -> list[str]:
-    """Write every case and the manifest under ``root``; returns the cases the reader answers differently."""
+    """Write every case and the manifest under ``root``; returns the cases the reader
+    answers differently."""
     cases_dir = root / "cases"
     if cases_dir.exists():
         shutil.rmtree(cases_dir)
@@ -1414,23 +2088,52 @@ def generate(root: Path = ROOT) -> list[str]:
         got = reader.verify(directory / "trust.json")
         if got != spec.expected:
             disagreements.append(f"{spec.id}: expected {spec.expected}, reader {got}")
-        vectors.append({"id": spec.id, "path": f"cases/{spec.id}", "edit": spec.edit, "expected": spec.expected,
-                        "files": {n: _sha(d) for n, d in sorted(spec.files.items())}, "records": retained(spec)})
+        vectors.append(
+            {
+                "id": spec.id,
+                "path": f"cases/{spec.id}",
+                "edit": spec.edit,
+                "expected": spec.expected,
+                "files": {n: _sha(d) for n, d in sorted(spec.files.items())},
+                "records": retained(spec),
+            }
+        )
     counts: dict[str, int] = {}
     for v in vectors:
         counts[v["expected"]["decision"]] = counts.get(v["expected"]["decision"], 0) + 1
     manifest = {
-        "suite": SUITE, "suiteRevision": reader.SUITE_REVISION, "synthetic": True,
+        "suite": SUITE,
+        "suiteRevision": reader.SUITE_REVISION,
+        "synthetic": True,
         "predicateTypes": [reader.TYPE_CLEAR, reader.TYPE_SEALED],
         "verifierContract": "verifier trust.json --json",
-        "keys": {"journal": JOURNAL_KEY.b64, "revocationRoot": LIST_ROOT.kid,
-                 "seedLabelPrefix": PREFIX.decode()},
+        "keys": {
+            "journal": JOURNAL_KEY.b64,
+            "revocationRoot": LIST_ROOT.kid,
+            "seedLabelPrefix": PREFIX.decode(),
+        },
         "counts": dict(sorted(counts.items())),
         "corpusDigest": _sha(_json(vectors)),
         "vectors": vectors,
     }
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     return disagreements
+
+
+def corpus_digest(manifest: dict[str, Any], root: str) -> str:
+    """Recompute the digest from the committed files, not their declared hashes."""
+    base_dir = Path(root)
+    entries: list[dict[str, Any]] = []
+    for entry in manifest["vectors"]:
+        directory = base_dir / entry["path"]
+        declared = entry["files"]
+        if {p.name for p in directory.iterdir() if p.is_file()} != set(declared):
+            raise ValueError(f"{entry['id']}: file set changed")
+        files = {name: _sha((directory / name).read_bytes()) for name in declared}
+        if files != declared:
+            raise ValueError(f"{entry['id']}: file digest mismatch")
+        entries.append({**entry, "files": files})
+    return _sha(_json(entries))
 
 
 if __name__ == "__main__":
