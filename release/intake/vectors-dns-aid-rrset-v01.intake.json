@@ -114,7 +114,7 @@
       },
       "path": "corpora/vectors-dns-aid-rrset-v01/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "ad1daed1b647c68070c338fbc7ff65cc02a56210096cf5c5284c7b26971581fa"
+      "sha256": "df68ebee09b772aa10011d74d9bb58e790750a768a2f6e761aa6f997ca43d079"
     }
   ],
   "boundary": {
@@ -613,7 +613,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "d5c0b8bc316005cb44e384aef91a1935de99439312c0de7e5a6592554279498a"
+    "sha256": "9d4c365f58bf8bd35c6678f98425b2f248ccf32aa92a600080db59ce86c8e36f"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
