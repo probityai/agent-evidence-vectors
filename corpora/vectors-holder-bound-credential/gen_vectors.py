@@ -266,6 +266,8 @@ def _weak_key_cases() -> list[tuple[str, dict[str, Any], str, str, tuple[str, ..
     scalar = (int.from_bytes(h[:32], "little") & ((1 << 254) - 8)) | (1 << 254)
     honest = rail._pt_mul(scalar, rail._B)
     torsion = rail._pt_decompress(order_two)
+    if torsion is None:
+        raise SystemExit("the order-two encoding did not decompress to a curve point")
     mixed = rail._pt_compress(rail._pt_add(honest, torsion))
 
     def sign_mixed(message: bytes) -> bytes:
