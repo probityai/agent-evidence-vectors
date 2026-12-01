@@ -13,7 +13,8 @@ func init() { register(verificationFee()) }
 // verificationFee judges corpora/vectors-verification-fee/: a facilitator's log
 // of one merchant payment it gated with a paid verification. The fee settles only
 // on a completed check (approved or rejected); the caller's fee requirement must
-// match a quote the facilitator fetched during that verification by network,
+// match a quote the facilitator fetched during that verification (at or after its
+// request, not after the next one's) by network,
 // asset contract, payee and base-unit amount; the fee authorization pays that
 // requirement, is not the merchant authorization and pays for one verification;
 // access is granted only on approval with the merchant payment and the fee
@@ -91,9 +92,11 @@ var (
 	vfSettlements = map[string]bool{"settled": true, "failed": true, "not_attempted": true}
 	vfAccess      = map[string]bool{"granted": true, "denied": true}
 
-	vfAddress   = regexp.MustCompile(`^0x[0-9a-fA-F]{40}$`)
-	vfHex32     = regexp.MustCompile(`^0x[0-9a-fA-F]{64}$`)
-	vfBaseUnits = regexp.MustCompile(`^(0|[1-9][0-9]*)$`)
+	vfAddress = regexp.MustCompile(`^0x[0-9a-fA-F]{40}$`)
+	vfHex32   = regexp.MustCompile(`^0x[0-9a-fA-F]{64}$`)
+	// vfBaseUnits is an unsigned base-10 integer with no leading zero and at most
+	// 78 digits (2^256-1 has 78), BASE_UNITS in verificationfee.py.
+	vfBaseUnits = regexp.MustCompile(`^(0|[1-9][0-9]{0,77})$`)
 	vfDigits    = regexp.MustCompile(`^[0-9]+$`)
 	vfInstantRe = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$`)
 	vfUint256   = new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 256), big.NewInt(1))
@@ -113,14 +116,16 @@ func vfMatch(re *regexp.Regexp, v any) bool {
 }
 
 // vfInstant is the instant an RFC 3339 UTC timestamp with a Z and whole seconds
-// names; ok is false for any other value.
+// names; ok is false for any other value. The calendar is the proleptic
+// Gregorian one from year 0001, as Python's datetime has it: time.Parse also
+// reads year 0000, which the Python reader cannot represent.
 func vfInstant(v any) (time.Time, bool) {
 	s, ok := v.(string)
 	if !ok || !vfInstantRe.MatchString(s) {
 		return time.Time{}, false
 	}
 	t, err := time.Parse("2006-01-02T15:04:05Z", s)
-	return t, err == nil
+	return t, err == nil && t.Year() >= 1
 }
 
 // vfLower is a comparison key: a string without regard to letter case, any other
@@ -133,11 +138,14 @@ func vfLower(v any) string {
 }
 
 // vfUnits is a comparison key: a string of ASCII digits by the integer it names,
-// any other value as vfLower keys it.
+// written without leading zeros (no conversion, so no length matters), any other
+// value as vfLower keys it.
 func vfUnits(v any) string {
 	if s, ok := v.(string); ok && vfDigits.MatchString(s) {
-		n, _ := new(big.Int).SetString(s, 10)
-		return "n:" + n.String()
+		if trimmed := strings.TrimLeft(s, "0"); trimmed != "" {
+			return "n:" + trimmed
+		}
+		return "n:0"
 	}
 	return vfLower(v)
 }
@@ -300,16 +308,31 @@ func vfAmountNotBaseUnits(r any) bool {
 	return false
 }
 
+// vfQuoteNotFresh is whether a quote did not serve the verification it is
+// recorded for: fetched before that request, or after the next verification's
+// request, which it can no longer have served.
 func vfQuoteNotFresh(r any) bool {
-	return vfAny(r, func(a map[string]any) bool {
+	attempts := vfAttempts(r)
+	for i, a := range attempts {
 		fee := vfQuoted(a)
 		if fee == nil {
-			return false
+			continue
 		}
 		fetched, fok := vfInstant(rlGet(fee, "quote.fetched_at"))
 		requested, rok := vfInstant(a["verify_requested_at"])
-		return fok && rok && fetched.Before(requested)
-	})
+		if !fok || !rok {
+			continue
+		}
+		if fetched.Before(requested) {
+			return true
+		}
+		if i+1 < len(attempts) {
+			if following, ok := vfInstant(attempts[i+1]["verify_requested_at"]); ok && fetched.After(following) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func vfQuoteDiffers(field string, key func(any) string) func(any) bool {

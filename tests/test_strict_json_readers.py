@@ -29,8 +29,8 @@ from hypothesis import strategies as st
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "packaging"))
-import run_vectors
-from agent_evidence_vectors import strictjson
+import run_vectors  # noqa: E402
+from agent_evidence_vectors import strictjson  # noqa: E402
 
 # Readers whose ``verify(path)`` judges one member file of a corpus with a manifest of
 # ``{"id", "path", "files", "expected"}`` entries. The other readers are covered below by
@@ -305,51 +305,62 @@ _UNIT = st.sampled_from(["a", "\\n", "\\\\", '\\"', "\\u00e9", "\u00e9", "\\ud83
                          "\\\\ud800", "[", "{", "1e400"])
 
 
+class _Grammar:
+    """Draws one JSON text from the profile's grammar and records, apart from the parser,
+    whether the profile admits it: depth at most MAX_DEPTH, integers of at most
+    MAX_INTEGER_DIGITS digits, finite floats, no lone surrogate escape."""
+
+    def __init__(self, draw: st.DrawFn) -> None:
+        self.draw, self.depth, self.bad, self.names = draw, 0, False, 0
+
+    def container(self, depth: int) -> str:
+        if self.draw(st.integers(0, 4)) == 0:
+            n = self.draw(st.integers(90, 160))
+            self.depth = max(self.depth, depth + n)
+            return "[" * n + "]" * n
+        self.depth = max(self.depth, depth + 1)
+        items = [self.value(depth + 1) for _ in range(self.draw(st.integers(0, 2)))]
+        if self.draw(st.booleans()):
+            return "[" + ",".join(items) + "]"
+        members = []
+        for item in items:
+            self.names += 1
+            members.append(f'"k{self.names}":{item}')
+        return "{" + ",".join(members) + "}"
+
+    def string(self) -> str:
+        parts = []
+        for _ in range(self.draw(st.integers(0, 4))):
+            lone = self.draw(st.integers(0, 11)) == 0
+            self.bad |= lone
+            parts.append(self.draw(_LONE if lone else _UNIT))
+        return '"' + "".join(parts) + '"'
+
+    def number(self, kind: int) -> str:
+        if kind < 7:
+            digits = self.draw(st.integers(600, 680))
+            self.bad |= digits > strictjson.MAX_INTEGER_DIGITS
+            return self.draw(st.sampled_from(["", "-"])) + "4" * digits
+        exponent = self.draw(st.integers(300, 320))
+        self.bad |= exponent > 308
+        return f"1e{exponent}"
+
+    def value(self, depth: int) -> str:
+        kind = self.draw(st.integers(0, 9))
+        if kind < 3 and depth < 160:
+            return self.container(depth)
+        if kind < 5:
+            return self.string()
+        if kind < 8:
+            return self.number(kind)
+        return self.draw(st.sampled_from(["true", "false", "null", "0", "-0.5e-400", "12"]))
+
+
 @st.composite
 def _documents(draw: st.DrawFn) -> tuple[str, bool]:
-    """A JSON text from the profile's grammar and, apart from the parser, whether the
-    profile admits it: depth at most MAX_DEPTH, integers of at most MAX_INTEGER_DIGITS
-    digits, finite floats, no lone surrogate escape."""
-    state = {"depth": 0, "bad": False, "names": 0}
-
-    def value(depth: int) -> str:
-        kind = draw(st.integers(0, 9))
-        if kind < 3 and depth < 160:
-            if draw(st.integers(0, 4)) == 0:
-                n = draw(st.integers(90, 160))
-                state["depth"] = max(state["depth"], depth + n)
-                return "[" * n + "]" * n
-            state["depth"] = max(state["depth"], depth + 1)
-            items = [value(depth + 1) for _ in range(draw(st.integers(0, 2)))]
-            if draw(st.booleans()):
-                return "[" + ",".join(items) + "]"
-            names = []
-            for _ in items:
-                state["names"] += 1
-                names.append(f'"k{state["names"]}"')
-            return "{" + ",".join(f"{n}:{v}" for n, v in zip(names, items, strict=True)) + "}"
-        if kind < 5:
-            parts = []
-            for _ in range(draw(st.integers(0, 4))):
-                if draw(st.integers(0, 11)) == 0:
-                    parts.append(draw(_LONE))
-                    state["bad"] = True
-                else:
-                    parts.append(draw(_UNIT))
-            return '"' + "".join(parts) + '"'
-        if kind < 7:
-            digits = draw(st.integers(600, 680))
-            state["bad"] |= digits > strictjson.MAX_INTEGER_DIGITS
-            return draw(st.sampled_from(["", "-"])) + "4" * digits
-        if kind < 8:
-            exponent = draw(st.integers(300, 320))
-            state["bad"] |= exponent > 308
-            return f"1e{exponent}"
-        return draw(st.sampled_from(["true", "false", "null", "0", "-0.5e-400", "12"]))
-
-    text = value(0)
-    admitted = not state["bad"] and state["depth"] <= strictjson.MAX_DEPTH
-    return text, admitted
+    grammar = _Grammar(draw)
+    text = grammar.value(0)
+    return text, not grammar.bad and grammar.depth <= strictjson.MAX_DEPTH
 
 
 @settings(max_examples=1500, deadline=None)

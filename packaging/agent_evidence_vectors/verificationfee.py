@@ -9,7 +9,8 @@ The fee pays for a completed verification, so it settles on either terminal outc
 ``approved`` or ``rejected``, and never on ``pending``, ``timeout``, ``error`` or a verdict that
 was never requested (``not_run``). Before the facilitator relies on a fee authorization it
 compares the caller-supplied fee requirement with a quote it fetched itself, during that
-verification, by network, asset contract, payee and base-unit amount; the authorization must
+verification (at or after its request, and not after the next verification's request), by
+network, asset contract, payee and base-unit amount; the authorization must
 pay that requirement and must not be the merchant authorization. Access is granted only on
 ``approved`` with the merchant payment and any required fee settled. One fee authorization pays
 for one verification.
@@ -53,7 +54,10 @@ ACCESS = frozenset({"granted", "denied"})
 
 ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}$")
 HEX32 = re.compile(r"^0x[0-9a-fA-F]{64}$")
-BASE_UNITS = re.compile(r"^(0|[1-9][0-9]*)$")
+#: A base-unit amount: an unsigned integer in base 10 with no leading zero, at most 78 digits
+#: (2**256 - 1 has 78), so no amount reaches an integer conversion at a length the
+#: interpreter's own digit limit decides.
+BASE_UNITS = re.compile(r"^(0|[1-9][0-9]{0,77})$")
 UTC_INSTANT = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
 UINT256_MAX = 2**256 - 1
 #: An EIP-3009 authorization's identity: network, asset contract, payer and nonce.
@@ -93,7 +97,12 @@ def _lower(value: object) -> object:
 
 
 def _instant(value: object) -> datetime | None:
-    """The instant an RFC 3339 UTC timestamp with a `Z` and whole seconds names, else None."""
+    """The instant an RFC 3339 UTC timestamp with a `Z` and whole seconds names, else None.
+
+    The calendar is the proleptic Gregorian one from year 0001 to 9999: no year 0000, no
+    second 60, no day the month does not have. Timestamps are whole seconds, so a quote
+    fetched up to a second before its request can read as fetched in the same second.
+    """
     if not isinstance(value, str) or not UTC_INSTANT.fullmatch(value):
         return None
     try:
@@ -214,18 +223,17 @@ def _amounts(r: Any) -> list[object]:
 
 
 def _amount_not_base_units(r: Any) -> bool:
-    for value in _amounts(r):
-        if not (isinstance(value, str) and BASE_UNITS.fullmatch(value)):
-            return True
-        if int(value) > UINT256_MAX:
-            return True
-    return False
+    return not all(
+        isinstance(value, str) and BASE_UNITS.fullmatch(value) and int(value) <= UINT256_MAX
+        for value in _amounts(r)
+    )
 
 
 def _units(value: object) -> object:
-    """A base-unit amount as an integer for comparison; any other value as it is."""
-    if isinstance(value, str) and value.isascii() and value.isdigit():
-        return int(value)
+    """A comparison key: a string of ASCII digits by the integer it names, written without
+    leading zeros (no conversion, so no length is refused here); any other value as it is."""
+    if isinstance(value, str) and value and all("0" <= c <= "9" for c in value):
+        return ("units", value.lstrip("0") or "0")
     return value
 
 
@@ -278,14 +286,23 @@ def _without_quote(r: Any) -> bool:
 
 
 def _quote_not_fresh(r: Any) -> bool:
-    for a in _attempts(r):
+    """A quote serves the verification it was fetched for: at or after that request, and not
+    after the next verification's request, which it can no longer have served."""
+    attempts = _attempts(r)
+    for i, a in enumerate(attempts):
         fee = _quoted(a)
         if fee is None:
             continue
         fetched = _instant(_get(fee, "quote.fetched_at"))
         requested = _instant(a.get("verify_requested_at"))
-        if fetched is not None and requested is not None and fetched < requested:
+        if fetched is None or requested is None:
+            continue
+        if fetched < requested:
             return True
+        if i + 1 < len(attempts):
+            following = _instant(attempts[i + 1].get("verify_requested_at"))
+            if following is not None and fetched > following:
+                return True
     return False
 
 
@@ -399,19 +416,28 @@ def exit_code(answer: dict[str, Any]) -> int:
     return 0 if answer.get("decision") == ACCEPTED else 1
 
 
+def _lenient(data: bytes) -> Any:
+    """What a lenient reader makes of the bytes: invalid UTF-8 replaced, the last repeated
+    member kept, and nothing at all where even it cannot read them."""
+    try:
+        return json.loads(data.decode("utf-8", "replace"))
+    except (ValueError, RecursionError):
+        return None
+
+
 def verify(case_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
-    """Judge one case file. Bytes a strict parser refuses are a malformed record.
+    """Judge one case file. Bytes outside the strict profile are a malformed record.
 
     With the malformed rule switched off (a mutant), the bytes are read the way Python's
-    lenient parser reads them, last repeated member wins, so the mutant judges what it reads.
+    lenient parser reads them, so the mutant judges what it reads and never stops on them.
     """
-    text = case_path.read_text(encoding="utf-8")
+    data = case_path.read_bytes()
     try:
-        record = strictjson.loads(text)
-    except ValueError:
+        record = strictjson.loads(data)
+    except strictjson.NotStrictJson:
         if MALFORMED not in skip:
             return {"decision": REJECTED, "reason": MALFORMED}
-        record = json.loads(text)
+        record = _lenient(data)
     return decide(record, skip)
 
 
@@ -438,7 +464,7 @@ def _expected_error(entry: dict[str, Any]) -> str | None:
 
 
 def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     entries = manifest["vectors"]
     if _sha(_json(entries)) != manifest["corpusDigest"]:
         return [], "manifest digest mismatch"
@@ -530,7 +556,7 @@ def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str)
     directory = Path(root)
     answered, errors = check(verifier, directory)
     try:
-        manifest = strictjson.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
+        manifest = strictjson.load_path(directory / "MANIFEST.json")
         total = len(manifest["vectors"])
     except (OSError, ValueError, KeyError, TypeError):
         manifest, total = {}, 0
@@ -576,7 +602,7 @@ def main(argv: list[str] | None = None) -> int:
     answered, errors = check(args.verifier)
     for error in errors:
         print(error)
-    total = len(strictjson.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
+    total = len(strictjson.load_path(ROOT / "MANIFEST.json")["vectors"])
     print(f"answered {answered} of {total} cases")
     return 1 if errors or answered != total else 0
 

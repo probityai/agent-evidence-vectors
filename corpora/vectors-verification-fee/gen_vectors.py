@@ -72,6 +72,12 @@ SPECIFICATION = {
                 "lines 3562-3564": (
                     "missing, pending, malformed, timed-out or error results are not approval"
                 ),
+                "line 3586": (
+                    "/verify and /settle refuse a requirement outside the facilitator's "
+                    "configured network and asset; the fee network rule compares the "
+                    "requirement's network with the quote's on that ground, since the quote "
+                    "binding at line 3587 names payee, amount and asset only"
+                ),
                 "lines 3587-3591": (
                     "exact fee quote binding by payee, base-unit amount and asset; missing "
                     "quotes and failed required fee settlement do not grant access"
@@ -82,7 +88,11 @@ SPECIFICATION = {
             "repository": "https://github.com/ethereum/ERCs",
             "path": "ERCS/erc-3009.md",
             "commit": "542e05025b63a542606124a55f86aaf85add23a7",
-            "used": "an authorization's nonce is unique to its authorizer on one contract",
+            "used": (
+                "nonces are unique to the authorizer's address (lines 70-81) and are read "
+                "through authorizationState on the token contract; that the scope is one "
+                "contract is inferred from where the interface lives, not quoted"
+            ),
         },
     },
     "decided_here": [
@@ -98,11 +108,29 @@ SPECIFICATION = {
         ),
         (
             "a fee quote is fresh when it was fetched at or after the verification request "
-            "it serves; the quote served with the 402 response comes before that request"
+            "it serves and not after the next verification's request, which it can no longer "
+            "have served; the quote served with the 402 response comes before that request. "
+            "Timestamps are whole seconds, so a quote fetched up to a second before its "
+            "request reads as fetched in the same second and counts as fresh"
         ),
         (
             "an amount is a canonical base-unit integer string: no decimal point, no leading "
-            "zero, at most 2^256 - 1"
+            "zero, at most 78 digits and at most 2^256 - 1"
+        ),
+        (
+            "a network names a chain only in its canonical spelling: an eip155 reference is "
+            "the chain id in base 10 with no leading zero, so eip155:08453 and eip155:0x2105 "
+            "name no chain and the record is malformed"
+        ),
+        (
+            "the record is a strict JSON text: UTF-8 with no byte order mark, no lone "
+            "surrogate escape, at most 128 arrays and objects open at once, integers of at "
+            "most 640 digits, no number that overflows a double and no repeated member; any "
+            "other text is a malformed record"
+        ),
+        (
+            "a timestamp names a second of the proleptic Gregorian calendar from year 0001 to "
+            "9999; year 0000 is malformed"
         ),
         (
             "a completed verification with a fee leg whose settlement was not attempted is "
@@ -458,6 +486,53 @@ def _fee_is_merchant_authorization(record: dict[str, Any]) -> None:
     _first(record)["fee"]["authorization"]["nonce"] = record["merchant"]["authorization"]["nonce"]
 
 
+def _fee_network(attempt: int, network: str) -> Callable[[dict[str, Any]], None]:
+    """The fee requirement and its quote name the chain by another spelling."""
+
+    def mutate(record: dict[str, Any]) -> None:
+        fee = record["attempts"][attempt]["fee"]
+        fee["requirement"]["network"] = network
+        fee["quote"]["requirement"]["network"] = network
+
+    return mutate
+
+
+def _fee_from_merchant_payer(record: dict[str, Any]) -> None:
+    fee = _first(record)["fee"]["authorization"]
+    fee["nonce"] = record["merchant"]["authorization"]["nonce"]
+    fee["from"] = record["merchant"]["authorization"]["from"]
+
+
+def _fee_amount(amount: str) -> Callable[[dict[str, Any]], None]:
+    def mutate(record: dict[str, Any]) -> None:
+        fee = _first(record)["fee"]
+        fee["requirement"]["amount"] = amount
+        fee["quote"]["requirement"]["amount"] = amount
+        fee["authorization"]["value"] = amount
+
+    return mutate
+
+
+def _first_quote_after_second_request(record: dict[str, Any]) -> None:
+    second = record["attempts"][1]["verify_requested_at"]
+    record["attempts"][0]["fee"]["quote"]["fetched_at"] = second[:-3] + "59Z"
+
+
+def _extra_member(member: bytes) -> Callable[[dict[str, Any]], bytes]:
+    """The record's bytes with one more top-level member, written as raw JSON text."""
+
+    def mutate(record: dict[str, Any]) -> bytes:
+        data = _json(record)
+        close = data.rindex(b"}")
+        return data[:close].rstrip() + b',\n  "x_extension": ' + member + b"\n}\n"
+
+    return mutate
+
+
+def _utf16(record: dict[str, Any]) -> bytes:
+    return _json(record).decode("ascii").encode("utf-16")
+
+
 def _many(*mutations: Callable[[dict[str, Any]], None]) -> Callable[[dict[str, Any]], None]:
     def mutate(record: dict[str, Any]) -> None:
         for m in mutations:
@@ -567,6 +642,60 @@ REJECTS: tuple[tuple[str, str, Mutation, str, str, str], ...] = (
     ("fee-transaction-claimed-twice", A8, _same_transaction_twice, "fee_authorization_reused",
      "the second verification names the first fee's settlement transaction as its own",
      "One settlement transaction cannot pay for two verifications."),
+    ("fee-network-leading-zero-settled-twice", A8,
+     _many(_same_nonce_twice, _fee_network(1, "eip155:08453")), "record_malformed",
+     "the second verification settles the first fee authorization again, its network "
+     "spelled eip155:08453",
+     "An eip155 reference is the chain id in base 10; a reader that keeps eip155:08453 as "
+     "served reads a chain other than eip155:8453 and lets one authorization pay twice."),
+    ("fee-network-hex-settled-twice", A8,
+     _many(_same_nonce_twice, _fee_network(1, "eip155:0x2105")), "record_malformed",
+     "the second verification settles the first fee authorization again, its network "
+     "spelled eip155:0x2105",
+     "eth_chainId answers in base 16 and the reference is that id in base 10, so a "
+     "hexadecimal reference names no chain."),
+    ("fee-network-leading-zero-merchant-authorization", A1,
+     _many(_fee_from_merchant_payer, _fee_network(0, "eip155:08453")), "record_malformed",
+     "the fee authorization is the merchant authorization, its network spelled eip155:08453",
+     "Spelling the chain another way must not make one authorization two."),
+    ("request-in-year-zero", A1, _many(
+        _set("verify_requested_at", "0000-11-20T15:00:05Z"),
+        _set("fee.quote.fetched_at", "0000-11-20T15:00:06Z")), "record_malformed",
+     "the request and the quote are dated in year 0000",
+     "A timestamp names a second from year 0001: one reader's calendar holds year 0000 and "
+     "another's does not."),
+    ("fee-amount-4301-digits", A1, _fee_amount("1" * 4301), "amount_not_base_units",
+     "the fee requirement, the quote and the authorization state an amount of 4301 digits",
+     "An amount has at most 78 digits; the length is refused before any integer "
+     "conversion, whose own limit is a setting of the interpreter."),
+    ("quote-fetched-after-next-request", A8, _first_quote_after_second_request,
+     "fee_quote_not_fresh",
+     "the first verification's quote is dated after the second verification's request",
+     "A quote serves the verification it was fetched for; one fetched after the next "
+     "request began can no longer have served the earlier one."),
+    ("member-integer-5000-digits", A1, _extra_member(b"1" * 5000), "record_malformed",
+     "an extension member holds an integer of 5000 digits",
+     "Integers have at most 640 digits: past that one reader keeps the text and another "
+     "refuses it by an interpreter setting."),
+    ("member-number-overflows-double", A1, _extra_member(b"1e400"), "record_malformed",
+     "an extension member holds the number 1e400",
+     "A number that overflows a double is infinity to one reader and text to another."),
+    ("member-nested-past-profile", A1, _extra_member(b"[" * 128 + b"]" * 128),
+     "record_malformed",
+     "an extension member nests 128 arrays inside the record, 129 open at once",
+     "Nesting is bounded at 128; past it, whether a parser reads the record depends on its "
+     "stack."),
+    ("member-not-utf8", A1, _extra_member(b'"\xff\xfe"'), "record_malformed",
+     "an extension member's string holds bytes that are not UTF-8",
+     "One reader replaces the bytes with U+FFFD and reads on; another refuses the text."),
+    ("member-names-lone-surrogates", A1,
+     _extra_member(b'{"\\ud800": 1, "\\udbff": 2}'), "record_malformed",
+     "an extension object names two members by lone surrogate escapes",
+     "One reader keeps two lone surrogates as two names; another reads both as U+FFFD, one "
+     "repeated name."),
+    ("record-in-utf16", A1, _utf16, "record_malformed",
+     "the whole record is written in UTF-16 with a byte order mark",
+     "A JSON text is UTF-8; a reader that detects UTF-16 reads a record another refuses."),
     ("fee-settled-on-timeout", A3, _set("fee.settlement", {
         "status": "settled", "transaction": _word("transaction/fee-1")}),
      "fee_settled_without_terminal_outcome",

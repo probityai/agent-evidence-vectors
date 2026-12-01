@@ -27,8 +27,8 @@ The fee pays for a completed verification. It settles on either terminal outcome
 
 | Binding | Compared | Refused when |
 | --- | --- | --- |
-| the quote the facilitator fetched itself | fetched at or after the verification request it serves | missing (`fee_without_quote`) or older than the request (`fee_quote_not_fresh`) |
-| the caller-supplied fee requirement | network (after mapping a v1 name to CAIP-2), asset contract, payee, base-unit amount, each against the quote | any one differs (`fee_network_not_quoted`, `fee_asset_not_quoted`, `fee_payee_not_quoted`, `fee_amount_not_quoted`) |
+| the quote the facilitator fetched itself | fetched at or after the verification request it serves, and not after the next verification's request | missing (`fee_without_quote`), older than the request or newer than the next one (`fee_quote_not_fresh`) |
+| the caller-supplied fee requirement | network (after mapping a v1 name to CAIP-2; an eip155 reference only as the chain id in base 10 with no leading zero), asset contract, payee, base-unit amount, each against the quote | any one differs (`fee_network_not_quoted`, `fee_asset_not_quoted`, `fee_payee_not_quoted`, `fee_amount_not_quoted`) |
 | the payer's fee authorization | pays the requirement's payee its amount | it pays another address or value (`fee_authorization_not_requirement`) |
 | independence | network, asset contract, payer and nonce | the fee authorization is the merchant authorization (`fee_authorization_is_merchant_authorization`), or one fee authorization or settlement transaction pays for two verifications (`fee_authorization_reused`) |
 
@@ -37,9 +37,10 @@ The binding rules judge an attempt only once the facilitator relied on its fee l
 ## Decisions the source leaves open
 
 - **A refusal before the verdict.** The source returns an invalid response without a verdict when the quote is missing or does not bind the requirement. The record names this outcome `not_run`.
-- **Fresh.** The source re-fetches the quote during verification. Here a quote is fresh when it was fetched at or after the request it serves, so the quote served with the 402 response is not.
+- **Fresh.** The source re-fetches the quote during verification. Here a quote is fresh when it was fetched at or after the request it serves and not after the next verification's request, so the quote served with the 402 response is not. Timestamps are whole seconds: a quote fetched up to a second before its request reads as fetched in the same second, and counts as fresh.
 - **A completed check whose fee was never attempted** is refused (`terminal_outcome_fee_not_attempted`): the source settles the fee on either terminal outcome.
-- **Amounts** are canonical base-unit integer strings, no decimal point and no leading zero, so a string reading and an integer reading agree.
+- **Amounts** are canonical base-unit integer strings, no decimal point, no leading zero and at most 78 digits, so a string reading and an integer reading agree and no length reaches an interpreter's own integer limit.
+- **Strict JSON.** A record is UTF-8 with no byte order mark, has no lone surrogate escape, no more than 128 arrays and objects open at once, no integer of more than 640 digits, no number that overflows a double and no repeated member; anything else is `record_malformed`. Timestamps name a second from year 0001.
 - **A record that can be read two ways** (a repeated member, a value outside a closed set, attempts out of time order) is refused before anything is compared.
 
 ## Cases
