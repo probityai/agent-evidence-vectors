@@ -1,0 +1,206 @@
+{
+  "about": "Network identifiers as a record may serve them, and the chain each names in its one canonical spelling (null: names none). Hand-written from CAIP-2, the ChainAgnostic eip155 namespace (the reference is the chain id in base 10) and the x402 v1 table. Read by corpora/vectors-x402-payment-binding/tests/test_network_spellings.py for network_id in packaging/agent_evidence_vectors/x402binding.py and by corpusreaders/x402binding_network_internal_test.go for xbNetwork, so the two readers are held to one table.",
+  "nonString": [
+    null,
+    8453,
+    true,
+    [
+      "eip155:8453"
+    ],
+    {
+      "network": "eip155:8453"
+    }
+  ],
+  "cases": [
+    {
+      "served": "eip155:8453",
+      "names": "eip155:8453",
+      "why": "canonical base-10 chain id"
+    },
+    {
+      "served": "eip155:1",
+      "names": "eip155:1",
+      "why": "canonical, one digit"
+    },
+    {
+      "served": "eip155:0",
+      "names": "eip155:0",
+      "why": "zero has one base-10 spelling"
+    },
+    {
+      "served": "eip155:08453",
+      "names": null,
+      "why": "leading zero"
+    },
+    {
+      "served": "eip155:00",
+      "names": null,
+      "why": "zero with a leading zero"
+    },
+    {
+      "served": "eip155:01",
+      "names": null,
+      "why": "one with a leading zero"
+    },
+    {
+      "served": "eip155:00000000000000000000000000000000",
+      "names": null,
+      "why": "zero padded to the CAIP-2 maximum"
+    },
+    {
+      "served": "eip155:0x2105",
+      "names": null,
+      "why": "hexadecimal, the form eth_chainId answers in"
+    },
+    {
+      "served": "eip155:0X2105",
+      "names": null,
+      "why": "hexadecimal, upper-case prefix"
+    },
+    {
+      "served": "eip155:2105h",
+      "names": null,
+      "why": "a letter after the digits"
+    },
+    {
+      "served": "eip155:+8453",
+      "names": null,
+      "why": "sign outside the CAIP-2 reference alphabet"
+    },
+    {
+      "served": "eip155:-8453",
+      "names": null,
+      "why": "hyphen is in the CAIP-2 alphabet, not in a base-10 chain id"
+    },
+    {
+      "served": "eip155:8_453",
+      "names": null,
+      "why": "underscore is in the CAIP-2 alphabet, not in a base-10 chain id"
+    },
+    {
+      "served": "eip155:1e3",
+      "names": null,
+      "why": "exponent form"
+    },
+    {
+      "served": "eip155:\u0668\u0664\u0665\u0663",
+      "names": null,
+      "why": "Arabic-Indic digits, not ASCII"
+    },
+    {
+      "served": "eip155:\uff18\uff14\uff15\uff13",
+      "names": null,
+      "why": "fullwidth digits, not ASCII"
+    },
+    {
+      "served": "eip155:99999999999999999999999999999999",
+      "names": "eip155:99999999999999999999999999999999",
+      "why": "32 digits, the CAIP-2 reference maximum"
+    },
+    {
+      "served": "eip155:999999999999999999999999999999999",
+      "names": null,
+      "why": "33 digits, past the CAIP-2 reference maximum"
+    },
+    {
+      "served": "eip155:",
+      "names": null,
+      "why": "empty reference"
+    },
+    {
+      "served": "eip155:8453 ",
+      "names": null,
+      "why": "trailing space"
+    },
+    {
+      "served": " eip155:8453",
+      "names": null,
+      "why": "leading space"
+    },
+    {
+      "served": "eip155:8453\n",
+      "names": null,
+      "why": "trailing newline"
+    },
+    {
+      "served": "eip155:\t8453",
+      "names": null,
+      "why": "tab before the reference"
+    },
+    {
+      "served": "eip155 :8453",
+      "names": null,
+      "why": "space before the separator"
+    },
+    {
+      "served": "eip155::8453",
+      "names": null,
+      "why": "doubled separator"
+    },
+    {
+      "served": "EIP155:8453",
+      "names": null,
+      "why": "upper-case namespace"
+    },
+    {
+      "served": "Eip155:8453",
+      "names": null,
+      "why": "mixed-case namespace"
+    },
+    {
+      "served": "eip155:8453:1",
+      "names": null,
+      "why": "a third part"
+    },
+    {
+      "served": "base",
+      "names": "eip155:8453",
+      "why": "x402 v1 name maps to the canonical identifier"
+    },
+    {
+      "served": "base-sepolia",
+      "names": "eip155:84532",
+      "why": "x402 v1 name"
+    },
+    {
+      "served": "Base",
+      "names": null,
+      "why": "v1 names are exact"
+    },
+    {
+      "served": "BASE",
+      "names": null,
+      "why": "v1 names are exact"
+    },
+    {
+      "served": "base ",
+      "names": null,
+      "why": "v1 name with a trailing space"
+    },
+    {
+      "served": "base-mainnet",
+      "names": null,
+      "why": "not an x402 v1 name"
+    },
+    {
+      "served": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+      "names": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+      "why": "another namespace names itself"
+    },
+    {
+      "served": "cosmos:cosmoshub-4",
+      "names": "cosmos:cosmoshub-4",
+      "why": "another namespace names itself"
+    },
+    {
+      "served": "ab:1",
+      "names": null,
+      "why": "namespace shorter than three characters"
+    },
+    {
+      "served": "abcdefghi:1",
+      "names": null,
+      "why": "namespace longer than eight characters"
+    }
+  ]
+}
