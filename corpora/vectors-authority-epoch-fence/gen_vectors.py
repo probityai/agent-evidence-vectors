@@ -130,7 +130,7 @@ class Log:
         return _sign(signer or self.key, reader.DOMAIN_HEAD, claims)
 
 
-def request(subject: str, grant_id: str, epoch: int = 0, approval_id: str = "",
+def request(subject: str, grant_id: str, epoch: Any = 0, approval_id: str = "",
             signer: str | None = None, **members: Any) -> dict[str, Any]:
     """A request signed by its subject's holder key unless another signer is named."""
     label = signer or f"holder/{subject}"
