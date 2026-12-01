@@ -23,6 +23,7 @@
    },
    "skos:notation": "restoration_gate",
    "skos:prefLabel": "restoration_gate",
+   "skos:scopeNote": "Check: A verifier takes the resume time from a substrate observation, finds the restoration_decision bound by digest to the containment and timed before it, and applies the restoration_decision check to that decision. No such decision gives ungated.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -107,6 +108,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="gate_unmet"><code>https://w3id.org/agent-evidence/vocab/v1/restoration_gate#gate_unmet</code>: A resume was observed after a decision that is bound to the containment but fails a requirement of that decision.</li>
 <li id="not_established"><code>https://w3id.org/agent-evidence/vocab/v1/restoration_gate#not_established</code>: The resume was not observed by the substrate.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier takes the resume time from a substrate observation, finds the restoration_decision bound by digest to the containment and timed before it, and applies the restoration_decision check to that decision. No such decision gives ungated.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

@@ -23,6 +23,7 @@
    },
    "skos:notation": "check_outcome",
    "skos:prefLabel": "check_outcome",
+   "skos:scopeNote": "Check: A verifier reports every check the profile names, in the profile's order, refuses a report that lists a check as pass after a fail, and refuses a report that omits a check the profile names. The report as a whole is fail when a check failed, pass only when every check ran and passed, and not_evaluated when none failed and one did not run: a report of checks that did not run never reads as a pass. It refuses a profile that names no check, since a pass over no checks is a pass over nothing, and one that names a check twice, so one run cannot stand for two.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -94,6 +95,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="fail"><code>https://w3id.org/agent-evidence/vocab/v1/check_outcome#fail</code>: The check ran and its condition did not hold.</li>
 <li id="not_evaluated"><code>https://w3id.org/agent-evidence/vocab/v1/check_outcome#not_evaluated</code>: The check did not run: an earlier check in the profile&#x27;s order failed, or its inputs were absent.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier reports every check the profile names, in the profile&#x27;s order, refuses a report that lists a check as pass after a fail, and refuses a report that omits a check the profile names. The report as a whole is fail when a check failed, pass only when every check ran and passed, and not_evaluated when none failed and one did not run: a report of checks that did not run never reads as a pass. It refuses a profile that names no check, since a pass over no checks is a pass over nothing, and one that names a check twice, so one run cannot stand for two.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
