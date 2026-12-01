@@ -23,6 +23,7 @@
    },
    "skos:notation": "inconclusive_verdict",
    "skos:prefLabel": "inconclusive_verdict",
+   "skos:scopeNote": "Check: A verifier returns not_established, with its reason, whenever the evidence a supported or contradicted verdict rests on is missing, and never returns supported from it. A consumer treats it as not done.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -52,6 +53,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/inconclusive_verdict">https://w3id.org/agent-evidence/vocab/v1/inconclusive_verdict</a></p>
 <p>Section: <code>done_verification</code>. Criticality: <code>critical</code>.</p>
 <p>The verdict not_established: the records do not show the claim true and do not show it false. It is a result in its own right, never a pass and never a failure. Reasons include a self-reported or mismatched observation, missing visibility, incomplete coverage, no usable final tree (contract_adequacy_zero, tool_exit_unobserved and witness_scope_below_required are three codes), and a consumer that requires an external witness receiving evidence that rests on a peer witness.</p>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier returns not_established, with its reason, whenever the evidence a supported or contradicted verdict rests on is missing, and never returns supported from it. A consumer treats it as not done.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

@@ -23,6 +23,7 @@
    },
    "skos:notation": "evidence_attribution",
    "skos:prefLabel": "evidence_attribution",
+   "skos:scopeNote": "Check: A verifier reports co_signed only when both signatures verify under two distinct keys and key authority, asked about each key with that party as the subject, lets each speak for its own party; reports a present signature that fails, or a key an authority refuses, as unattributed_evidence; reports no value while key authority is undecided; and never raises a verdict about the record's content because a second signature is present.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -94,6 +95,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="single_signed"><code>https://w3id.org/agent-evidence/vocab/v1/evidence_attribution#single_signed</code>: One party signed the record, the signature verifies, and key authority lets the key speak for that party.</li>
 <li id="unattributed_evidence"><code>https://w3id.org/agent-evidence/vocab/v1/evidence_attribution#unattributed_evidence</code>: The record carries no verifying signature, a co-signature member that is present does not verify, or key authority refuses a signing key for its party; the evidence is attributed to no party.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier reports co_signed only when both signatures verify under two distinct keys and key authority, asked about each key with that party as the subject, lets each speak for its own party; reports a present signature that fails, or a key an authority refuses, as unattributed_evidence; reports no value while key authority is undecided; and never raises a verdict about the record&#x27;s content because a second signature is present.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

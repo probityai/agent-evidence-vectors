@@ -1,0 +1,131 @@
+name: sibling-canary
+
+# Tests each sibling repository's default-branch head against the checks that read it, and
+# opens the pull request that moves its pin in sibling-pins.toml when they pass.
+#
+# ci__python reads probityai/probity only at the commit sibling-pins.toml pins
+# (scripts/sibling-pins.py lint refuses any other form in a workflow that can gate a merge),
+# because one probity commit that named a new identifier in a test failed every merge group
+# built after it on 28 Nov 2026. A head still has to be tested, and that happens here, off
+# the merge path: this workflow is not a need of ci-ok and no ruleset requires it. A head
+# that fails leaves the pin where it is, main green, and this run red with the failing check
+# named; the fix lands in whichever repository the failure belongs to, and the next run
+# moves the pin. A head that passes becomes a pull request whose merge group runs the whole
+# suite on it before it lands.
+
+on:
+  schedule:
+    - cron: "37 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sibling-canary
+  cancel-in-progress: false
+
+jobs:
+  probity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      pinned: ${{ steps.heads.outputs.pinned }}
+      head: ${{ steps.heads.outputs.head }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: the pinned commit and the head
+        id: heads
+        run: |
+          set -euo pipefail
+          pinned=$(python3 scripts/sibling-pins.py get probity)
+          head=$(git ls-remote https://github.com/probityai/probity.git refs/heads/main | cut -f1)
+          [[ "$head" =~ ^[0-9a-f]{40}$ ]] || { echo "could not read probityai/probity main: '$head'" >&2; exit 2; }
+          echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "probity pinned at $pinned, head $head"
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        if: steps.heads.outputs.head != steps.heads.outputs.pinned
+        with:
+          python-version: '3.13'
+      - name: sync toolchain
+        if: steps.heads.outputs.head != steps.heads.outputs.pinned
+        run: uv sync --locked --extra dev --extra generators
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.heads.outputs.head != steps.heads.outputs.pinned
+        with:
+          repository: probityai/probity
+          ref: ${{ steps.heads.outputs.head }}
+          path: probity-public
+          persist-credentials: false
+      # The same two checks ci__python runs at the pin, here at the head.
+      - name: every identifier the probity head names has a page on a site that serves it
+        if: steps.heads.outputs.head != steps.heads.outputs.pinned
+        run: |
+          uv run python scripts/identifier-pages-gate.py --also probity-public
+          IDENTIFIER_GATE_ALSO=probity-public uv run python scripts/identifier-pages-gate-test.py
+      - name: the decision-record corpus is judged by the reader at the probity head
+        if: steps.heads.outputs.head != steps.heads.outputs.pinned
+        env:
+          PROBITY_COMMIT: ${{ steps.heads.outputs.head }}
+        run: uv run --no-project --with "agent-evidence-verify @ git+https://github.com/probityai/probity@${PROBITY_COMMIT}#subdirectory=packages/agent-evidence-verify" python corpora/vectors-decision-record/check_vectors.py
+
+  # Runs no code from the sibling: it only rewrites one line of sibling-pins.toml and opens
+  # the pull request, so the App token never shares a job with the sibling's tree.
+  roll-probity:
+    needs: probity
+    if: needs.probity.outputs.head != needs.probity.outputs.pinned
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        id: app
+        with:
+          client-id: ${{ vars.PIN_REFRESH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PIN_REFRESH_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: open the pull request that moves the probity pin
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          HEAD_COMMIT: ${{ needs.probity.outputs.head }}
+          PINNED: ${{ needs.probity.outputs.pinned }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # scripts/workflow-steps-gate.py runs every shell step on a workstation with
+          # GITHUB_ACTIONS blanked; this step writes to GitHub, so there it does nothing.
+          if [ "${GITHUB_ACTIONS:-}" != true ]; then echo "not on a runner: moved no pin, opened nothing"; exit 0; fi
+          short=${HEAD_COMMIT:0:12}
+          branch="sibling-pin/probity-$short"
+          python3 scripts/sibling-pins.py set probity "$HEAD_COMMIT"
+          basic=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          auth=(-c http.https://github.com/.extraheader= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $basic")
+          if [ -n "$(git "${auth[@]}" ls-remote --heads "https://github.com/$REPO.git" "$branch")" ]; then
+            echo "$branch is already open; nothing to do"
+            exit 0
+          fi
+          git checkout -b "$branch"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -a -s -q -m "ci: move the probity pin to $short" \
+            -m "The sibling canary ran the identifier gate and the decision-record reader on probityai/probity at $HEAD_COMMIT and both passed. The pin was $PINNED."
+          git "${auth[@]}" push -q "https://github.com/$REPO.git" "HEAD:refs/heads/$branch"
+          url=$(gh pr create -R "$REPO" --base main --head "$branch" --title "ci: move the probity pin to $short" \
+            --body "The sibling canary passed on probityai/probity at $HEAD_COMMIT (run $GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID). This moves the one probity commit ci__python reads from $PINNED. The merge group runs the whole suite on it.")
+          number=${url##*/}
+          gh pr list -R "$REPO" --state open --json number,headRefName \
+            --jq ".[] | select(.headRefName | startswith(\"sibling-pin/probity-\")) | select(.number != $number) | .number" |
+            while read -r old; do
+              gh pr close "$old" -R "$REPO" --delete-branch --comment "Superseded by #$number, which moves the probity pin to a newer commit."
+            done
+          echo "opened $url"
