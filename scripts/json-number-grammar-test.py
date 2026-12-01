@@ -171,8 +171,9 @@ def dump(value: Any) -> str:
     if isinstance(value, list):
         return "[" + ",".join(dump(item) for item in value) + "]"
     members = sorted(value.items())
-    return "{" + ",".join(f"{name.encode('utf-8').hex()}:{dump(item)}" for name, item in members)\
-        + "}"
+    return (
+        "{" + ",".join(f"{name.encode('utf-8').hex()}:{dump(item)}" for name, item in members) + "}"
+    )
 
 
 def python_answer(doc: str) -> str:
@@ -202,52 +203,190 @@ _HALF_ULP_ABOVE_ONE = "1.00000000000000011102230246251565404236316680908203125"
 
 
 def _boundary_tokens() -> Iterator[str]:
-    yield from ("0", "-0", "0.0", "-0.0", "0e0", "0E+0", "-0e-0", "0e999999999999999999999",
-                "0.000e-999999999999999999", "-0.0e999999999999999999999")
-    yield from ("1", "-1", "1.0", "1e0", "1E2", "1e+2", "1e-2", "1e007", "0.5", "-0.5", "0.1",
-                "0.30000000000000004", "9007199254740993", "-9007199254740993",
-                "123456789012345678901234567890", "1e21", "1E+21", "1e16")
+    yield from (
+        "0",
+        "-0",
+        "0.0",
+        "-0.0",
+        "0e0",
+        "0E+0",
+        "-0e-0",
+        "0e999999999999999999999",
+        "0.000e-999999999999999999",
+        "-0.0e999999999999999999999",
+    )
+    yield from (
+        "1",
+        "-1",
+        "1.0",
+        "1e0",
+        "1E2",
+        "1e+2",
+        "1e-2",
+        "1e007",
+        "0.5",
+        "-0.5",
+        "0.1",
+        "0.30000000000000004",
+        "9007199254740993",
+        "-9007199254740993",
+        "123456789012345678901234567890",
+        "1e21",
+        "1E+21",
+        "1e16",
+    )
     # A tie between two doubles goes to the even one; one digit more breaks the tie.
-    yield from ("9007199254740993.0", "9007199254740995.0", "9007199254740993.0000000000001",
-                "9007199254740992.99999999999999999999", _HALF_ULP_ABOVE_ONE,
-                _HALF_ULP_ABOVE_ONE + "0000000001", _HALF_ULP_ABOVE_ONE[:-1] + "4999999999")
+    yield from (
+        "9007199254740993.0",
+        "9007199254740995.0",
+        "9007199254740993.0000000000001",
+        "9007199254740992.99999999999999999999",
+        _HALF_ULP_ABOVE_ONE,
+        _HALF_ULP_ABOVE_ONE + "0000000001",
+        _HALF_ULP_ABOVE_ONE[:-1] + "4999999999",
+    )
     # Rule D4, the edge of the largest double.
     edge = _decimal(OVERFLOW)
     below = _decimal(OVERFLOW - 1)
-    yield from ("1.7976931348623157e308", "1.7976931348623158e308", "1.7976931348623159e308",
-                "-1.7976931348623157e308", "-1.7976931348623159e308", "17976931348623158e292",
-                "0.00017976931348623158e312", "1e308", "1e309", "-1e309", "1e400", "-1e400",
-                "1E400", "1e+400", "1e999", "-1e999", "1.0e400", "10e399", "0.1e401")
-    yield from (edge, "-" + edge, edge + ".0", "-" + edge + ".0", edge + "e0", below + ".0",
-                "-" + below + ".0", below + ".99999999999999999999",
-                edge[0] + "." + edge[1:] + "e308", below[0] + "." + below[1:] + "e308")
+    yield from (
+        "1.7976931348623157e308",
+        "1.7976931348623158e308",
+        "1.7976931348623159e308",
+        "-1.7976931348623157e308",
+        "-1.7976931348623159e308",
+        "17976931348623158e292",
+        "0.00017976931348623158e312",
+        "1e308",
+        "1e309",
+        "-1e309",
+        "1e400",
+        "-1e400",
+        "1E400",
+        "1e+400",
+        "1e999",
+        "-1e999",
+        "1.0e400",
+        "10e399",
+        "0.1e401",
+    )
+    yield from (
+        edge,
+        "-" + edge,
+        edge + ".0",
+        "-" + edge + ".0",
+        edge + "e0",
+        below + ".0",
+        "-" + below + ".0",
+        below + ".99999999999999999999",
+        edge[0] + "." + edge[1:] + "e308",
+        below[0] + "." + below[1:] + "e308",
+    )
     # Rule D3, the edge of the smallest double: at or under half of it reads as zero.
     half = _decimal(5**1075)
-    yield from ("5e-324", "4.9e-324", "4.9406564584124654e-324", "2.5e-324", "2e-324",
-                "2.4703282292062327e-324", "2.4703282292062328e-324", "-2e-324", "-5e-324",
-                "1e-400", "-1e-400", "1e-323", "2.2250738585072014e-308",
-                "2.2250738585072011e-308", "2.2250738585072012e-308",
-                half + "e-1075", "-" + half + "e-1075", _decimal(5**1075 + 1) + "e-1075",
-                _decimal(5**1075 - 1) + "e-1075", "0." + "0" * 5000 + "1")
+    yield from (
+        "5e-324",
+        "4.9e-324",
+        "4.9406564584124654e-324",
+        "2.5e-324",
+        "2e-324",
+        "2.4703282292062327e-324",
+        "2.4703282292062328e-324",
+        "-2e-324",
+        "-5e-324",
+        "1e-400",
+        "-1e-400",
+        "1e-323",
+        "2.2250738585072014e-308",
+        "2.2250738585072011e-308",
+        "2.2250738585072012e-308",
+        half + "e-1075",
+        "-" + half + "e-1075",
+        _decimal(5**1075 + 1) + "e-1075",
+        _decimal(5**1075 - 1) + "e-1075",
+        "0." + "0" * 5000 + "1",
+    )
     # An exponent no machine could expand is still decided at once.
-    yield from ("1e99999999999999999999", "-1e99999999999999999999", "1e-99999999999999999999",
-                "-1e-99999999999999999999", "0.0e-99999999999999999999")
+    yield from (
+        "1e99999999999999999999",
+        "-1e99999999999999999999",
+        "1e-99999999999999999999",
+        "-1e-99999999999999999999",
+        "0.0e-99999999999999999999",
+    )
     # Rule D2, the longest integer token, and that only an integer token has a length rule.
     longest = "1" + "0" * (MAX_INTEGER_DIGITS - 1)
-    yield from (longest, "-" + longest, "9" * MAX_INTEGER_DIGITS, longest + "0",
-                "-" + longest + "0", "9" * (MAX_INTEGER_DIGITS + 1), longest + "0.0",
-                longest + "0e-4300", longest + "0e0", "1" + "0" * 20000)
+    yield from (
+        longest,
+        "-" + longest,
+        "9" * MAX_INTEGER_DIGITS,
+        longest + "0",
+        "-" + longest + "0",
+        "9" * (MAX_INTEGER_DIGITS + 1),
+        longest + "0.0",
+        longest + "0e-4300",
+        longest + "0e0",
+        "1" + "0" * 20000,
+    )
     # Section 1: what is not a number.
-    yield from ("NaN", "Infinity", "-Infinity", "+Infinity", "nan", "inf", "-inf", "Inf", "+1",
-                "+0", "01", "-01", "00", "-00", "1.", "-1.", ".5", "-.5", "1e", "1E", "1e+",
-                "1e-", "1.e1", "1.5.5", "1e5e5", "1e5.5", "0x10", "0X1p3", "1_000", "1__0",
-                "--1", "-", "-e1", "e1", "1f", "1d", "1L", "1n", "0b1", "0o7", "1e0x1",
-                "١", "1١", "１", "²", "1 ", "−1", "1​")
+    yield from (
+        "NaN",
+        "Infinity",
+        "-Infinity",
+        "+Infinity",
+        "nan",
+        "inf",
+        "-inf",
+        "Inf",
+        "+1",
+        "+0",
+        "01",
+        "-01",
+        "00",
+        "-00",
+        "1.",
+        "-1.",
+        ".5",
+        "-.5",
+        "1e",
+        "1E",
+        "1e+",
+        "1e-",
+        "1.e1",
+        "1.5.5",
+        "1e5e5",
+        "1e5.5",
+        "0x10",
+        "0X1p3",
+        "1_000",
+        "1__0",
+        "--1",
+        "-",
+        "-e1",
+        "e1",
+        "1f",
+        "1d",
+        "1L",
+        "1n",
+        "0b1",
+        "0o7",
+        "1e0x1",
+        "١",
+        "1١",
+        "１",
+        "²",
+        "1 ",
+        "−1",
+        "1​",
+    )
 
 
 def _row(token: str) -> dict[str, Any]:
-    return {"lexeme": token, "class": token_class(token), "double": double_answer(token),
-            "kept": token_class(token) != "not-a-number"}
+    return {
+        "lexeme": token,
+        "class": token_class(token),
+        "double": double_answer(token),
+        "kept": token_class(token) != "not-a-number",
+    }
 
 
 # --------------------------------------------------------------------------------------
@@ -339,8 +478,7 @@ SHAPES: tuple[tuple[int, Callable[..., str], Callable[..., str]], ...] = (
     (1, lambda a: f'{{"v":{a}}}', lambda a: f"{{{_hexed('v')}:{a}}}"),
     (1, lambda a: f" \t\r\n[ {a} ]\n", lambda a: f"[{a}]"),
     (2, lambda a, b: f"[{a},{b}]", lambda a, b: f"[{a},{b}]"),
-    (2, lambda a, b: f'{{"a":[{a},{{"b":{b}}}],"c":"1e999"}}',
-     lambda a, b: _nested_dump(a, b)),
+    (2, lambda a, b: f'{{"a":[{a},{{"b":{b}}}],"c":"1e999"}}', lambda a, b: _nested_dump(a, b)),
 )
 
 
@@ -380,8 +518,10 @@ def draw(count: int, seed: int) -> tuple[str, int, list[str]]:
         got = _coarse(python_answer(doc))
         refused += want == "refused"
         if got != want:
-            failures.append(f"seed {seed}: {doc[:120]!r}: the grammar says {want[:80]}, the "
-                            f"Python reader says {got[:80]}")
+            failures.append(
+                f"seed {seed}: {doc[:120]!r}: the grammar says {want[:80]}, the "
+                f"Python reader says {got[:80]}"
+            )
         lines.append(json.dumps({"doc": doc, "want": want}, ensure_ascii=True))
     return "\n".join(lines) + "\n", refused, failures
 
@@ -392,8 +532,10 @@ def fuzz(count: int, seed: int, out: Path | None) -> int:
         print(f"FAIL {failure}")
     if out is not None:
         out.write_text(text, encoding="ascii")
-    print(f"number fuzz: seed {seed}, {count} documents, {refused} refused by the grammar, "
-          f"{len(failures)} difference(s) between the grammar and the Python reader")
+    print(
+        f"number fuzz: seed {seed}, {count} documents, {refused} refused by the grammar, "
+        f"{len(failures)} difference(s) between the grammar and the Python reader"
+    )
     return 1 if failures else 0
 
 
@@ -435,16 +577,21 @@ def reader_differences(rows: list[dict[str, Any]]) -> list[str]:
         if row["class"] == "not-a-number":
             got = NOT_A_NUMBER if got.startswith("refused:") else got
         if got != want:
-            out.append(f"{shown!r}: the grammar says {want[:80]}, the double profile reads "
-                       f"{got[:80]}")
+            out.append(
+                f"{shown!r}: the grammar says {want[:80]}, the double profile reads {got[:80]}"
+            )
         for shape in (1, 2, 3):
             doc, expected = reference_answer(shape, (token,))
             if _coarse(python_answer(doc)) != expected:
-                out.append(f"{shown!r} in shape {shape}: the document reads differently from "
-                           "the token alone")
+                out.append(
+                    f"{shown!r} in shape {shape}: the document reads differently from "
+                    "the token alone"
+                )
         if python_keeps(f"[{token}]") != row["kept"]:
-            out.append(f"{shown!r}: the token profile keeps={not row['kept']}, the grammar says "
-                       f"{row['kept']}")
+            out.append(
+                f"{shown!r}: the token profile keeps={not row['kept']}, the grammar says "
+                f"{row['kept']}"
+            )
     return out
 
 
@@ -468,9 +615,11 @@ def check() -> int:
         print(f"{len(failures)} difference(s)")
         return 1
     classes = [row["class"] for row in table["vectors"]]
-    print(f"OK {len(classes)} tokens hold in both profiles: {classes.count('integer')} integer, "
-          f"{classes.count('float')} float, {classes.count('not-a-number')} not a number; "
-          f"the committed draw of {COMMITTED_DRAW[0]} documents holds")
+    print(
+        f"OK {len(classes)} tokens hold in both profiles: {classes.count('integer')} integer, "
+        f"{classes.count('float')} float, {classes.count('not-a-number')} not a number; "
+        f"the committed draw of {COMMITTED_DRAW[0]} documents holds"
+    )
     return 0
 
 
@@ -488,8 +637,10 @@ def main() -> int:
         VECTORS.parent.mkdir(parents=True, exist_ok=True)
         VECTORS.write_text(render(table), encoding="ascii")
         DRAW.write_text(draw(*COMMITTED_DRAW)[0], encoding="ascii")
-        print(f"wrote {VECTORS.relative_to(REPO)}: {len(table['vectors'])} tokens, and "
-              f"{DRAW.relative_to(REPO)}: {COMMITTED_DRAW[0]} documents")
+        print(
+            f"wrote {VECTORS.relative_to(REPO)}: {len(table['vectors'])} tokens, and "
+            f"{DRAW.relative_to(REPO)}: {COMMITTED_DRAW[0]} documents"
+        )
         return 0
     return check()
 
