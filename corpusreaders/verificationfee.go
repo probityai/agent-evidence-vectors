@@ -129,7 +129,7 @@ func vfLower(v any) string {
 	if s, ok := v.(string); ok {
 		return "s:" + strings.ToLower(s)
 	}
-	return fmt.Sprintf("o:%T:%v", v)
+	return fmt.Sprintf("o:%T:%v", v, v)
 }
 
 // vfUnits is a comparison key: a string of ASCII digits by the integer it names,
