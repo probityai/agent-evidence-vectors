@@ -48,6 +48,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 GATE = REPO_ROOT / "scripts" / "count-gate.py"
 
 Mutation = Callable[[Path], None]
+Expect = Callable[[str, str, list[str]], None]
+Digits = Callable[[str], list[str]]
 Case = tuple[str, Mutation, tuple[str, ...]]
 
 
@@ -1189,7 +1191,7 @@ def date_and_encoding_failures() -> list[str]:
     return failures
 
 
-def _attack_expect(failures: list[str], digits: Callable[[str], list[str]]) -> Callable:
+def _attack_expect(failures: list[str], digits: Digits) -> Expect:
     """Return the checker every attack family shares: digits left must equal the wanted ones."""
 
     def expect(family: str, text: str, want: list[str]) -> None:
@@ -1200,7 +1202,7 @@ def _attack_expect(failures: list[str], digits: Callable[[str], list[str]]) -> C
     return expect
 
 
-def _attack_encoding_case(expect: Callable) -> None:
+def _attack_encoding_case(expect: Expect) -> None:
     """Any case of an encoding name, with or without the hyphen, is masked.
 
     The mask's stated rule is that the digit in an encoding name is a width or a
@@ -1215,7 +1217,7 @@ def _attack_encoding_case(expect: Callable) -> None:
     expect("encoding-case", "utf-2", ["2"])
 
 
-def _attack_whitespace_separators(expect: Callable) -> None:
+def _attack_whitespace_separators(expect: Expect) -> None:
     """Tab, no-break space and newlines between date fields are the same date.
 
     A space inside the encoding name is not the name, and a zero-width space
@@ -1228,7 +1230,7 @@ def _attack_whitespace_separators(expect: Callable) -> None:
     expect("whitespace-separators", "29 Nov\u200b 2026", ["29", "2026"])
 
 
-def _attack_order_duplicates(expect: Callable) -> None:
+def _attack_order_duplicates(expect: Expect) -> None:
     """Repeated names mask each, and a bare integer after a masked form still counts.
 
     The reversed date order is not the masked shape.
@@ -1240,7 +1242,7 @@ def _attack_order_duplicates(expect: Callable) -> None:
     expect("order-duplicates", "Nov 29 2026", ["29", "2026"])
 
 
-def _attack_limits_integer_time(expect: Callable, gate, failures: list[str]) -> None:
+def _attack_limits_integer_time(expect: Expect, gate: Any, failures: list[str]) -> None:
     """The day is one or two digits and the year is four.
 
     A third day digit, a fifth year digit or a longer integer is not a date, so
@@ -1266,7 +1268,7 @@ def _attack_limits_integer_time(expect: Callable, gate, failures: list[str]) -> 
     expect("limits-integer-time", "9" * 40 + " Nov 2026", ["2026"])
 
 
-def _attack_concurrency_crash(cc, gate, digits, failures: list[str]) -> None:
+def _attack_concurrency_crash(cc: Any, gate: Any, digits: Digits, failures: list[str]) -> None:
     """The mask is a pure function of its text.
 
     Eight threads over one text agree with a single call, and an empty text, a
@@ -1292,7 +1294,7 @@ def _attack_concurrency_crash(cc, gate, digits, failures: list[str]) -> None:
             failures.append(f"attack concurrency-crash: {type(error).__name__} on {text[:30]!r}")
 
 
-def _attack_second_reader(digits, failures: list[str]) -> None:
+def _attack_second_reader(digits: Digits, failures: list[str]) -> None:
     """The gate run end to end, a second reader of the same masks, takes the sentence."""
     sentence = "Measured 29 Nov 2026, the reader refuses UTF-32, utf-16-le and utf-7."
     with tempfile.TemporaryDirectory() as tmp:
