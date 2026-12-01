@@ -121,23 +121,29 @@ func decimalExponent(s string) (int64, bool) {
 // and was never range-checked. A safe integer written in exponent or
 // decimal-point form (1e2, 100.0) passes here and canonicalizes to plain form.
 func checkSafeInteger(s string) error {
+	_, err := safeInteger(s)
+	return err
+}
+
+// safeInteger is the exact value of a number token checkSafeInteger admits.
+func safeInteger(s string) (*big.Int, error) {
 	if exponent, ok := decimalExponent(s); !ok || exponent < -maxDecimalExponent || exponent > maxDecimalExponent {
-		return fmt.Errorf("%w: decimal exponent past %d: %.40s", ErrNonIntegerNumber, maxDecimalExponent, s)
+		return nil, fmt.Errorf("%w: decimal exponent past %d: %.40s", ErrNonIntegerNumber, maxDecimalExponent, s)
 	}
 	r, ok := new(big.Rat).SetString(s)
 	if !ok {
 		// Not reached for a JSON number token within the exponent bound; kept so
-		// that a token nobody can read exactly is refused, never read through the
-		// float path, which reads a negative exponent past its range as 0.
-		return fmt.Errorf("%w: %.40s", ErrNonIntegerNumber, s)
+		// that a token nobody can read exactly is refused, never read through a
+		// float, which reads a negative exponent past its range as 0.
+		return nil, fmt.Errorf("%w: %.40s", ErrNonIntegerNumber, s)
 	}
 	if !r.IsInt() {
-		return fmt.Errorf("%w: %s", ErrNonIntegerNumber, s)
+		return nil, fmt.Errorf("%w: %s", ErrNonIntegerNumber, s)
 	}
 	if new(big.Int).Abs(r.Num()).Cmp(maxSafeIntBig) >= 0 {
-		return fmt.Errorf("%w: %s", ErrUnsafeInteger, s)
+		return nil, fmt.Errorf("%w: %s", ErrUnsafeInteger, s)
 	}
-	return nil
+	return r.Num(), nil
 }
 
 // maxParseDepth bounds JSON nesting on untrusted input. It is set far below
@@ -568,54 +574,19 @@ func utf16Less(a, b string) bool {
 	return len(ua) < len(ub)
 }
 
-// es6Number serializes a number per RFC 8785 (ES6 Number::toString).
+// es6Number serializes a number per RFC 8785 (ES6 Number::toString). The profile
+// admits only integers below 2^53 in magnitude, whose ES6 form is their decimal
+// digits, so the value is written from its exact reading. A float64 reading would
+// mis-read a token with a long mantissa: strconv stops accumulating the written
+// exponent past 10000, so 1 followed by 20000 zeros and e-20000, which is 1,
+// read as 0.
 func es6Number(n json.Number) (string, error) {
-	s := string(n)
 	// Independently enforce the safe-integer profile so canonicalization can
 	// never emit an unsafe integer even if reached without a prior CheckIJSON
 	// pass (the same shared check the parse path runs, no forked logic).
-	if err := checkSafeInteger(s); err != nil {
-		return "", err
-	}
-	if !strings.ContainsAny(s, ".eE") {
-		i, err := strconv.ParseInt(s, 10, 64)
-		if err != nil {
-			return "", fmt.Errorf("%w: %s", ErrUnsafeInteger, s)
-		}
-		if i == 0 {
-			return "0", nil // covers -0
-		}
-		return strconv.FormatInt(i, 10), nil
-	}
-	f, err := strconv.ParseFloat(s, 64)
+	value, err := safeInteger(string(n))
 	if err != nil {
 		return "", err
 	}
-	return formatES6Float(f)
-}
-
-func formatES6Float(f float64) (string, error) {
-	if math.IsNaN(f) || math.IsInf(f, 0) {
-		return "", errors.New("non-finite number")
-	}
-	if f == 0 {
-		return "0", nil // covers -0
-	}
-	abs := math.Abs(f)
-	if abs < 1e21 && abs >= 1e-6 {
-		return strconv.FormatFloat(f, 'f', -1, 64), nil
-	}
-	// ES6 exponent form: shortest mantissa, "e+"/"e-", no zero-padded exponent.
-	out := strconv.FormatFloat(f, 'e', -1, 64)
-	mantissa, exp, _ := strings.Cut(out, "e")
-	sign := "+"
-	if exp[0] == '+' || exp[0] == '-' {
-		sign = string(exp[0])
-		exp = exp[1:]
-	}
-	exp = strings.TrimLeft(exp, "0")
-	if exp == "" {
-		exp = "0"
-	}
-	return mantissa + "e" + sign + exp, nil
+	return value.String(), nil // -0 and 0.0 are the integer 0
 }

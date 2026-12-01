@@ -30,6 +30,10 @@ func TestCanonicalizeRefusesAnExponentItCannotCheck(t *testing.T) {
 	for token, want := range map[string]string{
 		"0e5": "0", "100.0": "100", "1e2": "100", "-0.0": "0", "0e1000000": "0", "0e-1000000": "0",
 		"0.0e1000001": "0", "1" + zeros[1:] + "e-1000000": "1", "1." + zeros[1:]: "1",
+		// A long mantissa a float64 reading gets wrong: strconv stops accumulating
+		// the written exponent past 10000.
+		"1" + zeros[:20000] + "e-20000": "1", "-25" + zeros[:30000] + "e-30000": "-25",
+		"9007199254740991" + zeros[:12000] + "e-12000": "9007199254740991", "12.5e1": "125", "-0e0": "0",
 	} {
 		if got, err := Canonicalize([]byte(token)); err != nil || string(got) != want {
 			t.Errorf("Canonicalize(%s) = %q, %v; want %s", token, got, err, want)

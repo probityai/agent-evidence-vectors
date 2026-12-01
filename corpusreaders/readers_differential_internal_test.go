@@ -236,6 +236,9 @@ func TestDifferentialDescriptorDigestReaders(t *testing.T) {
 	zeros := strings.Repeat("0", 1_000_000)
 	for _, token := range []string{
 		"100" + zeros + "e-1000000", "100." + zeros, "100" + zeros + "0e-1000001", "100." + zeros + "0", "1" + zeros + "e-999998",
+		// A long mantissa a float64 reading gets wrong: strconv stops accumulating the
+		// written exponent past 10000.
+		"100" + zeros[:20000] + "e-20000", "10" + zeros[:20000] + "e-19999", "100." + zeros[:20000],
 	} {
 		inputs = append(inputs, strings.Replace(notation, `"maximum": 100.0`, `"maximum": `+token, 1))
 	}
