@@ -379,25 +379,30 @@ WITHHELD = {
     "c0a0c532aef1cb4ca8263dbc66d1d632fc08527bcb4b788fce0998a401f90742": 10,
     "d39f989987cb2daecfaa65304a20036127ac80cbc43b708dee6528ee7daf8177": 15,
     "f613734a254cf3a1d6418344f8de489a29bc7647e2ba92002546ea06be33f2a2": 19,
-    # a synthetic probe word, so the matcher is tested without naming a withheld one
-    "e19c0db8170a6e7bbe9a901ff2c0ec59a21282ffb54519090e028fb681948bb7": 20,
 }
 
 
-def _withheld(line: str) -> list[str]:
+def _withheld(line: str, table: dict[str, int] = WITHHELD) -> list[str]:
     low = line.lower().encode("utf-8")
     found = []
-    for width in sorted(set(WITHHELD.values())):
+    for width in sorted(set(table.values())):
         for start in range(len(low) - width + 1):
             digest = hashlib.sha256(WITHHELD_SALT + low[start : start + width]).hexdigest()
-            if digest in WITHHELD:
+            if digest in table:
                 found.append(digest[:12])
     return found
 
 
 def test_the_withheld_matcher_finds_a_digested_word_in_any_case() -> None:
-    assert _withheld("a SYNTHETIC-probe-word here") == ["e19c0db8170a"]
-    assert _withheld("no withheld word here") == []
+    """The probe is a table of its own, built here from parts: it is never in the table the
+    scan below reads, and no file holds it whole."""
+    probe = "-".join(("synthetic", "probe", "word"))
+    digest = hashlib.sha256(WITHHELD_SALT + probe.encode("utf-8")).hexdigest()
+    table = {digest: len(probe)}
+    assert _withheld(f"a {probe.upper()} here", table) == [digest[:12]]
+    assert _withheld(f"a {probe} here", table) == [digest[:12]]
+    assert _withheld("no withheld word here", table) == []
+    assert _withheld(f"a {probe} here") == []
 
 
 def test_no_case_or_document_names_a_withheld_word() -> None:
