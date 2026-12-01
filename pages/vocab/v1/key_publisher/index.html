@@ -23,6 +23,7 @@
    },
    "skos:notation": "key_publisher",
    "skos:prefLabel": "key_publisher",
+   "skos:scopeNote": "Check: A verifier derives the value from where it fetched the key set: the same origin the agent presented, or a registry, issuer or network it was configured with before the record arrived. A record whose declared value differs from the derived one is refused, never reconciled. A key set fetched from an origin the verifier cannot classify is malformed. A relying party that requires an independent publisher refuses agent_origin.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -81,6 +82,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="agent_origin"><code>https://w3id.org/agent-evidence/vocab/v1/key_publisher#agent_origin</code>: The key set the verifier used was published by the agent&#x27;s own origin: the agent, or the party that deployed it, serves the keys that vouch for its signatures, and the verifier reached them through the origin the agent named.</li>
 <li id="verifier_chosen_issuer"><code>https://w3id.org/agent-evidence/vocab/v1/key_publisher#verifier_chosen_issuer</code>: The key set the verifier used was published by an issuer or network the verifier chose before it saw the agent&#x27;s record, and the agent&#x27;s own origin had no part in serving it.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier derives the value from where it fetched the key set: the same origin the agent presented, or a registry, issuer or network it was configured with before the record arrived. A record whose declared value differs from the derived one is refused, never reconciled. A key set fetched from an origin the verifier cannot classify is malformed. A relying party that requires an independent publisher refuses agent_origin.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
