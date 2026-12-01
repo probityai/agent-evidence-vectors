@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import importlib.util
 import json
 import shutil
 import sys
@@ -31,6 +32,22 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
 
 from agent_evidence_vectors import holderbound as reader  # noqa: E402
+
+
+def _digest_module() -> Any:
+    """The standard-library-only preimage beside this file, loaded by path so that two
+    corpora that each ship a ``digest.py`` never meet in ``sys.modules``."""
+    spec = importlib.util.spec_from_file_location("holder_bound_digest", ROOT / "digest.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_digest = _digest_module()
+_sha = _digest.sha
+_json = _digest.canonical_json
+corpus_digest = _digest.corpus_digest
 
 SUITE = reader.SUITE
 SUBJECT = "agent:planner"
@@ -87,14 +104,6 @@ CHECKS_BY_ANCHOR = {
 }
 
 Case = tuple[str, dict[str, Any], str, str, str, tuple[str, ...]]
-
-
-def _sha(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
-def _json(value: object) -> bytes:
-    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode()
 
 
 def key(name: str) -> Ed25519PrivateKey:
@@ -587,22 +596,6 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
     }
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     return manifest
-
-
-def corpus_digest(manifest: dict[str, Any], root: str) -> str:
-    """Recompute the corpus digest from the committed case files, not from their declared hashes."""
-    base = Path(root)
-    entries = []
-    for entry in manifest["vectors"]:
-        directory = base / entry["path"]
-        declared = entry["files"]
-        if {path.name for path in directory.iterdir() if path.is_file()} != set(declared):
-            raise ValueError(f"{entry['id']}: file set changed")
-        files = {name: _sha((directory / name).read_bytes()) for name in declared}
-        if files != declared:
-            raise ValueError(f"{entry['id']}: file digest mismatch")
-        entries.append({**entry, "files": files})
-    return _sha(_json(entries))
 
 
 if __name__ == "__main__":

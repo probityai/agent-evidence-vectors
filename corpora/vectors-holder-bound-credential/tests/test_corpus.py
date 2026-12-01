@@ -3,8 +3,10 @@ proof a stranger could have made."""
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -46,6 +48,47 @@ def test_regeneration_is_byte_identical(tmp_path: Path) -> None:
         p.relative_to(tmp_path): p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()
     }
     assert regenerated == committed
+
+
+def _digest_module():  # type: ignore[no-untyped-def]
+    return _load("holder_bound_digest_under_test", ROOT / "digest.py")
+
+
+def test_the_digest_routine_is_the_one_the_generator_publishes() -> None:
+    manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))
+    digest = _digest_module()
+    assert digest.corpus_digest(manifest, str(ROOT)) == manifest["corpusDigest"]
+    assert generator.corpus_digest(manifest, str(ROOT)) == manifest["corpusDigest"]
+
+
+def test_the_digest_module_imports_only_the_standard_library() -> None:
+    """Verifying a release runs for somebody who installed nothing: the check loads digest.py."""
+    tree = ast.parse((ROOT / "digest.py").read_text(encoding="utf-8"))
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            assert node.level == 0 and node.module
+            imported.add(node.module.split(".")[0])
+    assert imported <= set(sys.stdlib_module_names), sorted(imported - set(sys.stdlib_module_names))
+
+
+@pytest.mark.parametrize("edit", ["alter-member", "add-member-file", "remove-member-file"])
+def test_the_digest_refuses_a_tree_that_no_longer_matches_its_manifest(
+    tmp_path: Path, edit: str
+) -> None:
+    shutil.copytree(ROOT / "cases", tmp_path / "cases")
+    manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))
+    first = tmp_path / manifest["vectors"][0]["path"]
+    if edit == "alter-member":
+        (first / "record.json").write_bytes((first / "record.json").read_bytes() + b" ")
+    elif edit == "add-member-file":
+        (first / "extra.json").write_bytes(b"{}")
+    else:
+        (first / "record.json").unlink()
+    with pytest.raises(ValueError):
+        _digest_module().corpus_digest(manifest, str(tmp_path))
 
 
 def test_reference_reader_agrees_with_every_case() -> None:

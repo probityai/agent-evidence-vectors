@@ -18,7 +18,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "packaging"))
-from agent_evidence_vectors import strictjson  # noqa: E402
+from agent_evidence_vectors import strictjson
 
 
 def _grammar() -> ModuleType:
