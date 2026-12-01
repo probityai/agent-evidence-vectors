@@ -23,6 +23,7 @@
    },
    "skos:notation": "restoration_evidence_binding",
    "skos:prefLabel": "restoration_evidence_binding",
+   "skos:scopeNote": "Check: For an admitted restoration a verifier refuses an empty evidence list, a cited digest that is not the digest of an earlier entry, evidence that cites no restart of the agent, evidence that cites no assessment of the agent, and a latest cited assessment that is unscored, self-witnessed or at or above the threshold. Where the run claims its restorations were gated, a decision that gives a previously isolated agent an outgoing edge without an earlier admitted restoration for it is refused.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -52,6 +53,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/restoration_evidence_binding">https://w3id.org/agent-evidence/vocab/v1/restoration_evidence_binding</a></p>
 <p>Section: <code>multi_agent_run</code>. Criticality: <code>critical</code>.</p>
 <p>One evaluation of a rule that admits or refuses re-enabling a contained agent, bound by entry digest to the earlier journal entries it rests on (the agent&#x27;s restart and an assessment of its output) and to the rule by its digest, so a party holding only the journal re-derives whether the admission held. It is the evidence side of restoration_decision and does not replace that term&#x27;s approver requirement. A structured record with no closed values.</p>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>For an admitted restoration a verifier refuses an empty evidence list, a cited digest that is not the digest of an earlier entry, evidence that cites no restart of the agent, evidence that cites no assessment of the agent, and a latest cited assessment that is unscored, self-witnessed or at or above the threshold. Where the run claims its restorations were gated, a decision that gives a previously isolated agent an outgoing edge without an earlier admitted restoration for it is refused.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

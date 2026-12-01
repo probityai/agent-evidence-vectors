@@ -23,6 +23,7 @@
    },
    "skos:notation": "canonicalization",
    "skos:prefLabel": "canonicalization",
+   "skos:scopeNote": "Check: A verifier reads the declared value, recomputes the bytes under exactly that rule and compares. It reports an undeclared canonicalization as cannot tell, never as a mismatch. Under either safe-integer profile it refuses a duplicate member name, a lone surrogate and invalid UTF-8 before it builds a value, and it refuses an input it would have to rewrite to canonicalize (a respelled integer past 2^53 under jcs_safe_integer_v1, any fraction, exponent or -0 under jcs_integer_only_v1). An input refused by the declared profile is reported as outside the profile, a count of its own, and never folded into agreement or disagreement.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -120,6 +121,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="cbor_deterministic"><code>https://w3id.org/agent-evidence/vocab/v1/canonicalization#cbor_deterministic</code>: The deterministic encoding of RFC 8949 section 4.2.1: preferred serialization, definite lengths and map keys sorted by their encoded bytes.</li>
 <li id="raw"><code>https://w3id.org/agent-evidence/vocab/v1/canonicalization#raw</code>: No canonicalization: the digest or signature covers the exact bytes as transmitted or stored, and a verifier must hold those exact bytes.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier reads the declared value, recomputes the bytes under exactly that rule and compares. It reports an undeclared canonicalization as cannot tell, never as a mismatch. Under either safe-integer profile it refuses a duplicate member name, a lone surrogate and invalid UTF-8 before it builds a value, and it refuses an input it would have to rewrite to canonicalize (a respelled integer past 2^53 under jcs_safe_integer_v1, any fraction, exponent or -0 under jcs_integer_only_v1). An input refused by the declared profile is reported as outside the profile, a count of its own, and never folded into agreement or disagreement.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

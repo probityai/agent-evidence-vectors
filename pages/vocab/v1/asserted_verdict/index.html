@@ -23,6 +23,7 @@
    },
    "skos:notation": "asserted_verdict",
    "skos:prefLabel": "asserted_verdict",
+   "skos:scopeNote": "Check: A verifier never reads the asserted verdict as an input to its own. It recomputes the verdict under the named evaluator from the recorded inputs, compares, and refuses on a difference even when the signature and the key are valid. It refuses a record whose inputs the named evaluator holds as malformed (missing, of another type, out of range) and never re-derives a verdict from them. It refuses a record that names an evaluator it holds and carries no asserted verdict, or one that is not among the evaluator's output values (for payment-scope/v1, within or outside, compared byte for byte), and never reports either as asserted_verdict_contradicted: there is no claim to contradict. Without the evaluator it reports evaluator_unknown and an indeterminate result.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -94,6 +95,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="asserted_verdict_contradicted"><code>https://w3id.org/agent-evidence/vocab/v1/asserted_verdict#asserted_verdict_contradicted</code>: The re-derived verdict differs from the asserted one. The record is refused, whoever signed it.</li>
 <li id="evaluator_unknown"><code>https://w3id.org/agent-evidence/vocab/v1/asserted_verdict#evaluator_unknown</code>: The record names no evaluator, or one the verifier does not hold. The asserted verdict is reported and nothing is decided.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier never reads the asserted verdict as an input to its own. It recomputes the verdict under the named evaluator from the recorded inputs, compares, and refuses on a difference even when the signature and the key are valid. It refuses a record whose inputs the named evaluator holds as malformed (missing, of another type, out of range) and never re-derives a verdict from them. It refuses a record that names an evaluator it holds and carries no asserted verdict, or one that is not among the evaluator&#x27;s output values (for payment-scope/v1, within or outside, compared byte for byte), and never reports either as asserted_verdict_contradicted: there is no claim to contradict. Without the evaluator it reports evaluator_unknown and an indeterminate result.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
