@@ -20,7 +20,9 @@ sys.path.insert(0, str(REPO / "packaging"))
 
 from agent_evidence_vectors.x402binding import network_id  # noqa: E402
 
-TABLE = json.loads((REPO / "corpusreaders" / "testdata" / "network-spellings.json").read_text(encoding="utf-8"))
+TABLE = json.loads(
+    (REPO / "corpusreaders" / "testdata" / "network-spellings.json").read_text(encoding="utf-8")
+)
 CAIP2_REFERENCE_ALPHABET = "-_" + "".join(chr(c) for c in range(48, 58)) + "abcdefABCDEFxXz"
 
 
