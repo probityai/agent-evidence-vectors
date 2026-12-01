@@ -23,6 +23,7 @@
    },
    "skos:notation": "block_time_allowance",
    "skos:prefLabel": "block_time_allowance",
+   "skos:scopeNote": "Check: A verifier applies the allowance only to the bound it is declared for, refuses a value outside 0 to 2^53-1, and holds one vector pair per bound so that removing the allowance from one bound turns that pair red.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -52,6 +53,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/block_time_allowance">https://w3id.org/agent-evidence/vocab/v1/block_time_allowance</a></p>
 <p>Section: <code>evaluation_claim</code>. Criticality: <code>critical</code>.</p>
 <p>The seconds added to a time bound to cover the uncertainty of the clock behind an anchor, stated per bound. A block-chain header time trails the commitment it carries by confirmation latency and may be set loosely by the miner, so a bound compared against it needs an allowance; a bound compared against a clock that states its own accuracy does not. The allowance belongs to the bound it widens and is never shared: this term widens the late anchor bound, anchor_early_allowance is the early anchor bound&#x27;s own, and neither widens the future bound on issuance.</p>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier applies the allowance only to the bound it is declared for, refuses a value outside 0 to 2^53-1, and holds one vector pair per bound so that removing the allowance from one bound turns that pair red.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

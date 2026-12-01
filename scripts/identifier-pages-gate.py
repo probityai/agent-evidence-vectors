@@ -24,12 +24,9 @@ schema, evaluator or verifiers. Each must be one of:
 ``--live`` (after a Pages deploy) fetches every one: served identifiers must answer 200, negative
 vectors 404. The listings are the review point: a new identifier that is in neither file fails here.
 
-    heavy-queue heavy-run --name identifier-pages-gate --timeout 3600 \
-        -- python3 scripts/identifier-pages-gate.py
-    heavy-queue heavy-run --name identifier-pages-gate --timeout 3600 \
-        -- python3 scripts/identifier-pages-gate.py --also ../probity
-    heavy-queue heavy-run --name identifier-pages-gate --timeout 3600 \
-        -- python3 scripts/identifier-pages-gate.py --live
+    python3 scripts/identifier-pages-gate.py
+    python3 scripts/identifier-pages-gate.py --also ../probity
+    python3 scripts/identifier-pages-gate.py --live
 """
 
 from __future__ import annotations
@@ -42,8 +39,10 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +69,10 @@ URI_RE = re.compile(
 PAYLOAD_RE = re.compile(r'"payload"\s*:\s*"([A-Za-z0-9+/=]+)"')
 SERVED_ELSEWHERE = ROOT / "spec" / "identifiers-served-elsewhere.txt"
 UNRESOLVED = ROOT / "spec" / "identifiers-unresolved.txt"
+#: Answers that say nothing about the page: the host was busy or failing for that one request.
+TRANSIENT = frozenset({429, 500, 502, 503, 504})
+#: Seconds waited before each further request for an address that gave a transient answer.
+RETRY_DELAYS = (2.0, 5.0, 10.0)
 
 
 def tracked_files(root: Path) -> list[Path]:
@@ -240,6 +243,22 @@ def status(url: str) -> int | str:
         return f"the request did not complete ({err})"
 
 
+def settled_status(
+    url: str,
+    fetch: Callable[[str], int | str] = status,
+    sleep: Callable[[float], None] = time.sleep,
+) -> int | str:
+    """The host's answer, asking again while it is transient. The last answer stands."""
+    got = fetch(url)
+    for delay in RETRY_DELAYS:
+        if not (isinstance(got, str) or got in TRANSIENT):
+            break
+        print(f"retrying in {delay:g} s after {got}: {url}")
+        sleep(delay)
+        got = fetch(url)
+    return got
+
+
 def built_identifiers() -> set[str]:
     """Every identifier-family URL in the sitemap of the site this tree builds."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -262,7 +281,7 @@ def live(roots: list[Path]) -> list[str]:
     unresolved = listed(UNRESOLVED)
     wanted = set(referenced(roots)) | listed(SERVED_ELSEWHERE) | unresolved | built_identifiers()
     for uri in sorted(wanted):
-        got = status(uri)
+        got = settled_status(uri)
         want = 404 if uri in unresolved else 200
         print(f"{got} {uri}")
         if isinstance(got, str):

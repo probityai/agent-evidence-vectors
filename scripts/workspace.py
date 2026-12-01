@@ -78,6 +78,15 @@ def changed(paths: list[str], root: Path = ROOT) -> dict[str, bool]:
     return {a: shared or any(a in owner[p] for p in paths) for a in table}
 
 
+def changed_between(base: str, head: str, root: Path = ROOT) -> list[str]:
+    """Every path ``base...head`` touches, both ends of a move, each name exactly as git holds it."""
+    out = subprocess.run(
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only", "--no-renames",
+         "--ignore-submodules=none", "-z", f"{base}...{head}"],
+        cwd=root, check=True, capture_output=True).stdout
+    return [n.decode("utf-8", "surrogateescape") for n in out.split(b"\0") if n]
+
+
 def _version(unit: dict[str, str], root: Path, rev: str | None = None) -> str:
     """The unit's manifest version in the working tree, or at git revision ``rev`` when given."""
     def read(name: str) -> str:
@@ -185,9 +194,7 @@ def main(argv: list[str]) -> int:
         print(json.dumps({a: True for a in areas()}, sort_keys=True))
         return 0
     if len(argv) == 3 and argv[0] == "changes":
-        diff = subprocess.run(["git", "diff", "--name-only", f"{argv[1]}...{argv[2]}"], cwd=ROOT,
-                              check=True, capture_output=True, text=True).stdout.split()
-        print(json.dumps(changed(diff), sort_keys=True))
+        print(json.dumps(changed(changed_between(argv[1], argv[2])), sort_keys=True))
         return 0
     if len(argv) == 3 and argv[0] == "bumped":
         print(json.dumps(bumped(argv[1], argv[2])))
