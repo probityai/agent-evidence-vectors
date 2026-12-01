@@ -49,7 +49,9 @@ def term_graph(name: str, term: dict, base: str, children: dict) -> dict:
     values = [{"@id": f"{term['uri']}#{value}", "@type": "skos:Concept", "skos:notation": value,
                "rdfs:isDefinedBy": {"@id": term["uri"]}, "skos:inScheme": {"@id": base},
                  **({"skos:definition": term["value_definitions"][value]}
-                    if value in term["value_definitions"] else {})}
+                    if value in term["value_definitions"] else {}),
+                 **({"skos:scopeNote": f"Entry condition: {term['entry_conditions'][value]}"}
+                    if value in term.get("entry_conditions", {}) else {})}
                 for value in term["values"] or []]
     values += [{"@id": child["uri"], "@type": "skos:Concept", "skos:notation": code,
                 "rdfs:isDefinedBy": {"@id": term["uri"]}, "skos:broader": {"@id": f"{term['uri']}#{child['parent']}"},
@@ -57,7 +59,8 @@ def term_graph(name: str, term: dict, base: str, children: dict) -> dict:
                for code, child in sorted(children.items())]
     graph = {"@id": term["uri"], "@type": "skos:Concept", "skos:notation": name, "skos:prefLabel": name,
              "skos:definition": term["definition"], "skos:inScheme": {"@id": base},
-             "skos:topConceptOf": {"@id": base}}
+             "skos:topConceptOf": {"@id": base},
+             **({"skos:scopeNote": f"Check: {term['check']}"} if term.get("check") else {})}
     return {"@graph": [graph, *values]}
 
 
@@ -74,6 +77,14 @@ def _term_page(name: str, term: dict, base: str, children: dict) -> str:
             tail = f": {e(meaning)}" if meaning else ""
             parts.append(f'<li id="{e(value)}"><code>{term["uri"]}#{e(value)}</code>{tail}</li>')
         parts.append("</ul>")
+    if term.get("entry_conditions"):
+        parts.append("<h2>Entry conditions</h2>\n<p>A record takes the highest value whose entry condition its "
+                     "observations meet, tested in order from the last value listed to the first.</p>\n<ul>")
+        for value, condition in term["entry_conditions"].items():
+            parts.append(f"<li><code>{e(value)}</code>: {e(condition)}</li>")
+        parts.append("</ul>")
+    if term.get("check"):
+        parts.append(f"<h2>Check</h2>\n<p>The rule a verifier applies to decide this term.</p>\n<p>{e(term['check'])}</p>")
     if children:
         parts.append("<h2>Registered verdict classes</h2>\n<ul>")
         for code, child in sorted(children.items()):

@@ -23,6 +23,7 @@
    },
    "skos:notation": "assessment_availability",
    "skos:prefLabel": "assessment_availability",
+   "skos:scopeNote": "Check: A verifier refuses a score recorded with no_output or judge_missing, refuses a scored assessment with no score, MUST NOT replace a missing score by zero, and MUST NOT count no_output or judge_missing as evidence for an admission. An aggregate excludes the missing scores and reports how many it excluded.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -94,6 +95,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="no_output"><code>https://w3id.org/agent-evidence/vocab/v1/assessment_availability#no_output</code>: The agent produced nothing to assess in the window.</li>
 <li id="judge_missing"><code>https://w3id.org/agent-evidence/vocab/v1/assessment_availability#judge_missing</code>: The judge returned no usable score.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier refuses a score recorded with no_output or judge_missing, refuses a scored assessment with no score, MUST NOT replace a missing score by zero, and MUST NOT count no_output or judge_missing as evidence for an admission. An aggregate excludes the missing scores and reports how many it excluded.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

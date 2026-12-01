@@ -23,6 +23,7 @@
    },
    "skos:notation": "decision_verdict",
    "skos:prefLabel": "decision_verdict",
+   "skos:scopeNote": "Check: A verifier orders the verdicts by the strictness order above and returns the strictest, with the policies that gave it sorted by identifier. It returns no decision, never allow, for an empty set, and refuses an unregistered or differently spelled verdict as malformed. It treats deny from a two-valued decision point as block and allow as allow.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -120,6 +121,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="block"><code>https://w3id.org/agent-evidence/vocab/v1/decision_verdict#block</code>: This one action is refused. The run may continue with other actions. A two-valued decision that says deny is read as block.</li>
 <li id="halt"><code>https://w3id.org/agent-evidence/vocab/v1/decision_verdict#halt</code>: The action is refused and the run ends; no later action of the run is allowed without a new run.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier orders the verdicts by the strictness order above and returns the strictest, with the policies that gave it sorted by identifier. It returns no decision, never allow, for an empty set, and refuses an unregistered or differently spelled verdict as malformed. It treats deny from a two-valued decision point as block and allow as allow.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

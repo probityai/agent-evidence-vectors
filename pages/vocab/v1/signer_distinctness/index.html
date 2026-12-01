@@ -23,6 +23,7 @@
    },
    "skos:notation": "signer_distinctness",
    "skos:prefLabel": "signer_distinctness",
+   "skos:scopeNote": "Check: A verifier counts a signer once per distinct key and once per distinct authority, refuses a record whose required count is met only by counting a key or an authority twice, refuses a named signer whose signature is absent or does not verify, refuses two named signers under one identifier, and reports a count of distinct keys below the required number as below_threshold. It reports own_key_as_cosigner for a record that lists the issuer's own key among its signers whatever the count, since the issuer never counts toward it, and refuses a required count that is not an integer of at least 1: a threshold of 0 is met by nobody signing.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -133,6 +134,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="one_authority_threshold"><code>https://w3id.org/agent-evidence/vocab/v1/signer_distinctness#one_authority_threshold</code>: A threshold of signers is met by keys that all resolve to one authority.</li>
 <li id="below_threshold"><code>https://w3id.org/agent-evidence/vocab/v1/signer_distinctness#below_threshold</code>: Fewer distinct keys sign than the record requires, with no key counted twice: the count is not met at all.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier counts a signer once per distinct key and once per distinct authority, refuses a record whose required count is met only by counting a key or an authority twice, refuses a named signer whose signature is absent or does not verify, refuses two named signers under one identifier, and reports a count of distinct keys below the required number as below_threshold. It reports own_key_as_cosigner for a record that lists the issuer&#x27;s own key among its signers whatever the count, since the issuer never counts toward it, and refuses a required count that is not an integer of at least 1: a threshold of 0 is met by nobody signing.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
