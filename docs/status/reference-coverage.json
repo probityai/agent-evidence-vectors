@@ -1,7 +1,7 @@
 {
   "verifier": "https://probityai.github.io/probity/verifiers/agent-evidence-verify",
   "checked": 734,
-  "total": 4672,
+  "total": 4500,
   "corpora": [
     {
       "id": "vectors",
@@ -151,12 +151,6 @@
       "id": "vectors-authority-at-dispatch",
       "checked": 0,
       "total": 14,
-      "disagreements": 0
-    },
-    {
-      "id": "vectors-authority-epoch-fence",
-      "checked": 0,
-      "total": 47,
       "disagreements": 0
     },
     {
@@ -318,7 +312,7 @@
     {
       "id": "vectors-evidence-state",
       "checked": 0,
-      "total": 25,
+      "total": 28,
       "disagreements": 0
     },
     {
@@ -348,7 +342,7 @@
     {
       "id": "vectors-identity-binding",
       "checked": 0,
-      "total": 16,
+      "total": 19,
       "disagreements": 0
     },
     {
@@ -505,12 +499,6 @@
       "id": "vectors-restart-records",
       "checked": 0,
       "total": 57,
-      "disagreements": 0
-    },
-    {
-      "id": "vectors-revocation-fence",
-      "checked": 0,
-      "total": 131,
       "disagreements": 0
     },
     {

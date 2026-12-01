@@ -23,6 +23,7 @@
    },
    "skos:notation": "anchor_within",
    "skos:prefLabel": "anchor_within",
+   "skos:scopeNote": "Check: A verifier refuses a value outside 0 to 2^53-1 before any arithmetic, refuses an anchor later than issuance plus anchor_within plus the applicable allowance, accepts one exactly at the bound, and holds one vector at the bound and one a second past it.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -52,6 +53,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/anchor_within">https://w3id.org/agent-evidence/vocab/v1/anchor_within</a></p>
 <p>Section: <code>evaluation_claim</code>. Criticality: <code>critical</code>.</p>
 <p>The number of seconds after a record&#x27;s issuance time within which its external time anchor must fall: the late bound on the anchor. It is an integer between 0 and 2^53-1. The anchor&#x27;s own uncertainty is added to this bound by block_time_allowance where the anchor&#x27;s clock lags its commitment; the bound is checked with equality allowed, so an anchor exactly at issuance plus anchor_within plus the allowance is in time.</p>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier refuses a value outside 0 to 2^53-1 before any arithmetic, refuses an anchor later than issuance plus anchor_within plus the applicable allowance, accepts one exactly at the bound, and holds one vector at the bound and one a second past it.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>
