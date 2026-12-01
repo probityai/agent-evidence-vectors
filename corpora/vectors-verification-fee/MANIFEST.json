@@ -26,7 +26,7 @@
         "captured": "2026-12-01T18:05:00Z",
         "document": "https://docs.navalabs.ai/llms-full.txt",
         "sha256": "bfa03107330b3d48890b033f23b03893dcc23221f26b4b41f805abbd7bf8115d",
-        "status": "Developer Preview documentation of one x402 facilitator that charges a separate verification fee; it pins its own implementation at source ref gateway, commit 1f5a60c, which is not public",
+        "status": "Developer Preview documentation of one x402 facilitator that charges a separate verification fee; it pins its own implementation at source ref gateway, commit 1f5a60c",
         "used": {
           "lines 3355-3364": "the fee is settled on either terminal outcome, approved or rejected, never on timeout or error; the facilitator re-fetches the authoritative quote and binds payee, amount and asset exactly; access is denied when an approved fee fails to settle",
           "lines 3489-3531": "the fee is a separate authorization from the merchant payment; the merchant payment settles only after approval; the fee is validated against a fresh quote during verification",

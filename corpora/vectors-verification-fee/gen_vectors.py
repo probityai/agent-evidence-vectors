@@ -51,7 +51,7 @@ SPECIFICATION = {
             "status": (
                 "Developer Preview documentation of one x402 facilitator that charges a "
                 "separate verification fee; it pins its own implementation at source ref "
-                "gateway, commit 1f5a60c, which is not public"
+                "gateway, commit 1f5a60c"
             ),
             "used": {
                 "lines 3355-3364": (
