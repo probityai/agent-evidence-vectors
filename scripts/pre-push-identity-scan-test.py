@@ -686,6 +686,23 @@ def _cycle_guard_cases() -> tuple[int, list[str]]:
     else:
         bad.append(f"the cycle guard did not hold: fresh={len(fresh)} looped={len(looped)}")
 
+    # A document nested hundreds of levels deep parses, and walking it used to
+    # run out of Python frames, which crashed the scan of the whole push range
+    # (a corpus vector of that depth did exactly this in CI). The host sits at
+    # the bottom, so a walk that gave up early would miss it.
+    ran += 1
+    depth = 700
+    deep = "[" * depth + json.dumps(_envelope(_statement(FORBIDDEN_URI))) + "]" * depth
+    try:
+        layers = scan.views(deep)
+    except RecursionError:
+        bad.append("a document nested %d levels deep crashed the scan" % depth)
+    else:
+        if any(SITE in dec for _, dec in layers):
+            print(f"ok   nested     a document nested {depth} levels deep is walked to its bottom")
+        else:
+            bad.append(f"a document nested {depth} levels deep was walked but the host was missed")
+
     return ran, bad
 
 
