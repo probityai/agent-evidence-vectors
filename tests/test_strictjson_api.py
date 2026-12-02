@@ -4,14 +4,16 @@ number hook running before the profile's integer bound, and the one lenient read
 from __future__ import annotations
 
 import json
+import math
 import sys
+import threading
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packaging"))
 
-from agent_evidence_vectors import strictjson  # noqa: E402
+from agent_evidence_vectors import strictjson
 
 
 class OwnRefusal(Exception):
@@ -87,8 +89,7 @@ def test_a_hook_that_raises_value_error_is_the_one_refusal() -> None:
 
 def test_lenient_reads_what_a_lenient_reader_reads() -> None:
     assert strictjson.lenient(b'{"a": 1, "a": 2}') == {"a": 2}
-    nan = strictjson.lenient('{"a": NaN}')["a"]
-    assert nan != nan
+    assert math.isnan(strictjson.lenient('{"a": NaN}')["a"])
     assert strictjson.lenient(b'{"a": 1e999}') == {"a": float("inf")}
     assert strictjson.lenient(b'{"a": "\xff"}') == {"a": "�"}
     assert strictjson.lenient(bytearray(b"[1]")) == [1]
@@ -99,6 +100,57 @@ def test_lenient_reads_what_a_lenient_reader_reads() -> None:
 )
 def test_lenient_returns_none_where_even_it_cannot_read(data: bytes) -> None:
     assert strictjson.lenient(data) is None
+
+
+def test_lenient_reads_to_the_waived_bound_and_no_further() -> None:
+    bound = strictjson.WAIVED_MAX_DEPTH
+    assert strictjson.lenient(_nested(bound)) == json.loads(_nested(bound))
+    assert strictjson.lenient("[" * bound + "]" * bound) is not None
+    assert strictjson.lenient(_nested(bound + 1)) is None
+    assert strictjson.lenient("[" * (bound + 1) + "]" * (bound + 1)) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '["' + "[" * 5000 + '"]',  # brackets inside a string open nothing
+        '["\\"' + "{" * 5000 + '"]',  # an escaped quote does not end the string
+        '["\\\\"]',  # an escaped backslash does not escape the closing quote
+    ],
+)
+def test_lenient_counts_no_bracket_inside_a_string(text: str) -> None:
+    assert strictjson.lenient(text) == json.loads(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '["\\\\", ' + "[" * 600 + "1" + "]" * 600 + "]",  # past the bound once the string ends
+        '["' + "[" * 600,  # an unterminated string is still refused by the parser
+        "]" * 600 + "[" * 600,  # unbalanced
+    ],
+)
+def test_lenient_refuses_past_the_bound_whatever_the_strings(text: str) -> None:
+    assert strictjson.lenient(text) is None
+
+
+def test_lenient_nesting_answer_does_not_depend_on_the_host_stack() -> None:
+    """A thread with a stack and a recursion limit big enough for CPython's json to read half a
+    million levels (3.14 bounds json by the stack ``ulimit -s`` sets) still reads None."""
+    text = _nested(500000)
+    seen: list[object] = []
+    limit = sys.getrecursionlimit()
+    size = threading.stack_size()
+    try:
+        threading.stack_size(1 << 30)
+        sys.setrecursionlimit(1_000_000)
+        worker = threading.Thread(target=lambda: seen.append(strictjson.lenient(text)))
+        worker.start()
+        worker.join()
+    finally:
+        threading.stack_size(size)
+        sys.setrecursionlimit(limit)
+    assert seen == [None]
 
 
 def test_lenient_is_not_loads() -> None:

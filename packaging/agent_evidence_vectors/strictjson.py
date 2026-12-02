@@ -348,18 +348,56 @@ def canonical(value: Any) -> str:
     raise TypeError(f"no canonical form for a {type(value).__name__}")
 
 
+def _deepest(text: str) -> int:
+    """The most arrays and objects open at once in ``text``, read without parsing it, so the
+    count never depends on the interpreter's stack. Brackets inside a string do not count; an
+    unterminated string or an unbalanced bracket is left for the parser to refuse.
+    ``run_vectors.py`` keeps its own copy (``_max_json_depth``) because the rail imports nothing
+    from this package."""
+    depth = deepest = 0
+    in_string = escaped = False
+    for char in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in "[{":
+            depth += 1
+            deepest = max(deepest, depth)
+        elif char in "]}":
+            depth -= 1
+    return deepest
+
+
 def lenient(data: str | bytes | bytearray) -> Any:
     """What a lenient reader makes of the bytes, for the mutant paths that switch one strict
     refusal off to show that refusal is load-bearing: invalid UTF-8 replaced, the last of a
     repeated member kept, ``NaN`` and an overflowing number admitted, and ``None`` where even
-    that reader cannot read them (syntax, or nesting past the interpreter's stack).
+    that reader cannot read them: syntax, an integer past the interpreter's digit limit, or
+    nesting past :data:`WAIVED_MAX_DEPTH`.
+
+    The nesting bound is the profile's, not the interpreter's. CPython's own ``json`` reads
+    about a thousand levels on 3.11, ten thousand on 3.12 and 3.13, and on 3.14 as many as the
+    thread's stack holds, which ``ulimit -s`` sets; a lenient read that left the bound to the
+    interpreter would give a mutant one answer on one host and another elsewhere. Every
+    supported interpreter reads :data:`WAIVED_MAX_DEPTH` levels, so up to that bound the
+    lenient reader reads what Python's ``json`` reads, and past it every host reads ``None``.
 
     No verifier calls it. A JSON ``null`` also reads as ``None``; a mutant that must tell the
     two apart reads the text itself."""
     text = data if isinstance(data, str) else bytes(data).decode("utf-8", "replace")
+    if _deepest(text) > WAIVED_MAX_DEPTH:
+        return None
     try:
         return json.loads(text)
     except (ValueError, RecursionError):
+        # RecursionError: a caller already deep in its own stack on an interpreter that counts
+        # frames (3.11); the same None as nesting past the bound.
         return None
 
 
