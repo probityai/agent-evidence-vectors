@@ -18,9 +18,11 @@ repository as its root, and a record the checker refuses stops the script.
 What each record declares, and why it is true:
 
 - The checker is ``aee-verify`` for every corpus but SCITT/COSE, which no Go
-  reader here judges (it needs a CBOR decoder), so its record names
-  ``corpora/vectors-scitt-cose/check_vectors.py``. The revision is a source listing
-  over the checker's files, which any reader recomputes from the bytes; a
+  reader here judges (it needs a CBOR decoder), and the corpora in PYTHON_CHECKERS,
+  which only a Python reference reader judges; each such record names the corpus's
+  own ``check_vectors.py`` (``corpora/vectors-scitt-cose/check_vectors.py`` for
+  SCITT/COSE). The revision is a source listing over the checker's files, which any
+  reader recomputes from the bytes; a
   change to any of them makes ``--check`` fail until the records are
   regenerated, because a record names the code that ran.
 - The relationship to the reference implementation is ``same-implementation``:
@@ -124,8 +126,9 @@ GO_DEPENDENCIES = ["go.mod", "go.work"]
 SCITT = "vectors-scitt-cose"
 DELEGATION = "vectors-delegation-chain"
 REGISTRATION = "vectors-agent-registration-classification"
+GATEWAY = "vectors-gateway-revocation-replay"
 #: Corpora whose checker is a Python script in the corpus directory, not aee-verify.
-PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION)
+PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, GATEWAY)
 PYTHON_DEPENDENCIES = ["pyproject.toml", "uv.lock"]
 
 REFUSAL_VERDICTS = ["contradicted", "failed", "must-reject", "reject", "rejected"]
@@ -537,6 +540,7 @@ def refused_by(document: dict[str, Any], farm: Farm) -> None:
 
 
 DELEGATION_LINE = re.compile(r"^answered (\d+) of (\d+) cases$")
+GATEWAY_LINE = DELEGATION_LINE
 REGISTRATION_LINE = re.compile(r"^CLASSIFICATION_PASS (\d+) generated cases; ")
 SCITT_LINE = re.compile(r"^OK (\d+) accept, (\d+) reject, (\d+) indeterminate, ")
 
@@ -550,6 +554,18 @@ def aggregate_of(directory: str, text: Run) -> dict[str, Any]:
             raise SystemExit(f"FAIL: {DELEGATION} printed no summary line: {output!r}")
         declared = json.loads(read(f"{where(DELEGATION)}/MANIFEST.json"))["counts"]
         counts = {"accept": declared["allow"], "reject": declared["deny"]}
+        return {"line": line, "total": int(match[1]), "counts": counts}
+    if directory == GATEWAY:
+        line = output.rstrip("\n")
+        match = GATEWAY_LINE.match(line)
+        if match is None:
+            raise SystemExit(f"FAIL: {GATEWAY} printed no summary line: {output!r}")
+        declared = json.loads(read(f"{where(GATEWAY)}/MANIFEST.json"))["counts"]
+        counts = {"accept": declared["allow"], "reject": declared["deny"],
+                  "indeterminate": declared["not_established"]}
+        if int(match[1]) != sum(counts.values()):
+            raise SystemExit(f"FAIL: {GATEWAY} summary counts {match[1]} cases, "
+                             f"its manifest declares {sum(counts.values())}")
         return {"line": line, "total": int(match[1]), "counts": counts}
     if directory == REGISTRATION:
         line = output.rstrip("\n")

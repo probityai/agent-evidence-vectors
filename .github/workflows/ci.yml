@@ -1977,6 +1977,8 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-containment-journal/tests -q
       - name: gateway-revocation-replay cases regenerate, force every face and refuse a forward after a list was taken up
         run: uv run --extra dev pytest corpora/vectors-gateway-revocation-replay/tests -q
+      - name: the gateway-revocation-replay corpus is judged by its own checker
+        run: uv run --extra generators python corpora/vectors-gateway-revocation-replay/check_vectors.py
       - name: decision-client cases regenerate, force every check and fail a client that reads a fault as an allow
         run: uv run --extra dev pytest corpora/vectors-decision-client-failure-modes/tests -q
       - name: refusal-reason-priority cases regenerate, force every check and refuse a checker that scores any applicable value
