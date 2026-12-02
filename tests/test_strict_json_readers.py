@@ -451,3 +451,27 @@ def test_strictjson_admits_exactly_the_profile_grammar(document: tuple[str, bool
     except strictjson.NotStrictJson:
         got = False
     assert got is admitted, text[:300]
+
+
+@pytest.mark.parametrize("case", [c for c in PROFILE["cases"] if c["accepted"]],
+                         ids=[c["name"] for c in PROFILE["cases"] if c["accepted"]])
+def test_strictjson_reads_the_value_the_profile_table_writes(case: dict) -> None:
+    """The Go readers are held to the same ``value`` (corpusreaders/strictjson_profile_internal_test.go)."""
+    assert strictjson.canonical(strictjson.loads(bytes.fromhex(case["hex"]))) == case["value"]
+
+
+def test_the_fuzz_file_is_what_the_interpreter_reads() -> None:
+    """3000 seeded texts: refused (null) or the canonical value strictjson.loads reads."""
+    import gzip
+
+    path = REPO / "corpusreaders" / "testdata" / "strict-json-fuzz.jsonl.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        lines = [json.loads(line) for line in handle]
+    assert len(lines) == 3000
+    for number, line in enumerate(lines, 1):
+        data = bytes.fromhex(line["hex"])
+        try:
+            value = strictjson.canonical(strictjson.loads(data))
+        except strictjson.NotStrictJson:
+            value = None
+        assert value == line["value"], f"line {number}: {data[:80]!r}"

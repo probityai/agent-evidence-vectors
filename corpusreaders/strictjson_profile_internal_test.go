@@ -1,6 +1,8 @@
 package corpusreaders
 
 import (
+	"bufio"
+	"compress/gzip"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -18,6 +20,7 @@ type profileTable struct {
 		Hex      string `json:"hex"`
 		Accepted bool   `json:"accepted"`
 		Waived   *bool  `json:"depth_waived_accepted"`
+		Value    string `json:"value"`
 	} `json:"cases"`
 }
 
@@ -58,6 +61,15 @@ func TestStrictProfileTable(t *testing.T) {
 				t.Errorf("%s: %s admitted=%v, the table says %v (%v)", c.Name, name, err == nil, c.Accepted, err)
 			}
 		}
+		if c.Accepted {
+			// The value the interpreter reads, in the one tagged form both languages write.
+			got, err := CanonicalValue(data)
+			if err != nil || got != c.Value {
+				t.Errorf("%s: strictCanonical = %q (%v), the table says %q", c.Name, got, err, c.Value)
+			}
+		} else if c.Value != "" {
+			t.Errorf("%s: a refused row carries a value", c.Name)
+		}
 		if c.Waived == nil {
 			t.Fatalf("%s: no depth_waived_accepted", c.Name)
 		}
@@ -74,6 +86,56 @@ func TestStrictProfileTable(t *testing.T) {
 		if !c.Accepted && *c.Waived && !errors.Is(strictCheck(data), errTooDeep) {
 			t.Errorf("%s: admitted under the waived bound alone yet refused at 128 for another reason", c.Name)
 		}
+	}
+}
+
+// TestStrictFuzz holds strictDecode and strictCanonical to every line of
+// strict-json-fuzz.jsonl.gz, 3000 texts from one seeded Python generator with the
+// interpreter's answer to each: refused (null), or the canonical value it reads.
+func TestStrictFuzz(t *testing.T) {
+	file, err := os.Open(filepath.Join("testdata", "strict-json-fuzz.jsonl.gz"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	zr, err := gzip.NewReader(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	scanner := bufio.NewScanner(zr)
+	scanner.Buffer(make([]byte, 0, 1<<20), 1<<24)
+	lines, refused := 0, 0
+	for scanner.Scan() {
+		var line struct {
+			Hex   string  `json:"hex"`
+			Value *string `json:"value"`
+		}
+		if err := json.Unmarshal(scanner.Bytes(), &line); err != nil {
+			t.Fatalf("line %d: %v", lines+1, err)
+		}
+		lines++
+		data, err := hex.DecodeString(line.Hex)
+		if err != nil {
+			t.Fatalf("line %d: %v", lines, err)
+		}
+		got, err := CanonicalValue(data)
+		switch {
+		case line.Value == nil:
+			refused++
+			if err == nil {
+				t.Errorf("line %d: the interpreter refuses it, strictDecode admits %.80q", lines, data)
+			}
+		case err != nil:
+			t.Errorf("line %d: the interpreter reads it, strictDecode refuses it (%v): %.80q", lines, err, data)
+		case got != *line.Value:
+			t.Errorf("line %d: strictCanonical = %q, the interpreter reads %q: %.80q", lines, got, *line.Value, data)
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if lines != 3000 || refused < 500 || refused > 2500 {
+		t.Fatalf("the fuzz file holds %d lines, %d refused", lines, refused)
 	}
 }
 
