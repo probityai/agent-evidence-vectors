@@ -55,7 +55,7 @@ import sys
 import tempfile
 import time
 import tracemalloc
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Generator, Sequence
 from pathlib import Path
 
 # The scanner only imports `views`, `GUARD_SPANS` and `GUARD_MATERIAL` from
@@ -808,7 +808,7 @@ VIEWS_PEAK_BYTES = 32 << 20
 PLACEHOLDER_HOST = "leak.example.invalid"
 
 
-def _recursive_reference(node: object, path: str) -> Iterator[tuple[str, str]]:
+def _recursive_reference(node: object, path: str) -> Generator[tuple[str, str], None, None]:
     """The recursive walk the explicit one replaced, kept as the reference for equality.
 
     It is safe here only because every document it is given is a few levels deep.
@@ -960,7 +960,7 @@ def _random_node(rng: random.Random, depth: int, keys: list[str]) -> object:
 
 
 def _swapped_views(
-    walk: Callable[[object, str], Iterator[tuple[str, str]]], text: str
+    walk: Callable[[object, str], Generator[tuple[str, str], None, None]], text: str
 ) -> list[tuple[str, str]]:
     """`scan.views(text)` with `walk` standing in for the module's walk.
 

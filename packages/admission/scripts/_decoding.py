@@ -69,7 +69,7 @@ import hashlib
 import json
 import re
 import urllib.parse
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from typing import Any
 
 # A span shorter than this cannot be a base64-encoded carrier worth chasing: the
@@ -273,7 +273,7 @@ def _members(node: dict[str, Any] | list[Any]) -> Iterator[tuple[str, Any]]:
     return ((f"[{index}]", value) for index, value in enumerate(node))
 
 
-def _json_strings(node: Any, path: str) -> Iterator[tuple[str, str]]:
+def _json_strings(node: Any, path: str) -> Generator[tuple[str, str], None, None]:
     """Every string value in a parsed document, with its key path.
 
     ONE FRAME PER OPEN CONTAINER, AND A PATH IS BUILT ONLY FOR A STRING. A
