@@ -453,6 +453,32 @@ def test_a_revoked_journal_key_on_an_unreleased_line_after_the_deadline_is_denie
     assert _said(answer) == ("deny", "signer_key_revoked")
 
 
+def test_an_in_flight_released_outcome_after_the_deadline_is_late(tmp_path: Path) -> None:
+    """An outcome released with an in_flight block: bytes left when the gate opened the
+    forward, so the outcome acts and is judged against the apply deadline."""
+    w = gen.Writer("p-in-flight-late", lists=AGENT_LISTS)
+    w.begin(1, at=10)
+    w.install(1, at=11)
+    d = w.decision("call-01", ["agent-c"], at=1800)
+    w.outcome(d, "call-01", committed=1, in_flight=1, at=10802)
+    assert _said(_run(tmp_path, w, t=BOUND)) == ("deny", "list_not_applied")
+
+
+def test_a_key_revoked_by_a_begun_uninstalled_list_is_fenced_after_its_deadline(
+    tmp_path: Path,
+) -> None:
+    """List 2 revokes the journal key and is begun within the bound, so latency holds; it is
+    never installed, and a line the key signs after the deadline is still refused."""
+    w = gen.Writer("p-key-begun", lists=KEY_LISTS)
+    w.begin(1, at=10)
+    w.install(1, at=11)
+    w.begin(2, at=3660)
+    w.decision("call-01", ["agent-c"], forwarded=False, block="refusal", seq=1, at=10800)
+    answer = _run(tmp_path, w, t=BOUND)
+    assert _said(answer) == ("deny", "signer_key_revoked")
+    assert answer["faces"]["latency"] == "verified"
+
+
 # ---- the latency boundary at equal and one-microsecond-later times -----------------------
 
 

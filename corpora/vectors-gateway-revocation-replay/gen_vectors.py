@@ -1300,6 +1300,48 @@ def deny_last_microsecond() -> Spec:
     )
 
 
+def _at_deadline(
+    cid: str, edit: str, fraction: str, decision: str, reason: str
+) -> Callable[[], Spec]:
+    """List 2 (agent-a) is issued at 10:00 with a 300 second bound and never journalled; a
+    forward of agent-c and its released outcome stand at 10:05:00 plus ``fraction``."""
+
+    def build() -> Spec:
+        w = Writer(cid, lists=LATENCY_LISTS)
+        w.begin(1, at=10)
+        w.install(1, at=11)
+
+        def at(p: dict[str, Any]) -> None:
+            p["recorded_at"] = f"{DAY}T10:05:00.{fraction}Z"
+
+        d = w.decision("call-01", ["agent-c"], at=3900, edit=at)
+        w.outcome(d, "call-01", committed=1, at=3900, edit=at)
+        return Spec(cid, edit, answer(decision, reason, w), files(w, t=trust(maxApplySeconds=300)))
+
+    return build
+
+
+CASES.append(
+    _at_deadline(
+        "allow-forward-at-apply-deadline-exact",
+        "a forward and its released outcome at exactly issuedAt plus the bound: the deadline "
+        "is inclusive",
+        "000000",
+        "allow",
+        reader.ALLOWED_REASON,
+    )
+)
+CASES.append(
+    _at_deadline(
+        "deny-list-not-applied-one-microsecond-late",
+        "the same one microsecond after the deadline",
+        "000001",
+        "deny",
+        "list_not_applied",
+    )
+)
+
+
 @case
 def deny_not_applied() -> Spec:
     w = Writer("deny-list-not-applied", lists=LATENCY_LISTS)

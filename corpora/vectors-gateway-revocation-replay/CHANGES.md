@@ -12,6 +12,6 @@ reader already answers is minor.
 - The two predicate types, the members the replay reads, the input refusals in order, the
   rule, its eight faces (`admission`, `currency`, `enumeration`, `relay`, `latency`,
   `outcome_binding`, `agent_subject`, `signer_key`) and the verdict.
-- 103 cases: 27 allow, 58 deny, 18 not established.
+- 105 cases: 28 allow, 59 deny, 18 not established.
 - Journals signed under `urn:probity:gateway-decision:v1` or `:v2` are refused
   (`predicate_type_unpublished`): those names define no published format.

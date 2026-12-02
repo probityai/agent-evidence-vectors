@@ -225,12 +225,12 @@ The rule claims admission fencing only. It never claims the tool server did not 
 | Face | Fails when | Code |
 |---|---|---|
 | `outcome_binding` | an outcome's digest names no earlier decision line; its subject names another call than the decision it binds (section 1); it binds a decision with `forwarded: false`; a second outcome binds one decision | `outcome_unbound`, `outcome_names_another_call`, `outcome_without_forward`, `outcome_repeated` |
-| `signer_key` | a line verifies under a journal key that the list of I(n) (the fold through it) revokes as kind `key` | `signer_key_revoked` |
+| `signer_key` | a line verifies under a journal key that the list of I(n) (the fold through it) revokes as kind `key`, or that a list whose apply deadline (`issuedAt` plus `maxApplySeconds`) is earlier than the line's `recorded_at` revokes, whatever the journal records: a begin without an install satisfies `latency` but never stops a revoked key | `signer_key_revoked` |
 | `currency` | a forward's admission digest is not the chain's at its seq, or no `revocation` record of its seq stands before it; a released outcome's `committed_under` digest is not the chain's, no record of its seq stands before the outcome, its seq is below I(d) of its decision d, or the chain folded to its seq revokes a subject of d | `list_digest_not_in_chain`, `list_not_journalled`, `committed_under_superseded_list`, `committed_under_revoking_list` |
 | `admission` | a forward d whose subjects meet B(d), unless its bound outcome says `released: false`; an outcome's `before_release` list has no `pending` record before the outcome, or its fold revokes no subject of the call | `forwarded_after_revocation`, `release_refusal_unfounded` |
 | `enumeration` | at a `pending` record b of list L, a forward before b with no outcome before b, whose subjects the chain folded to L revokes, is not in b's `revoked_in_flight` | `in_flight_not_named` |
 | `relay` | an outcome after a `pending` record b, of a call b names, has neither `revocation.in_flight: true` nor `released: false` | `relayed_after_revocation` |
-| `latency` | for a list k, a forward whose `recorded_at` is later than k's `issuedAt` plus `maxApplySeconds`, with no `revocation` record of seq k or later before it (`recorded_at` is the writer's own clock, used only to convict the writer) | `list_not_applied` |
+| `latency` | for a list k, a forward or a released outcome (whatever its `revocation` block: bytes left the gate when it opened the forward) whose `recorded_at` is later than k's `issuedAt` plus `maxApplySeconds`, with no `revocation` record of seq k or later before it (`recorded_at` is the writer's own clock, used only to convict the writer) | `list_not_applied` |
 | `agent_subject` | clear form: a decision with an admission whose `principals.agent.clientId` is a non-empty string not in `subjects.agents`; otherwise the face does not apply to the line, and it never applies in the sealed form | `subjects_omit_agent` |
 
 The converse of `enumeration` is not a rule: a call admitted before the mark may reach its
@@ -263,7 +263,8 @@ The answer is one JSON object: `decision`, `reason`, `faces` (every face and its
 
 Monotonicity. Adding a `revocation` record before a forward never turns a deny into allow,
 except a deny whose only failures are `list_not_journalled` or `list_not_applied` for that
-record's list, or `release_refusal_unfounded` that the added begin now founds. Removing a
+record's list, or `release_refusal_unfounded` that the added begin now founds. A
+`signer_key_revoked` from an apply deadline is not lifted by any record. Removing a
 record carries no such guarantee: it lowers B and I, so it can lift an obligation.
 
 ## 5. Out of scope in this revision

@@ -1,8 +1,8 @@
 {
-  "corpusDigest": "490aceffc0f3a50c874bd2ffa02026921fd9ba6ebf9bd7e35bc8ca16608752ae",
+  "corpusDigest": "ebceb58cfb8c7a75ee273c3a5d2a94a438ef30b6a3386893e9774d8c40c16bca",
   "counts": {
-    "allow": 27,
-    "deny": 58,
+    "allow": 28,
+    "deny": 59,
     "not_established": 18
   },
   "keys": {
@@ -136,6 +136,37 @@
       },
       "id": "allow-empty-client-id-subjects-name-principal",
       "path": "cases/allow-empty-client-id-subjects-name-principal",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "a forward and its released outcome at exactly issuedAt plus the bound: the deadline is inclusive",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "887251437fafab4015cbb5446e0f1ddb05dead672c58a94ffa2a24974cc3eafa",
+        "lists.json": "7386f6c5819685ac597b541ff9991c6ddcebf85ffe0d40bb7ef7f41a7f44671b",
+        "trust.json": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+      },
+      "id": "allow-forward-at-apply-deadline-exact",
+      "path": "cases/allow-forward-at-apply-deadline-exact",
       "records": {
         "decision": 1,
         "outcome": 1,
@@ -1520,6 +1551,37 @@
       },
       "id": "deny-list-not-applied-last-calendar-microsecond",
       "path": "cases/deny-list-not-applied-last-calendar-microsecond",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "the same one microsecond after the deadline",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "failed",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "list_not_applied"
+      },
+      "files": {
+        "journal.jsonl": "3f3e9098086e8e48026e952385664f5e13aaa100508c7c13b70ccd8bdf786d89",
+        "lists.json": "7386f6c5819685ac597b541ff9991c6ddcebf85ffe0d40bb7ef7f41a7f44671b",
+        "trust.json": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+      },
+      "id": "deny-list-not-applied-one-microsecond-late",
+      "path": "cases/deny-list-not-applied-one-microsecond-late",
       "records": {
         "decision": 1,
         "outcome": 1,
