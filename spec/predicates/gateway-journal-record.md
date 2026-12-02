@@ -46,6 +46,9 @@ Every predicate carries the structure members:
 | `record_kind` | one of `admission`, `approval`, `approval_vote`, `credential_echo`, `credential_release`, `decision`, `degradation`, `outcome`, `promotion`, `release_refusal`, `revocation`, `revocation_refusal`, `summary`, `token_grant_receipt` |
 | `signing_window` | optional object, opaque in this revision |
 
+A writer that restarts after a torn write removes the torn bytes (no signature covers them)
+before it appends. It never terminates them with a line feed or links a record to them.
+
 One journal is in one form: every line carries the same predicate type. A line's digest is
 the SHA-256 of its bytes without its line feed; an outcome binds its decision by that
 digest.
@@ -177,9 +180,12 @@ fold; anything else is refused with the first defect, in this order, and no face
 3. Bytes after the last line feed are a torn tail and are set aside. With `journalHead`,
    fewer complete lines than `count`, or a line `count` whose digest is not `sha256`, is
    `journal_truncated` (deny); only the first `count` lines are judged and the rest is
-   reported, not judged.
-4. Each judged line in order: not I-JSON or over 1 MiB, `record_unreadable` (not
-   established); not one signed envelope verifying under a pinned key,
+   reported, not judged. The last judged line, when it is not I-JSON or is over 1 MiB, is
+   set aside like a torn tail (a write torn as the writer crashed): the faces run over the
+   lines before it, and it answers `record_unreadable` (4.4).
+4. Each judged line in order: not I-JSON or over 1 MiB and not the last judged line,
+   `record_unreadable_within_chain`, whether or not the next line links to its bytes (the
+   writer rule of section 1); not one signed envelope verifying under a pinned key,
    `record_signature_unverified`; a payload that is not JCS I-JSON,
    `record_malformed:payload`; not a Statement of the shape above,
    `record_malformed:statement`; a type other than the two URIs (compared byte for byte
@@ -189,17 +195,20 @@ fold; anything else is refused with the first defect, in this order, and no face
    `chain_seq_gap`; a previous digest that is not the previous line's, `chain_broken`; a
    kind outside the vocabulary, `record_kind_unknown`; a read member absent or of the wrong
    type, `record_malformed:<member>`; a subject the table of section 1 binds that disagrees
-   with its record, `record_malformed:subject`. All of these deny, except `record_unreadable`.
+   with its record, `record_malformed:subject`. All of these deny. Lines after the first
+   defect are not read.
 5. A journal with no decision carrying a `revocation` block and no `revocation` record
    claims no revocation enforcement: `journal_not_gated` (not established). In a gated
    journal, a forwarded decision without an admission is `record_malformed:revocation` and
    a released outcome without `committed_under` is `record_malformed:committed_under`
    (deny). An unforwarded decision without a block is a call refused before the gate was
    asked, and is not malformed.
-6. A list sequence number any line names (a record's, an admission's, a `committed_under`
-   or `before_release`) beyond the chain's head: `revocation_chain_behind_journal` (not
-   established: the auditor's chain is stale). A `revocation` record whose digest is not
-   the chain's at its seq: `revocation_record_digest_not_in_chain` (deny; an input refusal
+6. A list sequence number a judged line names (a record's, an admission's, a
+   `committed_under` or a `before_release`) beyond the chain's head is not a refusal: the
+   auditor's chain is stale, every face still runs over every judged line, and each reads
+   such a list through its known lower bound (4.2). It answers
+   `revocation_chain_behind_journal` (4.4). A `revocation` record of a seq the chain holds
+   whose digest is not the chain's at that seq: `revocation_record_digest_not_in_chain` (deny; an input refusal
    that judges no line, unlike the `currency` face's `list_digest_not_in_chain`, which
    names a digest a decision or an outcome carries).
 7. A disclosure that does not hold, or names no sealed decision line:
@@ -214,6 +223,17 @@ admissions` record stands before n. A forward is a decision with `forwarded: tru
 admission; a refusal never is, whatever its `verdict` says. An outcome is bound to the
 decision line its `decision_record_sha256` names.
 
+B(n) and I(n) for a list k beyond the chain's head are read through its known lower bound,
+the head's revoked set. The fold is cumulative and `revocation_entry_repeated` refuses a
+re-add, so every list the chain may later hold at seq k revokes a superset of it. A check
+that fails on the lower bound fails on every such list and is `failed`. A check that reads
+such a list and passes is not established, and marks its face `not_checked`, never
+`verified`. A digest of a list beyond the head is unknown, so `list_digest_not_in_chain` is
+never failed for it, and a `before_release` list beyond the head is never found to revoke
+no subject (a larger list may); both mark their face `not_checked`. `latency` counts a
+record of a seq beyond the head as taking up every chain list; a check that passes only
+through such a record marks `latency` `not_checked`.
+
 **A call is forwarded or relayed at line n only if B(n) revokes nothing it answers to and it
 was committed under list I(n) or later; a call that a begin catches in flight is named by
 that begin, and its outcome is withheld.**
@@ -227,7 +247,7 @@ The rule claims admission fencing only. It never claims the tool server did not 
 | `outcome_binding` | an outcome's digest names no earlier decision line; its subject names another call than the decision it binds (section 1); it binds a decision with `forwarded: false`; a second outcome binds one decision | `outcome_unbound`, `outcome_names_another_call`, `outcome_without_forward`, `outcome_repeated` |
 | `signer_key` | a line verifies under a journal key that the list of I(n) (the fold through it) revokes as kind `key`, or that a list whose apply deadline (`issuedAt` plus `maxApplySeconds`) is earlier than the line's `recorded_at` revokes, whatever the journal records: a begin without an install satisfies `latency` but never stops a revoked key | `signer_key_revoked` |
 | `currency` | a forward's admission digest is not the chain's at its seq, or no `revocation` record of its seq stands before it; a released outcome's `committed_under` digest is not the chain's, no record of its seq stands before the outcome, its seq is below I(d) of its decision d, or the chain folded to its seq revokes a subject of d | `list_digest_not_in_chain`, `list_not_journalled`, `committed_under_superseded_list`, `committed_under_revoking_list` |
-| `admission` | a forward d whose subjects meet B(d), unless its bound outcome says `released: false`; an outcome's `before_release` list has no `pending` record before the outcome, or its fold revokes no subject of the call | `forwarded_after_revocation`, `release_refusal_unfounded` |
+| `admission` | a forward d whose subjects meet B(d), unless its bound outcome says `released: false` (the exemption needs that outcome among the judged lines); an outcome's `before_release` list has no `pending` record before the outcome, or its fold revokes no subject of the call | `forwarded_after_revocation`, `release_refusal_unfounded` |
 | `enumeration` | at a `pending` record b of list L, a forward before b with no outcome before b, whose subjects the chain folded to L revokes, is not in b's `revoked_in_flight` | `in_flight_not_named` |
 | `relay` | an outcome after a `pending` record b, of a call b names, has neither `revocation.in_flight: true` nor `released: false` | `relayed_after_revocation` |
 | `latency` | for a list k, a forward or a released outcome (whatever its `revocation` block: bytes left the gate when it opened the forward) whose `recorded_at` is later than k's `issuedAt` plus `maxApplySeconds`, with no `revocation` record of seq k or later before it (`recorded_at` is the writer's own clock, used only to convict the writer) | `list_not_applied` |
@@ -245,12 +265,17 @@ member no disclosure opened) or, for `agent_subject`, `not_applicable`. The verd
 - `deny` with the code of the first failure in line order, a line's faces judged in the
   order `outcome_binding`, `signer_key`, `currency`, `admission`, `enumeration`, `relay`,
   `latency`, `agent_subject`, and within a face in the order its codes are listed;
-- otherwise `not_established` with `torn_tail` when a torn tail was set aside and no head
-  was pinned, or with `faces_not_checked` when a face is `not_checked`;
+- otherwise `not_established` with the first reason that holds, in this order:
+  `record_unreadable` when the last judged line was set aside (with no `revocation` block and
+  no record in the lines before it, the unread line may hold the gate: `judgedLines` 0 and
+  every face `not_checked`), `revocation_chain_behind_journal` when a judged line names a list
+  beyond the chain's head, `torn_tail` when a torn tail was set aside and no head was pinned,
+  `faces_not_checked` when a face is `not_checked`;
 - otherwise `allow` with `replay_consistent`.
 
-A deny wins: a torn tail or a sealed journal without disclosures still denies a failure
-in what was checked.
+A deny wins: an unreadable last line, a list beyond the chain's head, a torn tail or a
+sealed journal without disclosures still denies a failure in what was checked, wherever the
+line it cannot judge stands.
 
 A verifier that fails inside itself answers `not_established` with reason `reader_fault`,
 every face `not_checked` and `judgedLines` 0, and exits 2; it never exits without printing
@@ -266,6 +291,8 @@ except a deny whose only failures are `list_not_journalled` or `list_not_applied
 record's list, or `release_refusal_unfounded` that the added begin now founds. A
 `signer_key_revoked` from an apply deadline is not lifted by any record. Removing a
 record carries no such guarantee: it lowers B and I, so it can lift an obligation.
+Replacing a list beyond the chain's head by any list the chain may later hold at that seq
+never turns a deny into allow.
 
 ## 5. Out of scope in this revision
 

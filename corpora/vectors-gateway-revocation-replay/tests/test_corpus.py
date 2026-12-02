@@ -113,6 +113,8 @@ def test_a_code_names_one_stage_only() -> None:
     assert set(reader.FOLD_CODES) <= set(reader.INPUT_CODES)
     assert reader.READER_FAULT not in reader.INPUT_CODES
     assert reader.READER_FAULT not in face_codes
+    assert set(reader.SET_ASIDE) <= set(reader.INPUT_CODES)
+    assert reader.DENY_INPUTS.isdisjoint(reader.SET_ASIDE)
 
 
 #: Where each code-carrying call takes its code, and the functions that only pass on a code
@@ -243,6 +245,14 @@ KILLED_BY = {
     "admission-seq-against-install": ["allow-admitted-under-earlier-list-committed-under-current"],
     "committed-under-ignored": ["deny-committed-under-superseded-list"],
     "behind-chain-is-deny": ["not-established-chain-behind-journal"],
+    "unjudged-line-refuses": [
+        "deny-relayed-after-revocation-unreadable-last-line",
+        "deny-forwarded-after-revocation-behind-chain-record-first",
+    ],
+    "unreadable-line-set-aside": ["deny-record-unreadable-within-chain-covered"],
+    "behind-chain-cuts": ["deny-forwarded-after-revocation-behind-chain-record-first"],
+    "unknown-list-read-as-empty": ["deny-forwarded-after-revocation-behind-chain-newest-record"],
+    "unknown-list-verified": ["not-established-chain-behind-journal-forward-after-unknown-list"],
     "torn-tail-refuses": ["deny-forwarded-after-revocation-torn-tail"],
     "latency-inverted": ["deny-list-not-applied", "allow-list-applied-within-bound"],
     "latency-unjudged": ["deny-list-not-applied"],
@@ -794,11 +804,48 @@ def test_adding_a_begin_before_a_forward_never_turns_a_deny_into_allow(tmp_path:
                 assert answer["decision"] == "deny" or reason in exempt, (cid, index, answer)
 
 
+def _highest_named(cid: str) -> int:
+    """The highest list seq a judged line of the case names; 0 for none."""
+    case = ROOT / "cases" / cid
+    trust = reader.read_trust(json.loads((case / "trust.json").read_text()), frozenset())
+    raw = (case / "journal.jsonl").read_bytes().split(b"\n")[:-1]
+    journal = reader.read_journal(raw, trust.keys, frozenset())
+    return max((s for line in journal.lines for s in reader._named_seqs(journal, line)), default=0)
+
+
+def test_a_stale_chain_never_turns_a_deny_into_allow(tmp_path: Path) -> None:
+    """Every deny case, its chain cut below the highest list its journal names (each cut in
+    turn), never answers allow: a list beyond the cut is read through its lower bound. A cut
+    that keeps every list the journal names carries no such claim: nothing in the journal
+    shows that chain is stale (a list the gateway never took up), so no reader can tell."""
+    judged = 0
+    for cid in sorted(DENIED):
+        case = ROOT / "cases" / cid
+        if not (case / "lists.json").is_file() or not (case / "journal.jsonl").is_file():
+            continue
+        lists = json.loads((case / "lists.json").read_text(encoding="utf-8"))
+        try:
+            top = min(_highest_named(cid), len(lists) if isinstance(lists, list) else 0)
+        except reader.Refused:
+            continue  # the journal itself is refused, whatever the chain holds
+        for keep in range(1, top):
+            answer = _judge(tmp_path / f"{cid}-{keep}", cid, lists=lists[:keep])
+            assert answer["decision"] != "allow", (cid, keep, answer)
+            judged += 1
+    assert judged >= 25
+
+
 def test_a_line_over_one_mebibyte_is_unreadable(tmp_path: Path) -> None:
-    data = (ROOT / "cases" / CONTROL / "journal.jsonl").read_bytes()
-    first, rest = data.split(b"\n", 1)
-    padded = first[:-1] + b',"x":"' + b"a" * (1 << 20) + b'"}'
-    assert _judge(tmp_path, CONTROL, padded + b"\n" + rest)["reason"] == "record_unreadable"
+    """Padded last, the line is set aside; padded first, it is inside the chain and denies."""
+    lines = (ROOT / "cases" / CONTROL / "journal.jsonl").read_bytes().split(b"\n")[:-1]
+    pad = b',"x":"' + b"a" * (1 << 20) + b'"}'
+    last = lines[:-1] + [lines[-1][:-1] + pad]
+    answer = _judge(tmp_path / "last", CONTROL, b"".join(x + b"\n" for x in last))
+    assert (answer["decision"], answer["reason"]) == ("not_established", "record_unreadable")
+    assert answer["judgedLines"] == len(lines) - 1
+    first = [lines[0][:-1] + pad] + lines[1:]
+    answer = _judge(tmp_path / "first", CONTROL, b"".join(x + b"\n" for x in first))
+    assert (answer["decision"], answer["reason"]) == ("deny", "record_unreadable_within_chain")
 
 
 def test_a_sequence_beyond_exact_integers_is_unreadable_inside_the_signed_payload(

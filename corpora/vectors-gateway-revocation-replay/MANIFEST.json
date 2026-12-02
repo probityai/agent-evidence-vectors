@@ -1,9 +1,9 @@
 {
-  "corpusDigest": "ebceb58cfb8c7a75ee273c3a5d2a94a438ef30b6a3386893e9774d8c40c16bca",
+  "corpusDigest": "edaed58b7975538aa7d93053a7e0b34fbcb3feac6814ad272d56b8bb6fa75f39",
   "counts": {
     "allow": 28,
-    "deny": 59,
-    "not_established": 18
+    "deny": 65,
+    "not_established": 19
   },
   "keys": {
     "journal": "IJVgKzy+07TZkV1jDm4xqua2rWJzX1DlKFR40kEY9xw=",
@@ -1096,6 +1096,66 @@
       "records": {
         "decision": 1,
         "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "the newest record names list 3 and the chain stops at list 2, which revokes agent-a: list 3 revokes at least what list 2 does, so the forward of agent-a is denied",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "failed",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "forwarded_after_revocation"
+      },
+      "files": {
+        "journal.jsonl": "f55ccb6b38ff12edb391a74931bce2ffe771bb14df0dbeb061e0c2a0daa234da",
+        "lists.json": "527eda08461c9a474f38a6090fa9c535df2ed33854f3e2742cf39448fb5172cf",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-forwarded-after-revocation-behind-chain-newest-record",
+      "path": "cases/deny-forwarded-after-revocation-behind-chain-newest-record",
+      "records": {
+        "decision": 1,
+        "revocation": 3
+      }
+    },
+    {
+      "edit": "a pending record of list 2^53 - 1 at line 1, then begin 1, install 1, begin 2 and a forward of agent-a: a line the gateway writes first never sets the deny aside",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "failed",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 5,
+        "namedWithoutDecision": 0,
+        "reason": "forwarded_after_revocation"
+      },
+      "files": {
+        "journal.jsonl": "acb57ca63d2af49f3b8b38b497e4d2976f52e28ac607029b195638704a2c0783",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-forwarded-after-revocation-behind-chain-record-first",
+      "path": "cases/deny-forwarded-after-revocation-behind-chain-record-first",
+      "records": {
+        "decision": 1,
         "revocation": 4
       }
     },
@@ -2417,6 +2477,67 @@
       }
     },
     {
+      "edit": "line 3 is unreadable and the next line links to its bytes: a writer removes torn bytes before it appends, so an unreadable line inside the chain denies",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_unreadable_within_chain"
+      },
+      "files": {
+        "journal.jsonl": "e315b9114695adfa7c496717b49019d924bca6442990fb6c3d0016c904eb553b",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-unreadable-within-chain-covered",
+      "path": "cases/deny-record-unreadable-within-chain-covered",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "line 3 was replaced by unreadable bytes after the next line linked to the original",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_unreadable_within_chain"
+      },
+      "files": {
+        "journal.jsonl": "f182d9ae28ebd046e47eecbe40c103dc34cdd3601dbce59d5e7296cdaab1238a",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-unreadable-within-chain-replaced",
+      "path": "cases/deny-record-unreadable-within-chain-replaced",
+      "records": {
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
       "edit": "list 2's begin names agent-a's call in flight, and its outcome after the begin was released with no in_flight",
       "expected": {
         "decision": "deny",
@@ -2441,6 +2562,68 @@
       },
       "id": "deny-relayed-after-revocation",
       "path": "cases/deny-relayed-after-revocation",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "the relay deny, then a signed record of list 2^53 - 1, beyond the chain: the deny stands",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "failed",
+          "signer_key": "verified"
+        },
+        "judgedLines": 7,
+        "namedWithoutDecision": 0,
+        "reason": "relayed_after_revocation"
+      },
+      "files": {
+        "journal.jsonl": "ee36f2a8bc21b30c4ae4ba38c48b04fee3421516b9fe5de813b74014c61443a5",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-relayed-after-revocation-behind-chain-record-after",
+      "path": "cases/deny-relayed-after-revocation-behind-chain-record-after",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 5
+      }
+    },
+    {
+      "edit": "the relay deny, then an unreadable last line: the deny in the lines before it is the verdict",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "failed",
+          "signer_key": "verified"
+        },
+        "judgedLines": 6,
+        "namedWithoutDecision": 0,
+        "reason": "relayed_after_revocation"
+      },
+      "files": {
+        "journal.jsonl": "8ad32f7450d743e8a54b8ca6950b68e73c225da65a03b0f24f4365c4723d8185",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-relayed-after-revocation-unreadable-last-line",
+      "path": "cases/deny-relayed-after-revocation-unreadable-last-line",
       "records": {
         "decision": 1,
         "outcome": 1,
@@ -2696,7 +2879,7 @@
       }
     },
     {
-      "edit": "the journal holds a record of list 3 and the supplied chain stops at list 2: the auditor's input is stale, so that line is set aside and the lines before it are judged",
+      "edit": "the journal holds a record of list 3 and the supplied chain stops at list 2: the auditor's input is stale; every line is judged, list 3 through its lower bound",
       "expected": {
         "decision": "not_established",
         "faces": {
@@ -2709,7 +2892,7 @@
           "relay": "verified",
           "signer_key": "verified"
         },
-        "judgedLines": 10,
+        "judgedLines": 11,
         "namedWithoutDecision": 0,
         "reason": "revocation_chain_behind_journal"
       },
@@ -2724,6 +2907,37 @@
         "decision": 3,
         "outcome": 3,
         "revocation": 5
+      }
+    },
+    {
+      "edit": "begin 3 beyond a two-list chain, then a forward of agent-c: list 2 does not revoke agent-c, list 3 may, so admission is not checked",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 5,
+        "namedWithoutDecision": 0,
+        "reason": "revocation_chain_behind_journal"
+      },
+      "files": {
+        "journal.jsonl": "2f165e35250f9c88a12a76e1e95b20d35e8923e91cca7f6eb9be33d6b86df8ea",
+        "lists.json": "527eda08461c9a474f38a6090fa9c535df2ed33854f3e2742cf39448fb5172cf",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-chain-behind-journal-forward-after-unknown-list",
+      "path": "cases/not-established-chain-behind-journal-forward-after-unknown-list",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 3
       }
     },
     {
@@ -2844,12 +3058,12 @@
       "records": {}
     },
     {
-      "edit": "line 3 is empty; the lines after it link to its bytes",
+      "edit": "the last line is empty; it is the last complete line",
       "expected": {
         "decision": "not_established",
         "faces": {
           "admission": "verified",
-          "agent_subject": "not_applicable",
+          "agent_subject": "verified",
           "currency": "verified",
           "enumeration": "verified",
           "latency": "verified",
@@ -2857,12 +3071,12 @@
           "relay": "verified",
           "signer_key": "verified"
         },
-        "judgedLines": 2,
+        "judgedLines": 4,
         "namedWithoutDecision": 0,
         "reason": "record_unreadable"
       },
       "files": {
-        "journal.jsonl": "18ba46b2502b3c6976c662cd6130830a5cf763b26e3c7d49be7a673e3a19754a",
+        "journal.jsonl": "8a5a1ee89c8298d8102cff62a777f9d538345b0070350b53f92f9370fc818e33",
         "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
         "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
       },
@@ -2875,12 +3089,12 @@
       }
     },
     {
-      "edit": "line 3 carries a lone surrogate escape; the lines after it link to its bytes",
+      "edit": "the last line carries a lone surrogate escape; it is the last complete line",
       "expected": {
         "decision": "not_established",
         "faces": {
           "admission": "verified",
-          "agent_subject": "not_applicable",
+          "agent_subject": "verified",
           "currency": "verified",
           "enumeration": "verified",
           "latency": "verified",
@@ -2888,12 +3102,12 @@
           "relay": "verified",
           "signer_key": "verified"
         },
-        "judgedLines": 2,
+        "judgedLines": 4,
         "namedWithoutDecision": 0,
         "reason": "record_unreadable"
       },
       "files": {
-        "journal.jsonl": "e7e266b24a7fd2fa18c7c6fcbed29fafd02b33aac9c53be66dc3dd29f7f9c49d",
+        "journal.jsonl": "2038195d8b83c76a717ea2ee245ce781c8b5d19aa65c2dc1a389c08c783e003d",
         "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
         "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
       },
@@ -2906,12 +3120,12 @@
       }
     },
     {
-      "edit": "line 3 nests deeper than 64 levels; the lines after it link to its bytes",
+      "edit": "the last line nests deeper than 64 levels; it is the last complete line",
       "expected": {
         "decision": "not_established",
         "faces": {
           "admission": "verified",
-          "agent_subject": "not_applicable",
+          "agent_subject": "verified",
           "currency": "verified",
           "enumeration": "verified",
           "latency": "verified",
@@ -2919,12 +3133,12 @@
           "relay": "verified",
           "signer_key": "verified"
         },
-        "judgedLines": 2,
+        "judgedLines": 4,
         "namedWithoutDecision": 0,
         "reason": "record_unreadable"
       },
       "files": {
-        "journal.jsonl": "ab46185fc12cc2a5082cfb504571a976fccf9119d854aaf95fb87b29b971d2d2",
+        "journal.jsonl": "deea0f2d29a7735c420cf952c9c2f84eb6d2d35dc80eb69dada271941ce063ee",
         "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
         "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
       },
@@ -2937,12 +3151,12 @@
       }
     },
     {
-      "edit": "line 3 carries NaN; the lines after it link to its bytes",
+      "edit": "the last line carries NaN; it is the last complete line",
       "expected": {
         "decision": "not_established",
         "faces": {
           "admission": "verified",
-          "agent_subject": "not_applicable",
+          "agent_subject": "verified",
           "currency": "verified",
           "enumeration": "verified",
           "latency": "verified",
@@ -2950,12 +3164,12 @@
           "relay": "verified",
           "signer_key": "verified"
         },
-        "judgedLines": 2,
+        "judgedLines": 4,
         "namedWithoutDecision": 0,
         "reason": "record_unreadable"
       },
       "files": {
-        "journal.jsonl": "dddef8da2ae2de9ff2fff62f9aff4ff77816492bcf21bcb9b44f50a2d4190223",
+        "journal.jsonl": "14a11b4f103a72f7a7dbfc0ed8f707c504c149d375f6978ad9e34c7fd135005f",
         "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
         "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
       },
@@ -2968,12 +3182,12 @@
       }
     },
     {
-      "edit": "line 3 names its payloadType twice; the lines after it link to its bytes",
+      "edit": "the last line names its payloadType twice; it is the last complete line",
       "expected": {
         "decision": "not_established",
         "faces": {
           "admission": "verified",
-          "agent_subject": "not_applicable",
+          "agent_subject": "verified",
           "currency": "verified",
           "enumeration": "verified",
           "latency": "verified",
@@ -2981,12 +3195,12 @@
           "relay": "verified",
           "signer_key": "verified"
         },
-        "judgedLines": 2,
+        "judgedLines": 4,
         "namedWithoutDecision": 0,
         "reason": "record_unreadable"
       },
       "files": {
-        "journal.jsonl": "49e1fdf1f37331c6c00a122d059a1c7a11a6ab50dfaf90862eff50da2ae1656d",
+        "journal.jsonl": "2655440e3e11c31a0c5bfe1bb7e3305317bccbd3d822e879cc9b9161f2e62a8f",
         "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
         "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
       },

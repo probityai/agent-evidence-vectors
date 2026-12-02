@@ -545,9 +545,10 @@ class Writer:
     def restate(self, index: int, change: Callable[[dict[str, Any]], None]) -> None:
         """Change the statement of line ``index`` after signing, sign it again and chain every
         later line to it again, keeping each outcome bound to the decision line it bound."""
-        statements = [
-            json.loads(base64.b64decode(json.loads(line)["payload"])) for line in self.lines
-        ]
+        statements = {
+            n: json.loads(base64.b64decode(json.loads(self.lines[n])["payload"]))
+            for n in range(index, len(self.lines))
+        }
         change(statements[index])
         moved: dict[str, str] = {}
         previous = _sha(self.lines[index - 1]) if index else GENESIS
@@ -2054,9 +2055,139 @@ def behind() -> Spec:
     return Spec(
         w.name,
         "the journal holds a record of list 3 and the supplied chain stops at list 2: the "
-        "auditor's input is stale, so that line is set aside and the lines before it are judged",
-        answer("not_established", "revocation_chain_behind_journal", w, judged=len(w.lines) - 1),
+        "auditor's input is stale; every line is judged, list 3 through its lower bound",
+        answer("not_established", "revocation_chain_behind_journal", w),
         files(w, lists=w.lists[:2]),
+    )
+
+
+FAR = 2**53 - 1
+FAR_DIGEST = "sha256:" + "8" * 64
+GARBAGE = b'{"payload":"eyJf'
+
+
+def _relayed(name: str) -> Writer:
+    """The relay deny: list 2's begin names call-01 and its outcome after the begin is
+    released with no in_flight."""
+    w = Writer(name)
+    w.begin(1)
+    w.install(1)
+    d = w.decision("call-01", ["agent-a"])
+    w.begin(2, ["call-01"])
+    w.outcome(d, "call-01", committed=1)
+    w.install(2, ["call-01"])
+    return w
+
+
+@case
+def deny_relayed_unreadable_last() -> Spec:
+    w = _relayed("deny-relayed-after-revocation-unreadable-last-line")
+    w.raw(GARBAGE)
+    return Spec(
+        w.name,
+        "the relay deny, then an unreadable last line: the deny in the lines before it is the "
+        "verdict",
+        answer("deny", "relayed_after_revocation", w, judged=len(w.lines) - 1),
+        files(w),
+    )
+
+
+@case
+def deny_relayed_far_record_after() -> Spec:
+    w = _relayed("deny-relayed-after-revocation-behind-chain-record-after")
+    w.begin(FAR, digest=FAR_DIGEST)
+    return Spec(
+        w.name,
+        "the relay deny, then a signed record of list 2^53 - 1, beyond the chain: the deny stands",
+        answer("deny", "relayed_after_revocation", w),
+        files(w),
+    )
+
+
+@case
+def deny_forward_far_record_first() -> Spec:
+    w = Writer("deny-forwarded-after-revocation-behind-chain-record-first")
+    w.begin(FAR, digest=FAR_DIGEST)
+    w.begin(1)
+    w.install(1)
+    w.begin(2)
+    w.decision("call-01", ["agent-a"])
+    return Spec(
+        w.name,
+        "a pending record of list 2^53 - 1 at line 1, then begin 1, install 1, begin 2 and a "
+        "forward of agent-a: a line the gateway writes first never sets the deny aside",
+        answer("deny", "forwarded_after_revocation", w),
+        files(w),
+    )
+
+
+@case
+def deny_forward_far_newest() -> Spec:
+    w = Writer("deny-forwarded-after-revocation-behind-chain-newest-record")
+    w.begin(1)
+    w.install(1)
+    w.begin(3)
+    w.decision("call-01", ["agent-a"])
+    return Spec(
+        w.name,
+        "the newest record names list 3 and the chain stops at list 2, which revokes agent-a: "
+        "list 3 revokes at least what list 2 does, so the forward of agent-a is denied",
+        answer("deny", "forwarded_after_revocation", w),
+        files(w, lists=w.lists[:2]),
+    )
+
+
+@case
+def forward_after_unknown_list() -> Spec:
+    w = Writer("not-established-chain-behind-journal-forward-after-unknown-list")
+    w.begin(1)
+    w.install(1)
+    w.begin(3)
+    d = w.decision("call-01", ["agent-c"])
+    w.outcome(d, "call-01", committed=1)
+    return Spec(
+        w.name,
+        "begin 3 beyond a two-list chain, then a forward of agent-c: list 2 does not revoke "
+        "agent-c, list 3 may, so admission is not checked",
+        answer(
+            "not_established", "revocation_chain_behind_journal", w, {"admission": "not_checked"}
+        ),
+        files(w, lists=w.lists[:2]),
+    )
+
+
+@case
+def deny_unreadable_covered() -> Spec:
+    w = Writer("deny-record-unreadable-within-chain-covered")
+    w.begin(1)
+    w.install(1)
+    w.raw(GARBAGE)
+    d = w.decision("call-01", ["agent-b"])
+    w.outcome(d, "call-01", committed=1)
+    return refusal(
+        w.name,
+        "line 3 is unreadable and the next line links to its bytes: a writer removes torn bytes "
+        "before it appends, so an unreadable line inside the chain denies",
+        "deny",
+        "record_unreadable_within_chain",
+        files(w),
+    )
+
+
+@case
+def deny_unreadable_replaced() -> Spec:
+    w = Writer("deny-record-unreadable-within-chain-replaced")
+    w.begin(1)
+    w.install(1)
+    d = w.decision("call-01", ["agent-b"])
+    w.outcome(d, "call-01", committed=1)
+    w.lines[2] = GARBAGE
+    return refusal(
+        w.name,
+        "line 3 was replaced by unreadable bytes after the next line linked to the original",
+        "deny",
+        "record_unreadable_within_chain",
+        files(w),
     )
 
 
@@ -2165,21 +2296,21 @@ def unverified() -> Spec:
 
 
 def _unreadable(cid: str, edit: str, mangle: Callable[[bytes], bytes]) -> Callable[[], Spec]:
-    """Line 3 is unreadable and the lines after it link to its bytes, as a restarted writer
-    that kept a torn line links to it: nothing is tampered with, the two lines before it are
-    judged, and the answer is not established."""
+    """The last complete line is unreadable: a torn write the writer terminated as it crashed,
+    which nothing links to. It is set aside like a torn tail, the lines before it are judged,
+    and the answer is not established."""
 
     def build() -> Spec:
         w = Writer(cid)
         w.begin(1)
         w.install(1)
-        w.raw(mangle(w.lines[0]))
         d = w.decision("call-01", ["agent-b"])
         w.outcome(d, "call-01", committed=1)
+        w.raw(mangle(w.lines[0]))
         return Spec(
             cid,
-            f"{edit}; the lines after it link to its bytes",
-            answer("not_established", "record_unreadable", w, NOT_APPLICABLE, judged=2),
+            f"{edit}; it is the last complete line",
+            answer("not_established", "record_unreadable", w, judged=len(w.lines) - 1),
             files(w),
         )
 
@@ -2189,33 +2320,35 @@ def _unreadable(cid: str, edit: str, mangle: Callable[[bytes], bytes]) -> Callab
 CASES.append(
     _unreadable(
         "not-established-record-unreadable-repeated-member",
-        "line 3 names its payloadType twice",
+        "the last line names its payloadType twice",
         lambda b: b[:-1] + b',"payloadType":"application/vnd.in-toto+json"}',
     )
 )
 CASES.append(
     _unreadable(
         "not-established-record-unreadable-lone-surrogate",
-        "line 3 carries a lone surrogate escape",
+        "the last line carries a lone surrogate escape",
         lambda b: b[:-1] + b',"x":"\\ud800"}',
     )
 )
 CASES.append(
     _unreadable(
         "not-established-record-unreadable-non-finite-number",
-        "line 3 carries NaN",
+        "the last line carries NaN",
         lambda b: b[:-1] + b',"x":NaN}',
     )
 )
 CASES.append(
     _unreadable(
         "not-established-record-unreadable-nesting",
-        "line 3 nests deeper than 64 levels",
+        "the last line nests deeper than 64 levels",
         lambda b: b[:-1] + b',"x":' + b"[" * 70 + b"]" * 70 + b"}",
     )
 )
 CASES.append(
-    _unreadable("not-established-record-unreadable-blank-line", "line 3 is empty", lambda _: b"")
+    _unreadable(
+        "not-established-record-unreadable-blank-line", "the last line is empty", lambda _: b""
+    )
 )
 
 

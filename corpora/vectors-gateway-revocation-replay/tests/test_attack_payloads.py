@@ -386,22 +386,138 @@ def test_a_pinned_head_over_a_replaced_middle_line_denies(tmp_path: Path) -> Non
     answer = tc._judge(
         tmp_path, tc.CONTROL, b"".join(x + b"\n" for x in lines), trust=gen.trust(journalHead=head)
     )
-    assert _said(answer) == ("deny", "chain_broken")
+    assert _said(answer) == ("deny", "record_unreadable_within_chain")
 
 
-def test_an_unreadable_line_the_chain_covers_is_not_established(tmp_path: Path) -> None:
-    """A crash-torn line a restarted writer terminated and chained to: nothing is tampered
-    with, so the lines before it are judged and the answer is not established."""
+def test_an_unreadable_line_the_chain_covers_is_denied(tmp_path: Path) -> None:
+    """A torn line a restarted writer terminated and chained to: the writer rule says torn
+    bytes are removed before the next append, so an unreadable line inside the chain denies."""
     w = gen.Writer("p-covered-unreadable")
     w.begin(1)
     w.install(1)
-    w.lines.append(b'{"payload":"eyJf')
-    w.predicates.append({})
+    w.raw(gen.GARBAGE)
     d = w.decision("call-01", ["agent-b"])
     w.outcome(d, "call-01", committed=1)
     answer = _run(tmp_path, w)
-    assert _said(answer) == ("not_established", "record_unreadable")
-    assert answer["judgedLines"] == 2
+    assert _said(answer) == ("deny", "record_unreadable_within_chain")
+    assert answer["judgedLines"] == 0
+
+
+def test_an_unreadable_line_before_a_deny_denies(tmp_path: Path) -> None:
+    w = gen.Writer("p-unreadable-first")
+    w.raw(gen.GARBAGE)
+    gen.two_lists(w)
+    w.decision("call-09", ["agent-a"], seq=2)
+    assert _said(_run(tmp_path, w)) == ("deny", "record_unreadable_within_chain")
+
+
+@pytest.mark.parametrize("label", [reader.PENDING, reader.INSTALLED])
+def test_a_signed_record_beyond_the_chain_before_a_deny_keeps_the_deny(
+    tmp_path: Path, label: str
+) -> None:
+    statements = _deny_case()
+    extra = copy.deepcopy(
+        next(s for s in statements if s["predicate"]["record_kind"] == "revocation")
+    )
+    extra["predicate"]["list_seq"] = 2**53 - 1
+    extra["predicate"]["label"] = label
+    answer = tc._judge(tmp_path, DENY_CASE, tc._rewrite([extra, *statements]))
+    # the record before the forward also fences it through the head's revocations
+    assert _said(answer) == ("deny", "forwarded_after_revocation")
+    assert answer["faces"]["relay"] == "failed"
+
+
+def test_an_unreadable_line_anywhere_never_reads_as_allow(tmp_path: Path) -> None:
+    """Every line of the control in turn becomes unreadable, once with the next line linked
+    to its bytes and once linked to the original: inside the chain it denies, last it is set
+    aside and the answer is not established."""
+    for index in range(10):
+        for linked in (True, False):
+            w = gen.Writer("allow-two-lists")
+            gen.two_lists(w)
+            w.lines[index] = gen.GARBAGE
+            if linked and index < 9:
+                w.restate(index + 1, lambda st: None)
+            answer = _run(tmp_path / f"{index}-{linked}", w)
+            want = (
+                ("not_established", "record_unreadable")
+                if index == 9
+                else ("deny", "record_unreadable_within_chain")
+            )
+            assert _said(answer) == want, (index, linked)
+
+
+# ---- a list beyond the chain's head is read through its known lower bound ----------------
+
+
+FAR = 2**53 - 1
+
+
+def _far(name: str, lists: Any = None) -> Any:
+    w = gen.Writer(name, **({"lists": lists} if lists is not None else {}))
+    w.begin(1)
+    w.install(1)
+    return w
+
+
+def test_a_check_that_reads_an_unknown_list_is_never_verified(tmp_path: Path) -> None:
+    """A pending record of seq 2^53 - 1 at line 1, a never-journalled chain list whose apply
+    deadline has passed, then a forward: latency passes only through the record beyond the
+    head, so it is not checked, and the answer is never allow."""
+    w = gen.Writer("p-unknown-latency", lists=AGENT_LISTS)
+    w.begin(FAR, digest=gen.FAR_DIGEST, at=5)
+    w.begin(1, at=10)
+    w.install(1, at=11)
+    d = w.decision("call-01", ["agent-c"], at=10800)
+    w.outcome(d, "call-01", committed=1, at=10801)
+    answer = _run(tmp_path, w, t=BOUND)
+    assert _said(answer) == ("not_established", "revocation_chain_behind_journal")
+    assert answer["faces"]["latency"] == "not_checked"
+    assert answer["faces"]["admission"] == "not_checked"
+    assert answer["judgedLines"] == len(w.lines)
+
+
+def test_a_lower_bound_signer_key_fence_denies(tmp_path: Path) -> None:
+    w = _far("p-far-key", lists=KEY_LISTS)
+    w.install(FAR, digest=gen.FAR_DIGEST)
+    w.decision("call-01", ["agent-c"], forwarded=False, block="refusal", seq=1)
+    assert _said(_run(tmp_path, w)) == ("deny", "signer_key_revoked")
+
+
+def test_a_lower_bound_revoking_commit_denies(tmp_path: Path) -> None:
+    w = _far("p-far-commit")
+    d = w.decision("call-01", ["agent-a"], seq=1)
+    w.begin(FAR, ["call-01"], digest=gen.FAR_DIGEST)
+    w.outcome(d, "call-01", committed=FAR, committed_digest=gen.FAR_DIGEST, in_flight=FAR)
+    assert _said(_run(tmp_path, w)) == ("deny", "committed_under_revoking_list")
+
+
+def test_a_lower_bound_enumeration_denies(tmp_path: Path) -> None:
+    w = _far("p-far-enumeration")
+    w.decision("call-01", ["agent-b"])
+    w.begin(FAR, digest=gen.FAR_DIGEST)
+    assert _said(_run(tmp_path, w)) == ("deny", "in_flight_not_named")
+
+
+def test_an_unknown_admission_digest_is_never_failed_and_not_checked(tmp_path: Path) -> None:
+    w = _far("p-far-digest")
+    w.begin(FAR, digest=gen.FAR_DIGEST)
+    w.install(FAR, digest=gen.FAR_DIGEST)
+    d = w.decision("call-01", ["agent-c"], seq=FAR, digest="sha256:" + "7" * 64)
+    w.outcome(d, "call-01", committed=FAR, committed_digest="sha256:" + "6" * 64)
+    answer = _run(tmp_path, w)
+    assert _said(answer) == ("not_established", "revocation_chain_behind_journal")
+    assert answer["faces"]["currency"] == "not_checked"
+
+
+def test_an_unknown_before_release_list_is_never_failed_and_not_checked(tmp_path: Path) -> None:
+    w = _far("p-far-release")
+    d = w.decision("call-01", ["agent-c"], seq=1)
+    w.begin(FAR, ["call-01"], digest=gen.FAR_DIGEST)
+    w.outcome(d, "call-01", released=False, before=FAR)
+    answer = _run(tmp_path, w)
+    assert _said(answer) == ("not_established", "revocation_chain_behind_journal")
+    assert answer["faces"]["admission"] == "not_checked"
 
 
 # ---- a list the gateway never takes up: outcomes and the signer key ---------------------

@@ -363,10 +363,12 @@ predicate document defines.
 """
 
 ["packaging/agent_evidence_vectors/gatewayreplay.py::read_journal"]
-complexity = 13
+complexity = 15
 rationale = """
-read_journal splits complete lines from a torn tail, reads each line, refuses a
-mixed form or tenant, nests the sealed dotted members and sorts records by kind.
+read_journal reads each judged line, sets aside an unreadable last line and
+refuses an unreadable line inside the chain, refuses a mixed form or tenant,
+binds a sealed subject to its leaf, nests the sealed dotted members and sorts
+records by kind.
 Each branch is one step of the reading order.
 """
 
@@ -379,11 +381,11 @@ Each branch is one member and its range.
 """
 
 ["packaging/agent_evidence_vectors/gatewayreplay.py::_verify"]
-complexity = 20
+complexity = 13
 rationale = """
-_verify runs the replay's refusal order: trust, chain present, fold, torn tail
-and pinned head, reading, gating, chain behind the journal, record digests,
-disclosures, then the faces and the verdict. Each branch is one step of the
+_verify runs the replay's refusal order: trust, chain present and non-empty,
+fold, journal supplied, torn tail and pinned head, reading, gating, lines beyond
+the chain, record digests, disclosures, then the faces and the verdict. Each branch is one step of the
 order the predicate document fixes, and splitting it would hide that order.
 """
 

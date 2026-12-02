@@ -23,11 +23,12 @@ the face order ``FACE_ORDER``; otherwise ``allow`` when every face was checked, 
 ``not_established`` naming why. Before any face runs, the inputs are read whole: the
 trust file, the list chain (folded under the pinned roots) and every journal line (I-JSON,
 signed by a pinned journal key, a published predicate type, one form and one tenant, an
-unbroken chain, a known record kind, typed read members). A defect that denies refuses the
-journal wherever it stands and no face runs. A line the reader cannot judge (unreadable, or
-naming a list beyond the auditor's chain) is set aside with every line after it, like a torn
-tail: the faces run on the lines before it, a deny there is the verdict, and otherwise the
-answer is ``not_established`` with that line's code. A deny is never lost to what follows it.
+unbroken chain, a known record kind, typed read members, a subject bound to its record). A
+defect that denies refuses the journal and no face runs; an unreadable line inside the chain
+is such a defect. Two lines the reader cannot judge are answered after the faces, never
+before them (``SET_ASIDE``): an unreadable last line is set aside like a torn tail, and a
+line naming a list beyond the auditor's chain is judged with that list read through its
+known lower bound. A deny the faces find is the verdict wherever such a line stands.
 
 The normative text is ``spec/predicates/gateway-journal-record.md``. A case hands a
 verifier ``trust.json``; the journal, the list chain and any opened disclosures are the
@@ -166,7 +167,8 @@ FOLD_CODES = (
     "revocation_entry_from_future",
     "revocation_entry_repeated",
 )
-#: Refusals of the inputs, in the order they are checked; none runs a face.
+#: Refusals of the inputs, in the order they are checked; none runs a face, except the two
+#: of ``SET_ASIDE``, which are answered after the faces and never set a deny aside.
 INPUT_CODES = (
     "trust_malformed",
     "revocation_chain_not_pinned",
@@ -174,6 +176,7 @@ INPUT_CODES = (
     "journal_not_supplied",
     "journal_truncated",
     "record_unreadable",
+    "record_unreadable_within_chain",
     "record_signature_unverified",
     "record_malformed",
     "predicate_type_unpublished",
@@ -189,6 +192,7 @@ INPUT_CODES = (
 DENY_INPUTS = frozenset(
     {
         "journal_truncated",
+        "record_unreadable_within_chain",
         "record_signature_unverified",
         "record_malformed",
         "predicate_type_unpublished",
@@ -200,6 +204,10 @@ DENY_INPUTS = frozenset(
         "opened_subjects_not_committed",
     }
 )
+#: The two input codes answered after the faces, not before them: a line the reader cannot
+#: judge (the last judged line unreadable, or a line naming a list beyond the chain's head)
+#: never sets aside a deny the faces find, and alone it answers not_established.
+SET_ASIDE = ("record_unreadable", "revocation_chain_behind_journal")
 CHECKS = INPUT_CODES + tuple(code for face in FACE_ORDER for code in FACE_CODES[face])
 #: The answer of a verifier that fails inside itself: never an exit 1 (read as deny) and
 #: never an exit with nothing printed.
@@ -254,8 +262,15 @@ VARIANTS = {
     "signer-key-installed-only": "a journal key is fenced only by an installed list, never by a "
     "list's apply deadline",
     "empty-chain-pinned": "an empty list chain is read as a pinned chain of no list",
-    "unreadable-line-refuses": "a line the reader cannot read or that names a list beyond the "
-    "chain refuses the whole journal, so a deny before it or a broken link after it is lost",
+    "unjudged-line-refuses": "an unreadable line or a line naming a list beyond the chain "
+    "refuses the whole journal before any face, so a deny elsewhere is lost",
+    "unreadable-line-set-aside": "an unreadable line inside the chain is set aside with every "
+    "line after it, as a torn tail is",
+    "behind-chain-cuts": "a line naming a list beyond the chain is set aside with every line "
+    "after it, so a deny after it is lost",
+    "unknown-list-read-as-empty": "a list beyond the chain's head is read as revoking nothing",
+    "unknown-list-verified": "a check that reads a list beyond the chain's head and passes is "
+    "reported as verified",
 }
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -627,31 +642,29 @@ class Record:
 
 @dataclass
 class Journal:
-    """The lines read whole, in journal order, and the first line set aside: a line the reader
-    cannot read or that names a list beyond the auditor's chain. That line and every line
-    after it are not judged by a face; a refusal that denies is still found in any line."""
+    """The lines read whole, in journal order. ``set_aside`` is the index of the last judged
+    line when the reader cannot read it (a crash-torn write a restarted writer terminated):
+    the faces run over the lines before it. ``cut`` is set only under a variant that sets
+    aside every line from an unjudgeable line on."""
 
     sealed: bool
     lines: list[Line]
     decisions: dict[str, Decision] = field(default_factory=dict)
     outcomes: list[Outcome] = field(default_factory=list)
     records: list[Record] = field(default_factory=list)
+    set_aside: int | None = None
     cut: int | None = None
-    cut_code: str = ""
 
-    def set_aside(self, index: int, code: str) -> None:
-        if self.cut is None or index < self.cut:
-            self.cut, self.cut_code = index, code
 
-    def before(self, cut: int) -> Journal:
-        """The journal of the lines before ``cut``: what the faces judge."""
-        return Journal(
-            self.sealed,
-            [line for line in self.lines if line.index < cut],
-            {sha: d for sha, d in self.decisions.items() if d.line.index < cut},
-            [o for o in self.outcomes if o.line.index < cut],
-            [r for r in self.records if r.line.index < cut],
-        )
+def _before(journal: Journal, cut: int) -> Journal:
+    """The journal of the lines before ``cut``, for the variants that set aside a suffix."""
+    return Journal(
+        journal.sealed,
+        [line for line in journal.lines if line.index < cut],
+        {sha: d for sha, d in journal.decisions.items() if d.line.index < cut},
+        [o for o in journal.outcomes if o.line.index < cut],
+        [r for r in journal.records if r.line.index < cut],
+    )
 
 
 def _malformed(member: str) -> Refused:
@@ -953,20 +966,27 @@ def _read_record(line: Line, variant: frozenset[str]) -> Record:
 def read_journal(  # noqa: C901
     raw_lines: list[bytes], keys: Mapping[str, bytes], variant: frozenset[str]
 ) -> Journal:
-    """Every complete line read whole, in journal order; Refused with the first defect that
-    denies. A line the reader cannot read is set aside (``Journal.cut``) and reading goes on,
-    so a later line that denies (a broken link to the unreadable line's bytes, an unsigned
-    line) still denies; the next line links to the unreadable line's bytes as written."""
+    """Every judged line read whole, in journal order; Refused with the first defect. An
+    unreadable line that is not the last judged line is ``record_unreadable_within_chain``
+    (deny) whether or not the next line links to its bytes: a writer that restarts after a
+    torn write removes the torn bytes before it appends. The last judged line, unreadable,
+    is set aside like a torn tail (``Journal.set_aside``)."""
     lines: list[Line] = []
     previous, form, tenant = GENESIS, None, None
     journal = Journal(sealed=False, lines=lines)
+    last = len(raw_lines) - 1
     for index, raw in enumerate(raw_lines):
         try:
             line, kind = _read_line(raw, index, keys, variant)
         except Refused as exc:
-            if exc.code != "record_unreadable" or "unreadable-line-refuses" in variant:
+            if exc.code != "record_unreadable" or "unjudged-line-refuses" in variant:
                 raise
-            journal.set_aside(index, exc.code)
+            if index == last:
+                journal.set_aside = index
+                break
+            if "unreadable-line-set-aside" not in variant:
+                raise Refused("record_unreadable_within_chain", f"line {index + 1}") from None
+            journal.cut = index if journal.cut is None else journal.cut
             previous = sha256_hex(raw)
             continue
         if "unpublished-type-accepted" in variant and kind.startswith("urn:"):
@@ -1170,6 +1190,7 @@ class _Replay:
         self.decisions = sorted(journal.decisions.values(), key=lambda d: self.pos(d.line))
         self.bound: dict[int, Decision] = {}
         self.first_outcome: dict[str, Outcome] = {}
+        self.head = max(chain, default=0)
 
     def pos(self, line: Line) -> int:
         return self.rank[line.index]
@@ -1177,8 +1198,25 @@ class _Replay:
     def on(self, variant: str) -> bool:
         return variant in self.variant
 
-    def state(self, seq: int) -> Revoked:
-        return self.chain[seq].revoked if seq in self.chain else _EMPTY
+    def state(self, seq: int, face: str) -> Revoked:
+        """What list ``seq`` revokes, read for ``face``. A list beyond the chain's head is read
+        as its known lower bound, the head's set: the fold is cumulative and never re-adds an
+        entry, so any list the chain may later hold at that seq revokes a superset of it. A
+        check that fails on the lower bound fails on every such list; one that passes is not
+        established, so the read marks ``face`` not checked (a failure still reports failed)."""
+        if seq == 0:
+            return _EMPTY
+        if seq in self.chain:
+            return self.chain[seq].revoked
+        if self.on("unknown-list-read-as-empty"):
+            return _EMPTY
+        self.unknown(face)
+        return self.chain[self.head].revoked if self.head else _EMPTY
+
+    def unknown(self, face: str) -> None:
+        """A check of ``face`` read a list beyond the chain's head and did not fail."""
+        if not self.on("unknown-list-verified"):
+            self.faces.unchecked.add(face)
 
     def newest(self, at: int, labels: tuple[str, ...]) -> int:
         """The newest list with a record of one of ``labels`` before ``at``; 0 for none."""
@@ -1188,8 +1226,7 @@ class _Replay:
     def fenced(self, at: int) -> Revoked:
         """B: the subjects revoked by the newest list with a record before ``at``."""
         labels = (INSTALLED,) if self.on("subjects-fenced-from-install") else (PENDING, INSTALLED)
-        seq = self.newest(at, labels)
-        return self.state(seq) if seq else _EMPTY
+        return self.state(self.newest(at, labels), "admission")
 
     def journalled(self, seq: int, at: int) -> bool:
         if self.on("missing-record-is-no-list"):
@@ -1276,14 +1313,19 @@ class _Replay:
         labels = (PENDING, INSTALLED) if self.on("signer-key-from-begin") else (INSTALLED,)
         for line in self.lines:
             key = ("key", line.signer)
-            installed = key in self.state(self.newest(self.pos(line), labels))
-            due = not self.on("signer-key-installed-only") and key in self.state(self.overdue(line))
+            installed = key in self.state(self.newest(self.pos(line), labels), "signer_key")
+            due = not self.on("signer-key-installed-only") and key in self.state(
+                self.overdue(line), "signer_key"
+            )
             if installed or due:
                 self.fail(line, "signer_key", "signer_key_revoked")
 
     def _named_list(self, line: Line, seq: int, digest: str | None) -> None:
-        """A list a forward or commit names: the chain's digest, and a record of it before."""
-        if not self.on("committed-digest-unjudged") and self.chain[seq].digest != digest:
+        """A list a forward or commit names: the chain's digest, and a record of it before. The
+        digest of a list beyond the chain's head is unknown, so it is never failed there."""
+        if seq not in self.chain:
+            self.unknown("currency")
+        elif not self.on("committed-digest-unjudged") and self.chain[seq].digest != digest:
             self.fail(line, "currency", "list_digest_not_in_chain")
         if not self.journalled(seq, self.pos(line)):
             self.fail(line, "currency", "list_not_journalled")
@@ -1318,7 +1360,7 @@ class _Replay:
             self.fail(o.line, "currency", "committed_under_superseded_list")
         if not self.on("revoking-list-unjudged"):
             subs = self.subjects(d, "currency")
-            if subs is not None and subs & self.state(seq):
+            if subs is not None and subs & self.state(seq, "currency"):
                 self.fail(o.line, "currency", "committed_under_revoking_list")
 
     def admission(self) -> None:
@@ -1332,6 +1374,11 @@ class _Replay:
             if held is not None and not held.released and not self.on("held-forward-not-exempt"):
                 continue
             self.fail(d.line, "admission", "forwarded_after_revocation")
+        self._release_refusals()
+
+    def _release_refusals(self) -> None:
+        """An outcome's before_release list: a pending record of it before the outcome, and a
+        fold that revokes a subject of the call."""
         if self.on("before-release-on-trust"):
             return
         for o in self.journal.outcomes:
@@ -1347,7 +1394,11 @@ class _Replay:
                 and self.pos(r.line) < self.pos(o.line)
                 for r in self.records
             )
-            if not begun or not subs & self.state(o.before_release):
+            if not begun:
+                self.fail(o.line, "admission", "release_refusal_unfounded")
+            elif o.before_release not in self.chain and not self.on("unknown-list-read-as-empty"):
+                self.unknown("admission")  # a larger list may found it: never failed here
+            elif not subs & self.state(o.before_release, "admission"):
                 self.fail(o.line, "admission", "release_refusal_unfounded")
 
     def _owed(self, r: Record) -> set[str]:
@@ -1369,9 +1420,13 @@ class _Replay:
             if subs is None or d.action_id is None:
                 self.faces.unchecked.add("enumeration")
                 continue
-            revoked = (
-                self.chain[r.seq].delta if self.on("named-set-is-the-delta") else self.state(r.seq)
-            )
+            if not self.on("named-set-is-the-delta"):
+                revoked = self.state(r.seq, "enumeration")
+            elif r.seq in self.chain:
+                revoked = self.chain[r.seq].delta
+            else:
+                self.unknown("enumeration")
+                continue
             if subs & revoked:
                 owed.add(d.action_id)
         return owed
@@ -1431,9 +1486,14 @@ class _Replay:
             for seq, listed in self.chain.items():
                 deadline = listed.issued + apply_micros
                 late = when < deadline if self.on("latency-inverted") else when > deadline
-                if late and not any(r.seq >= seq and self.pos(r.line) < at for r in self.records):
+                if not late:
+                    continue
+                taken = [r.seq for r in self.records if r.seq >= seq and self.pos(r.line) < at]
+                if not taken:
                     self.fail(line, "latency", "list_not_applied")
                     break
+                if all(s > self.head for s in taken):
+                    self.unknown("latency")  # taken up only by a list nobody holds
 
     def _agent(self, d: Decision) -> str | None:
         """The agent the call's subjects must name, or None when the face does not apply to it."""
@@ -1595,7 +1655,8 @@ def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[s
     decisions = list(journal.decisions.values())
     gated = any(d.block != "none" for d in decisions) or bool(journal.records)
     # an ungated reading may hide the gate in the line set aside: the line decides the answer
-    _check("record_unreadable", not gated and journal.cut is not None, skip, "an ungated journal")
+    unread = journal.set_aside is not None or journal.cut is not None
+    _check("record_unreadable", not gated and unread, skip, "an ungated journal")
     if "ungated-judged-as-gated" not in variant:
         _check("journal_not_gated", not gated, skip)
     for d in decisions:
@@ -1612,17 +1673,7 @@ def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[s
             skip,
             "committed_under",
         )
-    for line in journal.lines:  # every list a line names, against the supplied chain
-        if any(seq > head for seq in _named_seqs(journal, line)):
-            if "behind-chain-is-deny" in variant:
-                _check("revocation_record_digest_not_in_chain", True, skip)
-            _check(
-                "revocation_chain_behind_journal",
-                "unreadable-line-refuses" in variant,
-                skip,
-                f"sequence {line.predicate['sequence']}",
-            )
-            journal.set_aside(line.index, "revocation_chain_behind_journal")
+    beyond = _beyond(journal, head, skip, variant)
     for r in journal.records:
         _check(
             "revocation_record_digest_not_in_chain",
@@ -1636,18 +1687,48 @@ def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[s
             raise Refused("opened_subjects_not_committed", "opened.json is not I-JSON")
         apply_disclosures(journal, opened, variant)
     cut = journal.cut
-    judging = journal if cut is None else journal.before(cut)
-    count = len(judged) if cut is None else cut
+    judging = journal if cut is None else _before(journal, cut)
+    count = len(judging.lines) if cut is None else cut
     faces, without = judge(judging, chain, trust, skip, variant)
+    reasons = (
+        ("record_unreadable", unread),
+        ("revocation_chain_behind_journal", beyond),
+        ("torn_tail", bool(torn)),
+        ("faces_not_checked", bool(faces.unchecked)),
+    )
+    return _verdict(faces, reasons, skip, count, without)
+
+
+def _beyond(journal: Journal, head: int, skip: frozenset[str], variant: frozenset[str]) -> bool:
+    """Whether a judged line names a list beyond the chain's head (a record's, an admission's,
+    a ``committed_under`` or a ``before_release`` seq). Every face still runs over every line
+    and reads such a list through its lower bound; the variants refuse, deny or cut instead."""
+    far = [line for line in journal.lines if any(s > head for s in _named_seqs(journal, line))]
+    if far:
+        where = f"sequence {far[0].predicate['sequence']}"
+        _check("revocation_record_digest_not_in_chain", "behind-chain-is-deny" in variant, skip)
+        _check("revocation_chain_behind_journal", "unjudged-line-refuses" in variant, skip, where)
+        if "behind-chain-cuts" in variant:
+            journal.cut = min(far[0].index, far[0].index if journal.cut is None else journal.cut)
+    return bool(far)
+
+
+def _verdict(
+    faces: Faces,
+    reasons: tuple[tuple[str, bool], ...],
+    skip: frozenset[str],
+    count: int,
+    without: int,
+) -> dict[str, Any]:
+    """Deny with the first failure in line order; otherwise not_established with the first
+    reason that holds, in the order ``record_unreadable``, ``revocation_chain_behind_journal``,
+    ``torn_tail``, ``faces_not_checked``; otherwise allow."""
     if faces.failures:
         _, _, _, code = min(faces.failures)
         return _answer(DENY, code, faces, count, without)
-    if cut is not None and journal.cut_code not in skip:
-        return _answer(NOT_ESTABLISHED, journal.cut_code, faces, count, without)
-    if torn:
-        return _answer(NOT_ESTABLISHED, "torn_tail", faces, count, without)
-    if faces.unchecked:
-        return _answer(NOT_ESTABLISHED, "faces_not_checked", faces, count, without)
+    for reason, holds in reasons:
+        if holds and reason not in skip:
+            return _answer(NOT_ESTABLISHED, reason, faces, count, without)
     return _answer(ALLOW, ALLOWED_REASON, faces, count, without)
 
 
