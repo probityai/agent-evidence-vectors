@@ -33,7 +33,9 @@ def test_the_vocabulary_copy_is_the_repository_copy() -> None:
 
 def test_the_admission_copy_is_the_repository_copy_less_its_declared_lines() -> None:
     root = _lines("scripts/_decoding.py")
-    assert all(line in root for line in ADMISSION_OMITS), "a declared omission is not in the repository copy"
+    assert all(line in root for line in ADMISSION_OMITS), (
+        "a declared omission is not in the repository copy"
+    )
     expected = [line for line in root if line not in ADMISSION_OMITS]
     assert _lines("packages/admission/scripts/_decoding.py") == expected
 
