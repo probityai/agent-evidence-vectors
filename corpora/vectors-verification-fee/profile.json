@@ -12,7 +12,7 @@
     "when the verification request arrived": "attempts[].verify_requested_at",
     "whether the resource was served": "attempts[].access"
   },
-  "note": "Maps what a verification-fee facilitator records for one merchant payment to the record fields this suite checks. One decision per case, accepted or rejected, with the reason of the first rule that fires.",
+  "note": "Maps what a verification-fee facilitator records for one merchant payment to the record fields this suite checks. One decision per case, accepted or rejected, with the reason of the first rule that fires. The fee authorization is signed by the merchant payer (source line 3497), and every network is an EVM chain in the eip155 namespace (source line 3586).",
   "outcomes": {
     "approved": "terminal: the check completed and approved the payment",
     "error": "not terminal: the verdict request failed",
