@@ -6,7 +6,9 @@ proposed verdict under a published label)."""
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import inspect
 import sys
 from pathlib import Path
 from typing import Any
@@ -27,7 +29,7 @@ def _load(name: str, path: Path) -> Any:
 
 
 corpus = _load("audit_record_check_vectors", ROOT / "check_vectors.py")
-from agent_evidence_vectors import auditrecord  # noqa: E402
+from agent_evidence_vectors import auditrecord, strictjson  # noqa: E402
 
 
 def test_each_member_is_judged_under_the_text_it_is_labelled_with(monkeypatch: Any) -> None:
@@ -77,3 +79,51 @@ def test_a_text_the_reader_does_not_implement_is_refused() -> None:
     except ValueError:
         return
     raise AssertionError("Policy accepted a text no reader implements")
+
+
+def _set_groups() -> list[list[dict[str, Any]]]:
+    """Every ledger group of every set member the corpus carries."""
+    groups: list[list[dict[str, Any]]] = []
+    for entry in corpus._manifest()["vectors"]:
+        if not corpus._set(entry):
+            continue
+        predicates = [
+            strictjson.loads(auditrecord._envelope_payload(env)[1])["predicate"]
+            for env in corpus._envelopes(entry)
+        ]
+        groups.extend(auditrecord.consumption_groups(predicates))
+    return groups
+
+
+def test_every_set_check_takes_the_group_and_the_text_under_every_reading() -> None:
+    """consumption_set_findings calls each SET_RULES check as check(group, text).
+    A reading the section sweep swaps in has to take that shape too: the
+    digest-keyed stale-state reading once installed a check of the group alone,
+    and the sweep raised TypeError at that row."""
+    groups = _set_groups()
+    assert groups, "the corpus carries no set member, so no set check runs"
+    readings = [("the reader as published", contextlib.nullcontext)] + [
+        (label, weaken) for label, weaken, _ in corpus.SECTION_READINGS
+    ]
+    default = list(auditrecord.SET_RULES)
+    swapped = 0
+    for label, weaken in readings:
+        with weaken():
+            for name, _code, check in auditrecord.SET_RULES:
+                inspect.signature(check).bind(groups[0], auditrecord.TEXT_PUBLISHED)
+                for text in auditrecord.TEXTS:
+                    for group in groups:
+                        result = check(group, text)
+                        assert isinstance(result, bool), f"{label}: {name} returned {result!r}"
+            swapped += auditrecord.SET_RULES != default
+    assert swapped, "no reading swapped a set check, so the shape went untested"
+
+
+def test_the_digest_keyed_stale_reading_runs_to_its_members() -> None:
+    label = "the stale-state check keyed on the request digest rather than the operation key"
+    rows = [(weaken, want) for name, weaken, want in corpus.SECTION_READINGS if name == label]
+    assert len(rows) == 1
+    weaken, want = rows[0]
+    manifest = corpus._manifest()
+    with weaken():
+        assert corpus._failing(manifest) == want

@@ -509,17 +509,14 @@ def _set_checks(drop: str | None = None, by_request_digest: bool = False) -> Ite
     """The set checks with one dropped (or all of them), or the stale-revision
     check keyed on the request digest."""
     original = list(auditrecord.SET_RULES)
-    kept = []
+    stale_by_digest = auditrecord.text_free(_stale_by_digest)
+    kept: list[tuple[str, str, auditrecord.SetCheck]] = []
     for name, code, check in original:
         if name == drop or (drop is None and not by_request_digest):
             continue
-        kept.append(
-            (
-                name,
-                code,
-                _stale_by_digest if by_request_digest and name == "stale-revision" else check,
-            )
-        )
+        if by_request_digest and name == "stale-revision":
+            check = stale_by_digest
+        kept.append((name, code, check))
     auditrecord.SET_RULES[:] = kept
     claim = auditrecord.CLAIM_READING["check"]
     if drop is None and not by_request_digest:
@@ -848,7 +845,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "no check across the records of a set",
         lambda: _set_checks(),
-        "CS7,CS8,CS17,CS20,CS21,CS30,CS31,CS32,CS38,CS39,CS49,CS53",
+        "CS7,CS8,CS17,CS20,CS21,CS30,CS31,CS32,CS38,CS39,CS49,CS53,CS55",
     ),
     (
         "a record that read an older state and omits a held permit accepted",
@@ -938,7 +935,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "an empty transaction at a settlement of 0 refused",
         lambda: _without_check("zero-settled-transaction"),
-        "CS50,CS53,CS54",
+        "CS50,CS53,CS54,CS55",
     ),
     (
         "an empty transaction at a non-zero settled amount accepted",
@@ -953,7 +950,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "a zero settlement's hold released by a record before its deadline accepted",
         lambda: _set_checks("unexpired-hold"),
-        "CS53",
+        "CS53,CS55",
     ),
     (
         "a principal's token refused when issued within the skew tolerance after the decision",
@@ -1007,7 +1004,9 @@ def _dating_sweep(manifest: dict[str, object]) -> list[str]:
     """Disabling one dating rule must move some retained member's dating result
     and no retained member's record verdict."""
     heads = auditrecord.tree_heads(manifest)
-    entries = [e for e in manifest["vectors"] if _retained(e)]  # type: ignore[union-attr]
+    members = manifest["vectors"]
+    assert isinstance(members, list)
+    entries = [e for e in members if _retained(e)]
     if not entries:
         return ["the corpus carries no retained member, so the dating check is untested"]
     findings: list[str] = []

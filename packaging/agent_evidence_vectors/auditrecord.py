@@ -2522,7 +2522,7 @@ def _hold_ended(later: dict[str, Any], deadline: datetime.datetime, text: str) -
     return moment >= deadline if DEADLINE_INCLUSIVE[text] else moment > deadline
 
 
-def _set_unexpired_hold(group: list[dict[str, Any]], text: str = TEXT_PUBLISHED) -> bool:
+def _set_unexpired_hold(group: list[dict[str, Any]], text: str) -> bool:
     """The hold of an operation that settled 0 ends only when a later record of
     the ledger is at or after the held entry's deadline, or a record of that
     operation shows occurred. A record before the deadline that no longer holds
@@ -2550,16 +2550,35 @@ def _set_unexpired_hold(group: list[dict[str, Any]], text: str = TEXT_PUBLISHED)
     return False
 
 
-#: Each set check takes the group and the text; only the hold's deadline reads the text.
-SET_RULES: list[tuple[str, str, Callable[[list[dict[str, Any]], str], bool]]] = [
-    ("stale-revision", "consumption-set-stale-revision", lambda g, _t: _set_stale_revision(g)),
-    ("release-unshown", "consumption-set-release-unshown", lambda g, _t: _set_release_unshown(g)),
-    ("asset-mismatch", "consumption-set-asset-mismatch", lambda g, _t: _set_asset_mismatch(g)),
+#: A check across the records of one ledger: it takes the group and the text the
+#: set is judged under, and is true when the group fails it. Every entry of
+#: SET_RULES, and every reading a test swaps in, has this one shape.
+SetCheck = Callable[[list[dict[str, Any]], str], bool]
+
+
+def text_free(check: Callable[[list[dict[str, Any]]], bool]) -> SetCheck:
+    """Adapt a set check that reads no text to the SetCheck shape: only the hold's
+    deadline (``_set_unexpired_hold``) differs between the published and proposed
+    texts. The Go reader's ``arTextFree`` is the same adapter."""
+
+    def check_under(group: list[dict[str, Any]], _text: str) -> bool:
+        return check(group)
+
+    check_under.__name__ = check_under.__qualname__ = check.__name__
+    check_under.__doc__ = check.__doc__
+    return check_under
+
+
+#: The set checks in the order a set is judged, each a SetCheck.
+SET_RULES: list[tuple[str, str, SetCheck]] = [
+    ("stale-revision", "consumption-set-stale-revision", text_free(_set_stale_revision)),
+    ("release-unshown", "consumption-set-release-unshown", text_free(_set_release_unshown)),
+    ("asset-mismatch", "consumption-set-asset-mismatch", text_free(_set_asset_mismatch)),
     ("unexpired-hold", "consumption-set-release-unshown", _set_unexpired_hold),
     (
         "settled-uncounted",
         "consumption-set-settled-uncounted",
-        lambda g, _t: _set_settled_uncounted(g),
+        text_free(_set_settled_uncounted),
     ),
 ]
 
