@@ -91,6 +91,7 @@ any working group, and a later revision can change it.
   `mapped_from_unicode_label`, `refused`, and when not refused `input` and `routeShard`) and
   optional `routing` (`identifier` as `full_hash` or `display_form`, and `displayForm`).
 - Reader: `packaging/agent_evidence_vectors/routeshard.py`, standard library only.
+- Second reader: `corpusreaders/routeshard.go`, standard library only, which `aee-verify` runs over the same members with the same eight checks in the same order.
 - Regeneration: `python3 corpora/vectors-rttp-route-shard/gen_vectors.py` rewrites the cases
   and the manifest byte for byte, and recomputes every address with `hashlib` first.
 - Tests: `corpora/vectors-rttp-route-shard/tests/test_corpus.py`.
