@@ -104,7 +104,7 @@ LABELS = 3
 
 
 def canonical(authority: str) -> bool:
-    """The canonical authority of section 4.4: three dot-separated labels of ``a-z``, ``0-9`` and ``-``.
+    """The canonical authority of section 4.4: three labels of ``a-z``, ``0-9`` and ``-``.
 
     ``fullmatch`` on an explicit ASCII class, so a newline, a space, a ``:`` or ``@``, a
     trailing dot and every non-ASCII or uppercase character fail.

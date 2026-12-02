@@ -85,11 +85,12 @@ US-ASCII authority alone, exactly three dot-separated labels; uppercase and non-
 a port, userinfo, a trailing dot and a trailing space are refused and never normalised,
 coerced or repaired; an A-label typed as given derives an address and a Unicode label is never mapped to
 one; the 8-hex display form is never the sole identifier. Records are from
-draft-li-rttp-iqa-addressing-02 sections 4.2, 4.4, 9.1 and 13.
+draft-li-rttp-iqa-addressing-02 sections 4.1, 4.2, 4.4, 9.1 and 13.
 
 - Envelope: a bare JSON record (`contractId`, `recordId`, `derivations`, optional `routing`), not an in-toto Statement.
 - Field semantics: the derivation and the canonical form are normative in draft-li-rttp-iqa-addressing-02
-  and draft-li-rttp-iqa-addressing-03 (every quoted sentence reads the same in both), owned by
+  and draft-li-rttp-iqa-addressing-03 (every quoted sentence reads the same in both, except the
+  ABNF line of the root label in section 4.1, which -03 tightens with a leading-character rule), owned by
   Aicent-com, who confirmed the A-label reading on 1 Dec 2026 in
   [#760](https://github.com/probityai/agent-evidence-vectors/issues/760). A later revision that keeps
   the derivation and the canonical form is a new confirmation; any change to either is a new URI.

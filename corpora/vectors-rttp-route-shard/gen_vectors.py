@@ -55,7 +55,7 @@ SPEC = {
     },
     "draft": "draft-li-rttp-iqa-addressing-02",
     "posted": "2026-11-01",
-    "sections": ["4.2", "4.4", "7.2.1", "9.1", "13"],
+    "sections": ["4.1", "4.2", "4.4", "7.2.1", "9.1", "13"],
     "sha256": "02491c5a59d1e7471be04e8e0d4933dfc22ce19f9b054ead0aa449d6b4485044",
     "status": (
         "Informational Internet-Draft published for the public record; not the agreed "

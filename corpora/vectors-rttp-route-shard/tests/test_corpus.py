@@ -147,7 +147,9 @@ def test_checker_that_judges_only_the_case_rule_fails_exactly_the_delimiter_memb
 ) -> None:
     """The reader before this check: lowercase US-ASCII was all it asked of an authority."""
     monkeypatch.setattr(
-        reader, "canonical", lambda authority: authority.isascii() and authority == authority.lower()
+        reader,
+        "canonical",
+        lambda authority: authority.isascii() and authority == authority.lower(),
     )
     _, errors = corpus.check()
     assert _failed(errors) == DELIMITER_MEMBERS
