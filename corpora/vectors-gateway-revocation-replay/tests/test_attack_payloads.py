@@ -239,6 +239,50 @@ def test_a_subject_digest_outside_its_shape_is_malformed(tmp_path: Path, digest:
     assert _said(answer) == ("deny", "record_malformed:statement")
 
 
+def test_a_clear_decision_without_an_intent_is_malformed(tmp_path: Path) -> None:
+    statements = tc._statements((tc.ROOT / "cases" / tc.CONTROL / "journal.jsonl").read_bytes())
+    decision = next(s for s in statements if s["predicate"]["record_kind"] == "decision")
+    del decision["predicate"]["intent"]
+    answer = tc._judge(tmp_path, tc.CONTROL, _chain(statements))
+    assert _said(answer) == ("deny", "record_malformed:intent")
+
+
+SEALED_CONTROL = "allow-sealed-opened-by-disclosures"
+
+
+@pytest.mark.parametrize("index", range(10))
+def test_a_sealed_line_whose_subject_is_not_its_leaf_is_malformed(
+    tmp_path: Path, index: int
+) -> None:
+    """Every kind in the sealed form: a subject naming another leaf than the line's own."""
+    w = gen.Writer(SEALED_CONTROL, sealed=True)
+    gen.two_lists(w)
+    assert len(w.lines) == 10
+    w.restate(index, lambda st: st["subject"][0].__setitem__("name", "probity-record/" + "0" * 32))
+    assert _said(_run(tmp_path, w)) == ("deny", "record_malformed:subject")
+
+
+def test_control_the_sealed_two_list_journal_restated_unchanged_is_allowed(tmp_path: Path) -> None:
+    w = gen.Writer(SEALED_CONTROL, sealed=True)
+    gen.two_lists(w)
+    w.restate(0, lambda st: None)
+    assert _said(_run(tmp_path, w)) == ("allow", reader.ALLOWED_REASON)
+
+
+def test_a_sealed_outcome_carrying_another_decisions_leaf_names_another_call(
+    tmp_path: Path,
+) -> None:
+    w = gen.Writer("p-sealed-relay", sealed=True)
+    w.begin(1)
+    w.install(1)
+    da = w.decision("call-A", ["agent-a"])
+    db = w.decision("call-B", ["agent-b"])
+    w.begin(2, ["call-A"])
+    w.outcome(da, "call-A", committed=1)
+    w.restate(5, lambda st: st["predicate"].__setitem__("decision_record_sha256", db))
+    assert _said(_run(tmp_path, w)) == ("deny", "outcome_names_another_call")
+
+
 # ---- a subject spelled outside the list kind's id form ---------------------------------------
 
 

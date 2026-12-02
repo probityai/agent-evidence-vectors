@@ -1,8 +1,8 @@
 {
-  "corpusDigest": "82db9c882933f8017ad3c6c448d072b90bdfe590ea96b4737bcddecbaefd1b81",
+  "corpusDigest": "380f65d5204e076415e0735f3833df3b650296e94440b0ad310e80309421ac5b",
   "counts": {
     "allow": 27,
-    "deny": 50,
+    "deny": 56,
     "not_established": 18
   },
   "keys": {
@@ -1683,6 +1683,38 @@
       }
     },
     {
+      "edit": "the sealed form: after the begin that names call-A, an outcome carrying call-A's leaf binds call-B's decision line by digest, and is released",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "failed",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 7,
+        "namedWithoutDecision": 0,
+        "reason": "outcome_names_another_call"
+      },
+      "files": {
+        "journal.jsonl": "b25c8c581bd9a21a1d5c17d1589b7bf32d5896fdd063649ff82790123a8dfd69",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "opened.json": "847038c521de98944897e4ac03ee1e82f06a8fa13703f94a207b228afb7c09e3",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-outcome-names-another-call-sealed",
+      "path": "cases/deny-outcome-names-another-call-sealed",
+      "records": {
+        "decision": 2,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
       "edit": "a second outcome for one decision",
       "expected": {
         "decision": "deny",
@@ -1894,6 +1926,68 @@
       }
     },
     {
+      "edit": "a decision's intent names another tool after its subject digest was taken",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:subject"
+      },
+      "files": {
+        "journal.jsonl": "ef0cbe3ddeb0c2bbeb4f46b33b3442f3fe753cfb415536c1020f9b607df4755f",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-decision-subject-intent-digest",
+      "path": "cases/deny-record-malformed-decision-subject-intent-digest",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a decision's subject names call-99 while its intent's action id is call-01",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:subject"
+      },
+      "files": {
+        "journal.jsonl": "284bf77857b41d617a849a6ad61f9fabc7739ade89dd0524e5e7df550f1cc6d1",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-decision-subject-name",
+      "path": "cases/deny-record-malformed-decision-subject-name",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
       "edit": "a gated journal with a forwarded decision that carries no revocation block",
       "expected": {
         "decision": "deny",
@@ -2073,6 +2167,100 @@
         "decision": 1,
         "outcome": 1,
         "revocation": 2
+      }
+    },
+    {
+      "edit": "a revocation record's subject digest is not its list's digest",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:subject"
+      },
+      "files": {
+        "journal.jsonl": "e58d9ee953e242fcce3dbeb10b01e0838ae51fff6d84344b981237f30befe034",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-revocation-subject-digest",
+      "path": "cases/deny-record-malformed-revocation-subject-digest",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a sealed decision's subject names a leaf that is not its own",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:subject"
+      },
+      "files": {
+        "journal.jsonl": "903930b272f2ef78205c251a29b62667cafee6e1bcd2e05e868d38d44a111f35",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "opened.json": "0f0a87cf1d0af033f2a1ce79683f666ebd7459d184ad619ca616416f798926c0",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-sealed-subject-leaf",
+      "path": "cases/deny-record-malformed-sealed-subject-leaf",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a statement subject's digest is an empty object",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:statement"
+      },
+      "files": {
+        "journal.jsonl": "19ae695693420f2f070a31f9a192c574e36f1c9bfec032a59d502ace1a57fcc6",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-statement-subject-digest-empty",
+      "path": "cases/deny-record-malformed-statement-subject-digest-empty",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
+        "revocation": 4
       }
     },
     {

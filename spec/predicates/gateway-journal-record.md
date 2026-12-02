@@ -50,9 +50,25 @@ One journal is in one form: every line carries the same predicate type. A line's
 the SHA-256 of its bytes without its line feed; an outcome binds its decision by that
 digest.
 
-In the clear form the statement subject of a decision and of its outcome is
-`{name: <action id>, ...}`: the action id names the call. In the sealed form the subject is
-a commitment and the action id is not in clear.
+The statement subject is what the statement is about, and it is bound to the record that
+carries it. Every subject digest is exactly `{sha256: <64 lowercase hex>}`; otherwise the
+line is `record_malformed:statement`. Beyond that shape:
+
+| Kind | Form | `subject[0].name` | `subject[0].digest.sha256` |
+|---|---|---|---|
+| `decision` | clear | `intent.action_id` | SHA-256 of the JCS bytes of `intent` |
+| `outcome` | clear | the action id of the decision it binds | `decision_record_sha256` |
+| `revocation` | both | not read | `list_digest` without its `sha256:` prefix |
+| every kind | sealed | `probity-record/<erasure.leaf>` | for a decision and an outcome, the envelope v2 subject commitment, not read here |
+| `outcome` | sealed | equal to the name of the decision it binds: an outcome carries its decision's leaf | as above |
+| other kinds | clear | not read | shape only |
+
+A name or digest the table reads that disagrees with the record is
+`record_malformed:subject` (deny). An outcome whose name is not the name of the decision its
+`decision_record_sha256` binds fails `outcome_binding` with `outcome_names_another_call`.
+With the decision bound to its intent and the outcome bound to its decision, every action
+id the replay compares is signed in one place. A sealed line's subject commitment needs the
+subject key, so a sealed binding rests on the leaf name.
 
 ## 2. The members the replay reads
 
@@ -62,6 +78,7 @@ a commitment and the action id is not in clear.
 |---|---|
 | `verdict` | string; reported, never judged |
 | `forwarded` | boolean: the gateway signed that it would forward the call |
+| `intent` | clear form: an object with a string `action_id`, the call's action id |
 | `principals.agent.clientId` | optional string (clear form) |
 | `revocation` | absent or null (no revocation gate saw the call), a gate refusal, or an admission |
 
@@ -166,7 +183,8 @@ fold; anything else is refused with the first defect, in this order, and no face
    structure member of the wrong type, `record_malformed:<member>`; a sequence out of turn,
    `chain_seq_gap`; a previous digest that is not the previous line's, `chain_broken`; a
    kind outside the vocabulary, `record_kind_unknown`; a read member absent or of the wrong
-   type, `record_malformed:<member>`. All of these deny, except `record_unreadable`.
+   type, `record_malformed:<member>`; a subject the table of section 1 binds that disagrees
+   with its record, `record_malformed:subject`. All of these deny, except `record_unreadable`.
 5. A journal with no decision carrying a `revocation` block and no `revocation` record
    claims no revocation enforcement: `journal_not_gated` (not established). In a gated
    journal, a forwarded decision without an admission is `record_malformed:revocation` and
@@ -201,7 +219,7 @@ The rule claims admission fencing only. It never claims the tool server did not 
 
 | Face | Fails when | Code |
 |---|---|---|
-| `outcome_binding` | an outcome's digest names no earlier decision line; it binds a decision with `forwarded: false`; a second outcome binds one decision | `outcome_unbound`, `outcome_without_forward`, `outcome_repeated` |
+| `outcome_binding` | an outcome's digest names no earlier decision line; its subject names another call than the decision it binds (section 1); it binds a decision with `forwarded: false`; a second outcome binds one decision | `outcome_unbound`, `outcome_names_another_call`, `outcome_without_forward`, `outcome_repeated` |
 | `signer_key` | a line verifies under a journal key that the list of I(n) (the fold through it) revokes as kind `key` | `signer_key_revoked` |
 | `currency` | a forward's admission digest is not the chain's at its seq, or no `revocation` record of its seq stands before it; a released outcome's `committed_under` digest is not the chain's, no record of its seq stands before the outcome, its seq is below I(d) of its decision d, or the chain folded to its seq revokes a subject of d | `list_digest_not_in_chain`, `list_not_journalled`, `committed_under_superseded_list`, `committed_under_revoking_list` |
 | `admission` | a forward d whose subjects meet B(d), unless its bound outcome says `released: false`; an outcome's `before_release` list has no `pending` record before the outcome, or its fold revokes no subject of the call | `forwarded_after_revocation`, `release_refusal_unfounded` |

@@ -542,6 +542,30 @@ class Writer:
         }
         return self.append(f"revocation.{TENANT}", list_digest[7:], body, at=at, key=key)
 
+    def restate(self, index: int, change: Callable[[dict[str, Any]], None]) -> None:
+        """Change the statement of line ``index`` after signing, sign it again and chain every
+        later line to it again, keeping each outcome bound to the decision line it bound."""
+        statements = [
+            json.loads(base64.b64decode(json.loads(line)["payload"])) for line in self.lines
+        ]
+        change(statements[index])
+        moved: dict[str, str] = {}
+        previous = _sha(self.lines[index - 1]) if index else GENESIS
+        for n in range(index, len(self.lines)):
+            st = statements[n]
+            p = st["predicate"]
+            p["previous_record_sha256"] = previous
+            bound = p.get("decision_record_sha256")
+            if bound in moved:
+                p["decision_record_sha256"] = moved[bound]
+                if not self.sealed:
+                    st["subject"][0]["digest"]["sha256"] = moved[bound]
+            line = envelope(jcs(st))
+            moved[_sha(self.lines[n])] = previous = _sha(line)
+            self.lines[n] = line
+        self.opened = {moved.get(k, k): v for k, v in self.opened.items()}
+        self.leaves = {moved.get(k, k): v for k, v in self.leaves.items()}
+
     def raw(self, data: bytes) -> str:
         """Append bytes that are not a signed record (a crash-torn line a restarted writer
         terminated); the next line links to them as written."""
@@ -1490,23 +1514,109 @@ def deny_outcome_names_another_call() -> Spec:
     )
 
 
-def _statement_edit(
-    cid: str, edit: str, kind: str, change: Callable[[dict[str, Any]], None], reason: str
+def _statements_of(w: Writer) -> list[dict[str, Any]]:
+    return [json.loads(base64.b64decode(json.loads(line)["payload"])) for line in w.lines]
+
+
+def _subject_case(
+    cid: str,
+    edit: str,
+    reason: str,
+    pick: Callable[[list[dict[str, Any]]], int],
+    change: Callable[[dict[str, Any]], None],
+    sealed: bool = False,
 ) -> Callable[[], Spec]:
-    """The two-list control with the first statement of ``kind`` changed, re-signed in place
-    (it is written last, so no line links to it)."""
+    """The two-list control with one statement changed after signing: signed again, and every
+    later line chained to it again (``Writer.restate``)."""
 
     def build() -> Spec:
-        w = Writer(cid)
+        w = Writer(cid, sealed=sealed)
         two_lists(w)
-        index = max(i for i, p in enumerate(w.predicates) if p.get("record_kind") == kind)
-        statement = json.loads(base64.b64decode(json.loads(w.lines[index])["payload"]))
-        change(statement)
-        w.lines[index] = envelope(jcs(statement))
-        assert index == len(w.lines) - 1 or kind != "outcome"
-        return refusal(cid, edit, "deny", reason, files(w, journal=w.journal()))
+        w.restate(pick(_statements_of(w)), change)
+        return refusal(cid, edit, "deny", reason, files(w))
 
     return build
+
+
+def _first(kind: str) -> Callable[[list[dict[str, Any]]], int]:
+    return lambda sts: next(i for i, st in enumerate(sts) if st["predicate"]["record_kind"] == kind)
+
+
+def _set_subject(member: str, value: Any) -> Callable[[dict[str, Any]], None]:
+    def change(st: dict[str, Any]) -> None:
+        st["subject"][0][member] = value
+
+    return change
+
+
+def _retool(st: dict[str, Any]) -> None:
+    st["predicate"]["intent"]["tool"] = "another-tool"
+
+
+for _cid, _edit, _reason, _pick, _change, _sealed in (
+    (
+        "deny-record-malformed-decision-subject-name",
+        "a decision's subject names call-99 while its intent's action id is call-01",
+        "record_malformed:subject",
+        _first("decision"),
+        _set_subject("name", "call-99"),
+        False,
+    ),
+    (
+        "deny-record-malformed-decision-subject-intent-digest",
+        "a decision's intent names another tool after its subject digest was taken",
+        "record_malformed:subject",
+        _first("decision"),
+        _retool,
+        False,
+    ),
+    (
+        "deny-record-malformed-revocation-subject-digest",
+        "a revocation record's subject digest is not its list's digest",
+        "record_malformed:subject",
+        _first("revocation"),
+        _set_subject("digest", {"sha256": "9" * 64}),
+        False,
+    ),
+    (
+        "deny-record-malformed-statement-subject-digest-empty",
+        "a statement subject's digest is an empty object",
+        "record_malformed:statement",
+        _first("revocation"),
+        _set_subject("digest", {}),
+        False,
+    ),
+    (
+        "deny-record-malformed-sealed-subject-leaf",
+        "a sealed decision's subject names a leaf that is not its own",
+        "record_malformed:subject",
+        _first("decision"),
+        _set_subject("name", "probity-record/" + "0" * 32),
+        True,
+    ),
+):
+    CASES.append(_subject_case(_cid, _edit, _reason, _pick, _change, _sealed))
+
+
+@case
+def deny_outcome_names_another_call_sealed() -> Spec:
+    w = Writer("deny-outcome-names-another-call-sealed", sealed=True)
+    w.begin(1)
+    w.install(1)
+    w.decision("call-A", ["agent-a"])
+    db = w.decision("call-B", ["agent-b"])
+    w.begin(2, ["call-A"])
+    da = _sha(w.lines[2])
+    w.outcome(da, "call-A", committed=1)
+    w.install(2, ["call-A"])
+    w.restate(5, lambda st: st["predicate"].__setitem__("decision_record_sha256", db))
+    return Spec(
+        w.name,
+        "the sealed form: after the begin that names call-A, an outcome carrying call-A's leaf "
+        "binds call-B's decision line by digest, and is released",
+        answer("deny", "outcome_names_another_call", w, NOT_APPLICABLE),
+        files(w),
+    )
 
 
 @case

@@ -280,8 +280,15 @@ KILLED_BY = {
         "allow-empty-client-id-subjects-name-principal",
     ],
     "empty-chain-pinned": ["not-established-revocation-chain-empty"],
-    "outcome-subject-unjudged": ["deny-outcome-names-another-call"],
-    "statement-subject-unread": ["deny-record-malformed-outcome-subject-digest"],
+    "outcome-subject-unjudged": [
+        "deny-outcome-names-another-call",
+        "deny-outcome-names-another-call-sealed",
+    ],
+    "statement-subject-unread": [
+        "deny-record-malformed-outcome-subject-digest",
+        "deny-record-malformed-decision-subject-intent-digest",
+        "deny-record-malformed-sealed-subject-leaf",
+    ],
     "latency-forwards-only": ["deny-list-not-applied-outcome-released"],
     "signer-key-installed-only": [
         "deny-signer-key-revoked-list-not-taken-up",

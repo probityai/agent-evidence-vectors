@@ -248,7 +248,7 @@ VARIANTS = {
     "ungated-judged-as-gated": "a journal with no revocation block is judged as gated",
     "agent-subject-on-any-string": "the agent check fires on an empty client id or no agent member",
     "outcome-subject-unjudged": "an outcome's subject is not compared with the decision it binds",
-    "statement-subject-unread": "a statement subject's digest is not bound to its record",
+    "statement-subject-unread": "a statement subject is not bound to its record",
     "subject-id-any-string": "a call's subject id outside its list kind's form is read as written",
     "latency-forwards-only": "an unapplied list is judged at forwards, not at released outcomes",
     "signer-key-installed-only": "a journal key is fenced only by an installed list, never by a "
@@ -789,6 +789,18 @@ def _subject_is(line: Line, digest: str, variant: frozenset[str], name: str | No
         raise _malformed("subject")
 
 
+SEALED_SUBJECT_PREFIX = "probity-record/"
+
+
+def _sealed_subject(line: Line, erasure: Mapping[str, Any], variant: frozenset[str]) -> None:
+    """A sealed line's subject names its own leaf (``probity-record/<leaf>``); an outcome
+    carries its decision's leaf, so the name also says which call it is about."""
+    if "statement-subject-unread" in variant:
+        return
+    if line.subject != SEALED_SUBJECT_PREFIX + str(erasure["leaf"]):
+        raise _malformed("subject")
+
+
 def _erasure(line: Line) -> dict[str, Any]:
     block = line.predicate.get("erasure")
     if (
@@ -969,7 +981,7 @@ def read_journal(  # noqa: C901
             raise Refused("journal_mixed", f"line {index + 1} names another tenant")
         tenant = line.predicate["tenant_id"]
         if sealed:
-            _erasure(line)
+            _sealed_subject(line, _erasure(line), variant)
             line.predicate = _nest(line.predicate)
         elif "erasure" in line.predicate:
             raise _malformed("erasure")
