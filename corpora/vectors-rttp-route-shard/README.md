@@ -4,8 +4,9 @@ Cases for `rttp-route-shard/v1`: one client's derivation of the ROUTE_SHARD addr
 `rttp` authority, judged against section 4.4 of draft-li-rttp-iqa-addressing-02 (RTTP and IQA
 addressing). The address is the first 16 octets of the SHA-256 of the ASCII bytes of the
 canonical authority, and the draft fixes what goes in (the authority alone, lowercase
-US-ASCII), what is refused (uppercase is not normalised, non-ASCII is not coerced) and what
-the 8-hex display form is not (a sole identifier). The cases were filed by the draft's author,
+US-ASCII, exactly three dot-separated labels), what is refused (uppercase is not normalised,
+non-ASCII is not coerced, a port, userinfo, a trailing dot or a trailing space is not
+repaired) and what the 8-hex display form is not (a sole identifier). The cases were filed by the draft's author,
 ShaoBao Li (Lee) of Aicent Stack, in issue 760 on this repository, from the family he
 publishes:
 [aicent-route-shard](https://github.com/Aicent-Stack/conformance/tree/main/candidates/aicent-route-shard).
@@ -41,6 +42,20 @@ each pair. Counts are in `MANIFEST.json`.
 
 A conformant record reads `conformant` with reason `derivation_follows_source`.
 
+The canonical authority is the one of section 4.4: `intent "." pillar "." root`, exactly three
+dot-separated labels, each of one or more of `a-z`, `0-9` and `-` (the ABNF of section 4.1 of
+-02). Section 4.2 adds that a URI carrying userinfo, a port, a query or a fragment is not
+valid, and sections 1 and 2 of the draft say both schemes fail closed: non-conforming input
+is rejected, never repaired. So a presented authority outside that form is refused; a client that
+hashes it as given (`noncanonical_authority_derived`) or trims it first and hashes the rest
+fails, and a client that refuses an authority inside that form fails
+(`canonical_authority_refused`). Draft -03 adds a rule that a label begins with a letter or
+digit, which the reader does not apply. `corpusreaders/testdata/route-shard-authorities.json`
+lists 36 authorities (the empty label, two and four labels, `?`, `#`, `%`, a leading or inner
+space, a tab, a newline, NUL and Unicode look-alikes) that both readers decide the same way.
+Whether a trailing dot is in or out of section 4.1 has not been asked of the author; the
+corpus reads the ABNF, where the root label cannot be empty.
+
 Each member's `rule` names the sentence group it rests on:
 
 | Rule | Draft text | What its members test |
@@ -48,6 +63,7 @@ Each member's `rule` names the sentence group it rests on:
 | `R-SHARD` | sections 4.4 and 7.2.1 | the address is the first 16 octets of the SHA-256 of the authority, including the example the draft prints |
 | `R-ACTION-INDEPENDENT`, `R-AUTHORITY-ONLY` | section 4.4 | the scheme, `//` and any action take no part, so two actions on one authority give one address |
 | `R-CANONICAL-FORM` | sections 4.2 and 4.4 | uppercase is refused and never lowercased, and non-ASCII is refused and never hashed as UTF-8 |
+| `R-DELIMITERS` | sections 4.1, 4.2 and 4.4 | an authority with a port, userinfo, a trailing dot or a trailing space is not the canonical authority: a client refuses it and never hashes it as given or trims it first |
 | `R-FULL-AUTHORITY` | section 4.4 | the whole `intent.pillar.root` is hashed, not the intent segment |
 | `R-DISTINCT-AUTHORITIES` | section 9.1 | two authorities give two addresses, and the 8-hex display form is never the sole identifier |
 | `R-A-LABEL` | sections 4.4 and 13 | an A-label typed as given derives an address; mapping a Unicode label to an A-label to accept it is the forbidden path |
@@ -64,20 +80,23 @@ would turn it into a test of where the string came from, which the draft does no
 pair beside `RS-B07` is `conformant-a-label-typed-directly` and
 `nonconformant-unicode-label-mapped-to-a-label`; they derive the same address and differ only
 in the path. A third member, `nonconformant-a-label-typed-directly-refused`, scores the other
-reading the question in the issue offered. The reader checks the case rule of section 4.2 and
-does not parse the ABNF of section 4.1.
+reading the question in the issue offered.
 
 ## Source and credit
 
 Sixteen members carry the case id of the family (`RS-D01` to `RS-D03` and `RS-B01` to
 `RS-B13`) in `source`, with the sentence of the draft each rests on; they are written for this
 corpus from the facts the family states and are not copied. Two members rest on the author's
-reading of 1 December 2026 in issue 760. Two are written here, marked `own` in `source`: the
-refused A-label, and an address cut to 8 octets, the wrong truncation mutant of the family's
-own `mutate.py`. `MANIFEST.json` pins the retrieved text of the draft at sha256
+reading of 1 December 2026 in issue 760. Ten are written here, marked `own` in `source`: the
+refused A-label, an address cut to 8 octets (the wrong truncation mutant of the family's own
+`mutate.py`), and a refused and a derived member for each of a port, userinfo, a trailing dot
+and a trailing space, which the draft's sections 4.1 and 4.2 decide and the sixteen do not
+force. `MANIFEST.json` pins the retrieved text of the draft at sha256
 `02491c5a59d1e7471be04e8e0d4933dfc22ce19f9b054ead0aa449d6b4485044` and records that every
-quoted sentence reads the same in -03 (sha256
-`73470850daae844c51f281d6acf6d74419bb1b8c762270f1c411469c78cbc52c`). The family's sealed page
+quoted sentence reads the same in -03, except the ABNF line of the root label in 4.1 (sha256
+`73470850daae844c51f281d6acf6d74419bb1b8c762270f1c411469c78cbc52c`). Each quoted sentence is
+one sentence of the retrieved text with whitespace normalised and the draft's emphasis marks
+(`*...*`) dropped. The family's sealed page
 stays a citation: [aicent-route-shard](https://iqa.org/conformance/aicent-route-shard/).
 The draft is Informational and published for the public record; it is not the agreed text of
 any working group, and a later revision can change it.

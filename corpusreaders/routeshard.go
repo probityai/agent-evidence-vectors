@@ -23,9 +23,10 @@ func init() { register(routeShard{}) }
 //
 //  1. contract_id_missing; 2. contract_id_unknown;
 //  3. unicode_label_mapped: no Unicode label was mapped to an A-label;
-//  4. noncanonical_authority_derived: an authority outside lowercase US-ASCII
-//     was refused, not derived;
-//  5. canonical_authority_refused: a lowercase US-ASCII authority was derived;
+//  4. noncanonical_authority_derived: an authority that is not canonical
+//     (uppercase, non-ASCII, a port, userinfo, a query, a fragment, an empty
+//     label, a trailing dot or any space) was refused, not derived;
+//  5. canonical_authority_refused: a canonical authority was not refused;
 //  6. derivation_input_not_authority: the hashed string is the authority alone;
 //  7. route_shard_wrong: the address is the first 16 octets of the SHA-256 of
 //     that string;
@@ -33,8 +34,10 @@ func init() { register(routeShard{}) }
 //     identifier of the subject.
 //
 // A record that passes all eight is conformant with reason
-// derivation_follows_source. The reader checks the case rule of section 4.2 and
-// does not parse the ABNF of section 4.1.
+// derivation_follows_source. The canonical authority is the one of section 4.4
+// with the ABNF of section 4.1 of -02: three dot-separated labels of a-z, 0-9
+// and "-". Draft -03 adds a rule that a label does not begin with a hyphen,
+// which the reader does not apply.
 type routeShard struct{}
 
 var rshContractID = identifiers.Identifier("agent-evidence-vectors/predicate/v1/rttp-route-shard")
@@ -124,11 +127,23 @@ func rshAuthority(presented string) string {
 	return authority
 }
 
-// rshCanonical is lowercase US-ASCII, the canonical form of section 4.2.
+// rshCanonical is the canonical authority of section 4.4: exactly three
+// dot-separated labels, each one or more of a-z, 0-9 and "-". It reads bytes, so
+// every non-ASCII or invalid UTF-8 byte fails.
 func rshCanonical(authority string) bool {
-	for _, r := range authority {
-		if r >= 0x80 || (r >= 'A' && r <= 'Z') {
+	labels := strings.Split(authority, ".")
+	if len(labels) != 3 {
+		return false
+	}
+	for _, label := range labels {
+		if label == "" {
 			return false
+		}
+		for i := 0; i < len(label); i++ {
+			c := label[i]
+			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
+				return false
+			}
 		}
 	}
 	return true

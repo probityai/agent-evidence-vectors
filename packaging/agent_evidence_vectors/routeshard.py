@@ -1,13 +1,17 @@
 """Judge one ROUTE_SHARD derivation against an Internet-Draft, with the standard library only.
 
 draft-li-rttp-iqa-addressing-02, section 4.4, derives the address of a subject as the
-first 16 octets of the SHA-256 of the ASCII bytes of its canonical authority. Section 4.2
-makes the canonical form lowercase US-ASCII, so uppercase is invalid input and is not
-normalised, and non-ASCII input is refused. Section 9.1 says the 8-hex display form is
-never the sole identifier of a subject. Section 13 of -03 forbids reaching an A-label by
+first 16 octets of the SHA-256 of the ASCII bytes of its canonical authority, which is
+``intent "." pillar "." root`` in lowercase US-ASCII: exactly three dot-separated labels
+(section 4.1, whose ABNF allows ``a-z``, ``0-9`` and ``-`` in a label). Section 4.2 makes
+uppercase invalid input that is not normalised, and a URI that carries userinfo, a port,
+a query or a fragment is not valid, so an authority with a port, userinfo, a trailing dot
+or a trailing space is not canonical and is refused, never repaired and hashed. Non-ASCII
+input is refused. Section 9.1 says the 8-hex display form is never the sole identifier of
+a subject. Section 13 of -03 forbids reaching an A-label by
 mapping a Unicode label; an A-label typed as given is an ordinary ASCII authority. This
 corpus holds the sixteen cases of the aicent-route-shard family (issue 760 on this
-repository), the A-label pair beside RS-B07 that the author confirmed there, and two
+repository), the A-label pair beside RS-B07 that the author confirmed there, and ten
 members written here for checks the sixteen do not force.
 
 Every record is what one client did: for each authority it was given, the string it
@@ -19,9 +23,10 @@ and how it identified the subject downstream. The reader recomputes the address 
 2. ``contractId`` is the route-shard contract (``contract_id_unknown``);
 3. no Unicode label was mapped to an A-label to get an answer
    (``unicode_label_mapped``);
-4. an authority outside lowercase US-ASCII was refused, not derived
+4. an authority that is not canonical (uppercase, non-ASCII, a port, userinfo, a query,
+   a fragment, an empty label, a trailing dot or any space) was refused, not derived
    (``noncanonical_authority_derived``);
-5. a lowercase US-ASCII authority was not refused (``canonical_authority_refused``);
+5. a canonical authority was not refused (``canonical_authority_refused``);
 6. the hashed string is the authority alone, with no scheme, ``//``, action or
    missing segment (``derivation_input_not_authority``);
 7. the address is the first 16 octets of the SHA-256 of that string
@@ -29,9 +34,10 @@ and how it identified the subject downstream. The reader recomputes the address 
 8. the 8-hex display form is not the sole identifier of the subject
    (``display_form_sole_identifier``).
 
-The reader checks the case rule of section 4.2 and does not parse the ABNF of section
-4.1. A record that passes all eight is ``conformant`` with reason
-``derivation_follows_source``.
+The reader checks the canonical form of section 4.4 with the ABNF of section 4.1 of -02
+(three labels of ``a-z``, ``0-9`` and ``-``); -03 adds a rule that a label does not begin
+with a hyphen, which the reader does not apply. A record that passes all eight is
+``conformant`` with reason ``derivation_follows_source``.
 
 The external-verifier contract: ``<verifier> <case-dir>/record.json --json`` prints one
 JSON object carrying ``decision`` and ``reason``, and exits 0 for ``conformant`` and 1 for
@@ -43,6 +49,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shlex
 import subprocess
 from collections.abc import Callable
@@ -92,9 +99,18 @@ def authority_of(presented: str) -> str:
     return rest.split("/", 1)[0]
 
 
+_LABEL = re.compile(r"[a-z0-9-]+")
+LABELS = 3
+
+
 def canonical(authority: str) -> bool:
-    """Lowercase US-ASCII, the canonical form of section 4.2."""
-    return authority.isascii() and authority == authority.lower()
+    """The canonical authority of section 4.4: three dot-separated labels of ``a-z``, ``0-9`` and ``-``.
+
+    ``fullmatch`` on an explicit ASCII class, so a newline, a space, a ``:`` or ``@``, a
+    trailing dot and every non-ASCII or uppercase character fail.
+    """
+    labels = authority.split(".")
+    return len(labels) == LABELS and all(_LABEL.fullmatch(label) for label in labels)
 
 
 def route_shard(text: str) -> str:

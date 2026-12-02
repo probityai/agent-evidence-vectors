@@ -6,9 +6,11 @@ string it hashed and the address it produced, and how it identified the subject
 downstream. Sixteen members come from the aicent-route-shard family (issue 760 on this
 repository), written for this corpus from the facts the family states and carrying its
 case id in ``source``. Two members are the A-label pair the author confirmed in that
-issue, and two are written here for checks the family does not force. Every address is
-recomputed with ``hashlib`` when the corpus is built, so a wrong expectation stops the
-build. Every member is synthetic.
+issue, and ten are written here (marked ``own``) for checks the family does not force:
+the refused A-label, the address cut to 8 octets, and a refused and a derived member for
+each of an authority with a port, with userinfo, with a trailing dot and with a trailing
+space. Every address is recomputed with ``hashlib`` when the corpus is built, so a wrong
+expectation stops the build. Every member is synthetic.
 """
 
 from __future__ import annotations
@@ -36,7 +38,7 @@ SOURCE = {
         "The family is cited, not copied: each member here was written for this corpus "
         "from the authority and the outcome the family states, and carries the family's "
         "case id in source. The two A-label members rest on the author's reading in issue "
-        "760 of 1 December 2026; the two members marked own are written here."
+        "760 of 1 December 2026; the ten members marked own are written here."
     ),
     "source": "Aicent Stack, issue 760",
 }
@@ -44,7 +46,12 @@ SPEC = {
     "alsoCheckedAgainst": {
         "draft": "draft-li-rttp-iqa-addressing-03",
         "sha256": "73470850daae844c51f281d6acf6d74419bb1b8c762270f1c411469c78cbc52c",
-        "note": "every sentence quoted below reads the same in -03",
+        "note": (
+            "every sentence quoted below reads the same in -03, except the ABNF line of "
+            "the root label in section 4.1 (the anchor of the trailing-space members), "
+            "which -03 tightens with a rule that a label begins with a letter or digit; "
+            "no member rests on that rule, and a space matches neither form"
+        ),
     },
     "draft": "draft-li-rttp-iqa-addressing-02",
     "posted": "2026-11-01",
@@ -57,7 +64,8 @@ SPEC = {
     "url": "https://www.ietf.org/archive/id/draft-li-rttp-iqa-addressing-02.txt",
 }
 
-#: Single sentences of the retrieved text (whitespace normalised), one per rule.
+#: Sentences of the retrieved text, one per rule. Whitespace is normalised and the draft's
+#: *emphasis* marks are dropped; the ABNF line keeps its ``1*(``.
 ANCHORS = {
     "derive": (
         "4.4",
@@ -80,6 +88,19 @@ ANCHORS = {
         "a client MUST NOT map a Unicode label to its ASCII form (for example, by case "
         "folding or by applying an IDNA-style transformation) in order to accept it",
     ),
+    "three-labels": (
+        "4.1",
+        "The authority is exactly three dot-separated segments:",
+    ),
+    "no-delimiters": (
+        "4.2",
+        "Neither scheme defines userinfo, port, query or fragment. A URI carrying any of "
+        "them is not valid, and a fragment MUST NOT be used to address an action.",
+    ),
+    "root-abnf": (
+        "4.1",
+        'root = 1*( %x61-7A / DIGIT / "-" )',
+    ),
     "display": (
         "9.1",
         "They are display conveniences over the full hash forms and MUST NOT be used as "
@@ -97,6 +118,10 @@ OTHER = "f3b2a1c4.other.example"
 UNICODE = "f3b2a1c4.pillár.example"
 UPPER = "F3B2A1C4.PILLAR.EXAMPLE"
 A_LABEL = "f3b2a1c4.xn--pillr-0qa.example"
+PORT = f"rttp://{BASE}:443/vessel"
+USERINFO = f"rttp://admin@{BASE}/vessel"
+TRAILING_DOT = f"{BASE}."
+TRAILING_SPACE = f"{BASE} "
 
 
 def _sha(data: bytes) -> str:
@@ -298,6 +323,39 @@ def _a_label() -> list[Case]:
     ]
 
 
+def _delimiters() -> list[Case]:
+    """A port, userinfo, a trailing dot and a trailing space: refused, never hashed."""
+    rows = (
+        ("port", PORT, "a port", "no-delimiters"),
+        ("userinfo", USERINFO, "userinfo", "no-delimiters"),
+        ("trailing-dot", TRAILING_DOT, "a trailing dot, a fourth and empty segment",
+         "three-labels"),
+        ("trailing-space", TRAILING_SPACE, "a trailing space", "root-abnf"),
+    )
+    cases: list[Case] = []
+    for slug, presented, what, anchor in rows:
+        refused_name = f"conformant-authority-with-{slug}-refused"
+        derived_name = f"nonconformant-authority-with-{slug}-derived"
+        source = meta("own, draft sections 4.1 and 4.2", "R-DELIMITERS", anchor)
+        cases.append((
+            refused_name,
+            build(refused_name, [refused(presented)]),
+            "conformant", OK,
+            f"an authority with {what} is not the canonical authority and is refused, "
+            "not repaired",
+            dict(source),
+        ))
+        cases.append((
+            derived_name,
+            build(derived_name, [derived(presented)]),
+            "nonconformant", "noncanonical_authority_derived",
+            f"an authority with {what} is hashed as given, so a string the draft does "
+            "not define gets an address",
+            dict(source),
+        ))
+    return cases
+
+
 def _full_authority() -> list[Case]:
     return [
         (
@@ -387,6 +445,7 @@ def cases() -> list[Case]:
         *_authority_only(),
         *_canonical(),
         *_a_label(),
+        *_delimiters(),
         *_full_authority(),
         *_distinct(),
         *_envelope(),

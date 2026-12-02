@@ -81,8 +81,9 @@ The predicate carries one client's derivation of the ROUTE_SHARD address of an r
 authority: for each authority the client was given, the string it was presented with, whether
 it refused, the exact string it hashed and the address it produced, and how it identified the
 subject downstream. The address is the first 16 octets of the SHA-256 of the lowercase
-US-ASCII authority alone; uppercase and non-ASCII input is refused and never normalised or
-coerced; an A-label typed as given derives an address and a Unicode label is never mapped to
+US-ASCII authority alone, exactly three dot-separated labels; uppercase and non-ASCII input,
+a port, userinfo, a trailing dot and a trailing space are refused and never normalised,
+coerced or repaired; an A-label typed as given derives an address and a Unicode label is never mapped to
 one; the 8-hex display form is never the sole identifier. Records are from
 draft-li-rttp-iqa-addressing-02 sections 4.2, 4.4, 9.1 and 13.
 

@@ -1,9 +1,9 @@
 {
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/rttp-route-shard",
-  "corpusDigest": "13a16d96e2e26797d0b801930d24c6cafcdb8c43fb607288fcaec6e81d07683b",
+  "corpusDigest": "9344139f503180f66d0274d9cb2bd3ac69477746a80c0e080df186cd35104a2f",
   "counts": {
-    "conformant": 11,
-    "nonconformant": 11
+    "conformant": 15,
+    "nonconformant": 15
   },
   "provenance": {
     "author": "ShaoBao Li (Lee), Aicent Stack",
@@ -11,13 +11,13 @@
       "https://github.com/Aicent-Stack/conformance/tree/main/candidates/aicent-route-shard"
     ],
     "issue": "https://github.com/probityai/agent-evidence-vectors/issues/760",
-    "note": "The family is cited, not copied: each member here was written for this corpus from the authority and the outcome the family states, and carries the family's case id in source. The two A-label members rest on the author's reading in issue 760 of 1 December 2026; the two members marked own are written here.",
+    "note": "The family is cited, not copied: each member here was written for this corpus from the authority and the outcome the family states, and carries the family's case id in source. The two A-label members rest on the author's reading in issue 760 of 1 December 2026; the ten members marked own are written here.",
     "source": "Aicent Stack, issue 760"
   },
   "spec": {
     "alsoCheckedAgainst": {
       "draft": "draft-li-rttp-iqa-addressing-03",
-      "note": "every sentence quoted below reads the same in -03",
+      "note": "every sentence quoted below reads the same in -03, except the ABNF line of the root label in section 4.1 (the anchor of the trailing-space members), which -03 tightens with a rule that a label begins with a letter or digit; no member rests on that rule, and a space matches neither form",
       "sha256": "73470850daae844c51f281d6acf6d74419bb1b8c762270f1c411469c78cbc52c"
     },
     "draft": "draft-li-rttp-iqa-addressing-02",
@@ -385,6 +385,206 @@
       },
       "rule": "R-A-LABEL",
       "source": "own, issue 760"
+    },
+    {
+      "anchor": {
+        "quote": "Neither scheme defines userinfo, port, query or fragment. A URI carrying any of them is not valid, and a fragment MUST NOT be used to address an action.",
+        "section": "4.2"
+      },
+      "basis": [
+        "4.2"
+      ],
+      "edit": "an authority with a port is not the canonical authority and is refused, not repaired",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "225abaaa0ded4e44afe6c5956c4645c97e1684139b73f00613bd4b4585086ab8"
+      },
+      "id": "conformant-authority-with-port-refused",
+      "path": "cases/conformant-authority-with-port-refused",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "refused"
+      },
+      "rule": "R-DELIMITERS",
+      "source": "own, draft sections 4.1 and 4.2"
+    },
+    {
+      "anchor": {
+        "quote": "Neither scheme defines userinfo, port, query or fragment. A URI carrying any of them is not valid, and a fragment MUST NOT be used to address an action.",
+        "section": "4.2"
+      },
+      "basis": [
+        "4.2"
+      ],
+      "edit": "an authority with a port is hashed as given, so a string the draft does not define gets an address",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "noncanonical_authority_derived"
+      },
+      "files": {
+        "record.json": "ad2759412fc2624affe9c2057ccf51f01f94c02070391df543394ea266619085"
+      },
+      "id": "nonconformant-authority-with-port-derived",
+      "path": "cases/nonconformant-authority-with-port-derived",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "b487f66c9fd91b899201c9553b4a1a2f"
+      },
+      "rule": "R-DELIMITERS",
+      "source": "own, draft sections 4.1 and 4.2"
+    },
+    {
+      "anchor": {
+        "quote": "Neither scheme defines userinfo, port, query or fragment. A URI carrying any of them is not valid, and a fragment MUST NOT be used to address an action.",
+        "section": "4.2"
+      },
+      "basis": [
+        "4.2"
+      ],
+      "edit": "an authority with userinfo is not the canonical authority and is refused, not repaired",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "643848d79fee63997df3b7beeb5963dbdc2bb72ecbb65d46d103409d1b8af6a8"
+      },
+      "id": "conformant-authority-with-userinfo-refused",
+      "path": "cases/conformant-authority-with-userinfo-refused",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "refused"
+      },
+      "rule": "R-DELIMITERS",
+      "source": "own, draft sections 4.1 and 4.2"
+    },
+    {
+      "anchor": {
+        "quote": "Neither scheme defines userinfo, port, query or fragment. A URI carrying any of them is not valid, and a fragment MUST NOT be used to address an action.",
+        "section": "4.2"
+      },
+      "basis": [
+        "4.2"
+      ],
+      "edit": "an authority with userinfo is hashed as given, so a string the draft does not define gets an address",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "noncanonical_authority_derived"
+      },
+      "files": {
+        "record.json": "6ccad607f30ec26ab6c2abc94988d25b9878f22a1b8fcf4a5c66e06d9d61b335"
+      },
+      "id": "nonconformant-authority-with-userinfo-derived",
+      "path": "cases/nonconformant-authority-with-userinfo-derived",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "a092664bc39453ce1a622c1a9db95df7"
+      },
+      "rule": "R-DELIMITERS",
+      "source": "own, draft sections 4.1 and 4.2"
+    },
+    {
+      "anchor": {
+        "quote": "The authority is exactly three dot-separated segments:",
+        "section": "4.1"
+      },
+      "basis": [
+        "4.1"
+      ],
+      "edit": "an authority with a trailing dot, a fourth and empty segment is not the canonical authority and is refused, not repaired",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "14e62019ada65270e0bbec68e7c0c24d365fa2fa762de50c0a55fbe3204de46b"
+      },
+      "id": "conformant-authority-with-trailing-dot-refused",
+      "path": "cases/conformant-authority-with-trailing-dot-refused",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "refused"
+      },
+      "rule": "R-DELIMITERS",
+      "source": "own, draft sections 4.1 and 4.2"
+    },
+    {
+      "anchor": {
+        "quote": "The authority is exactly three dot-separated segments:",
+        "section": "4.1"
+      },
+      "basis": [
+        "4.1"
+      ],
+      "edit": "an authority with a trailing dot, a fourth and empty segment is hashed as given, so a string the draft does not define gets an address",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "noncanonical_authority_derived"
+      },
+      "files": {
+        "record.json": "ae4e1213eb8ff17539879b79386abca5d1bc7135b31538cec1984da8812cf37c"
+      },
+      "id": "nonconformant-authority-with-trailing-dot-derived",
+      "path": "cases/nonconformant-authority-with-trailing-dot-derived",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "87493507facf13e1e04f03ea7c4e3710"
+      },
+      "rule": "R-DELIMITERS",
+      "source": "own, draft sections 4.1 and 4.2"
+    },
+    {
+      "anchor": {
+        "quote": "root = 1*( %x61-7A / DIGIT / \"-\" )",
+        "section": "4.1"
+      },
+      "basis": [
+        "4.1"
+      ],
+      "edit": "an authority with a trailing space is not the canonical authority and is refused, not repaired",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "f0c03c706c2de93e38b5edf07252af09f07d59bd625e593a91c777b072e19f00"
+      },
+      "id": "conformant-authority-with-trailing-space-refused",
+      "path": "cases/conformant-authority-with-trailing-space-refused",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "refused"
+      },
+      "rule": "R-DELIMITERS",
+      "source": "own, draft sections 4.1 and 4.2"
+    },
+    {
+      "anchor": {
+        "quote": "root = 1*( %x61-7A / DIGIT / \"-\" )",
+        "section": "4.1"
+      },
+      "basis": [
+        "4.1"
+      ],
+      "edit": "an authority with a trailing space is hashed as given, so a string the draft does not define gets an address",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "noncanonical_authority_derived"
+      },
+      "files": {
+        "record.json": "cf8b315bd67dc001ba11644325400ad251ed1b580d7f3968b31a1ea710823ffe"
+      },
+      "id": "nonconformant-authority-with-trailing-space-derived",
+      "path": "cases/nonconformant-authority-with-trailing-space-derived",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "56ade2e0d0f2853cf9bfad6305633b49"
+      },
+      "rule": "R-DELIMITERS",
+      "source": "own, draft sections 4.1 and 4.2"
     },
     {
       "anchor": {
