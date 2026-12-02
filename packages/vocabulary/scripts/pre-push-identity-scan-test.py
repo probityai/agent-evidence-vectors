@@ -926,6 +926,14 @@ def _differential_failure() -> str | None:
     return None
 
 
+def _swap_control_failure() -> str | None:
+    """Control for the differential: a walk swapped into `_decoding` reaches `views`."""
+    text = json.dumps({"payload": base64.b64encode(PLACEHOLDER_HOST.encode()).decode()})
+    if _swapped_views(lambda node, path: iter(()), text) == scan.views(text):
+        return "a walk swapped into _decoding did not change views: the differential is vacuous"
+    return None
+
+
 def _budget_edge_failure() -> str | None:
     """The budget binds at the same place: padded lines give the same views as before."""
     host = base64.b64encode(PLACEHOLDER_HOST.encode()).decode()
@@ -991,6 +999,7 @@ def _walk_bound_cases() -> tuple[int, list[str]]:
         ("exact paths and order on fixed documents", _fixed_document_failure),
         ("interleaved and abandoned walks share no state", _interleaved_failure),
         ("documents 1100, 1500 and 5000 levels deep are walked exactly", _deep_walk_failure),
+        ("a walk swapped into _decoding reaches views", _swap_control_failure),
         ("3000 random documents walk and view as the recursive walk did", _differential_failure),
         ("the budget binds at the same place as before", _budget_edge_failure),
         ("the content scanner reads the same walk", _second_reader_failure),
