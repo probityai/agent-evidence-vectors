@@ -39,8 +39,12 @@ double (``encoding/json`` with ``UseNumber`` keeps ``1e400`` as text and would n
 ``corpusreaders/testdata/strict-json-profile.json``, holds both readers to the same answers.
 
 The Go lint ``strictdecode_lint_internal_test.go`` refuses any Go decode outside
-``strictjson.go``; ``tests/test_strict_json_readers.py`` refuses a Python ``json.loads`` that
-passes neither this module nor both refusal hooks. A reader's own rules stay its own: number
+``strictjson.go``; ``tests/test_strict_decode_lint.py`` refuses a Python ``json.loads``,
+``json.load``, ``json.JSONDecoder`` or ``raw_decode`` under ``packaging/`` outside this module
+(four parsers that own their number domain are named there, each with its reason, and a stale
+entry fails). :func:`lenient` is the one lenient read, for the mutant paths that switch one
+strict refusal off, and :class:`NestingTooDeep` is the refusal a reader names under a code of
+its own when the depth bound is what refused. A reader's own rules stay its own: number
 hooks run before the profile's number refusals, an object hook names a repeated member under
 the reader's own refusal, and ``exempt`` leaves the repeats inside one top-level member to a
 later rule of the reader (Go's ``strictDecodeExcept`` and ``strictDecodeExempt``).
