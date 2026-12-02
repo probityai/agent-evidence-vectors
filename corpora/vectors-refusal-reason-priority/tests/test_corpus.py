@@ -149,7 +149,9 @@ def test_checker_that_settles_the_open_boundary_questions_is_refused(
 
 def test_verifier_that_reads_a_diagnostic_read_as_authority_is_refused() -> None:
     _, errors = corpus.check(skip=frozenset({"condition_ignored"}))
-    assert _failed(errors) == {"nonconformant-permit-over-diagnostic-read"}
+    ignored = {name for name, reason in NONCONFORMANT.items() if reason == "condition_ignored"}
+    assert "nonconformant-permit-over-diagnostic-read" in ignored
+    assert _failed(errors) == ignored
 
 
 def test_verifier_that_refuses_everything_fails_the_controls(tmp_path: Path) -> None:
