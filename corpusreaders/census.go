@@ -193,7 +193,8 @@ func censusNetworks(root string, w io.Writer) error {
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(w, "GONETWORK %s x402 %s\n", key, censusIdentifier(xbNetwork(v)))
+		fmt.Fprintf(w, "GONETWORK %s x402 %s\n", key, censusIdentifier(caip2Network(v)))
+		fmt.Fprintf(w, "GONETWORK %s evm %s\n", key, censusIdentifier(evmNetwork(v)))
 	}
 	return nil
 }

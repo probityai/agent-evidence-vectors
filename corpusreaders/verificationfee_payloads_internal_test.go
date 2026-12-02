@@ -3,8 +3,10 @@ package corpusreaders
 import (
 	"encoding/json"
 	"fmt"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -72,5 +74,97 @@ func TestVFInstantCalendar(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// vfFeeIsMerchantOn is C0 with the fee authorization made the merchant
+// authorization, the fee requirement and its quote naming the merchant's
+// requirement on network; the Python twin is _fee_is_merchant_on in
+// corpora/vectors-verification-fee/tests/test_payloads.py.
+func vfFeeIsMerchantOn(t *testing.T, network any) any {
+	body, err := os.ReadFile(filepath.Join("testdata", "verification-fee-payloads", "C0-one-attempt-accepted.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	record, err := decodeJSONNumbers(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	copyOf := func(v any) any {
+		raw, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, err := decodeJSONNumbers(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	merchant := rlMap(rlMap(record)["merchant"])
+	fee := rlMap(rlMap(rlList(rlMap(record)["attempts"])[0])["fee"])
+	fee["authorization"] = copyOf(merchant["authorization"])
+	for _, leg := range []map[string]any{rlMap(fee["requirement"]), rlMap(rlMap(fee["quote"])["requirement"])} {
+		for k, v := range rlMap(copyOf(merchant["requirement"])) {
+			leg[k] = v
+		}
+		leg["network"] = network
+	}
+	return record
+}
+
+func vfJudgeNetwork(t *testing.T, network any) {
+	t.Helper()
+	record := vfFeeIsMerchantOn(t, network)
+	got := verificationFee().decide(record)
+	reading := got.Decision + "/" + got.Reason
+	merchant := evmNetwork(rlGet(record, "merchant.requirement.network"))
+	switch evm := evmNetwork(network); {
+	case evm == "":
+		if reading != "rejected/record_malformed" {
+			t.Fatalf("fee network %q names no EVM chain and reads %s", network, reading)
+		}
+	case evm == merchant:
+		if reading != "rejected/fee_authorization_is_merchant_authorization" {
+			t.Fatalf("fee network %q names the merchant's chain and reads %s", network, reading)
+		}
+	default:
+		if reading == "rejected/record_malformed" {
+			t.Fatalf("fee network %q names EVM chain %q and reads %s", network, evm, reading)
+		}
+	}
+}
+
+// TestVFFeeNetworkIsAnEVMChainOrMalformed holds the Go reader to the property
+// test_payloads.py holds the Python reader to: over every spelling of the
+// network table and 2000 drawn strings, a fee authorization made the merchant
+// authorization is refused as malformed when its network names no EVM chain,
+// and as the merchant authorization when it names the merchant's chain.
+func TestVFFeeNetworkIsAnEVMChainOrMalformed(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("testdata", "network-spellings.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	table, err := decodeJSONNumbers(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range rlList(rlMap(table)["nonString"]) {
+		vfJudgeNetwork(t, v)
+	}
+	for _, row := range rlList(rlMap(table)["cases"]) {
+		vfJudgeNetwork(t, rlMap(row)["served"])
+	}
+	alphabet := []rune("-_0123456789abcdefABCDEFxXz:eipvmEIPVM١１ \n")
+	rng := rand.New(rand.NewPCG(3, 4))
+	for i := 0; i < 2000; i++ {
+		var b strings.Builder
+		if i%2 == 0 {
+			b.WriteString("eip155:")
+		}
+		for n := rng.IntN(24); n >= 0; n-- {
+			b.WriteRune(alphabet[rng.IntN(len(alphabet))])
+		}
+		vfJudgeNetwork(t, b.String())
 	}
 }

@@ -109,3 +109,53 @@ def test_instant_edges_inside_the_calendar(text: str) -> None:
 ])
 def test_instant_edges_outside_the_calendar(text: str) -> None:
     assert verificationfee._instant(text) is None
+
+
+NETWORKS = json.loads((TESTDATA / "network-spellings.json").read_text(encoding="utf-8"))
+CAIP2_ALPHABET = "-_0123456789abcdefABCDEFxXz:eipvmEIPVM١１ \n"
+
+
+def _fee_is_merchant_on(network: object) -> dict[str, object]:
+    """C0 with the fee authorization made the merchant authorization, the fee requirement and
+    its quote naming the merchant's requirement on ``network``."""
+    record = json.loads((PAYLOADS / "C0-one-attempt-accepted.json").read_text(encoding="utf-8"))
+    merchant = record["merchant"]
+    fee = record["attempts"][0]["fee"]
+    fee["authorization"] = json.loads(json.dumps(merchant["authorization"]))
+    for leg in (fee["requirement"], fee["quote"]["requirement"]):
+        leg.update(json.loads(json.dumps(merchant["requirement"])))
+        leg["network"] = network
+    return record
+
+
+def _judge_network(network: object) -> None:
+    from agent_evidence_vectors.caip2 import evm_network  # noqa: PLC0415
+
+    record = _fee_is_merchant_on(network)
+    answer = verificationfee.decide(record)
+    reading = f"{answer['decision']}/{answer['reason']}"
+    merchant = evm_network(record["merchant"]["requirement"]["network"])
+    if evm_network(network) is None:
+        assert reading == "rejected/record_malformed", (network, reading)
+    elif evm_network(network) == merchant:
+        assert reading == "rejected/fee_authorization_is_merchant_authorization", (network, reading)
+    else:
+        assert reading != "rejected/record_malformed", (network, reading)
+
+
+@pytest.mark.parametrize(
+    "network",
+    [case["served"] for case in NETWORKS["cases"]] + NETWORKS["nonString"],
+    ids=repr,
+)
+def test_a_fee_network_is_an_evm_chain_or_the_record_is_malformed(network: object) -> None:
+    """One authorization keyed under two spellings of one chain is the defect this holds shut:
+    every spelling either names no EVM chain, and the record is refused, or names the chain the
+    merchant's names, and the fee is the merchant authorization."""
+    _judge_network(network)
+
+
+@settings(max_examples=2000, deadline=None)
+@given(st.text(alphabet=CAIP2_ALPHABET, min_size=1, max_size=40))
+def test_a_drawn_fee_network_is_an_evm_chain_or_the_record_is_malformed(network: str) -> None:
+    _judge_network(network)

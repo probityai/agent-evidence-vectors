@@ -31,7 +31,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "packaging"))
 
-from agent_evidence_vectors import strictjson, verificationfee, x402binding  # noqa: E402
+from agent_evidence_vectors import caip2, strictjson, verificationfee  # noqa: E402
 
 #: The verification-fee payload sets, by the name each line carries; cmd/census reads the same.
 PAYLOAD_DIRS = (
@@ -132,8 +132,10 @@ def network_lines() -> Iterator[str]:
     table = strictjson.load_path(ROOT / "corpusreaders" / "testdata" / "network-spellings.json")
     served = list(table["nonString"]) + [row["served"] for row in table["cases"]]
     for value in served:
-        found = x402binding.network_id(value)
-        yield f"NETWORK {strictjson.canonical(value)} x402 {_word(found) if found else 'None'}"
+        key = strictjson.canonical(value)
+        for column, read in (("x402", caip2.network_id), ("evm", caip2.evm_network)):
+            found = read(value)
+            yield f"NETWORK {key} {column} {_word(found) if found else 'None'}"
 
 
 def main() -> int:

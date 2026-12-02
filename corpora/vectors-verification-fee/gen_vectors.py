@@ -497,6 +497,15 @@ def _fee_network(attempt: int, network: str) -> Callable[[dict[str, Any]], None]
     return mutate
 
 
+def _merchant_network(network: str) -> Callable[[dict[str, Any]], None]:
+    """The merchant requirement names its chain by another spelling."""
+
+    def mutate(record: dict[str, Any]) -> None:
+        record["merchant"]["requirement"]["network"] = network
+
+    return mutate
+
+
 def _fee_from_merchant_payer(record: dict[str, Any]) -> None:
     fee = _first(record)["fee"]["authorization"]
     fee["nonce"] = record["merchant"]["authorization"]["nonce"]
@@ -658,6 +667,25 @@ REJECTS: tuple[tuple[str, str, Mutation, str, str, str], ...] = (
      _many(_fee_from_merchant_payer, _fee_network(0, "eip155:08453")), "record_malformed",
      "the fee authorization is the merchant authorization, its network spelled eip155:08453",
      "Spelling the chain another way must not make one authorization two."),
+    ("fee-network-namespace-evm", A1,
+     _many(_fee_from_merchant_payer, _fee_network(0, "evm:8453")), "record_malformed",
+     "the fee authorization is the merchant authorization, its network spelled evm:8453",
+     "A verification fee is an EIP-3009 authorization, signed under an EVM chain id. A "
+     "namespace other than eip155 names no chain it can be signed under, and a reader that "
+     "keeps it as a chain of its own keys one authorization twice."),
+    ("fee-network-namespace-eip-155", A1,
+     _many(_fee_from_merchant_payer, _fee_network(0, "eip-155:8453")), "record_malformed",
+     "the fee authorization is the merchant authorization, its network spelled eip-155:8453",
+     "eip-155 is not the eip155 namespace; it names no EVM chain."),
+    ("fee-settled-twice-namespace-evm", A8,
+     _many(_same_nonce_twice, _fee_network(1, "evm:8453")), "record_malformed",
+     "the second verification settles the first fee authorization again, its network "
+     "spelled evm:8453",
+     "Spelling the chain in another namespace must not let one authorization pay twice."),
+    ("merchant-network-namespace-evm", A1, _merchant_network("evm:8453"), "record_malformed",
+     "the merchant requirement names its network evm:8453",
+     "The merchant authorization is an EIP-3009 authorization too; its network names an EVM "
+     "chain in the eip155 namespace or the record is refused."),
     ("request-in-year-zero", A1, _many(
         _set("verify_requested_at", "0000-11-20T15:00:05Z"),
         _set("fee.quote.fetched_at", "0000-11-20T15:00:06Z")), "record_malformed",

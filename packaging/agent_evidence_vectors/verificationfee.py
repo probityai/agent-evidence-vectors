@@ -15,6 +15,13 @@ pay that requirement and must not be the merchant authorization. Access is grant
 ``approved`` with the merchant payment and any required fee settled. One fee authorization pays
 for one verification.
 
+Every authorization in the record is an EIP-3009 authorization, signed under an EVM chain id, so
+every requirement names its network by :func:`caip2.evm_network`: an x402 v1 name or an eip155
+identifier in the one spelling the EIP-712 domain grammar reads. Any other namespace names no
+chain an authorization here can be signed under, and the record is malformed; a reader that kept
+it as a chain of its own would key one authorization twice. The facilitator's contract (source
+line 3586) refuses requirements outside its configured network.
+
 The decision is ``accepted`` with ``verification_fee_holds`` or ``rejected`` with the code of
 the first rule that fires, in table order.
 
@@ -36,7 +43,7 @@ from pathlib import Path
 from typing import Any
 
 from agent_evidence_vectors import strictjson
-from agent_evidence_vectors.x402binding import network_id
+from agent_evidence_vectors.caip2 import evm_network
 
 SUITE = "verification-fee/v1"
 SCHEMA = "verification-fee-record/v1"
@@ -123,7 +130,7 @@ def _attempts(r: Any) -> list[dict[str, Any]]:
 def _requirement_ok(node: Any) -> bool:
     return (
         isinstance(node, dict)
-        and network_id(node.get("network")) is not None
+        and evm_network(node.get("network")) is not None
         and isinstance(node.get("asset"), str)
         and ADDRESS.fullmatch(node["asset"]) is not None
         and isinstance(node.get("payTo"), str)
@@ -319,7 +326,7 @@ def _authorization_not_requirement(r: Any) -> bool:
 
 
 def _authorization_key(network: object, asset: object, payer: object, nonce: object) -> Key:
-    return (network_id(network), _lower(asset), _lower(payer), _lower(nonce))
+    return (evm_network(network), _lower(asset), _lower(payer), _lower(nonce))
 
 
 def _merchant_key(r: Any) -> Key:
@@ -374,7 +381,7 @@ CHECKS: tuple[tuple[str, Callable[[Any], bool]], ...] = (
     ("amount_not_base_units", _amount_not_base_units),
     ("fee_without_quote", _without_quote),
     ("fee_quote_not_fresh", _quote_not_fresh),
-    ("fee_network_not_quoted", _quote_differs("network", network_id)),
+    ("fee_network_not_quoted", _quote_differs("network", evm_network)),
     ("fee_asset_not_quoted", _quote_differs("asset", _lower)),
     ("fee_payee_not_quoted", _quote_differs("payTo", _lower)),
     ("fee_amount_not_quoted", _quote_differs("amount", _units)),
