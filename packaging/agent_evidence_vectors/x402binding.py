@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shlex
 import subprocess
 from collections.abc import Callable
@@ -187,10 +188,15 @@ def _state_used(r: Any) -> bool | None:
     return used if isinstance(used, bool) else None
 
 
+# ASCII digits only: str.isdigit() and int() also take other scripts' digits ("\u0661"), which the
+# Go reader's ^[0-9]+$ does not.
+_DIGITS = re.compile(r"[0-9]+")
+
+
 def _past_valid_before(r: Any) -> bool:
     before = _get(r, "payment.authorization.validBefore")
     head = _get(r, "chain_read.head.timestamp")
-    if not (isinstance(before, str) and before.isdigit()) or type(head) is not int:
+    if not (isinstance(before, str) and _DIGITS.fullmatch(before)) or type(head) is not int:
         return False
     return _get(r, "chain_read.head.finalized") is True and head >= int(before)
 

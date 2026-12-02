@@ -51,6 +51,7 @@ import argparse
 import hashlib
 import importlib
 import json
+import re
 import shlex
 import subprocess
 import sys
@@ -348,7 +349,9 @@ def parse_checkpoint_body(body: bytes) -> tuple[str, int, bytes]:
     lines = body.decode().split("\n")
     if len(lines) != 4 or lines[3] != "":
         raise Malformed("a checkpoint is origin, size and root, with no extension line")
-    if not lines[1].isdigit() or str(int(lines[1])) != lines[1]:
+    # ASCII digits first: int() also reads other scripts' digits, and raises on "\u00b2",
+    # which str.isdigit() admits.
+    if not re.fullmatch(r"[0-9]+", lines[1]) or str(int(lines[1])) != lines[1]:
         raise Malformed("a checkpoint size is a decimal integer")
     return lines[0], int(lines[1]), _b64(lines[2])
 
