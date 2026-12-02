@@ -340,6 +340,7 @@ class Refused(Exception):
     def __init__(self, code: str, detail: str = "") -> None:
         super().__init__(f"{code}: {detail}" if detail else code)
         self.code = code
+        self.detail = detail
 
 
 # ---- strict JSON -------------------------------------------------------------------------------
@@ -839,12 +840,12 @@ def _nest(predicate: dict[str, Any]) -> dict[str, Any]:
         head, dot, rest = key.partition(".")
         if not dot or key == "erasure":
             if head in out:
-                raise _malformed(head)
+                raise _malformed(head or "predicate")
             out[key] = value
             continue
         node = out.setdefault(head, {})
         if not isinstance(node, dict) or rest in node or "." in rest:
-            raise _malformed(head)
+            raise _malformed(head or "predicate")
         node[rest] = value
     return out
 
@@ -1571,7 +1572,7 @@ def _refusal(exc: Refused, skip: frozenset[str]) -> dict[str, Any] | None:
     reason = (
         exc.code
         if exc.code not in ("record_malformed", "trust_malformed")
-        else f"{exc.code}:{exc.args[0].split(': ', 1)[1]}"
+        else f"{exc.code}:{exc.detail}"
     )
     return _answer(DENY if exc.code in DENY_INPUTS else NOT_ESTABLISHED, reason)
 
@@ -1595,12 +1596,13 @@ def verify(
     ``not_established`` with reason ``reader_fault`` and every face ``not_checked``: never
     ``allow``, never an exit 1 (read as deny) and never an exit with nothing printed."""
     try:
-        return _verify(Path(trust_path).parent, skip, variant)
-    except Refused as exc:
-        answer = _refusal(exc, skip)
-        if answer is None:  # a test switched this refusal off: the check is not made
-            return _answer(ALLOW, ALLOWED_REASON)
-        return answer
+        try:
+            return _verify(Path(trust_path).parent, skip, variant)
+        except Refused as exc:  # answered inside the net: a fault here is a fault too
+            answer = _refusal(exc, skip)
+            if answer is None:  # a test switched this refusal off: the check is not made
+                return _answer(ALLOW, ALLOWED_REASON)
+            return answer
     except Exception as exc:  # noqa: BLE001 - every fault is answered, never raised
         print(f"{READER_FAULT}: {type(exc).__name__}: {exc}", file=sys.stderr)
         return _answer(NOT_ESTABLISHED, READER_FAULT)
