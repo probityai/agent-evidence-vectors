@@ -31,5 +31,7 @@ corpora/** -text
 vectors/** -text
 scripts/fixtures/** -text
 docs/status/reference-coverage.json derived
+docs/COVERAGE-MATRIX.md derived
+docs/FORCING-HONESTY.md derived
 assets/badges/reference-coverage.svg derived
 assets/status/reference/** derived

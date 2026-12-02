@@ -1,15 +1,25 @@
 #!/usr/bin/env python3
 """Regenerate every file this repository derives, and resolve a merge over them.
 
-Five generators write files that pull requests never edit by hand: the
+Seven generators write files that pull requests never edit by hand: the
 jcsvectors package copies of the RFC 8785 corpora (scripts/gen-jcsvectors-data.py),
 the signed digest list (scripts/release-digests.py), the intake records under
 release/intake/ (scripts/gen-intake-records.py), the shared-source lock
-(interop/agentavow-signed-map-v1/lock_sources.py) and the reference coverage
-(scripts/reference-coverage.py: N of M per corpus, which every corpus a pull request
-adds changes). Each pins bytes of code or corpora that many pull requests change, so
-two open pull requests that each changed anything shared disagreed on every one of
-those files, and each merge meant a hand resolution of dozens of generated records.
+(interop/agentavow-signed-map-v1/lock_sources.py), the two pages derived from the
+vectors/ suite (the requirement-coverage matrix, scripts/coverage-matrix-gate.py, and
+the published weak-spot figure, scripts/condition-forcing-gate.py) and the reference
+coverage (scripts/reference-coverage.py: N of M per corpus, which every corpus a pull
+request adds changes). Each pins bytes of code or corpora that many pull requests
+change, so two open pull requests that each changed anything shared disagreed on every
+one of those files, and each merge meant a hand resolution of dozens of generated
+records.
+
+Which comparing gates are a family here and which are not is decided once, in
+scripts/regenerate-derived-test.py (BATCH_FAMILIES and NOT_A_FAMILY over every row of
+scripts/repairs.toml): a gate added to the repair registry without a decision there
+fails that test. 1 Dec 2026: batch pull request 791 left the merge queue because
+docs/FORCING-HONESTY.md was stale and no regeneration step wrote it; the forcing
+baseline had moved in a member pull request and only the merge group compared the page.
 
 One environment runs every step. The reference coverage step imports the reference
 verifier, which the `crosscheck` dependency group holds, so every command runs as
@@ -64,13 +74,17 @@ REPO = Path(__file__).resolve().parent.parent
 #: (name, script). Order matters: the intake records name the signed digest
 #: list, so the list is written first. The jcsvectors copies come before both,
 #: so any generator that reads a package file reads the refreshed one. The
-#: reference coverage is last: it reads the corpora and the reference verifier,
-#: and nothing reads it.
+#: coverage matrix comes before the forcing figure, which reads the same
+#: complement of unforced requirements (scripts/regen.py). Neither page is read
+#: by another family. The reference coverage is last: it reads the corpora and
+#: the reference verifier, and nothing reads it.
 STEPS: list[tuple[str, str]] = [
     ("jcsvectors copies", "scripts/gen-jcsvectors-data.py"),
     ("digest list", "scripts/release-digests.py"),
     ("intake records", "scripts/gen-intake-records.py"),
     ("shared-source lock", "interop/agentavow-signed-map-v1/lock_sources.py"),
+    ("coverage matrix", "scripts/coverage-matrix-gate.py"),
+    ("forcing figure", "scripts/condition-forcing-gate.py"),
     ("reference coverage", "scripts/reference-coverage.py"),
 ]
 

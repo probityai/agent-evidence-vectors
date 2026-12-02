@@ -989,7 +989,7 @@ jobs:
       # rebuilds every record and native output, refuses any byte that differs,
       # and reads each record back with the intake checker under the repository
       # root. It needs the Go toolchain, so it lives in this job.
-      - name: every derived file is what a fresh run writes (intake records, digest list, source lock, reference coverage)
+      - name: every derived file is what a fresh run writes (intake records, digest list, source lock, suite pages, reference coverage)
         run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived.py --check
       # The derived files (digest list, intake records, shared-source lock) are
       # marked in .gitattributes; this holds that marking, the ruff layout and

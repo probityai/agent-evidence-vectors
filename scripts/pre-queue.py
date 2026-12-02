@@ -60,7 +60,7 @@ CHECKS: tuple[tuple[str, str, str, str | None], ...] = (
         "derived files",
         "ci__go",
         "every derived file is what a fresh run writes "
-        "(intake records, digest list, source lock, reference coverage)",
+        "(intake records, digest list, source lock, suite pages, reference coverage)",
         None,
     ),
 )

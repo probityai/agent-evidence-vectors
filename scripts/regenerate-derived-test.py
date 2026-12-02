@@ -167,6 +167,77 @@ class Layout(unittest.TestCase):
             self.assertEqual(ran.returncode, 0)
 
 
+def load_script(rel: str, name: str):
+    spec = importlib.util.spec_from_file_location(name, REPO / rel)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module  # a dataclass resolves its module through sys.modules
+    spec.loader.exec_module(module)
+    return module
+
+
+#: Every comparing gate in scripts/repairs.toml, decided once: a regeneration family
+#: (ident -> the script this regeneration runs for it) or not (ident -> why not). A
+#: family is a file that is a function of the tree and of inputs many pull requests
+#: change, so a member pull request can leave it stale and only the merge group would
+#: notice. 1 Dec 2026: batch pull request 791 left the queue on docs/FORCING-HONESTY.md,
+#: which a member had made stale by moving the forcing baseline, because no step wrote it.
+BATCH_FAMILIES: dict[str, str] = {
+    "coverage-matrix": "scripts/coverage-matrix-gate.py",
+    "condition-forcing": "scripts/condition-forcing-gate.py",
+    "intake-records": "scripts/gen-intake-records.py",
+}
+NOT_A_FAMILY: dict[str, str] = {
+    "derived-files": "this script: the row that runs every family",
+    "consumer-lag": "its repair needs a --copy argument per vendored rail; it cannot run unattended",
+    "install-pins": "follows the newest release tag, not the tree; it moves in the commit after a "
+                    "release",
+    "rail-parity": "a measured record whose every divergence carries its cause; regenerating it "
+                   "would admit a new divergence without one",
+    "corpus-registry": "writes a block inside the hand-written pyproject.toml, which cannot carry "
+                       "the derived attribute; its --check runs before the queue (pre-queue.py)",
+    "jcs-drift-vectors": "the generated keys come from constants in the generator itself, so only "
+                         "a change to that script moves them",
+    "dsse-pae-vectors": "the cases come from constants in the generator itself",
+    "mcp-owasp-vectors": "one corpus written by its own generator from its own tree",
+    "agentavow-live-mcp-cases": "one interop fixture tree written from its own sources",
+    "ws4-prior-witness-fixture": "one interop fixture written from its own sources",
+}
+
+
+class Families(unittest.TestCase):
+    def test_every_comparing_gate_is_decided(self) -> None:
+        """A gate added to the repair registry without a decision here fails."""
+        rows = tomllib.loads((REPO / "scripts/repairs.toml").read_text(encoding="utf-8"))["gate"]
+        idents = {row["ident"] for row in rows}
+        self.assertEqual(set(BATCH_FAMILIES) & set(NOT_A_FAMILY), set())
+        self.assertEqual(idents - set(BATCH_FAMILIES) - set(NOT_A_FAMILY), set(),
+                         "decide in BATCH_FAMILIES or NOT_A_FAMILY")
+        self.assertEqual((set(BATCH_FAMILIES) | set(NOT_A_FAMILY)) - idents, set(),
+                         "a decided gate is gone from scripts/repairs.toml")
+
+    def test_every_family_is_a_regeneration_step(self) -> None:
+        scripts = [script for _, script in load().STEPS]
+        rows = tomllib.loads((REPO / "scripts/repairs.toml").read_text(encoding="utf-8"))["gate"]
+        fixes = {row["ident"]: row.get("fix", []) for row in rows}
+        for ident, script in BATCH_FAMILIES.items():
+            self.assertIn(script, scripts, ident)
+            self.assertIn(script, fixes[ident], f"{ident}: the registry repairs with another script")
+
+    def test_the_suite_pages_are_derived_and_ordered(self) -> None:
+        """The forcing figure reads the complement the coverage matrix reads; matrix first."""
+        module = load()
+        scripts = [script for _, script in module.STEPS]
+        self.assertLess(scripts.index("scripts/coverage-matrix-gate.py"),
+                        scripts.index("scripts/condition-forcing-gate.py"))
+        matrix = load_script("scripts/coverage-matrix-gate.py", "coverage_matrix_gate")
+        forcing = load_script("scripts/condition-forcing-gate.py", "condition_forcing_gate")
+        pages = [str(Path(matrix.MATRIX).relative_to(REPO)), forcing.OUTPUT]
+        self.assertEqual(pages, ["docs/COVERAGE-MATRIX.md", "docs/FORCING-HONESTY.md"])
+        for page in pages:
+            self.assertTrue(module.is_derived(REPO, page), page)
+
+
 class RunSteps(unittest.TestCase):
     def fake_repo(self, root: Path, exits: list[int]) -> list[tuple[str, str]]:
         """One script per exit status; each records that it ran."""
