@@ -539,21 +539,22 @@ def refused_by(document: dict[str, Any], farm: Farm) -> None:
         item["evidence"]["refused-by"] = found
 
 
-DELEGATION_LINE = re.compile(r"^answered (\d+) of (\d+) cases$")
+DELEGATION_LINE = re.compile(r"^answered (\d+) of (\d+) cases$", re.ASCII)
 GATEWAY_LINE = DELEGATION_LINE
-REGISTRATION_LINE = re.compile(r"^CLASSIFICATION_PASS (\d+) generated cases; ")
-SCITT_LINE = re.compile(r"^OK (\d+) accept, (\d+) reject, (\d+) indeterminate, ")
+REGISTRATION_LINE = re.compile(r"^CLASSIFICATION_PASS (\d+) generated cases; ", re.ASCII)
+SCITT_LINE = re.compile(r"^OK (\d+) accept, (\d+) reject, (\d+) indeterminate, ", re.ASCII)
 
 
 #: Corpora whose checker prints one summary line and whose manifest declares the counts:
-#: (the summary line, the verdict each manifest count names, whether the line's case total
-#: must equal the manifest's counts added up).
-MANIFEST_COUNTED: dict[str, tuple[re.Pattern[str], dict[str, str], bool]] = {
-    DELEGATION: (DELEGATION_LINE, {"accept": "allow", "reject": "deny"}, False),
+#: the summary line and the verdict each manifest count names. The line's case total must
+#: equal the manifest's counts added up, and a line that names two numbers (answered N of
+#: M) must have answered every case.
+MANIFEST_COUNTED: dict[str, tuple[re.Pattern[str], dict[str, str]]] = {
+    DELEGATION: (DELEGATION_LINE, {"accept": "allow", "reject": "deny"}),
     GATEWAY: (GATEWAY_LINE, {"accept": "allow", "reject": "deny",
-                             "indeterminate": "not_established"}, True),
+                             "indeterminate": "not_established"}),
     REGISTRATION: (REGISTRATION_LINE, {"accept": "registration_credit",
-                                       "reject": "no_registration_credit"}, True),
+                                       "reject": "no_registration_credit"}),
 }
 
 
@@ -568,13 +569,15 @@ def summary_line(
 
 
 def manifest_counted(directory: str, output: str) -> dict[str, Any]:
-    pattern, verdicts, must_sum = MANIFEST_COUNTED[directory]
+    pattern, verdicts = MANIFEST_COUNTED[directory]
     line, match = summary_line(directory, pattern, output)
     declared = json.loads(read(f"{where(directory)}/MANIFEST.json"))["counts"]
     counts = {verdict: declared[name] for verdict, name in verdicts.items()}
-    if must_sum and int(match[1]) != sum(counts.values()):
+    if int(match[1]) != sum(counts.values()):
         raise SystemExit(f"FAIL: {directory} summary counts {match[1]} cases, "
                          f"its manifest declares {sum(counts.values())}")
+    if pattern.groups > 1 and match[1] != match[2]:
+        raise SystemExit(f"FAIL: {directory} answered {match[1]} of {match[2]} cases")
     return {"line": line, "total": int(match[1]), "counts": counts}
 
 

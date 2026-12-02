@@ -73,9 +73,19 @@ class GatewaySummary(unittest.TestCase):
             good + "\r\n", good.replace(" ", " "),
             good + "\n" + good, good + "\nextra", "extra\n" + good,  # order, duplicates
             "", "\n",
+            good.replace(str(self.total()), "\u0661" * len(str(self.total())), 1),  # non-ASCII
         ):
             with self.assertRaises(SystemExit, msg=repr(text)):
                 aggregate(G.GATEWAY, text)
+
+    def test_a_run_that_answered_fewer_than_every_case_is_refused(self) -> None:
+        n = self.total()
+        for text in (f"answered {n} of {n + 1} cases\n", f"answered {n - 1} of {n} cases\n",
+                     f"answered {n} of 0 cases\n"):
+            with self.assertRaises(SystemExit, msg=text):
+                aggregate(G.GATEWAY, text)
+        with self.assertRaises(SystemExit):
+            aggregate(G.DELEGATION, "answered 20 of 21 cases\n")
 
     def test_the_total_is_read_as_an_integer_of_one_width(self) -> None:
         with self.assertRaises(SystemExit):
@@ -91,17 +101,18 @@ class EveryPythonCheckedCorpusIsRegistered(unittest.TestCase):
                 directory in G.MANIFEST_COUNTED or directory == G.SCITT, directory)
 
     def test_each_manifest_counted_corpus_names_counts_its_manifest_declares(self) -> None:
-        for directory, (_pattern, verdicts, _must_sum) in G.MANIFEST_COUNTED.items():
+        for directory, (_pattern, verdicts) in G.MANIFEST_COUNTED.items():
             declared = manifest_counts(directory)
             for name in verdicts.values():
                 self.assertIn(name, declared, f"{directory}: {name}")
 
     def test_the_delegation_and_registration_forms_are_unchanged(self) -> None:
         delegation = manifest_counts(G.DELEGATION)
-        result = aggregate(G.DELEGATION, "answered 7 of 7 cases\n")
+        total = delegation["allow"] + delegation["deny"]
+        result = aggregate(G.DELEGATION, f"answered {total} of {total} cases\n")
         self.assertEqual(result["counts"], {"accept": delegation["allow"],
                                             "reject": delegation["deny"]})
-        self.assertEqual(result["total"], 7)
+        self.assertEqual(result["total"], total)
         registration = manifest_counts(G.REGISTRATION)
         total = registration["registration_credit"] + registration["no_registration_credit"]
         result = aggregate(G.REGISTRATION, f"CLASSIFICATION_PASS {total} generated cases; ok\n")
