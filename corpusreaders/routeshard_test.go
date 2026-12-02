@@ -103,3 +103,17 @@ func TestRouteShardUnreadableInputsAreFindings(t *testing.T) {
 		t.Fatalf("want a parse finding, got %q", got)
 	}
 }
+
+func TestRouteShardRepeatedMemberIsRefusedNotShadowed(t *testing.T) {
+	control := "conformant-bare-authority-derivation"
+	body := rshRead(t, control)
+	line := `"recordId": "record-conformant-bare-authority-derivation"`
+	if !strings.Contains(body, line) {
+		t.Fatalf("the control no longer carries the record id line, so the repeated member needs a new anchor")
+	}
+	repeated := strings.Replace(body, line, line+",\n  "+`"recordId": "record-other"`, 1)
+	dir := rshStage(t, control, repeated)
+	if got := scDerived(t, dir, control); !strings.Contains(got, "record.json does not parse") {
+		t.Fatalf("want a parse finding for the repeated member, got %q", got)
+	}
+}
