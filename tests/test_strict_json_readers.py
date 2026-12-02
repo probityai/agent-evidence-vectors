@@ -475,3 +475,41 @@ def test_the_fuzz_file_is_what_the_interpreter_reads() -> None:
         except strictjson.NotStrictJson:
             value = None
         assert value == line["value"], f"line {number}: {data[:80]!r}"
+
+
+def _generator_module() -> ModuleType:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "gen_strict_profile_table", REPO / "scripts" / "gen_strict_profile_table.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_fuzz_check_reads_lines_not_the_gzip_container(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """CPython before 3.14 writes OS byte 3 in a gzip header, 3.14 writes 255: same lines."""
+    import gzip
+
+    generator = _generator_module()
+    lines = generator._fuzz_text()
+    for os_byte in (3, 255):
+        blob = bytearray(gzip.compress(lines, mtime=0))
+        blob[9] = os_byte
+        path = tmp_path / f"fuzz-{os_byte}.jsonl.gz"
+        path.write_bytes(bytes(blob))
+        monkeypatch.setattr(generator, "FUZZ", path)
+        assert generator._fuzz_is_current(), f"OS byte {os_byte} read as stale"
+    stale = tmp_path / "stale.jsonl.gz"
+    stale.write_bytes(gzip.compress(lines + b"{}\n", mtime=0))
+    monkeypatch.setattr(generator, "FUZZ", stale)
+    assert not generator._fuzz_is_current()
+    stale.write_bytes(b"not gzip")
+    assert not generator._fuzz_is_current()
+    monkeypatch.setattr(generator, "FUZZ", tmp_path / "missing.jsonl.gz")
+    assert not generator._fuzz_is_current()
+    assert generator._fuzz_bytes()[9] == 255
