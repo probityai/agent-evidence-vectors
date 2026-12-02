@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import json
 import math
+import struct
 from collections.abc import Callable
 from pathlib import Path
 from typing import IO, Any
@@ -51,6 +52,7 @@ __all__ = [
     "MAX_DEPTH",
     "MAX_INTEGER_DIGITS",
     "NotStrictJson",
+    "canonical",
     "load",
     "load_path",
     "loads",
@@ -182,6 +184,35 @@ def loads(data: str | bytes | bytearray, *, parse_float: Any = None, parse_int: 
     except NotStrictJson as exc:
         raise NotStrictJson(exc.msg, text, 0) from None
     return value
+
+
+def canonical(value: Any) -> str:
+    """A tagged, language-neutral form of a decoded value, so two readers' readings of one
+    text compare as strings.
+
+    ``n`` is null, ``t`` and ``f`` the booleans, ``s:<hex of the UTF-8 bytes>`` a string,
+    ``i:<decimal>`` an integer, ``d:<16 hex digits>`` a float by its IEEE-754 bits, ``[a,b]``
+    an array and ``{k=v,...}`` an object with its members sorted by the UTF-8 bytes of their
+    names. ``corpusreaders.strictCanonical`` is its Go twin.
+    """
+    if value is None:
+        return "n"
+    if value is True:
+        return "t"
+    if value is False:
+        return "f"
+    if isinstance(value, str):
+        return "s:" + value.encode("utf-8", "surrogatepass").hex()
+    if isinstance(value, int):
+        return f"i:{value}"
+    if isinstance(value, float):
+        return "d:" + struct.pack(">d", value).hex()
+    if isinstance(value, list):
+        return "[" + ",".join(canonical(item) for item in value) + "]"
+    if isinstance(value, dict):
+        names = sorted(value, key=lambda name: name.encode("utf-8", "surrogatepass"))
+        return "{" + ",".join(f"{canonical(name)}={canonical(value[name])}" for name in names) + "}"
+    raise TypeError(f"no canonical form for a {type(value).__name__}")
 
 
 def load(fp: IO[str] | IO[bytes]) -> Any:

@@ -2,12 +2,16 @@ package corpusreaders
 
 import (
 	"bytes"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"math"
+	"math/big"
+	"sort"
 	"strconv"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -96,6 +100,86 @@ func strictUnmarshalExcept(body []byte, v any, except string) error {
 		}
 	}
 	return json.Unmarshal(body, v)
+}
+
+// strictCanonical is the tagged, language-neutral form of a decoded value that
+// strictjson.canonical writes for the Python readers, so two readings of one
+// text compare as strings: n, t and f; s:<hex of the UTF-8 bytes>;
+// i:<decimal> for an integer; d:<16 hex digits of the IEEE-754 bits> for a
+// float; [a,b]; and {k=v,...} with the members sorted by the UTF-8 bytes of
+// their names. A number must arrive as json.Number: a float64 has already lost
+// whether the text wrote an integer, so it has no canonical form.
+func strictCanonical(v any) (string, error) {
+	var b strings.Builder
+	if err := writeCanonical(&b, v); err != nil {
+		return "", err
+	}
+	return b.String(), nil
+}
+
+func writeCanonical(b *strings.Builder, v any) error {
+	switch x := v.(type) {
+	case nil:
+		b.WriteString("n")
+	case bool:
+		if x {
+			b.WriteString("t")
+		} else {
+			b.WriteString("f")
+		}
+	case string:
+		b.WriteString("s:")
+		b.WriteString(hex.EncodeToString([]byte(x)))
+	case json.Number:
+		s := x.String()
+		if !strings.ContainsAny(s, ".eE") {
+			n, ok := new(big.Int).SetString(s, 10)
+			if !ok {
+				return fmt.Errorf("%q is not a JSON integer", s)
+			}
+			b.WriteString("i:")
+			b.WriteString(n.String())
+			return nil
+		}
+		f, err := strconv.ParseFloat(s, 64)
+		if err != nil && !errors.Is(err, strconv.ErrRange) || math.IsInf(f, 0) {
+			return fmt.Errorf("%q is not a finite JSON number", s)
+		}
+		fmt.Fprintf(b, "d:%016x", math.Float64bits(f))
+	case []any:
+		b.WriteByte('[')
+		for i, item := range x {
+			if i > 0 {
+				b.WriteByte(',')
+			}
+			if err := writeCanonical(b, item); err != nil {
+				return err
+			}
+		}
+		b.WriteByte(']')
+	case map[string]any:
+		names := make([]string, 0, len(x))
+		for name := range x {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		b.WriteByte('{')
+		for i, name := range names {
+			if i > 0 {
+				b.WriteByte(',')
+			}
+			b.WriteString("s:")
+			b.WriteString(hex.EncodeToString([]byte(name)))
+			b.WriteByte('=')
+			if err := writeCanonical(b, x[name]); err != nil {
+				return err
+			}
+		}
+		b.WriteByte('}')
+	default:
+		return fmt.Errorf("no canonical form for a %T", v)
+	}
+	return nil
 }
 
 // strictCheck refuses bytes that are not one JSON value inside the strict
