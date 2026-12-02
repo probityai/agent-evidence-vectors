@@ -1,12 +1,11 @@
 package corpusreaders
 
 import (
-	"encoding/json"
 	"fmt"
+	"math/big"
 	"path/filepath"
 	"reflect"
 	"slices"
-	"strings"
 
 	"github.com/probityai/agent-evidence-vectors/internal/identifiers"
 )
@@ -59,13 +58,13 @@ type esVector struct {
 
 func (evidenceState) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v esVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -85,7 +84,8 @@ func esReadObject(caseDir, name string) (map[string]any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s cannot be read: %w", name, err)
 	}
-	value, err := decodeJSONNumbers(body)
+	var value any
+	err = strictDecode(body, &value)
 	if err != nil {
 		return nil, fmt.Errorf("%s does not parse: %w", name, err)
 	}
@@ -124,19 +124,13 @@ func esObservations(record map[string]any) map[string]any {
 }
 
 // esCount reads a JSON integer the way Python's json module does: a number with
-// no fraction and no exponent. A float, a bool or a string is not a count.
-func esCount(value any) (int64, bool) {
-	number, ok := value.(json.Number)
-	if !ok || strings.ContainsAny(string(number), ".eE") {
-		return 0, false
-	}
-	n, err := number.Int64()
-	return n, err == nil
-}
+// no fraction and no exponent, of any size. A float, a bool or a string is not a
+// count.
+func esCount(value any) (*big.Int, bool) { return pyInt(value) }
 
 func esIsCount(value any) bool {
 	n, ok := esCount(value)
-	return ok && n >= 0
+	return ok && n.Sign() >= 0
 }
 
 func esFlag(seen map[string]any, name string) bool {
@@ -146,7 +140,10 @@ func esFlag(seen map[string]any, name string) bool {
 
 // esDerive is the highest code whose entry condition the observations meet.
 func esDerive(seen map[string]any) string {
-	anomalies, _ := esCount(seen["anomaliesRecorded"])
+	anomalies, counted := esCount(seen["anomaliesRecorded"])
+	if !counted {
+		anomalies = new(big.Int)
+	}
 	threshold, declared := esCount(seen["changeThreshold"])
 	conditions := []struct {
 		code  string
@@ -157,8 +154,8 @@ func esDerive(seen map[string]any) string {
 		{"ES6", esFlag(seen, "scopeBounded") && esFlag(seen, "containmentVerified")},
 		{"ES5", esFlag(seen, "pathwayIdentified")},
 		{"ES4", esFlag(seen, "propagationObserved")},
-		{"ES3", declared && anomalies >= threshold},
-		{"ES2", anomalies >= 1},
+		{"ES3", declared && anomalies.Cmp(threshold) >= 0},
+		{"ES2", anomalies.Sign() > 0},
 		{"ES1", esFlag(seen, "coverageMeasured")},
 	}
 	for _, condition := range conditions {
@@ -187,7 +184,7 @@ func esMalformed(record map[string]any) bool {
 		return true
 	}
 	threshold, counted := esCount(seen["changeThreshold"])
-	if !esIsCount(seen["anomaliesRecorded"]) || (seen["changeThreshold"] != nil && (!counted || threshold < 1)) {
+	if !esIsCount(seen["anomaliesRecorded"]) || (seen["changeThreshold"] != nil && (!counted || threshold.Sign() < 1)) {
 		return true
 	}
 	for _, flag := range esFlags {
@@ -199,9 +196,9 @@ func esMalformed(record map[string]any) bool {
 }
 
 func esInconsistent(seen map[string]any) bool {
-	anomalies, _ := esCount(seen["anomaliesRecorded"])
+	anomalies, counted := esCount(seen["anomaliesRecorded"])
 	return (esFlag(seen, "pathwayIdentified") && !esFlag(seen, "propagationObserved")) ||
-		(esFlag(seen, "propagationObserved") && anomalies == 0) ||
+		(esFlag(seen, "propagationObserved") && (!counted || anomalies.Sign() == 0)) ||
 		(esFlag(seen, "containmentVerified") && !esFlag(seen, "containmentRecorded"))
 }
 

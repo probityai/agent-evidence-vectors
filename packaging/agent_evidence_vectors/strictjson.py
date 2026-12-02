@@ -35,7 +35,7 @@ The Go readers under ``corpusreaders/`` refuse the same bytes: ``strictProfile``
 ``corpusreaders/strictjson.go`` refuses text that is not UTF-8, a lone surrogate escape,
 nesting past the same depth, an integer past the same length and a number that overflows a
 double (``encoding/json`` with ``UseNumber`` keeps ``1e400`` as text and would not), and
-``strictUnmarshal`` there refuses a repeated member. One table,
+``strictDecode`` there refuses a repeated member. One table,
 ``corpusreaders/testdata/strict-json-profile.json``, holds both readers to the same answers.
 """
 
@@ -128,6 +128,15 @@ def _scalar(text: str) -> None:
             raise _refused("a string holds a lone surrogate") from None
 
 
+class _Pairs(list):  # type: ignore[type-arg]
+    """An object's members as the parser read them, in order and with any repeat kept, until
+    the whole text has met the profile and :func:`_objects` makes the object."""
+
+
+def _children(node: list[Any]) -> list[Any]:
+    return [value for _, value in node] if isinstance(node, _Pairs) else node
+
+
 def _refuse_outside_profile(value: Any) -> None:
     """Nesting past :data:`MAX_DEPTH` and a lone surrogate in any name or string, refused."""
     stack: list[tuple[Any, int]] = [(value, 1)]
@@ -135,14 +144,51 @@ def _refuse_outside_profile(value: Any) -> None:
         node, depth = stack.pop()
         if isinstance(node, str):
             _scalar(node)
-        elif isinstance(node, dict | list):
+        elif isinstance(node, list):
             if depth > MAX_DEPTH:
                 raise _refused(f"more than {MAX_DEPTH} arrays and objects open at once")
-            if isinstance(node, dict):
-                for key in node:
+            if isinstance(node, _Pairs):
+                for key, _ in node:
                     _scalar(key)
-            children = node.values() if isinstance(node, dict) else node
-            stack.extend((child, depth + 1) for child in children)
+            stack.extend((child, depth + 1) for child in _children(node))
+
+
+def _objects(value: Any, hook: Callable[[list[tuple[str, Any]]], Any] | None) -> Any:
+    """Every object in ``value`` made from its members, innermost first and in document order,
+    the order in which :mod:`json` itself calls an ``object_pairs_hook``.
+
+    A reader's own hook sees each object's members first, so a reader that names a repeated
+    member under a refusal of its own keeps it (as the Go readers built on the strict token
+    stream do); :func:`refuse_repeated` then refuses a repeat the hook let through. Every other
+    refusal of the profile has held for the whole text before any hook runs, as Go's
+    ``strictProfile`` scans the whole text before a reader reads a token.
+    """
+    if not isinstance(value, list):
+        return value
+    built: dict[int, Any] = {}
+
+    def made(node: Any) -> Any:
+        return built[id(node)] if isinstance(node, list) else node
+
+    stack = [(value, iter(_children(value)))]
+    while stack:
+        node, pending = stack[-1]
+        for child in pending:
+            if isinstance(child, list):
+                stack.append((child, iter(_children(child))))
+                break
+        else:
+            stack.pop()
+            if isinstance(node, _Pairs):
+                pairs = [(key, made(item)) for key, item in node]
+                if hook is None:
+                    built[id(node)] = refuse_repeated(pairs)
+                else:
+                    built[id(node)] = hook(pairs)
+                    refuse_repeated(pairs)
+            else:
+                built[id(node)] = [made(item) for item in node]
+    return built[id(value)]
 
 
 def _text(data: str | bytes | bytearray) -> str:
@@ -156,17 +202,27 @@ def _text(data: str | bytes | bytearray) -> str:
         raise NotStrictJson(f"not UTF-8 at byte {exc.start}: {exc.reason}", "", exc.start) from None
 
 
-def loads(data: str | bytes | bytearray, *, parse_float: Any = None, parse_int: Any = None) -> Any:
+def loads(
+    data: str | bytes | bytearray,
+    *,
+    parse_float: Any = None,
+    parse_int: Any = None,
+    object_pairs_hook: Callable[[list[tuple[str, Any]]], Any] | None = None,
+) -> Any:
     """Parse one JSON text, refusing what :mod:`json` lets through.
 
     ``parse_float`` and ``parse_int`` pass through for readers that keep numbers exact
-    (``decimal.Decimal``); the profile's refusals cannot be turned off.
+    (``decimal.Decimal``) or refuse a kind of number; ``object_pairs_hook`` passes through for a
+    reader that builds objects its own way or names a repeated member under its own refusal
+    (see :func:`_objects`). The profile's refusals cannot be turned off: a hook only runs on a
+    text the rest of the profile admits, and a repeated member the hook lets through is still
+    refused. An exception a reader's own hook raises reaches the reader unchanged.
     """
     text = _text(data)
     try:
         value = json.loads(
             text,
-            object_pairs_hook=refuse_repeated,
+            object_pairs_hook=_Pairs,
             parse_constant=refuse_constant,
             parse_float=_finite(parse_float),
             parse_int=_bounded(parse_int),
@@ -181,9 +237,9 @@ def loads(data: str | bytes | bytearray, *, parse_float: Any = None, parse_int: 
         raise NotStrictJson(str(exc) or type(exc).__name__, text, 0) from None
     try:
         _refuse_outside_profile(value)
+        return _objects(value, object_pairs_hook)
     except NotStrictJson as exc:
         raise NotStrictJson(exc.msg, text, 0) from None
-    return value
 
 
 def canonical(value: Any) -> str:

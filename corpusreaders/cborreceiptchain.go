@@ -87,7 +87,7 @@ type crcReceipt struct {
 
 func (cborReceiptChain) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest crcManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -99,7 +99,7 @@ func (cborReceiptChain) Judge(dir string, raw []byte) (*Result, error) {
 	}
 	for _, entry := range manifest.Vectors {
 		var v crcVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -257,11 +257,11 @@ func crcWire(line string, profile crcProfile) (string, bool) {
 		return line, true
 	}
 	var members map[string]json.RawMessage
-	if err := json.Unmarshal([]byte(line), &members); err != nil {
+	if err := strictDecode([]byte(line), &members); err != nil {
 		return "", false
 	}
 	var wire string
-	if err := json.Unmarshal(members[*profile.LineMember], &wire); err != nil {
+	if err := strictDecode(members[*profile.LineMember], &wire); err != nil {
 		return "", false
 	}
 	return wire, true

@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -43,9 +42,6 @@ const (
 	rrRB            = "revocation-boundary"
 	rrProfile       = "profiles/restoration-evidence.md"
 	rrBundleOK      = "bundle-consistent"
-	// rrMaxIntDigits is CPython's int-from-text limit: json.loads refuses an
-	// integer literal of more digits, so the Python checker reads it as malformed.
-	rrMaxIntDigits = 4300
 )
 
 var (
@@ -116,46 +112,24 @@ func rrSet(values ...string) map[string]bool {
 // --- strict JSON ------------------------------------------------------------------------
 
 // rrStrict parses what the Python checker's strict_json accepts: UTF-8, no
-// duplicate member at any depth, no NaN or Infinity, no lone surrogate, and no
-// integer literal past CPython's digit limit.
+// duplicate member at any depth, no NaN or Infinity, no lone surrogate, and
+// the strict profile's limits (newStrictTokenStream).
 func rrStrict(data []byte) (any, error) {
 	if !utf8.Valid(data) || a2aLoneSurrogate(data) {
 		return nil, errors.New("not UTF-8 text")
 	}
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
+	dec, err := newStrictTokenStream(data)
+	if err != nil {
+		return nil, err
+	}
 	value, err := cabDecode(dec)
 	if err != nil {
 		return nil, err
 	}
-	if _, extra := dec.Token(); !errors.Is(extra, io.EOF) {
+	if !dec.Ended() {
 		return nil, errors.New("trailing data")
 	}
-	if !rrDigitsWithinLimit(value) {
-		return nil, errors.New("an integer past the digit limit")
-	}
 	return value, nil
-}
-
-func rrDigitsWithinLimit(value any) bool {
-	switch v := value.(type) {
-	case json.Number:
-		text := strings.TrimPrefix(string(v), "-")
-		return strings.ContainsAny(text, ".eE") || len(text) <= rrMaxIntDigits
-	case []any:
-		for _, item := range v {
-			if !rrDigitsWithinLimit(item) {
-				return false
-			}
-		}
-	case map[string]any:
-		for _, item := range v {
-			if !rrDigitsWithinLimit(item) {
-				return false
-			}
-		}
-	}
-	return true
 }
 
 // --- value shapes -----------------------------------------------------------------------
@@ -287,14 +261,7 @@ func rrSha(value any) bool {
 // rrInt is the value of a JSON integer token, or nil for anything else: a token
 // with a fraction or an exponent is a Python float, and a bool is never a count.
 func rrInt(value any) *big.Int {
-	n, ok := value.(json.Number)
-	if !ok || strings.ContainsAny(string(n), ".eE") {
-		return nil
-	}
-	out, ok := new(big.Int).SetString(string(n), 10)
-	if !ok {
-		return nil
-	}
+	out, _ := pyInt(value)
 	return out
 }
 
@@ -1166,7 +1133,7 @@ type rrManifest struct {
 
 func (restartRecords) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest rrManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -1240,7 +1207,8 @@ func rrJudgeMember(dir string, v rrVector) []string {
 // it. The member file digests are checked against the files per member, so the
 // array is the one the generator hashed exactly when every member is intact.
 func rrCorpusDigest(raw []byte, declared string) string {
-	value, err := decodeJSONNumbers(raw)
+	var value any
+	err := strictDecode(raw, &value)
 	if err != nil {
 		return "MANIFEST.json does not parse: " + err.Error()
 	}

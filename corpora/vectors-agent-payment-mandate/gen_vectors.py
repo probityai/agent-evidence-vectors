@@ -356,8 +356,10 @@ def _base(
     rails: list[str] | None = None,
     issuer: str = "issuer-key-1",
     issued_at: str = "2026-11-01T09:00:00Z",
+    ceiling: int | None = None,
 ) -> dict[str, Any]:
     kind, merchant, currency, limit, scheme_rails = _SCHEME_TERMS[scheme]
+    limit = limit if ceiling is None else ceiling
     mandated = rails or scheme_rails
     spend = limit - 400 if amount is None else amount
     r: dict[str, Any] = {
@@ -478,6 +480,7 @@ BASES: dict[str, Callable[[], dict[str, Any]]] = {
     "vi": lambda: _base("mastercard-verifiable-intent-credential"),
     "spt": lambda: _base("stripe-shared-payment-token"),
     "limit": lambda: _base("ap2-cart-mandate", amount=12900),
+    "limit-2p53": lambda: _base("ap2-cart-mandate", amount=2**53, ceiling=2**53),
     "pack": lambda: _pack(spent_twice=False),
     "rotated": lambda: _base(
         "ap2-cart-mandate", issuer="issuer-key-rotated", issued_at="2026-10-20T09:00:00Z"
@@ -853,6 +856,22 @@ MEMBERS: tuple[tuple[str, str, Callable[[dict[str, Any]], Any] | None, str, str,
         "amount_over_limit",
         "one minor unit over the authorised ceiling",
         "authorized-ap2-cart",
+    ),
+    (
+        "authorized-at-exact-limit-2p53",
+        "limit-2p53",
+        None,
+        "",
+        "a charge of 2^53 minor units against a 2^53 ceiling is inside the mandate",
+        "",
+    ),
+    (
+        "charge-over-limit-2p53",
+        "limit-2p53",
+        _over_limit,
+        "amount_over_limit",
+        "2^53 + 1 minor units against a 2^53 ceiling: one over, though both read as the same double",
+        "authorized-at-exact-limit-2p53",
     ),
     (
         "charge-in-other-currency",

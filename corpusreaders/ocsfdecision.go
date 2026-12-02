@@ -77,7 +77,7 @@ type ocsfVector struct {
 
 func (ocsfDecision) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest ocsfManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -98,7 +98,7 @@ func (ocsfDecision) Judge(dir string, raw []byte) (*Result, error) {
 	var vectors []ocsfVector
 	for _, entry := range manifest.Vectors {
 		var v ocsfVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			find("a manifest row does not parse: %v", err)
 			continue
 		}
@@ -187,7 +187,7 @@ func ocsfSourceFindings(dir string, pinned ocsfSourceDoc) []string {
 		return append(out, fmt.Sprintf("source/SOURCE.json cannot be read: %v", err))
 	}
 	var doc ocsfSourceDoc
-	if err := json.Unmarshal(body, &doc); err != nil {
+	if err := strictDecode(body, &doc); err != nil {
 		return append(out, fmt.Sprintf("source/SOURCE.json does not parse: %v", err))
 	}
 	if doc.Repository != pinned.Repository || doc.Commit != pinned.Commit || doc.Path != pinned.Path {
@@ -276,7 +276,7 @@ func ocsfDimensionFindings(rep *ocsfReport, declared map[string]json.RawMessage)
 	for _, name := range names {
 		if name == "strict" {
 			var want map[string]string
-			if err := json.Unmarshal(declared[name], &want); err != nil {
+			if err := strictDecode(declared[name], &want); err != nil {
 				out = append(out, "strict: the declared dimensions are not an object of statuses")
 				continue
 			}
@@ -287,7 +287,7 @@ func ocsfDimensionFindings(rep *ocsfReport, declared map[string]json.RawMessage)
 			continue
 		}
 		var want string
-		if err := json.Unmarshal(declared[name], &want); err != nil {
+		if err := strictDecode(declared[name], &want); err != nil {
 			out = append(out, fmt.Sprintf("%s: the declared status is not a string", name))
 			continue
 		}

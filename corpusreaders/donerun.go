@@ -31,7 +31,7 @@ const (
 )
 
 // jsonZero is the exit status a completion claim holds each visible command to.
-var jsonZero any = json.Number("0")
+var jsonZero any = pyIntValue(0)
 
 func init() {
 	for _, suite := range []string{doneContractSuite, doneReceiptSuite, doneSpoofedSuite, doneTamperSuite, doneGraderSuite, doneProbesSuite} {
@@ -49,7 +49,7 @@ func doneEqual(a, b any) bool { return reflect.DeepEqual(a, b) }
 func normalize(value any) any {
 	raw, _ := json.Marshal(value)
 	var out any
-	_ = strictUnmarshal(raw, &out)
+	_ = strictDecode(raw, &out)
 	return out
 }
 
@@ -179,13 +179,13 @@ type doneVector struct {
 
 func (r doneReader) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v doneVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}

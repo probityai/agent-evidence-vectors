@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"math/big"
 	"sort"
 	"strconv"
 	"strings"
@@ -51,32 +50,44 @@ var (
 	errTooDeep        = fmt.Errorf("more than %d arrays and objects open at once", strictMaxDepth)
 	errLongInteger    = fmt.Errorf("an integer literal of more than %d digits", strictMaxIntegerDigits)
 	errNumberOverflow = errors.New("a number literal overflows a double")
+	errTrailingText   = errors.New("text after the JSON value")
 )
 
-// strictUnmarshal is json.Unmarshal for bytes a reader did not write: bytes
-// outside the strict profile are refused before they are decoded, so the Go and
-// Python rails never judge different readings of one record.
-func strictUnmarshal(data []byte, v any) error {
+// strictDecode is the one way a Go reader decodes bytes it did not write: the
+// strict profile first (strictCheck, a repeated member at any depth included),
+// then exactly one JSON value into v with every number an interface value holds
+// kept as json.Number, then nothing after it. json.Unmarshal reads a number into
+// an interface value as a float64, which refuses an integer the profile admits
+// (309 to 640 digits) and merges two integers CPython keeps apart (2^53 + 1 and
+// 2^53); a json.Number keeps the token, and pynumber.go reads it as CPython does.
+// strictdecode_lint_internal_test.go refuses every other decode in the package.
+func strictDecode(data []byte, v any) error {
 	if err := strictCheck(data); err != nil {
 		return err
 	}
-	return json.Unmarshal(data, v)
+	return decodeOneValue(data, v)
 }
 
-// strictUnmarshalExcept is strictUnmarshal for a top-level object whose member
+// StrictDecode is strictDecode for the commands under cmd/, which are other
+// packages: a command reads its own control input through the same profile and
+// the same decoder as every reader here.
+func StrictDecode(data []byte, v any) error { return strictDecode(data, v) }
+
+// strictDecodeExcept is strictDecode for a top-level object whose member
 // `except` is left unchecked for repeated members: a repeated member inside that
 // one value is named by a later rule of the reader, and refusing it here would
 // replace the named verdict with an unparsed envelope. A repeated member
 // anywhere else, the top level included, is still refused, and the rest of the
-// profile holds for the whole text.
-func strictUnmarshalExcept(body []byte, v any, except string) error {
+// profile holds for the whole text. A text whose top level is not an object has
+// no member to exempt and is read by strictDecode.
+func strictDecodeExcept(body []byte, v any, except string) error {
 	if err := strictProfile(body); err != nil {
 		return err
 	}
 	dec := json.NewDecoder(bytes.NewReader(body))
 	dec.UseNumber()
 	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
-		return json.Unmarshal(body, v)
+		return strictDecode(body, v)
 	}
 	seen := map[string]bool{}
 	for dec.More() {
@@ -99,7 +110,80 @@ func strictUnmarshalExcept(body []byte, v any, except string) error {
 			return err
 		}
 	}
-	return json.Unmarshal(body, v)
+	if _, err := dec.Token(); err != nil { // the closing brace
+		return err
+	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		return errTrailingText
+	}
+	return decodeOneValue(body, v)
+}
+
+// strictTokenStream is the token-level reader for a reader with a JSON parser of
+// its own (its own refusal codes, its own number domain, document order): the
+// whole text has met the strict profile's scan (strictProfile: UTF-8, no lone
+// surrogate escape, the depth bound, the integer length, no double overflow)
+// before the first token is read, and numbers are json.Number. Object members
+// are the parser's own: a parser built on this stream refuses a repeated member
+// under its own code (adParseObject, cabDecode, cjDecode, doneDecode,
+// teStrictObject), which a walk here would preempt, or its caller runs
+// strictCheck first (rceParse), or its text is a member of a record that
+// strictDecode already read whole (teConsumed, under scReadJSON).
+type strictTokenStream struct{ dec *json.Decoder }
+
+// newStrictTokenStream refuses a text the profile's scan refuses and otherwise
+// streams its tokens.
+func newStrictTokenStream(data []byte) (*strictTokenStream, error) {
+	if err := strictProfile(data); err != nil {
+		return nil, err
+	}
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	return &strictTokenStream{dec: dec}, nil
+}
+
+// Token is the next token, as (*json.Decoder).Token reads it.
+func (s *strictTokenStream) Token() (json.Token, error) { return s.dec.Token() }
+
+// More reports whether the current array or object has another element.
+func (s *strictTokenStream) More() bool { return s.dec.More() }
+
+// Decode reads the next value into v, numbers in interface values as json.Number.
+func (s *strictTokenStream) Decode(v any) error { return s.dec.Decode(v) }
+
+// Ended reports whether the text holds nothing after the tokens read so far.
+func (s *strictTokenStream) Ended() bool {
+	_, err := s.dec.Token()
+	return errors.Is(err, io.EOF)
+}
+
+// strictDecodePrefix reads the one JSON value text starts with into v, as
+// Python's raw_decode reads a value at an index: the value's own bytes meet the
+// strict profile and are decoded as strictDecode decodes them, and the bytes
+// after it are left to the caller. It returns how many bytes the value spans,
+// 0 when text does not start with one JSON value; a value that spans bytes but
+// meets a refusal of the profile returns its span and that refusal.
+func strictDecodePrefix(text []byte, v any) (int, error) {
+	dec := json.NewDecoder(bytes.NewReader(text))
+	var raw json.RawMessage
+	if err := dec.Decode(&raw); err != nil {
+		return 0, err
+	}
+	return int(dec.InputOffset()), strictDecode(raw, v)
+}
+
+// decodeOneValue decodes the one JSON value data holds into v, numbers held by
+// an interface value kept as json.Number, and refuses anything after it.
+func decodeOneValue(data []byte, v any) error {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	if err := dec.Decode(v); err != nil {
+		return err
+	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		return errTrailingText
+	}
+	return nil
 }
 
 // strictCanonical is the tagged, language-neutral form of a decoded value that
@@ -131,21 +215,18 @@ func writeCanonical(b *strings.Builder, v any) error {
 		b.WriteString("s:")
 		b.WriteString(hex.EncodeToString([]byte(x)))
 	case json.Number:
-		s := x.String()
-		if !strings.ContainsAny(s, ".eE") {
-			n, ok := new(big.Int).SetString(s, 10)
-			if !ok {
-				return fmt.Errorf("%q is not a JSON integer", s)
-			}
+		n, ok := pyNumber(x)
+		switch {
+		case !ok:
+			return errors.New("a json.Number that is not a JSON number")
+		case n.isInt:
 			b.WriteString("i:")
-			b.WriteString(n.String())
-			return nil
+			b.WriteString(n.i.String())
+		case math.IsInf(n.f, 0):
+			return errors.New("a JSON number that overflows a double")
+		default:
+			fmt.Fprintf(b, "d:%016x", math.Float64bits(n.f))
 		}
-		f, err := strconv.ParseFloat(s, 64)
-		if err != nil && !errors.Is(err, strconv.ErrRange) || math.IsInf(f, 0) {
-			return fmt.Errorf("%q is not a finite JSON number", s)
-		}
-		fmt.Fprintf(b, "d:%016x", math.Float64bits(f))
 	case []any:
 		b.WriteByte('[')
 		for i, item := range x {

@@ -41,15 +41,15 @@ func TestStrictProfileTable(t *testing.T) {
 		// json.RawMessage, so only the profile and the syntax decide: a reader's own
 		// target type (a float64 for a 640-digit integer) refuses for its own reasons.
 		var v json.RawMessage
-		_, numErr := decodeJSONNumbers(data)
+		numErr := strictDecode(data, new(any))
 		entry := map[string]error{
-			"strictUnmarshal":   strictUnmarshal(data, &v),
+			"strictUnmarshal":   strictDecode(data, &v),
 			"strictCheck":       strictCheck(data),
 			"decodeJSONNumbers": numErr,
 		}
 		if len(data) > 0 && data[0] == '{' {
 			var top json.RawMessage
-			entry["strictUnmarshalExcept"] = strictUnmarshalExcept(data, &top, "none")
+			entry["strictUnmarshalExcept"] = strictDecodeExcept(data, &top, "none")
 		}
 		for name, err := range entry {
 			if (err == nil) != c.Accepted {

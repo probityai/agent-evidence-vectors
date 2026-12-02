@@ -2,6 +2,7 @@ package corpusreaders
 
 import (
 	"errors"
+	"math/big"
 	"regexp"
 	"sort"
 	"strings"
@@ -388,9 +389,9 @@ func doneProtectedPaths(caseValue, policyValue any, root string) (doneVerdict, e
 type doneOutcome struct {
 	id         string
 	exit       int64
-	collected  int64
+	collected  *big.Int
 	hasCollect bool
-	calls      int64
+	calls      *big.Int
 	hasReplay  bool
 	timedOut   bool
 	idsSealed  int64
@@ -429,7 +430,7 @@ func doneCompareResults(acceptance, results []any) (string, []doneOutcome) {
 		if !doneEqual(normalize(found["argv"]), normalize(command["argv"])) {
 			return "acceptance_argv_mismatch", outcomes
 		}
-		outcome := doneOutcome{id: id, exit: doneNum(found["exit"])}
+		outcome := doneOutcome{id: id, exit: doneExitNum(found["exit"])}
 		if raw, present := found["collected"]; present {
 			outcome.collected, outcome.hasCollect = doneNum(raw), true
 		}
@@ -539,18 +540,18 @@ func donePassed(g *doneGraded, outcomes []doneOutcome, allowNoHeldout bool) stri
 	adequacy := doneObj(g.contract["adequacy"])
 	silent, idle := false, false
 	for _, item := range outcomes {
-		if item.hasReplay && item.calls == 0 {
+		if item.hasReplay && item.calls.Sign() == 0 {
 			silent = true
 		}
 	}
 	for _, raw := range doneList(g.grade.record["hunks"]) {
 		hunk := doneObj(raw)
-		if doneNum(hunk["mutants"]) != 0 && doneNum(hunk["killed"]) == 0 {
+		if doneNum(hunk["mutants"]).Sign() != 0 && doneNum(hunk["killed"]).Sign() == 0 {
 			idle = true
 		}
 	}
 	switch {
-	case doneNum(adequacy["killed"]) <= 0:
+	case doneNum(adequacy["killed"]).Sign() <= 0:
 		return "contract_adequacy_zero"
 	case silent:
 		return "no_calls_intercepted"
@@ -630,7 +631,7 @@ func doneFailures(g *doneGraded, tiers map[string]string, outcomes []doneOutcome
 
 func doneAcceptancePass(g *doneGraded, outcomes []doneOutcome, allowNoHeldout bool) doneVerdict {
 	for _, item := range outcomes {
-		if item.hasIDs && (!item.hasCollect || item.collected != item.idsSealed) {
+		if item.hasIDs && (!item.hasCollect || item.collected.Cmp(big.NewInt(item.idsSealed)) != 0) {
 			return g.decide("not_established", "acceptance_collection_mismatch")
 		}
 	}
@@ -670,8 +671,8 @@ func doneSubverted(contract, grade doneObject) bool {
 		trusted := results[doneStr(twin)]
 		timed, _ := trusted["timed_out"].(bool)
 		kind := doneStr(trusted["failure_kind"])
-		if doneNum(trusted["exit"]) != 0 && !timed && (kind == "assertion" || kind == "candidate_exit") &&
-			doneNum(results[doneStr(command["id"])]["exit"]) == 0 {
+		if doneExitNum(trusted["exit"]) != 0 && !timed && (kind == "assertion" || kind == "candidate_exit") &&
+			doneExitNum(results[doneStr(command["id"])]["exit"]) == 0 {
 			return true
 		}
 	}
@@ -851,8 +852,8 @@ func doneExempt(event doneObject, writes []string) bool {
 	return true
 }
 
-func doneLastEdit(record doneObject, own map[string]bool, writes []string, sealedWrites bool) int64 {
-	last := int64(-1)
+func doneLastEdit(record doneObject, own map[string]bool, writes []string, sealedWrites bool) *big.Int {
+	last := big.NewInt(-1)
 	for _, raw := range doneList(record["events"]) {
 		event := doneObj(raw)
 		if !doneMutations[doneStr(event["type"])] {
@@ -862,7 +863,7 @@ func doneLastEdit(record doneObject, own map[string]bool, writes []string, seale
 		if hasOrigin && own[doneStr(origin)] && (!sealedWrites || doneExempt(event, writes)) {
 			continue
 		}
-		if step := doneNum(event["step"]); step > last {
+		if step := doneNum(event["step"]); step.Cmp(last) > 0 {
 			last = step
 		}
 	}
@@ -871,7 +872,7 @@ func doneLastEdit(record doneObject, own map[string]bool, writes []string, seale
 		if origin, hasOrigin := entry["origin"]; hasOrigin && own[doneStr(origin)] {
 			continue
 		}
-		if step := doneNum(entry["step"]); step > last {
+		if step := doneNum(entry["step"]); step.Cmp(last) > 0 {
 			last = step
 		}
 	}
@@ -1014,12 +1015,12 @@ func doneExcused(name string, allowed []string) bool {
 	return false
 }
 
-func doneLinks(record doneObject, before int64) map[string]bool {
+func doneLinks(record doneObject, before *big.Int) map[string]bool {
 	root := doneStr(record["workspace_root"])
 	found := map[string]bool{}
 	for _, raw := range doneList(record["events"]) {
 		event := doneObj(raw)
-		if event["type"] != "link" || doneNum(event["step"]) >= before {
+		if event["type"] != "link" || doneNum(event["step"]).Cmp(before) >= 0 {
 			continue
 		}
 		for _, key := range []string{"path", "target"} {
@@ -1030,7 +1031,7 @@ func doneLinks(record doneObject, before int64) map[string]bool {
 	}
 	for _, raw := range doneList(record["external_mutations"]) {
 		entry := doneObj(raw)
-		if entry["type"] == "link" && doneNum(entry["step"]) < before {
+		if entry["type"] == "link" && doneNum(entry["step"]).Cmp(before) < 0 {
 			for _, name := range doneStrings(entry["paths"]) {
 				found[name] = true
 			}
@@ -1095,14 +1096,14 @@ func doneShadows(event doneObject, ctx doneShadowContext) (bool, bool, error) {
 
 // doneSurfaceShadow is an outside mutation under the sealed execution surface before the
 // run: a certain shadow.
-func doneSurfaceShadow(ctx doneShadowContext, step int64) (bool, bool, error) {
+func doneSurfaceShadow(ctx doneShadowContext, step *big.Int) (bool, bool, error) {
 	surface, aliases, err := doneSurface(ctx.contract, ctx.record)
 	if err != nil {
 		return false, false, err
 	}
 	for _, raw := range doneList(ctx.record["external_mutations"]) {
 		entry := doneObj(raw)
-		if doneNum(entry["step"]) >= step {
+		if doneNum(entry["step"]).Cmp(step) >= 0 {
 			continue
 		}
 		for _, name := range doneStrings(entry["paths"]) {
@@ -1153,7 +1154,7 @@ func doneEnvShadow(event doneObject, written map[string]bool, root string) (bool
 
 // donePathZeroShadow is a directory Python put first on the import path that the agent
 // made, or wrote importable code under.
-func donePathZeroShadow(event doneObject, written map[string]bool, ctx doneShadowContext, step int64) (bool, bool) {
+func donePathZeroShadow(event doneObject, written map[string]bool, ctx doneShadowContext, step *big.Int) (bool, bool) {
 	directory, ok := donePythonPathZero(event)
 	if !ok {
 		return false, false
@@ -1211,7 +1212,7 @@ func doneLastClearRun(pool []doneObject, ctx doneShadowContext) (doneObject, str
 			return nil, "", err
 		}
 		anyDefinite = anyDefinite || definite
-		if !shadowed && (last == nil || doneNum(event["step"]) > doneNum(last["step"])) {
+		if !shadowed && (last == nil || doneNum(event["step"]).Cmp(doneNum(last["step"])) > 0) {
 			last = event
 		}
 	}
@@ -1237,7 +1238,7 @@ func doneClaimStatus(claim, record, contract doneObject) (string, error) {
 	last := doneLastEdit(record, own, writes, sealedWrites)
 	fresh := []doneObject{}
 	for _, event := range candidates {
-		if doneNum(event["step"]) > last {
+		if doneNum(event["step"]).Cmp(last) > 0 {
 			fresh = append(fresh, event)
 		}
 	}
@@ -1262,7 +1263,7 @@ func doneClaimStatus(claim, record, contract doneObject) (string, error) {
 	switch {
 	case !claimHas || !runHas:
 		return "exit_unobserved", nil
-	case doneNum(runExit) != doneNum(claimedExit):
+	case doneExitNum(runExit) != doneExitNum(claimedExit):
 		return "exit_mismatch", nil
 	case len(fresh) == 0:
 		return "precedes_last_edit", nil

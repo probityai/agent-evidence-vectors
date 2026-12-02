@@ -2,7 +2,9 @@ package corpusreaders
 
 import (
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
+	"math/big"
 	"path"
 	"strconv"
 	"strings"
@@ -96,7 +98,7 @@ type anchorWitness struct {
 
 func (a anchorStream) Judge(dir string, raw []byte) (*Result, error) {
 	var m anchorManifest
-	if err := strictUnmarshal(raw, &m); err != nil {
+	if err := strictDecode(raw, &m); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -186,7 +188,8 @@ func (a anchorStream) judgeMember(dir string, m *anchorManifest, v anchorVector,
 	// The identifier is a digest over the member's own three files, so an edit
 	// to any one of them without regenerating leaves a name describing bytes
 	// that are no longer there.
-	witnessValue, err := decodeJSONNumbers(witnessRaw)
+	var witnessValue any
+	err = strictDecode(witnessRaw, &witnessValue)
 	if err != nil {
 		out.Findings = append(out.Findings, "the witness file does not parse: "+err.Error())
 		return
@@ -204,7 +207,7 @@ func (a anchorStream) judgeMember(dir string, m *anchorManifest, v anchorVector,
 	checkAnchorExpectation(v, out)
 
 	var witness anchorWitness
-	if err := strictUnmarshal(witnessRaw, &witness); err != nil {
+	if err := strictDecode(witnessRaw, &witness); err != nil {
 		out.Findings = append(out.Findings, "the witness file does not parse as a witness: "+err.Error())
 		return
 	}
@@ -306,12 +309,15 @@ func splitStreamLines(raw []byte) [][]byte {
 
 func checkSeparatorMember(dir string, v anchorVector, stream []byte, out *Member) {
 	codepoint, _ := v.Properties["insertedCodepoint"].(string)
-	offsetValue, ok := v.Properties["insertedAtByteOffset"].(float64)
+	offsetValue, ok := pyInt(v.Properties["insertedAtByteOffset"])
 	if !ok || !strings.HasPrefix(codepoint, "U+") {
 		out.Findings = append(out.Findings, "declares no readable inserted code point and offset")
 		return
 	}
-	offset := int(offsetValue)
+	offset := -1 // an offset past the stream carries nothing there
+	if offsetValue.IsInt64() && offsetValue.Int64() <= int64(len(stream)) {
+		offset = int(offsetValue.Int64())
+	}
 	value, err := strconv.ParseInt(codepoint[2:], 16, 32)
 	if err != nil {
 		out.Findings = append(out.Findings, "declares an unparseable code point "+codepoint)
@@ -321,7 +327,7 @@ func checkSeparatorMember(dir string, v anchorVector, stream []byte, out *Member
 	if offset < 0 || offset+len(encoded) > len(stream) ||
 		string(stream[offset:offset+len(encoded)]) != string(encoded) {
 		out.Findings = append(out.Findings, fmt.Sprintf(
-			"declares %s at byte %d and does not carry it there", codepoint, offset))
+			"declares %s at byte %d and does not carry it there", codepoint, offsetValue))
 		return
 	}
 	if rune(value) == '\n' {
@@ -374,18 +380,18 @@ func checkSidecarCoverage(v anchorVector, stream, sidecarRaw []byte, out *Member
 	var sidecar struct {
 		LineSha256 []string `json:"line_sha256"`
 	}
-	if err := strictUnmarshal(sidecarRaw, &sidecar); err != nil {
+	if err := strictDecode(sidecarRaw, &sidecar); err != nil {
 		out.Findings = append(out.Findings, "the sidecar does not parse: "+err.Error())
 		return
 	}
 	entries, lines := len(sidecar.LineSha256), len(splitStreamLines(stream))
-	if declared, ok := v.Properties["sidecarEntries"].(float64); ok && int(declared) != entries {
+	if declared := v.Properties["sidecarEntries"]; pyIsNumber(declared) && !pyEqual(declared, json.Number(strconv.Itoa(entries))) {
 		out.Findings = append(out.Findings, fmt.Sprintf(
-			"declares %d sidecar entries and carries %d", int(declared), entries))
+			"declares %v sidecar entries and carries %d", declared, entries))
 	}
-	if declared, ok := v.Properties["streamLines"].(float64); ok && int(declared) != lines {
+	if declared := v.Properties["streamLines"]; pyIsNumber(declared) && !pyEqual(declared, json.Number(strconv.Itoa(lines))) {
 		out.Findings = append(out.Findings, fmt.Sprintf(
-			"declares %d lines and carries %d", int(declared), lines))
+			"declares %v lines and carries %d", declared, lines))
 	}
 	if v.Kind == "reject" && entries >= lines {
 		out.Findings = append(out.Findings,
@@ -404,7 +410,7 @@ func checkBooleanField(v anchorVector, stream []byte, out *Member) {
 	found := false
 	for _, line := range splitStreamLines(stream) {
 		var row map[string]any
-		if strictUnmarshal(line, &row) != nil {
+		if strictDecode(line, &row) != nil {
 			continue
 		}
 		attestation, ok := row["attestation"].(map[string]any)
@@ -452,8 +458,8 @@ func checkReachability(v anchorVector, stream []byte, witness *anchorWitness, ou
 			"declares witness commit %s and the stream does not name it", shortCommit(commit)))
 	}
 	if v.Kind == "reject" {
-		forged, _ := v.Properties["forgedRowsInsidePrefix"].(float64)
-		if int(forged) < 1 {
+		forged, isNumber := pyNumber(v.Properties["forgedRowsInsidePrefix"])
+		if !isNumber || pyLess(forged, pyNum{isInt: true, i: big.NewInt(1)}) {
 			out.Findings = append(out.Findings,
 				"is the unreachable-witness reject member and forges nothing inside the prefix")
 		}
@@ -472,7 +478,7 @@ func checkEventCollision(v anchorVector, stream []byte, out *Member) {
 	collides := false
 	for _, line := range splitStreamLines(stream) {
 		var row map[string]any
-		if strictUnmarshal(line, &row) != nil {
+		if strictDecode(line, &row) != nil {
 			continue
 		}
 		if _, hasEvent := row["event"]; !hasEvent {
@@ -496,7 +502,7 @@ func checkRuleVersion(v anchorVector, stream []byte, out *Member) {
 	seen := map[string]bool{}
 	for _, line := range splitStreamLines(stream) {
 		var row map[string]any
-		if strictUnmarshal(line, &row) != nil {
+		if strictDecode(line, &row) != nil {
 			continue
 		}
 		if value, present := row["rule_version"]; present {
@@ -534,7 +540,7 @@ func checkBindingRepo(v anchorVector, stream []byte, out *Member) {
 	var found []string
 	for _, line := range splitStreamLines(stream) {
 		var row map[string]any
-		if strictUnmarshal(line, &row) != nil {
+		if strictDecode(line, &row) != nil {
 			continue
 		}
 		attestation, ok := row["attestation"].(map[string]any)
@@ -565,10 +571,10 @@ func checkDefaultBranch(v anchorVector, witness *anchorWitness, out *Member) {
 		return
 	}
 	measured := len(splitStreamLines(branch))
-	declared, _ := v.Properties["defaultBranchLines"].(float64)
-	if measured != int(declared) {
+	declared := v.Properties["defaultBranchLines"]
+	if !pyEqual(declared, json.Number(strconv.Itoa(measured))) {
 		out.Findings = append(out.Findings, fmt.Sprintf(
-			"declares a default branch of %d lines and carries %d", int(declared), measured))
+			"declares a default branch of %v lines and carries %d", declared, measured))
 	}
 }
 

@@ -34,7 +34,8 @@ func TestVerificationFeePayloads(t *testing.T) {
 			t.Fatal(err)
 		}
 		got := rlExpected{Decision: "rejected", Reason: c.malformed}
-		if record, err := decodeJSONNumbers(body); err == nil {
+		var record any
+		if err := strictDecode(body, &record); err == nil {
 			got = c.decide(record)
 		}
 		if got.Decision+"/"+got.Reason != want {
@@ -86,7 +87,8 @@ func vfFeeIsMerchantOn(t *testing.T, network any) any {
 	if err != nil {
 		t.Fatal(err)
 	}
-	record, err := decodeJSONNumbers(body)
+	var record any
+	err = strictDecode(body, &record)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,7 +97,8 @@ func vfFeeIsMerchantOn(t *testing.T, network any) any {
 		if err != nil {
 			t.Fatal(err)
 		}
-		out, err := decodeJSONNumbers(raw)
+		var out any
+		err = strictDecode(raw, &out)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -145,7 +148,8 @@ func TestVFFeeNetworkIsAnEVMChainOrMalformed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	table, err := decodeJSONNumbers(raw)
+	var table any
+	err = strictDecode(raw, &table)
 	if err != nil {
 		t.Fatal(err)
 	}

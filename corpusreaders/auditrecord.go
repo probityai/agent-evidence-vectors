@@ -1,7 +1,6 @@
 package corpusreaders
 
 import (
-	"bytes"
 	"crypto/ed25519"
 	"crypto/sha1" // #nosec G505 -- the git empty-tree object name under sha1 is a published constant, not a MAC
 	"encoding/base64"
@@ -12,7 +11,6 @@ import (
 	"math"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
@@ -412,7 +410,7 @@ func arDepth(value any) int {
 func arWrittenAsFloat(v any) bool {
 	switch t := v.(type) {
 	case json.Number:
-		return strings.ContainsAny(string(t), ".eE")
+		return !pyIsInt(t)
 	case map[string]any:
 		for _, e := range t {
 			if arWrittenAsFloat(e) {
@@ -447,10 +445,8 @@ func arParse(payload []byte) ([]byte, map[string]any, error) {
 		}
 		return nil, nil, arRefuse("not-parseable")
 	}
-	dec := json.NewDecoder(bytes.NewReader(payload))
-	dec.UseNumber()
 	var value any
-	if err := dec.Decode(&value); err != nil {
+	if err := strictDecode(payload, &value); err != nil {
 		return nil, nil, arRefuse("not-parseable")
 	}
 	if arDepth(value) > arMaxDepth {
@@ -489,7 +485,7 @@ func arVerify(raw []byte, predicateType, observerKey, disabled string) arReport 
 			Sig string `json:"sig"`
 		} `json:"signatures"`
 	}
-	if err := aee.CheckIJSON(raw); err != nil || strictUnmarshal(raw, &envelope) != nil ||
+	if err := aee.CheckIJSON(raw); err != nil || strictDecode(raw, &envelope) != nil ||
 		envelope.PayloadType != arPayloadType {
 		return arReport{verdict: "malformed", code: "envelope-unreadable"}
 	}
@@ -724,12 +720,8 @@ func arRuleVocabularies(s *arState) error {
 // arMaxAge reads an entry's maxAge: a non-negative integer, never a string,
 // a fraction or a negative number.
 func arMaxAge(value any) (int64, bool) {
-	number, ok := value.(json.Number)
-	if !ok {
-		return 0, false
-	}
-	parsed, err := strconv.ParseInt(number.String(), 10, 64)
-	if err != nil || parsed < 0 {
+	parsed, ok := pyInt64(value)
+	if !ok || parsed < 0 {
 		return 0, false
 	}
 	return parsed, true
@@ -1288,7 +1280,7 @@ func (auditRecord) Judge(dir string, raw []byte) (*Result, error) {
 // shown to be load bearing.
 func arJudge(dir string, raw []byte, scoreProposed func(arVector) bool) (*Result, error) {
 	var manifest arManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}

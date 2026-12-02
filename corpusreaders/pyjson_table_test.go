@@ -141,7 +141,7 @@ func TestPythonCompactJSONAgreesWithTheSharedTable(t *testing.T) {
 // TestNumberTruthAgreesWithTheSharedTable: a Python reader tests the truth of
 // the value it parsed, so -0, 0.0 and a token too small for a double are false
 // there. The Go readers compared the token's text with "0" and read them as
-// true; jsonNumberIsZero reads the value, and the table's answers are CPython's.
+// true; pyIsZero reads the value, and the table's answers are CPython's.
 func TestNumberTruthAgreesWithTheSharedTable(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("testdata", "json-encodings.json"))
 	if err != nil {
@@ -160,8 +160,8 @@ func TestNumberTruthAgreesWithTheSharedTable(t *testing.T) {
 		t.Fatal("the shared table holds no number-truth tokens")
 	}
 	for _, row := range table.Truth {
-		if got := jsonNumberIsZero(json.Number(row.Token)); got != row.Falsy {
-			t.Errorf("%s: CPython reads it as false=%t, jsonNumberIsZero says %t", row.Token, row.Falsy, got)
+		if got := pyIsZero(json.Number(row.Token)); got != row.Falsy {
+			t.Errorf("%s: CPython reads it as false=%t, pyIsZero says %t", row.Token, row.Falsy, got)
 		}
 		if got := moTruthy(json.Number(row.Token)); got == row.Falsy {
 			t.Errorf("%s: the mcp-owasp reader's truth test says %t, CPython's bool says %t", row.Token, got, !row.Falsy)

@@ -77,7 +77,7 @@ var apFields = []string{
 
 func (agenticProcess) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -85,7 +85,7 @@ func (agenticProcess) Judge(dir string, raw []byte) (*Result, error) {
 	var vectors []apVector
 	for _, entry := range manifest.Vectors {
 		var v apVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -144,7 +144,7 @@ func apVerify(envelope []byte, policy apPolicy) *apRefusal {
 		return r
 	}
 	var payload any
-	if strictUnmarshal(body, &payload) != nil {
+	if strictDecode(body, &payload) != nil {
 		payload = nil
 	}
 	statement, isObj := payload.(map[string]any)
@@ -170,7 +170,7 @@ func apParse(envelope []byte) (string, []byte, []caSig, bool) {
 		return "", nil, nil, false
 	}
 	var doc map[string]any
-	if strictUnmarshal(envelope, &doc) != nil || doc == nil {
+	if strictDecode(envelope, &doc) != nil || doc == nil {
 		return "", nil, nil, false
 	}
 	payloadType, ok := doc["payloadType"].(string)

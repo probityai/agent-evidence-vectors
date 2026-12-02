@@ -393,7 +393,7 @@ func ocsfLink(before, rec *ocsfRecord, chainUID string, t *ocsfTally) {
 	if stated, _ := before.fingerprint(); prevFP != stated {
 		t.fail("record %d: prev_event.fingerprint is not the fingerprint of %s (record %d)", rec.index, prevUID, before.index)
 	}
-	if !pyEqual(prev["type_uid"], before.doc["type_uid"]) {
+	if !ocsfEqual(prev["type_uid"], before.doc["type_uid"]) {
 		t.fail("record %d: prev_event.type_uid is %v, and %s is type %v", rec.index, prev["type_uid"], prevUID, before.doc["type_uid"])
 	}
 	if got := ocsfChainUID(before); got != chainUID {
@@ -569,7 +569,7 @@ func ocsfTailChain(chain ocsfChain, heads map[string]map[string]any, t *ocsfTall
 	var matches []*ocsfRecord
 	for _, seg := range chain.segs {
 		for _, rec := range seg {
-			if pyEqual(ocsfUIDOf(rec), held["uid"]) {
+			if ocsfEqual(ocsfUIDOf(rec), held["uid"]) {
 				matches = append(matches, rec)
 			}
 		}
@@ -587,7 +587,7 @@ func ocsfTailChain(chain ocsfChain, heads map[string]map[string]any, t *ocsfTall
 			lost = fmt.Sprintf(": %s record%s after seq %s are missing", new(big.Int).Sub(b, a), plural, a)
 		}
 		t.fail("chain %s: the head the relying party holds, %v, is not supplied%s", chain.uid, held["uid"], lost)
-	case !pyEqual(ocsfFingerprintOf(matches[0]), held["fingerprint"]):
+	case !ocsfEqual(ocsfFingerprintOf(matches[0]), held["fingerprint"]):
 		t.fail("chain %s: record %d has the head's uid and another fingerprint", chain.uid, matches[0].index)
 	case matches[0] != last:
 		t.skip("chain %s: records after the head %v are not anchored by it", chain.uid, held["uid"])

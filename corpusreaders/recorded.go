@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"math/big"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -74,18 +75,16 @@ func recordedBlockID(header []byte) string {
 }
 
 // recordedPointer is the integer an RFC 6901 pointer names in a JSON subject.
-func recordedPointer(subject []byte, pointer string) (int64, bool) {
+func recordedPointer(subject []byte, pointer string) (*big.Int, bool) {
 	if !strings.HasPrefix(pointer, "/") {
-		return 0, false
+		return nil, false
 	}
 	if strictCheck(subject) != nil {
-		return 0, false
+		return nil, false
 	}
-	decoder := json.NewDecoder(bytes.NewReader(subject))
-	decoder.UseNumber()
 	var doc any
-	if err := decoder.Decode(&doc); err != nil {
-		return 0, false
+	if err := strictDecode(subject, &doc); err != nil {
+		return nil, false
 	}
 	for _, token := range strings.Split(pointer[1:], "/") {
 		token = strings.ReplaceAll(strings.ReplaceAll(token, "~1", "/"), "~0", "~")
@@ -93,25 +92,20 @@ func recordedPointer(subject []byte, pointer string) (int64, bool) {
 		case map[string]any:
 			next, ok := node[token]
 			if !ok {
-				return 0, false
+				return nil, false
 			}
 			doc = next
 		case []any:
 			index, err := strconv.Atoi(token)
 			if err != nil || index < 0 || index >= len(node) || strconv.Itoa(index) != token {
-				return 0, false
+				return nil, false
 			}
 			doc = node[index]
 		default:
-			return 0, false
+			return nil, false
 		}
 	}
-	number, ok := doc.(json.Number)
-	if !ok || strings.ContainsAny(number.String(), ".eE") {
-		return 0, false
-	}
-	value, err := number.Int64()
-	return value, err == nil
+	return pyInt(doc)
 }
 
 // recordedAnchorCodes is what an opentimestamps-bitcoin-header binding adds.
@@ -147,7 +141,7 @@ func recordedTimeCodes(b recordedBinding, subject, header []byte) (codes []strin
 		if !found {
 			return nil, false
 		}
-		if seen >= 0 && uint64(seen) >= *b.Block.Height {
+		if seen.Cmp(new(big.Int).SetUint64(*b.Block.Height)) >= 0 {
 			codes = append(codes, "anchor-not-after-seen")
 		}
 	}
@@ -157,7 +151,7 @@ func recordedTimeCodes(b recordedBinding, subject, header []byte) (codes []strin
 			return nil, false
 		}
 		seconds := int64(header[68]) | int64(header[69])<<8 | int64(header[70])<<16 | int64(header[71])<<24
-		if stated > seconds+recordedOTSTolerance {
+		if stated.Cmp(big.NewInt(seconds+recordedOTSTolerance)) > 0 {
 			codes = append(codes, "stated-after-anchor")
 		}
 	}
@@ -376,15 +370,16 @@ func (recordedSets) Judge(dir string, manifest []byte) (*Result, error) {
 		CorpusDigest string          `json:"corpusDigest"`
 		Vectors      json.RawMessage `json:"vectors"`
 	}
-	if err := strictUnmarshal(manifest, &head); err != nil {
+	if err := strictDecode(manifest, &head); err != nil {
 		return nil, err
 	}
 	var entries []recordedEntry
-	if err := strictUnmarshal(head.Vectors, &entries); err != nil {
+	if err := strictDecode(head.Vectors, &entries); err != nil {
 		return nil, err
 	}
 	result := &Result{}
-	generic, err := decodeJSONNumbers(head.Vectors)
+	var generic any
+	err := strictDecode(head.Vectors, &generic)
 	if err != nil {
 		return nil, err
 	}

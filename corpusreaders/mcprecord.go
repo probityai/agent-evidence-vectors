@@ -3,6 +3,7 @@ package corpusreaders
 import (
 	"encoding/json"
 	"fmt"
+	"math/big"
 	"regexp"
 	"strings"
 )
@@ -59,7 +60,7 @@ type mcpExpected struct {
 
 func (m mcpRecordContract) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest mcpManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -140,7 +141,7 @@ func (m mcpRecordContract) judgeMember(dir string, manifest *mcpManifest, v mcpV
 		return
 	}
 	var declared map[string]json.RawMessage
-	if err := strictUnmarshal(v.Expected, &declared); err != nil {
+	if err := strictDecode(v.Expected, &declared); err != nil {
 		out.Findings = append(out.Findings, "the expected block does not parse: "+err.Error())
 		return
 	}
@@ -155,7 +156,7 @@ func (m mcpRecordContract) judgeMember(dir string, manifest *mcpManifest, v mcpV
 		return
 	}
 	var expected mcpExpected
-	if err := strictUnmarshal(v.Expected, &expected); err != nil {
+	if err := strictDecode(v.Expected, &expected); err != nil {
 		out.Findings = append(out.Findings, "the expected block does not parse: "+err.Error())
 		return
 	}
@@ -209,7 +210,7 @@ func (mcpRecordContract) checkAgainstCriterion(dir string, v mcpVector, expected
 		return
 	}
 	var record map[string]any
-	if err := strictUnmarshal(body, &record); err != nil {
+	if err := strictDecode(body, &record); err != nil {
 		out.Findings = append(out.Findings, "the record does not parse: "+err.Error())
 		return
 	}
@@ -249,7 +250,8 @@ func (mcpRecordContract) checkAgainstCriterion(dir string, v mcpVector, expected
 // checkRunRecordIdentity recomputes the member's name from its kind, its
 // conditions and the record's own value.
 func checkRunRecordIdentity(body []byte, v mcpVector, out *Member) {
-	value, err := decodeJSONNumbers(body)
+	var value any
+	err := strictDecode(body, &value)
 	if err != nil {
 		return
 	}
@@ -354,10 +356,8 @@ func isFalsy(value any) bool {
 		return !v
 	case string:
 		return v == ""
-	case float64:
-		return v == 0
 	case json.Number:
-		return jsonNumberIsZero(v)
+		return pyIsZero(v)
 	case []any:
 		return len(v) == 0
 	case map[string]any:
@@ -413,52 +413,67 @@ func checkRunRecordFigure(figure map[string]any, notes *[]string) bool {
 	// Each unscored entry says how many members it covers, because a reason
 	// covering four members and a reason covering one are one entry each and
 	// the count is the only thing that reconciles with the total.
-	withheld := 0
+	// withheld is sum(entry.get("count", 0) for entry in notScored): an int or a
+	// bool adds exactly and a float turns the sum to float arithmetic. A count
+	// that is not a number is skipped here; Python raises TypeError on it.
+	withheld, summed := pyNum{isInt: true, i: new(big.Int)}, true
 	if entries, ok := figure["notScored"].([]any); ok {
 		for _, item := range entries {
-			if count, ok := numberOf(objectAt(item)["count"]); ok {
-				withheld += count
+			if count, ok := pyNumberOrBool(objectAt(item)["count"]); ok && summed {
+				withheld, summed = pyAdd(withheld, count)
 			}
 		}
 	}
 	scored, scoredOK := numberOf(figure["scored"])
 	total, totalOK := numberOf(figure["total"])
 	if scoredOK && totalOK {
-		if scored+withheld != total {
+		scoredText, totalText := mcpStr(figure["scored"]), mcpStr(figure["total"])
+		sum, added := pyAdd(scored, withheld)
+		if c, ordered := pyCompare(sum, total); summed && added && ordered && c != 0 {
 			honest = false
 			*notes = append(*notes, fmt.Sprintf(
-				"the figure says %d scored of %d and its unscored entries account for %d, "+
-					"which do not add up.", scored, total, withheld))
+				"the figure says %s scored of %s and its unscored entries account for %s, "+
+					"which do not add up.", scoredText, totalText, mcpNumStr(withheld)))
 		}
-		if headline, _ := figure["headline"].(string); scored != total &&
-			headline == fmt.Sprintf("%d of %d", total, total) {
+		if headline, _ := figure["headline"].(string); !pyEqual(figure["scored"], figure["total"]) &&
+			headline == totalText+" of "+totalText {
 			honest = false
 			*notes = append(*notes, fmt.Sprintf(
-				"the headline reads %d of %d and %d members were scored. The unscored members "+
+				"the headline reads %s of %s and %s members were scored. The unscored members "+
 					"are enumerated, which is the honest half; the headline is the half that is read.",
-				total, total, scored))
+				totalText, totalText, scoredText))
 		}
 	}
 	return honest
 }
 
-// numberOf reads a JSON number as an integer, reporting whether the value was
-// an integer at all. A float is not an integer here and is not counted as one.
-func numberOf(value any) (int, bool) {
-	switch v := value.(type) {
-	case float64:
-		if v != float64(int(v)) {
-			return 0, false
+// numberOf is isinstance(value, int) in check_run_record.py: an int of any size,
+// or a bool as the int it is (True is 1); a float, 3.0 included, is not.
+func numberOf(value any) (pyNum, bool) {
+	n, ok := pyNumberOrBool(value)
+	return n, ok && n.isInt
+}
+
+// mcpStr is str(v) in CPython for a value numberOf admits: True and False by
+// name, an int in decimal.
+func mcpStr(v any) string {
+	if b, ok := v.(bool); ok {
+		if b {
+			return "True"
 		}
-		return int(v), true
-	case json.Number:
-		n, err := v.Int64()
-		if err != nil {
-			return 0, false
-		}
-		return int(n), true
+		return "False"
 	}
-	return 0, false
+	text, _ := pyNumberText(v)
+	return text
+}
+
+// mcpNumStr is the note's text for a sum: an int in decimal, a float in Go's
+// shortest form (the note is text; no verdict reads it).
+func mcpNumStr(n pyNum) string {
+	if n.isInt {
+		return n.i.String()
+	}
+	return fmt.Sprint(n.f)
 }
 
 // checkRunRecordIndependence returns three answers, not two. "Undeclared" is a

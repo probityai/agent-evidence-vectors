@@ -2,6 +2,7 @@ package corpusreaders
 
 import (
 	"fmt"
+	"math/big"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -86,10 +87,10 @@ type abRecord struct {
 	Transitions []abTransition    `json:"transitions"`
 	Effects     map[string]string `json:"effectRegistry"`
 	Release     struct {
-		FirstServedAt string  `json:"firstServedAt"`
-		LastServedAt  string  `json:"lastServedAt"`
-		GraceSeconds  float64 `json:"graceSeconds"`
-		Lookup        string  `json:"lookup"`
+		FirstServedAt string `json:"firstServedAt"`
+		LastServedAt  string `json:"lastServedAt"`
+		GraceSeconds  any    `json:"graceSeconds"`
+		Lookup        string `json:"lookup"`
 	} `json:"policyRelease"`
 }
 
@@ -110,13 +111,13 @@ var abBoundFields = []string{"event", "payloadSha256", "phase", "principal", "ta
 
 func (approvalBinding) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v abVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -273,7 +274,7 @@ func abDecide(r abRecord, matches bool) (scDecision, error) {
 	usedAt := clock.at(r.Use["usedAt"])
 	issued, expires := clock.at(abField(r, "issuedAt")), clock.at(abField(r, "expiresAt"))
 	first, last := clock.at(r.Release.FirstServedAt), clock.at(r.Release.LastServedAt)
-	grace := time.Duration(r.Release.GraceSeconds) * time.Second
+	served, servedErr := abServed(decided, first, last, r.Release.GraceSeconds)
 	key, known := r.TrustedKeys[abField(r, "approver")]
 	retiredInstant, retired := abRetiredAt(r, &clock)
 	outcome := abField(r, "outcome")
@@ -302,7 +303,7 @@ func abDecide(r abRecord, matches bool) (scDecision, error) {
 		{"approval_outside_validity", usedAt.Before(issued) || !usedAt.Before(expires)},
 		{"effect_already_closed", abEffectClosed(r)},
 		{"comparison_unavailable", r.Release.Lookup != "ok"},
-		{"release_not_served_at_decision", decided.Before(first) || decided.After(last.Add(grace))},
+		{"release_not_served_at_decision", servedErr == nil && !served},
 	}
 	if clock.err != nil {
 		return scDecision{}, clock.err
@@ -312,5 +313,46 @@ func abDecide(r abRecord, matches bool) (scDecision, error) {
 			return scDecision{"deny", check.reason}, nil
 		}
 	}
+	// _served is the last check: Python raises its error only once every check
+	// before it passed.
+	if servedErr != nil {
+		return scDecision{}, servedErr
+	}
 	return scDecision{"allow", "bound"}, nil
 }
+
+// abServed is approvalbinding.py's _served:
+// first <= decided <= last + timedelta(seconds=graceSeconds). It returns an
+// error where CPython raises: timedelta()'s TypeError or OverflowError before
+// any comparison, and the OverflowError of last + grace outside datetime's
+// years 1 to 9999, which the chained comparison reaches only when
+// first <= decided.
+func abServed(decided, first, last time.Time, graceSeconds any) (bool, error) {
+	grace, ok := pyTimedeltaMicroseconds(graceSeconds)
+	if !ok {
+		return false, fmt.Errorf("record.json policyRelease.graceSeconds is not a timedelta's seconds")
+	}
+	if decided.Before(first) {
+		return false, nil
+	}
+	graceNanos := new(big.Int).Mul(grace, big.NewInt(1000))
+	_, offset := last.Zone()
+	wall := new(big.Int).Add(abNanos(last, offset), graceNanos)
+	if wall.Cmp(abDatetimeMin) < 0 || wall.Cmp(abDatetimeMax) > 0 {
+		return false, fmt.Errorf("record.json policyRelease: lastServedAt + graceSeconds is outside datetime's range")
+	}
+	limit := new(big.Int).Add(abNanos(last, 0), graceNanos)
+	return abNanos(decided, 0).Cmp(limit) <= 0, nil
+}
+
+// abNanos is t in nanoseconds from the Unix epoch, offset seconds added for a
+// wall-clock reading; Unix() keeps years 1 to 9999 where UnixNano overflows.
+func abNanos(t time.Time, offset int) *big.Int {
+	n := new(big.Int).Mul(big.NewInt(t.Unix()+int64(offset)), big.NewInt(1_000_000_000))
+	return n.Add(n, big.NewInt(int64(t.Nanosecond())))
+}
+
+var (
+	abDatetimeMin = abNanos(time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC), 0)
+	abDatetimeMax = abNanos(time.Date(9999, 12, 31, 23, 59, 59, 999_999_999, time.UTC), 0)
+)

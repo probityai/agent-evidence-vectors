@@ -443,10 +443,10 @@ func ocsfRat(v any) (*big.Rat, bool) {
 	return nil, false
 }
 
-// pyEqual is Python's == over two JSON values: 1, 1.0 and true are one value
+// ocsfEqual is Python's == over two JSON values: 1, 1.0 and true are one value
 // there, a list equals a list element by element and an object an object member
 // by member.
-func pyEqual(a, b any) bool {
+func ocsfEqual(a, b any) bool {
 	if ra, ok := ocsfRat(a); ok {
 		rb, ok := ocsfRat(b)
 		return ok && ra.Cmp(rb) == 0
@@ -463,7 +463,7 @@ func pyEqual(a, b any) bool {
 			return false
 		}
 		for i := range x {
-			if !pyEqual(x[i], y[i]) {
+			if !ocsfEqual(x[i], y[i]) {
 				return false
 			}
 		}
@@ -475,7 +475,7 @@ func pyEqual(a, b any) bool {
 		}
 		for k, v := range x {
 			w, present := y[k]
-			if !present || !pyEqual(v, w) {
+			if !present || !ocsfEqual(v, w) {
 				return false
 			}
 		}
@@ -484,8 +484,8 @@ func pyEqual(a, b any) bool {
 	return false
 }
 
-// pyEqualInt is pyEqual against an integer.
-func pyEqualInt(v any, n int64) bool { return pyEqual(v, ocsfNum{isInt: true, i: big.NewInt(n)}) }
+// ocsfEqualInt is ocsfEqual against an integer.
+func ocsfEqualInt(v any, n int64) bool { return ocsfEqual(v, ocsfNum{isInt: true, i: big.NewInt(n)}) }
 
 // pyTruth is the value of v when it is one of True and False in a Python `in
 // (True, False)` test, which 0, 1, 0.0 and 1.0 also pass.

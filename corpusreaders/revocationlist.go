@@ -63,18 +63,18 @@ type revManifest struct {
 
 func (revocationList) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	var counts revManifest
-	if err := json.Unmarshal(raw, &counts); err != nil {
+	if err := strictDecode(raw, &counts); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	measured := map[string]int{}
 	for _, entry := range manifest.Vectors {
 		var v revVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -175,7 +175,7 @@ func revDigestFindings(lists [][]byte, want []*string) []string {
 	for i, list := range lists {
 		got := "null"
 		var signed map[string]json.RawMessage
-		if json.Unmarshal(list, &signed) == nil && signed["body"] != nil {
+		if strictDecode(list, &signed) == nil && signed["body"] != nil {
 			if digest, err := aee.ListDigest(signed["body"]); err == nil {
 				got = digest
 			}

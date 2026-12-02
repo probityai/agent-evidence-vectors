@@ -105,7 +105,7 @@ func (o *bindingOutcome) has(code string) bool {
 
 func (a artifactBinding) Judge(dir string, raw []byte) (*Result, error) {
 	var m bindingManifest
-	if err := strictUnmarshal(raw, &m); err != nil {
+	if err := strictDecode(raw, &m); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	publicKey, err := hex.DecodeString(m.PublicKey)
@@ -173,7 +173,7 @@ func (artifactBinding) checkCorpus(m *bindingManifest, raw []byte, verdicts map[
 	var vectorsRaw struct {
 		Vectors json.RawMessage `json:"vectors"`
 	}
-	if strictUnmarshal(raw, &vectorsRaw) != nil {
+	if strictDecode(raw, &vectorsRaw) != nil {
 		return findings
 	}
 	canonical, err := aee.Canonicalize(vectorsRaw.Vectors)
@@ -303,7 +303,7 @@ func (a artifactBinding) verify(dir string, v bindingVector, m *bindingManifest,
 // contract version.
 func (artifactBinding) checkEncoding(raw []byte, out *bindingOutcome) map[string]any {
 	var record map[string]any
-	if err := strictUnmarshal(raw, &record); err != nil {
+	if err := strictDecode(raw, &record); err != nil {
 		out.note("manifest-unparseable", "the manifest is not a JSON object")
 		return nil
 	}
@@ -388,7 +388,7 @@ func (artifactBinding) checkArtifacts(trial string, record map[string]any, out *
 			out.note("artifact-absent", rel+": covered by the record and not readable")
 			continue
 		}
-		if declared, ok := numberOf(entry["length"]); !ok || declared != len(blob) {
+		if declared, ok := pyInt(entry["length"]); !ok || !declared.IsInt64() || declared.Int64() != int64(len(blob)) {
 			out.note("artifact-length-mismatch", fmt.Sprintf(
 				"%s: the record declares %v bytes and the file is %d", rel, entry["length"], len(blob)))
 		}
@@ -473,23 +473,14 @@ func (artifactBinding) checkOutcome(trial string, record map[string]any, out *bi
 	if err != nil {
 		return
 	}
-	declared, ok := floatOf(graded["reward"])
+	// float(reward) == float(text): a bool is not a reward, and an integer reward
+	// is the double float() rounds it to, as the text is.
+	declared, ok := pyFloat(graded["reward"])
 	if !ok || declared != actual {
 		out.note("graded-outcome-mismatch", fmt.Sprintf(
 			"%s: the record declares reward %v and the covered bytes say %v",
 			source, graded["reward"], actual))
 	}
-}
-
-func floatOf(value any) (float64, bool) {
-	switch v := value.(type) {
-	case float64:
-		return v, true
-	case json.Number:
-		f, err := v.Float64()
-		return f, err == nil
-	}
-	return 0, false
 }
 
 // checkATIF asserts the ATIF pointer agrees with the document the record hashed.
@@ -524,7 +515,7 @@ func (artifactBinding) checkATIF(trial string, record map[string]any, out *bindi
 		return
 	}
 	var payload map[string]any
-	if strictUnmarshal(body, &payload) != nil {
+	if strictDecode(body, &payload) != nil {
 		return
 	}
 	if fmt.Sprintf("%v", atif["trajectory_id"]) != fmt.Sprintf("%v", payload["trajectory_id"]) {
@@ -573,7 +564,7 @@ func (artifactBinding) checkPublishedKey(dir string, vectors []bindingVector, pu
 	}
 	var record map[string]any
 	var named any
-	if strictUnmarshal(body, &record) == nil {
+	if strictDecode(body, &record) == nil {
 		named = record["signer_key_id"]
 	}
 	expected := sha(publicKey)
@@ -593,7 +584,7 @@ func (artifactBinding) checkLineage(dir string, v bindingVector, out *Member) {
 		return
 	}
 	var record map[string]any
-	if strictUnmarshal(body, &record) != nil {
+	if strictDecode(body, &record) != nil {
 		out.Findings = append(out.Findings, "the regrade record is not a JSON object")
 		return
 	}
@@ -608,7 +599,7 @@ func (artifactBinding) checkLineage(dir string, v bindingVector, out *Member) {
 		return
 	}
 	var parent map[string]any
-	if strictUnmarshal(sourceBody, &parent) != nil {
+	if strictDecode(sourceBody, &parent) != nil {
 		out.Findings = append(out.Findings, "the source record is not a JSON object")
 		return
 	}

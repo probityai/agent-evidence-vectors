@@ -110,28 +110,16 @@ func asgPins(trust asgMap, name string) asgMap {
 	return o
 }
 
-// asgU64 converts an integer that asgInt has already checked is not negative.
-func asgU64(i int64) uint64 {
-	if i < 0 {
-		return 0
-	}
-	return uint64(i) // #nosec G115 -- checked not negative on the line above
-}
-
-func asgInt(v any) (int64, bool) {
-	n, ok := v.(json.Number)
-	if !ok {
-		return 0, false
-	}
-	i, err := strconv.ParseInt(string(n), 10, 64)
-	return i, err == nil && i >= 0
+// asgInt is assertiongrade.py's _int: an int of any size that is not negative,
+// never a bool.
+func asgInt(v any) (*big.Int, bool) {
+	i, ok := pyInt(v)
+	return i, ok && i.Sign() >= 0
 }
 
 func asgDecode(raw []byte) (any, error) {
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
 	var v any
-	if err := dec.Decode(&v); err != nil {
+	if err := strictDecode(raw, &v); err != nil {
 		return nil, err
 	}
 	return v, nil
@@ -331,10 +319,10 @@ func asgTerminal(v any) (asgEntry, bool) {
 	k, err1 := hex.DecodeString(ks)
 	l, err2 := hex.DecodeString(ls)
 	i, okI := asgInt(t["index"])
-	if err1 != nil || err2 != nil || !okI || len(k) != 32 || len(l) != 32 {
+	if err1 != nil || err2 != nil || !okI || !i.IsUint64() || len(k) != 32 || len(l) != 32 {
 		return asgEntry{}, false
 	}
-	return asgEntry{k, asgU64(i), l}, true
+	return asgEntry{k, i.Uint64(), l}, true
 }
 
 func asgSiblings(v any) ([][]byte, bool) {
@@ -474,12 +462,21 @@ func asgCosigProblem(name string, blob, body []byte, pinned asgMap) (string, err
 	if !asgVerify(key, msg, blob[12:]) {
 		return "witness_cosignature_invalid", nil
 	}
-	from, ok1 := asgInt(pinned["valid_from"])
-	to, ok2 := asgInt(pinned["valid_to"])
-	if !ok1 || !ok2 {
+	// valid_from <= ts <= valid_to, chained as Python chains it: valid_to is read
+	// only once valid_from <= ts holds.
+	stamp := big.NewInt(ts)
+	from, ok := asgInt(pinned["valid_from"])
+	if !ok {
 		return "", errAsgMalformed
 	}
-	if ts < from || ts > to {
+	if stamp.Cmp(from) < 0 {
+		return "witness_key_expired", nil
+	}
+	to, ok := asgInt(pinned["valid_to"])
+	if !ok {
+		return "", errAsgMalformed
+	}
+	if stamp.Cmp(to) > 0 {
 		return "witness_key_expired", nil
 	}
 	return "", nil
@@ -770,7 +767,7 @@ func asgBoundNaming(binding, trust asgMap, target string) (asgMap, string, bool,
 	if !okI || err != nil {
 		return nil, "", false, errAsgMalformed
 	}
-	if !asgInclusion(asgU64(index), size, asgLeaf(asgCanon(entry)), proof, root) {
+	if !index.IsUint64() || !asgInclusion(index.Uint64(), size, asgLeaf(asgCanon(entry)), proof, root) {
 		return nil, "", false, nil
 	}
 	return entry, "naming-log:" + origin, true, nil
@@ -933,10 +930,10 @@ func (x *asgAssertion) included() (*asgCheckpoint, error) {
 		return nil, nil
 	}
 	c, okC := asgInt(ref["checkpoint"])
-	if !okC || c > math.MaxInt32 {
+	if !okC || !c.IsInt64() || c.Int64() > math.MaxInt32 {
 		return nil, errAsgMalformed
 	}
-	x.cpIndex = int(c)
+	x.cpIndex = int(c.Int64())
 	cp := x.ctx.checkpoint(x.cpIndex)
 	if cp == nil {
 		return nil, errAsgMalformed
@@ -950,7 +947,7 @@ func (x *asgAssertion) included() (*asgCheckpoint, error) {
 	if !okI || err != nil {
 		return nil, errAsgMalformed
 	}
-	if !asgInclusion(asgU64(index), cp.size, x.leaf, proof, cp.root) {
+	if !index.IsUint64() || !asgInclusion(index.Uint64(), cp.size, x.leaf, proof, cp.root) {
 		x.cap("inclusion_proof_invalid", "S")
 		return nil, nil
 	}
@@ -1056,37 +1053,70 @@ func (x *asgAssertion) receiptTuple() {
 	}
 	stage, _ := asgStr(x.st, "stage")
 	target, _ := asgStr(x.ctx.parties, "counterparty")
-	_, okSA := asgInt(x.st["signed_at"])
+	okSA := pyIsInt(x.st["signed_at"])
 	if !asgStage(stage) || x.st["target_id"] != target || x.st["key_id"] != asgKeyID(x.pub) || !okSA {
 		x.cap("receipt_tuple_unbound", "W")
 	}
 }
 
-func asgInWindow(t int64, entry asgMap) bool {
-	nb, ok1 := asgInt(entry["not_before"])
-	na, ok2 := asgInt(entry["not_after"])
-	return ok1 && ok2 && nb <= t && t <= na
+func asgInWindow(t int64, entry asgMap) (bool, error) {
+	nb, ok := asgInt(entry["not_before"])
+	if !ok {
+		return false, errAsgMalformed
+	}
+	if nb.Cmp(big.NewInt(t)) > 0 {
+		return false, nil
+	}
+	na, ok := asgInt(entry["not_after"])
+	if !ok {
+		return false, errAsgMalformed
+	}
+	return big.NewInt(t).Cmp(na) <= 0, nil
 }
 
-func (x *asgAssertion) receiptWindow() {
+// receiptWindow is _receipt_window: a missing window or signed_at, or a
+// negative elapsed time, caps; otherwise the elapsed seconds are compared with
+// the window as numbers (60.0 and True are windows), and a window of another
+// kind is malformed (TypeError).
+func (x *asgAssertion) receiptWindow() error {
 	if !x.haveIncl {
-		return
+		return nil
 	}
-	if x.validity != nil && !asgInWindow(x.tIncl, x.validity) {
-		x.cap("receipt_key_not_valid_at_inclusion", "S")
+	if x.validity != nil {
+		inside, err := asgInWindow(x.tIncl, x.validity)
+		if err != nil {
+			return err
+		}
+		if !inside {
+			x.cap("receipt_key_not_valid_at_inclusion", "S")
+		}
 	}
 	stage, _ := asgStr(x.st, "stage")
-	window, okW := asgInt(asgPins(x.ctx.trust, "receipt_windows")[stage])
-	signedAt, okSA := asgInt(x.st["signed_at"])
-	if !okSA || !okW || x.tIncl-signedAt < 0 || x.tIncl-signedAt > window {
+	window := asgPins(x.ctx.trust, "receipt_windows")[stage]
+	signedAt, okSA := pyInt(x.st["signed_at"])
+	if !okSA || window == nil {
+		x.cap("receipt_window_exceeded", "S")
+		return nil
+	}
+	elapsed := new(big.Int).Sub(big.NewInt(x.tIncl), signedAt)
+	if elapsed.Sign() < 0 {
+		x.cap("receipt_window_exceeded", "S")
+		return nil
+	}
+	limit, isNumber := pyNumberOrBool(window)
+	if !isNumber {
+		return errAsgMalformed
+	}
+	if c, ok := pyCompare(pyNum{isInt: true, i: elapsed}, limit); !ok || c > 0 {
 		x.cap("receipt_window_exceeded", "S")
 	}
+	return nil
 }
 
-func (x *asgAssertion) commitmentIncluded(proof asgMap, cp *asgCheckpoint, root []byte, aIndex int64) (bool, error) {
+func (x *asgAssertion) commitmentIncluded(proof asgMap, cp *asgCheckpoint, root []byte, aIndex *big.Int) (bool, error) {
 	commit, _ := asgObj(proof["commitment"])
 	cIndex, okCI := asgInt(commit["leaf_index"])
-	if !okCI || cIndex <= aIndex {
+	if !okCI || cIndex.Cmp(aIndex) <= 0 {
 		return false, nil
 	}
 	inclusion, err := asgHashes(commit["inclusion"])
@@ -1094,7 +1124,7 @@ func (x *asgAssertion) commitmentIncluded(proof asgMap, cp *asgCheckpoint, root 
 		return false, err
 	}
 	leaf := asgLeaf(asgCanon(asgMap{"format": asgMapCommitment, "root": hex.EncodeToString(root)}))
-	return asgInclusion(asgU64(cIndex), cp.size, leaf, inclusion, cp.root), nil
+	return cIndex.IsUint64() && asgInclusion(cIndex.Uint64(), cp.size, leaf, inclusion, cp.root), nil
 }
 
 func (x *asgAssertion) mapHolds(proof asgMap) (bool, error) {
@@ -1110,20 +1140,25 @@ func (x *asgAssertion) mapHolds(proof asgMap) (bool, error) {
 		return false, errAsgMalformed
 	}
 	ref, _ := asgObj(x.a["log"])
-	aIndex, _ := asgInt(ref["leaf_index"])
+	aIndex, okA := asgInt(ref["leaf_index"])
+	if !okA {
+		return false, errAsgMalformed
+	}
 	committed, err := x.commitmentIncluded(proof, cp, root, aIndex)
 	if err != nil || !committed {
 		return false, err
 	}
 	entry, ok := asgMapHolds(proof["proof"], root)
 	key := asgMapKey(asgSHA(x.pub), permit, stage)
-	return ok && bytes.Equal(entry.key, key) && entry.index == asgU64(aIndex) &&
+	return ok && bytes.Equal(entry.key, key) && aIndex.IsUint64() && entry.index == aIndex.Uint64() &&
 		bytes.Equal(entry.leaf, x.leaf), nil
 }
 
 func (x *asgAssertion) counterparty() (string, []string, string, error) {
 	x.receiptTuple()
-	x.receiptWindow()
+	if err := x.receiptWindow(); err != nil {
+		return "", nil, "", err
+	}
 	proof, ok := asgObj(x.evidence["map"])
 	if !ok {
 		x.cap("map_proof_missing", "W")
@@ -1212,10 +1247,10 @@ func (x *asgAssertion) hsmAudit(hsm asgMap) ([]asgMap, error) {
 }
 
 func asgGap(rows []asgMap) bool {
-	seq0, ok := asgInt(rows[0]["seq"])
+	seq0, ok := pyInt(rows[0]["seq"])
 	for i, row := range rows {
-		s, okS := asgInt(row["seq"])
-		if !ok || !okS || s != seq0+int64(i) {
+		s, okS := pyInt(row["seq"])
+		if !ok || !okS || new(big.Int).Sub(s, seq0).Cmp(big.NewInt(int64(i))) != 0 {
 			return true
 		}
 	}
@@ -1244,7 +1279,7 @@ func (x *asgAssertion) hsmAccounted(rows []asgMap, accounted []any) (bool, error
 		if !okI || err != nil || errH != nil {
 			return false, errAsgMalformed
 		}
-		if !asgInclusion(asgU64(idx), cp.size, lb, proof, cp.root) {
+		if !idx.IsUint64() || !asgInclusion(idx.Uint64(), cp.size, lb, proof, cp.root) {
 			return false, nil
 		}
 	}
@@ -1290,8 +1325,8 @@ func (x *asgAssertion) journalRoute(doc any) string {
 		x.cap("stale_challenge", "W")
 	}
 	cp := x.ctx.checkpoint(x.cpIndex)
-	size, okS := asgInt(quote["tree_size"])
-	if cp == nil || quote["journal_head"] != hex.EncodeToString(cp.root) || !okS || asgU64(size) != cp.size {
+	if cp == nil || quote["journal_head"] != hex.EncodeToString(cp.root) ||
+		!pyEqual(quote["tree_size"], json.Number(strconv.FormatUint(cp.size, 10))) {
 		x.cap("journal_head_mismatch", "W")
 	}
 	return "W+-TEE-JOURNAL"
@@ -1489,11 +1524,11 @@ func asgCovered(claim asgMap, ws []asgWitnessOut) bool {
 	if !ok {
 		return false
 	}
-	from, ok1 := asgInt(c["from"])
-	to, ok2 := asgInt(c["to"])
+	from, ok1 := pyInt(c["from"])
+	to, ok2 := pyInt(c["to"])
 	for _, w := range ws {
 		if w.Name == c["witness"] {
-			return ok1 && ok2 && w.From <= from && to <= w.To
+			return ok1 && ok2 && big.NewInt(w.From).Cmp(from) <= 0 && to.Cmp(big.NewInt(w.To)) <= 0
 		}
 	}
 	return false
@@ -1590,13 +1625,13 @@ func asgDecide(doc any) asgDecision {
 
 func (assertionGrade) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v asgVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}

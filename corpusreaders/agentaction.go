@@ -81,7 +81,7 @@ type agentActionVector struct {
 
 func (a agentAction) Judge(dir string, raw []byte) (*Result, error) {
 	var m agentActionManifest
-	if err := strictUnmarshal(raw, &m); err != nil {
+	if err := strictDecode(raw, &m); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -146,11 +146,11 @@ func (a agentAction) judgeMember(dir string, m *agentActionManifest, ctx *agentA
 		return
 	}
 	var statement map[string]any
-	if err := strictUnmarshal(body, &statement); err != nil {
+	if err := strictDecode(body, &statement); err != nil {
 		// A statement nested past the strict profile's depth is a member built for
 		// the I-JSON rail's own depth refusal (aia-c-12, aee.ErrInputTooDeep), which
 		// judges its bytes; only its bookkeeping fields are read here, past the bound.
-		if !errors.Is(err, errTooDeep) || json.Unmarshal(body, &statement) != nil {
+		if !errors.Is(err, errTooDeep) || strictDecode(body, &statement) != nil {
 			out.Findings = append(out.Findings, "the statement does not parse: "+err.Error())
 			return
 		}
@@ -289,14 +289,14 @@ func (agentAction) checkUnsafeInteger(body []byte, out *Member) {
 		out.Findings = append(out.Findings, "carries no predicate.action.durationMs to measure")
 		return
 	}
-	magnitude := strings.TrimPrefix(value.String(), "-")
-	if n, err := strconv.ParseInt(magnitude, 10, 64); err == nil && n < 1<<53 {
+	if n, isInt := pyInt(value); isInt && n.BitLen() <= 53 {
 		out.Findings = append(out.Findings, "claims an unsafe integer and carries a safe one")
 	}
 }
 
 func rawNumberAt(body []byte, keys ...string) (json.Number, bool) {
-	value, err := decodeJSONNumbers(body)
+	var value any
+	err := strictDecode(body, &value)
 	if err != nil {
 		return "", false
 	}
@@ -345,8 +345,8 @@ func (agentAction) checkChainMembers(v agentActionVector, lines [][]byte, out *M
 			if v.Kind == "accept" {
 				out.Findings = append(out.Findings, "an accept member carries an unencodable string")
 			}
-		} else if value, err := decodeJSONNumbers(line); err == nil {
-			if encoded, err := pythonCompactJSONOpts(value, pyEncodeOpts{}); err == nil {
+		} else if value := new(any); strictDecode(line, value) == nil {
+			if encoded, err := pythonCompactJSONOpts(*value, pyEncodeOpts{}); err == nil {
 				canonical = sha(encoded) == sha(line)
 			}
 		}
@@ -466,7 +466,8 @@ func checkMemberNameSides(v agentActionVector, extensions map[string]any, out *M
 // checkOrderingDigests recomputes both declared digests from the sidecar
 // record and asserts the sidecar itself carries the bytes RFC 8785 requires.
 func checkOrderingDigests(v agentActionVector, last []byte, diverges bool, out *Member) {
-	record, err := decodeJSONNumbers(last)
+	var record any
+	err := strictDecode(last, &record)
 	if err != nil {
 		out.Findings = append(out.Findings, "the sidecar record does not parse: "+err.Error())
 		return

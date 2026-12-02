@@ -7,7 +7,6 @@ import (
 	"crypto/elliptic"
 	"crypto/sha256"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -428,6 +427,9 @@ func ctWrite(buf *bytes.Buffer, v any) error {
 	case bool:
 		buf.WriteString(strconv.FormatBool(t))
 	case ctNumber:
+		if f := float64(t); !math.IsInf(f, 0) && math.Abs(f) > ctSafe {
+			return errCTNotInteroperable
+		}
 		text, err := ctNumberForm(float64(t))
 		if err != nil {
 			return err
@@ -887,13 +889,13 @@ func ctDaysFromCivil(year, month, day int) int64 {
 
 func (catalogTrust) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v drVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -951,7 +953,14 @@ func ctIndexOf(context map[string]any, name string) int {
 	if !present {
 		return 0
 	}
-	f, ok := v.(float64)
+	if pyIsInt(v) {
+		i, ok := pyInt64(v)
+		if !ok || i < 0 || i > 1<<31 {
+			return ctNoIndex
+		}
+		return int(i)
+	}
+	f, ok := pyFloat(v)
 	if !ok || f != math.Trunc(f) || f < 0 || f > 1<<31 {
 		return ctNoIndex
 	}
@@ -1357,14 +1366,12 @@ func ctFalsy(v any) bool {
 		return !t
 	case string:
 		return t == ""
-	case float64:
-		return t == 0
 	case []any:
 		return len(t) == 0
 	case map[string]any:
 		return len(t) == 0
 	}
-	return false
+	return pyIsZero(v)
 }
 
 // attestations applies attestation_digest_mismatch, attestation_unsigned and

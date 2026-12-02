@@ -439,7 +439,7 @@ func arJWKAlgorithm(material []byte) (string, error) {
 			Crv string `json:"crv"`
 		} `json:"keys"`
 	}
-	if err := strictUnmarshal(material, &set); err != nil {
+	if err := strictDecode(material, &set); err != nil {
 		return "", err
 	}
 	algorithm := ""
@@ -708,13 +708,8 @@ func arDate(envelope any, entryRaw any, issuedAt, rootDigest string, heads []arT
 // arUnwrapRetained returns the envelope bytes and the parsed bundle of a
 // retained member's file.
 func arUnwrapRetained(raw []byte) ([]byte, map[string]any, error) {
-	if err := strictCheck(raw); err != nil {
-		return nil, nil, err
-	}
-	decoder := json.NewDecoder(bytes.NewReader(raw))
-	decoder.UseNumber()
 	var bundle map[string]any
-	if err := decoder.Decode(&bundle); err != nil {
+	if err := strictDecode(raw, &bundle); err != nil {
 		return nil, nil, err
 	}
 	envelope, err := json.Marshal(bundle["envelope"])
@@ -741,7 +736,7 @@ func arVerifyRetained(raw []byte, predicateType, observerKey string, heads []arT
 	var parsed struct {
 		Payload string `json:"payload"`
 	}
-	if strictUnmarshal(envelope, &parsed) != nil {
+	if strictDecode(envelope, &parsed) != nil {
 		return report, arDating{Entry: "malformed", Codes: []string{"entry-record-unreadable"}, DelegationRoot: arNotEstablished}
 	}
 	payload, err := decodeCanonical(base64.StdEncoding, parsed.Payload)
@@ -756,7 +751,7 @@ func arVerifyRetained(raw []byte, predicateType, observerKey string, heads []arT
 			} `json:"delegation"`
 		} `json:"predicate"`
 	}
-	if strictUnmarshal(payload, &statement) != nil {
+	if strictDecode(payload, &statement) != nil {
 		return report, arDating{Entry: "malformed", Codes: []string{"entry-record-unreadable"}, DelegationRoot: arNotEstablished}
 	}
 	return report, arDate(bundle["envelope"], bundle["retention"], statement.Predicate.IssuedAt,

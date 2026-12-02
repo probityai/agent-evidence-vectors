@@ -92,12 +92,11 @@ def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def _strict(text: str) -> Any:
+    """One JSON text through the strict profile, as the Go reader's teStrict reads it: a text
+    outside the profile is record_shape before any member is read, and a repeated member is
+    no_duplicate_member."""
     try:
-        return json.loads(
-            text,
-            object_pairs_hook=_pairs,
-            parse_constant=lambda c: (_ for _ in ()).throw(Refused("record_shape")),
-        )
+        return strictjson.loads(text, object_pairs_hook=_pairs)
     except Refused:
         raise
     except ValueError as exc:

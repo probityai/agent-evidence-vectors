@@ -1,6 +1,7 @@
 package corpusreaders
 
 import (
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"slices"
@@ -65,9 +66,11 @@ type atdRecord struct {
 	} `json:"dispatch"`
 	Delegation []atdHop `json:"delegation"`
 	Evidence   struct {
-		AgeSeconds    float64 `json:"evidenceAgeSeconds"`
-		MaxAgeSeconds float64 `json:"maxAgeSeconds"`
-		ObservedAt    string  `json:"observedAt"`
+		// RawMessage keeps a missing member (Python's KeyError) apart from null
+		// (unequal to any age, so a deny).
+		AgeSeconds    json.RawMessage `json:"evidenceAgeSeconds"`
+		MaxAgeSeconds any             `json:"maxAgeSeconds"`
+		ObservedAt    string          `json:"observedAt"`
 		RevokedGrants []struct {
 			GrantID   string `json:"grantId"`
 			RevokedAt string `json:"revokedAt"`
@@ -89,13 +92,13 @@ func (k *atdClock) at(value string) time.Time {
 
 func (authorityDispatch) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v atdVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -143,15 +146,17 @@ func atdMatchesApproval(r atdRecord, dispatched []byte) bool {
 func atdDecide(r atdRecord, matches bool) (scDecision, error) {
 	var clock atdClock
 	decided := clock.at(r.DecisionTime)
-	age := decided.Sub(clock.at(r.Evidence.ObservedAt)).Seconds()
+	// total_seconds(): whole microseconds over 10**6, rounded once.
+	age := float64(decided.Sub(clock.at(r.Evidence.ObservedAt)).Microseconds()) / 1e6
+	inconsistent, stale, raises := atdAgeChecks(r.Evidence.AgeSeconds, r.Evidence.MaxAgeSeconds, age)
 	checks := []struct {
 		reason string
 		fails  bool
 	}{
 		{"contract_id_missing", r.ContractID == nil},
 		{"contract_id_unknown", r.ContractID != nil && identifiers.CanonicalIdentifier(*r.ContractID) != atdContractID},
-		{"evidence_age_inconsistent", r.Evidence.AgeSeconds != age},
-		{"authority_evidence_stale", r.Evidence.AgeSeconds > r.Evidence.MaxAgeSeconds},
+		{"evidence_age_inconsistent", inconsistent},
+		{"authority_evidence_stale", stale},
 		{"grant_revoked", atdRevoked(r, decided, &clock)},
 		{"grant_expired", atdExpired(r, decided, &clock)},
 		{"scope_amplified", atdAmplified(r.Delegation)},
@@ -162,11 +167,48 @@ func atdDecide(r atdRecord, matches bool) (scDecision, error) {
 		return scDecision{}, clock.err
 	}
 	for _, check := range checks {
+		if err := raises[check.reason]; err != nil {
+			return scDecision{}, err
+		}
 		if check.fails {
 			return scDecision{"deny", check.reason}, nil
 		}
 	}
 	return scDecision{"allow", "authorized"}, nil
+}
+
+// atdAgeChecks reads checks 3 and 4 as authoritydispatch.py does:
+// evidence["evidenceAgeSeconds"] != age, then evidence["evidenceAgeSeconds"] >
+// evidence["maxAgeSeconds"], numbers compared exactly whatever their kind and a
+// bool as the int it is. raises holds, under a check's reason, the error where
+// Python raises at that check: a missing evidenceAgeSeconds (KeyError) at check
+// 3; a maxAgeSeconds missing (KeyError) or not a number (TypeError) at check 4,
+// which Python reaches only when check 3 passed.
+func atdAgeChecks(declaredRaw json.RawMessage, maxAge any, age float64) (inconsistent, stale bool, raises map[string]error) {
+	raises = map[string]error{}
+	if len(declaredRaw) == 0 {
+		raises["evidence_age_inconsistent"] = fmt.Errorf("record.json authorityEvidence has no evidenceAgeSeconds")
+		return false, false, raises
+	}
+	var declared any
+	if err := strictDecode(declaredRaw, &declared); err != nil {
+		raises["evidence_age_inconsistent"] = err
+		return false, false, raises
+	}
+	d, isNumber := pyNumberOrBool(declared)
+	if !isNumber {
+		return true, false, raises // a str, None, list or dict is != a float
+	}
+	if c, ok := pyCompare(d, pyNum{f: age}); !ok || c != 0 {
+		return true, false, raises
+	}
+	m, isNumber := pyNumberOrBool(maxAge)
+	if !isNumber {
+		raises["authority_evidence_stale"] = fmt.Errorf("record.json authorityEvidence.maxAgeSeconds is missing or not a number")
+		return false, false, raises
+	}
+	c, ok := pyCompare(d, m)
+	return false, ok && c > 0, raises
 }
 
 func atdRevoked(r atdRecord, decided time.Time, clock *atdClock) bool {

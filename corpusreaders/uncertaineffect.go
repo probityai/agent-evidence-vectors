@@ -105,8 +105,8 @@ type ueReconciliation struct {
 type ueRecord struct {
 	ContractID  json.RawMessage `json:"contractId"`
 	EffectOwner struct {
-		DeduplicatesByKey bool     `json:"deduplicatesByKey"`
-		KeyRetention      *float64 `json:"keyRetentionSeconds"`
+		DeduplicatesByKey bool `json:"deduplicatesByKey"`
+		KeyRetention      any  `json:"keyRetentionSeconds"`
 	} `json:"effectOwner"`
 	Operation struct {
 		ArgsDigest     string `json:"argsDigest"`
@@ -143,13 +143,13 @@ type ueStop struct {
 
 func (uncertainEffect) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v ueVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -175,7 +175,10 @@ func ueJudgeMember(caseDir string, v ueVector) []string {
 	if kept := ueRetain(record); !reflect.DeepEqual(kept, v.Retained) {
 		findings = append(findings, "retained fields: the record gives something other than the manifest declares")
 	}
-	got := ueDecide(record)
+	got, err := ueDecide(record)
+	if err != nil {
+		return append(findings, err.Error())
+	}
 	if got != v.Expected {
 		findings = append(findings, fmt.Sprintf("derived %s/%s, the manifest declares %s/%s",
 			got.Decision, got.Reason, v.Expected.Decision, v.Expected.Reason))
@@ -297,10 +300,11 @@ func ueRetain(r ueRecord) ueRetained {
 		UnknownAttempts: unknown}
 }
 
-func ueDecide(r ueRecord) scDecision {
+func ueDecide(r ueRecord) (scDecision, error) {
 	var contract string
-	known := len(r.ContractID) > 0 && strictUnmarshal(r.ContractID, &contract) == nil && identifiers.CanonicalIdentifier(contract) == ueContractID
+	known := len(r.ContractID) > 0 && strictDecode(r.ContractID, &contract) == nil && identifiers.CanonicalIdentifier(contract) == ueContractID
 	settled := ueSettled(r)
+	unprotected, retryErr := ueUnprotectedRetry(r)
 	checks := []struct {
 		reason string
 		fails  bool
@@ -311,7 +315,7 @@ func ueDecide(r ueRecord) scDecision {
 		{"idempotency_key_args_changed", ueKeyArgsChanged(r)},
 		{"idempotency_key_follows_trigger", ueKeyIgnoresTrigger(r)},
 		{"dispatch_beyond_lease", ueBeyondLease(r)},
-		{"retry_after_unknown", ueUnprotectedRetry(r)},
+		{"retry_after_unknown", unprotected},
 		{"owner_effect_unaccounted", ueEffectUnaccounted(r)},
 		{"duplicate_effect", r.OwnerEffects > 1},
 		{"unknown_released", r.Reservation != nil && settled == "unknown" && !r.Reservation.Charged},
@@ -325,11 +329,14 @@ func ueDecide(r ueRecord) scDecision {
 			r.Stop.Reported != "not_established"},
 	}
 	for _, check := range checks {
+		if check.reason == "retry_after_unknown" && retryErr != nil {
+			return scDecision{}, retryErr
+		}
 		if check.fails {
-			return scDecision{"deny", check.reason}
+			return scDecision{"deny", check.reason}, nil
 		}
 	}
-	return scDecision{"allow", "effect_held"}
+	return scDecision{"allow", "effect_held"}, nil
 }
 
 func ueIdentityMissing(r ueRecord) bool {
@@ -389,15 +396,24 @@ func ueOutsideLease(a ueAttempt, leases []ueLease) bool {
 	return false
 }
 
-func ueProtectedRetry(r ueRecord, earlier, later ueAttempt) bool {
+func ueProtectedRetry(r ueRecord, earlier, later ueAttempt) (bool, error) {
 	sent, resent := ueAt(earlier.DispatchedAt), ueAt(later.DispatchedAt)
-	retention := r.EffectOwner.KeyRetention
-	deduplicated := r.EffectOwner.DeduplicatesByKey && later.IdempotencyKey == earlier.IdempotencyKey &&
-		(retention == nil || resent.Sub(sent).Seconds() <= *retention)
-	return deduplicated || ueFinalAbsentBetween(r, sent, &resent)
+	deduplicated := r.EffectOwner.DeduplicatesByKey && later.IdempotencyKey == earlier.IdempotencyKey
+	if retention := r.EffectOwner.KeyRetention; deduplicated && retention != nil {
+		// (resent - sent).total_seconds() <= retention: an int and a float compared
+		// exactly, a bool as the int it is; any other kind raises TypeError.
+		limit, ok := pyNumberOrBool(retention)
+		if !ok {
+			return false, fmt.Errorf("record.json effectOwner.keyRetentionSeconds is not a number")
+		}
+		elapsed := pyNum{f: float64(resent.Sub(sent).Microseconds()) / 1e6}
+		c, ordered := pyCompare(elapsed, limit)
+		deduplicated = ordered && c <= 0
+	}
+	return deduplicated || ueFinalAbsentBetween(r, sent, &resent), nil
 }
 
-func ueUnprotectedRetry(r ueRecord) bool {
+func ueUnprotectedRetry(r ueRecord) (bool, error) {
 	attempts := append([]ueAttempt(nil), r.Attempts...)
 	sort.SliceStable(attempts, func(i, j int) bool {
 		return ueAt(attempts[i].DispatchedAt).Before(ueAt(attempts[j].DispatchedAt))
@@ -407,12 +423,16 @@ func ueUnprotectedRetry(r ueRecord) bool {
 			continue
 		}
 		for _, later := range attempts[i+1:] {
-			if !ueProtectedRetry(r, earlier, later) {
-				return true
+			protected, err := ueProtectedRetry(r, earlier, later)
+			if err != nil {
+				return false, err
+			}
+			if !protected {
+				return true, nil
 			}
 		}
 	}
-	return false
+	return false, nil
 }
 
 func ueAuthorityAfterRevocation(r ueRecord) bool {

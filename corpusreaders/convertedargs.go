@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"math/big"
 	"path/filepath"
 	"strings"
@@ -78,13 +77,13 @@ type cabFiles struct{ raw, shown, rebuilt, executed, modified []byte }
 
 func (convertedArgs) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v cabVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -166,13 +165,15 @@ func cabStrict(data []byte) (any, error) {
 	if data == nil || !utf8.Valid(data) || a2aLoneSurrogate(data) {
 		return nil, errors.New("not I-JSON")
 	}
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
+	dec, err := newStrictTokenStream(data)
+	if err != nil {
+		return nil, err
+	}
 	value, err := cabDecode(dec)
 	if err != nil {
 		return nil, err
 	}
-	if _, extra := dec.Token(); !errors.Is(extra, io.EOF) {
+	if !dec.Ended() {
 		return nil, errors.New("trailing data")
 	}
 	if !cabSafe(value) {
@@ -181,7 +182,7 @@ func cabStrict(data []byte) (any, error) {
 	return value, nil
 }
 
-func cabDecode(dec *json.Decoder) (any, error) {
+func cabDecode(dec *strictTokenStream) (any, error) {
 	token, err := dec.Token()
 	if err != nil {
 		return nil, err
@@ -226,11 +227,7 @@ func cabDecode(dec *json.Decoder) (any, error) {
 func cabSafe(value any) bool {
 	switch v := value.(type) {
 	case json.Number:
-		text := string(v)
-		if strings.ContainsAny(text, ".eE") {
-			return true
-		}
-		n, ok := new(big.Int).SetString(text, 10)
+		n, ok := pyInt(v)
 		return !ok || new(big.Int).Abs(n).BitLen() <= cabSafeBits
 	case []any:
 		for _, item := range v {
@@ -273,11 +270,9 @@ func cabTypeHolds(kind string, value any) bool {
 		_, ok := value.(bool)
 		return ok
 	case "integer":
-		n, ok := value.(json.Number)
-		return ok && !strings.ContainsAny(string(n), ".eE")
+		return pyIsInt(value)
 	case "number":
-		_, ok := value.(json.Number)
-		return ok
+		return pyIsNumber(value)
 	case "string":
 		_, ok := value.(string)
 		return ok

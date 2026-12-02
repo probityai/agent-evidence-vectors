@@ -19,9 +19,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -282,15 +280,9 @@ func intakeDecodeStrict(raw []byte) (any, error) {
 	if err := strictCheck(raw); err != nil {
 		return nil, err
 	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
 	var value any
-	if err := dec.Decode(&value); err != nil {
+	if err := strictDecode(raw, &value); err != nil {
 		return nil, err
-	}
-	var extra any
-	if err := dec.Decode(&extra); !errors.Is(err, io.EOF) {
-		return nil, errors.New("trailing data after the JSON value")
 	}
 	return value, nil
 }
@@ -1584,7 +1576,8 @@ func intakeIdentify(document map[string]any) (string, bool) {
 }
 
 func (w3cIntake) Judge(dir string, raw []byte) (*Result, error) {
-	value, err := decodeJSONNumbers(raw)
+	var value any
+	err := strictDecode(raw, &value)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", ManifestName, err)
 	}
@@ -1670,7 +1663,11 @@ func pyRepr(v any) string {
 		}
 		return "False"
 	case json.Number:
-		return x.String()
+		if text, isInt := pyNumberText(x); isInt {
+			return text
+		}
+		f, _ := pyFloat(x)
+		return capreqFloat(f)
 	case string:
 		return x
 	}

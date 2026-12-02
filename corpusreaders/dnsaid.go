@@ -1,7 +1,6 @@
 package corpusreaders
 
 import (
-	"encoding/json"
 	"fmt"
 	"sort"
 	"strings"
@@ -50,7 +49,7 @@ type dnsAidEntry struct {
 
 func (d dnsAidCorpus) Judge(dir string, raw []byte) (*Result, error) {
 	var m dnsAidManifest
-	if err := json.Unmarshal(raw, &m); err != nil {
+	if err := strictDecode(raw, &m); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -119,7 +118,7 @@ func (d dnsAidCorpus) judgeMember(dir string, e dnsAidEntry, out *Member) {
 	var member struct {
 		Case string `json:"case"`
 	}
-	if err := strictUnmarshal(body, &member); err != nil {
+	if err := strictDecode(body, &member); err != nil {
 		out.Findings = append(out.Findings, "the member does not parse: "+err.Error())
 		return
 	}

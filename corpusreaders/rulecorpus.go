@@ -58,7 +58,7 @@ func (c ruleCorpus) decide(record any) rlExpected {
 
 func (c ruleCorpus) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -66,7 +66,7 @@ func (c ruleCorpus) Judge(dir string, raw []byte) (*Result, error) {
 	var vectors []rlVector
 	for _, entry := range manifest.Vectors {
 		var v rlVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -94,7 +94,8 @@ func (c ruleCorpus) judgeMember(caseDir string, v rlVector) []string {
 		return append(findings, "case.json cannot be read: "+err.Error())
 	}
 	var got rlExpected
-	record, err := decodeJSONNumbers(body)
+	var record any
+	err = strictDecode(body, &record)
 	switch {
 	case err == nil:
 		got = c.decide(record)

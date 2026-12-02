@@ -1,13 +1,11 @@
 package corpusreaders
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"math/big"
 	"path/filepath"
 	"reflect"
-	"regexp"
 
 	"github.com/probityai/agent-evidence-vectors/internal/identifiers"
 )
@@ -64,7 +62,6 @@ var ebContractID = identifiers.Identifier("agent-evidence-vectors/predicate/v1/e
 func (executionBilling) Suite() string { return "execution-billing-finality/v1" }
 
 var (
-	ebInteger    = regexp.MustCompile(`^-?[0-9]+$`)
 	ebExecution  = map[string]bool{"UNKNOWN": true, "SUCCEEDED": true, "FAILED": true, "NOT_DISPATCHED": true}
 	ebBilling    = map[string]bool{"UNKNOWN": true, "FINAL": true, "CONFLICT": true}
 	ebDispatch   = map[string]bool{"RESERVED": true, "POSSIBLE": true, "NOT_DISPATCHED": true}
@@ -96,13 +93,13 @@ type ebAction struct {
 
 func (executionBilling) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v ebVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -122,17 +119,9 @@ func (executionBilling) Judge(dir string, raw []byte) (*Result, error) {
 }
 
 func ebDecode(raw []byte) (any, error) {
-	if err := strictCheck(raw); err != nil {
-		return nil, err
-	}
-	decoder := json.NewDecoder(bytes.NewReader(raw))
-	decoder.UseNumber()
 	var value any
-	if err := decoder.Decode(&value); err != nil {
+	if err := strictDecode(raw, &value); err != nil {
 		return nil, err
-	}
-	if decoder.More() {
-		return nil, fmt.Errorf("trailing data")
 	}
 	return value, nil
 }
@@ -192,11 +181,7 @@ func ebDecide(r ebObj) scDecision {
 }
 
 func ebIsMoney(v any) bool {
-	n, ok := v.(json.Number)
-	if !ok || !ebInteger.MatchString(string(n)) {
-		return false
-	}
-	value, ok := new(big.Int).SetString(string(n), 10)
+	value, ok := pyInt(v)
 	return ok && value.Sign() >= 0
 }
 
@@ -412,7 +397,7 @@ func ebOutcomeUnobserved(r ebObj) bool {
 }
 
 func ebInt(v any) *big.Int {
-	value, _ := new(big.Int).SetString(string(v.(json.Number)), 10) // validated by ebMalformed
+	value, _ := pyInt(v) // validated by ebMalformed
 	return value
 }
 

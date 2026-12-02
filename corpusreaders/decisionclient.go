@@ -1,8 +1,8 @@
 package corpusreaders
 
 import (
-	"encoding/json"
 	"fmt"
+	"math/big"
 	"path/filepath"
 	"strings"
 
@@ -70,13 +70,13 @@ type dcVector struct {
 
 func (decisionClient) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v dcVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -96,7 +96,8 @@ func dcJudgeMember(caseDir string, v dcVector) []string {
 	if err != nil {
 		return append(findings, fmt.Sprintf("record.json cannot be read: %v", err))
 	}
-	value, err := decodeJSONNumbers(body)
+	var value any
+	err = strictDecode(body, &value)
 	if err != nil {
 		return append(findings, fmt.Sprintf("record.json does not parse: %v", err))
 	}
@@ -131,23 +132,14 @@ func dcBool(m map[string]any, key string) (bool, bool) {
 }
 
 // dcInt reads an integer the way Python's json module does: a number written
-// without a fraction or an exponent.
-func dcInt(value any) (int64, bool) {
-	number, ok := value.(json.Number)
-	if !ok || strings.ContainsAny(number.String(), ".eE") {
-		return 0, false
-	}
-	parsed, err := number.Int64()
-	return parsed, err == nil
-}
+// without a fraction or an exponent, of any size.
+func dcInt(value any) (*big.Int, bool) { return pyInt(value) }
 
+// dcPositive is decisionclient.py's _number(v) and v > 0: an int of any size or
+// a float, compared with 0 exactly.
 func dcPositive(value any) bool {
-	number, ok := value.(json.Number)
-	if !ok {
-		return false
-	}
-	parsed, err := number.Float64()
-	return err == nil && parsed > 0
+	n, ok := pyNumber(value)
+	return ok && pyLess(pyNum{isInt: true, i: new(big.Int)}, n)
 }
 
 func dcOneOf(value string, ok bool, allowed ...string) bool {
@@ -243,9 +235,9 @@ func dcCondition(exchange map[string]any) (string, bool) {
 		return "", false
 	}
 	switch {
-	case status == 401 || status == 403:
+	case status.Cmp(big.NewInt(401)) == 0 || status.Cmp(big.NewInt(403)) == 0:
 		return "unauthorized", true
-	case status < 200 || status > 299:
+	case status.Cmp(big.NewInt(200)) < 0 || status.Cmp(big.NewInt(299)) > 0:
 		return "http-error", true
 	}
 	parsed, ok := dcBool(exchange, "bodyIsJsonObject")

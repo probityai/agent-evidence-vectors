@@ -62,7 +62,7 @@ var errA2ARefused = errors.New("no canonical form")
 
 func (a2aJCS) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest a2aManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -84,7 +84,7 @@ func (a2aJCS) Judge(dir string, raw []byte) (*Result, error) {
 		}
 		sum := sha256.Sum256(body)
 		var v a2aVector
-		if err := strictUnmarshal(body, &v); err != nil {
+		if err := strictDecode(body, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("%s does not parse: %v", entry.Path, err))
 			continue
 		}
@@ -173,13 +173,8 @@ func a2aAnswer(target string, text []byte) ([]byte, error) {
 	if !utf8.Valid(text) || a2aLoneSurrogate(text) {
 		return nil, errA2ARefused
 	}
-	dec := json.NewDecoder(bytes.NewReader(text))
-	dec.UseNumber()
 	var value any
-	if err := dec.Decode(&value); err != nil {
-		return nil, errA2ARefused
-	}
-	if err := strictCheck(text); err != nil {
+	if err := strictDecode(text, &value); err != nil {
 		return nil, errA2ARefused
 	}
 	if card, ok := value.(map[string]any); ok && target == "card-signing-input" {

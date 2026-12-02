@@ -300,6 +300,65 @@ def test_a_reader_number_hook_does_not_lift_the_profile() -> None:
         Decimal("1e-400"), Decimal(2)]
 
 
+class _OwnRefusal(Exception):
+    pass
+
+
+def _own_repeat(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    out: dict[str, object] = {}
+    for key, value in pairs:
+        if key in out:
+            raise _OwnRefusal(key)
+        out[key] = value
+    return out
+
+
+def test_a_reader_object_hook_names_its_own_repeat_after_the_profile_held() -> None:
+    # The reader's own refusal of a repeat reaches it unchanged, as teStrictObject's does in Go.
+    with pytest.raises(_OwnRefusal):
+        strictjson.loads('{"a": {"b": 1, "b": 2}}', object_pairs_hook=_own_repeat)
+    # Every other refusal of the profile comes first, wherever it sits in the text, as Go's
+    # strictProfile scans the whole text before the reader's parser reads a token.
+    for text in ('{"a": 1, "a": 2, "s": "\\ud800"}', '{"a": 1, "a": 2, "d": ' + "[" * 129 + "]" * 129 + "}",
+                 '{"a": 1, "a": 2, "n": ' + "9" * 641 + "}", '{"a": 1, "a": 2, "f": 1e400}'):
+        with pytest.raises(strictjson.NotStrictJson):
+            strictjson.loads(text, object_pairs_hook=_own_repeat)
+    # A hook that lets a repeat through does not lift the profile's refusal of it.
+    with pytest.raises(strictjson.NotStrictJson):
+        strictjson.loads('[{"a": 1, "a": 2}]', object_pairs_hook=dict)
+    # Objects are built innermost first, in document order, as json calls the hook.
+    seen: list[list[str]] = []
+
+    def record(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        seen.append([key for key, _ in pairs])
+        return dict(pairs)
+
+    assert strictjson.loads('{"x": {"p": 1}, "y": [{"q": {"r": 2}}, {"s": 3}]}', object_pairs_hook=record) == {
+        "x": {"p": 1}, "y": [{"q": {"r": 2}}, {"s": 3}]}
+    assert seen == [["p"], ["r"], ["q"], ["s"], ["x", "y"]]
+    assert seen == _json_hook_order('{"x": {"p": 1}, "y": [{"q": {"r": 2}}, {"s": 3}]}')
+
+
+def _json_hook_order(text: str) -> list[list[str]]:
+    seen: list[list[str]] = []
+    json.loads(text, object_pairs_hook=lambda pairs: seen.append([k for k, _ in pairs]) or dict(pairs))
+    return seen
+
+
+def test_telemetry_reads_a_lone_surrogate_as_record_shape_as_go_does() -> None:
+    from agent_evidence_vectors import telemetryevidence
+
+    with pytest.raises(telemetryevidence.Refused) as caught:
+        telemetryevidence._strict('{"a": "\\udc00"}')
+    assert caught.value.code == "record_shape"
+    with pytest.raises(telemetryevidence.Refused) as caught:
+        telemetryevidence._strict('{"a": 1, "a": 2}')
+    assert caught.value.code == "no_duplicate_member"
+    with pytest.raises(telemetryevidence.Refused) as caught:
+        telemetryevidence._strict('{"a": 1, "a": 2, "b": "\\udc00"}')
+    assert caught.value.code == "record_shape"
+
+
 # Each lone form is lone whatever follows it, so two drawn in a row never make a pair.
 _LONE = st.sampled_from(["\\ud800a", "\\udfff", "\\udc00\\ud800a", "\\ud800\\u0041"])
 _UNIT = st.sampled_from(["a", "\\n", "\\\\", '\\"', "\\u00e9", "\u00e9", "\\ud83d\\ude00",

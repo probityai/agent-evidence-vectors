@@ -81,13 +81,13 @@ const pwGenesis = "0000000000000000000000000000000000000000000000000000000000000
 
 func (printWitness) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v pwVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -154,11 +154,11 @@ func pwParseLog(log []byte) ([][]byte, []pwEnvelope, []pwRecord, error) {
 			continue
 		}
 		var env pwEnvelope
-		if err := json.Unmarshal(line, &env); err != nil {
+		if err := strictDecode(line, &env); err != nil {
 			return nil, nil, nil, fmt.Errorf("a log line does not parse: %w", err)
 		}
 		var record pwRecord
-		if err := json.Unmarshal(env.Record, &record); err != nil {
+		if err := strictDecode(env.Record, &record); err != nil {
 			return nil, nil, nil, fmt.Errorf("a log record does not parse: %w", err)
 		}
 		lines, envs, records = append(lines, line), append(envs, env), append(records, record)

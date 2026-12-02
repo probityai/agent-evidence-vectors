@@ -2,10 +2,10 @@ package corpusreaders
 
 import (
 	"fmt"
+	"math/big"
 	"path/filepath"
 	"reflect"
 	"regexp"
-	"strconv"
 	"strings"
 )
 
@@ -45,8 +45,6 @@ func (e xbExpected) accepted() bool {
 	return e.Authorization.State == "verified" && e.Settlement.State == "verified"
 }
 
-var xbInteger = regexp.MustCompile(`^-?[0-9]+$`)
-
 var xbDigits = regexp.MustCompile(`^[0-9]+$`)
 
 // xbSame is equality, with strings compared without regard to letter case.
@@ -73,8 +71,7 @@ func xbTruthy(v any) bool {
 	case map[string]any:
 		return len(t) > 0
 	default:
-		f, err := strconv.ParseFloat(fmt.Sprint(t), 64)
-		return err != nil || f != 0
+		return !pyIsZero(t)
 	}
 }
 
@@ -211,13 +208,14 @@ func xbStateUsed(r any) int {
 
 func xbPastValidBefore(r any) bool {
 	before := rlStr(rlGet(r, "payment.authorization.validBefore"))
-	head := fmt.Sprint(rlGet(r, "chain_read.head.timestamp"))
-	if !xbDigits.MatchString(before) || !xbInteger.MatchString(head) {
+	// type(head) is int and head >= int(before), exact; before is ASCII
+	// digits only (x402binding.py reads it with the same pattern).
+	head, isInt := pyInt(rlGet(r, "chain_read.head.timestamp"))
+	if !xbDigits.MatchString(before) || !isInt {
 		return false
 	}
-	b, errB := strconv.ParseInt(before, 10, 64)
-	h, errH := strconv.ParseInt(head, 10, 64)
-	return errB == nil && errH == nil && rlGet(r, "chain_read.head.finalized") == true && h >= b
+	b, _ := new(big.Int).SetString(before, 10)
+	return rlGet(r, "chain_read.head.finalized") == true && head.Cmp(b) >= 0
 }
 
 func xbUsedTransaction(r any) any {
@@ -332,7 +330,7 @@ func xbDecide(record any) xbExpected {
 
 func (c x402PaymentBinding) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -340,7 +338,7 @@ func (c x402PaymentBinding) Judge(dir string, raw []byte) (*Result, error) {
 	var vectors []xbVector
 	for _, entry := range manifest.Vectors {
 		var v xbVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -368,7 +366,8 @@ func (x402PaymentBinding) judgeMember(caseDir string, v xbVector) []string {
 	if err != nil {
 		return append(findings, "case.json cannot be read: "+err.Error())
 	}
-	record, err := decodeJSONNumbers(body)
+	var record any
+	err = strictDecode(body, &record)
 	if err != nil {
 		return append(findings, "case.json does not parse: "+err.Error())
 	}

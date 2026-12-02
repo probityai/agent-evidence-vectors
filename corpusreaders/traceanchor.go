@@ -57,14 +57,14 @@ var taSafeInteger = new(big.Int).SetUint64(1<<53 - 1)
 
 func (traceAnchor) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	ids := map[string]bool{}
 	for _, entry := range manifest.Vectors {
 		var v taVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -119,7 +119,8 @@ func taJudgeMember(dir string, v taVector) []string {
 	if err != nil {
 		return append(findings, fmt.Sprintf("case.json cannot be read: %v", err))
 	}
-	value, err := decodeJSONNumbers(body)
+	var value any
+	err = strictDecode(body, &value)
 	if err != nil {
 		return append(findings, fmt.Sprintf("case.json does not parse: %v", err))
 	}
@@ -204,11 +205,7 @@ func taFirstFailure(c map[string]any) string {
 // taInt reads a JSON integer token. A token with a fraction or an exponent is a
 // float to CPython's json.loads, and a JSON true is not the integer 1.
 func taInt(value any) (*big.Int, bool) {
-	n, ok := value.(json.Number)
-	if !ok || strings.ContainsAny(n.String(), ".eE") {
-		return nil, false
-	}
-	return new(big.Int).SetString(n.String(), 10)
+	return pyInt(value)
 }
 
 // taHash reads a sha256:<64 lowercase hex> string and returns its bytes.

@@ -20,8 +20,8 @@ import (
 // It exists so a census (cmd/census, scripts/census/census.py) can hold the two
 // languages to one value per file, not only to one admission.
 func CanonicalValue(data []byte) (string, error) {
-	value, err := decodeJSONNumbers(data)
-	if err != nil {
+	var value any
+	if err := strictDecode(data, &value); err != nil {
 		return "", err
 	}
 	return strictCanonical(value)
@@ -162,7 +162,8 @@ func censusPayloads(root string, w io.Writer) error {
 				return err
 			}
 			got := rlExpected{Decision: "rejected", Reason: c.malformed}
-			if record, err := decodeJSONNumbers(body); err == nil {
+			var record any
+			if err := strictDecode(body, &record); err == nil {
 				got = c.decide(record)
 			}
 			name := strings.TrimSuffix(filepath.Base(path), ".json")
@@ -177,8 +178,8 @@ func censusNetworks(root string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	table, err := decodeJSONNumbers(raw)
-	if err != nil {
+	var table any
+	if err := strictDecode(raw, &table); err != nil {
 		return err
 	}
 	var served []any

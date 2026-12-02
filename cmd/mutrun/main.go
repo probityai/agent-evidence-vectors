@@ -209,7 +209,7 @@ func loadPolicy(keysPath string) (*aee.ConsumerPolicy, error) {
 		return nil, err
 	}
 	var kf keyFile
-	if err := json.Unmarshal(raw, &kf); err != nil {
+	if err := corpusreaders.StrictDecode(raw, &kf); err != nil {
 		return nil, fmt.Errorf("key policy does not parse: %w", err)
 	}
 	policy := &aee.ConsumerPolicy{}

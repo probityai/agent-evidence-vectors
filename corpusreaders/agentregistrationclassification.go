@@ -183,7 +183,11 @@ func arcDecode(data []byte) (any, error) {
 	if !utf8.Valid(data) {
 		return nil, fmt.Errorf("not UTF-8")
 	}
-	return decodeJSONNumbers(data)
+	var value any
+	if err := strictDecode(data, &value); err != nil {
+		return nil, err
+	}
+	return value, nil
 }
 
 // arcCoreRefusal is the first reason the registration event itself earns no
@@ -379,7 +383,7 @@ func (agentRegistrationClassification) Judge(dir string, raw []byte) (*Result, e
 		CorpusDigest string      `json:"corpusDigest"`
 		Vectors      []arcVector `json:"vectors"`
 	}
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
