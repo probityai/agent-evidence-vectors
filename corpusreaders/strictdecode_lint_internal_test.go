@@ -28,8 +28,8 @@ import (
 //	L3  a type reachable from the static type of a decode target (through
 //	    fields json fills, elements, map values and pointers) whose kind is
 //	    float32 or float64. A decode target is the argument of a decode entry
-//	    (strictDecode, StrictDecode, strictDecodeExcept, strictDecodeDepth,
-//	    strictDecodePrefix, strictTokenStream.Decode) or of any function that
+//	    (strictDecode, StrictDecode, strictDecodeExcept, strictDecodeExempt,
+//	    strictDecodeDepth, strictDecodePrefix, strictTokenStream.Decode) or of any function that
 //	    passes one of its own parameters on to a decode entry, found to a fixed
 //	    point (a wrapper such as scReadJSON(dir, name string, into any)), so a
 //	    target typed any at the entry is still checked at its caller;
@@ -102,6 +102,7 @@ var decodeEntries = map[string]int{
 	"strictDecode":             1,
 	"StrictDecode":             1,
 	"strictDecodeExcept":       1,
+	"strictDecodeExempt":       1,
 	"strictDecodeDepth":        1,
 	"strictDecodePrefix":       1,
 	"strictTokenStream.Decode": 0,

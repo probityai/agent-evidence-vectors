@@ -725,7 +725,10 @@ func rsParse(body []byte) (*rsEnvelope, *rsOutcome) {
 		return nil, &out
 	}
 	env := &rsEnvelope{payload: top["payload"], kid: signature["kid"], alg: signature["alg"]}
-	if err := strictDecode(env.payload, &env.fields); err != nil || env.fields == nil {
+	// A repeated member in the payload is named later, as payload_not_canonicalizable
+	// (receiptsignature.py marks it in its object hook and refuses it where it
+	// canonicalizes), so the exempt decode keeps the last of the two here.
+	if err := strictDecodeExempt(env.payload, &env.fields); err != nil || env.fields == nil {
 		out := rsResult(rsUndecidable, "payload_not_an_object")
 		return nil, &out
 	}

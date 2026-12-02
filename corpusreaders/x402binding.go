@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math/big"
 	"path/filepath"
-	"reflect"
 	"regexp"
 	"strings"
 )
@@ -54,7 +53,7 @@ func xbSame(a, b any) bool {
 	if aok && bok {
 		return strings.EqualFold(as, bs)
 	}
-	return reflect.DeepEqual(a, b)
+	return pyEqual(a, b)
 }
 
 // xbTruthy is Python's truth value for a decoded JSON value.
@@ -229,7 +228,7 @@ func xbIdentifiedTransfer(r any) map[string]any {
 	tx := xbUsedTransaction(r)
 	if index := rlGet(r, "binding.settlement.log_index"); index != nil {
 		for _, g := range xbLogs(r) {
-			if xbSame(g["transaction"], tx) && reflect.DeepEqual(g["log_index"], index) {
+			if xbSame(g["transaction"], tx) && pyEqual(g["log_index"], index) {
 				return g
 			}
 		}

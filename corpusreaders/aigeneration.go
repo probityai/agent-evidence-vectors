@@ -506,9 +506,11 @@ func agUnmarshalEnvelope(body []byte, env *agEnvelope) error {
 	return strictDecodeExcept(body, env, "statement")
 }
 
+// agDecode reads the statement agUnmarshalEnvelope exempted: a repeated member in
+// it is valueDomain's to name (duplicate-member), so the last of the two is kept.
 func agDecode(raw []byte) (any, error) {
 	var value any
-	if err := strictDecode(raw, &value); err != nil {
+	if err := strictDecodeExempt(raw, &value); err != nil {
 		return nil, err
 	}
 	return value, nil

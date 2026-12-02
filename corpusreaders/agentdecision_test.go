@@ -161,6 +161,35 @@ func TestAgentDecisionAdmissionRefusals(t *testing.T) {
 	}
 }
 
+// TestAgentDecisionNumbersAreTheParsersOwn holds adAdmit to canonical.py's
+// order and codes for number literals, which the strict profile's scan leaves to
+// adNumber: a refusal is named where json's parse hooks raise it (a repeat when
+// its object closes, a number when it is read), an integer past the profile's
+// 640 digits is unsafe, one past CPython's 4300 is not JSON, and the lenient
+// overflow rule reads 1e400 as null.
+func TestAgentDecisionNumbersAreTheParsersOwn(t *testing.T) {
+	cases := map[string]string{
+		`{"a":{"b":1,"b":1},"c":1e400}`:            "arguments-duplicate-member",
+		`{"a":1e400,"b":{"c":1,"c":1}}`:            "arguments-number-overflow",
+		`{"a":1,"a":-1e400}`:                       "arguments-number-overflow",
+		`{"a":` + strings.Repeat("9", 641) + `}`:   "arguments-integer-unsafe",
+		`{"a":` + strings.Repeat("9", 4300) + `}`:  "arguments-integer-unsafe",
+		`{"a":-` + strings.Repeat("9", 4301) + `}`: "arguments-not-json",
+	}
+	for in, want := range cases {
+		_, err := adAdmit([]byte(in), "")
+		var refused *adRefusal
+		if err == nil || !errorsAs(err, &refused) || refused.code != want {
+			t.Errorf("adAdmit(%.40q) = %v; want %s", in, err, want)
+		}
+	}
+	value, err := adAdmit([]byte(`{"a":1e400}`), "arguments-overflow")
+	obj, isObject := value.(*adObject)
+	if err != nil || !isObject || obj.values["a"] != nil {
+		t.Errorf("the lenient overflow rule reads {\"a\":1e400} as %v, %v; want a null member", value, err)
+	}
+}
+
 // TestAgentDecisionEnvelopeRefusals reaches the refusals no corpus member is
 // built for: an envelope that is not JSON, one that is not an object, and a
 // signature block of the wrong shape.

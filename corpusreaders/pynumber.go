@@ -91,15 +91,15 @@ func pyAdd(a, b pyNum) (pyNum, bool) {
 	return pyNum{f: x + y}, true
 }
 
-// pyIntOrBool is isinstance(v, int) with no bool exclusion: an integer of any
-// size, or a bool as the 0 or 1 CPython's bool is; false for anything else. It
-// serves the Python readers that do not refuse a bool before reading an int.
 // pyIntValue is the decoded value CPython's int n is: the integer token
 // strictDecode would hold for it, so pyEqual(v, pyIntValue(n)) is v == n.
 func pyIntValue(n int64) any {
 	return json.Number(strconv.FormatInt(n, 10))
 }
 
+// pyIntOrBool is isinstance(v, int) with no bool exclusion: an integer of any
+// size, or a bool as the 0 or 1 CPython's bool is; false for anything else. It
+// serves the Python readers that do not refuse a bool before reading an int.
 func pyIntOrBool(v any) (*big.Int, bool) {
 	n, ok := pyNumberOrBool(v)
 	if !ok || !n.isInt {

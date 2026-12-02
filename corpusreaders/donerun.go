@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
-	"reflect"
 )
 
 // The done-contract and done-receipt corpora, and the four that build on them.
@@ -43,7 +42,9 @@ type doneReader struct{ suite string }
 
 func (r doneReader) Suite() string { return r.suite }
 
-func doneEqual(a, b any) bool { return reflect.DeepEqual(a, b) }
+// doneEqual is the Python reader's == over two normalized values: numbers by value
+// (1 == 1.0), not by spelling.
+func doneEqual(a, b any) bool { return pyEqual(a, b) }
 
 // normalize re-encodes a value so decoded and constructed JSON compare alike.
 func normalize(value any) any {

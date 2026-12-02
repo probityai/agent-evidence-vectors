@@ -134,11 +134,27 @@ func strictDecodeExcept(body []byte, v any, except string) error {
 	return decodeOneValue(body, v)
 }
 
+// strictDecodeExempt decodes the member strictDecodeExcept exempted, for the
+// later rule of the reader that names a repeated member inside it: every other
+// refusal of the profile holds (strictDecodeExcept scanned the whole text, and
+// the member is scanned again here), and of two repeated members the last is
+// kept, as encoding/json keeps it and as the Python twin's own object hook keeps
+// it, so the rule that names the repeat reads the same value in both. Its two
+// callers are the two strictDecodeExcept callers (aigeneration, receiptsignature).
+func strictDecodeExempt(member []byte, v any) error {
+	if err := strictProfile(member, strictMaxDepth); err != nil {
+		return err
+	}
+	return decodeOneValue(member, v)
+}
+
 // strictTokenStream is the token-level reader for a reader with a JSON parser of
 // its own (its own refusal codes, its own number domain, document order): the
 // whole text has met the strict profile's scan (strictProfile: UTF-8, no lone
 // surrogate escape, the depth bound, the integer length, no double overflow)
-// before the first token is read, and numbers are json.Number. Object members
+// before the first token is read (the number literals' two refusals excepted
+// for a parser that names them itself, newStrictTokenStreamOwnNumbers), and
+// numbers are json.Number. Object members
 // are the parser's own: a parser built on this stream refuses a repeated member
 // under its own code (adParseObject, cabDecode, cjDecode, doneDecode,
 // teStrictObject), which a walk here would preempt, or its caller runs
@@ -152,9 +168,28 @@ func newStrictTokenStream(data []byte) (*strictTokenStream, error) {
 	if err := strictProfile(data, strictMaxDepth); err != nil {
 		return nil, err
 	}
+	return tokenStream(data), nil
+}
+
+// newStrictTokenStreamOwnNumbers is newStrictTokenStream for a parser that
+// refuses number literals itself, in document order and under codes of its own,
+// because its Python twin does so in json's parse_int and parse_float hooks
+// rather than through strictjson.loads (agentdecision's adNumber, twin of
+// corpora/vectors-agent-decision/canonical.py, whose lenient sweep admits an
+// overflowing literal as null). The scan's other refusals (UTF-8, lone
+// surrogates, the depth bound) hold for the whole text before the first token;
+// the integer length and double overflow are the parser's to refuse.
+func newStrictTokenStreamOwnNumbers(data []byte) (*strictTokenStream, error) {
+	if err := strictScan(data, strictMaxDepth, false); err != nil {
+		return nil, err
+	}
+	return tokenStream(data), nil
+}
+
+func tokenStream(data []byte) *strictTokenStream {
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.UseNumber()
-	return &strictTokenStream{dec: dec}, nil
+	return &strictTokenStream{dec: dec}
 }
 
 // Token is the next token, as (*json.Decoder).Token reads it.
@@ -343,6 +378,13 @@ func walkUnique(dec *json.Decoder) error {
 // grammar to the decoder: a text it passes may still not parse, and one it
 // refuses is refused whatever else is wrong with it.
 func strictProfile(data []byte, maxDepth int) error {
+	return strictScan(data, maxDepth, true)
+}
+
+// strictScan is strictProfile, with the number literals' refusals (integer
+// length, double overflow) made only when numbers is true; false serves
+// newStrictTokenStreamOwnNumbers alone.
+func strictScan(data []byte, maxDepth int, numbers bool) error {
 	if maxDepth != strictMaxDepth && maxDepth != strictWaivedMaxDepth {
 		panic(fmt.Sprintf("strict profile: depth bound %d is neither strictMaxDepth nor strictWaivedMaxDepth", maxDepth))
 	}
@@ -372,8 +414,10 @@ func strictProfile(data []byte, maxDepth int) error {
 			for j < len(data) && isNumberByte(data[j]) {
 				j++
 			}
-			if err := profileNumber(string(data[i:j])); err != nil {
-				return err
+			if numbers {
+				if err := profileNumber(string(data[i:j])); err != nil {
+					return err
+				}
 			}
 			i = j
 		default:

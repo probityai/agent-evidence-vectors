@@ -448,7 +448,10 @@ func adAdmit(raw []byte, disabled string) (any, error) {
 	if !utf8.Valid(raw) {
 		return nil, notJSON
 	}
-	dec, err := newStrictTokenStream(raw)
+	// The number literals are adNumber's to refuse, in document order: canonical.py
+	// raises its own codes from json's parse_int and parse_float hooks, and its
+	// lenient sweep reads an overflowing literal as null.
+	dec, err := newStrictTokenStreamOwnNumbers(raw)
 	if err != nil {
 		return nil, notJSON
 	}
@@ -534,8 +537,16 @@ func adParseObject(dec *strictTokenStream, disabled string, depth int) (any, err
 	return obj, nil
 }
 
+// adMaxIntDigits is CPython's default int-from-text limit: canonical.py's
+// parse_int hook calls int(text), which raises ValueError past it, so the Python
+// rail reads such a literal as arguments-not-json.
+const adMaxIntDigits = 4300
+
 func adNumber(literal json.Number, disabled string) (any, error) {
 	if n, isInt := pyInt(literal); isInt {
+		if len(new(big.Int).Abs(n).Text(10)) > adMaxIntDigits {
+			return nil, errors.New("an integer literal past CPython's digit limit")
+		}
 		if new(big.Int).Abs(n).Cmp(adMaxSafe) <= 0 {
 			return adInt(n.Int64()), nil
 		}

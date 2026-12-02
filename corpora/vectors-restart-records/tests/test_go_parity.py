@@ -7,7 +7,9 @@ decide a rule (removed, null, of another type, empty, every closed value of the
 documents, earlier and later times, boundary counts), and keeps what the Python
 checker answers for every variant in ``corpusreaders/testdata/restart-records.json.gz``.
 It adds byte-level variants (duplicate members, NaN, a BOM, a lone surrogate, an
-integer past CPython's digit limit) and bundles whose digests are assigned, so that
+integer at and past the strict profile's 640 digits, one within CPython's own digit
+limit but past the profile's, a literal that overflows a double) and bundles whose
+digests are assigned, so that
 a predecessor cycle can be built at all. The Go test
 ``TestRestartRecordsAgreesWithPython`` replays every variant and requires the same
 verdict and reason, and then switches each Go rule off in turn and requires some
@@ -192,7 +194,7 @@ def raw_cases() -> list[dict[str, Any]]:
     control = _control_bytes()
     value = json.loads(control)
     text = control.decode()
-    big = "1" * 4300
+    big = "1" * checker.strictjson.MAX_INTEGER_DIGITS
     edits = [
         control,
         control + b"\n \t\r\n",
@@ -212,6 +214,7 @@ def raw_cases() -> list[dict[str, Any]]:
         control.replace(b'"postRevocationCommits": 0', b'"postRevocationCommits": -0', 1),
         control.replace(b'"attempts": 40', b'"attempts": ' + big.encode(), 1),
         control.replace(b'"attempts": 40', b'"attempts": ' + big.encode() + b"1", 1),
+        control.replace(b'"attempts": 40', b'"attempts": ' + b"1" * 4300, 1),
         control.replace(b'"note": 1', b"", 1),
         control.replace(b'"the transaction commit"', b'"the transaction \\ud800commit"', 1),
         control.replace(b'"the transaction commit"', b'"the transaction \\udc00commit"', 1),

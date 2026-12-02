@@ -147,39 +147,13 @@ class Unreadable(Exception):
 # Strict JSON and value shapes
 
 
-def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in out:
-            raise ValueError(f"duplicate member {key!r}")
-        out[key] = value
-    return out
-
-
-def _no_constant(name: str) -> Any:
-    raise ValueError(f"non-standard number {name}")
-
-
-def _no_surrogate(value: Json) -> None:
-    if isinstance(value, str):
-        if any("\ud800" <= ch <= "\udfff" for ch in value):
-            raise ValueError("a string carries a lone surrogate")
-    elif isinstance(value, list):
-        for item in value:
-            _no_surrogate(item)
-    elif isinstance(value, dict):
-        for key, item in value.items():
-            _no_surrogate(key)
-            _no_surrogate(item)
-
-
 def strict_json(data: bytes) -> Json:
-    """Parse strict JSON: UTF-8, no duplicate member at any depth, no NaN, and no
-    string escaping a lone surrogate, which no UTF-8 text can carry."""
-    text = data.decode("utf-8")
-    value = json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constant)
-    _no_surrogate(value)
-    return value
+    """Parse the statement under the package's strict profile (strictjson.loads): UTF-8 with
+    no byte order mark, no repeated member at any depth, no NaN or Infinity, no lone
+    surrogate, and the profile's two bounds, so an integer past 640 digits or a number that
+    overflows a double is malformed under every interpreter setting, as the Go reader reads
+    it."""
+    return strictjson.loads(data)
 
 
 def _exact(value: Json, required: tuple[str, ...], optional: tuple[str, ...] = ()) -> bool:

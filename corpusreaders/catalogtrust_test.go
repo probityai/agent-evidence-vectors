@@ -2,6 +2,7 @@ package corpusreaders
 
 import (
 	"bytes"
+	"encoding/json"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -135,8 +136,16 @@ func TestCatalogTrustOriginIsRFC6454(t *testing.T) {
 }
 
 func TestCatalogTrustContextIndexIsANonNegativeInteger(t *testing.T) {
-	for value, want := range map[any]int{0.0: 0, 3.0: 3, 1.0: 1, -1.0: ctNoIndex, 0.5: ctNoIndex,
-		true: ctNoIndex, "1": ctNoIndex, float64(1 << 40): ctNoIndex} {
+	// A decoded number is a json.Number (strictDecode), read as catalogtrust.py
+	// index_of reads the int or float json gives: 1.0 is the integer 1, and an
+	// index past 2^31, negative, fractional, a bool or a string is none.
+	for value, want := range map[any]int{json.Number("0"): 0, json.Number("3"): 3,
+		json.Number("0.0"): 0, json.Number("3.0"): 3, json.Number("1e0"): 1, json.Number("-0"): 0,
+		json.Number("-0.0"): 0, json.Number("2147483648"): 1 << 31, json.Number("2.147483648e9"): 1 << 31,
+		json.Number("2147483649"): ctNoIndex, json.Number("1099511627776.0"): ctNoIndex,
+		json.Number("123456789012345678901234567890"): ctNoIndex, json.Number("-1"): ctNoIndex,
+		json.Number("-1.0"): ctNoIndex, json.Number("0.5"): ctNoIndex, true: ctNoIndex, "1": ctNoIndex,
+		nil: ctNoIndex} {
 		if got := ctIndexOf(map[string]any{"entry": value}, "entry"); got != want {
 			t.Errorf("%v: got %d, want %d", value, got, want)
 		}

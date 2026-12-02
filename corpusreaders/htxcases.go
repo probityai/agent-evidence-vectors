@@ -3,7 +3,6 @@ package corpusreaders
 import (
 	"fmt"
 	"path/filepath"
-	"reflect"
 )
 
 func init() { register(htxCases{}) }
@@ -63,7 +62,7 @@ func htxJudgeMember(caseDir string, v htxVector) []string {
 	if err := scReadJSON(caseDir, "record.json", &record); err != nil {
 		return append(findings, err.Error())
 	}
-	if got := htxRetained(record); !reflect.DeepEqual(got, v.Retained) {
+	if got := htxRetained(record); !pyEqual(got, v.Retained) {
 		findings = append(findings, "retained fields: the record gives something other than the manifest declares")
 	}
 	if got := htxDecide(record); got != v.Expected {
@@ -105,7 +104,7 @@ func htxRetained(r map[string]any) map[string]any {
 		return map[string]any{"outcome": htxObject(r, "confirmation")["outcome"], "shape": htxTransaction}
 	case htxConsent:
 		return map[string]any{
-			"disclosedFields": float64(len(htxStrings(htxObject(r, "disclosure"), "fields"))),
+			"disclosedFields": pyIntValue(int64(len(htxStrings(htxObject(r, "disclosure"), "fields")))),
 			"outcome":         htxObject(r, "consent")["outcome"], "shape": htxConsent,
 		}
 	}
@@ -141,7 +140,7 @@ func htxTransactionChecks(r map[string]any) []htxCheck {
 	return []htxCheck{
 		{"not-confirmed", func() bool { return confirmation["outcome"] != "confirmed" }},
 		{"request-changed-after-confirmation", func() bool {
-			return !reflect.DeepEqual(confirmation["request"], action["request"])
+			return !pyEqual(confirmation["request"], action["request"])
 		}},
 	}
 }
@@ -168,8 +167,8 @@ func htxConsentChecks(r map[string]any) []htxCheck {
 	}
 	return []htxCheck{
 		{"not-agreed", func() bool { return consent["outcome"] != "agreed" && len(disclosed) > 0 }},
-		{"purpose-changed", func() bool { return !reflect.DeepEqual(disclosure["purpose"], consent["purpose"]) }},
-		{"recipient-changed", func() bool { return !reflect.DeepEqual(disclosure["recipient"], consent["recipient"]) }},
+		{"purpose-changed", func() bool { return !pyEqual(disclosure["purpose"], consent["purpose"]) }},
+		{"recipient-changed", func() bool { return !pyEqual(disclosure["recipient"], consent["recipient"]) }},
 		{"refused-field-disclosed", func() bool { return anyDisclosed(func(n string) bool { return refused[n] }) }},
 		{"field-not-consented", func() bool { return anyDisclosed(func(n string) bool { return !allowed[n] }) }},
 	}

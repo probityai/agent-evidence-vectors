@@ -3,12 +3,10 @@ package corpusreaders
 import (
 	"crypto/ed25519"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"math/big"
 	"path/filepath"
-	"reflect"
 	"regexp"
 	"strings"
 	"time"
@@ -114,7 +112,8 @@ func pmSameAddress(a, b any) bool {
 	return ok1 && ok2 && evmAddressRe.MatchString(sa) && evmAddressRe.MatchString(sb) && strings.EqualFold(sa, sb)
 }
 
-func pmSame(a, b any) bool { return reflect.DeepEqual(a, b) }
+// pmSame is paymentmandate.py's ==: numbers by value (1 == 1.0), not by spelling.
+func pmSame(a, b any) bool { return pyEqual(a, b) }
 
 // pmChargedAt is when the charge ran, as the witness-signed execution states it: the
 // execution time on the card profiles, the block time on x402.
@@ -468,7 +467,7 @@ func pmReplayed(r any, _ pmPolicy) bool {
 	}
 	consumed := rlStringSet(rlGet(r, "credential.consumed_token_ids"))
 	return consumed[rlStr(rlGet(r, "execution.token_id"))] ||
-		!pyEqual(rlGet(r, "receipt.token_use_seq"), json.Number("1"))
+		!pyEqual(rlGet(r, "receipt.token_use_seq"), pyIntValue(1))
 }
 
 func pmXReplayed(r any, _ pmPolicy) bool {
