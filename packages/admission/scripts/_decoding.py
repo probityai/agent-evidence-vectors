@@ -262,24 +262,49 @@ def decodings(value: str) -> Iterator[tuple[str, str]]:
             yield name, decoded
 
 
+def _members(node: dict[str, Any] | list[Any]) -> Iterator[tuple[str, Any]]:
+    """Each child of a container as (path segment, child), in document order.
+
+    A helper and not an expression in the walk's loop: `node` is bound here,
+    once per container, so no iterator can read a later container's path.
+    """
+    if isinstance(node, dict):
+        return ((f".{key}", value) for key, value in node.items())
+    return ((f"[{index}]", value) for index, value in enumerate(node))
+
+
 def _json_strings(node: Any, path: str) -> Iterator[tuple[str, str]]:
     """Every string value in a parsed document, with its key path.
 
-    Walked with an explicit stack: a document nested a few hundred levels deep
-    parses, and a recursive walk over it ran out of Python frames, which
-    stopped the scan of a whole push range.
+    ONE FRAME PER OPEN CONTAINER, AND A PATH IS BUILT ONLY FOR A STRING. A
+    recursive walk ran out of Python frames on a document nested past the
+    recursion limit and stopped the scan of a whole push range. The explicit
+    stack that replaced it formatted a path for every child of a container as
+    the container was opened, so one wide array deep in a document held a
+    path per element at once: a 2 MB line, 900 levels deep, ended the scan in
+    MemoryError. Here `stack` holds one member iterator and `parts` one path
+    segment per open container, so the walk holds the depth plus the one path
+    it is building, however wide a container is, and it yields what the
+    recursive walk yielded, in the same order.
     """
-    stack: list[tuple[Any, str]] = [(node, path)]
+    if isinstance(node, str):
+        yield path, node
+        return
+    if not isinstance(node, (dict, list)):
+        return
+    parts = [path]
+    stack = [_members(node)]
     while stack:
-        current, where = stack.pop()
-        if isinstance(current, str):
-            yield where, current
-        elif isinstance(current, dict):
-            stack.extend(
-                (value, f"{where}.{key}") for key, value in reversed(list(current.items())))
-        elif isinstance(current, list):
-            stack.extend(
-                (value, f"{where}[{index}]") for index, value in reversed(list(enumerate(current))))
+        for segment, child in stack[-1]:
+            if isinstance(child, str):
+                yield "".join(parts) + segment, child
+            elif isinstance(child, (dict, list)):
+                parts.append(segment)
+                stack.append(_members(child))
+                break
+        else:
+            stack.pop()
+            parts.pop()
 
 
 def _parsed(text: str) -> Any | None:
