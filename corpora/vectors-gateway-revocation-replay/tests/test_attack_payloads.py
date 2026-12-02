@@ -627,3 +627,50 @@ def test_the_record_digest_refusal_judges_no_line_and_the_face_code_fails_curren
         else:
             assert answer["reason"] == "list_digest_not_in_chain", name
             assert answer["faces"]["currency"] == "failed"
+
+
+# ---- a refusal is answered inside the fault net ------------------------------------------
+
+
+@pytest.mark.parametrize("index", [0, 2])
+def test_a_sealed_member_with_an_empty_name_is_answered_never_raised(
+    tmp_path: Path, index: int
+) -> None:
+    """A sealed line carrying the members "" and "." splits "." into an empty head that
+    collides with "": the refusal is answered as record_malformed, never raised past
+    verify(), and the command line prints it."""
+    w = gen.Writer(f"p-empty-member-{index}", sealed=True)
+    gen.two_lists(w)
+
+    def add(statement: dict[str, Any]) -> None:
+        statement["predicate"][""] = 5
+        statement["predicate"]["."] = 1
+
+    w.restate(index, add)
+    trust = _stage(tmp_path, gen.files(w))
+    answer = reader.verify(trust)
+    assert _said(answer) == ("deny", "record_malformed:predicate")
+    run = subprocess.run(
+        [sys.executable, "-m", "agent_evidence_vectors.gatewayreplay", str(trust), "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+        env={**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)},
+    )
+    assert run.returncode == 1, run.stderr
+    assert json.loads(run.stdout)["reason"] == "record_malformed:predicate"
+
+
+def test_a_refusal_that_faults_while_answered_is_a_reader_fault(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    w = gen.Writer("p-refusal-fault")
+    gen.two_lists(w)
+    trust = _stage(tmp_path, gen.files(w, t=gen.trust(maxApplySeconds=0)))
+
+    def broken(exc: Any, skip: Any) -> Any:
+        raise IndexError("a fault while answering a refusal")
+
+    monkeypatch.setattr(reader, "_refusal", broken)
+    answer = reader.verify(trust)
+    assert _said(answer) == ("not_established", reader.READER_FAULT)
