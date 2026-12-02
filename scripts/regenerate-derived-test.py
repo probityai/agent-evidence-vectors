@@ -189,7 +189,8 @@ BATCH_FAMILIES: dict[str, str] = {
 }
 NOT_A_FAMILY: dict[str, str] = {
     "derived-files": "this script: the row that runs every family",
-    "consumer-lag": "its repair needs a --copy argument per vendored rail; it cannot run unattended",
+    "consumer-lag": "its repair needs a --copy argument per vendored rail; it cannot run "
+                    "unattended",
     "install-pins": "follows the newest release tag, not the tree; it moves in the commit after a "
                     "release",
     "rail-parity": "a measured record whose every divergence carries its cause; regenerating it "
@@ -222,7 +223,8 @@ class Families(unittest.TestCase):
         fixes = {row["ident"]: row.get("fix", []) for row in rows}
         for ident, script in BATCH_FAMILIES.items():
             self.assertIn(script, scripts, ident)
-            self.assertIn(script, fixes[ident], f"{ident}: the registry repairs with another script")
+            self.assertIn(script, fixes[ident],
+                          f"{ident}: the registry repairs with another script")
 
     def test_the_suite_pages_are_derived_and_ordered(self) -> None:
         """The forcing figure reads the complement the coverage matrix reads; matrix first."""
