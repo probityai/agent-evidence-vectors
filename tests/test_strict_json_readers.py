@@ -38,7 +38,7 @@ CASE_READERS = (
     "authoritydispatch", "badgevc", "changeadmission", "chunkedexport",
     "completionconfirmation", "connectorscope", "containmentjournal", "convertedargs",
     "credreach", "decisionclient", "delegatorright", "dispatchfence", "evidencecell",
-    "evidencestate",
+    "evidencestate", "gatewayreplay",
     "gradefloor", "identitybinding", "monitorcoverage", "openweight", "paymentmandate",
     "propagationstep", "receiptchainend", "refusalreason", "signaturecoverage",
     "actormarker", "statusreceipt", "traceanchor", "uncertaineffect",
