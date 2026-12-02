@@ -69,6 +69,7 @@ import tempfile
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from unittest import mock
 
 # The scanner only imports `views`, `GUARD_SPANS` and `GUARD_MATERIAL` from
 # `_decoding`; `_descend` and `Budget` are reached here directly, for the
@@ -761,16 +762,11 @@ def _deep_document_cases() -> tuple[int, list[str]]:
             bad.append(f"a forbidden URI under {depth} levels: exit {status}, expected a hit (1)")
         else:
             print(f"ok   deep       a forbidden URI under {depth} levels is found")
-    real = scan.scan_range
-
     def raising(*_args: object) -> object:
         raise RecursionError("a walk that ran out of stack")
 
-    scan.scan_range = raising
-    try:
+    with mock.patch.object(scan, "scan_range", raising):
         status = scan.entry(["scan", "--range", "HEAD~1..HEAD"])
-    finally:
-        scan.scan_range = real
     if status != 2:
         bad.append(f"a scan that raised: exit {status}, expected 2 (did not scan), never a hit")
     else:

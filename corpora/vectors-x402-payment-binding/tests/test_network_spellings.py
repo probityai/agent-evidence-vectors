@@ -92,7 +92,7 @@ def test_an_eip155_reference_names_an_evm_chain_only_up_to_19_digits(reference: 
     assert evm_network(served) == (served if _evm_chain(served) else None)
 
 
-AUTHORIZATION = {
+AUTHORIZATION: dict[str, object] = {
     "from": "0x" + "11" * 20,
     "to": "0x" + "22" * 20,
     "value": "1",
