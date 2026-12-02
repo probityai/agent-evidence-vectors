@@ -745,6 +745,13 @@ when the record, its signature and the JWKS are judged offline.
 - Corpus: [`vectors/shared/revocation.json`](https://github.com/probityai/probity/blob/main/packages/probity-records/vectors/shared/revocation.json) of that package, cases RL01 to RL52.
 - Status: current. `v1` and `v2` are both live: a list already signed under `v1` keeps its type, and the URI will not move, because a record carries it inside the bytes its producer signed.
 
+### `predicate/v1/passport-check`
+
+- Predicate body: One AI Passport revocation check as a gateway made it: the action gated, what the caller asked, the Passport held, the answer received and the one applied before it, the age rules that were in force, and the decision (`proceed`, `deny` or `refetch`) with the code of the rule that decided it.
+- Document: the `probity-records` package, [`passport-check.md`](https://github.com/probityai/probity/blob/main/packages/probity-records/docs/passport-check.md) and [`passport_check.py`](https://github.com/probityai/probity/blob/main/packages/probity-records/src/probity_records/passport_check.py), which emits and verifies it, under AI Passport Revocation Check v1 (ServiceNow/ai-passport, `spec/revocation-check-v1.md`).
+- Corpus: [`vectors/shared/passport_check.json`](https://github.com/probityai/probity/blob/main/packages/probity-records/vectors/shared/passport_check.json) of that package.
+- Status: current. The URI will not move, because a record carries it inside the bytes its producer signed.
+
 The entries in this section are registrations, not specifications. Their field
 definitions are normative where they are published, which is not here, and no
 count, field list or wire form on this page may be read as authoritative for
