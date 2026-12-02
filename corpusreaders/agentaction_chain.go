@@ -72,7 +72,8 @@ func (r sidecarRecord) isRoot() bool { return r.isGenesis() || r.nullPriorHead()
 func parseSidecar(lines [][]byte) []sidecarRecord {
 	records := make([]sidecarRecord, 0, len(lines))
 	for _, line := range lines {
-		value, err := decodeJSONNumbers(line)
+		var value any
+		err := strictDecode(line, &value)
 		fields, _ := value.(map[string]any)
 		if err != nil || fields == nil {
 			fields = map[string]any{}

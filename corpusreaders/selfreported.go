@@ -1,13 +1,10 @@
 package corpusreaders
 
 import (
-	"bytes"
 	"crypto/ed25519"
 	"encoding/base64"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
-	"io"
 	"regexp"
 	"sort"
 	"strings"
@@ -118,7 +115,7 @@ type srrExpected struct {
 
 func (s selfReportedRecord) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest srrManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -388,17 +385,12 @@ func srrDecode(raw []byte) (any, error) {
 	if !utf8.Valid(raw) {
 		return nil, fmt.Errorf("the member is not valid UTF-8")
 	}
-	if err := refuseRepeatedMembers(raw); err != nil {
+	if err := strictCheck(raw); err != nil {
 		return nil, err
 	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
 	var value any
-	if err := dec.Decode(&value); err != nil {
+	if err := strictDecode(raw, &value); err != nil {
 		return nil, err
-	}
-	if err := dec.Decode(new(any)); err != io.EOF {
-		return nil, fmt.Errorf("extra data after the statement")
 	}
 	return value, nil
 }

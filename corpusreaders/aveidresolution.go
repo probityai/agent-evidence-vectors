@@ -60,7 +60,7 @@ type aveClaim struct {
 
 func (aveIDResolution) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest aveManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -203,7 +203,7 @@ func aveRun(output, snapshot, pinned string) (string, []string) {
 		return "unreadable", []string{}
 	}
 	var doc any
-	if err := json.Unmarshal(body, &doc); err != nil {
+	if err := strictDecode(body, &doc); err != nil {
 		return "unreadable", []string{}
 	}
 	return aveJudge(doc, statuses, pinned)
@@ -224,7 +224,7 @@ func aveLoadSnapshot(path, pinned string) (map[string]aveStatus, error) {
 		return nil, fmt.Errorf("snapshot sha256 is not the pin")
 	}
 	var records []any
-	if err := json.Unmarshal(body, &records); err != nil {
+	if err := strictDecode(body, &records); err != nil {
 		return nil, err
 	}
 	statuses := map[string]aveStatus{}

@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"math/big"
 	"path/filepath"
 	"regexp"
@@ -73,13 +72,13 @@ type cjObject = map[string]any
 
 func (containmentJournal) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v cjVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -155,14 +154,16 @@ func cjStrict(data []byte) (any, bool, error) {
 		return nil, false, errors.New("not UTF-8")
 	}
 	data, constants := cjConstants(data)
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
+	dec, err := newStrictTokenStream(data)
+	if err != nil {
+		return nil, false, err
+	}
 	repeated := false
 	value, err := cjDecode(dec, &repeated)
 	if err != nil {
 		return nil, false, err
 	}
-	if _, extra := dec.Token(); !errors.Is(extra, io.EOF) {
+	if !dec.Ended() {
 		return nil, false, errors.New("trailing data")
 	}
 	return value, constants || repeated || !cjCanonical(value), nil
@@ -202,7 +203,7 @@ func cjConstantAt(rest []byte) int {
 	return 0
 }
 
-func cjDecode(dec *json.Decoder, repeated *bool) (any, error) {
+func cjDecode(dec *strictTokenStream, repeated *bool) (any, error) {
 	token, err := dec.Token()
 	if err != nil {
 		return nil, err
@@ -257,7 +258,7 @@ var cjLimit = new(big.Int).Lsh(big.NewInt(1), 53)
 func cjCanonical(value any) bool {
 	switch v := value.(type) {
 	case json.Number:
-		n, ok := new(big.Int).SetString(v.String(), 10)
+		n, ok := pyInt(v)
 		return ok && new(big.Int).Abs(n).Cmp(cjLimit) < 0
 	case string:
 		return cjPrintable(v)
@@ -279,14 +280,10 @@ func cjCanonical(value any) bool {
 
 // ---- typed access ---------------------------------------------------------
 
-func cjInt(v any) (int64, bool) {
-	n, ok := v.(json.Number)
-	if !ok {
-		return 0, false
-	}
-	i, err := n.Int64()
-	return i, err == nil && !strings.ContainsAny(n.String(), ".eE")
-}
+// cjInt is an integer member. Both readers have refused any integer of
+// magnitude 2^53 or more (record_not_canonical) before a rule reads one, so the
+// int64 bound pyInt64 states is never reached.
+func cjInt(v any) (int64, bool) { return pyInt64(v) }
 
 func cjStr(e cjObject, name string) string { s, _ := e[name].(string); return s }
 
@@ -737,7 +734,7 @@ func cjRefusalCodes() []string {
 			Code string `json:"code"`
 		} `json:"codes"`
 	}
-	if err := json.Unmarshal(cjRegistryJSON, &document); err != nil {
+	if err := strictDecode(cjRegistryJSON, &document); err != nil {
 		return nil
 	}
 	codes := make([]string, 0, len(document.Codes))
@@ -1468,7 +1465,7 @@ func cjJudgeReceipt(value any, bad bool, record cjObject) string {
 func cjRetainedFinding(value any, declared json.RawMessage) string {
 	record, _ := value.(cjObject)
 	list, _ := record["entries"].([]any)
-	events := map[string]any{}
+	counts := map[string]int{}
 	count := 0
 	for _, item := range list {
 		entry, ok := item.(cjObject)
@@ -1477,13 +1474,16 @@ func cjRetainedFinding(value any, declared json.RawMessage) string {
 		}
 		count++
 		event, _ := entry["event"].(string)
-		n, _ := events[event].(json.Number)
-		next, _ := n.Int64()
-		events[event] = json.Number(fmt.Sprint(next + 1))
+		counts[event]++
+	}
+	events := map[string]any{}
+	for event, n := range counts {
+		events[event] = json.Number(fmt.Sprint(n))
 	}
 	kept := cjObject{"enforcement": record["enforcement"], "entries": json.Number(fmt.Sprint(count)),
 		"events": events}
-	want, err := decodeJSONNumbers(declared)
+	var want any
+	err := strictDecode(declared, &want)
 	if err != nil {
 		return "retained fields: the manifest's do not parse"
 	}

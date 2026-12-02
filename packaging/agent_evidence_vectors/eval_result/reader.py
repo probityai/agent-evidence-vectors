@@ -19,10 +19,10 @@ a clean input has none. The module is stdlib-only and offline.
 from __future__ import annotations
 
 import hashlib
-import json
 from collections.abc import Container, Iterable
 from typing import Any
 
+from .. import strictjson
 from ..invocation_axes.reader import MalformedInput
 
 __all__ = [
@@ -70,26 +70,11 @@ def sha256_tag(data: bytes) -> str:
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
 
-def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in out:
-            raise MalformedInput(f"duplicate object member {key!r}")
-        out[key] = value
-    return out
-
-
 def parse_strict(data: bytes) -> Any:
     """Parse UTF-8 JSON, refusing duplicate object members and non-finite numbers."""
-
-    def refuse(token: str) -> Any:
-        raise MalformedInput(f"{token} is not a JSON number")
-
     try:
-        return json.loads(
-            data.decode("utf-8"), object_pairs_hook=_no_duplicates, parse_constant=refuse
-        )
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return strictjson.loads(data)
+    except strictjson.NotStrictJson as exc:
         raise MalformedInput(f"not valid JSON: {exc}") from exc
 
 

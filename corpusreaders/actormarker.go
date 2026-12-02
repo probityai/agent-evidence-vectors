@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math/big"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -81,7 +82,7 @@ func (p amPrincipals) equal(o amPrincipals) bool {
 
 func (actorMarker) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest amManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -93,12 +94,12 @@ func (actorMarker) Judge(dir string, raw []byte) (*Result, error) {
 		result.Findings = append(result.Findings, "TRUST.json does not match the digest the manifest pins")
 	}
 	var trust amTrust
-	if err := strictUnmarshal(trustBytes, &trust); err != nil {
+	if err := strictDecode(trustBytes, &trust); err != nil {
 		return nil, fmt.Errorf("%s/TRUST.json does not parse: %w", dir, err)
 	}
 	for _, entry := range manifest.Vectors {
 		var v amVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -118,7 +119,8 @@ func amJudgeMember(caseDir string, v amVector, trust amTrust) []string {
 	if err != nil {
 		return append(findings, "record.json cannot be read")
 	}
-	value, err := decodeJSONNumbers(body)
+	var value any
+	err = strictDecode(body, &value)
 	if err != nil {
 		return append(findings, "record.json does not parse: "+err.Error())
 	}
@@ -197,8 +199,7 @@ func amDecode(part any) (amPrincipals, error) {
 			}
 		}
 		if exp, present := claims["exp"]; present && exp != nil {
-			n, ok := exp.(json.Number)
-			if _, err := n.Int64(); !ok || err != nil {
+			if !pyIsInt(exp) {
 				return amPrincipals{}, errAM
 			}
 		}
@@ -376,16 +377,13 @@ func amCritical(part map[string]any) []string {
 	return out
 }
 
-func amExpiry(part map[string]any) (int64, bool) {
+// amExpiry is the exp an rfc8693 part carries: an int of any size, as
+// actormarker.py reads and compares it.
+func amExpiry(part map[string]any) (*big.Int, bool) {
 	if part["protocol"] != "rfc8693" {
-		return 0, false
+		return nil, false
 	}
-	n, ok := amSide(amSide(part, "token"), "claims")["exp"].(json.Number)
-	if !ok {
-		return 0, false
-	}
-	v, err := n.Int64()
-	return v, err == nil
+	return pyInt(amSide(amSide(part, "token"), "claims")["exp"])
 }
 
 func (c amChain) owed(s map[string]any) amPrincipals {
@@ -508,7 +506,7 @@ func (c amChain) checks() []amCheck {
 		{"principals_expired_at_use", func() bool {
 			return c.hopsAny(func(_ int, s map[string]any) bool {
 				exp, ok := amExpiry(amSide(s, "received"))
-				return ok && amSeconds(amSide(s, "sent")["at"].(string)) > exp
+				return ok && big.NewInt(amSeconds(amSide(s, "sent")["at"].(string))).Cmp(exp) > 0
 			})
 		}},
 		{"marker_unsigned", func() bool {

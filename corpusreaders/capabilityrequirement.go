@@ -86,13 +86,13 @@ type capreqVector struct {
 
 func (capabilityRequirement) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v capreqVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -112,11 +112,13 @@ func capreqJudgeMember(caseDir string, v capreqVector) []string {
 	if err != nil {
 		return append(findings, "record.json cannot be read: "+err.Error())
 	}
-	record, err := decodeJSONNumbers(body)
+	var record any
+	err = strictDecode(body, &record)
 	if err != nil {
 		return append(findings, "record.json does not parse: "+err.Error())
 	}
-	declared, err := decodeJSONNumbers(v.Retained)
+	var declared any
+	err = strictDecode(v.Retained, &declared)
 	if err != nil {
 		return append(findings, "the manifest's retained fields do not parse: "+err.Error())
 	}
@@ -702,16 +704,11 @@ func capreqOneOf(value any, names ...string) bool {
 }
 
 func capreqIsInt(value any) bool {
-	number, ok := value.(json.Number)
-	return ok && !strings.ContainsAny(number.String(), ".eE")
+	return pyIsInt(value)
 }
 
 func capreqInt(value any) *big.Int {
-	number, ok := value.(json.Number)
-	if !ok {
-		panic(capreqShape{})
-	}
-	integer, ok := new(big.Int).SetString(number.String(), 10)
+	integer, ok := pyInt(value)
 	if !ok {
 		panic(capreqShape{})
 	}
@@ -796,16 +793,11 @@ func capreqEncode(out *bytes.Buffer, value any) {
 }
 
 func capreqNumber(number json.Number) string {
-	text := number.String()
-	if !strings.ContainsAny(text, ".eE") {
-		integer, ok := new(big.Int).SetString(text, 10)
-		if !ok {
-			panic(capreqShape{})
-		}
-		return integer.String()
+	if text, ok := pyNumberText(number); ok {
+		return text
 	}
-	parsed, err := strconv.ParseFloat(text, 64)
-	if err != nil && !math.IsInf(parsed, 0) {
+	parsed, ok := pyFloat(number)
+	if !ok {
 		panic(capreqShape{})
 	}
 	return capreqFloat(parsed)

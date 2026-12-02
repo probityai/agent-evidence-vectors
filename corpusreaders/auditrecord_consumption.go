@@ -25,12 +25,7 @@ import (
 
 // arInt reads a JSON integer as the decoder's json.Number.
 func arInt(value any) (int64, bool) {
-	number, ok := value.(json.Number)
-	if !ok {
-		return 0, false
-	}
-	parsed, err := strconv.ParseInt(number.String(), 10, 64)
-	return parsed, err == nil
+	return pyInt64(value)
 }
 
 func arIsCount(value any) bool {
@@ -594,8 +589,7 @@ func arDenomination(pred map[string]any) string {
 	id, _ := asset["id"].(string)
 	decimals := ""
 	if arAssetMatchDecimals {
-		number, _ := asset["decimals"].(json.Number)
-		decimals = number.String()
+		decimals, _ = pyNumberText(asset["decimals"])
 	}
 	return "asset\x00" + id + "\x00" + decimals
 }
@@ -852,7 +846,7 @@ func arSetRecords(raw []byte) ([][]byte, error) {
 	var bundle struct {
 		Records []json.RawMessage `json:"records"`
 	}
-	if err := strictUnmarshal(raw, &bundle); err != nil || bundle.Records == nil {
+	if err := strictDecode(raw, &bundle); err != nil || bundle.Records == nil {
 		return nil, arRefuse("set-unreadable")
 	}
 	envelopes := make([][]byte, 0, len(bundle.Records))
@@ -867,7 +861,7 @@ func arEnvelopePayload(envelope []byte) ([]byte, error) {
 	var parsed struct {
 		Payload string `json:"payload"`
 	}
-	if err := strictUnmarshal(envelope, &parsed); err != nil {
+	if err := strictDecode(envelope, &parsed); err != nil {
 		return nil, err
 	}
 	return decodeCanonical(base64.StdEncoding, parsed.Payload)

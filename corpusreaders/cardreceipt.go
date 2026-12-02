@@ -3,7 +3,6 @@ package corpusreaders
 import (
 	"crypto/ed25519"
 	"encoding/base64"
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -74,13 +73,13 @@ type crVector struct {
 
 func (c cardReceipt) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v crVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -382,13 +381,11 @@ func crPrincipalOK(value any) bool {
 	return ok && crHTTPS(p["issuer"]) && crText(p["subject"])
 }
 
+// crTTLOK is cardreceipt.py's isinstance(ttl, int) and not isinstance(ttl, bool)
+// and 0 < ttl < 2**31: both readers bound it below int64.
 func crTTLOK(value any) bool {
-	number, ok := value.(json.Number)
-	if !ok || strings.ContainsAny(string(number), ".eE") {
-		return false
-	}
-	n, err := number.Int64()
-	return err == nil && n > 0 && n < 1<<31
+	n, ok := pyInt64(value)
+	return ok && n > 0 && n < 1<<31
 }
 
 var (
@@ -788,7 +785,7 @@ func crReleaseDecide(dir string) (scDecision, error) {
 	if at.Before(start) || !at.Before(until) {
 		return crReject("receipt_not_current"), nil
 	}
-	ttl, _ := predicate["ttlSeconds"].(json.Number).Int64()
+	ttl, _ := pyInt64(predicate["ttlSeconds"])
 	if at.Add(time.Duration(ttl) * time.Second).After(until) {
 		return crReject("credential_outlives_receipt"), nil
 	}
@@ -841,7 +838,7 @@ func crGrantDecide(dir string, statement crObj) scDecision {
 	if !at.Before(end) {
 		return crReject("grant_not_current")
 	}
-	ttl, _ := predicate["ttlSeconds"].(json.Number).Int64()
+	ttl, _ := pyInt64(predicate["ttlSeconds"])
 	if at.Add(time.Duration(ttl) * time.Second).After(end) {
 		return crReject("credential_outlives_grant")
 	}

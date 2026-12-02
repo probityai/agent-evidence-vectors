@@ -93,7 +93,8 @@ func TestUTF16OrderDivergesFromCodePointOrder(t *testing.T) {
 // stop the encoder. A wrong digest computed silently is worse than a refusal,
 // because a wrong digest is reported as a corrupt corpus.
 func TestTheEncoderRefusesRatherThanGuess(t *testing.T) {
-	value, err := decodeJSONNumbers([]byte(`{"k":1.5}`))
+	var value any
+	err := strictDecode([]byte(`{"k":1.5}`), &value)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,12 +107,13 @@ func TestTheEncoderRefusesRatherThanGuess(t *testing.T) {
 	if _, err := pythonCompactJSON(map[string]any{"k": []int{1}}); err == nil {
 		t.Error("an unmodelled type was encoded rather than refused")
 	}
-	if _, err := decodeJSONNumbers([]byte("not json")); err == nil {
+	if err := strictDecode([]byte("not json"), new(any)); err == nil {
 		t.Error("unparseable bytes decoded")
 	}
 	// An integer stays an integer: decoding through float64 would print 1 as 1.0
 	// and move every digest that covers it.
-	integer, err := decodeJSONNumbers([]byte(`{"k":1}`))
+	var integer any
+	err = strictDecode([]byte(`{"k":1}`), &integer)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,7 +133,8 @@ func TestTheEncoderRefusesRatherThanGuess(t *testing.T) {
 // measured it: 7b2276223a2d307d against 7b2276223a307d). Every spelling option
 // is checked, because agentaction.go writes one record under all three.
 func TestNegativeZeroIsWrittenAsCPythonWritesIt(t *testing.T) {
-	value, err := decodeJSONNumbers([]byte(`{"v":-0,"w":[-0,0,-1,9007199254740993,-9007199254740993]}`))
+	var value any
+	err := strictDecode([]byte(`{"v":-0,"w":[-0,0,-1,9007199254740993,-9007199254740993]}`), &value)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -70,7 +70,7 @@ def drive(command: list[str], scenario: dict[str, Any]) -> tuple[bool, list[str]
 
 def check_runtime(runtime: str | list[str], root: Path = reader.ROOT) -> dict[str, Any]:
     """Drive the runtime through every scenario and return the report body."""
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     command = shlex.split(runtime) if isinstance(runtime, str) else runtime
     if not command:
         raise ValueError("runtime command is empty")

@@ -3,9 +3,12 @@ package corpusreaders
 import (
 	"encoding/json"
 	"fmt"
+	"math"
+	"math/big"
 	"path/filepath"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -48,7 +51,7 @@ func (budgetLineage) Suite() string { return "budget-lineage/v1" }
 type blRetained struct {
 	Agents       []string `json:"agents"`
 	Budget       string   `json:"budget"`
-	ChargedUnits *int64   `json:"chargedUnits"`
+	ChargedUnits any      `json:"chargedUnits"`
 	Principal    string   `json:"principal"`
 }
 
@@ -65,7 +68,7 @@ type blGrant struct {
 	issued                  time.Time
 	revoked                 *time.Time
 	carveID                 string
-	carveLimit              int64
+	carveLimit              *big.Int
 	hasCarve                bool
 }
 
@@ -76,15 +79,15 @@ type blAcceptance struct {
 
 type blCharge struct {
 	agent, budget, decision, outcome string
-	units                            int64
+	units                            *big.Int
 	at                               time.Time
 }
 
 type blRecord struct {
 	principal   string
 	budgetID    string
-	limit       int64
-	maxDepth    int64
+	limit       *big.Int
+	maxDepth    *big.Int
 	grants      []blGrant
 	acceptances []blAcceptance
 	ledger      []blCharge
@@ -92,13 +95,13 @@ type blRecord struct {
 
 func (budgetLineage) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v blVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -118,7 +121,8 @@ func blJudgeMember(caseDir string, v blVector) []string {
 	if err != nil {
 		return append(findings, fmt.Sprintf("record.json cannot be read: %v", err))
 	}
-	value, err := decodeJSONNumbers(body)
+	var value any
+	err = strictDecode(body, &value)
 	if err != nil {
 		return append(findings, fmt.Sprintf("record.json does not parse: %v", err))
 	}
@@ -126,7 +130,7 @@ func blJudgeMember(caseDir string, v blVector) []string {
 	if !ok {
 		return append(findings, "record.json is not an object")
 	}
-	if kept := blRetain(raw); !reflect.DeepEqual(kept, v.Retained) {
+	if kept := blRetain(raw); !blRetainedEqual(kept, v.Retained) {
 		findings = append(findings, "retained fields: the record gives something other than the manifest declares")
 	}
 	if got := blDecide(raw); got != v.Expected {
@@ -141,22 +145,25 @@ func blName(value any) (string, bool) {
 	return s, ok && s != ""
 }
 
-func blCount(value any) (int64, bool) {
-	n, ok := value.(json.Number)
-	if !ok || strings.ContainsAny(n.String(), ".eE") {
-		return 0, false
+// blRetainedEqual is the manifest's retained fields against the record's, with
+// chargedUnits compared as Python's == compares the sum retained() keeps.
+func blRetainedEqual(a, b blRetained) bool {
+	if a.ChargedUnits == nil || b.ChargedUnits == nil {
+		if a.ChargedUnits != nil || b.ChargedUnits != nil {
+			return false
+		}
+	} else if !pyEqual(a.ChargedUnits, b.ChargedUnits) {
+		return false
 	}
-	i, err := n.Int64()
-	return i, err == nil && i >= 0
+	a.ChargedUnits, b.ChargedUnits = nil, nil
+	return reflect.DeepEqual(a, b)
 }
 
-func blInt(value any) (int64, bool) {
-	n, ok := value.(json.Number)
-	if !ok || strings.ContainsAny(n.String(), ".eE") {
-		return 0, false
-	}
-	i, err := n.Int64()
-	return i, err == nil
+// blCount is budgetlineage.py's _is_count: an int, not a bool, at least 0, of
+// any size.
+func blCount(value any) (*big.Int, bool) {
+	i, ok := pyInt(value)
+	return i, ok && i.Sign() >= 0
 }
 
 func blWhen(value any) (time.Time, bool) {
@@ -253,7 +260,7 @@ func blParse(raw map[string]any) (blRecord, bool) {
 	grants, okG := raw["delegations"].([]any)
 	accepts, okA := raw["acceptances"].([]any)
 	ledger, okL := raw["ledger"].([]any)
-	if !okBID || !okLimit || !okDepth || r.maxDepth < 1 || !okG || !okA || !okL {
+	if !okBID || !okLimit || !okDepth || r.maxDepth.Sign() < 1 || !okG || !okA || !okL {
 		return r, false
 	}
 	for _, item := range grants {
@@ -322,12 +329,12 @@ func blLineage(r blRecord) map[string]bool {
 	return set
 }
 
-func blChargedUnits(r blRecord) int64 {
+func blChargedUnits(r blRecord) *big.Int {
 	lineage := blLineage(r)
-	total := int64(0)
+	total := new(big.Int)
 	for _, c := range r.ledger {
 		if blCharged(c) && lineage[c.budget] {
-			total += c.units
+			total.Add(total, c.units)
 		}
 	}
 	return total
@@ -371,7 +378,7 @@ func blPyString(value any) string {
 
 // blLooseChargedUnits sums charged units the way the Python reader does before
 // any type check runs, returning nil where the Python reader raises.
-func blLooseChargedUnits(raw map[string]any) *int64 {
+func blLooseChargedUnits(raw map[string]any) any {
 	lineage, ok := blLooseLineage(raw)
 	if !ok {
 		return nil
@@ -380,17 +387,36 @@ func blLooseChargedUnits(raw map[string]any) *int64 {
 	if !ok {
 		return nil
 	}
-	total := int64(0)
+	// Python's sum(): it starts at the int 0, adds ints exactly, and turns to
+	// float arithmetic at the first float (a bool adds as the int it is); a
+	// value it cannot add, or an int too large for float(), keeps no units.
+	total := pyNum{isInt: true, i: new(big.Int)}
 	for _, item := range ledger {
 		units, counted, ok := blChargedEntry(item, lineage)
 		if !ok {
 			return nil
 		}
-		if counted {
-			total += units
+		if !counted {
+			continue
 		}
+		if total.isInt && units.isInt {
+			total.i.Add(total.i, units.i)
+			continue
+		}
+		a, okA := total.float()
+		b, okB := units.float()
+		if !okA || !okB {
+			return nil
+		}
+		total = pyNum{f: a + b}
 	}
-	return &total
+	if total.isInt {
+		return json.Number(total.i.String())
+	}
+	if math.IsInf(total.f, 0) || math.IsNaN(total.f) {
+		return nil
+	}
+	return json.Number(strconv.FormatFloat(total.f, 'e', -1, 64))
 }
 
 // blLooseLineage is the set of budget ids in the root budget's lineage: the root and
@@ -434,29 +460,29 @@ func blLooseLineage(raw map[string]any) (map[string]bool, bool) {
 // blChargedEntry reads one ledger entry: its units, whether they are charged to
 // the lineage (admitted, then committed or unknown, against a lineage budget),
 // and false when the entry is not that shape.
-func blChargedEntry(item any, lineage map[string]bool) (int64, bool, bool) {
+func blChargedEntry(item any, lineage map[string]bool) (pyNum, bool, bool) {
 	m, isMap := item.(map[string]any)
 	if !isMap {
-		return 0, false, false
+		return pyNum{}, false, false
 	}
 	decision, okD := m["decision"].(string)
 	outcome, okO := m["outcome"].(string)
 	if !okD || !okO {
-		return 0, false, false
+		return pyNum{}, false, false
 	}
 	if decision != "admitted" || (outcome != "committed" && outcome != "unknown") {
-		return 0, false, true
+		return pyNum{}, false, true
 	}
 	b, okB := m["budget"].(string)
 	if !okB {
-		return 0, false, false
+		return pyNum{}, false, false
 	}
 	if !lineage[b] {
-		return 0, false, true
+		return pyNum{}, false, true
 	}
-	units, okU := blInt(m["units"])
+	units, okU := pyNumberOrBool(m["units"])
 	if !okU {
-		return 0, false, false
+		return pyNum{}, false, false
 	}
 	return units, true, true
 }
@@ -527,14 +553,14 @@ func blTooDeep(r blRecord) bool {
 		if c.decision != "admitted" {
 			continue
 		}
-		if d := blDepth(r, c.agent, c.at, map[string]bool{}); d >= 0 && d > r.maxDepth {
+		if d := blDepth(r, c.agent, c.at, map[string]bool{}); d >= 0 && big.NewInt(int64(d)).Cmp(r.maxDepth) > 0 {
 			return true
 		}
 	}
 	return false
 }
 
-func blHolding(r blRecord, agent string, seen map[string]bool) int64 {
+func blHolding(r blRecord, agent string, seen map[string]bool) *big.Int {
 	if agent == r.principal || seen[agent] {
 		return r.limit
 	}
@@ -556,7 +582,7 @@ func blHolding(r blRecord, agent string, seen map[string]bool) int64 {
 
 func blCarveWider(r blRecord) bool {
 	for _, g := range r.grants {
-		if g.hasCarve && g.carveLimit > blHolding(r, g.delegator, map[string]bool{}) {
+		if g.hasCarve && g.carveLimit.Cmp(blHolding(r, g.delegator, map[string]bool{})) > 0 {
 			return true
 		}
 	}
@@ -577,20 +603,20 @@ func blOutside(r blRecord) bool {
 }
 
 func blOverspend(r blRecord) bool {
-	if blChargedUnits(r) > r.limit {
+	if blChargedUnits(r).Cmp(r.limit) > 0 {
 		return true
 	}
 	for _, g := range r.grants {
 		if !g.hasCarve {
 			continue
 		}
-		spent := int64(0)
+		spent := new(big.Int)
 		for _, c := range r.ledger {
 			if blCharged(c) && c.budget == g.carveID {
-				spent += c.units
+				spent.Add(spent, c.units)
 			}
 		}
-		if spent > g.carveLimit {
+		if spent.Cmp(g.carveLimit) > 0 {
 			return true
 		}
 	}

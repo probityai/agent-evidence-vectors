@@ -1,0 +1,5 @@
+suite: verification-fee/v1
+members: 59
+  accepted: 14
+  rejected: 45
+verdict: every member behaves as MANIFEST.json declares

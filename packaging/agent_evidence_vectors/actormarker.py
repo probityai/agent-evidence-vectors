@@ -503,7 +503,7 @@ def judge(
 
 
 def _load(path: Path) -> Any:
-    return strictjson.loads(path.read_text(encoding="utf-8"))
+    return strictjson.load_path(path)
 
 
 def verify(

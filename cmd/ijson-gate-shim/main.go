@@ -30,6 +30,7 @@ import (
 	"os"
 
 	"github.com/probityai/agent-evidence-vectors/aee"
+	"github.com/probityai/agent-evidence-vectors/corpusreaders"
 )
 
 type request struct {
@@ -71,7 +72,7 @@ func run(stdin io.Reader, stdout, stderr io.Writer) {
 		}
 		var req request
 		var resp response
-		if err := json.Unmarshal(line, &req); err != nil {
+		if err := corpusreaders.StrictDecode(line, &req); err != nil {
 			// A malformed control line is a harness bug, not a gate verdict.
 			resp = response{Rail: "aee", Accept: false, Reason: "shim: bad request: " + err.Error()}
 		} else {

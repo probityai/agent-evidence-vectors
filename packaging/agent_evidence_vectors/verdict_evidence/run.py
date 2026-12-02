@@ -55,7 +55,7 @@ def _check_case(root: Path, case: dict[str, Any], by_id: dict[str, Any]) -> None
 
 def load_manifest(root: Path) -> dict[str, Any]:
     """Check every pinned file and the case set before any case is judged."""
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     if manifest.get("suite") != SUITE:
         raise CorpusError("unexpected suite")
     cases = manifest["cases"]

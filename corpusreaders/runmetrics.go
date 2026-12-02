@@ -1,7 +1,6 @@
 package corpusreaders
 
 import (
-	"encoding/json"
 	"regexp"
 	"sort"
 	"strings"
@@ -398,12 +397,7 @@ func armRowsTotals(run map[string]any, out armRejects) {
 // numberEquals64 is numberEquals over an int64 expectation; a missing member
 // is never equal, as Python's totals.get(member) != expected reads it.
 func numberEquals64(v any, want int64) bool {
-	number, ok := v.(json.Number)
-	if !ok {
-		return false
-	}
-	f, err := number.Float64()
-	return err == nil && f == float64(want)
+	return w3cNumberEqualsInt(v, want)
 }
 
 func armRejections(document map[string]any) []string {

@@ -97,13 +97,13 @@ var pcClosed = []string{"NOT_CLAIMED", "NOT_PROVIDED", "NOT_APPLICABLE", "INDETE
 
 func (physicalCompletion) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v pcVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -192,7 +192,7 @@ type pcCheck struct {
 // pcChecks is the ordered table of the profile's rules, first failure wins.
 func pcChecks(r pcRecord) []pcCheck {
 	var contract string
-	known := len(r.ContractID) > 0 && json.Unmarshal(r.ContractID, &contract) == nil && contract == pcContractID
+	known := len(r.ContractID) > 0 && strictDecode(r.ContractID, &contract) == nil && contract == pcContractID
 	reported := pcReported(r)
 	observed := r.Presented.Observation != nil
 	controller := r.Presented.Controller != nil

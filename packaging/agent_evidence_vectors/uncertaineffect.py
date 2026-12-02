@@ -288,7 +288,7 @@ def _straddle_settled(record: Record) -> bool:
 
 
 def _load(record_path: Path) -> Record:
-    loaded: Record = strictjson.loads(record_path.read_text(encoding="utf-8"))
+    loaded: Record = strictjson.load_path(record_path)
     return loaded
 
 
@@ -357,12 +357,12 @@ def scenarios(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def shipped_scenarios(root: Path = ROOT) -> list[dict[str, Any]]:
     """The runtime scenarios of the corpus this package carries."""
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     return scenarios(manifest["vectors"])
 
 
 def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     entries = manifest["vectors"]
     if _sha(_json(entries)) != manifest["corpusDigest"]:
         return [], "manifest digest mismatch"
@@ -443,7 +443,7 @@ def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str)
     directory = Path(root)
     answered, errors = check(verifier, directory)
     try:
-        manifest = strictjson.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
+        manifest = strictjson.load_path(directory / "MANIFEST.json")
         total = len(manifest["vectors"])
     except (OSError, ValueError, KeyError, TypeError):
         manifest, total = {}, 0
@@ -482,7 +482,7 @@ def main(argv: list[str] | None = None) -> int:
     answered, errors = check(args.verifier)
     for error in errors:
         print(error)
-    total = len(strictjson.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
+    total = len(strictjson.load_path(ROOT / "MANIFEST.json")["vectors"])
     print(f"answered {answered} of {total} cases")
     return 1 if errors or answered != total else 0
 

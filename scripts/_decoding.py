@@ -267,15 +267,22 @@ def decodings(value: str) -> Iterator[tuple[str, str]]:
 
 
 def _json_strings(node: Any, path: str) -> Iterator[tuple[str, str]]:
-    """Every string value in a parsed document, with its key path."""
-    if isinstance(node, str):
-        yield path, node
-    elif isinstance(node, dict):
-        for key, value in node.items():
-            yield from _json_strings(value, f"{path}.{key}")
-    elif isinstance(node, list):
-        for index, value in enumerate(node):
-            yield from _json_strings(value, f"{path}[{index}]")
+    """Every string value in a parsed document, with its key path, in document order.
+
+    The walk keeps its own stack rather than recursing: a document the parser
+    admits can nest deeper than the interpreter's recursion limit has room for
+    once the decoding layers above it are on the stack, and a scanner that
+    raises there reports no finding at all.
+    """
+    stack: list[tuple[Any, str]] = [(node, path)]
+    while stack:
+        node, path = stack.pop()
+        if isinstance(node, str):
+            yield path, node
+        elif isinstance(node, dict):
+            stack.extend((value, f"{path}.{key}") for key, value in reversed(node.items()))
+        elif isinstance(node, list):
+            stack.extend((node[i], f"{path}[{i}]") for i in reversed(range(len(node))))
 
 
 def _parsed(text: str) -> Any | None:

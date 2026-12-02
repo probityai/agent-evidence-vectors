@@ -251,8 +251,8 @@ def judge_stream(  # noqa: C901
 
 def verify(case_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
     """The reference reader's decision for one case file."""
-    case = strictjson.loads(case_path.read_text(encoding="utf-8"))
-    profile = strictjson.loads((case_path.parent / case["profile"]).read_text(encoding="utf-8"))
+    case = strictjson.load_path(case_path)
+    profile = strictjson.load_path(case_path.parent / case["profile"])
     lines = [
         x.strip()
         for x in (case_path.parent / case["chain"]).read_text("ascii").splitlines()
@@ -288,7 +288,7 @@ def check(
     """Check every case through the named verifier or the reference reader."""
     try:
         entries, manifest_error = _validated_entries(root, SUITE)
-        pinned = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))["profile"][
+        pinned = strictjson.load_path(root / "MANIFEST.json")["profile"][
             "sha256"
         ]
         profile_ok = hashlib.sha256((root / "profile.json").read_bytes()).hexdigest() == pinned

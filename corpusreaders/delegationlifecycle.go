@@ -140,7 +140,7 @@ var dlRules = []string{
 
 func (delegationLifecycle) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -148,7 +148,7 @@ func (delegationLifecycle) Judge(dir string, raw []byte) (*Result, error) {
 	var vectors []dlVector
 	for _, entry := range manifest.Vectors {
 		var v dlVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -227,7 +227,7 @@ func (s *dlState) parse(caseDir, name string) (*dlRecord, bool) {
 		return nil, false
 	}
 	var fields map[string]any
-	if strictUnmarshal(body, &fields) != nil || fields == nil {
+	if strictDecode(body, &fields) != nil || fields == nil {
 		return nil, false
 	}
 	r := &dlRecord{fields: fields, payload: body, sigs: sigs, times: map[string]time.Time{}}

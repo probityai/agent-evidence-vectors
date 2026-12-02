@@ -1,15 +1,12 @@
 package corpusreaders
 
 import (
-	"bytes"
 	"crypto/ed25519"
 	"encoding/hex"
-	"encoding/json"
+	"errors"
 	"fmt"
-	"io"
 	"math/big"
 	"path/filepath"
-	"reflect"
 	"regexp"
 	"strings"
 	"time"
@@ -76,27 +73,13 @@ func pmTime(v any) (time.Time, bool) {
 	return t, err == nil
 }
 
-func pmWhole(v any) (int64, bool) {
-	n, ok := v.(json.Number)
-	if !ok || strings.ContainsAny(n.String(), ".eE") {
-		return 0, false
-	}
-	i, err := n.Int64()
-	return i, err == nil
-}
+// pmWhole is paymentmandate.py's _whole: an int of any size, never a bool or a
+// float.
+func pmWhole(v any) (*big.Int, bool) { return pyInt(v) }
 
 func pmPositiveInt(v any) bool {
 	i, ok := pmWhole(v)
-	return ok && i > 0
-}
-
-func pmNumber(v any) (float64, bool) {
-	n, ok := v.(json.Number)
-	if !ok {
-		return 0, false
-	}
-	f, err := n.Float64()
-	return f, err == nil
+	return ok && i.Sign() > 0
 }
 
 func pmStrList(v any) bool {
@@ -129,7 +112,8 @@ func pmSameAddress(a, b any) bool {
 	return ok1 && ok2 && evmAddressRe.MatchString(sa) && evmAddressRe.MatchString(sb) && strings.EqualFold(sa, sb)
 }
 
-func pmSame(a, b any) bool { return reflect.DeepEqual(a, b) }
+// pmSame is paymentmandate.py's ==: numbers by value (1 == 1.0), not by spelling.
+func pmSame(a, b any) bool { return pyEqual(a, b) }
 
 // pmChargedAt is when the charge ran, as the witness-signed execution states it: the
 // execution time on the card profiles, the block time on x402.
@@ -138,8 +122,19 @@ func pmChargedAt(r any) (time.Time, bool) {
 		return pmTime(rlGet(r, "execution.executed_at"))
 	}
 	block, ok := pmWhole(rlGet(r, "execution.block_timestamp"))
-	return time.Unix(block, 0).UTC(), ok
+	if !ok || block.Cmp(pmUnixFirst) < 0 || block.Cmp(pmUnixLast) > 0 {
+		return time.Time{}, false
+	}
+	return time.Unix(block.Int64(), 0).UTC(), true
 }
+
+// pmUnixFirst and pmUnixLast bound the seconds CPython's
+// datetime.fromtimestamp(t, tz=UTC) reads, 0001-01-01T00:00:00Z to
+// 9999-12-31T23:59:59Z; it raises for any other int, and _charged_at is None.
+var (
+	pmUnixFirst = big.NewInt(-62135596800)
+	pmUnixLast  = big.NewInt(253402300799)
+)
 
 func pmVerifies(keyHex string, sig map[string]any, message []byte) bool {
 	value := rlStr(sig["value"])
@@ -306,15 +301,16 @@ func pmExpired(r any, _ pmPolicy) bool {
 }
 
 func pmOverLimit(r any, _ pmPolicy) bool {
-	amount, ok1 := pmNumber(rlGet(r, "execution.amount_minor"))
-	ceiling, ok2 := pmNumber(rlGet(r, "mandate.terms.max_amount_minor"))
-	return !ok1 || !ok2 || amount > ceiling
+	// _over_limit: an int or a float, never a bool, compared exactly.
+	amount, ok1 := pyNumber(rlGet(r, "execution.amount_minor"))
+	ceiling, ok2 := pyNumber(rlGet(r, "mandate.terms.max_amount_minor"))
+	return !ok1 || !ok2 || pyLess(ceiling, amount)
 }
 
 func pmXOverLimit(r any, _ pmPolicy) bool {
 	value := pmDecimal(pmX(r, "paymentPayload.payload.authorization.value"))
 	ceiling, ok := pmWhole(rlGet(r, "mandate.terms.max_amount_minor"))
-	return value == nil || !ok || value.Cmp(big.NewInt(ceiling)) > 0
+	return value == nil || !ok || value.Cmp(ceiling) > 0
 }
 
 func pmCurrency(r any, _ pmPolicy) bool {
@@ -377,8 +373,7 @@ func pmXOutsideWindow(r any, _ pmPolicy) bool {
 	if !ok || after == nil || before == nil {
 		return true
 	}
-	t := big.NewInt(settled)
-	return after.Cmp(t) >= 0 || t.Cmp(before) >= 0
+	return after.Cmp(settled) >= 0 || settled.Cmp(before) >= 0
 }
 
 // --- the agent -----------------------------------------------------------------------
@@ -471,8 +466,8 @@ func pmReplayed(r any, _ pmPolicy) bool {
 		return false
 	}
 	consumed := rlStringSet(rlGet(r, "credential.consumed_token_ids"))
-	seq, ok := rlGet(r, "receipt.token_use_seq").(json.Number)
-	return consumed[rlStr(rlGet(r, "execution.token_id"))] || !ok || seq.String() != "1"
+	return consumed[rlStr(rlGet(r, "execution.token_id"))] ||
+		!pyEqual(rlGet(r, "receipt.token_use_seq"), pyIntValue(1))
 }
 
 func pmXReplayed(r any, _ pmPolicy) bool {
@@ -634,77 +629,34 @@ func pmDecide(record any, p pmPolicy) rlExpected {
 	return rlExpected{Decision: "accepted", Reason: pmAccept}
 }
 
-type pmFrame struct {
-	object    bool
-	keys      map[string]bool
-	expectKey bool
-}
-
-// pmHasDuplicate reports whether any JSON object in raw names one member twice.
+// pmHasDuplicate reports whether any JSON object in raw names one member twice:
+// the strict profile's refusal of a repeated member, told apart from its other
+// refusals, which are returned as the error they are.
 func pmHasDuplicate(raw []byte) (bool, error) {
-	var stack []*pmFrame
-	done := func() {
-		if len(stack) > 0 && stack[len(stack)-1].object {
-			stack[len(stack)-1].expectKey = true
-		}
+	err := strictCheck(raw)
+	if errors.Is(err, errRepeatedMember) {
+		return true, nil
 	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
-	for {
-		tok, err := dec.Token()
-		if err == io.EOF {
-			return false, nil
-		}
-		if err != nil {
-			return false, err
-		}
-		if n := len(stack); n > 0 && stack[n-1].object && stack[n-1].expectKey {
-			if delim, ok := tok.(json.Delim); ok && delim == '}' {
-				stack = stack[:n-1]
-				done()
-				continue
-			}
-			key, _ := tok.(string)
-			if stack[n-1].keys[key] {
-				return true, nil
-			}
-			stack[n-1].keys[key] = true
-			stack[n-1].expectKey = false
-			continue
-		}
-		if delim, ok := tok.(json.Delim); ok {
-			switch delim {
-			case '{':
-				stack = append(stack, &pmFrame{object: true, keys: map[string]bool{}, expectKey: true})
-				continue
-			case '[':
-				stack = append(stack, &pmFrame{})
-				continue
-			case ']':
-				stack = stack[:len(stack)-1]
-			}
-		}
-		done()
-	}
+	return false, err
 }
 
 func (paymentMandateReader) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	var policy pmPolicy
 	if body, err := readIn(dir, "policy.json"); err != nil {
 		result.Findings = append(result.Findings, "policy.json cannot be read: "+err.Error())
-	} else if err := json.Unmarshal(body, &policy); err != nil {
+	} else if err := strictDecode(body, &policy); err != nil {
 		result.Findings = append(result.Findings, "policy.json does not parse: "+err.Error())
 	}
 	accepted := map[string]bool{}
 	var vectors []rlVector
 	for _, entry := range manifest.Vectors {
 		var v rlVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -737,7 +689,8 @@ func pmJudgeMember(caseDir string, v rlVector, policy pmPolicy) []string {
 		return append(findings, "case.json does not parse: "+err.Error())
 	}
 	if !duplicate {
-		record, err := decodeJSONNumbers(body)
+		var record any
+		err = strictDecode(body, &record)
 		if err != nil {
 			return append(findings, "case.json does not parse: "+err.Error())
 		}

@@ -2,14 +2,13 @@ package corpusreaders
 
 import (
 	"net/url"
-	"reflect"
 	"strings"
 )
 
 func init() { register(x402EvidenceJoin()) }
 
 // x4Eq compares two decoded JSON values as the Python reader's == does.
-func x4Eq(a, b any) bool { return reflect.DeepEqual(a, b) }
+func x4Eq(a, b any) bool { return pyEqual(a, b) }
 
 func x4Differs(r any, a, b string) bool { return !x4Eq(rlGet(r, a), rlGet(r, b)) }
 

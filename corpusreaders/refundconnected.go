@@ -63,14 +63,14 @@ type rcOutcome struct {
 
 func (refundConnected) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest rcManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	judged := map[string]*rcOutcome{}
 	for _, entry := range manifest.Vectors {
 		var v rcVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -246,7 +246,8 @@ func rcTreeDiff(declared, tree map[string]string) string {
 // (each with the files found in its tree) and the vectors as CPython's
 // json.dumps(indent=2, sort_keys=True) writes them, plus a newline.
 func rcCorpusDigest(raw []byte, trees map[string]map[string]string, published string) string {
-	value, err := decodeJSONNumbers(raw)
+	var value any
+	err := strictDecode(raw, &value)
 	doc, ok := value.(map[string]any)
 	if err != nil || !ok {
 		return "the manifest cannot be re-read to recompute its digest"

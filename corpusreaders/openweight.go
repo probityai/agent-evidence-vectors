@@ -73,13 +73,13 @@ type owRelease struct {
 
 func (openWeight) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v owVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -177,11 +177,13 @@ func owSystemicRisk(r owRelease) owFinding {
 	if owHTTPS(r.SystemicRisk.NotSystemic) {
 		return owFinding{}
 	}
-	compute, ok := r.Training.Compute.(float64)
-	if !ok || compute <= 0 {
+	// openweight.py: a number, never a bool, above 0, then compute > 1e25, an int
+	// and the float compared exactly.
+	compute, ok := pyNumber(r.Training.Compute)
+	if !ok || !pyLess(pyNum{}, compute) {
 		return owFinding{owNotEstablished, "training_compute_not_stated"}
 	}
-	if compute > owComputeThreshold {
+	if pyLess(pyNum{f: owComputeThreshold}, compute) {
 		return owFinding{owNotExempt, "systemic_risk_presumed"}
 	}
 	return owFinding{}

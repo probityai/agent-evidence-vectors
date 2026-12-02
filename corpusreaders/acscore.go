@@ -93,7 +93,7 @@ type acsExpected struct {
 
 func (a acsCore) Judge(dir string, raw []byte) (*Result, error) {
 	var m acsManifest
-	if err := strictUnmarshal(raw, &m); err != nil {
+	if err := strictDecode(raw, &m); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -201,7 +201,8 @@ func (a acsCore) judgeMember(dir string, m *acsManifest, v acsVector, known map[
 		out.Findings = append(out.Findings, err.Error())
 		return
 	}
-	document, err := decodeJSONNumbers(body)
+	var document any
+	err = strictDecode(body, &document)
 	if err != nil {
 		out.Findings = append(out.Findings, "the vector file does not parse: "+err.Error())
 		return
@@ -214,7 +215,8 @@ func (a acsCore) judgeMember(dir string, m *acsManifest, v acsVector, known map[
 	// The vector file and the manifest row are two statements of the same
 	// facts. They are compared as parsed values so a formatting difference is
 	// not a finding and a value difference always is.
-	entryValue, err := decodeJSONNumbers(mustMarshal(v))
+	var entryValue any
+	err = strictDecode(mustMarshal(v), &entryValue)
 	if err != nil {
 		out.Findings = append(out.Findings, err.Error())
 		return
@@ -322,7 +324,7 @@ func (a acsCore) checkVerdict(m *acsManifest, v acsVector, out *Member) {
 				"asserts code %q, which the specification's own registry does not define. "+
 					"A member asserting a code outside the registry is asserting prose with a "+
 					"different shape.", *v.Expected.Code))
-		case v.Expected.CodeValue == nil || registered.String() != v.Expected.CodeValue.String():
+		case v.Expected.CodeValue == nil || !pyEqual(registered, *v.Expected.CodeValue):
 			out.Findings = append(out.Findings, "carries a code value the registry does not pair with that name")
 		}
 	}

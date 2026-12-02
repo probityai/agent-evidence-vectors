@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"math"
 	"math/big"
 	"regexp"
@@ -94,7 +93,7 @@ func adMalformed(code string) error { return &adRefusal{"malformed", code} }
 
 func (agentDecision) Judge(dir string, raw []byte) (*Result, error) {
 	var m adManifest
-	if err := strictUnmarshal(raw, &m); err != nil {
+	if err := strictDecode(raw, &m); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -200,7 +199,7 @@ func adCheck(envelope, arguments []byte, m *adManifest, disabled string) error {
 	// Bytes that are not JSON at all are a malformed member; JSON that is not an
 	// object is an envelope carrying no signature, which is how Python reads both.
 	var parsed any
-	if err := strictUnmarshal(envelope, &parsed); err != nil {
+	if err := strictDecode(envelope, &parsed); err != nil {
 		return err
 	}
 	env, isObject := parsed.(map[string]any)
@@ -220,7 +219,7 @@ func adCheck(envelope, arguments []byte, m *adManifest, disabled string) error {
 	}
 	var stmt map[string]any
 	if disabled == "statement" {
-		err = strictUnmarshal(payload, &stmt)
+		err = strictDecode(payload, &stmt)
 	} else {
 		stmt, err = adStatement(payload, m.PredicateType)
 	}
@@ -277,7 +276,7 @@ func adPAE(payloadType string, payload []byte) []byte {
 func adStatement(payload []byte, predicateType string) (map[string]any, error) {
 	bad := adMalformed("statement-malformed")
 	var stmt map[string]any
-	if err := strictUnmarshal(payload, &stmt); err != nil || stmt == nil {
+	if err := strictDecode(payload, &stmt); err != nil || stmt == nil {
 		return nil, bad
 	}
 	subjects, ok := stmt["subject"].([]any)
@@ -449,8 +448,13 @@ func adAdmit(raw []byte, disabled string) (any, error) {
 	if !utf8.Valid(raw) {
 		return nil, notJSON
 	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
+	// The number literals are adNumber's to refuse, in document order: canonical.py
+	// raises its own codes from json's parse_int and parse_float hooks, and its
+	// lenient sweep reads an overflowing literal as null.
+	dec, err := newStrictTokenStreamOwnNumbers(raw)
+	if err != nil {
+		return nil, notJSON
+	}
 	value, err := adParse(dec, disabled, 0)
 	if err != nil {
 		var refused *adRefusal
@@ -459,7 +463,7 @@ func adAdmit(raw []byte, disabled string) (any, error) {
 		}
 		return nil, notJSON
 	}
-	if _, err := dec.Token(); err != io.EOF {
+	if !dec.Ended() {
 		return nil, notJSON
 	}
 	if _, isObject := value.(*adObject); !isObject && disabled != "arguments-json" {
@@ -471,7 +475,7 @@ func adAdmit(raw []byte, disabled string) (any, error) {
 // adMaxDepth bounds nesting on untrusted argument bytes, as the aee parser does.
 const adMaxDepth = 128
 
-func adParse(dec *json.Decoder, disabled string, depth int) (any, error) {
+func adParse(dec *strictTokenStream, disabled string, depth int) (any, error) {
 	if depth > adMaxDepth {
 		return nil, errors.New("arguments nest too deep")
 	}
@@ -498,13 +502,13 @@ func adParse(dec *json.Decoder, disabled string, depth int) (any, error) {
 		}
 		return adParseObject(dec, disabled, depth)
 	case json.Number:
-		return adNumber(string(t), disabled)
+		return adNumber(t, disabled)
 	default:
 		return tok, nil
 	}
 }
 
-func adParseObject(dec *json.Decoder, disabled string, depth int) (any, error) {
+func adParseObject(dec *strictTokenStream, disabled string, depth int) (any, error) {
 	obj := &adObject{values: map[string]any{}}
 	duplicate := false
 	for dec.More() {
@@ -533,11 +537,15 @@ func adParseObject(dec *json.Decoder, disabled string, depth int) (any, error) {
 	return obj, nil
 }
 
-func adNumber(literal, disabled string) (any, error) {
-	if !strings.ContainsAny(literal, ".eE") {
-		n, ok := new(big.Int).SetString(literal, 10)
-		if !ok {
-			return nil, fmt.Errorf("integer literal %s does not parse", literal)
+// adMaxIntDigits is CPython's default int-from-text limit: canonical.py's
+// parse_int hook calls int(text), which raises ValueError past it, so the Python
+// rail reads such a literal as arguments-not-json.
+const adMaxIntDigits = 4300
+
+func adNumber(literal json.Number, disabled string) (any, error) {
+	if n, isInt := pyInt(literal); isInt {
+		if len(new(big.Int).Abs(n).Text(10)) > adMaxIntDigits {
+			return nil, errors.New("an integer literal past CPython's digit limit")
 		}
 		if new(big.Int).Abs(n).Cmp(adMaxSafe) <= 0 {
 			return adInt(n.Int64()), nil
@@ -548,9 +556,9 @@ func adNumber(literal, disabled string) (any, error) {
 		f, _ := new(big.Float).SetInt(n).Float64()
 		return adFloat(f), nil
 	}
-	f, err := strconv.ParseFloat(literal, 64)
-	if err != nil && !math.IsInf(f, 0) {
-		return nil, err
+	f, ok := pyFloat(literal)
+	if !ok {
+		return nil, fmt.Errorf("number literal %s does not parse", literal)
 	}
 	if math.IsInf(f, 0) {
 		if disabled == "arguments-overflow" {

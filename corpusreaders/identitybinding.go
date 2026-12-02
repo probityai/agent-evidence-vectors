@@ -107,13 +107,13 @@ func ibWellFormed(did string) bool { return ibDIDWeb.MatchString(did) || ibDIDWB
 
 func (identityBinding) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v ibVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -166,7 +166,7 @@ func ibLoad(caseDir string) (*ibCase, error) {
 			ID string `json:"id"`
 		} `json:"subject"`
 	}
-	if err := strictUnmarshal(payload, &record); err != nil {
+	if err := strictDecode(payload, &record); err != nil {
 		return nil, fmt.Errorf("the payload does not parse: %w", err)
 	}
 	if c.signedAt, err = time.Parse(time.RFC3339, record.SignedAt); err != nil {

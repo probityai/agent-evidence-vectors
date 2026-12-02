@@ -2,7 +2,7 @@ package corpusreaders
 
 import (
 	"fmt"
-	"math"
+	"math/big"
 	"path/filepath"
 	"slices"
 	"time"
@@ -45,13 +45,13 @@ type drVector struct {
 
 func (delegatorRight) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v drVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -99,7 +99,7 @@ type drHop struct {
 
 type drParsed struct {
 	decided   time.Time
-	limit     time.Duration
+	limit     *big.Int
 	operation string
 	chain     []drHop
 	rights    []drRight
@@ -176,11 +176,11 @@ func drParse(record map[string]any) (drParsed, bool) {
 	if p.decided, ok = drTime(record, "decisionTime"); !ok {
 		return p, false
 	}
-	seconds, isNumber := record["propagationLimitSeconds"].(float64)
-	if !isNumber || seconds < 0 || seconds != math.Trunc(seconds) {
+	seconds, isInt := pyInt(record["propagationLimitSeconds"])
+	if !isInt || seconds.Sign() < 0 {
 		return p, false
 	}
-	p.limit = time.Duration(seconds) * time.Second
+	p.limit = seconds
 	request, isMap := record["request"].(map[string]any)
 	if !isMap {
 		return p, false
@@ -324,8 +324,16 @@ func drEntitlement(p drParsed, hop drHop) *drRight {
 	return nil
 }
 
+// drReached is delegatorright.py's _when(effective) + timedelta(seconds=limit)
+// <= _when(decisionTime), read exactly: the limit is an int of any size, so the
+// two sides are compared as nanoseconds in a big.Int, never as a time.Duration,
+// which overflows past 292 years.
 func drReached(p drParsed, effective time.Time) bool {
-	return !effective.Add(p.limit).After(p.decided)
+	gap := new(big.Int).Sub(big.NewInt(p.decided.Unix()), big.NewInt(effective.Unix()))
+	gap.Mul(gap, big.NewInt(int64(time.Second)))
+	gap.Add(gap, big.NewInt(int64(p.decided.Nanosecond()-effective.Nanosecond())))
+	need := new(big.Int).Mul(p.limit, big.NewInt(int64(time.Second)))
+	return need.Cmp(gap) <= 0
 }
 
 func drNotEntitled(p drParsed) bool {

@@ -79,13 +79,13 @@ type krEnvelope struct {
 
 func (keyRevocation) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v krVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -114,7 +114,7 @@ func krJudgeMember(caseDir string, v krVector) []string {
 		return append(findings, "the list's signer key is not hex")
 	}
 	var body krBody
-	if err := json.Unmarshal(env.List, &body); err != nil {
+	if err := strictDecode(env.List, &body); err != nil {
 		return append(findings, fmt.Sprintf("the list does not parse: %v", err))
 	}
 	if got := krDecide(c, env, body, key); got != v.Expected {

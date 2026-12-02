@@ -91,7 +91,6 @@ SUITE = "agent-audit-record-conformance"
 STATEMENT_TYPE = "https://in-toto.io/Statement/v1"
 PAYLOAD_TYPE = "application/vnd.in-toto+json"
 IJSON_LIMIT = 2**53
-MAX_DEPTH = 128
 #: 2^53 is 9007199254740992, sixteen digits: an integer written with more is
 #: outside the I-JSON range whatever its digits, and Python's int() refuses to
 #: read one past 4300 digits, which must not turn unsafe-integer into not-parseable.
@@ -494,66 +493,22 @@ def _refuse_float(text: str) -> float:
     raise Malformed("value-not-representable")
 
 
-def _depth(node: Any) -> int:
-    """Container nesting, counting the top-level value as one. It walks with its own
-    stack, so no depth the JSON parser admits can exhaust the interpreter's."""
-    deepest, stack = 0, [(node, 1)]
-    while stack:
-        item, level = stack.pop()
-        if isinstance(item, dict | list):
-            deepest = max(deepest, level)
-            stack.extend((child, level + 1) for child in _children(item))
-    return deepest
-
-
-def _children(node: dict[str, Any] | list[Any]) -> list[Any]:
-    return list(node.values()) if isinstance(node, dict) else node
-
-
-def _lone_surrogate(node: Any) -> bool:
-    """Whether a member name or string anywhere in the value holds half of a surrogate
-    pair: a \\u escape the JSON text may carry, but no UTF-8 text, and so no RFC 8785
-    serialization, can (RFC 7493 Section 2.1)."""
-    stack = [node]
-    while stack:
-        item = stack.pop()
-        if isinstance(item, str) and LONE_SURROGATE.search(item):
-            return True
-        if isinstance(item, dict):
-            if any(LONE_SURROGATE.search(name) for name in item):
-                return True
-            stack.extend(item.values())
-        elif isinstance(item, list):
-            stack.extend(item)
-    return False
-
-
 def parse_statement(payload: bytes) -> Any:
     """Parse under the JSON profile: no repeated name, no unsafe integer, no float,
     no nesting past 128 levels."""
     try:
-        text = payload.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise Malformed("not-parseable") from exc
-    try:
-        value = json.loads(
-            text,
+        return strictjson.loads(
+            payload,
             object_pairs_hook=_no_duplicates,
             parse_int=_safe_int,
             parse_float=_refuse_float,
-            parse_constant=strictjson.refuse_constant,
         )
     except Malformed:
         raise
-    except RecursionError as exc:
+    except strictjson.NestingTooDeep as exc:
         raise Malformed("nesting-too-deep") from exc
     except ValueError as exc:
         raise Malformed("not-parseable") from exc
-    if _depth(value) > MAX_DEPTH:
-        raise Malformed("nesting-too-deep")
-    if _lone_surrogate(value):
-        raise Malformed("not-parseable")
-    return value
 
 
 # --------------------------------------------------------------------------
@@ -1731,12 +1686,8 @@ def rule_names() -> list[str]:
 
 def _envelope_payload(raw: bytes) -> tuple[dict[str, Any], bytes]:
     try:
-        envelope = json.loads(
-            raw, object_pairs_hook=_no_duplicates, parse_constant=strictjson.refuse_constant
-        )
+        envelope = strictjson.loads(raw)
         payload = strictb64.std(envelope["payload"])
-    except Malformed:
-        raise
     except Exception as exc:
         raise Malformed("envelope-unreadable") from exc
     if not isinstance(envelope, dict) or envelope.get("payloadType") != PAYLOAD_TYPE:
@@ -2153,9 +2104,7 @@ def _dating_anchor_late(r: _Retained) -> None:
 
 
 def _jwk_algorithm(material: bytes) -> str:
-    keys = json.loads(
-        material, object_pairs_hook=_no_duplicates, parse_constant=strictjson.refuse_constant
-    )["keys"]
+    keys = strictjson.loads(material)["keys"]
     algorithms = {JWK_ALGORITHMS.get((k.get("kty"), k.get("crv"))) for k in keys}
     if len(algorithms) != 1 or None in algorithms:
         raise ValueError("no single algorithm")
@@ -2312,13 +2261,9 @@ def verify_retained(
 ) -> tuple[Report, Dating]:
     """Judge a retained record: the envelope's verdict, and the dating result."""
     try:
-        bundle = json.loads(
-            raw, object_pairs_hook=_no_duplicates, parse_constant=strictjson.refuse_constant
-        )
-        if _depth(bundle) > MAX_DEPTH:
-            raise ValueError("a retained record nested past the profile's bound")
+        bundle = strictjson.loads(raw)
         envelope, entry = bundle["envelope"], bundle["retention"]
-    except (Malformed, ValueError, KeyError, TypeError, RecursionError):
+    except (ValueError, KeyError, TypeError):
         unreadable = ["retained-unreadable"]
         return Report("malformed", unreadable), Dating("malformed", unreadable)
     report = verify(json.dumps(envelope).encode(), policy, disabled=disabled)

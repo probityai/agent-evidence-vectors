@@ -1,8 +1,8 @@
 {
-  "corpusDigest": "1e3ef13229061b8b41fe51bb8e3ffd2f7ac55e3e61c6d5f31a87f0bf123984e1",
+  "corpusDigest": "34eb475e3295098c661e0feaa792fbec82b122d7bc77b8378b9ad3ed9e5cfeb6",
   "counts": {
-    "accepted": 10,
-    "rejected": 52
+    "accepted": 11,
+    "rejected": 53
   },
   "schema": "agent-payment-mandate-record/v1",
   "specification": {
@@ -138,6 +138,31 @@
       "id": "charge-over-limit",
       "path": "cases/charge-over-limit",
       "twin": "authorized-ap2-cart"
+    },
+    {
+      "description": "a charge of 2^53 minor units against a 2^53 ceiling is inside the mandate",
+      "expected": {
+        "decision": "accepted",
+        "reason": "mandate_chain_holds"
+      },
+      "files": {
+        "case.json": "a87aa64d1951ae882d58c8c418bf54bb1c56424f40ea2ab96e0fed198af8d506"
+      },
+      "id": "authorized-at-exact-limit-2p53",
+      "path": "cases/authorized-at-exact-limit-2p53"
+    },
+    {
+      "description": "2^53 + 1 minor units against a 2^53 ceiling: one over, though both read as the same double",
+      "expected": {
+        "decision": "rejected",
+        "reason": "amount_over_limit"
+      },
+      "files": {
+        "case.json": "139726956db534f0b48629cb3b37ce47cfbf4823dcd407bfeb227d40679eef3a"
+      },
+      "id": "charge-over-limit-2p53",
+      "path": "cases/charge-over-limit-2p53",
+      "twin": "authorized-at-exact-limit-2p53"
     },
     {
       "description": "authorised in EUR, charged in GBP",

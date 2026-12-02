@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"sort"
-	"strconv"
 	"strings"
 )
 
@@ -112,7 +111,7 @@ type w3cExpected struct {
 
 func (w w3cReport) Judge(dir string, raw []byte) (*Result, error) {
 	var m w3cManifest
-	if err := strictUnmarshal(raw, &m); err != nil {
+	if err := strictDecode(raw, &m); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -250,7 +249,8 @@ func readW3CMember(dir string, v w3cVector) (map[string]any, string) {
 	if err != nil {
 		return nil, err.Error()
 	}
-	document, err := decodeJSONNumbers(body)
+	var document any
+	err = strictDecode(body, &document)
 	if err != nil {
 		return nil, "the vector file does not parse: " + err.Error()
 	}
@@ -265,7 +265,8 @@ func readW3CMember(dir string, v w3cVector) (map[string]any, string) {
 // identifier to the member's own bytes.
 func w3cIdentityFindings(object map[string]any, v w3cVector) []string {
 	var findings []string
-	entryValue, err := decodeJSONNumbers(mustMarshal(v))
+	var entryValue any
+	err := strictDecode(mustMarshal(v), &entryValue)
 	if err != nil {
 		return append(findings, err.Error())
 	}
@@ -484,7 +485,8 @@ func w3cEmittedReportFindings(dir, path string) []string {
 	if err != nil {
 		return []string{fmt.Sprintf("referenceEmitterRuns: %s does not parse", path)}
 	}
-	document, err := decodeJSONNumbers(body)
+	var document any
+	err = strictDecode(body, &document)
 	if err != nil {
 		return []string{fmt.Sprintf("referenceEmitterRuns: %s does not parse", path)}
 	}
@@ -1045,15 +1047,7 @@ func w3cCounts(checks []map[string]any) map[string]int {
 // intValue reads a JSON integer the way Python's isinstance(v, int) does: a
 // float spelling, a bool and a string are all refused.
 func intValue(v any) (int64, bool) {
-	number, ok := v.(json.Number)
-	if !ok {
-		return 0, false
-	}
-	n, err := strconv.ParseInt(number.String(), 10, 64)
-	if err != nil {
-		return 0, false
-	}
-	return n, true
+	return pyInt64(v)
 }
 
 // w3cBindingRefusal is why a set binding does not bind (rule (b)), "" when it
@@ -1143,12 +1137,7 @@ func w3cRowsNegative(rollup map[string]any, counts map[string]int, ids map[strin
 // numberEquals compares a decoded JSON value to an integer the way Python's
 // == does: 2 and 2.0 are equal, and anything that is not a number is not.
 func numberEquals(v any, want int) bool {
-	number, ok := v.(json.Number)
-	if !ok {
-		return false
-	}
-	f, err := number.Float64()
-	return err == nil && f == float64(want)
+	return w3cNumberEqualsInt(v, int64(want))
 }
 
 func countField(v any) (int64, bool) {

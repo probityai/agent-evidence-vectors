@@ -1,13 +1,10 @@
 package corpusreaders
 
 import (
-	"bytes"
 	"crypto/ed25519"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -54,13 +51,13 @@ func (badgeVC) Suite() string { return "badge-vc-verify/v1" }
 
 func (badgeVC) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v drVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -316,65 +313,9 @@ func bvParse(data []byte) (any, error) {
 	if !utf8.Valid(data) {
 		return nil, errBVNotJSON
 	}
-	if err := bvNoDuplicates(json.NewDecoder(bytes.NewReader(data))); err != nil {
-		return nil, err
-	}
-	dec := json.NewDecoder(bytes.NewReader(data))
 	var value any
-	if err := dec.Decode(&value); err != nil {
+	if err := strictDecode(data, &value); err != nil {
 		return nil, err
-	}
-	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
-		return nil, errBVNotJSON
 	}
 	return value, nil
-}
-
-// bvNoDuplicates walks the token stream once and refuses a member name that
-// repeats inside one object.
-func bvNoDuplicates(dec *json.Decoder) error {
-	type frame struct {
-		object bool
-		seen   map[string]bool
-		key    bool
-	}
-	var stack []*frame
-	for {
-		tok, err := dec.Token()
-		if errors.Is(err, io.EOF) {
-			return nil
-		}
-		if err != nil {
-			return err
-		}
-		var top *frame
-		if len(stack) > 0 {
-			top = stack[len(stack)-1]
-		}
-		if delim, ok := tok.(json.Delim); ok {
-			switch delim {
-			case '{', '[':
-				if top != nil && top.object {
-					top.key = true
-				}
-				stack = append(stack, &frame{object: delim == '{', seen: map[string]bool{}, key: true})
-			default:
-				stack = stack[:len(stack)-1]
-			}
-			continue
-		}
-		if top == nil || !top.object {
-			continue
-		}
-		if top.key {
-			name, _ := tok.(string)
-			if top.seen[name] {
-				return errBVDuplicate
-			}
-			top.seen[name] = true
-			top.key = false
-			continue
-		}
-		top.key = true
-	}
 }

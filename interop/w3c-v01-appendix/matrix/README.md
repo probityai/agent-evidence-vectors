@@ -51,7 +51,7 @@ do not, is the first table of `matrix.md`, from `ROW_META` in `matrix.py`:
 - The Go reader in `corpora/w3creport.go` at v0.18.1 and in
   `corpusreaders/w3creport.go` at the checked-out commit. Its command line
   reads a whole corpus; its own path for one emitted
-  report is `w3cEmittedReportFindings`, which calls `decodeJSONNumbers`,
+  report is `w3cEmittedReportFindings`, which calls `strictDecode` (`decodeJSONNumbers` at v0.18.1),
   `w3cShapeErrors` and `w3cRejections`. The driver
   [`drivers/w3c_matrix_driver_test.go.txt`](drivers/w3c_matrix_driver_test.go.txt)
   is copied into the reader's directory (`corpora/` at v0.18.1, `corpusreaders/`

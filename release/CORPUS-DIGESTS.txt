@@ -12,7 +12,7 @@ aa8deffa934df48d43f228e48e299be2a136aef32ff5a55d18a2ef99e0286740  vectors-aci/MA
 27623d6a4a10f4cd0aedc1145182c276456e619c3ae771ec646746ef823f5ec4  vectors-agent-change-admission/MANIFEST.json  agent-change-admission/v1  vectors=35  no-suiteRevision
 a2674abfcf5b0edfaa8fe0f68be393066d962aee95c24362e00ea45ddbed1efc  vectors-agent-decision/MANIFEST.json  agent-decision-conformance  vectors=41  no-suiteRevision
 1bc7805288cff8b9a27a671cc8d425c54278e5b57aa2e146a756499cc9ad118b  vectors-agent-identity-statement/MANIFEST.json  agent-identity-statement/v1  vectors=46  no-suiteRevision
-1e3ef13229061b8b41fe51bb8e3ffd2f7ac55e3e61c6d5f31a87f0bf123984e1  vectors-agent-payment-mandate/MANIFEST.json  agent-payment-mandate/v1  vectors=62  no-suiteRevision
+34eb475e3295098c661e0feaa792fbec82b122d7bc77b8378b9ad3ed9e5cfeb6  vectors-agent-payment-mandate/MANIFEST.json  agent-payment-mandate/v1  vectors=64  no-suiteRevision
 81e499ef59b0ad8b82679b59045ad5bc819696630ac53b419303f1f69dbb28af  vectors-agent-registration-classification/MANIFEST.json  synthetic-agent-registration-classification/v1  vectors=24  no-suiteRevision
 0e7b5cf14e78a86af6ee68b38cdc788cd38aca135f1345e47f55d976d78738cd  vectors-agent-request-proof/MANIFEST.json  agent-request-proof/v1  vectors=22  no-suiteRevision
 17bb6d15a07170b85caf4d06e70f4b3571590c4c1083e5834b9158a5cd621ff9  vectors-agentic-process-evidence/MANIFEST.json  agentic-process-evidence/v0.1  vectors=52  no-suiteRevision
@@ -95,8 +95,9 @@ b3c47a5974eefa98dace6fe23957eb286d4ba5f57eed46c3c22cc8cc49c754e9  vectors-spoofe
 5134e32c0684bb929503e9487ba35e8b7b256429dfd096e53435be031dfe304d  vectors-test-tampering/MANIFEST.json  test-tampering/v2  vectors=34  no-suiteRevision
 bda9952cc553d78d4315e6119e745bb15bb0078fe70c2de29d196679d0582144  vectors-trace-anchor/MANIFEST.json  trace-registry-anchor/v1  vectors=27  no-suiteRevision
 81e840e8585c20b07bf86394e2d0976f5b7db7801609ca7dc4af3c385d226bca  vectors-uncertain-effect/MANIFEST.json  uncertain-effect/v1  vectors=54  no-suiteRevision
+0339bca9c6b61becc668d435ac907eb7593e31af291d8f6471a19802cfe0892e  vectors-verification-fee/MANIFEST.json  verification-fee/v1  vectors=59  no-suiteRevision
 4adf466724c9188ad6833ac30249c75c3e7000a8dabf70e175fe59a7abd06b85  vectors-w3c-intake/MANIFEST.json  w3c-intake-v2-conformance  vectors=142  no-suiteRevision
 c93f7497264bd547a420713f33706243970d06ba00a4c54f2b5a0a72c8ef3a17  vectors-w3c-report/MANIFEST.json  w3c-report-v01-conformance  vectors=273  no-suiteRevision
 3a60948d4fe366c1919bc63f66d6f75b6a0a9a0da60878fd66ab163575a6ced4  vectors-x402-evidence-join/MANIFEST.json  x402-evidence-join/v1  vectors=17  no-suiteRevision
-787d9edabc2f19a78a53fb7ca7368df78a8494524c1ae6462611309768c83de8  vectors-x402-payment-binding/MANIFEST.json  x402-payment-binding/v1  vectors=21  no-suiteRevision
+b4edad54024b94721a69b11a28ff811e450c219b85ef42e41dad726417e71240  vectors-x402-payment-binding/MANIFEST.json  x402-payment-binding/v1  vectors=23  no-suiteRevision
 bf3e5befd71640757ff1b3f0af63507364b823b5e3f9059678f72f64a46e11c1  vectors/MANIFEST.json  adversarial-execution-evidence-conformance  vectors=288  suiteRevision=32

@@ -1,10 +1,8 @@
 package corpusreaders
 
 import (
-	"encoding/json"
 	"fmt"
 	"path/filepath"
-	"reflect"
 )
 
 func init() { register(htxCases{}) }
@@ -38,13 +36,13 @@ type htxVector struct {
 
 func (htxCases) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v htxVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -64,7 +62,7 @@ func htxJudgeMember(caseDir string, v htxVector) []string {
 	if err := scReadJSON(caseDir, "record.json", &record); err != nil {
 		return append(findings, err.Error())
 	}
-	if got := htxRetained(record); !reflect.DeepEqual(got, v.Retained) {
+	if got := htxRetained(record); !pyEqual(got, v.Retained) {
 		findings = append(findings, "retained fields: the record gives something other than the manifest declares")
 	}
 	if got := htxDecide(record); got != v.Expected {
@@ -106,7 +104,7 @@ func htxRetained(r map[string]any) map[string]any {
 		return map[string]any{"outcome": htxObject(r, "confirmation")["outcome"], "shape": htxTransaction}
 	case htxConsent:
 		return map[string]any{
-			"disclosedFields": float64(len(htxStrings(htxObject(r, "disclosure"), "fields"))),
+			"disclosedFields": pyIntValue(int64(len(htxStrings(htxObject(r, "disclosure"), "fields")))),
 			"outcome":         htxObject(r, "consent")["outcome"], "shape": htxConsent,
 		}
 	}
@@ -142,7 +140,7 @@ func htxTransactionChecks(r map[string]any) []htxCheck {
 	return []htxCheck{
 		{"not-confirmed", func() bool { return confirmation["outcome"] != "confirmed" }},
 		{"request-changed-after-confirmation", func() bool {
-			return !reflect.DeepEqual(confirmation["request"], action["request"])
+			return !pyEqual(confirmation["request"], action["request"])
 		}},
 	}
 }
@@ -169,8 +167,8 @@ func htxConsentChecks(r map[string]any) []htxCheck {
 	}
 	return []htxCheck{
 		{"not-agreed", func() bool { return consent["outcome"] != "agreed" && len(disclosed) > 0 }},
-		{"purpose-changed", func() bool { return !reflect.DeepEqual(disclosure["purpose"], consent["purpose"]) }},
-		{"recipient-changed", func() bool { return !reflect.DeepEqual(disclosure["recipient"], consent["recipient"]) }},
+		{"purpose-changed", func() bool { return !pyEqual(disclosure["purpose"], consent["purpose"]) }},
+		{"recipient-changed", func() bool { return !pyEqual(disclosure["recipient"], consent["recipient"]) }},
 		{"refused-field-disclosed", func() bool { return anyDisclosed(func(n string) bool { return refused[n] }) }},
 		{"field-not-consented", func() bool { return anyDisclosed(func(n string) bool { return !allowed[n] }) }},
 	}

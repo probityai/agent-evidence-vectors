@@ -7,6 +7,7 @@ package corpusreaders
 // a value the Python reader would treat a certain way and a wrong port would not.
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -89,10 +90,15 @@ func TestRCEPyStrAndInt(t *testing.T) {
 			t.Errorf("int(%s) = %v, %t; want %d", in, got, ok, want)
 		}
 	}
-	for _, bad := range []string{`"x"`, `null`, `[1]`, `1e999`} {
+	for _, bad := range []string{`"x"`, `null`, `[1]`} {
 		if _, ok := rcePyInt(mustParse(t, bad)); ok {
 			t.Errorf("int(%s) accepted", bad)
 		}
+	}
+	// 1e999 is infinity to CPython, which the strict profile refuses before int() is
+	// reached, as strictjson.loads refuses it for the Python reader.
+	if _, err := rceParse([]byte(`1e999`)); !errors.Is(err, errNumberOverflow) {
+		t.Errorf("parse(1e999) = %v, want the overflow refusal", err)
 	}
 	if n, ok := rcePyInt(nil); !ok || n.Sign() != 0 {
 		t.Error("an absent heartbeat must read as 0")

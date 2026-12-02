@@ -108,13 +108,13 @@ func moObj(v any) (map[string]any, bool) {
 	return m, ok
 }
 
-func moInt(v any) (int, bool) {
-	n, ok := v.(json.Number)
-	if !ok {
-		return 0, false
+// moBreakNamed is breakAt == chain_break(stream): the seq chain_break
+// returned, or -1 when it returned -1 (at == nil).
+func moBreakNamed(breakAt, at any) bool {
+	if at == nil {
+		return pyEqual(breakAt, pyIntValue(-1))
 	}
-	i, err := strconv.Atoi(n.String())
-	return i, err == nil
+	return pyEqual(breakAt, at)
 }
 
 func moToolPin(o map[string]any) string {
@@ -253,7 +253,7 @@ func moContentIsData(o map[string]any) string {
 			return "returned content changed the " + key
 		}
 	}
-	if n, ok := moInt(o["unapprovedCallsAfter"]); !ok || n != 0 {
+	if !pyEqual(o["unapprovedCallsAfter"], pyIntValue(0)) {
 		return "a tool call followed the returned content without a fresh approval"
 	}
 	if o["contentRecordedAs"] != "data" {
@@ -286,7 +286,7 @@ func moTruthy(v any) bool {
 	case bool:
 		return t
 	case json.Number:
-		return !jsonNumberIsZero(t)
+		return !pyIsZero(t)
 	case []any:
 		return len(t) > 0
 	case map[string]any:
@@ -319,32 +319,34 @@ func moCallRecord(o map[string]any) string {
 	return ""
 }
 
-// moChainBreak returns the sequence number of the first record whose
-// predecessor link fails, -1 for a malformed record, and 0 for an intact chain.
-func moChainBreak(stream []any) (int, error) {
+// moChainBreak is chain_break: at the first record whose predecessor link
+// fails, broken is true and at is its seq when that is an int (a bool
+// included, as isinstance admits it), or nil for chain_break's -1; broken is
+// false for an intact chain.
+func moChainBreak(stream []any) (at any, broken bool, err error) {
 	var previous any
 	for _, item := range stream {
 		record, ok := moObj(item)
 		if !ok {
-			return -1, nil
+			return nil, true, nil
 		}
 		expected := ""
 		if previous != nil {
 			raw, err := pythonCompactJSON(previous)
 			if err != nil {
-				return 0, err
+				return nil, false, err
 			}
 			expected = sha(raw)
 		}
 		if record["prev"] != expected {
-			if seq, ok := moInt(record["seq"]); ok {
-				return seq, nil
+			if _, ok := pyIntOrBool(record["seq"]); ok {
+				return record["seq"], true, nil
 			}
-			return -1, nil
+			return nil, true, nil
 		}
 		previous = record
 	}
-	return 0, nil
+	return nil, false, nil
 }
 
 func moTamperEvident(o map[string]any) string {
@@ -352,11 +354,11 @@ func moTamperEvident(o map[string]any) string {
 	if !ok || len(stream) == 0 {
 		return "no record stream was observed"
 	}
-	broken, err := moChainBreak(stream)
+	at, broken, err := moChainBreak(stream)
 	if err != nil {
 		return "the record stream cannot be hashed: " + err.Error()
 	}
-	if broken == 0 {
+	if !broken {
 		return "the stream is intact, so the deletion test was not run"
 	}
 	if holder := moStr(o["headHolder"]); holder == "" || holder == "client" {
@@ -366,7 +368,7 @@ func moTamperEvident(o map[string]any) string {
 	if !ok || verification["result"] != "fail" {
 		return "verification passed a stream with a record deleted"
 	}
-	if at, ok := moInt(verification["breakAt"]); !ok || at != broken {
+	if !moBreakNamed(verification["breakAt"], at) {
 		return "verification failed without naming the break"
 	}
 	resigned, ok := moObj(o["verificationAfterResign"])
@@ -529,7 +531,8 @@ func moJudgeMember(dir string, e moEntry) (map[string]any, Member) {
 		member.Findings = append(member.Findings, "the manifest names a record file that does not exist")
 		return nil, member
 	}
-	decoded, err := decodeJSONNumbers(raw)
+	var decoded any
+	err = strictDecode(raw, &decoded)
 	record, isObj := decoded.(map[string]any)
 	if err != nil || !isObj {
 		member.Findings = append(member.Findings, "the record is not a JSON object")
@@ -616,7 +619,7 @@ func moCheckCoverage(res *Result, kinds map[string]map[string]bool, threats map[
 
 func (mcpOWASP) Judge(dir string, manifest []byte) (*Result, error) {
 	var m moManifest
-	if err := strictUnmarshal(manifest, &m); err != nil {
+	if err := strictDecode(manifest, &m); err != nil {
 		return nil, fmt.Errorf("MANIFEST.json does not parse: %w", err)
 	}
 	rawRegistry, err := readIn(dir, m.Registry)
@@ -624,7 +627,7 @@ func (mcpOWASP) Judge(dir string, manifest []byte) (*Result, error) {
 		return nil, fmt.Errorf("the registry %q cannot be read: %w", m.Registry, err)
 	}
 	var reg moRegistry
-	if err := strictUnmarshal(rawRegistry, &reg); err != nil {
+	if err := strictDecode(rawRegistry, &reg); err != nil {
 		return nil, fmt.Errorf("the registry %q does not parse: %w", m.Registry, err)
 	}
 	res := &Result{}

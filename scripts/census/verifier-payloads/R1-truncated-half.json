@@ -1,0 +1,29 @@
+{
+  "attempts": [
+    {
+      "access": "granted",
+      "fee": {
+        "authorization": {
+          "from": "0x79f991836536933674496441f2f0ec641ee5ca38",
+          "nonce": "0x88e2c18b4c9481c76cfdeaa63404ebe77e20c8ba37449dae9e6f12531a14c80e",
+          "to": "0x883c5ffa48b0d5e6cb79d1840fd0b23d2368b1bd",
+          "value": "10000"
+        },
+        "quote": {
+          "fetched_at": "2026-11-20T15:00:06Z",
+          "requirement": {
+            "amount": "10000",
+            "asset": "0x84bd5b68eb0c4da673c978290bc0c2c4ae6d71b8",
+            "network": "eip155:8453",
+            "payTo": "0x883c5ffa48b0d5e6cb79d1840fd0b23d2368b1bd"
+          }
+        },
+        "requirement": {
+          "amount": "10000",
+          "asset": "0x84bd5b68eb0c4da673c978290bc0c2c4ae6d71b8",
+          "network": "eip155:8453",
+          "payTo": "0x883c5ffa48b0d5e6cb79d1840fd0b23d2368b1bd"
+        },
+        "settlement": {
+          "status": "settled",
+          "

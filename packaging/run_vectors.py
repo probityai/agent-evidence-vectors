@@ -200,6 +200,7 @@ from agent_evidence_vectors import (
     telemetryevidence,
     traceanchor,
     uncertaineffect,
+    verificationfee,
     w3cintake,
     w3creport,
     x402binding,
@@ -640,11 +641,10 @@ def parse_json_value(raw: bytes) -> Any:
     if _max_json_depth(text) > MAX_PARSE_DEPTH:
         raise IJsonError("payload-not-ijson", "payload nesting exceeds the maximum depth")
     try:
-        obj = json.loads(
+        obj = strictjson.loads(
             text,
             object_pairs_hook=_reject_dup_pairs,
             parse_float=_safe_integer_literal,
-            parse_constant=strictjson.refuse_constant,
         )
     except IJsonError:
         raise
@@ -3998,6 +3998,7 @@ def _run_non_reference_suite(
         paymentmandate.SUITE,
         x402join.SUITE,
         x402binding.SUITE,
+        verificationfee.SUITE,
         recorded.SUITE,
         changeadmission.SUITE,
         agenticprocess.SUITE,
@@ -4074,6 +4075,7 @@ def _run_non_reference_suite(
         paymentmandate.SUITE: paymentmandate.run,
         x402join.SUITE: x402join.run,
         x402binding.SUITE: x402binding.run,
+        verificationfee.SUITE: verificationfee.run,
         recorded.SUITE: recorded.run,
         changeadmission.SUITE: changeadmission.run,
         agenticprocess.SUITE: agenticprocess.run,

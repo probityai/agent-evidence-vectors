@@ -153,7 +153,7 @@ def load_claim_context(path: str) -> dict[str, Any] | None:
     rule pins the profile and the case sets a record is judged under; the
     published profiles are always available, ``profiles`` adds others.
     """
-    document = strictjson.loads(Path(path).read_text(encoding="utf-8"))
+    document = strictjson.load_path(Path(path))
     block = document.get("evaluationClaim") if isinstance(document, dict) else None
     if block is None:
         return None
@@ -298,7 +298,7 @@ def load_pins(path: str) -> dict[str, dict[str, Any]] | None:
     digests (``report-sha256``, ``report-bytes``, ``declared``,
     ``check-set-sha256``) pins the one record the producer emits.
     """
-    document = strictjson.loads(Path(path).read_text(encoding="utf-8"))
+    document = strictjson.load_path(Path(path))
     if isinstance(document, dict) and "records" not in document:
         flat = {EXPECTED_KEYS[k]: v for k, v in document.items() if k in EXPECTED_KEYS}
         if flat:

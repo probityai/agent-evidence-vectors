@@ -198,6 +198,11 @@ def meets_own_work(header: bytes, network: str) -> bool:
     return int.from_bytes(work, "little") <= target
 
 
+# An RFC 6901 array index: "0", or ASCII digits with no leading zero. str.isdigit() also takes
+# "01" and other scripts' digits, which the Go reader's round trip through strconv refuses.
+_INDEX = re.compile(r"0|[1-9][0-9]*")
+
+
 def _pointer(document: Any, pointer: str) -> Any:
     """The value at an RFC 6901 JSON pointer; KeyError when there is none."""
     if not pointer.startswith("/"):
@@ -206,7 +211,7 @@ def _pointer(document: Any, pointer: str) -> Any:
         token = token.replace("~1", "/").replace("~0", "~")
         if isinstance(document, dict) and token in document:
             document = document[token]
-        elif isinstance(document, list) and token.isdigit() and int(token) < len(document):
+        elif isinstance(document, list) and _INDEX.fullmatch(token) and int(token) < len(document):
             document = document[int(token)]
         else:
             raise KeyError(pointer)

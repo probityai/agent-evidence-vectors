@@ -1,11 +1,11 @@
 {
   "aggregate": {
     "counts": {
-      "accepted": 10,
-      "rejected": 52
+      "accepted": 11,
+      "rejected": 53
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 62
+    "total": 64
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -17,7 +17,7 @@
     "routine": "corpus_digest in corpora/vectors-agent-payment-mandate/digest.py",
     "routine-file": "corpora/vectors-agent-payment-mandate/digest.py",
     "serialization": "corpus-routine",
-    "sha256": "1e3ef13229061b8b41fe51bb8e3ffd2f7ac55e3e61c6d5f31a87f0bf123984e1",
+    "sha256": "34eb475e3295098c661e0feaa792fbec82b122d7bc77b8378b9ad3ed9e5cfeb6",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -29,7 +29,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -38,21 +38,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "swapped-in": "784cc13c5b1cf03ff179729014dae7363c7765eccfd7023c1b84166084ecb93c",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-agent-payment-mandate/INDEX.md",
       "serialization": "bytes",
-      "sha256": "159ee8813e4b0d1d4b0a7afa83a1b31a419e00ff677c3bb2ea3d1309bcc9ec69"
+      "sha256": "c2b344fe38595b1be3410297d0a8a07c3dc3e3b9528ff583c9dbe078577bc4d5"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -61,7 +61,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "swapped-in": "32092ac19bdd15f81d268c839456cac589b25ddb4f68fc85e02e896b48921569",
         "test": "swap-and-re-pin"
@@ -75,7 +75,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -84,7 +84,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "swapped-in": "9efbc0808239d470b72910b825fb77777f26a773b3f936e39be65054d79460ff",
         "test": "swap-and-re-pin"
@@ -98,7 +98,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -107,7 +107,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "swapped-in": "926e5370dcdb2779553ce0f1d4df372c55a100ffbffc8918cb5c005fe807286e",
         "test": "swap-and-re-pin"
@@ -121,7 +121,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -130,21 +130,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "swapped-in": "deb8643d61fafbeed4be3f23b11c2cb5a80d3ca16c2cd32062d3dc8bc9ea9efd",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-agent-payment-mandate/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "16bab9fc65eee89e45bdb398f53f168112a50a7f67cc1b9685400b5fbc9b35fa"
+      "sha256": "0b9f05ef9f8b365fe724e4bc702b3ed8b3d96858ae1b8735e9a1f62d6cdf104f"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -153,7 +153,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "swapped-in": "8b89d7235d3d3928184f32783a1a2ee4ba2e7d05b951a1a419771201476602c7",
         "test": "swap-and-re-pin"
@@ -167,13 +167,13 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
         "swapped": {
           "exit-code": 1,
-          "sha256": "d93087b354ca71883f666d1ab0af8a559bfe5cf6c3964d1fc09bda85ecc61419"
+          "sha256": "289e5d7ff7970ce9992744b818a50401618b4ff31d479b0f3acd6ff62cffc557"
         },
         "swapped-in": "8dbe6c8d22a52b1520c7397375cf90615ac9a06b3740ba1807de538458b6df2c",
         "test": "swap-and-re-pin"
@@ -187,7 +187,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -196,7 +196,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "swapped-in": "8d13fd813b35f386447d17bb5554eaca35164bf52681f631c388591ef95aede9",
         "test": "swap-and-re-pin"
@@ -210,7 +210,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -219,7 +219,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+          "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
         },
         "swapped-in": "89535d6c845db66d0ba66b9d1a05195a6ff868bffcddfa325c59a96de755eb80",
         "test": "swap-and-re-pin"
@@ -241,7 +241,7 @@
     "root": "corpora/vectors-agent-payment-mandate"
   },
   "byte-identity": {
-    "pins": 62,
+    "pins": 64,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -319,11 +319,13 @@
         "corpusreaders/aveidresolution.go",
         "corpusreaders/badgevc.go",
         "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
         "corpusreaders/cardreceipt.go",
         "corpusreaders/catalogtrust.go",
         "corpusreaders/cborreceiptchain.go",
+        "corpusreaders/census.go",
         "corpusreaders/changeadmission.go",
         "corpusreaders/chunkedexport.go",
         "corpusreaders/common.go",
@@ -379,6 +381,7 @@
         "corpusreaders/printwitness.go",
         "corpusreaders/propagationstep.go",
         "corpusreaders/pyjson.go",
+        "corpusreaders/pynumber.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
         "corpusreaders/recorded.go",
@@ -406,6 +409,7 @@
         "corpusreaders/traceanchor.go",
         "corpusreaders/uncertaineffect.go",
         "corpusreaders/verdictlines.go",
+        "corpusreaders/verificationfee.go",
         "corpusreaders/w3cintake.go",
         "corpusreaders/w3cjcs.go",
         "corpusreaders/w3creport.go",
@@ -418,7 +422,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "1e1a613a12b1e67d64f10e9a3eeec423708e47cd2b92a06657982bddbddd2237"
+      "sha256": "570ed3da8e79e2d803959ead53d9977a21ee849ae2e9412f6bbb6a7acbcdff57"
     },
     "runtime": {
       "name": "go",
@@ -472,11 +476,13 @@
       "corpusreaders/aveidresolution.go",
       "corpusreaders/badgevc.go",
       "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
       "corpusreaders/cardreceipt.go",
       "corpusreaders/catalogtrust.go",
       "corpusreaders/cborreceiptchain.go",
+      "corpusreaders/census.go",
       "corpusreaders/changeadmission.go",
       "corpusreaders/chunkedexport.go",
       "corpusreaders/common.go",
@@ -532,6 +538,7 @@
       "corpusreaders/printwitness.go",
       "corpusreaders/propagationstep.go",
       "corpusreaders/pyjson.go",
+      "corpusreaders/pynumber.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
       "corpusreaders/recorded.go",
@@ -559,6 +566,7 @@
       "corpusreaders/traceanchor.go",
       "corpusreaders/uncertaineffect.go",
       "corpusreaders/verdictlines.go",
+      "corpusreaders/verificationfee.go",
       "corpusreaders/w3cintake.go",
       "corpusreaders/w3cjcs.go",
       "corpusreaders/w3creport.go",
@@ -638,6 +646,22 @@
     },
     {
       "check": "charge-over-limit",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "authorized-at-exact-limit-2p53",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "charge-over-limit-2p53",
       "native": {
         "reasons": [],
         "verdict": "rejected"
@@ -1071,7 +1095,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "14964758cc6e25e6e0846b9d3cb788ef5f794adce8f9001630f5d6ca24bc077b"
+    "sha256": "17a3525f82fc2ec04c9565a0545916c967687c6a29a1a21fed9da6d7ef0c3d90"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -1090,6 +1114,8 @@
       "credential-bound-to-another-mandate",
       "charge-after-expiry",
       "charge-over-limit",
+      "authorized-at-exact-limit-2p53",
+      "charge-over-limit-2p53",
       "charge-in-other-currency",
       "charge-at-other-merchant",
       "executed-token-differs",
@@ -1145,7 +1171,7 @@
       "x402-settlement-response-other-payer"
     ],
     "path": "corpora/vectors-agent-payment-mandate/MANIFEST.json",
-    "sha256": "b85cab80754d1fbc89d6dc9f15152a3fdc7898fa60dc059f7e575b3c3a921bc4"
+    "sha256": "8c990d345113a89740db5fed4cb2974a3cc490fdf6b28a1347ece12207e73f90"
   },
   "members": [
     {
@@ -1228,6 +1254,24 @@
         }
       ],
       "id": "charge-over-limit"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-agent-payment-mandate/cases/authorized-at-exact-limit-2p53/case.json",
+          "sha256": "a87aa64d1951ae882d58c8c418bf54bb1c56424f40ea2ab96e0fed198af8d506"
+        }
+      ],
+      "id": "authorized-at-exact-limit-2p53"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-agent-payment-mandate/cases/charge-over-limit-2p53/case.json",
+          "sha256": "139726956db534f0b48629cb3b37ce47cfbf4823dcd407bfeb227d40679eef3a"
+        }
+      ],
+      "id": "charge-over-limit-2p53"
     },
     {
       "files": [
@@ -1723,7 +1767,7 @@
       "reference": {
         "path": "release/intake/native/vectors-agent-payment-mandate.json",
         "serialization": "bytes",
-        "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+        "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
       }
     },
     {
@@ -1732,7 +1776,7 @@
       "reference": {
         "path": "release/intake/native/vectors-agent-payment-mandate.txt",
         "serialization": "bytes",
-        "sha256": "587d9b08274eb973e53af2af528ca28948dcfc52af8e40578c64c7b2e28990a2"
+        "sha256": "0b85292485767fc2480bf569252474ecbfb71397ee34e4d18d6cf11be234a339"
       }
     },
     {
@@ -1787,6 +1831,14 @@
       "inputs": [
         "member:charge-over-limit",
         "check:charge-over-limit"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"amount_over_limit\"}}"
+    },
+    {
+      "check": "charge-over-limit-2p53",
+      "inputs": [
+        "member:charge-over-limit-2p53",
+        "check:charge-over-limit-2p53"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"amount_over_limit\"}}"
     },
@@ -2174,11 +2226,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+        "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
       },
       {
         "process": "run-2",
-        "sha256": "d6e8867fee89c39c9cf6d5a5fd3b1ddbbc6cc2f63ccfe190ee27c9f1f930769c"
+        "sha256": "7716a8fab2e57c5d9b8ac773b0feaef9fd1e4224b243f1a0f7d5bb94ec2f83fb"
       }
     ],
     "seed": null,
@@ -2192,7 +2244,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 62 pinned members of agent-payment-mandate/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 64 pinned members of agent-payment-mandate/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -2203,7 +2255,7 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 62,
+    "matched": 64,
     "require": "at-least-one",
     "selected": [
       "authorized-ap2-cart",
@@ -2215,6 +2267,8 @@
       "credential-bound-to-another-mandate",
       "charge-after-expiry",
       "charge-over-limit",
+      "authorized-at-exact-limit-2p53",
+      "charge-over-limit-2p53",
       "charge-in-other-currency",
       "charge-at-other-merchant",
       "executed-token-differs",

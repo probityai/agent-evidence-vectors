@@ -73,13 +73,13 @@ const acGenesis = "0000000000000000000000000000000000000000000000000000000000000
 
 func (anchoredChain) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v acVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -150,7 +150,7 @@ func acDecide(caseDir string) (scDecision, bool, error) {
 		return scDecision{"rejected", "store_not_strict_json"}, false, nil
 	}
 	var anchor acEnvelope
-	if err := json.Unmarshal(anchorBytes, &anchor); err != nil {
+	if err := strictDecode(anchorBytes, &anchor); err != nil {
 		return scDecision{}, false, fmt.Errorf("%s does not parse: %w", c.Anchor, err)
 	}
 	lines, envs, err := acParseStore(store)
@@ -164,11 +164,12 @@ func acDecide(caseDir string) (scDecision, bool, error) {
 	return acFirstFailure(c, lines, envs, anchor, anchorKey, clean), clean, nil
 }
 
-// acStrict reports whether data is JSON with no repeated object member: a
-// repeated member is refused, never resolved, because a keep-the-last reader
-// and a keep-the-first reader would read two different records.
+// acStrict reports whether data meets the strict profile, as the Python
+// reader's strictjson.loads does; a repeated member is among its refusals,
+// never resolved, because a keep-the-last reader and a keep-the-first reader
+// would read two different records.
 func acStrict(data []byte) bool {
-	return bvNoDuplicates(json.NewDecoder(bytes.NewReader(data))) == nil
+	return strictCheck(data) == nil
 }
 
 func acStoreStrict(store []byte) bool {
@@ -188,7 +189,7 @@ func acParseStore(store []byte) ([][]byte, []acEnvelope, error) {
 			continue
 		}
 		var env acEnvelope
-		if err := strictUnmarshal(line, &env); err != nil {
+		if err := strictDecode(line, &env); err != nil {
 			return nil, nil, fmt.Errorf("a stored line does not parse: %w", err)
 		}
 		lines, envs = append(lines, line), append(envs, env)
@@ -202,12 +203,12 @@ func acFirstFailure(c acCase, lines [][]byte, envs []acEnvelope, anchor acEnvelo
 		return scDecision{"rejected", "signature_invalid"}
 	}
 	var body acAnchorBody
-	if !acSigned(anchor.Anchor, anchor.Sig, anchorKey) || strictUnmarshal(anchor.Anchor, &body) != nil {
+	if !acSigned(anchor.Anchor, anchor.Sig, anchorKey) || strictDecode(anchor.Anchor, &body) != nil {
 		return scDecision{"rejected", "anchor_signature_invalid"}
 	}
 	records := make([]acRecord, len(envs))
 	for i, env := range envs {
-		if strictUnmarshal(env.Record, &records[i]) != nil || records[i].Chain != c.Chain {
+		if strictDecode(env.Record, &records[i]) != nil || records[i].Chain != c.Chain {
 			return scDecision{"rejected", "record_from_other_chain"}
 		}
 	}

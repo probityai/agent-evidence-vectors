@@ -711,10 +711,11 @@ def verify(suite: str, case: Path, skip: frozenset[str] = frozenset()) -> dict[s
 def _lenient_jws(parts: list[str]) -> tuple[dict[str, Any], bytes]:
     """What a lenient verifier reads: padding allowed, an attached payload ignored."""
     try:
-        header = json.loads(base64.urlsafe_b64decode(parts[0] + "=" * (-len(parts[0]) % 4)))
+        header_bytes = base64.urlsafe_b64decode(parts[0] + "=" * (-len(parts[0]) % 4))
         signature = base64.urlsafe_b64decode(parts[2] + "=" * (-len(parts[2]) % 4))
     except (ValueError, binascii.Error) as exc:
         raise Refused("jws_malformed") from exc
+    header = strictjson.lenient(header_bytes)
     if not isinstance(header, dict):
         raise Refused("jws_malformed")
     return header, signature
@@ -772,7 +773,7 @@ class _Read:
 
     def load(self) -> None:
         """The gates: a closed construction and role, and JSON the reader can hold."""
-        self.context = strictjson.loads((self.case / "context.json").read_text(encoding="utf-8"))
+        self.context = strictjson.load_path(self.case / "context.json")
         construction = self.context.get("construction")
         if not isinstance(construction, str) or construction not in CONSTRUCTIONS:
             raise Refused("construction_unknown")
@@ -787,7 +788,7 @@ class _Read:
             catalog, documents = strict_loads(raw_catalog), strict_loads(raw_documents)
         except Duplicate:
             self.fail("duplicate_member")
-            catalog, documents = json.loads(raw_catalog), json.loads(raw_documents)
+            catalog, documents = strictjson.lenient(raw_catalog), strictjson.lenient(raw_documents)
         except (ValueError, UnicodeDecodeError) as exc:
             raise Refused("json_invalid") from exc
         if not isinstance(catalog, dict) or not isinstance(documents, dict):
@@ -995,7 +996,7 @@ def _fixture_error(directory: Path, entry: dict[str, Any]) -> str | None:
 
 
 def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     entries = manifest["vectors"]
     if sha256_hex(_manifest_json(entries)) != manifest["corpusDigest"]:
         return [], "manifest digest mismatch"
@@ -1066,7 +1067,7 @@ def runner(suite: str) -> Callable[[str, list[str] | None, str, str], int]:
         directory = Path(root)
         answered, errors = check(suite, verifier, directory)
         try:
-            manifest = strictjson.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
+            manifest = strictjson.load_path(directory / "MANIFEST.json")
             total = len(manifest["vectors"])
         except (OSError, ValueError, KeyError, TypeError):
             manifest, total = {}, 0
@@ -1106,8 +1107,7 @@ def main(argv: list[str] | None = None) -> int:
     answered, errors = check(args.suite, args.verifier)
     for error in errors:
         print(error)
-    total = len(strictjson.loads((ROOTS[args.suite] / "MANIFEST.json").read_text(
-        encoding="utf-8"))["vectors"])
+    total = len(strictjson.load_path(ROOTS[args.suite] / "MANIFEST.json")["vectors"])
     print(f"answered {answered} of {total} cases")
     return 1 if errors or answered != total else 0
 

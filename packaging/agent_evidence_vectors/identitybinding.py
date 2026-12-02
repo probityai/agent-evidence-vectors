@@ -258,16 +258,16 @@ def subject_of(envelope: dict[str, Any]) -> str:
 
 
 def _load(case_path: Path) -> _Case:
-    case = strictjson.loads(case_path.read_text(encoding="utf-8"))
+    case = strictjson.load_path(case_path)
     base = case_path.parent
-    envelope = strictjson.loads((base / case["envelope"]).read_text(encoding="utf-8"))
+    envelope = strictjson.load_path(base / case["envelope"])
     record = strictjson.loads(strictb64.std(envelope["payload"]))
     keyid = str(envelope["signatures"][0]["keyid"])
     signer = keyid.split("#", 1)[0]
     name = case.get("resolutions", {}).get(signer)
     resolution = None
     if name is not None and (base / name).is_file():
-        resolution = strictjson.loads((base / name).read_text(encoding="utf-8"))
+        resolution = strictjson.load_path(base / name)
     proven = case.get("provenAt")
     return _Case(envelope, str(record["subject"]["id"]), _when(record["signedAt"]),
                  keyid, signer, resolution, _when(proven) if isinstance(proven, str) else None)
@@ -377,7 +377,7 @@ def _fixture_error(directory: Path, entry: dict[str, Any]) -> str | None:
 
 
 def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     entries = manifest["vectors"]
     if _sha(_json(entries)) != manifest["corpusDigest"]:
         return [], "manifest digest mismatch"
@@ -457,7 +457,7 @@ def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str)
     directory = Path(root)
     answered, errors = check(verifier, directory)
     try:
-        manifest = strictjson.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
+        manifest = strictjson.load_path(directory / "MANIFEST.json")
         total = len(manifest["vectors"])
     except (OSError, ValueError, KeyError, TypeError):
         manifest, total = {}, 0
@@ -495,7 +495,7 @@ def main(argv: list[str] | None = None) -> int:
     answered, errors = check(args.verifier)
     for error in errors:
         print(error)
-    total = len(strictjson.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
+    total = len(strictjson.load_path(ROOT / "MANIFEST.json")["vectors"])
     print(f"answered {answered} of {total} cases")
     return 1 if errors or answered != total else 0
 

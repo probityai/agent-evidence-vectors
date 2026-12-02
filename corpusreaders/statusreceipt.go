@@ -85,14 +85,14 @@ type srbCase struct {
 
 func (statusReceipt) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	var rows []srbVector
 	for _, entry := range manifest.Vectors {
 		var v srbVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -193,7 +193,7 @@ func srbReadEnvelope(caseDir, name string) srbEnvelope {
 	env.signatures = srbSignatures(raw["signatures"])
 	if env.payload != nil {
 		var body map[string]any
-		if strictUnmarshal(env.payload, &body) == nil && body != nil {
+		if strictDecode(env.payload, &body) == nil && body != nil {
 			env.body = body
 		}
 	}
@@ -202,7 +202,7 @@ func srbReadEnvelope(caseDir, name string) srbEnvelope {
 
 func srbSignatures(raw json.RawMessage) []srbSignature {
 	var entries []map[string]json.RawMessage
-	if json.Unmarshal(raw, &entries) != nil || len(entries) == 0 {
+	if strictDecode(raw, &entries) != nil || len(entries) == 0 {
 		return nil
 	}
 	out := make([]srbSignature, 0, len(entries))
@@ -224,7 +224,7 @@ func srbSignatures(raw json.RawMessage) []srbSignature {
 // srbString decodes a JSON string member; null and every other type are refused.
 func srbString(raw json.RawMessage) (string, bool) {
 	var text string
-	if len(raw) == 0 || raw[0] != '"' || json.Unmarshal(raw, &text) != nil {
+	if len(raw) == 0 || raw[0] != '"' || strictDecode(raw, &text) != nil {
 		return "", false
 	}
 	return text, true
