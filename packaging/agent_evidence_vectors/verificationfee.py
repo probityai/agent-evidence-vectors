@@ -11,7 +11,9 @@ was never requested (``not_run``). Before the facilitator relies on a fee author
 compares the caller-supplied fee requirement with a quote it fetched itself, during that
 verification (at or after its request, and not after the next verification's request), by
 network, asset contract, payee and base-unit amount; the authorization must
-pay that requirement and must not be the merchant authorization. Access is granted only on
+pay that requirement, must be signed by the merchant payer (source line 3497: "The payer signs
+the merchant authorization and, when quoted, a separate verification-fee authorization") and
+must not be the merchant authorization. Access is granted only on
 ``approved`` with the merchant payment and any required fee settled. One fee authorization pays
 for one verification.
 
@@ -325,6 +327,22 @@ def _authorization_not_requirement(r: Any) -> bool:
     return False
 
 
+def _payer_not_merchant(r: Any) -> bool:
+    """The fee authorization is signed by someone other than the merchant payer.
+
+    Source line 3497: "The payer signs the merchant authorization and, when quoted, a separate
+    verification-fee authorization." Both ``from`` fields have passed the ASCII address shape
+    before any rule runs, so letter case is the only spelling they can differ by.
+    """
+    payer = _lower(_get(r, "merchant.authorization.from"))
+    return any(
+        (fee := _fee(a)) is not None
+        and _proceeded(a)
+        and _lower(_get(fee, "authorization.from")) != payer
+        for a in _attempts(r)
+    )
+
+
 def _authorization_key(network: object, asset: object, payer: object, nonce: object) -> Key:
     return (evm_network(network), _lower(asset), _lower(payer), _lower(nonce))
 
@@ -386,6 +404,7 @@ CHECKS: tuple[tuple[str, Callable[[Any], bool]], ...] = (
     ("fee_payee_not_quoted", _quote_differs("payTo", _lower)),
     ("fee_amount_not_quoted", _quote_differs("amount", _units)),
     ("fee_authorization_not_requirement", _authorization_not_requirement),
+    ("fee_payer_not_merchant_payer", _payer_not_merchant),
     ("fee_authorization_is_merchant_authorization", _is_merchant_authorization),
     ("fee_authorization_reused", _reused),
     ("fee_settled_without_terminal_outcome", _any(

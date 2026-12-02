@@ -16,7 +16,8 @@ func init() { register(verificationFee()) }
 // match a quote the facilitator fetched during that verification (at or after its
 // request, not after the next one's) by network,
 // asset contract, payee and base-unit amount; the fee authorization pays that
-// requirement, is not the merchant authorization and pays for one verification;
+// requirement, is signed by the merchant payer, is not the merchant
+// authorization and pays for one verification;
 // access is granted only on approval with the merchant payment and the fee
 // settled. The rules and their order are those of
 // packaging/agent_evidence_vectors/verificationfee.py.
@@ -42,6 +43,7 @@ func verificationFee() ruleCorpus {
 			{"fee_payee_not_quoted", vfQuoteDiffers("payTo", vfLower)},
 			{"fee_amount_not_quoted", vfQuoteDiffers("amount", vfUnits)},
 			{"fee_authorization_not_requirement", vfAuthorizationNotRequirement},
+			{"fee_payer_not_merchant_payer", vfPayerNotMerchant},
 			{"fee_authorization_is_merchant_authorization", func(r any) bool {
 				merchant := vfMerchantKey(r)
 				return vfAny(r, func(a map[string]any) bool {
@@ -352,6 +354,20 @@ func vfAuthorizationNotRequirement(r any) bool {
 		}
 		return vfLower(rlGet(fee, "authorization.to")) != vfLower(rlGet(fee, "requirement.payTo")) ||
 			vfUnits(rlGet(fee, "authorization.value")) != vfUnits(rlGet(fee, "requirement.amount"))
+	})
+}
+
+// vfPayerNotMerchant fires when a proceeded fee authorization is signed by
+// someone other than the merchant payer (source line 3497: "The payer signs the
+// merchant authorization and, when quoted, a separate verification-fee
+// authorization"). Both from fields have passed the ASCII address shape before
+// any rule runs, so letter case is the only spelling they can differ by. It is
+// _payer_not_merchant in verificationfee.py.
+func vfPayerNotMerchant(r any) bool {
+	payer := vfLower(rlGet(r, "merchant.authorization.from"))
+	return vfAny(r, func(a map[string]any) bool {
+		fee := vfFee(a)
+		return fee != nil && vfProceeded(a) && vfLower(rlGet(fee, "authorization.from")) != payer
 	})
 }
 

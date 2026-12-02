@@ -65,6 +65,11 @@ SPECIFICATION = {
                     "merchant payment settles only after approval; the fee is validated "
                     "against a fresh quote during verification"
                 ),
+                "line 3497": (
+                    "the payer signs the merchant authorization and, when quoted, a separate "
+                    "verification-fee authorization: the fee authorization is signed by the "
+                    "merchant payer"
+                ),
                 "lines 3540-3544": (
                     "a new verification after a failed settlement may need a fresh fee "
                     "authorization when the earlier fee already settled"
@@ -144,7 +149,9 @@ PROFILE = {
     "note": (
         "Maps what a verification-fee facilitator records for one merchant payment to the "
         "record fields this suite checks. One decision per case, accepted or rejected, with "
-        "the reason of the first rule that fires."
+        "the reason of the first rule that fires. The fee authorization is signed by the "
+        "merchant payer (source line 3497), and every network is an EVM chain in the eip155 "
+        "namespace (source line 3586)."
     ),
     "map": {
         "merchant payment requirement (network, asset, payTo, base-unit amount)": (
@@ -211,6 +218,7 @@ TESTNET = "eip155:84532"
 ASSET = _address("asset/stable-token")
 OTHER_ASSET = _address("asset/same-symbol-other-contract")
 PAYER = _address("party/payer")
+THIRD_PAYER = _address("party/third-payer")
 MERCHANT = _address("party/merchant")
 FEE_PAYEE = _address("party/verification-fee-payee")
 OTHER_PAYEE = _address("party/other-payee")
@@ -349,6 +357,12 @@ def network_served_as_v1_name() -> dict[str, Any]:
     return record
 
 
+def payer_differs_in_letter_case() -> dict[str, Any]:
+    record = approved_fee_settled()
+    record["merchant"]["authorization"]["from"] = _checksum_case(PAYER)
+    return record
+
+
 def quote_fetched_with_request() -> dict[str, Any]:
     record = approved_fee_settled()
     record["attempts"][0]["fee"]["quote"]["fetched_at"] = "2026-11-20T15:00:05Z"
@@ -367,6 +381,7 @@ BASES: dict[str, Callable[[], dict[str, Any]]] = {
     "approved-fee-failed-access-denied": approved_fee_failed_access_denied,
     "reverify-after-failed-settlement-fresh-fee": reverify_with_fresh_fee,
     "addresses-differ-in-letter-case": addresses_differ_in_letter_case,
+    "fee-payer-case-only": payer_differs_in_letter_case,
     "network-served-as-v1-name": network_served_as_v1_name,
     "quote-fetched-with-the-request": quote_fetched_with_request,
 }
@@ -419,6 +434,12 @@ ACCEPTED_ROWS: dict[str, tuple[str, str]] = {
         "the quote names the payee and asset in mixed letter case, the requirement in lower case",
         "EVM addresses are compared without regard to letter case; a string comparison "
         "refuses a match.",
+    ),
+    "fee-payer-case-only": (
+        "the merchant authorization names the payer in mixed letter case, the fee "
+        "authorization in lower case",
+        "The payer binding compares addresses without regard to hex letter case; one payer "
+        "spelled two ways is one payer.",
     ),
     "network-served-as-v1-name": (
         "the fee requirement names the network as base, the quote as eip155:8453",
@@ -640,6 +661,12 @@ REJECTS: tuple[tuple[str, str, Mutation, str, str, str], ...] = (
      "fee_authorization_not_requirement",
      "the fee authorization is one base unit under the fee requirement",
      "The authorization must pay the requirement it was signed for."),
+    ("fee-payer-not-merchant-payer", A1, _set("fee.authorization.from", THIRD_PAYER),
+     "fee_payer_not_merchant_payer",
+     "the fee authorization is signed by a third address, not the merchant payer",
+     "The payer signs the merchant authorization and a separate verification-fee "
+     "authorization (source line 3497); a third party's authorization cannot pay for this "
+     "payer's verification."),
     ("fee-authorization-is-merchant-authorization", A1, _fee_is_merchant_authorization,
      "fee_authorization_is_merchant_authorization",
      "the fee authorization carries the merchant authorization's nonce on the same token",

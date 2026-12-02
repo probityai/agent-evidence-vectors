@@ -1,8 +1,8 @@
 {
-  "corpusDigest": "24e75892b512c1471b05b0a39ff41f5482c3c1ea1d42eedd36b9d66dfe50d3fa",
+  "corpusDigest": "0339bca9c6b61becc668d435ac907eb7593e31af291d8f6471a19802cfe0892e",
   "counts": {
-    "accepted": 13,
-    "rejected": 44
+    "accepted": 14,
+    "rejected": 45
   },
   "schema": "verification-fee-record/v1",
   "specification": {
@@ -31,6 +31,7 @@
         "sha256": "bfa03107330b3d48890b033f23b03893dcc23221f26b4b41f805abbd7bf8115d",
         "status": "Developer Preview documentation of one x402 facilitator that charges a separate verification fee; it pins its own implementation at source ref gateway, commit 1f5a60c",
         "used": {
+          "line 3497": "the payer signs the merchant authorization and, when quoted, a separate verification-fee authorization: the fee authorization is signed by the merchant payer",
           "line 3586": "/verify and /settle refuse a requirement outside the facilitator's configured network and asset; the fee network rule compares the requirement's network with the quote's on that ground, since the quote binding at line 3587 names payee, amount and asset only",
           "lines 3355-3364": "the fee is settled on either terminal outcome, approved or rejected, never on timeout or error; the facilitator re-fetches the authoritative quote and binds payee, amount and asset exactly; access is denied when an approved fee fails to settle",
           "lines 3489-3531": "the fee is a separate authorization from the merchant payment; the merchant payment settles only after approval; the fee is validated against a fresh quote during verification",
@@ -185,6 +186,19 @@
       "id": "addresses-differ-in-letter-case",
       "path": "cases/addresses-differ-in-letter-case",
       "rationale": "EVM addresses are compared without regard to letter case; a string comparison refuses a match."
+    },
+    {
+      "description": "the merchant authorization names the payer in mixed letter case, the fee authorization in lower case",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "65650c0101d3c403f52032af4c0755833edb623916d7eb10ff1382d216817367"
+      },
+      "id": "fee-payer-case-only",
+      "path": "cases/fee-payer-case-only",
+      "rationale": "The payer binding compares addresses without regard to hex letter case; one payer spelled two ways is one payer."
     },
     {
       "description": "the fee requirement names the network as base, the quote as eip155:8453",
@@ -448,6 +462,20 @@
       "id": "fee-authorization-value-short",
       "path": "cases/fee-authorization-value-short",
       "rationale": "The authorization must pay the requirement it was signed for.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee authorization is signed by a third address, not the merchant payer",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_payer_not_merchant_payer"
+      },
+      "files": {
+        "case.json": "fc1cb5c24cd42d3cf895e33d89c5b5c71cf23262f5bccc3ad7249803177788d6"
+      },
+      "id": "fee-payer-not-merchant-payer",
+      "path": "cases/fee-payer-not-merchant-payer",
+      "rationale": "The payer signs the merchant authorization and a separate verification-fee authorization (source line 3497); a third party's authorization cannot pay for this payer's verification.",
       "twin": "approved-fee-settled-access-granted"
     },
     {
