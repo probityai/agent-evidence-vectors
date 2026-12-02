@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -145,15 +146,10 @@ func (a agentAction) judgeMember(dir string, m *agentActionManifest, ctx *agentA
 		out.Findings = append(out.Findings, err.Error())
 		return
 	}
-	var statement map[string]any
-	if err := strictDecode(body, &statement); err != nil {
-		// A statement nested past the strict profile's depth is a member built for
-		// the I-JSON rail's own depth refusal (aia-c-12, aee.ErrInputTooDeep), which
-		// judges its bytes; only its bookkeeping fields are read here, past the bound.
-		if !errors.Is(err, errTooDeep) || strictDecode(body, &statement) != nil {
-			out.Findings = append(out.Findings, "the statement does not parse: "+err.Error())
-			return
-		}
+	statement, err := aaDecodeStatement(body, v.Conditions)
+	if err != nil {
+		out.Findings = append(out.Findings, "the statement does not parse: "+err.Error())
+		return
 	}
 	if predicateType, _ := statement["predicateType"].(string); predicateType != m.PredicateType {
 		out.Findings = append(out.Findings, "predicateType does not match the suite")
@@ -665,4 +661,19 @@ func (agentAction) checkProvenance(dir string, m *agentActionManifest) []string 
 		findings = append(findings, bad)
 	}
 	return findings
+}
+
+// aaDecodeStatement reads a member's statement under the strict profile. A
+// member built for the I-JSON rail's own depth refusal (aia-c-12,
+// aee.ErrInputTooDeep), which judges its bytes, nests past the profile's depth
+// bound; for that member alone the bound is waived to strictWaivedMaxDepth and
+// every other profile rule still holds, so only its bookkeeping fields are read.
+func aaDecodeStatement(body []byte, conditions []string) (map[string]any, error) {
+	var statement map[string]any
+	err := strictDecode(body, &statement)
+	if errors.Is(err, errTooDeep) && slices.Contains(conditions, depthCondition) {
+		statement = nil
+		err = strictDecodeDepth(body, &statement, strictWaivedMaxDepth)
+	}
+	return statement, err
 }

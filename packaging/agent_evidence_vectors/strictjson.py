@@ -51,6 +51,7 @@ from typing import IO, Any
 __all__ = [
     "MAX_DEPTH",
     "MAX_INTEGER_DIGITS",
+    "WAIVED_MAX_DEPTH",
     "NotStrictJson",
     "canonical",
     "load",
@@ -63,6 +64,11 @@ __all__ = [
 
 #: Arrays and objects open at once, counting the outermost value as one.
 MAX_DEPTH = 128
+#: The one other depth bound a read may name (``loads(..., max_depth=WAIVED_MAX_DEPTH)``), for
+#: a member built to test a rail's own depth refusal. It lifts the depth bound alone: every other
+#: refusal of the profile still holds past it. 512 sits below the headroom CPython's default
+#: recursion limit leaves its C scanner; Go's ``strictWaivedMaxDepth`` is the same bound.
+WAIVED_MAX_DEPTH = 512
 #: Decimal digits in one integer literal, the sign not counted.
 MAX_INTEGER_DIGITS = 640
 
@@ -137,16 +143,16 @@ def _children(node: list[Any]) -> list[Any]:
     return [value for _, value in node] if isinstance(node, _Pairs) else node
 
 
-def _refuse_outside_profile(value: Any) -> None:
-    """Nesting past :data:`MAX_DEPTH` and a lone surrogate in any name or string, refused."""
+def _refuse_outside_profile(value: Any, max_depth: int) -> None:
+    """Nesting past ``max_depth`` and a lone surrogate in any name or string, refused."""
     stack: list[tuple[Any, int]] = [(value, 1)]
     while stack:
         node, depth = stack.pop()
         if isinstance(node, str):
             _scalar(node)
         elif isinstance(node, list):
-            if depth > MAX_DEPTH:
-                raise _refused(f"more than {MAX_DEPTH} arrays and objects open at once")
+            if depth > max_depth:
+                raise _refused(f"more than {max_depth} arrays and objects open at once")
             if isinstance(node, _Pairs):
                 for key, _ in node:
                     _scalar(key)
@@ -208,6 +214,7 @@ def loads(
     parse_float: Any = None,
     parse_int: Any = None,
     object_pairs_hook: Callable[[list[tuple[str, Any]]], Any] | None = None,
+    max_depth: int = MAX_DEPTH,
 ) -> Any:
     """Parse one JSON text, refusing what :mod:`json` lets through.
 
@@ -217,7 +224,12 @@ def loads(
     (see :func:`_objects`). The profile's refusals cannot be turned off: a hook only runs on a
     text the rest of the profile admits, and a repeated member the hook lets through is still
     refused. An exception a reader's own hook raises reaches the reader unchanged.
+
+    ``max_depth`` is :data:`MAX_DEPTH` or :data:`WAIVED_MAX_DEPTH` and nothing else; any other
+    value raises ``ValueError``, so a third bound cannot appear by accident.
     """
+    if max_depth not in (MAX_DEPTH, WAIVED_MAX_DEPTH):
+        raise ValueError(f"depth bound {max_depth} is neither MAX_DEPTH nor WAIVED_MAX_DEPTH")
     text = _text(data)
     try:
         value = json.loads(
@@ -236,7 +248,7 @@ def loads(
         # refused: the same refusal, never a crash a caller has to expect.
         raise NotStrictJson(str(exc) or type(exc).__name__, text, 0) from None
     try:
-        _refuse_outside_profile(value)
+        _refuse_outside_profile(value, max_depth)
         return _objects(value, object_pairs_hook)
     except NotStrictJson as exc:
         raise NotStrictJson(exc.msg, text, 0) from None

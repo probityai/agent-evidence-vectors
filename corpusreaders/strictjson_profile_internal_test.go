@@ -3,6 +3,7 @@ package corpusreaders
 import (
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"math/rand"
 	"os"
 	"path/filepath"
@@ -16,6 +17,7 @@ type profileTable struct {
 		Name     string `json:"name"`
 		Hex      string `json:"hex"`
 		Accepted bool   `json:"accepted"`
+		Waived   *bool  `json:"depth_waived_accepted"`
 	} `json:"cases"`
 }
 
@@ -43,18 +45,34 @@ func TestStrictProfileTable(t *testing.T) {
 		var v json.RawMessage
 		numErr := strictDecode(data, new(any))
 		entry := map[string]error{
-			"strictUnmarshal":   strictDecode(data, &v),
-			"strictCheck":       strictCheck(data),
-			"decodeJSONNumbers": numErr,
+			"strictDecode(RawMessage)": strictDecode(data, &v),
+			"strictCheck":              strictCheck(data),
+			"strictDecode(any)":        numErr,
 		}
 		if len(data) > 0 && data[0] == '{' {
 			var top json.RawMessage
-			entry["strictUnmarshalExcept"] = strictDecodeExcept(data, &top, "none")
+			entry["strictDecodeExcept"] = strictDecodeExcept(data, &top, "none")
 		}
 		for name, err := range entry {
 			if (err == nil) != c.Accepted {
 				t.Errorf("%s: %s admitted=%v, the table says %v (%v)", c.Name, name, err == nil, c.Accepted, err)
 			}
+		}
+		if c.Waived == nil {
+			t.Fatalf("%s: no depth_waived_accepted", c.Name)
+		}
+		waived := map[string]error{
+			"strictDecodeDepth(any)":        strictDecodeDepth(data, new(any), strictWaivedMaxDepth),
+			"strictDecodeDepth(RawMessage)": strictDecodeDepth(data, new(json.RawMessage), strictWaivedMaxDepth),
+			"strictCheckDepth":              strictCheckDepth(data, strictWaivedMaxDepth),
+		}
+		for name, err := range waived {
+			if (err == nil) != *c.Waived {
+				t.Errorf("%s: %s admitted=%v, the table says %v (%v)", c.Name, name, err == nil, *c.Waived, err)
+			}
+		}
+		if !c.Accepted && *c.Waived && !errors.Is(strictCheck(data), errTooDeep) {
+			t.Errorf("%s: admitted under the waived bound alone yet refused at 128 for another reason", c.Name)
 		}
 	}
 }
@@ -171,5 +189,20 @@ func (g *profileGen) number() string {
 		return "-2.5e-" + strconv.Itoa(300+g.rng.Intn(200))
 	default:
 		return strconv.Itoa(g.rng.Intn(1000) - 500)
+	}
+}
+
+// TestStrictDecodeDepthAdmitsTwoBounds: a third depth bound is a programming
+// error, so it panics rather than read.
+func TestStrictDecodeDepthAdmitsTwoBounds(t *testing.T) {
+	for _, bound := range []int{0, 127, 129, 511, 513, 10000} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("strictDecodeDepth with bound %d does not panic", bound)
+				}
+			}()
+			_ = strictDecodeDepth([]byte("[]"), new(any), bound)
+		}()
 	}
 }

@@ -36,6 +36,12 @@ import (
 const (
 	// strictMaxDepth is MAX_DEPTH in strictjson.py and maxParseDepth in aee/jcs.go.
 	strictMaxDepth = 128
+	// strictWaivedMaxDepth is WAIVED_MAX_DEPTH in strictjson.py: the one other
+	// depth bound a read may name (strictDecodeDepth), for a member built to test a
+	// rail's own depth refusal. It is far below encoding/json's 10000 and below
+	// CPython's default recursion headroom, and lifts the depth bound alone: every
+	// other refusal of the profile still holds past it.
+	strictWaivedMaxDepth = 512
 	// strictMaxIntegerDigits is MAX_INTEGER_DIGITS in strictjson.py: the smallest
 	// digit limit CPython lets a configuration set, so every integer the profile
 	// admits converts under every configuration.
@@ -47,7 +53,7 @@ var (
 	errRepeatedMember = errors.New("repeated object member")
 	errNotUTF8        = errors.New("JSON text is not UTF-8")
 	errLoneSurrogate  = errors.New("a \\u escape names half of a surrogate pair")
-	errTooDeep        = fmt.Errorf("more than %d arrays and objects open at once", strictMaxDepth)
+	errTooDeep        = errors.New("more arrays and objects open at once than the depth bound")
 	errLongInteger    = fmt.Errorf("an integer literal of more than %d digits", strictMaxIntegerDigits)
 	errNumberOverflow = errors.New("a number literal overflows a double")
 	errTrailingText   = errors.New("text after the JSON value")
@@ -62,7 +68,16 @@ var (
 // 2^53); a json.Number keeps the token, and pynumber.go reads it as CPython does.
 // strictdecode_lint_internal_test.go refuses every other decode in the package.
 func strictDecode(data []byte, v any) error {
-	if err := strictCheck(data); err != nil {
+	return strictDecodeDepth(data, v, strictMaxDepth)
+}
+
+// strictDecodeDepth is strictDecode under the depth bound maxDepth, which is
+// strictMaxDepth or strictWaivedMaxDepth and nothing else: a third bound is a
+// programming error and panics, so none appears by accident. The bound is a
+// parameter of the one profile scan, so a waived read keeps every other refusal
+// (UTF-8, lone surrogates, integer length, overflow, repeated members).
+func strictDecodeDepth(data []byte, v any, maxDepth int) error {
+	if err := strictCheckDepth(data, maxDepth); err != nil {
 		return err
 	}
 	return decodeOneValue(data, v)
@@ -81,7 +96,7 @@ func StrictDecode(data []byte, v any) error { return strictDecode(data, v) }
 // profile holds for the whole text. A text whose top level is not an object has
 // no member to exempt and is read by strictDecode.
 func strictDecodeExcept(body []byte, v any, except string) error {
-	if err := strictProfile(body); err != nil {
+	if err := strictProfile(body, strictMaxDepth); err != nil {
 		return err
 	}
 	dec := json.NewDecoder(bytes.NewReader(body))
@@ -134,7 +149,7 @@ type strictTokenStream struct{ dec *json.Decoder }
 // newStrictTokenStream refuses a text the profile's scan refuses and otherwise
 // streams its tokens.
 func newStrictTokenStream(data []byte) (*strictTokenStream, error) {
-	if err := strictProfile(data); err != nil {
+	if err := strictProfile(data, strictMaxDepth); err != nil {
 		return nil, err
 	}
 	dec := json.NewDecoder(bytes.NewReader(data))
@@ -267,8 +282,12 @@ func writeCanonical(b *strings.Builder, v any) error {
 // profile, a repeated member at any depth included. Bytes that are not one JSON
 // value are refused with the decoder's own error, which is the error
 // json.Unmarshal would have returned.
-func strictCheck(data []byte) error {
-	if err := strictProfile(data); err != nil {
+func strictCheck(data []byte) error { return strictCheckDepth(data, strictMaxDepth) }
+
+// strictCheckDepth is strictCheck under the depth bound maxDepth (see
+// strictDecodeDepth for the two bounds it admits).
+func strictCheckDepth(data []byte, maxDepth int) error {
+	if err := strictProfile(data, maxDepth); err != nil {
 		return err
 	}
 	dec := json.NewDecoder(bytes.NewReader(data))
@@ -323,7 +342,10 @@ func walkUnique(dec *json.Decoder) error {
 // and encoding/json does not. It reads the text lexically and leaves the JSON
 // grammar to the decoder: a text it passes may still not parse, and one it
 // refuses is refused whatever else is wrong with it.
-func strictProfile(data []byte) error {
+func strictProfile(data []byte, maxDepth int) error {
+	if maxDepth != strictMaxDepth && maxDepth != strictWaivedMaxDepth {
+		panic(fmt.Sprintf("strict profile: depth bound %d is neither strictMaxDepth nor strictWaivedMaxDepth", maxDepth))
+	}
 	if !utf8.Valid(data) {
 		return errNotUTF8
 	}
@@ -338,8 +360,8 @@ func strictProfile(data []byte) error {
 			i += n
 		case c == '[' || c == '{':
 			depth++
-			if depth > strictMaxDepth {
-				return errTooDeep
+			if depth > maxDepth {
+				return fmt.Errorf("%w: more than %d", errTooDeep, maxDepth)
 			}
 			i++
 		case c == ']' || c == '}':

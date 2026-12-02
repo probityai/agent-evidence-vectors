@@ -263,6 +263,24 @@ def test_strictjson_admits_exactly_the_profile_table(case: dict) -> None:
     assert admitted_text is case["accepted"], "the str and bytes forms of one text differ"
 
 
+@pytest.mark.parametrize("case", PROFILE["cases"], ids=[c["name"] for c in PROFILE["cases"]])
+def test_strictjson_waives_the_depth_bound_alone(case: dict) -> None:
+    """The depth_waived_accepted column, which strictDecodeDepth(..., strictWaivedMaxDepth) is
+    held to in Go: the waived bound admits nesting to 512 and keeps every other refusal."""
+    try:
+        strictjson.loads(bytes.fromhex(case["hex"]), max_depth=strictjson.WAIVED_MAX_DEPTH)
+        admitted = True
+    except strictjson.NotStrictJson:
+        admitted = False
+    assert admitted is case["depth_waived_accepted"]
+
+
+@pytest.mark.parametrize("bound", [0, 127, 129, 511, 513, 10000])
+def test_strictjson_admits_two_depth_bounds(bound: int) -> None:
+    with pytest.raises(ValueError, match="depth bound"):
+        strictjson.loads("[]", max_depth=bound)
+
+
 def test_load_path_refuses_bytes_that_are_not_utf8(tmp_path: Path) -> None:
     for name, data in (("invalid", b'{"a": "\xff"}'), ("utf16", '{"a": 1}'.encode("utf-16")),
                        ("bom", b"\xef\xbb\xbf{}")):
