@@ -23,9 +23,11 @@ the face order ``FACE_ORDER``; otherwise ``allow`` when every face was checked, 
 ``not_established`` naming why. Before any face runs, the inputs are read whole: the
 trust file, the list chain (folded under the pinned roots) and every journal line (I-JSON,
 signed by a pinned journal key, a published predicate type, one form and one tenant, an
-unbroken chain, a known record kind, typed read members). The first defect refuses the
-journal and no face runs. The one exception is a torn tail: bytes after the last newline
-are set aside and every face runs on the complete lines.
+unbroken chain, a known record kind, typed read members). A defect that denies refuses the
+journal wherever it stands and no face runs. A line the reader cannot judge (unreadable, or
+naming a list beyond the auditor's chain) is set aside with every line after it, like a torn
+tail: the faces run on the lines before it, a deny there is the verdict, and otherwise the
+answer is ``not_established`` with that line's code. A deny is never lost to what follows it.
 
 The normative text is ``spec/predicates/gateway-journal-record.md``. A case hands a
 verifier ``trust.json``; the journal, the list chain and any opened disclosures are the
@@ -51,7 +53,7 @@ import shlex
 import subprocess
 import sys
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -131,7 +133,12 @@ FACE_ORDER = (
     "agent_subject",
 )
 FACE_CODES = {
-    "outcome_binding": ("outcome_unbound", "outcome_without_forward", "outcome_repeated"),
+    "outcome_binding": (
+        "outcome_unbound",
+        "outcome_names_another_call",
+        "outcome_without_forward",
+        "outcome_repeated",
+    ),
     "signer_key": ("signer_key_revoked",),
     "currency": (
         "list_digest_not_in_chain",
@@ -188,6 +195,9 @@ DENY_INPUTS = frozenset(
     }
 )
 CHECKS = INPUT_CODES + tuple(code for face in FACE_ORDER for code in FACE_CODES[face])
+#: The answer of a verifier that fails inside itself: never an exit 1 (read as deny) and
+#: never an exit with nothing printed.
+READER_FAULT = "reader_fault"
 
 #: Wrong readings of the rule. ``verify(..., variant=...)`` reads a journal under one of
 #: them; the corpus tests show every one gives another answer on at least one case.
@@ -231,6 +241,14 @@ VARIANTS = {
     "committed-digest-unjudged": "a committed-under digest is not compared with the chain",
     "ungated-judged-as-gated": "a journal with no revocation block is judged as gated",
     "agent-subject-on-any-string": "the agent check fires on an empty client id or no agent member",
+    "outcome-subject-unjudged": "an outcome's subject is not compared with the decision it binds",
+    "statement-subject-unread": "a statement subject's digest is not bound to its record",
+    "subject-id-any-string": "a call's subject id outside its list kind's form is read as written",
+    "latency-forwards-only": "an unapplied list is judged at forwards, not at released outcomes",
+    "signer-key-installed-only": "a journal key is fenced only by an installed list, never by a "
+    "list's apply deadline",
+    "unreadable-line-refuses": "a line the reader cannot read or that names a list beyond the "
+    "chain refuses the whole journal, so a deny before it or a broken link after it is lost",
 }
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -356,12 +374,26 @@ def _int(value: Any, low: int = 1) -> bool:
     return type(value) is int and low <= value <= MAX_EXACT
 
 
-def _when(text: str) -> datetime:
-    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=UTC)
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+_MICROSECOND = timedelta(microseconds=1)
+MICROS = 1_000_000
 
 
-def _list_when(text: str) -> datetime:
-    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+def _micros(moment: datetime) -> int:
+    """An instant as whole microseconds from the Unix epoch. Every time the replay compares is
+    an exact integer, so a bound up to 2^53 - 1 seconds added to any instant of years 1 to 9999
+    is plain integer arithmetic and never leaves a calendar or a C integer."""
+    return (moment - _EPOCH) // _MICROSECOND
+
+
+def _when(text: str) -> int:
+    """A ``recorded_at`` instant in microseconds; ValueError when it names no calendar instant."""
+    return _micros(datetime.strptime(text, "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=UTC))
+
+
+def _list_when(text: str) -> int:
+    """A list's ``issuedAt`` in microseconds; ValueError when it names no calendar instant."""
+    return _micros(datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC))
 
 
 # ---- the list chain ----------------------------------------------------------------------------
@@ -369,12 +401,12 @@ def _list_when(text: str) -> datetime:
 
 @dataclass(frozen=True)
 class ListState:
-    """The chain as of one list: its digest, issue time, every (kind, id) it and the earlier
-    lists revoked, and the delta it added."""
+    """The chain as of one list: its digest, issue time (microseconds from the epoch), every
+    (kind, id) it and the earlier lists revoked, and the delta it added."""
 
     seq: int
     digest: str
-    issued_at: datetime
+    issued: int
     revoked: frozenset[tuple[str, str]]
     delta: frozenset[tuple[str, str]]
 
@@ -403,6 +435,21 @@ def _raw_key(value: Any, what: str) -> bytes:
     return raw
 
 
+def id_holds(kind: str, ident: Any) -> bool:
+    """Whether an id is in the one form its list kind holds: 64 lowercase hex for a grant, key
+    or permit, a key thumbprint for an idp-key, and 1 to 512 printable ASCII without a space
+    for the others. A list can revoke only an id in its kind's form, so a call's subject
+    outside that form could never meet a revocation and is refused as malformed."""
+    form = (
+        _HEX64
+        if kind in ("grant", "key", "permit")
+        else _THUMBPRINT
+        if kind == "idp-key"
+        else _IDENT
+    )
+    return isinstance(ident, str) and form.fullmatch(ident) is not None
+
+
 def _list_entry(entry: Any) -> tuple[str, str]:
     if not isinstance(entry, dict):
         raise _shape("entry_not_an_object")
@@ -418,14 +465,7 @@ def _list_entry(entry: Any) -> tuple[str, str]:
     kind, ident = entry["kind"], entry["id"]
     if kind not in LIST_KINDS:
         raise _shape("entry_kind_unknown")
-    form = (
-        _HEX64
-        if kind in ("grant", "key", "permit")
-        else _THUMBPRINT
-        if kind == "idp-key"
-        else _IDENT
-    )
-    if not isinstance(ident, str) or not form.fullmatch(ident):
+    if not id_holds(kind, ident):
         raise _shape(f"entry_id_form:{kind}")
     _list_time(entry["revokedAt"], "revokedAt")
     if "reason" in entry and not isinstance(entry["reason"], str):
@@ -531,12 +571,14 @@ def fold(lists: Any, roots: Iterable[str]) -> dict[int, ListState]:  # noqa: C90
 
 @dataclass
 class Line:
-    """One journal line read whole: its place, its bytes' digest, its signer and its record."""
+    """One journal line read whole: its place, its bytes' digest, its signer, its statement
+    subject (name and SHA-256 digest) and its record."""
 
     index: int
     sha: str
     signer: str
     subject: str
+    subject_digest: str
     predicate: dict[str, Any]
 
     @property
@@ -578,11 +620,31 @@ class Record:
 
 @dataclass
 class Journal:
+    """The lines read whole, in journal order, and the first line set aside: a line the reader
+    cannot read or that names a list beyond the auditor's chain. That line and every line
+    after it are not judged by a face; a refusal that denies is still found in any line."""
+
     sealed: bool
     lines: list[Line]
     decisions: dict[str, Decision] = field(default_factory=dict)
     outcomes: list[Outcome] = field(default_factory=list)
     records: list[Record] = field(default_factory=list)
+    cut: int | None = None
+    cut_code: str = ""
+
+    def set_aside(self, index: int, code: str) -> None:
+        if self.cut is None or index < self.cut:
+            self.cut, self.cut_code = index, code
+
+    def before(self, cut: int) -> Journal:
+        """The journal of the lines before ``cut``: what the faces judge."""
+        return Journal(
+            self.sealed,
+            [line for line in self.lines if line.index < cut],
+            {sha: d for sha, d in self.decisions.items() if d.line.index < cut},
+            [o for o in self.outcomes if o.line.index < cut],
+            [r for r in self.records if r.line.index < cut],
+        )
 
 
 def _malformed(member: str) -> Refused:
@@ -590,7 +652,7 @@ def _malformed(member: str) -> Refused:
 
 
 def _read_line(  # noqa: C901
-    raw: bytes, index: int, keys: Mapping[str, bytes], previous: str, variant: frozenset[str]
+    raw: bytes, index: int, keys: Mapping[str, bytes], variant: frozenset[str]
 ) -> tuple[Line, str]:
     """One journal line read in the refusal order of the published document."""
     if len(raw) > MAX_LINE_BYTES:
@@ -640,6 +702,9 @@ def _read_line(  # noqa: C901
         or set(statement["subject"][0]) != {"name", "digest"}
         or not isinstance(statement["subject"][0]["name"], str)
         or not isinstance(statement["subject"][0]["digest"], dict)
+        or set(statement["subject"][0]["digest"]) != {"sha256"}
+        or not isinstance(statement["subject"][0]["digest"]["sha256"], str)
+        or not _HEX64.fullmatch(statement["subject"][0]["digest"]["sha256"])
         or not isinstance(statement["predicate"], dict)
     ):
         raise _malformed("statement")
@@ -649,8 +714,15 @@ def _read_line(  # noqa: C901
     ):
         if not (same_identifier(kind, TYPE_CLEAR) or same_identifier(kind, TYPE_SEALED)):
             raise Refused("predicate_type_unpublished", f"line {index + 1}")
-    predicate = statement["predicate"]
-    line = Line(index, sha256_hex(raw), signer, statement["subject"][0]["name"], predicate)
+    subject = statement["subject"][0]
+    line = Line(
+        index,
+        sha256_hex(raw),
+        signer,
+        subject["name"],
+        subject["digest"]["sha256"],
+        statement["predicate"],
+    )
     return line, str(kind)
 
 
@@ -684,7 +756,10 @@ def _structure(line: Line, expected_sequence: int, previous: str) -> None:  # no
         raise Refused("record_kind_unknown", p["record_kind"])
 
 
-def _subjects(value: Any, member: str) -> tuple[frozenset[tuple[str, str]], tuple[str, ...]]:
+def _subjects(
+    value: Any, member: str, variant: frozenset[str]
+) -> tuple[frozenset[tuple[str, str]], tuple[str, ...]]:
+    """A call's subjects: every member an array of ids, each in the form its list kind holds."""
     if not isinstance(value, dict) or set(value) != set(SUBJECT_KINDS):
         raise _malformed(member)
     pairs: set[tuple[str, str]] = set()
@@ -692,8 +767,19 @@ def _subjects(value: Any, member: str) -> tuple[frozenset[tuple[str, str]], tupl
         ids = value[name]
         if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
             raise _malformed(member)
+        if "subject-id-any-string" not in variant and not all(id_holds(kind, i) for i in ids):
+            raise _malformed(member)
         pairs.update((kind, i) for i in ids)
     return frozenset(pairs), tuple(value["agents"])
+
+
+def _subject_is(line: Line, digest: str, variant: frozenset[str], name: str | None = None) -> None:
+    """The statement subject names what the record is about: its digest, and its name when
+    the clear form names the call."""
+    if "statement-subject-unread" in variant:
+        return
+    if line.subject_digest != digest or (name is not None and line.subject != name):
+        raise _malformed("subject")
 
 
 def _erasure(line: Line) -> dict[str, Any]:
@@ -731,7 +817,7 @@ def _nest(predicate: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _read_decision(line: Line, sealed: bool) -> Decision:  # noqa: C901
+def _read_decision(line: Line, sealed: bool, variant: frozenset[str]) -> Decision:  # noqa: C901
     p = line.predicate
     if not isinstance(p.get("forwarded"), bool):
         raise _malformed("forwarded")
@@ -741,6 +827,11 @@ def _read_decision(line: Line, sealed: bool) -> Decision:  # noqa: C901
         commitments = _erasure(line)["commitments"]
         if "intent" not in commitments:
             raise _malformed("erasure")
+    else:
+        intent = p.get("intent")
+        if not isinstance(intent, dict) or not isinstance(intent.get("action_id"), str):
+            raise _malformed("intent")
+        _subject_is(line, sha256_hex(jcs(intent)), variant, intent["action_id"])
     block = p.get("revocation")
     decision = Decision(
         line, None if sealed else line.subject, p["forwarded"], p["verdict"], "none"
@@ -769,15 +860,19 @@ def _read_decision(line: Line, sealed: bool) -> Decision:  # noqa: C901
         if "subjects" in block or "revocation.subjects" not in _erasure(line)["commitments"]:
             raise _malformed("revocation.subjects")
     else:
-        decision.subjects, decision.agents = _subjects(block.get("subjects"), "revocation.subjects")
+        decision.subjects, decision.agents = _subjects(
+            block.get("subjects"), "revocation.subjects", variant
+        )
     return decision
 
 
-def _read_outcome(line: Line) -> Outcome:  # noqa: C901
+def _read_outcome(line: Line, sealed: bool, variant: frozenset[str]) -> Outcome:  # noqa: C901
     p = line.predicate
     bound = p.get("decision_record_sha256")
     if not isinstance(bound, str) or not _HEX64.fullmatch(bound):
         raise _malformed("decision_record_sha256")
+    if not sealed:
+        _subject_is(line, bound, variant)
     if not isinstance(p.get("effect_knowledge"), str):
         raise _malformed("effect_knowledge")
     if not isinstance(p.get("released"), bool):
@@ -819,12 +914,13 @@ def _read_outcome(line: Line) -> Outcome:  # noqa: C901
     return Outcome(line, bound, p["released"], committed, in_flight, before)
 
 
-def _read_record(line: Line) -> Record:
+def _read_record(line: Line, variant: frozenset[str]) -> Record:
     p = line.predicate
     if not _int(p.get("list_seq")):
         raise _malformed("list_seq")
     if not isinstance(p.get("list_digest"), str) or not _DIGEST.fullmatch(p["list_digest"]):
         raise _malformed("list_digest")
+    _subject_is(line, p["list_digest"][len("sha256:") :], variant)
     if p.get("label") not in (PENDING, INSTALLED):
         raise _malformed("label")
     if not isinstance(p.get("effect"), str):
@@ -838,12 +934,22 @@ def _read_record(line: Line) -> Record:
 def read_journal(  # noqa: C901
     raw_lines: list[bytes], keys: Mapping[str, bytes], variant: frozenset[str]
 ) -> Journal:
-    """Every complete line read whole, in journal order; Refused with the first defect."""
+    """Every complete line read whole, in journal order; Refused with the first defect that
+    denies. A line the reader cannot read is set aside (``Journal.cut``) and reading goes on,
+    so a later line that denies (a broken link to the unreadable line's bytes, an unsigned
+    line) still denies; the next line links to the unreadable line's bytes as written."""
     lines: list[Line] = []
     previous, form, tenant = GENESIS, None, None
     journal = Journal(sealed=False, lines=lines)
     for index, raw in enumerate(raw_lines):
-        line, kind = _read_line(raw, index, keys, previous, variant)
+        try:
+            line, kind = _read_line(raw, index, keys, variant)
+        except Refused as exc:
+            if exc.code != "record_unreadable" or "unreadable-line-refuses" in variant:
+                raise
+            journal.set_aside(index, exc.code)
+            previous = sha256_hex(raw)
+            continue
         if "unpublished-type-accepted" in variant and kind.startswith("urn:"):
             kind = TYPE_SEALED if kind.endswith(":v2") else TYPE_CLEAR
         sealed = same_identifier(kind, TYPE_SEALED)
@@ -861,11 +967,11 @@ def read_journal(  # noqa: C901
         elif "erasure" in line.predicate:
             raise _malformed("erasure")
         if line.kind == "decision":
-            journal.decisions[line.sha] = _read_decision(line, sealed)
+            journal.decisions[line.sha] = _read_decision(line, sealed, variant)
         elif line.kind == "outcome":
-            journal.outcomes.append(_read_outcome(line))
+            journal.outcomes.append(_read_outcome(line, sealed, variant))
         elif line.kind == "revocation":
-            journal.records.append(_read_record(line))
+            journal.records.append(_read_record(line, variant))
         lines.append(line)
         previous = sha256_hex(raw)
     return journal
@@ -927,7 +1033,7 @@ def read_trust(value: Any, variant: frozenset[str]) -> Trust:  # noqa: C901
         ):
             raise Refused("trust_malformed", "journalHead")
         head = (pinned["count"], pinned["sha256"])
-    return Trust(keys, tuple(roots), int(bound), head)
+    return Trust(keys, tuple(roots), bound, head)
 
 
 def disclosure_holds(block: Mapping[str, Any], disclosure: Mapping[str, Any]) -> bool:
@@ -973,7 +1079,7 @@ def apply_disclosures(journal: Journal, opened: Any, variant: frozenset[str]) ->
                 decision.action_id = value["action_id"]
             elif decision.block == "admitted":
                 decision.subjects, decision.agents = _subjects(
-                    disclosure["value"], "revocation.subjects"
+                    disclosure["value"], "revocation.subjects", variant
                 )
 
 
@@ -1032,7 +1138,7 @@ class _Replay:
             skip,
             variant,
         )
-        order = FACE_ORDER
+        order: tuple[str, ...] = FACE_ORDER
         if "currency-after-admission" in variant:
             swap = {"admission": "currency", "currency": "admission"}
             order = tuple(swap.get(f, f) for f in order)
@@ -1073,8 +1179,16 @@ class _Replay:
         return any(r.seq == seq and self.pos(r.line) < at for r in self.records)
 
     def fail(self, line: Line, face: str, code: str) -> None:
-        moved = Line(self.pos(line), line.sha, line.signer, line.subject, line.predicate)
-        self.faces.fail(moved, face, code, self.skip, self.order)
+        self.faces.fail(replace(line, index=self.pos(line)), face, code, self.skip, self.order)
+
+    def overdue(self, line: Line) -> int:
+        """The newest list whose apply deadline (``issuedAt`` plus ``maxApplySeconds``) is
+        earlier than the line's ``recorded_at``; 0 for none. A gateway that writes the line
+        has had that list for longer than the bound allows, whether or not it journalled it."""
+        when = _when(str(line.predicate["recorded_at"]))
+        bound = self.trust.max_apply * MICROS
+        late = [seq for seq, listed in self.chain.items() if when > listed.issued + bound]
+        return max(late, default=0)
 
     def forward(self, d: Decision) -> bool:
         if self.on("refusals-are-forwards") and d.block == "refusal":
@@ -1106,24 +1220,31 @@ class _Replay:
         d = self.journal.decisions.get(o.bound)
         return d if d is not None and self.pos(d.line) < self.pos(o.line) else None
 
+    def _unbound(self, o: Outcome, d: Decision | None, seen: set[str]) -> bool:
+        """Whether the outcome fails to bind ``d``, the decision its digest names; a failure is
+        recorded with its code."""
+        if self.on("outcome-binding-unjudged"):
+            return False
+        if d is None:
+            self.fail(o.line, "outcome_binding", "outcome_unbound")
+        elif d.line.subject != o.line.subject and not self.on("outcome-subject-unjudged"):
+            self.fail(o.line, "outcome_binding", "outcome_names_another_call")
+        elif not d.forwarded:
+            self.fail(o.line, "outcome_binding", "outcome_without_forward")
+        elif d.line.sha in seen:
+            self.fail(o.line, "outcome_binding", "outcome_repeated")
+        else:
+            return False
+        return True
+
     def outcome_binding(self) -> None:
+        """An outcome binds the earlier decision line its digest names, and only when its
+        statement subject names the same call: in the clear form the action id, in the sealed
+        form the record the decision's subject names."""
         seen: set[str] = set()
         for o in sorted(self.journal.outcomes, key=lambda o: self.pos(o.line)):
             d = self._binding_of(o)
-            if not self.on("outcome-binding-unjudged"):
-                code = (
-                    "outcome_unbound"
-                    if d is None
-                    else "outcome_without_forward"
-                    if not d.forwarded
-                    else "outcome_repeated"
-                    if d.line.sha in seen
-                    else None
-                )
-                if code is not None:
-                    self.fail(o.line, "outcome_binding", code)
-                    continue
-            if d is None:
+            if self._unbound(o, d, seen) or d is None:
                 continue
             seen.add(d.line.sha)
             self.bound[o.line.index] = d
@@ -1134,7 +1255,10 @@ class _Replay:
             return
         labels = (PENDING, INSTALLED) if self.on("signer-key-from-begin") else (INSTALLED,)
         for line in self.lines:
-            if ("key", line.signer) in self.state(self.newest(self.pos(line), labels)):
+            key = ("key", line.signer)
+            installed = key in self.state(self.newest(self.pos(line), labels))
+            due = not self.on("signer-key-installed-only") and key in self.state(self.overdue(line))
+            if installed or due:
                 self.fail(line, "signer_key", "signer_key_revoked")
 
     def _named_list(self, line: Line, seq: int, digest: str | None) -> None:
@@ -1154,9 +1278,9 @@ class _Replay:
             ):
                 self.fail(d.line, "currency", "committed_under_superseded_list")
         for o in self.journal.outcomes:
-            d = self.bound.get(o.line.index)
-            if d is not None and o.released and self.forward(d):
-                self._committed(o, d)
+            bound = self.bound.get(o.line.index)
+            if bound is not None and o.released and self.forward(bound):
+                self._committed(o, bound)
 
     def _committed(self, o: Outcome, d: Decision) -> None:
         """A released forward's committed_under: a list the chain and the journal hold, no older
@@ -1191,10 +1315,10 @@ class _Replay:
         if self.on("before-release-on-trust"):
             return
         for o in self.journal.outcomes:
-            d = self.bound.get(o.line.index)
-            if d is None or o.before_release is None:
+            bound = self.bound.get(o.line.index)
+            if bound is None or o.before_release is None:
                 continue
-            subs = self.subjects(d, "admission")
+            subs = self.subjects(bound, "admission")
             if subs is None:
                 continue
             begun = any(
@@ -1266,20 +1390,29 @@ class _Replay:
                 self.fail(r.line, "enumeration", "in_flight_not_named")
             self._relayed(r)
 
+    def acting(self) -> list[Line]:
+        """The lines that act on a call: each forward, and each released outcome (its answer
+        left the gateway)."""
+        acts = [d.line for d in self.decisions if self.forward(d)]
+        if not self.on("latency-forwards-only"):
+            acts += [o.line for o in self.journal.outcomes if o.released]
+        return sorted(acts, key=self.pos)
+
     def latency(self) -> None:
+        """A line that acts after a list's apply deadline with no record of that list, or of a
+        later one, before it. Times are exact integers (microseconds), so every in-range bound
+        and calendar instant compares without overflow."""
         if self.on("latency-unjudged"):
             return
-        bound = timedelta(seconds=self.trust.max_apply)
-        for d in self.decisions:
-            if not self.forward(d):
-                continue
-            at = self.pos(d.line)
-            when = _when(str(d.line.predicate["recorded_at"]))
+        bound = self.trust.max_apply * MICROS
+        for line in self.acting():
+            at = self.pos(line)
+            when = _when(str(line.predicate["recorded_at"]))
             for seq, listed in self.chain.items():
-                deadline = listed.issued_at + bound
+                deadline = listed.issued + bound
                 late = when < deadline if self.on("latency-inverted") else when > deadline
                 if late and not any(r.seq >= seq and self.pos(r.line) < at for r in self.records):
-                    self.fail(d.line, "latency", "list_not_applied")
+                    self.fail(line, "latency", "list_not_applied")
                     break
 
     def _agent(self, d: Decision) -> str | None:
@@ -1397,6 +1530,13 @@ def _check(code: str, failed: bool, skip: frozenset[str], detail: str = "") -> N
         raise Refused(code, detail)
 
 
+def _read_bytes(path: Path) -> bytes:
+    try:
+        return path.read_bytes()
+    except OSError:
+        raise Refused("record_unreadable", path.name) from None
+
+
 def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[str, Any]:  # noqa: C901
     trust_doc = _load_json(case / "trust.json")
     if trust_doc is _UNREADABLE:
@@ -1409,8 +1549,7 @@ def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[s
         raise Refused("revocation_list_shape", "lists.json is not I-JSON")
     chain = fold(lists, trust.roots)
     head = max(chain, default=0)
-    data = (case / "journal.jsonl").read_bytes()
-    parts = data.split(b"\n")
+    parts = _read_bytes(case / "journal.jsonl").split(b"\n")
     complete, torn = parts[:-1], parts[-1]
     judged = complete
     if trust.head is not None:
@@ -1431,6 +1570,8 @@ def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[s
     journal = read_journal(judged, trust.keys, variant)
     decisions = list(journal.decisions.values())
     gated = any(d.block != "none" for d in decisions) or bool(journal.records)
+    # an ungated reading may hide the gate in the line set aside: the line decides the answer
+    _check("record_unreadable", not gated and journal.cut is not None, skip, "an ungated journal")
     if "ungated-judged-as-gated" not in variant:
         _check("journal_not_gated", not gated, skip)
     for d in decisions:
@@ -1448,20 +1589,20 @@ def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[s
             "committed_under",
         )
     for line in journal.lines:  # every list a line names, against the supplied chain
-        named = _named_seqs(journal, line)
-        if any(seq > head for seq in named):
+        if any(seq > head for seq in _named_seqs(journal, line)):
             if "behind-chain-is-deny" in variant:
                 _check("revocation_record_digest_not_in_chain", True, skip)
             _check(
                 "revocation_chain_behind_journal",
-                True,
+                "unreadable-line-refuses" in variant,
                 skip,
                 f"sequence {line.predicate['sequence']}",
             )
+            journal.set_aside(line.index, "revocation_chain_behind_journal")
     for r in journal.records:
         _check(
             "revocation_record_digest_not_in_chain",
-            chain[r.seq].digest != r.digest,
+            r.seq <= head and chain[r.seq].digest != r.digest,
             skip,
             f"sequence {r.line.predicate['sequence']}",
         )
@@ -1470,15 +1611,20 @@ def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[s
         if opened is _UNREADABLE:
             raise Refused("opened_subjects_not_committed", "opened.json is not I-JSON")
         apply_disclosures(journal, opened, variant)
-    faces, without = judge(journal, chain, trust, skip, variant)
+    cut = journal.cut
+    judging = journal if cut is None else journal.before(cut)
+    count = len(judged) if cut is None else cut
+    faces, without = judge(judging, chain, trust, skip, variant)
     if faces.failures:
         _, _, _, code = min(faces.failures)
-        return _answer(DENY, code, faces, len(judged), without)
+        return _answer(DENY, code, faces, count, without)
+    if cut is not None and journal.cut_code not in skip:
+        return _answer(NOT_ESTABLISHED, journal.cut_code, faces, count, without)
     if torn:
-        return _answer(NOT_ESTABLISHED, "torn_tail", faces, len(judged), without)
+        return _answer(NOT_ESTABLISHED, "torn_tail", faces, count, without)
     if faces.unchecked:
-        return _answer(NOT_ESTABLISHED, "faces_not_checked", faces, len(judged), without)
-    return _answer(ALLOW, ALLOWED_REASON, faces, len(judged), without)
+        return _answer(NOT_ESTABLISHED, "faces_not_checked", faces, count, without)
+    return _answer(ALLOW, ALLOWED_REASON, faces, count, without)
 
 
 def _named_seqs(journal: Journal, line: Line) -> list[int]:
@@ -1615,7 +1761,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--verifier", help="run every case through this verifier instead")
     args = parser.parse_args(argv)
     if args.trust:
-        answer = verify(Path(args.trust))
+        try:
+            answer = verify(Path(args.trust))
+        except Exception as exc:  # noqa: BLE001 - a fault is answered, never a bare exit
+            print(f"{READER_FAULT}: {type(exc).__name__}: {exc}", file=sys.stderr)
+            answer = _answer(NOT_ESTABLISHED, READER_FAULT)
         print(
             json.dumps(answer, sort_keys=True)
             if args.json

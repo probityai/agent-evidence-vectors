@@ -197,7 +197,7 @@ def test_the_code_site_scan_flags_a_code_it_cannot_read() -> None:
     )
     codes, opaque = _code_sites(source)
     assert codes["_check"] == {"ok", "also"}
-    assert [o.split(" ", 1)[0] for o in opaque] == ["g:2", "g:3", "g:4", "g:5", "<module>:9"]
+    assert sorted(o.split(" ", 1)[0] for o in opaque) == ["<module>:9", "g:2", "g:3", "g:4", "g:5"]
 
 
 @pytest.mark.parametrize("code", [c for codes in reader.FACE_CODES.values() for c in codes])

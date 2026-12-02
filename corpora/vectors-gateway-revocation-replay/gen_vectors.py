@@ -542,6 +542,13 @@ class Writer:
         }
         return self.append(f"revocation.{TENANT}", list_digest[7:], body, at=at, key=key)
 
+    def raw(self, data: bytes) -> str:
+        """Append bytes that are not a signed record (a crash-torn line a restarted writer
+        terminated); the next line links to them as written."""
+        self.lines.append(data)
+        self.predicates.append({})
+        return _sha(data)
+
     def begin(self, seq: int, named: list[str] | None = None, **kw: Any) -> str:
         return self.record(seq, reader.PENDING, named, **kw)
 
@@ -1165,6 +1172,110 @@ def deny_not_journalled_after() -> Spec:
 
 
 LATENCY_LISTS = chain((f"{DAY}T09:00:00Z", []), (f"{DAY}T10:00:00Z", [("agent", "agent-a")]))
+KEY_DEADLINE_LISTS = chain(
+    (f"{DAY}T09:00:00Z", []), (f"{DAY}T10:00:00Z", [("key", JOURNAL_KEY.kid)])
+)
+
+
+def _never_taken_up(name: str, lists: list[dict[str, Any]]) -> Writer:
+    """A call forwarded at 09:30 under list 1; list 2 is issued at 10:00 with a 300 second
+    bound and never journalled; the call's outcome is released at 12:00."""
+    w = Writer(name, lists=lists)
+    w.begin(1, at=10)
+    w.install(1, at=11)
+    d = w.decision("call-01", ["agent-a"], at=1800)
+    w.outcome(d, "call-01", committed=1, at=10802)
+    return w
+
+
+@case
+def deny_not_applied_outcome() -> Spec:
+    w = _never_taken_up("deny-list-not-applied-outcome-released", LATENCY_LISTS)
+    return Spec(
+        w.name,
+        "list 2 (agent-a) is issued at 10:00 with a 300 second bound and never journalled; "
+        "agent-a's call, forwarded at 09:30, has its outcome released at 12:00",
+        answer("deny", "list_not_applied", w),
+        files(w, t=trust(maxApplySeconds=300)),
+    )
+
+
+@case
+def deny_signer_overdue() -> Spec:
+    w = _never_taken_up("deny-signer-key-revoked-list-not-taken-up", KEY_DEADLINE_LISTS)
+    return Spec(
+        w.name,
+        "list 2 revokes the journal key at 10:00 with a 300 second bound and is never "
+        "journalled; the 12:00 outcome is still signed by that key",
+        answer("deny", "signer_key_revoked", w, {"latency": "failed"}),
+        files(w, t=trust(maxApplySeconds=300)),
+    )
+
+
+@case
+def deny_signer_overdue_unreleased() -> Spec:
+    w = Writer("deny-signer-key-revoked-list-not-taken-up-unreleased", lists=KEY_DEADLINE_LISTS)
+    w.begin(1, at=10)
+    w.install(1, at=11)
+    d = w.decision("call-01", ["agent-a"], at=1800)
+    w.outcome(d, "call-01", released=False, at=10802)
+    return Spec(
+        w.name,
+        "the same key, never journalled as revoked, signs a 12:00 outcome that releases nothing",
+        answer("deny", "signer_key_revoked", w),
+        files(w, t=trust(maxApplySeconds=300)),
+    )
+
+
+@case
+def allow_bound_top() -> Spec:
+    w = Writer("allow-apply-bound-top-exact-integer")
+    two_lists(w)
+    return Spec(
+        w.name,
+        "the two-list control with maxApplySeconds 2^53 - 1, the top of its range: the deadline "
+        "is past every calendar instant and is still compared exactly",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w, t=trust(maxApplySeconds=2**53 - 1)),
+    )
+
+
+@case
+def allow_issued_last_second() -> Spec:
+    w = Writer("allow-list-issued-last-calendar-second", lists=chain(("9999-12-31T23:59:59Z", [])))
+    w.begin(1)
+    w.install(1)
+    d = w.decision("call-01", ["agent-a"])
+    w.outcome(d, "call-01", committed=1)
+    return Spec(
+        w.name,
+        "the only list is issued at the last second of year 9999 with a one second bound",
+        answer("allow", reader.ALLOWED_REASON, w),
+        files(w, t=trust(maxApplySeconds=1)),
+    )
+
+
+@case
+def deny_last_microsecond() -> Spec:
+    lists = chain((f"{DAY}T09:00:00Z", []), ("9999-12-31T23:59:58Z", []))
+    w = Writer("deny-list-not-applied-last-calendar-microsecond", lists=lists)
+    w.begin(1)
+    w.install(1)
+
+    def last(p: dict[str, Any]) -> None:
+        p["recorded_at"] = "9999-12-31T23:59:59.999999Z"
+
+    d = w.decision("call-01", ["agent-a"], edit=last)
+    w.outcome(d, "call-01", committed=1, edit=last)
+    return Spec(
+        w.name,
+        "list 2 is issued at 9999-12-31T23:59:58Z with a one second bound and never journalled; "
+        "a forward at the last microsecond of the calendar is late",
+        answer("deny", "list_not_applied", w),
+        files(w, t=trust(maxApplySeconds=1)),
+    )
+
+
 
 
 @case
@@ -1331,6 +1442,72 @@ def deny_without_forward() -> Spec:
         answer("deny", "outcome_without_forward", w),
         files(w),
     )
+
+
+def _relay_of(name: str, edit: Callable[[str], Callable[[dict[str, Any]], None]] | None) -> Writer:
+    """call-A (agent-a) and call-B (agent-b) are forwarded under list 1; list 2 (agent-a) begins
+    and names call-A; then call-A's outcome is released, not in flight."""
+    w = Writer(name)
+    w.begin(1)
+    w.install(1)
+    da = w.decision("call-A", ["agent-a"])
+    db = w.decision("call-B", ["agent-b"])
+    w.begin(2, ["call-A"])
+    w.outcome(da, "call-A", committed=1, edit=edit(db) if edit else None)
+    w.install(2, ["call-A"])
+    return w
+
+
+@case
+def deny_outcome_subject_digest() -> Spec:
+    def rebind(db: str) -> Callable[[dict[str, Any]], None]:
+        return lambda p: p.__setitem__("decision_record_sha256", db)
+
+    w = _relay_of("deny-record-malformed-outcome-subject-digest", rebind)
+    return refusal(
+        w.name,
+        "call-A's outcome after the begin that names it: its signed subject digest is call-A's "
+        "decision line and its decision_record_sha256 is call-B's",
+        "deny",
+        "record_malformed:subject",
+        files(w),
+    )
+
+
+@case
+def deny_outcome_names_another_call() -> Spec:
+    w = _relay_of("deny-outcome-names-another-call", None)
+    da, db = (_sha(line) for line in w.lines[2:4])
+    lines = w.lines[:5]
+    w.lines, w.predicates = lines, w.predicates[:5]
+    w.outcome(db, "call-A", committed=1)
+    w.install(2, ["call-A"])
+    assert da != db
+    return Spec(
+        w.name,
+        "after the begin that names call-A, an outcome whose subject names call-A binds call-B's "
+        "decision line by digest and in its subject digest, and is released",
+        answer("deny", "outcome_names_another_call", w),
+        files(w),
+    )
+
+
+def _statement_edit(cid: str, edit: str, kind: str, change: Callable[[dict[str, Any]], None],
+                    reason: str) -> Callable[[], Spec]:
+    """The two-list control with the first statement of ``kind`` changed, re-signed in place
+    (it is written last, so no line links to it)."""
+
+    def build() -> Spec:
+        w = Writer(cid)
+        two_lists(w)
+        index = max(i for i, p in enumerate(w.predicates) if p.get("record_kind") == kind)
+        statement = json.loads(base64.b64decode(json.loads(w.lines[index])["payload"]))
+        change(statement)
+        w.lines[index] = envelope(jcs(statement))
+        assert index == len(w.lines) - 1 or kind != "outcome"
+        return refusal(cid, edit, "deny", reason, files(w, journal=w.journal()))
+
+    return build
 
 
 @case
@@ -1677,12 +1854,11 @@ def behind() -> Spec:
     w = Writer("not-established-chain-behind-journal")
     two_lists(w)
     w.begin(3)
-    return refusal(
+    return Spec(
         w.name,
         "the journal holds a record of list 3 and the supplied chain stops at list 2: the "
-        "auditor's input is stale",
-        "not_established",
-        "revocation_chain_behind_journal",
+        "auditor's input is stale, so that line is set aside and the lines before it are judged",
+        answer("not_established", "revocation_chain_behind_journal", w, judged=len(w.lines) - 1),
         files(w, lists=w.lists[:2]),
     )
 
@@ -1766,17 +1942,22 @@ def unverified() -> Spec:
 
 
 def _unreadable(cid: str, edit: str, mangle: Callable[[bytes], bytes]) -> Callable[[], Spec]:
+    """Line 3 is unreadable and the lines after it link to its bytes, as a restarted writer
+    that kept a torn line links to it: nothing is tampered with, the two lines before it are
+    judged, and the answer is not established."""
+
     def build() -> Spec:
         w = Writer(cid)
-        two_lists(w)
-        lines = list(w.lines)
-        lines[2] = mangle(lines[2])
-        return refusal(
+        w.begin(1)
+        w.install(1)
+        w.raw(mangle(w.lines[0]))
+        d = w.decision("call-01", ["agent-b"])
+        w.outcome(d, "call-01", committed=1)
+        return Spec(
             cid,
-            edit,
-            "not_established",
-            "record_unreadable",
-            files(w, journal=b"".join(x + b"\n" for x in lines)),
+            f"{edit}; the lines after it link to its bytes",
+            answer("not_established", "record_unreadable", w, NOT_APPLICABLE, judged=2),
+            files(w),
         )
 
     return build
@@ -1811,7 +1992,7 @@ CASES.append(
     )
 )
 CASES.append(
-    _unreadable("not-established-record-unreadable-blank-line", "line 3 is empty", lambda b: b"")
+    _unreadable("not-established-record-unreadable-blank-line", "line 3 is empty", lambda _: b"")
 )
 
 
@@ -1975,6 +2156,9 @@ def _payload_whitespace(w: Writer) -> None:
         },
     }
     w.lines.append(envelope(json.dumps(statement, sort_keys=True).encode()))
+
+
+NOT_APPLICABLE = {"agent_subject": "not_applicable"}
 
 
 for _cid, _edit, _decision, _reason, _build in (
