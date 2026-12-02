@@ -38,4 +38,3 @@ def test_the_admission_copy_is_the_repository_copy_less_its_declared_lines() -> 
     )
     expected = [line for line in root if line not in ADMISSION_OMITS]
     assert _lines("packages/admission/scripts/_decoding.py") == expected
-
