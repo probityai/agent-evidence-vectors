@@ -273,7 +273,7 @@ def _members(node: dict[str, Any] | list[Any]) -> Iterator[tuple[str, Any]]:
     return ((f"[{index}]", value) for index, value in enumerate(node))
 
 
-def _json_strings(node: Any, path: str) -> Generator[tuple[str, str], None, None]:
+def _json_strings(node: Any, path: str) -> Generator[tuple[str, str]]:
     """Every string value in a parsed document, with its key path.
 
     ONE FRAME PER OPEN CONTAINER, AND A PATH IS BUILT ONLY FOR A STRING. A
