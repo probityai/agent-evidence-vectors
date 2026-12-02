@@ -48,12 +48,14 @@ import hashlib
 import importlib.util
 import json
 import os
+import random
 import re
 import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Callable, Sequence
+import tracemalloc
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 
 # The scanner only imports `views`, `GUARD_SPANS` and `GUARD_MATERIAL` from
@@ -795,6 +797,269 @@ def _cycle_guard_cases() -> tuple[int, list[str]]:
     return ran, bad
 
 
+# The JSON walk in `_decoding._json_strings` holds memory by the depth of a document
+# and the one path it is building, never by the width of a container, and it yields
+# what the recursive walk it replaced yielded, path for path and in the same order.
+# Round 3 of this walk formatted a path for every child of a container as it opened
+# the container: one wide array 900 levels deep held a path per element at once, and
+# a 2 MB line ended the scan of a push range in MemoryError.
+WALK_PEAK_BYTES = 8 << 20
+VIEWS_PEAK_BYTES = 32 << 20
+PLACEHOLDER_HOST = "leak.example.invalid"
+
+
+def _recursive_reference(node: object, path: str) -> Iterator[tuple[str, str]]:
+    """The recursive walk the explicit one replaced, kept as the reference for equality.
+
+    It is safe here only because every document it is given is a few levels deep.
+    """
+    if isinstance(node, str):
+        yield path, node
+    elif isinstance(node, dict):
+        for key, value in node.items():
+            yield from _recursive_reference(value, f"{path}.{key}")
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            yield from _recursive_reference(value, f"{path}[{index}]")
+
+
+def _peak_bytes(run: Callable[..., object], *args: object) -> int:
+    """The most memory `run(*args)` held at once, counted from zero."""
+    tracemalloc.start()
+    try:
+        run(*args)
+        return tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+
+
+def _exhaust(document: object) -> int:
+    return sum(1 for _ in decoding._json_strings(document, "$"))
+
+
+def _wide_and_deep(width: int, depth: int = 900) -> str:
+    return "[" * depth + ",".join(["0"] * width) + "]" * depth
+
+
+def _nest(innermost: object, depth: int, *, as_object: bool = False) -> object:
+    """`innermost` wrapped in `depth` containers, built by a loop and never parsed."""
+    for _ in range(depth):
+        innermost = {"k": innermost} if as_object else [innermost]
+    return innermost
+
+
+def _walk_peak_failure() -> str | None:
+    """The walk's own peak on a wide and deep line, at two widths (the red case)."""
+    for width in (20_000, 400_000):
+        document = json.loads(_wide_and_deep(width))
+        peak = _peak_bytes(_exhaust, document)
+        if peak >= WALK_PEAK_BYTES:
+            return (
+                f"the walk of a line 900 deep and {width} wide held {peak >> 20} MiB at once,"
+                f" over the {WALK_PEAK_BYTES >> 20} MiB bound"
+            )
+    return None
+
+
+def _views_peak_failure() -> str | None:
+    """The same bound end to end, with the parse in it."""
+    peak = _peak_bytes(scan.views, _wide_and_deep(400_000))
+    if peak >= VIEWS_PEAK_BYTES:
+        return f"views of a 900 deep, 400000 wide line held {peak >> 20} MiB at once"
+    return None
+
+
+def _wide_walk_failure() -> str | None:
+    """A million-wide row 900 levels down: the last index is exact and the peak is small."""
+    row: list[object] = [0] * 1_000_000
+    row[-1] = "last"
+    document = _nest(row, 899)
+    got = list(decoding._json_strings(document, "$"))
+    want = [("$" + "[0]" * 899 + "[999999]", "last")]
+    if got != want:
+        return f"a million-wide row yielded {got[:2]}, not {want}"
+    peak = _peak_bytes(_exhaust, document)
+    if peak >= WALK_PEAK_BYTES:
+        return f"the walk of a million-wide row held {peak >> 20} MiB at once"
+    return None
+
+
+def _fixed_document_failure() -> str | None:
+    """Exact paths and order, the root scalars, duplicate keys and loose whitespace."""
+    walk = decoding._json_strings
+    document = json.loads('{"a":[{"b":"1"},"2",[["3"]]],"c":{"d":"4"},"e":"5"}')
+    want = [("$.a[0].b", "1"), ("$.a[1]", "2"), ("$.a[2][0][0]", "3"), ("$.c.d", "4"), ("$.e", "5")]
+    if list(walk(document, "$")) != want:
+        return f"the walk of a fixed document yielded {list(walk(document, '$'))}"
+    if list(walk("x", "$")) != [("$", "x")] or list(walk(3, "$")) != []:
+        return "a root string must yield itself and a root number nothing"
+    twice = json.loads('{"k":"x","j":"y","k":"z"}')
+    if list(walk(twice, "$")) != [("$.k", "z"), ("$.j", "y")]:
+        return f"a duplicated key walked as {list(walk(twice, '$'))}"
+    loose = json.loads(' \n{ "a" :\t[ "1" ,\r\n"2" ] , "b" : { "c" : "3" } }\n')
+    if list(walk(loose, "$")) != [("$.a[0]", "1"), ("$.a[1]", "2"), ("$.b.c", "3")]:
+        return f"a loosely spaced document walked as {list(walk(loose, '$'))}"
+    return None
+
+
+def _interleaved_failure() -> str | None:
+    """Two walks alive at once, and one abandoned half way, share no state."""
+    first = json.loads('{"a":["1",{"b":"2"}],"c":"3"}')
+    second = json.loads('[["x"],{"y":["z","w"]}]')
+    walks = (decoding._json_strings(first, "$"), decoding._json_strings(second, "$"))
+    seen: tuple[list[tuple[str, str]], list[tuple[str, str]]] = ([], [])
+    live = [0, 1]
+    while live:
+        for which in tuple(live):
+            try:
+                seen[which].append(next(walks[which]))
+            except StopIteration:
+                live.remove(which)
+    alone = (
+        list(decoding._json_strings(first, "$")), list(decoding._json_strings(second, "$")))
+    if seen != alone:
+        return f"two interleaved walks yielded {seen}, and one at a time {alone}"
+    abandoned = decoding._json_strings(first, "$")
+    next(abandoned)
+    abandoned.close()
+    if list(decoding._json_strings(first, "$")) != alone[0]:
+        return "a walk abandoned half way changed the next walk of the same document"
+    return None
+
+
+def _deep_walk_failure() -> str | None:
+    """Past any recursion limit, built by a loop: no frame per level, exact path."""
+    for depth in (1100, 1500, 5000):
+        for as_object in (False, True):
+            document = _nest("bottom", depth, as_object=as_object)
+            got = list(decoding._json_strings(document, "$"))
+            want = [("$" + (".k" if as_object else "[0]") * depth, "bottom")]
+            if got != want:
+                return f"a document {depth} levels deep (object={as_object}) walked as {got}"
+    return None
+
+
+def _random_node(rng: random.Random, depth: int, keys: list[str]) -> object:
+    """A random document: strings (plain and carrying the placeholder host), numbers, nulls."""
+    host = PLACEHOLDER_HOST.encode()
+    pick = rng.random()
+    if depth > 6 or pick < 0.3:
+        return rng.choice([
+            "s" * rng.randint(0, 12), 1, 2.5, None, True, "", PLACEHOLDER_HOST,
+            base64.b64encode(host).decode(), base64.urlsafe_b64encode(b"x" + host).decode(),
+            host.hex(), "".join(f"%{byte:02x}" for byte in host),
+            json.dumps({"payload": base64.b64encode(host).decode()}),
+        ])
+    if pick < 0.65:
+        return [_random_node(rng, depth + 1, keys) for _ in range(rng.randint(0, 4))]
+    return {rng.choice(keys): _random_node(rng, depth + 1, keys) for _ in range(rng.randint(0, 4))}
+
+
+def _swapped_views(
+    walk: Callable[[object, str], Iterator[tuple[str, str]]], text: str
+) -> list[tuple[str, str]]:
+    """`scan.views(text)` with `walk` standing in for the module's walk.
+
+    `candidates` looks `_json_strings` up in `_decoding`'s globals at call time, and
+    the scanner imported this very module, so the swap reaches the scanner's own view.
+    """
+    original = decoding._json_strings
+    decoding._json_strings = walk
+    try:
+        return scan.views(text)
+    finally:
+        decoding._json_strings = original
+
+
+def _differential_failure() -> str | None:
+    """3000 documents: the walk and `views` equal the recursive walk, in paths and order."""
+    rng = random.Random(1202)
+    keys = ["a", "b", "c", "k.x", "", "[0]", "predicateType",
+            base64.b64encode(PLACEHOLDER_HOST.encode()).decode()]
+    for number in range(3000):
+        document = _random_node(rng, 0, keys)
+        reference = list(_recursive_reference(document, "$"))
+        if list(decoding._json_strings(document, "$")) != reference:
+            return f"document {number}: the walk differs from the recursive walk"
+        texts = [json.dumps(document)]
+        if number % 10 == 0:
+            texts += [json.dumps(document, separators=(",", ":")), json.dumps(document, indent=2)]
+        for text in texts:
+            if _swapped_views(_recursive_reference, text) != scan.views(text):
+                return f"document {number}: views differ from the recursive walk's views"
+    return None
+
+
+def _budget_edge_failure() -> str | None:
+    """The budget binds at the same place: padded lines give the same views as before."""
+    host = base64.b64encode(PLACEHOLDER_HOST.encode()).decode()
+    padding = [base64.b64encode(f"harmless text number {i}".encode()).decode() for i in range(1100)]
+    lines = {
+        "values": json.dumps({"pad": padding, "payload": host}),
+        "keys": json.dumps({**dict.fromkeys(padding, 1), "payload": host}),
+        "duplicates": "{" + ",".join(f'"k":"{item}"' for item in padding)
+        + f',"payload":"{host}"' + "}",
+    }
+    for name, text in lines.items():
+        if _swapped_views(_recursive_reference, text) != scan.views(text):
+            return f"the views of a line padded with {name} differ from the recursive walk's"
+    return None
+
+
+def _second_reader_failure() -> str | None:
+    """The content scanner reads the same walk: a host at the bottom of a deep nest is refused."""
+    depth = _deepest_parsed_depth()
+    refusing = "[" * depth + json.dumps(_envelope(_statement(FORBIDDEN_URI))) + "]" * depth
+    clean = "[" * depth + json.dumps(_envelope(_statement(HARMLESS_URI))) + "]" * depth
+    if content_refuses(clean):
+        return f"the content scanner refused a harmless document {depth} levels deep"
+    if not content_refuses(refusing):
+        return f"the content scanner missed the host at the bottom of {depth} levels"
+    return None
+
+
+def _walk_bound_cases() -> tuple[int, list[str]]:
+    """The walk's memory bound, its exact output, and the attacks on both."""
+    bad: list[str] = []
+    ran = 0
+
+    ran += 1
+    bounded = _walk_peak_failure()
+    if bounded is None:
+        print("ok   walk       the walk holds memory by depth and not by width")
+    else:
+        bad.append(bounded)
+
+    # A line that failed the bound is not built again at a larger width: the
+    # cases below fail with a plain "not measured" and the run stays small.
+    for label, check in (
+        ("views of a 900 deep, 400000 wide line stay bounded end to end", _views_peak_failure),
+        ("a million-wide row is walked exactly and bounded", _wide_walk_failure),
+    ):
+        ran += 1
+        failure = f"{label}: not measured, the walk bound failed" if bounded else check()
+        if failure is None:
+            print(f"ok   walk       {label}")
+        else:
+            bad.append(failure)
+
+    for label, check in (
+        ("exact paths and order on fixed documents", _fixed_document_failure),
+        ("interleaved and abandoned walks share no state", _interleaved_failure),
+        ("documents 1100, 1500 and 5000 levels deep are walked exactly", _deep_walk_failure),
+        ("3000 random documents walk and view as the recursive walk did", _differential_failure),
+        ("the budget binds at the same place as before", _budget_edge_failure),
+        ("the content scanner reads the same walk", _second_reader_failure),
+    ):
+        ran += 1
+        failure = check()
+        if failure is None:
+            print(f"ok   walk       {label}")
+        else:
+            bad.append(failure)
+    return ran, bad
+
+
 def _encoding_cases() -> tuple[int, list[str]]:
     """Run every encoded-carrier case, and the runtime bound with them."""
     bad: list[str] = []
@@ -877,8 +1142,8 @@ def main() -> int:
         failures += bad
     else:
         print("skip content scanner: this repository does not carry one")
-    for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases,
-                  _long_line_cases):
+    for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _walk_bound_cases,
+                  _encoding_cases, _long_line_cases):
         more, bad = cases()
         total += more
         failures += bad
