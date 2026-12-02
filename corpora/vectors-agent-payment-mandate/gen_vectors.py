@@ -870,7 +870,8 @@ MEMBERS: tuple[tuple[str, str, Callable[[dict[str, Any]], Any] | None, str, str,
         "limit-2p53",
         _over_limit,
         "amount_over_limit",
-        "2^53 + 1 minor units against a 2^53 ceiling: one over, though both read as the same double",
+        "2^53 + 1 minor units against a 2^53 ceiling: one over, "
+        "though both read as the same double",
         "authorized-at-exact-limit-2p53",
     ),
     (

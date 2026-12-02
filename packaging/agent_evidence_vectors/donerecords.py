@@ -22,12 +22,13 @@ its Python syntax tree (``contract_equivalence_unjudged``).
 from __future__ import annotations
 
 import hashlib
-import json
 import posixpath
 import re
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
+
+from . import strictjson
 
 MUTATION_TYPES = frozenset({"write", "create", "rename", "link", "unlink", "truncate", "chmod"})
 EXEC_TYPE = "exec"

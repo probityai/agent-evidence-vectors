@@ -19,7 +19,6 @@ a clean input has none. The module is stdlib-only and offline.
 from __future__ import annotations
 
 import hashlib
-import json
 from collections.abc import Container, Iterable
 from typing import Any
 
