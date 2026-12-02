@@ -14,7 +14,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "packaging"))
-from agent_evidence_vectors import assertiongrade, recorded, x402binding  # noqa: E402
+from agent_evidence_vectors import assertiongrade, recorded, x402binding
 
 NOT_ASCII = ("١٢", "²", "１", "1٠")
 

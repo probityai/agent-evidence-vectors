@@ -120,11 +120,15 @@ def test_the_scan_reads_corpus_scripts() -> None:
 
 
 @pytest.mark.parametrize("source", [
-    "import sys\nfrom agent_evidence_vectors import strictjson\n"
-    "sys.path.insert(0, 'packaging')\n",
+    (
+        "import sys\nfrom agent_evidence_vectors import strictjson\n"
+        "sys.path.insert(0, 'packaging')\n"
+    ),
     "import agent_evidence_vectors.strictjson\nimport sys\nsys.path.insert(0, 'packaging')\n",
-    "import sys\ntry:\n    from agent_evidence_vectors import x\nexcept ImportError:\n    pass\n"
-    "sys.path.insert(0, 'packaging')\n",
+    (
+        "import sys\ntry:\n    from agent_evidence_vectors import x\nexcept ImportError:\n    pass\n"
+        "sys.path.insert(0, 'packaging')\n"
+    ),
     "import sys\nsys.path.insert(0, 'elsewhere')\nfrom agent_evidence_vectors import x\n",
     "from agent_evidence_vectors import x\n",
     "import json\nfrom agent_evidence_vectors import x\nimport bundle_lib\n",
@@ -134,11 +138,15 @@ def test_an_import_above_the_insert_is_refused(source: str) -> None:
 
 
 @pytest.mark.parametrize("source", [
-    "import os, sys\nREPO = os.path.dirname(__file__)\n"
-    "sys.path.insert(0, os.path.join(REPO, 'packaging'))\n"
-    "from agent_evidence_vectors import x  # noqa: E402\n",
-    "import sys\nfrom pathlib import Path\nPKG = Path(__file__).parents[2] / 'packaging'\n"
-    "sys.path.insert(0, str(PKG))\nfrom agent_evidence_vectors import x\n",
+    (
+        "import os, sys\nREPO = os.path.dirname(__file__)\n"
+        "sys.path.insert(0, os.path.join(REPO, 'packaging'))\n"
+        "from agent_evidence_vectors import x  # noqa: E402\n"
+    ),
+    (
+        "import sys\nfrom pathlib import Path\nPKG = Path(__file__).parents[2] / 'packaging'\n"
+        "sys.path.insert(0, str(PKG))\nfrom agent_evidence_vectors import x\n"
+    ),
     "import sys\n",
     "from .agent_evidence_vectors import x\n",
     "import sys\nimport bundle_lib as lib\nfrom agent_evidence_vectors import donerun\n",

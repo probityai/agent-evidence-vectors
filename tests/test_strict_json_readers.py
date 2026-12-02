@@ -29,8 +29,8 @@ from hypothesis import strategies as st
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "packaging"))
-import run_vectors  # noqa: E402
-from agent_evidence_vectors import strictjson  # noqa: E402
+import run_vectors
+from agent_evidence_vectors import strictjson
 
 # Readers whose ``verify(path)`` judges one member file of a corpus with a manifest of
 # ``{"id", "path", "files", "expected"}`` entries. The other readers are covered below by

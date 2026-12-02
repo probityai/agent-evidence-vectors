@@ -17,9 +17,9 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "packaging"))
 sys.path.insert(0, str(REPO / "scripts" / "census"))
-import census_diff  # noqa: E402
-import census_join  # noqa: E402
-from agent_evidence_vectors import strictjson  # noqa: E402
+import census_diff
+import census_join
+from agent_evidence_vectors import strictjson
 
 
 @pytest.mark.parametrize(
