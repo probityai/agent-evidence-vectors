@@ -196,9 +196,31 @@ def fuzz_lines() -> list[str]:
     return lines
 
 
+def _fuzz_text() -> bytes:
+    return ("\n".join(fuzz_lines()) + "\n").encode()
+
+
 def _fuzz_bytes() -> bytes:
-    # mtime 0 and a fixed header keep the gzip bytes the same on every run.
-    return gzip.compress(("\n".join(fuzz_lines()) + "\n").encode(), mtime=0)
+    # mtime 0 keeps the gzip bytes the same on every run. The header's operating-system byte
+    # (offset 9) is 3 (Unix) before CPython 3.14 and 255 (unknown) from it, so it is pinned.
+    blob = bytearray(gzip.compress(_fuzz_text(), mtime=0))
+    blob[9] = 0xFF
+    return bytes(blob)
+
+
+def _fuzz_is_current() -> bool:
+    """Whether the committed file holds the lines the generator writes.
+
+    The check compares the decompressed lines, never the compressed bytes: the deflate stream
+    is the zlib build's, which differs between interpreters, and nothing reads it but a
+    decompressor.
+    """
+    if not FUZZ.exists():
+        return False
+    try:
+        return gzip.decompress(FUZZ.read_bytes()) == _fuzz_text()
+    except (OSError, EOFError):
+        return False
 
 
 TABLES = {NUMBERS: numbers_table}
@@ -215,10 +237,9 @@ def main(argv: list[str]) -> int:
             path.write_text(text, encoding="utf-8")
         elif not path.exists() or path.read_text(encoding="utf-8") != text:
             stale.append(path.relative_to(REPO).as_posix())
-    blob = _fuzz_bytes()
     if argv == ["--write"]:
-        FUZZ.write_bytes(blob)
-    elif not FUZZ.exists() or FUZZ.read_bytes() != blob:
+        FUZZ.write_bytes(_fuzz_bytes())
+    elif not _fuzz_is_current():
         stale.append(FUZZ.relative_to(REPO).as_posix())
     for name in stale:
         print(f"stale: {name}; run scripts/gen_strict_profile_table.py --write")
