@@ -110,7 +110,16 @@ MAX_OUTPUT = 1 << 19
 # the runs are matched greedily and whole.
 BASE64_SPAN = re.compile(rf"[A-Za-z0-9+/_-]{{{MIN_SPAN},}}={{0,2}}")
 HEX_SPAN = re.compile(rf"(?:[0-9a-fA-F]{{2}}){{{MIN_SPAN // 2},}}")
-PERCENT_SPAN = re.compile(r"(?:[A-Za-z0-9._~/:-]*%[0-9a-fA-F]{2})+[A-Za-z0-9._~/:-]*")
+# THE LOOKBEHIND KEEPS THIS LINEAR. Without it every start position inside a long
+# run of ordinary characters re-reads the rest of the run looking for a `%` that
+# is not there, so one line of N such characters costs N squared: a 64 KiB line
+# took 8.6 s here and a 1 MiB line (a boundary vector for a size limit) outlasts
+# the 900 s push-gate deadline. A match always starts at the beginning of a run
+# of ordinary characters, because any later start in the same run reads the same
+# tail, so refusing to start mid-run loses nothing.
+PERCENT_SPAN = re.compile(
+    r"(?<![A-Za-z0-9._~/:-])(?:[A-Za-z0-9._~/:-]*%[0-9a-fA-F]{2})+[A-Za-z0-9._~/:-]*"
+)
 
 # The JSON key immediately before a span, so a finding inside a diff line can
 # name the field it sits in even though one line of a pretty-printed file is not
@@ -254,15 +263,23 @@ def decodings(value: str) -> Iterator[tuple[str, str]]:
 
 
 def _json_strings(node: Any, path: str) -> Iterator[tuple[str, str]]:
-    """Every string value in a parsed document, with its key path."""
-    if isinstance(node, str):
-        yield path, node
-    elif isinstance(node, dict):
-        for key, value in node.items():
-            yield from _json_strings(value, f"{path}.{key}")
-    elif isinstance(node, list):
-        for index, value in enumerate(node):
-            yield from _json_strings(value, f"{path}[{index}]")
+    """Every string value in a parsed document, with its key path.
+
+    Walked with an explicit stack: a document nested a few hundred levels deep
+    parses, and a recursive walk over it ran out of Python frames, which
+    stopped the scan of a whole push range.
+    """
+    stack: list[tuple[Any, str]] = [(node, path)]
+    while stack:
+        current, where = stack.pop()
+        if isinstance(current, str):
+            yield where, current
+        elif isinstance(current, dict):
+            stack.extend(
+                (value, f"{where}.{key}") for key, value in reversed(list(current.items())))
+        elif isinstance(current, list):
+            stack.extend(
+                (value, f"{where}[{index}]") for index, value in reversed(list(enumerate(current))))
 
 
 def _parsed(text: str) -> Any | None:
