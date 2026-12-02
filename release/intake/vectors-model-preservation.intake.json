@@ -20,7 +20,7 @@
     "routine": "corpus_digest in corpora/vectors-model-preservation/gen_vectors.py",
     "routine-file": "corpora/vectors-model-preservation/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "fed2ef6728422f36bc2d8d4415ba49cbbc9994deac6284054627ab2656e94ef6",
+    "sha256": "01bbaca3b0d3c6353088fb1531b39576fe6f2fc43566aa4058ba07a5616adc9e",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -94,7 +94,7 @@
       },
       "path": "corpora/vectors-model-preservation/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "f1012bfa1ee373e796d31fe9cedd9282989627571bb71e791b727e6d8c20b04c"
+      "sha256": "c5f6f8eeae1292721e5dfcbb328628029ba0ebf05c4929b22770b95cd87e4fff"
     },
     {
       "consumed": "unconsumed",
@@ -648,7 +648,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "edf1576746f549bd4a34a96e3b4f201700b9231fd574699bd8538d5c8493a707"
+    "sha256": "f25cec5304cc388c169bb1f3ee97eb0b4842cb60eb991095812a8c0596dae731"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -681,7 +681,7 @@
       "swap-old-model-not-identified"
     ],
     "path": "corpora/vectors-model-preservation/MANIFEST.json",
-    "sha256": "988ab032853d188e0ee7bd76e68ed9c79b526382fa0f2a91b179df443c04e900"
+    "sha256": "3937febcb3c29bf8ebe3153da7fb18c634c501a9db9a87ac29bacaca57b9224f"
   },
   "members": [
     {
@@ -771,7 +771,7 @@
       "files": [
         {
           "path": "corpora/vectors-model-preservation/cases/reference-copy-extra-file/case.json",
-          "sha256": "da80fb06eaabcf37b5be4d4710c0b14a5d7d6858a24cb1924aa9cb867c4d28e9"
+          "sha256": "eff3c3817fd1db70439d310c72ebb53b7e6c171464101408b9388703cdfa5b3c"
         },
         {
           "path": "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-LICENSE",
@@ -786,7 +786,7 @@
           "sha256": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e"
         },
         {
-          "path": "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py.bytes",
           "sha256": "970d09706b0850d22da3b6087f2299d1afe298db4f330651f012866c20d3a7d4"
         },
         {
