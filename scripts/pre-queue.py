@@ -5,9 +5,10 @@ CI runs once per batch (a merge-train pull request, the merge queue, main), so a
 pull request starts none of the heavy jobs. That left four cheap failures to be found
 only inside the queue, each one costing a queue slot and a full batch of runner time:
 a squash subject over 72 characters, a ruff or mypy finding, a count the prose states
-and the gate does not declare, and a generated file (digest list, intake records,
-shared-source lock, reference coverage) that no longer matches the tree it was
-generated from.
+and the gate does not declare, a generated file (digest list, intake records,
+shared-source lock, suite pages, reference coverage) that no longer matches the tree
+it was generated from, and a corpus registry that is invalid or would build a wheel
+without a member file a corpus declares (1 Dec 2026: batch 791 left the queue on one).
 
 This script runs exactly those checks, on a plain pull request, in the `pre_queue` job
 of .github/workflows/ci.yml, which the required `ci-ok` aggregator waits for. It does
@@ -62,6 +63,12 @@ CHECKS: tuple[tuple[str, str, str, str | None], ...] = (
         "every derived file is what a fresh run writes "
         "(intake records, digest list, source lock, suite pages, reference coverage)",
         None,
+    ),
+    (
+        "corpus registry",
+        "ci__installed-wheel",
+        "the corpus registry is valid and its derived files are current",
+        "scripts/corpus-registry.py",
     ),
 )
 

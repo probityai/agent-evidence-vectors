@@ -24,12 +24,25 @@ unique, every row's directory carries a MANIFEST.json, and the rows name
 exactly the corpus directories in the tree: a corpus added without a row, or a
 row whose corpus is gone, is refused by name.
 
+It is also refused when the wheel would not carry a file a wheel corpus declares.
+The wheel drops every `.py` under a corpus directory, because there a `.py` is a
+generator or a checker; a member whose data carries that suffix (a model copy
+with a loader script in it) is listed in the row's `py_data` and force-included
+at its place in the corpus. A member the exclusions drop and no `py_data` names,
+or a `py_data` entry that is not a member, is refused by path. The members are
+read from the corpus's MANIFEST.json by the rule scripts/gen-intake-records.py
+applies (corpus-registry-test.py holds the two to the same files). 1 Dec 2026:
+batch pull request 791 left the merge queue because the installed wheel lacked
+`copy-loader.py`, a member of vectors-model-preservation, and only the installed
+replay in the merge group could see it.
+
 Exit 0 when done or current, 1 on a refusal, 2 when the check cannot run.
 """
 
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import sys
 import tomllib
@@ -140,6 +153,81 @@ def registry_errors(registry: dict, repo: Path) -> list[str]:
     for entry in registry["data"]:
         if not (repo / entry["src"]).is_file():
             errors.append(f"data {entry['src']}: file does not exist")
+    return errors + member_errors(registry, repo)
+
+
+def manifest_paths(value: object) -> list[str]:
+    """Every string in a manifest entry that could name a path: a slash, no space.
+
+    The rule scripts/gen-intake-records.py (paths_in) uses to find a member's files.
+    """
+    if isinstance(value, str):
+        named = "/" in value and "://" not in value and not any(c.isspace() for c in value)
+        return [value] if named and len(value) < 256 else []
+    if isinstance(value, dict):
+        return [p for v in value.values() for p in manifest_paths(v)]
+    if isinstance(value, list):
+        return [p for v in value for p in manifest_paths(v)]
+    return []
+
+
+def member_files(row: dict, repo: Path) -> list[str]:
+    """The repository-relative files the corpus's manifest entries name, as intake reads them."""
+    root = repo / row["path"]
+    manifest = json.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    entries = manifest.get("vectors") if isinstance(manifest, dict) else None
+    files: set[str] = set()
+    for entry in entries if isinstance(entries, list) else []:
+        for rel in manifest_paths(entry):
+            full = root / rel
+            if full.is_file():
+                files.add(full.relative_to(repo).as_posix())
+            elif full.is_dir():
+                files.update(p.relative_to(repo).as_posix() for p in full.rglob("*") if p.is_file())
+    return sorted(files)
+
+
+def wheel_drops(build: dict, row: dict, path: str) -> bool:
+    """True when the wheel's exclusions drop this file of a wheel corpus."""
+    if path.endswith(".py") and path.startswith(row["path"] + "/"):
+        return True
+    return any(
+        fnmatch.fnmatchcase(path, pattern) or fnmatch.fnmatchcase(path, pattern + "/*")
+        for pattern in build["exclude"]
+    )
+
+
+def member_errors(registry: dict, repo: Path) -> list[str]:
+    """A declared member the wheel would not carry, or a py_data entry that is no member."""
+    errors = []
+    for row in registry["corpus"]:
+        declared = row.get("py_data", [])
+        if declared and not row["wheel"]:
+            errors.append(f"{row['id']}: py_data on a corpus the wheel does not carry")
+            continue
+        if not row["wheel"]:
+            continue
+        members = member_files(row, repo)
+        rels = {path[len(row["path"]) + 1:] for path in members}
+        for path in members:
+            rel = path[len(row["path"]) + 1:]
+            shipped = rel in declared and path.endswith(".py") and not any(
+                fnmatch.fnmatchcase(path, pattern) or fnmatch.fnmatchcase(path, pattern + "/*")
+                for pattern in registry["build"]["exclude"]
+            )
+            if wheel_drops(registry["build"], row, path) and not shipped:
+                hint = " list it under the row's py_data" if path.endswith(".py") else ""
+                errors.append(
+                    f"{row['id']}: member file {path} is dropped from the wheel by its "
+                    f"exclusions, so an installed reader finds it absent;{hint or ' rename it'}"
+                )
+        for rel in declared:
+            if not rel.endswith(".py"):
+                errors.append(f"{row['id']}: py_data {rel} does not end in .py; the wheel "
+                              "already carries it")
+            elif rel not in rels:
+                errors.append(f"{row['id']}: py_data {rel} is not a member file; a .py that "
+                              "no member names is code and stays out of the wheel")
     return errors
 
 
@@ -178,6 +266,13 @@ def pyproject_block(registry: dict) -> str:
         lines.append(
             f"{toml_string(entry['src'])} = {toml_string(package_dest + '/' + entry['wheel'])}"
         )
+    for row in wheel_rows:
+        for rel in row.get("py_data", []):
+            lines.append(f"# {row['id']}: member data with a .py suffix, which the exclusion drops")
+            lines.append(
+                f"{toml_string(row['path'] + '/' + rel)} = "
+                f"{toml_string(package_dest + '/corpora/' + row['id'] + '/' + rel)}"
+            )
     lines += ["", "[tool.hatch.build.targets.sdist]"]
     sdist = toml_list(
         build["sdist_extra"]
