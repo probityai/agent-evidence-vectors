@@ -241,6 +241,12 @@ class RetainedTests(unittest.TestCase):
                 bundle = json.loads(member("R1"))
                 bundle[part][name] = value
                 self.assertEqual(self.dated(bundle), unreadable, (part, name))
+        # an escape in upper case, and a pair written low half first, are halves alike
+        for escape in (b"\\uDBFF", b"\\udc00\\ud800"):
+            bundle = json.loads(member("R1"))
+            bundle["envelope"]["note"] = "SLOT"
+            raw = json.dumps(bundle).encode().replace(b'"SLOT"', b'"' + escape + b'"', 1)
+            self.assertEqual(self.dated_raw(raw), unreadable, escape)
         # the same half pair written as raw bytes, which no UTF-8 text carries
         raw = member("R1").replace(b'"', b'"\xed\xa0\x80', 1)
         self.assertEqual(self.dated_raw(raw), unreadable)

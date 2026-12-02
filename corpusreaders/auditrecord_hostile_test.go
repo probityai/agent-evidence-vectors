@@ -145,6 +145,8 @@ func TestAuditRecordRetainedFileOutsideTheProfileIsUnreadable(t *testing.T) {
 	cases := map[string][2]string{
 		"deep":      {`"deep":"SLOT"`, `"deep":` + deep},
 		"string":    {`"note":"SLOT"`, `"note":"\ud800"`},
+		"uppercase": {`"note":"SLOT"`, `"note":"\uDBFF"`},
+		"reversed":  {`"note":"SLOT"`, `"note":"\udc00\ud800"`},
 		"name":      {`"note":"SLOT"`, `"\udc00":1`},
 		"raw bytes": {`"note":"SLOT"`, "\"note\":\"\xed\xa0\x80\""},
 	}
