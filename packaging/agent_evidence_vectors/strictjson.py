@@ -63,8 +63,10 @@ __all__ = [
     "MAX_DEPTH",
     "MAX_INTEGER_DIGITS",
     "WAIVED_MAX_DEPTH",
+    "NestingTooDeep",
     "NotStrictJson",
     "canonical",
+    "lenient",
     "load",
     "load_path",
     "loads",
@@ -86,6 +88,12 @@ MAX_INTEGER_DIGITS = 640
 
 class NotStrictJson(json.JSONDecodeError):
     """Bytes a strict reader refuses: not JSON, or JSON outside the strict profile."""
+
+
+class NestingTooDeep(NotStrictJson):
+    """Bytes nested past the depth bound: more arrays and objects open at once than the
+    profile admits, or deeper than the interpreter's stack reads. A reader that names this
+    refusal under a code of its own catches this class ahead of :class:`NotStrictJson`."""
 
 
 def _refused(message: str) -> NotStrictJson:
@@ -126,13 +134,22 @@ def _finite(convert: Callable[[str], Any] | None) -> Callable[[str], Any]:
 
 
 def _bounded(convert: Callable[[str], Any] | None) -> Callable[[str], Any]:
-    """A ``parse_int`` hook: the length is checked before any conversion, so no integer the
-    profile admits meets the interpreter's own digit limit."""
+    """A ``parse_int`` hook: with no reader hook the length is checked before any conversion,
+    so no integer the profile admits meets the interpreter's own digit limit; a reader's hook
+    runs first and the profile's bound holds after it."""
 
     def parse(literal: str) -> Any:
-        if len(literal) - literal.startswith("-") > MAX_INTEGER_DIGITS:
+        digits = len(literal) - literal.startswith("-")
+        if convert is not None:
+            # A reader's own hook runs first, as _finite's does, so a reader that names an
+            # integer past its own bound under a refusal of its own keeps that refusal.
+            value = convert(literal)
+            if digits > MAX_INTEGER_DIGITS:
+                raise _refused(f"integer past {MAX_INTEGER_DIGITS} digits")
+            return value
+        if digits > MAX_INTEGER_DIGITS:
             raise _refused(f"integer past {MAX_INTEGER_DIGITS} digits")
-        return int(literal) if convert is None else convert(literal)
+        return int(literal)
 
     return parse
 
@@ -163,7 +180,9 @@ def _refuse_outside_profile(value: Any, max_depth: int) -> None:
             _scalar(node)
         elif isinstance(node, list):
             if depth > max_depth:
-                raise _refused(f"more than {max_depth} arrays and objects open at once")
+                raise NestingTooDeep(
+                    f"more than {max_depth} arrays and objects open at once", "", 0
+                )
             if isinstance(node, _Pairs):
                 for key, _ in node:
                     _scalar(key)
@@ -279,18 +298,21 @@ def loads(
             parse_int=_bounded(parse_int),
         )
     except NotStrictJson as exc:
-        raise NotStrictJson(exc.msg, text, 0) from None
+        raise type(exc)(exc.msg, text, 0) from None
     except json.JSONDecodeError as exc:
         raise NotStrictJson(exc.msg, exc.doc, exc.pos) from None
-    except (ValueError, RecursionError) as exc:
-        # Nesting deeper than the interpreter's stack, or a conversion a reader's hook
-        # refused: the same refusal, never a crash a caller has to expect.
+    except RecursionError:
+        # Nesting deeper than the interpreter's stack: the depth refusal, never a crash a
+        # caller has to expect.
+        raise NestingTooDeep("nesting deeper than the interpreter reads", text, 0) from None
+    except ValueError as exc:
+        # A conversion a reader's own hook refused: the same refusal.
         raise NotStrictJson(str(exc) or type(exc).__name__, text, 0) from None
     try:
         _refuse_outside_profile(value, max_depth)
         return _objects(value, object_pairs_hook, exempt)
     except NotStrictJson as exc:
-        raise NotStrictJson(exc.msg, text, 0) from None
+        raise type(exc)(exc.msg, text, 0) from None
 
 
 def canonical(value: Any) -> str:
@@ -320,6 +342,21 @@ def canonical(value: Any) -> str:
         names = sorted(value, key=lambda name: name.encode("utf-8", "surrogatepass"))
         return "{" + ",".join(f"{canonical(name)}={canonical(value[name])}" for name in names) + "}"
     raise TypeError(f"no canonical form for a {type(value).__name__}")
+
+
+def lenient(data: str | bytes | bytearray) -> Any:
+    """What a lenient reader makes of the bytes, for the mutant paths that switch one strict
+    refusal off to show that refusal is load-bearing: invalid UTF-8 replaced, the last of a
+    repeated member kept, ``NaN`` and an overflowing number admitted, and ``None`` where even
+    that reader cannot read them (syntax, or nesting past the interpreter's stack).
+
+    No verifier calls it. A JSON ``null`` also reads as ``None``; a mutant that must tell the
+    two apart reads the text itself."""
+    text = data if isinstance(data, str) else bytes(data).decode("utf-8", "replace")
+    try:
+        return json.loads(text)
+    except (ValueError, RecursionError):
+        return None
 
 
 def load(fp: IO[str] | IO[bytes]) -> Any:
