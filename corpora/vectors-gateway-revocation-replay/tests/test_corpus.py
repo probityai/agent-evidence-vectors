@@ -835,6 +835,27 @@ def test_a_stale_chain_never_turns_a_deny_into_allow(tmp_path: Path) -> None:
     assert judged >= 25
 
 
+def test_a_deny_on_a_stale_chain_is_a_deny_on_the_full_chain(tmp_path: Path) -> None:
+    """The spec's D2 sentence: replacing a list beyond the chain's head by the list the chain
+    holds at that seq never turns a deny into allow. Every case, its chain cut to each proper
+    prefix: a deny the lower bound finds is a deny under the full chain. This direction is
+    not implied by the reason order, unlike the never-allow property above."""
+    judged = 0
+    for cid in sorted(EXPECTED):
+        case = ROOT / "cases" / cid
+        if not (case / "lists.json").is_file() or not (case / "journal.jsonl").is_file():
+            continue
+        lists = json.loads((case / "lists.json").read_text(encoding="utf-8"))
+        if not isinstance(lists, list):
+            continue
+        for keep in range(1, len(lists)):
+            cut = _judge(tmp_path / f"{cid}-{keep}", cid, lists=lists[:keep])
+            if cut["decision"] == "deny":
+                assert EXPECTED[cid]["decision"] == "deny", (cid, keep, cut, EXPECTED[cid])
+                judged += 1
+    assert judged >= 90
+
+
 def test_a_line_over_one_mebibyte_is_unreadable(tmp_path: Path) -> None:
     """Padded last, the line is set aside; padded first, it is inside the chain and denies."""
     lines = (ROOT / "cases" / CONTROL / "journal.jsonl").read_bytes().split(b"\n")[:-1]
