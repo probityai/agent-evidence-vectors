@@ -954,13 +954,21 @@ def _second_reader_failure() -> str | None:
     return None
 
 
+def _guarded(check: Callable[[], str | None]) -> str | None:
+    """A check's failure, where a crash of the walk is a failure and not the end of the run."""
+    try:
+        return check()
+    except (RecursionError, MemoryError) as error:
+        return f"{check.__name__} stopped on {type(error).__name__}"
+
+
 def _walk_bound_cases() -> tuple[int, list[str]]:
     """The walk's memory bound, its exact output, and the attacks on both."""
     bad: list[str] = []
     ran = 0
 
     ran += 1
-    bounded = _walk_peak_failure()
+    bounded = _guarded(_walk_peak_failure)
     if bounded is None:
         print("ok   walk       the walk holds memory by depth and not by width")
     else:
@@ -973,7 +981,7 @@ def _walk_bound_cases() -> tuple[int, list[str]]:
         ("a million-wide row is walked exactly and bounded", _wide_walk_failure),
     ):
         ran += 1
-        failure = f"{label}: not measured, the walk bound failed" if bounded else check()
+        failure = f"{label}: not measured, the walk bound failed" if bounded else _guarded(check)
         if failure is None:
             print(f"ok   walk       {label}")
         else:
@@ -988,7 +996,7 @@ def _walk_bound_cases() -> tuple[int, list[str]]:
         ("the content scanner reads the same walk", _second_reader_failure),
     ):
         ran += 1
-        failure = check()
+        failure = _guarded(check)
         if failure is None:
             print(f"ok   walk       {label}")
         else:
