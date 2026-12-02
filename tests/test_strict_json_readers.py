@@ -40,7 +40,7 @@ CASE_READERS = (
     "credreach", "decisionclient", "delegatorright", "dispatchfence", "evidencecell",
     "evidencestate",
     "gradefloor", "identitybinding", "monitorcoverage", "openweight", "paymentmandate",
-    "propagationstep", "receiptchainend", "refusalreason", "signaturecoverage",
+    "propagationstep", "receiptchainend", "refusalreason", "routeshard", "signaturecoverage",
     "actormarker", "statusreceipt", "traceanchor", "uncertaineffect",
 )
 ACCEPTING = {"accepted", "allow", "verified", "supported", "anchored", "conformant", "exempt"}

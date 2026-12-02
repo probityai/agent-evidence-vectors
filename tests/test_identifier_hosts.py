@@ -116,6 +116,7 @@ CASE_READERS = {
     "propagationstep": ("CONTRACT_ID",),
     "refusalreason": ("CONTRACT_ID",),
     "responsibilityescalation": ("CONTRACT_ID",),
+    "routeshard": ("CONTRACT_ID",),
     "signaturecoverage": ("CONTRACT_ID",),
     "uncertaineffect": ("CONTRACT_ID",),
 }
