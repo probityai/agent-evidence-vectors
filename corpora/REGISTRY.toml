@@ -971,8 +971,6 @@ record_class = "record"
 domains = ["model-governance", "provenance"]
 standards = ["in-toto"]
 shapes = ["tampering", "forged-signature", "coverage-gap"]
-# The extra file a held copy carries is a loader script: the realistic smuggled file.
-py_data = ["cases/reference-copy-extra-file/copy-loader.py"]
 
 [[corpus]]
 id = "vectors-monitor-coverage"

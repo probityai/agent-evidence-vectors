@@ -1,5 +1,5 @@
 {
-  "corpusDigest": "fed2ef6728422f36bc2d8d4415ba49cbbc9994deac6284054627ab2656e94ef6",
+  "corpusDigest": "01bbaca3b0d3c6353088fb1531b39576fe6f2fc43566aa4058ba07a5616adc9e",
   "counts": {
     "failed": 1,
     "mismatch": 6,
@@ -83,11 +83,11 @@
         "reason": "file_not_in_record"
       },
       "files": {
-        "case.json": "da80fb06eaabcf37b5be4d4710c0b14a5d7d6858a24cb1924aa9cb867c4d28e9",
+        "case.json": "eff3c3817fd1db70439d310c72ebb53b7e6c171464101408b9388703cdfa5b3c",
         "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
         "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
         "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
-        "copy-loader.py": "970d09706b0850d22da3b6087f2299d1afe298db4f330651f012866c20d3a7d4",
+        "copy-loader.py.bytes": "970d09706b0850d22da3b6087f2299d1afe298db4f330651f012866c20d3a7d4",
         "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
         "record.dsse.json": "95e0af758630611f2bdf1a20e216bb9c50bebadc37f79cd27505e1903032e083"
       },

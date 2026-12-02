@@ -188,11 +188,25 @@ def retampered(env: dict[str, Any], edit: Any) -> dict[str, Any]:
     return out
 
 
+#: A held copy's file is stored as "copy-<name>", and a name with a code suffix gets
+#: STORED_DATA_SUFFIX after it. The wheel carries corpus data and no corpus-directory
+#: script (scripts/installed-wheel-replay.sh refuses one), so a loader script that a
+#: copy smuggles in is stored as data; case.json still maps it to its own name.
+CODE_SUFFIXES = (".py", ".pyc")
+STORED_DATA_SUFFIX = ".bytes"
+
+
+def stored_name(name: str) -> str:
+    """The file a copy's file is stored in, inside its case directory."""
+    stored = "copy-" + name
+    return stored + STORED_DATA_SUFFIX if stored.endswith(CODE_SUFFIXES) else stored
+
+
 def reference_case(
     copy_files: dict[str, bytes] = FILES, withdrawn: str | None = None
 ) -> tuple[dict[str, Any], dict[str, bytes]]:
     """The verifier's inputs for a reference record and the copy's files."""
-    names = {name: "copy-" + name for name in sorted(copy_files)}
+    names = {name: stored_name(name) for name in sorted(copy_files)}
     case: dict[str, Any] = {
         "copy": names,
         "kind": "reference",

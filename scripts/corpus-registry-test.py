@@ -11,17 +11,14 @@ Usage: uv run --locked --extra dev python scripts/corpus-registry-test.py
 
 from __future__ import annotations
 
-import copy
 import importlib.util
 import json
 import tempfile
 import unittest
 from pathlib import Path
 from types import ModuleType
-from typing import Any
 
 REPO = Path(__file__).resolve().parent.parent
-LOADER = "cases/reference-copy-extra-file/copy-loader.py"
 CORPUS = "vectors-model-preservation"
 
 
@@ -34,11 +31,6 @@ def load() -> ModuleType:
     return module
 
 
-def row_of(registry: dict[str, Any], ident: str) -> dict[str, Any]:
-    row: dict[str, Any] = next(row for row in registry["corpus"] if row["id"] == ident)
-    return row
-
-
 class WheelMembers(unittest.TestCase):
     def setUp(self) -> None:
         self.module = load()
@@ -47,34 +39,41 @@ class WheelMembers(unittest.TestCase):
     def test_every_member_of_every_wheel_corpus_ships(self) -> None:
         self.assertEqual(self.module.member_errors(self.registry, REPO), [])
 
-    def test_an_undeclared_py_member_is_refused_by_path(self) -> None:
-        registry = copy.deepcopy(self.registry)
-        del row_of(registry, CORPUS)["py_data"]
-        errors = self.module.member_errors(registry, REPO)
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn(f"corpora/{CORPUS}/{LOADER}", errors[0])
-        self.assertIn("py_data", errors[0])
+    def test_a_member_with_a_code_suffix_is_refused_by_path(self) -> None:
+        """The layout of 1 Dec 2026: a loader script stored as a .py member."""
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            case = repo / "corpora/vectors-x/cases/extra"
+            case.mkdir(parents=True)
+            (case / "case.json").write_text("{}", encoding="utf-8")
+            (case / "copy-loader.py").write_text("print('x')\n", encoding="utf-8")
+            (repo / "corpora/vectors-x/gen_vectors.py").write_text("", encoding="utf-8")
+            (repo / "corpora/vectors-x/MANIFEST.json").write_text(
+                json.dumps({"vectors": [{"id": "extra", "path": "cases/extra"}]}),
+                encoding="utf-8")
+            registry = {"build": self.registry["build"],
+                        "corpus": [{"id": "vectors-x", "path": "corpora/vectors-x", "wheel": True}]}
+            errors = self.module.member_errors(registry, repo)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("corpora/vectors-x/cases/extra/copy-loader.py", errors[0])
+            registry["corpus"][0]["wheel"] = False
+            self.assertEqual(self.module.member_errors(registry, repo), [])
 
-    def test_py_data_that_is_no_member_is_refused(self) -> None:
-        registry = copy.deepcopy(self.registry)
-        row_of(registry, CORPUS)["py_data"] = [LOADER, "gen_vectors.py"]
-        errors = self.module.member_errors(registry, REPO)
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("gen_vectors.py is not a member file", errors[0])
-
-    def test_py_data_on_a_corpus_outside_the_wheel_is_refused(self) -> None:
-        registry = copy.deepcopy(self.registry)
-        row = row_of(registry, CORPUS)
-        row["wheel"] = False
-        errors = self.module.member_errors(registry, REPO)
-        self.assertEqual(errors, [f"{CORPUS}: py_data on a corpus the wheel does not carry"])
-
-    def test_the_wheel_force_includes_the_member_at_its_place(self) -> None:
+    def test_the_wheel_ships_no_corpus_directory_script(self) -> None:
+        """What scripts/installed-wheel-replay.sh refuses, read from the packaging block."""
         block = self.module.pyproject_block(self.registry)
-        source = f"corpora/{CORPUS}/{LOADER}"
-        target = f"agent_evidence_vectors/corpora/{CORPUS}/{LOADER}"
-        self.assertIn(f'"{source}" = "{target}"', block)
         self.assertIn(f'"corpora/{CORPUS}/**/*.py"', block, "code stays excluded")
+        forced = [line for line in block.split("[tool.hatch.build.targets.wheel.force-include]")[1]
+                  .split("[tool.hatch.build.targets.sdist]")[0].splitlines()
+                  if "agent_evidence_vectors/corpora/" in line and line.rstrip('"').endswith(".py")]
+        self.assertEqual(forced, [])
+
+    def test_the_loader_is_stored_as_data(self) -> None:
+        case = REPO / "corpora" / CORPUS / "cases/reference-copy-extra-file"
+        mapping = json.loads((case / "case.json").read_text(encoding="utf-8"))["copy"]
+        self.assertEqual(mapping["loader.py"], "copy-loader.py.bytes")
+        self.assertTrue((case / "copy-loader.py.bytes").is_file())
+        self.assertFalse((case / "copy-loader.py").exists())
 
     def test_a_member_under_a_build_exclusion_is_refused(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

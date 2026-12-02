@@ -3,7 +3,7 @@
     "LICENSE": "copy-LICENSE",
     "README.md": "copy-README.md",
     "config.json": "copy-config.json",
-    "loader.py": "copy-loader.py",
+    "loader.py": "copy-loader.py.bytes",
     "model.safetensors": "copy-model.safetensors"
   },
   "kind": "reference",
