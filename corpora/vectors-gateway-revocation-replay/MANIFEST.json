@@ -1,9 +1,9 @@
 {
-  "corpusDigest": "274de051e0de08657b315410ab50025c3fe61e1a6931649ca27f863650d57e6b",
+  "corpusDigest": "82db9c882933f8017ad3c6c448d072b90bdfe590ea96b4737bcddecbaefd1b81",
   "counts": {
-    "allow": 25,
-    "deny": 44,
-    "not_established": 16
+    "allow": 27,
+    "deny": 50,
+    "not_established": 18
   },
   "keys": {
     "journal": "IJVgKzy+07TZkV1jDm4xqua2rWJzX1DlKFR40kEY9xw=",
@@ -46,6 +46,37 @@
       "records": {
         "decision": 1,
         "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "the two-list control with maxApplySeconds 2^53 - 1, the top of its range: the deadline is past every calendar instant and is still compared exactly",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 10,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "31a3fb015dd57ce47b55adecec03adc4b11eb870e01345d10e5440349740f03d"
+      },
+      "id": "allow-apply-bound-top-exact-integer",
+      "path": "cases/allow-apply-bound-top-exact-integer",
+      "records": {
+        "decision": 3,
+        "outcome": 3,
         "revocation": 4
       }
     },
@@ -198,6 +229,37 @@
       },
       "id": "allow-list-applied-within-bound",
       "path": "cases/allow-list-applied-within-bound",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "the only list is issued at the last second of year 9999 with a one second bound",
+      "expected": {
+        "decision": "allow",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "replay_consistent"
+      },
+      "files": {
+        "journal.jsonl": "340d3c70ae06dceabda16a08b3c99b63741e7b6606a866f47867fc4a5568dbb6",
+        "lists.json": "1598956d8cf4120468e172f8d0765fbc3b4f7be3a5130eef93008e525a6f31d7",
+        "trust.json": "266afe02746da51880f31a6988864915b6ddbd60d9c2068a88d69ef8626084b9"
+      },
+      "id": "allow-list-issued-last-calendar-second",
+      "path": "cases/allow-list-issued-last-calendar-second",
       "records": {
         "decision": 1,
         "outcome": 1,
@@ -1434,6 +1496,68 @@
       }
     },
     {
+      "edit": "list 2 is issued at 9999-12-31T23:59:58Z with a one second bound and never journalled; a forward at the last microsecond of the calendar is late",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "failed",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "list_not_applied"
+      },
+      "files": {
+        "journal.jsonl": "4839833a85d41101498dd098c9142534b135916f260389a42747fe9a4f61195b",
+        "lists.json": "15299f1d08a56ba4be66232fbb3ed2c71c2036c3d2d4d849a889560d3f603394",
+        "trust.json": "266afe02746da51880f31a6988864915b6ddbd60d9c2068a88d69ef8626084b9"
+      },
+      "id": "deny-list-not-applied-last-calendar-microsecond",
+      "path": "cases/deny-list-not-applied-last-calendar-microsecond",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "list 2 (agent-a) is issued at 10:00 with a 300 second bound and never journalled; agent-a's call, forwarded at 09:30, has its outcome released at 12:00",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "failed",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "list_not_applied"
+      },
+      "files": {
+        "journal.jsonl": "cdfc687a1d80e066ccd3e8029f471b32b4d006b1faceda641e77e04c08a4dc10",
+        "lists.json": "7386f6c5819685ac597b541ff9991c6ddcebf85ffe0d40bb7ef7f41a7f44671b",
+        "trust.json": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+      },
+      "id": "deny-list-not-applied-outcome-released",
+      "path": "cases/deny-list-not-applied-outcome-released",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
       "edit": "a forwarded call names list 2 and no revocation record of list 2 stands before it",
       "expected": {
         "decision": "deny",
@@ -1525,6 +1649,37 @@
         "decision": 1,
         "outcome": 1,
         "revocation": 2
+      }
+    },
+    {
+      "edit": "after the begin that names call-A, an outcome whose subject names call-A binds call-B's decision line by digest and in its subject digest, and is released",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "failed",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 7,
+        "namedWithoutDecision": 0,
+        "reason": "outcome_names_another_call"
+      },
+      "files": {
+        "journal.jsonl": "1529385eb712082d8a81d747de0d1b5235f2542c28b1444ade7e99d5a2dbe688",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-outcome-names-another-call",
+      "path": "cases/deny-outcome-names-another-call",
+      "records": {
+        "decision": 2,
+        "outcome": 1,
+        "revocation": 4
       }
     },
     {
@@ -1797,6 +1952,37 @@
       "records": {
         "decision": 1,
         "revocation": 2
+      }
+    },
+    {
+      "edit": "call-A's outcome after the begin that names it: its signed subject digest is call-A's decision line and its decision_record_sha256 is call-B's",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:subject"
+      },
+      "files": {
+        "journal.jsonl": "fc7ca6f925c07fc028dcf97b2b9b6e254ebaeac45f488ff97ab0ac105a5022ae",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-outcome-subject-digest",
+      "path": "cases/deny-record-malformed-outcome-subject-digest",
+      "records": {
+        "decision": 2,
+        "outcome": 1,
+        "revocation": 4
       }
     },
     {
@@ -2074,6 +2260,68 @@
       }
     },
     {
+      "edit": "list 2 revokes the journal key at 10:00 with a 300 second bound and is never journalled; the 12:00 outcome is still signed by that key",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "failed",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "failed"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "signer_key_revoked"
+      },
+      "files": {
+        "journal.jsonl": "cdfc687a1d80e066ccd3e8029f471b32b4d006b1faceda641e77e04c08a4dc10",
+        "lists.json": "e8131991ec2a6d05a4625769653fa20f6a79eef056a43f5c084c67c727032c92",
+        "trust.json": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+      },
+      "id": "deny-signer-key-revoked-list-not-taken-up",
+      "path": "cases/deny-signer-key-revoked-list-not-taken-up",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
+      "edit": "the same key, never journalled as revoked, signs a 12:00 outcome that releases nothing",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "failed"
+        },
+        "judgedLines": 4,
+        "namedWithoutDecision": 0,
+        "reason": "signer_key_revoked"
+      },
+      "files": {
+        "journal.jsonl": "1db97ce2ec2a13842fe54d7625653df82cfdf73676e00a56cfd87ca5690ce6db",
+        "lists.json": "e8131991ec2a6d05a4625769653fa20f6a79eef056a43f5c084c67c727032c92",
+        "trust.json": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+      },
+      "id": "deny-signer-key-revoked-list-not-taken-up-unreleased",
+      "path": "cases/deny-signer-key-revoked-list-not-taken-up-unreleased",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
+      }
+    },
+    {
       "edit": "the principals block names agent-a and the call's subjects name agent-z",
       "expected": {
         "decision": "deny",
@@ -2136,20 +2384,20 @@
       }
     },
     {
-      "edit": "the journal holds a record of list 3 and the supplied chain stops at list 2: the auditor's input is stale",
+      "edit": "the journal holds a record of list 3 and the supplied chain stops at list 2: the auditor's input is stale, so that line is set aside and the lines before it are judged",
       "expected": {
         "decision": "not_established",
         "faces": {
-          "admission": "not_checked",
-          "agent_subject": "not_checked",
-          "currency": "not_checked",
-          "enumeration": "not_checked",
-          "latency": "not_checked",
-          "outcome_binding": "not_checked",
-          "relay": "not_checked",
-          "signer_key": "not_checked"
+          "admission": "verified",
+          "agent_subject": "verified",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
         },
-        "judgedLines": 0,
+        "judgedLines": 10,
         "namedWithoutDecision": 0,
         "reason": "revocation_chain_behind_journal"
       },
@@ -2258,7 +2506,7 @@
       }
     },
     {
-      "edit": "line 3 is empty",
+      "edit": "the case holds the trust file and the chain but no journal file",
       "expected": {
         "decision": "not_established",
         "faces": {
@@ -2273,116 +2521,173 @@
         },
         "judgedLines": 0,
         "namedWithoutDecision": 0,
+        "reason": "journal_not_supplied"
+      },
+      "files": {
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-journal-not-supplied",
+      "path": "cases/not-established-journal-not-supplied",
+      "records": {}
+    },
+    {
+      "edit": "line 3 is empty; the lines after it link to its bytes",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 2,
+        "namedWithoutDecision": 0,
         "reason": "record_unreadable"
       },
       "files": {
-        "journal.jsonl": "c1303306ffd28ddef871f2f0d02295ca4ba997408f0a7bf1c30d82babc551b42",
+        "journal.jsonl": "18ba46b2502b3c6976c662cd6130830a5cf763b26e3c7d49be7a673e3a19754a",
         "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
         "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
       },
       "id": "not-established-record-unreadable-blank-line",
       "path": "cases/not-established-record-unreadable-blank-line",
       "records": {
-        "decision": 2,
-        "outcome": 3,
-        "revocation": 4
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 2
       }
     },
     {
-      "edit": "line 3 carries a lone surrogate escape",
+      "edit": "line 3 carries a lone surrogate escape; the lines after it link to its bytes",
       "expected": {
         "decision": "not_established",
         "faces": {
-          "admission": "not_checked",
-          "agent_subject": "not_checked",
-          "currency": "not_checked",
-          "enumeration": "not_checked",
-          "latency": "not_checked",
-          "outcome_binding": "not_checked",
-          "relay": "not_checked",
-          "signer_key": "not_checked"
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
         },
-        "judgedLines": 0,
+        "judgedLines": 2,
         "namedWithoutDecision": 0,
         "reason": "record_unreadable"
       },
       "files": {
-        "journal.jsonl": "ae3675f08addd2ed666f928f149df5fe040bca49f7c174e5bb533be090322510",
+        "journal.jsonl": "e7e266b24a7fd2fa18c7c6fcbed29fafd02b33aac9c53be66dc3dd29f7f9c49d",
         "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
         "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
       },
       "id": "not-established-record-unreadable-lone-surrogate",
       "path": "cases/not-established-record-unreadable-lone-surrogate",
       "records": {
-        "decision": 3,
-        "outcome": 3,
-        "revocation": 4
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 3
       }
     },
     {
-      "edit": "line 3 nests deeper than 64 levels",
+      "edit": "line 3 nests deeper than 64 levels; the lines after it link to its bytes",
       "expected": {
         "decision": "not_established",
         "faces": {
-          "admission": "not_checked",
-          "agent_subject": "not_checked",
-          "currency": "not_checked",
-          "enumeration": "not_checked",
-          "latency": "not_checked",
-          "outcome_binding": "not_checked",
-          "relay": "not_checked",
-          "signer_key": "not_checked"
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
         },
-        "judgedLines": 0,
+        "judgedLines": 2,
         "namedWithoutDecision": 0,
         "reason": "record_unreadable"
       },
       "files": {
-        "journal.jsonl": "d815c2f3c3af6df41be49c3387146d8a4f1db3b4644dda19c139981a2fe80e3b",
+        "journal.jsonl": "ab46185fc12cc2a5082cfb504571a976fccf9119d854aaf95fb87b29b971d2d2",
         "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
         "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
       },
       "id": "not-established-record-unreadable-nesting",
       "path": "cases/not-established-record-unreadable-nesting",
       "records": {
-        "decision": 3,
-        "outcome": 3,
-        "revocation": 4
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 3
       }
     },
     {
-      "edit": "line 3 carries NaN",
+      "edit": "line 3 carries NaN; the lines after it link to its bytes",
       "expected": {
         "decision": "not_established",
         "faces": {
-          "admission": "not_checked",
-          "agent_subject": "not_checked",
-          "currency": "not_checked",
-          "enumeration": "not_checked",
-          "latency": "not_checked",
-          "outcome_binding": "not_checked",
-          "relay": "not_checked",
-          "signer_key": "not_checked"
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
         },
-        "judgedLines": 0,
+        "judgedLines": 2,
         "namedWithoutDecision": 0,
         "reason": "record_unreadable"
       },
       "files": {
-        "journal.jsonl": "fc16f45fffa6ef8a2889295459faa00aee78e53396fa85eed960d01a61000f02",
+        "journal.jsonl": "dddef8da2ae2de9ff2fff62f9aff4ff77816492bcf21bcb9b44f50a2d4190223",
         "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
         "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
       },
       "id": "not-established-record-unreadable-non-finite-number",
       "path": "cases/not-established-record-unreadable-non-finite-number",
       "records": {
-        "decision": 3,
-        "outcome": 3,
-        "revocation": 4
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 3
       }
     },
     {
-      "edit": "line 3 names its payloadType twice",
+      "edit": "line 3 names its payloadType twice; the lines after it link to its bytes",
+      "expected": {
+        "decision": "not_established",
+        "faces": {
+          "admission": "verified",
+          "agent_subject": "not_applicable",
+          "currency": "verified",
+          "enumeration": "verified",
+          "latency": "verified",
+          "outcome_binding": "verified",
+          "relay": "verified",
+          "signer_key": "verified"
+        },
+        "judgedLines": 2,
+        "namedWithoutDecision": 0,
+        "reason": "record_unreadable"
+      },
+      "files": {
+        "journal.jsonl": "49e1fdf1f37331c6c00a122d059a1c7a11a6ab50dfaf90862eff50da2ae1656d",
+        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "not-established-record-unreadable-repeated-member",
+      "path": "cases/not-established-record-unreadable-repeated-member",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 3
+      }
+    },
+    {
+      "edit": "the supplied chain is an empty array: it pins no list",
       "expected": {
         "decision": "not_established",
         "faces": {
@@ -2397,15 +2702,15 @@
         },
         "judgedLines": 0,
         "namedWithoutDecision": 0,
-        "reason": "record_unreadable"
+        "reason": "revocation_chain_not_pinned"
       },
       "files": {
-        "journal.jsonl": "2cfb96b480592782e44812597f98e60e058a6c54a47d47de734eab6962eac776",
-        "lists.json": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb",
+        "journal.jsonl": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3",
+        "lists.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
         "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
       },
-      "id": "not-established-record-unreadable-repeated-member",
-      "path": "cases/not-established-record-unreadable-repeated-member",
+      "id": "not-established-revocation-chain-empty",
+      "path": "cases/not-established-revocation-chain-empty",
       "records": {
         "decision": 3,
         "outcome": 3,

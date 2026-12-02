@@ -125,7 +125,9 @@ An auditor holds, beside the journal:
 - `trust.json`: `journalKeys` (non-empty array of base64 raw Ed25519 keys a line may verify
   under), `revocationRoots` (non-empty array of 64-hex root key ids), `maxApplySeconds`
   (integer, 1 to 2^53 - 1: how long after a list's `issuedAt` a gateway may still forward
-  without having taken the list up), and optional `journalHead` (`{count, sha256}`: a head
+  without having taken the list up; the replay compares instants as exact integers of
+  microseconds, so every value in range and every instant of years 0001 to 9999 is judged),
+  and optional `journalHead` (`{count, sha256}`: a head
   taken from outside the journal, such as a checkpoint).
 - `opened.json`, for a sealed journal: an object mapping a decision line's digest to an
   array of disclosures `{leaf, path, value, fieldKey}` with `path` `intent` or
@@ -142,12 +144,14 @@ The replay judges only a journal it can read whole under a pinned key and a chai
 fold; anything else is refused with the first defect, in this order, and no face runs:
 
 1. `trust.json` malformed: `trust_malformed:<member>` (not established).
-2. No `lists.json`: `revocation_chain_not_pinned`; a chain that fails the fold: the fold's
+2. No `lists.json`, or one that holds no list: `revocation_chain_not_pinned` (the chain
+   holds at least one list); a chain that fails the fold: the fold's
    code (`revocation_list_shape`, `revocation_list_signer_not_a_root`,
    `revocation_list_signature_unverified`, `revocation_list_other_chain`,
    `revocation_list_rollback`, `revocation_list_gap`, `revocation_list_previous_mismatch`,
    `revocation_list_time_reversed`, `revocation_entry_from_future`,
-   `revocation_entry_repeated`) (not established: the auditor's input).
+   `revocation_entry_repeated`) (not established: the auditor's input). A journal file that
+   is missing or cannot be read: `journal_not_supplied` (not established).
 3. Bytes after the last line feed are a torn tail and are set aside. With `journalHead`,
    fewer complete lines than `count`, or a line `count` whose digest is not `sha256`, is
    `journal_truncated` (deny); only the first `count` lines are judged and the rest is
@@ -224,6 +228,10 @@ member no disclosure opened) or, for `agent_subject`, `not_applicable`. The verd
 
 A deny wins: a torn tail or a sealed journal without disclosures still denies a failure
 in what was checked.
+
+A verifier that fails inside itself answers `not_established` with reason `reader_fault`,
+every face `not_checked` and `judgedLines` 0, and exits 2; it never exits without printing
+an answer. No case expects `reader_fault`: a conforming verifier never gives it.
 
 The answer is one JSON object: `decision`, `reason`, `faces` (every face and its status),
 `judgedLines` (complete lines the faces ran over, 0 when refused before them) and

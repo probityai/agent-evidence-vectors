@@ -33,7 +33,8 @@ The normative text is ``spec/predicates/gateway-journal-record.md``. A case hand
 verifier ``trust.json``; the journal, the list chain and any opened disclosures are the
 files beside it. The verifier prints ``{"decision", "reason", "faces", "judgedLines",
 "namedWithoutDecision"}`` and exits 0 for ``allow``, 1 for ``deny`` and 2 for
-``not_established``.
+``not_established``. A fault inside the reader is answered, never raised: ``not_established``
+with reason ``reader_fault`` and every face ``not_checked``.
 
 ``VARIANTS`` names readings of the rule that are wrong; each one turns at least one case
 of the corpus to another answer, which is how the corpus shows it tells them apart.
@@ -57,7 +58,7 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeGuard
 
 from agent_evidence_vectors import strictjson
 from agent_evidence_vectors.identifiers import identifier, same_identifier
@@ -152,10 +153,8 @@ FACE_CODES = {
     "latency": ("list_not_applied",),
     "agent_subject": ("subjects_omit_agent",),
 }
-#: Refusals of the inputs, in the order they are checked; none runs a face.
-INPUT_CODES = (
-    "trust_malformed",
-    "revocation_chain_not_pinned",
+#: The codes the fold of the list chain refuses with, in the order it checks them.
+FOLD_CODES = (
     "revocation_list_shape",
     "revocation_list_signer_not_a_root",
     "revocation_list_signature_unverified",
@@ -166,6 +165,13 @@ INPUT_CODES = (
     "revocation_list_time_reversed",
     "revocation_entry_from_future",
     "revocation_entry_repeated",
+)
+#: Refusals of the inputs, in the order they are checked; none runs a face.
+INPUT_CODES = (
+    "trust_malformed",
+    "revocation_chain_not_pinned",
+    *FOLD_CODES,
+    "journal_not_supplied",
     "journal_truncated",
     "record_unreadable",
     "record_signature_unverified",
@@ -247,6 +253,7 @@ VARIANTS = {
     "latency-forwards-only": "an unapplied list is judged at forwards, not at released outcomes",
     "signer-key-installed-only": "a journal key is fenced only by an installed list, never by a "
     "list's apply deadline",
+    "empty-chain-pinned": "an empty list chain is read as a pinned chain of no list",
     "unreadable-line-refuses": "a line the reader cannot read or that names a list beyond the "
     "chain refuses the whole journal, so a deny before it or a broken link after it is lost",
 }
@@ -370,7 +377,7 @@ def _b64(text: Any) -> bytes:
     return raw
 
 
-def _int(value: Any, low: int = 1) -> bool:
+def _int(value: Any, low: int = 1) -> TypeGuard[int]:
     return type(value) is int and low <= value <= MAX_EXACT
 
 
@@ -1016,11 +1023,12 @@ def read_trust(value: Any, variant: frozenset[str]) -> Trust:  # noqa: C901
     ):
         raise Refused("trust_malformed", "revocationRoots")
     bound = value.get("maxApplySeconds")
-    if not _int(bound):
-        if "apply-bound-defaulted" in variant and (bound is None or isinstance(bound, bool)):
-            bound = 300
-        else:
-            raise Refused("trust_malformed", "maxApplySeconds")
+    if _int(bound):
+        max_apply = bound
+    elif "apply-bound-defaulted" in variant and (bound is None or isinstance(bound, bool)):
+        max_apply = 300
+    else:
+        raise Refused("trust_malformed", "maxApplySeconds")
     head = None
     if "journalHead" in value:
         pinned = value["journalHead"]
@@ -1033,7 +1041,7 @@ def read_trust(value: Any, variant: frozenset[str]) -> Trust:  # noqa: C901
         ):
             raise Refused("trust_malformed", "journalHead")
         head = (pinned["count"], pinned["sha256"])
-    return Trust(keys, tuple(roots), bound, head)
+    return Trust(keys, tuple(roots), max_apply, head)
 
 
 def disclosure_holds(block: Mapping[str, Any], disclosure: Mapping[str, Any]) -> bool:
@@ -1186,8 +1194,8 @@ class _Replay:
         earlier than the line's ``recorded_at``; 0 for none. A gateway that writes the line
         has had that list for longer than the bound allows, whether or not it journalled it."""
         when = _when(str(line.predicate["recorded_at"]))
-        bound = self.trust.max_apply * MICROS
-        late = [seq for seq, listed in self.chain.items() if when > listed.issued + bound]
+        apply_micros = self.trust.max_apply * MICROS
+        late = [seq for seq, listed in self.chain.items() if when > listed.issued + apply_micros]
         return max(late, default=0)
 
     def forward(self, d: Decision) -> bool:
@@ -1404,12 +1412,12 @@ class _Replay:
         and calendar instant compares without overflow."""
         if self.on("latency-unjudged"):
             return
-        bound = self.trust.max_apply * MICROS
+        apply_micros = self.trust.max_apply * MICROS
         for line in self.acting():
             at = self.pos(line)
             when = _when(str(line.predicate["recorded_at"]))
             for seq, listed in self.chain.items():
-                deadline = listed.issued + bound
+                deadline = listed.issued + apply_micros
                 late = when < deadline if self.on("latency-inverted") else when > deadline
                 if late and not any(r.seq >= seq and self.pos(r.line) < at for r in self.records):
                     self.fail(line, "latency", "list_not_applied")
@@ -1509,20 +1517,21 @@ _UNREADABLE = object()
 def verify(
     trust_path: Path, skip: frozenset[str] = frozenset(), variant: frozenset[str] = frozenset()
 ) -> dict[str, Any]:
-    """The reference reader's answer for one case: ``trust.json`` and the files beside it."""
+    """The reference reader's answer for one case: ``trust.json`` and the files beside it.
+
+    It always answers. A fault inside the reader, under any skip or variant too, is
+    ``not_established`` with reason ``reader_fault`` and every face ``not_checked``: never
+    ``allow``, never an exit 1 (read as deny) and never an exit with nothing printed."""
     try:
         return _verify(Path(trust_path).parent, skip, variant)
     except Refused as exc:
         answer = _refusal(exc, skip)
-        if answer is None:
+        if answer is None:  # a test switched this refusal off: the check is not made
             return _answer(ALLOW, ALLOWED_REASON)
         return answer
-    except (KeyError, TypeError, AttributeError, ValueError, IndexError):
-        if not skip and not variant:
-            raise
-        return _answer(
-            ALLOW, ALLOWED_REASON
-        )  # a check a test switched off let a malformed input through
+    except Exception as exc:  # noqa: BLE001 - every fault is answered, never raised
+        print(f"{READER_FAULT}: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return _answer(NOT_ESTABLISHED, READER_FAULT)
 
 
 def _check(code: str, failed: bool, skip: frozenset[str], detail: str = "") -> None:
@@ -1530,11 +1539,12 @@ def _check(code: str, failed: bool, skip: frozenset[str], detail: str = "") -> N
         raise Refused(code, detail)
 
 
-def _read_bytes(path: Path) -> bytes:
+def _journal_bytes(path: Path) -> bytes:
+    """The journal file's bytes; a missing or unreadable file is ``journal_not_supplied``."""
     try:
         return path.read_bytes()
-    except OSError:
-        raise Refused("record_unreadable", path.name) from None
+    except OSError as exc:
+        raise Refused("journal_not_supplied", type(exc).__name__) from None
 
 
 def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[str, Any]:  # noqa: C901
@@ -1548,8 +1558,10 @@ def _verify(case: Path, skip: frozenset[str], variant: frozenset[str]) -> dict[s
     if lists is _UNREADABLE:
         raise Refused("revocation_list_shape", "lists.json is not I-JSON")
     chain = fold(lists, trust.roots)
+    if not chain and "empty-chain-pinned" not in variant:
+        raise Refused("revocation_chain_not_pinned", "the chain holds no list")
     head = max(chain, default=0)
-    parts = _read_bytes(case / "journal.jsonl").split(b"\n")
+    parts = _journal_bytes(case / "journal.jsonl").split(b"\n")
     complete, torn = parts[:-1], parts[-1]
     judged = complete
     if trust.head is not None:
@@ -1761,11 +1773,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--verifier", help="run every case through this verifier instead")
     args = parser.parse_args(argv)
     if args.trust:
-        try:
-            answer = verify(Path(args.trust))
-        except Exception as exc:  # noqa: BLE001 - a fault is answered, never a bare exit
-            print(f"{READER_FAULT}: {type(exc).__name__}: {exc}", file=sys.stderr)
-            answer = _answer(NOT_ESTABLISHED, READER_FAULT)
+        answer = verify(Path(args.trust))
         print(
             json.dumps(answer, sort_keys=True)
             if args.json

@@ -639,11 +639,11 @@ def files(
     journal: bytes | None = None,
     opened: Any = None,
     no_lists: bool = False,
+    no_journal: bool = False,
 ) -> dict[str, bytes]:
-    out = {
-        "journal.jsonl": w.journal() if journal is None else journal,
-        "trust.json": _json(trust() if t is None else t),
-    }
+    out = {"trust.json": _json(trust() if t is None else t)}
+    if not no_journal:
+        out["journal.jsonl"] = w.journal() if journal is None else journal
     if not no_lists:
         out["lists.json"] = _json(w.lists if lists is None else lists)
     if opened is not None:
@@ -1276,8 +1276,6 @@ def deny_last_microsecond() -> Spec:
     )
 
 
-
-
 @case
 def deny_not_applied() -> Spec:
     w = Writer("deny-list-not-applied", lists=LATENCY_LISTS)
@@ -1492,8 +1490,9 @@ def deny_outcome_names_another_call() -> Spec:
     )
 
 
-def _statement_edit(cid: str, edit: str, kind: str, change: Callable[[dict[str, Any]], None],
-                    reason: str) -> Callable[[], Spec]:
+def _statement_edit(
+    cid: str, edit: str, kind: str, change: Callable[[dict[str, Any]], None], reason: str
+) -> Callable[[], Spec]:
     """The two-list control with the first statement of ``kind`` changed, re-signed in place
     (it is written last, so no line links to it)."""
 
@@ -1877,6 +1876,32 @@ def not_pinned() -> Spec:
 
 
 @case
+def chain_empty() -> Spec:
+    w = Writer("not-established-revocation-chain-empty")
+    two_lists(w)
+    return refusal(
+        w.name,
+        "the supplied chain is an empty array: it pins no list",
+        "not_established",
+        "revocation_chain_not_pinned",
+        files(w, lists=[]),
+    )
+
+
+@case
+def journal_not_supplied() -> Spec:
+    w = Writer("not-established-journal-not-supplied")
+    two_lists(w)
+    return refusal(
+        w.name,
+        "the case holds the trust file and the chain but no journal file",
+        "not_established",
+        "journal_not_supplied",
+        files(w, no_journal=True),
+    )
+
+
+@case
 def chain_fails() -> Spec:
     w = Writer("not-established-chain-signature-unverified")
     two_lists(w)
@@ -2243,7 +2268,7 @@ def build_all() -> list[Spec]:
 
 def retained(spec: Spec) -> dict[str, Any]:
     kinds: dict[str, int] = {}
-    for line in spec.files["journal.jsonl"].split(b"\n"):
+    for line in spec.files.get("journal.jsonl", b"").split(b"\n"):
         try:
             statement = json.loads(base64.b64decode(json.loads(line)["payload"]))
             kind = str(statement["predicate"]["record_kind"])

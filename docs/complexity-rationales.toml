@@ -345,7 +345,7 @@ or one chain refusal of the predicate document.
 """
 
 ["packaging/agent_evidence_vectors/gatewayreplay.py::_read_decision"]
-complexity = 14
+complexity = 15
 rationale = """
 _read_decision reads a decision's forwarded, verdict, principals and revocation
 members, where the revocation block is absent, a gate refusal or an admission
@@ -354,7 +354,7 @@ defines.
 """
 
 ["packaging/agent_evidence_vectors/gatewayreplay.py::_read_outcome"]
-complexity = 13
+complexity = 14
 rationale = """
 _read_outcome reads an outcome's binding, released flag, committed_under and the
 in_flight or before_release revocation block, with the rule that before_release
@@ -363,7 +363,7 @@ predicate document defines.
 """
 
 ["packaging/agent_evidence_vectors/gatewayreplay.py::read_journal"]
-complexity = 11
+complexity = 13
 rationale = """
 read_journal splits complete lines from a torn tail, reads each line, refuses a
 mixed form or tenant, nests the sealed dotted members and sorts records by kind.
@@ -379,7 +379,7 @@ Each branch is one member and its range.
 """
 
 ["packaging/agent_evidence_vectors/gatewayreplay.py::_verify"]
-complexity = 18
+complexity = 20
 rationale = """
 _verify runs the replay's refusal order: trust, chain present, fold, torn tail
 and pinned head, reading, gating, chain behind the journal, record digests,

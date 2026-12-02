@@ -98,7 +98,7 @@ def test_every_face_code_has_its_denied_case() -> None:
 
 def test_every_input_refusal_has_a_case() -> None:
     reasons = {e["reason"].split(":", 1)[0] for e in EXPECTED.values()}
-    folded = set(reader.INPUT_CODES[2:12]) - {"revocation_list_signature_unverified"}
+    folded = set(reader.FOLD_CODES) - {"revocation_list_signature_unverified"}
     assert set(reader.INPUT_CODES) - folded <= reasons
 
 
@@ -110,6 +110,9 @@ def test_a_code_names_one_stage_only() -> None:
     assert len(set(face_codes)) == len(face_codes)
     assert set(reader.INPUT_CODES).isdisjoint(face_codes)
     assert reader.DENY_INPUTS <= set(reader.INPUT_CODES)
+    assert set(reader.FOLD_CODES) <= set(reader.INPUT_CODES)
+    assert reader.READER_FAULT not in reader.INPUT_CODES
+    assert reader.READER_FAULT not in face_codes
 
 
 #: Where each code-carrying call takes its code, and the functions that only pass on a code
@@ -276,6 +279,14 @@ KILLED_BY = {
         "allow-no-agent-member-subjects-name-principal",
         "allow-empty-client-id-subjects-name-principal",
     ],
+    "empty-chain-pinned": ["not-established-revocation-chain-empty"],
+    "outcome-subject-unjudged": ["deny-outcome-names-another-call"],
+    "statement-subject-unread": ["deny-record-malformed-outcome-subject-digest"],
+    "latency-forwards-only": ["deny-list-not-applied-outcome-released"],
+    "signer-key-installed-only": [
+        "deny-signer-key-revoked-list-not-taken-up",
+        "deny-signer-key-revoked-list-not-taken-up-unreleased",
+    ],
 }
 
 
@@ -287,7 +298,9 @@ def test_every_wrong_reading_has_a_killing_case() -> None:
 @pytest.mark.parametrize("variant", sorted(KILLED_BY))
 def test_each_wrong_reading_changes_the_answer_of_its_cases(variant: str) -> None:
     for cid in KILLED_BY[variant]:
-        assert _verdict(cid, variant=frozenset({variant})) != EXPECTED[cid], (variant, cid)
+        answer = _verdict(cid, variant=frozenset({variant}))
+        assert answer["reason"] != reader.READER_FAULT, (variant, cid)
+        assert answer != EXPECTED[cid], (variant, cid)
 
 
 # ---- second reader -----------------------------------------------------------------------------
@@ -599,6 +612,7 @@ def _set(value: Any, path: JsonPath, new: Any) -> Any:
 
 def _answered(answer: dict[str, Any], where: Any) -> None:
     assert answer["decision"] in reader.EXIT_FOR, where
+    assert answer["reason"] != reader.READER_FAULT, where
     assert set(answer) == {"decision", "reason", "faces", "judgedLines", "namedWithoutDecision"}
 
 
@@ -666,9 +680,20 @@ def test_any_value_at_any_depth_of_the_opened_file_gets_an_answer(tmp_path: Path
 def test_a_missing_journal_file_gets_an_answer(tmp_path: Path) -> None:
     staged = _staged(tmp_path, CONTROL)
     (staged / "journal.jsonl").unlink()
-    _answered(reader.verify(staged / "trust.json"), "no journal")
-    (staged / "journal.jsonl").mkdir()
-    _answered(reader.verify(staged / "trust.json"), "a directory for a journal")
+    for where in ("no journal", "a directory for a journal"):
+        answer = reader.verify(staged / "trust.json")
+        _answered(answer, where)
+        assert (answer["decision"], answer["reason"]) == ("not_established", "journal_not_supplied")
+        assert (answer["judgedLines"], set(answer["faces"].values())) == (0, {"not_checked"})
+        (staged / "journal.jsonl").mkdir(exist_ok=True)
+
+
+def test_an_empty_chain_is_not_pinned(tmp_path: Path) -> None:
+    answer = _judge(tmp_path, CONTROL, lists=[])
+    assert (answer["decision"], answer["reason"]) == (
+        "not_established",
+        "revocation_chain_not_pinned",
+    )
 
 
 def test_the_command_line_always_prints_one_answer(
@@ -683,13 +708,41 @@ def test_the_command_line_always_prints_one_answer(
     def broken(*_: Any, **__: Any) -> dict[str, Any]:
         raise RuntimeError("a fault inside the reader")
 
-    monkeypatch.setattr(reader, "verify", broken)
+    monkeypatch.setattr(reader, "_verify", broken)
+    answer = reader.verify(trust)
+    assert (answer["decision"], answer["reason"]) == ("not_established", "reader_fault")
+    assert (answer["judgedLines"], set(answer["faces"].values())) == (0, {"not_checked"})
+    assert "reader_fault: RuntimeError" in capsys.readouterr().err
     assert reader.main([str(trust), "--json"]) == 2
     printed = json.loads(capsys.readouterr().out)
     assert (printed["decision"], printed["reason"]) == ("not_established", "reader_fault")
     assert set(printed["faces"].values()) == {"not_checked"}
     assert reader.main([str(trust)]) == 2
     assert capsys.readouterr().out.strip() == "not_established reader_fault"
+
+
+@pytest.mark.parametrize(
+    ("skip", "variant"),
+    [
+        (frozenset(), frozenset()),
+        (frozenset({"outcome_unbound"}), frozenset()),
+        (frozenset(), frozenset({"latency-unjudged"})),
+        (frozenset({"record_malformed"}), frozenset({"outcome-bound-by-action-id"})),
+    ],
+)
+def test_a_fault_under_a_skip_or_variant_is_a_reader_fault_never_allow(
+    monkeypatch: pytest.MonkeyPatch, skip: frozenset[str], variant: frozenset[str]
+) -> None:
+    """A fault inside the faces, with a check switched off or a wrong reading on, is still
+    not_established reader_fault: a crash is never an allow and never a variant's kill."""
+
+    def broken(*_: Any, **__: Any) -> Any:
+        raise KeyError("a fault inside a face")
+
+    monkeypatch.setattr(reader, "judge", broken)
+    answer = _verdict(CONTROL, skip=skip, variant=variant)
+    assert (answer["decision"], answer["reason"]) == ("not_established", "reader_fault")
+    assert set(answer["faces"].values()) == {"not_checked"}
 
 
 def test_a_cut_inside_any_line_never_reads_as_allow(tmp_path: Path) -> None:

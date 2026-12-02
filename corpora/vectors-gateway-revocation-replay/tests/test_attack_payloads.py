@@ -106,6 +106,50 @@ def test_the_command_line_prints_an_answer_for_the_top_apply_bound(tmp_path: Pat
     assert json.loads(run.stdout)["decision"] == "allow"
 
 
+_ISSUED = ("0001-01-01T00:00:00Z", "9999-12-31T23:59:58Z")
+_RECORDED = ("0001-01-01T00:00:00.000000Z", "9999-12-31T23:59:59.999999Z")
+
+
+def _micros(text: str) -> int:
+    """Microseconds from 0001-01-01 by integer arithmetic alone, as the test's own oracle."""
+    date, _, clock = text.rstrip("Z").partition("T")
+    year, month, day = (int(x) for x in date.split("-"))
+    hms, _, frac = clock.partition(".")
+    hour, minute, second = (int(x) for x in hms.split(":"))
+    days = sum(
+        366 if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0 else 365 for y in range(1, year)
+    )
+    leap = (year % 4 == 0 and year % 100 != 0) or year % 400 == 0
+    lengths = [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    days += sum(lengths[: month - 1]) + day - 1
+    seconds = ((days * 24 + hour) * 60 + minute) * 60 + second
+    return seconds * 1_000_000 + int(frac.ljust(6, "0"))
+
+
+@pytest.mark.parametrize("bound", [1, 2**31 - 1, 2**31, 2**53 - 1])
+@pytest.mark.parametrize("issued", _ISSUED)
+@pytest.mark.parametrize("recorded", _RECORDED)
+def test_every_apply_bound_and_calendar_end_compares_exactly(
+    tmp_path: Path, bound: int, issued: str, recorded: str
+) -> None:
+    """List 2 is never journalled; a forward and its released outcome stand at a calendar end.
+    The answer is deny list_not_applied exactly when the line is later than issuedAt plus the
+    bound, computed here by integer arithmetic, and allow otherwise."""
+    lists = gen.chain((issued, []), (issued, []))
+    w = gen.Writer("p-exact", lists=lists)
+    w.begin(1)
+    w.install(1)
+
+    def at(p: dict[str, Any]) -> None:
+        p["recorded_at"] = recorded
+
+    d = w.decision("call-01", ["agent-a"], edit=at)
+    w.outcome(d, "call-01", committed=1, edit=at)
+    late = _micros(recorded) > _micros(issued) + bound * 1_000_000
+    want = ("deny", "list_not_applied") if late else ("allow", reader.ALLOWED_REASON)
+    assert _said(_run(tmp_path, w, t=gen.trust(maxApplySeconds=bound))) == want
+
+
 # ---- an outcome bound by its digest and by its statement subject ----------------------------
 
 
