@@ -51,6 +51,35 @@ def _is_json_module(node: ast.expr, aliases: set[str]) -> bool:
     return isinstance(node, ast.Name) and node.id in aliases
 
 
+def _is_decode(func: ast.expr, module_names: set[str], function_names: set[str]) -> bool:
+    """Whether a call's callee decodes JSON: a ``json`` function, ``.raw_decode``, or a name
+    imported from ``json``."""
+    if isinstance(func, ast.Attribute):
+        if func.attr == "raw_decode":
+            return True
+        return _is_json_module(func.value, module_names) and func.attr in (
+            "load",
+            "loads",
+            "JSONDecoder",
+        )
+    return isinstance(func, ast.Name) and func.id in function_names
+
+
+def _is_covered(call: ast.Call, module_names: set[str], function_names: set[str]) -> bool:
+    """A decode call that is not a site of its own: the outer ``.raw_decode`` of
+    ``json.JSONDecoder().raw_decode(x)`` (its constructor call is the one site), or a deep copy
+    of a value this code made, ``json.loads(json.dumps(...))``."""
+    func = call.func
+    if (
+        isinstance(func, ast.Attribute)
+        and func.attr == "raw_decode"
+        and isinstance(func.value, ast.Call)
+        and _is_decode(func.value.func, module_names, function_names)
+    ):
+        return True
+    return bool(call.args) and ast.unparse(call.args[0]).startswith("json.dumps(")
+
+
 def lint_source(text: str, rel: str) -> tuple[list[str], set[tuple[str, str]]]:
     """The refused calls of one source as ``path:line in function``, and the (file,
     function) pairs of every call the allowlist could excuse."""
@@ -71,26 +100,18 @@ def lint_source(text: str, rel: str) -> tuple[list[str], set[tuple[str, str]]]:
             owner[node] = function.name
     refused: list[str] = []
     calls: set[tuple[str, str]] = set()
+
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
+        if not isinstance(node, ast.Call) or not _is_decode(
+            node.func, module_names, function_names
+        ):
             continue
-        func = node.func
-        decode = (
-            isinstance(func, ast.Attribute)
-            and (
-                (_is_json_module(func.value, module_names) and func.attr in (
-                    "load", "loads", "JSONDecoder"))
-                or func.attr == "raw_decode"
-            )
-        ) or (isinstance(func, ast.Name) and func.id in function_names)
-        if not decode:
+        if _is_covered(node, module_names, function_names):
             continue
-        if node.args and ast.unparse(node.args[0]).startswith("json.dumps("):
-            continue  # a deep copy of our own value
         name = owner.get(node, "<module>")
         calls.add((rel, name))
         if (rel, name) not in OWN_DECODER:
-            refused.append(f"{rel}:{node.lineno} in {name}")
+            refused.append(f"{rel}:{node.lineno}:{node.col_offset} in {name}")
     return refused, calls
 
 
@@ -125,6 +146,37 @@ def test_the_lint_refuses_each_fixture(fixture: str) -> None:
     path = FIXTURES / f"{fixture}.py"
     refused, _ = lint_source(path.read_text(encoding="utf-8"), f"fixtures/{fixture}.py")
     assert len(refused) == 1, refused
+
+
+@pytest.mark.parametrize(
+    "fixture",
+    sorted(p.stem for p in FIXTURES.glob("*.py")),
+)
+def test_no_fixture_reports_a_site_twice(fixture: str) -> None:
+    path = FIXTURES / f"{fixture}.py"
+    refused, _ = lint_source(path.read_text(encoding="utf-8"), f"fixtures/{fixture}.py")
+    assert len(refused) == len(set(refused)), refused
+
+
+def test_the_real_package_reports_no_site_twice() -> None:
+    found: list[str] = []
+    for source in _package_sources():
+        rel = source.relative_to(REPO).as_posix()
+        found += lint_source(source.read_text(encoding="utf-8"), rel)[0]
+    assert len(found) == len(set(found)), found
+
+
+def test_a_decoder_built_then_called_is_two_sites_and_nested_decodes_are_two() -> None:
+    source = (
+        "import json\n"
+        "d = json.JSONDecoder()\n"
+        "def f(t):\n"
+        "    return d.raw_decode(t)\n"
+        "def g(t):\n"
+        "    return json.loads(json.loads(t))\n"
+    )
+    refused, _ = lint_source(source, "x.py")
+    assert len(refused) == len(set(refused)) == 4, refused
 
 
 def test_the_lint_admits_a_deep_copy_of_our_own_value() -> None:
