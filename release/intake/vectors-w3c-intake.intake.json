@@ -246,7 +246,7 @@
       },
       "path": "corpora/vectors-w3c-intake/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "2d6ece030dc9f0eb5899ce7d1e2ce5ee3b800d50c6cc20468f56472a86561b81"
+      "sha256": "4b4b61daac9b0e23f270e9f77259eab65e25b1a2d37744ae2d4835d070174746"
     }
   ],
   "boundary": {
@@ -1744,7 +1744,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "31a8a0fa40638e5c03ca1708a25ffb99ba53204d3348055acee2c369019446d9"
+    "sha256": "d2e4680049152105b62ffabd505979e0716dd9ef86d3b8a741957d8f0c8be0ff"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
