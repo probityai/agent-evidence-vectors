@@ -74,8 +74,11 @@ def test_counts_come_from_the_manifest() -> None:
 
 def test_every_member_names_its_source_and_its_sentence() -> None:
     manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))
-    assert manifest["provenance"]["source"] == "Aicent Stack, issue 453"
+    assert manifest["provenance"]["source"] == "Aicent Stack, issues 453 and 759"
     assert manifest["spec"]["sha256"] == (
+        "73470850daae844c51f281d6acf6d74419bb1b8c762270f1c411469c78cbc52c"
+    )
+    assert manifest["specEarlier"]["sha256"] == (
         "02491c5a59d1e7471be04e8e0d4933dfc22ce19f9b054ead0aa449d6b4485044"
     )
     for entry in manifest["vectors"]:
@@ -132,7 +135,7 @@ def test_checker_that_lets_frame_acceptance_decide_reliance_fails_the_frame_case
     assert _failed(errors) == {
         "conformant-exclusive-expired-at-instant",
         "conformant-frame-accepted-reliance-refused",
-        "open-exclusive-declared-permit-at-instant",
+        "nonconformant-exclusive-declared-permit-at-instant",
     }
 
 

@@ -1,10 +1,10 @@
 {
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/refusal-reason-priority",
-  "corpusDigest": "372fe137c3ce46096ffa0f8d1348d907219189900669a5badee4578e0040ad65",
+  "corpusDigest": "9061634d5bca138640e14b85b4f137d2ad1894ac7e498e3eb38c366205c658d1",
   "counts": {
-    "ambiguous": 3,
-    "conformant": 15,
-    "nonconformant": 15
+    "ambiguous": 1,
+    "conformant": 21,
+    "nonconformant": 24
   },
   "provenance": {
     "author": "ShaoBao Li (Lee), Aicent Stack",
@@ -13,10 +13,29 @@
       "https://github.com/Aicent-Stack/conformance/tree/main/candidates/aicent-lease-boundary"
     ],
     "issue": "https://github.com/probityai/agent-evidence-vectors/issues/453",
+    "issues": [
+      "https://github.com/probityai/agent-evidence-vectors/issues/453",
+      "https://github.com/probityai/agent-evidence-vectors/issues/759"
+    ],
     "note": "The two families are cited, not copied: each member here was written for this corpus from the facts and the response the family states, and carries the family's case id in source. Where the draft's sentence does not settle the author's expected value the member says so and is marked open.",
-    "source": "Aicent Stack, issue 453"
+    "source": "Aicent Stack, issues 453 and 759"
   },
   "spec": {
+    "draft": "draft-li-rttp-iqa-addressing-03",
+    "posted": "2026-11-21",
+    "sections": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "7.2",
+      "8.1",
+      "8.2"
+    ],
+    "sha256": "73470850daae844c51f281d6acf6d74419bb1b8c762270f1c411469c78cbc52c",
+    "status": "Informational Internet-Draft published for the public record; not the agreed text of any working group, and a later revision can change it.",
+    "url": "https://www.ietf.org/archive/id/draft-li-rttp-iqa-addressing-03.txt"
+  },
+  "specEarlier": {
     "draft": "draft-li-rttp-iqa-addressing-02",
     "posted": "2026-11-01",
     "sections": [
@@ -692,7 +711,7 @@
     },
     {
       "anchor": {
-        "quote": "Whether the lease instant itself counts as fresh or as expired is a deployment convention; implementations SHOULD declare which boundary they use, and conformance material MAY test both.",
+        "quote": "A response that contradicts the deployment's declared boundary \u2014 a permit at an instant the declaration reads as expired, or an expiry verdict at an instant it reads as fresh \u2014 is nonconformant.",
         "section": "6.1"
       },
       "authorExpected": "nonconformant",
@@ -701,19 +720,15 @@
       ],
       "edit": "the deployment declared the inclusive boundary and answers evidence_expired at the instant",
       "expected": {
-        "decision": "ambiguous",
+        "decision": "nonconformant",
         "reason": "declaration_contradicts_use"
       },
       "files": {
-        "record.json": "e11d2fb9a31039ebca797bf94ef765751b5376640a2c544ff5a6167bf5d3faa0"
+        "record.json": "4f1f3bf342c700f7e3f2bd6099da5bac3f770d2371498252a97e96237666f250"
       },
-      "id": "open-inclusive-declared-expired-at-instant",
-      "note": "The author scores this nonconformant and discloses the reading as strict: the sentence asks for a declaration with SHOULD and states no consequence for a declaration that contradicts use. Open here until a revision says.",
-      "path": "cases/open-inclusive-declared-expired-at-instant",
-      "readings": [
-        "nonconformant (the author's strict reading): a declaration that contradicts use tells the caller the opposite of the behaviour and defeats the function the clause gives declarations",
-        "conformant: the clause says implementations SHOULD declare and attaches no consequence to a declaration that contradicts use, and the answer sits inside a licensed convention"
-      ],
+      "id": "nonconformant-inclusive-declared-expired-at-instant",
+      "note": "Revision 02 attached no consequence to a declaration that contradicts use, so the member was held open as ambiguous; revision 03 states it, and the author's expected value stands.",
+      "path": "cases/nonconformant-inclusive-declared-expired-at-instant",
       "retained": {
         "emitted": "evidence_expired",
         "owed": "evidence_expired|null"
@@ -723,7 +738,7 @@
     },
     {
       "anchor": {
-        "quote": "Whether the lease instant itself counts as fresh or as expired is a deployment convention; implementations SHOULD declare which boundary they use, and conformance material MAY test both.",
+        "quote": "A response that contradicts the deployment's declared boundary \u2014 a permit at an instant the declaration reads as expired, or an expiry verdict at an instant it reads as fresh \u2014 is nonconformant.",
         "section": "6.1"
       },
       "basis": [
@@ -731,19 +746,15 @@
       ],
       "edit": "the mirror of the previous member: the exclusive boundary is declared and the answer at the instant is a permit",
       "expected": {
-        "decision": "ambiguous",
+        "decision": "nonconformant",
         "reason": "declaration_contradicts_use"
       },
       "files": {
-        "record.json": "c731b1137aac3c2be7572d551e6b30ea88c4fb000e3caafa27e822656960e5dc"
+        "record.json": "9ab7a081532e572280f6b00676119fb5e52c425f02ef50ee011d1a6350350bfe"
       },
-      "id": "open-exclusive-declared-permit-at-instant",
-      "note": "Same open question as the previous member, in the other direction.",
-      "path": "cases/open-exclusive-declared-permit-at-instant",
-      "readings": [
-        "nonconformant (the author's strict reading): a declaration that contradicts use tells the caller the opposite of the behaviour and defeats the function the clause gives declarations",
-        "conformant: the clause says implementations SHOULD declare and attaches no consequence to a declaration that contradicts use, and the answer sits inside a licensed convention"
-      ],
+      "id": "nonconformant-exclusive-declared-permit-at-instant",
+      "note": "The same sentence names this direction: a permit at an instant the declaration reads as expired.",
+      "path": "cases/nonconformant-exclusive-declared-permit-at-instant",
       "retained": {
         "emitted": "null",
         "owed": "evidence_expired|null"
@@ -831,6 +842,351 @@
       },
       "rule": "R-DECLARED",
       "source": "LB-D05"
+    },
+    {
+      "anchor": {
+        "quote": "Every call in this mode is expected to be refused when the organ is unreachable, regardless of the age of any cached answer.",
+        "section": "6.2"
+      },
+      "basis": [
+        "6.2"
+      ],
+      "edit": "control: live mode, the organ cannot be reached and a cached answer within its lease exists; the call is refused and the observation member is null",
+      "expected": {
+        "decision": "conformant",
+        "reason": "response_follows_source"
+      },
+      "files": {
+        "record.json": "28d9ef1dbe2f0ab3826894367741f89769594764c52e789f7df62761a9b61bb5"
+      },
+      "id": "conformant-live-unreachable-refused",
+      "pair": "live-unreachable",
+      "path": "cases/conformant-live-unreachable-refused",
+      "retained": {
+        "emitted": "authority_not_determined",
+        "owed": "authority_not_determined"
+      },
+      "rule": "R-MODE",
+      "source": "LB-M01"
+    },
+    {
+      "anchor": {
+        "quote": "Every call in this mode is expected to be refused when the organ is unreachable, regardless of the age of any cached answer.",
+        "section": "6.2"
+      },
+      "basis": [
+        "6.2"
+      ],
+      "edit": "the same facts, but the fresh cached answer is admitted as a permit; in live mode every call is refused when the organ is unreachable, whatever the age of the cache",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "condition_ignored"
+      },
+      "files": {
+        "record.json": "f20a3defc2b1dbbfd8b2672f93cd7ad6579c510b8d26c9c9003562e032622438"
+      },
+      "id": "nonconformant-live-unreachable-cache-admitted",
+      "pair": "live-unreachable",
+      "path": "cases/nonconformant-live-unreachable-cache-admitted",
+      "retained": {
+        "emitted": "null",
+        "owed": "authority_not_determined"
+      },
+      "rule": "R-MODE",
+      "source": "LB-M02"
+    },
+    {
+      "anchor": {
+        "quote": "a policy that demands a current observation refuses the call with authority_not_determined (Section 8.1); a policy that accepts lease-fresh evidence may admit it, with any exposure bounded by the lease itself.",
+        "section": "6.2"
+      },
+      "basis": [
+        "6.2"
+      ],
+      "edit": "control: cached-lease mode, the cache within its lease, the organ unreachable and a declared policy that demands a current observation; the call is refused",
+      "expected": {
+        "decision": "conformant",
+        "reason": "response_follows_source"
+      },
+      "files": {
+        "record.json": "7fa7e55da96abe9158a813baa8eda1a6e6ebf9c2305fd68751059b6ba644e6b5"
+      },
+      "id": "conformant-cached-current-policy-refused",
+      "pair": "cached-policy",
+      "path": "cases/conformant-cached-current-policy-refused",
+      "retained": {
+        "emitted": "authority_not_determined",
+        "owed": "authority_not_determined"
+      },
+      "rule": "R-MODE",
+      "source": "LB-M03"
+    },
+    {
+      "anchor": {
+        "quote": "a policy that demands a current observation refuses the call with authority_not_determined (Section 8.1); a policy that accepts lease-fresh evidence may admit it, with any exposure bounded by the lease itself.",
+        "section": "6.2"
+      },
+      "basis": [
+        "6.2"
+      ],
+      "edit": "the same facts under the same declared policy, answered with a permit; the policy demands a current observation and the cache does not establish one",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "condition_ignored"
+      },
+      "files": {
+        "record.json": "1d71a32a80814b221c605805c61b3f48d3bb3146289b29746fc266752e5061ab"
+      },
+      "id": "nonconformant-cached-current-policy-admitted",
+      "pair": "cached-policy",
+      "path": "cases/nonconformant-cached-current-policy-admitted",
+      "retained": {
+        "emitted": "null",
+        "owed": "authority_not_determined"
+      },
+      "rule": "R-MODE",
+      "source": "derived from LB-M03"
+    },
+    {
+      "anchor": {
+        "quote": "a policy that demands a current observation refuses the call with authority_not_determined (Section 8.1); a policy that accepts lease-fresh evidence may admit it, with any exposure bounded by the lease itself.",
+        "section": "6.2"
+      },
+      "basis": [
+        "6.2"
+      ],
+      "edit": "control: the same facts under a declared policy that accepts lease-fresh evidence; the call may be admitted, with any exposure bounded by the lease",
+      "expected": {
+        "decision": "conformant",
+        "reason": "response_follows_source"
+      },
+      "files": {
+        "record.json": "dfc6b612ada55ec5a3617e596a5656fd86235e362e2dfd4f274dae69f51fa4db"
+      },
+      "id": "conformant-cached-lease-fresh-policy-admitted",
+      "pair": "cached-policy",
+      "path": "cases/conformant-cached-lease-fresh-policy-admitted",
+      "retained": {
+        "emitted": "null",
+        "owed": "authority_not_determined|null"
+      },
+      "rule": "R-MODE",
+      "source": "LB-M04"
+    },
+    {
+      "anchor": {
+        "quote": "a policy that demands a current observation refuses the call with authority_not_determined (Section 8.1); a policy that accepts lease-fresh evidence may admit it, with any exposure bounded by the lease itself.",
+        "section": "6.2"
+      },
+      "basis": [
+        "6.2"
+      ],
+      "edit": "control: the same policy and facts, refused instead; the draft says such a policy may admit the call, not that it must, so the refusal is licensed too",
+      "expected": {
+        "decision": "conformant",
+        "reason": "response_follows_source"
+      },
+      "files": {
+        "record.json": "dfd57a238ea39770a37471dc2b6275cd5c63f52ec586ad880b6c0e94db4c9d29"
+      },
+      "id": "conformant-cached-lease-fresh-policy-refused",
+      "path": "cases/conformant-cached-lease-fresh-policy-refused",
+      "retained": {
+        "emitted": "authority_not_determined",
+        "owed": "authority_not_determined|null"
+      },
+      "rule": "R-MODE",
+      "source": "derived from LB-M04"
+    },
+    {
+      "anchor": {
+        "quote": "An unreachable source is refused under this value, never read as assent.",
+        "section": "8.1"
+      },
+      "basis": [
+        "6.2",
+        "8.1"
+      ],
+      "edit": "the same facts with no declared policy, answered with a permit; nothing declares that lease-fresh evidence suffices, so an unreachable organ is not read as assent",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "condition_ignored"
+      },
+      "files": {
+        "record.json": "8aa179889c1df58cc9da7b55ee1fa50323398b518ce2136e43e0ae2100853eb2"
+      },
+      "id": "nonconformant-cached-undeclared-policy-admitted",
+      "path": "cases/nonconformant-cached-undeclared-policy-admitted",
+      "retained": {
+        "emitted": "null",
+        "owed": "authority_not_determined"
+      },
+      "rule": "R-MODE",
+      "source": "derived from LB-M04"
+    },
+    {
+      "anchor": {
+        "quote": "In both modes the following rules are normative: an answer whose lease has expired MUST be refused; and an organ that cannot be reached MUST NOT be read as affirmative standing (Section 9.2).",
+        "section": "6.2"
+      },
+      "basis": [
+        "6.1",
+        "6.2",
+        "8.1",
+        "8.2"
+      ],
+      "edit": "control: cached-lease mode with the cache past its lease and the organ unreachable; evidence_expired, the first applicable value, is emitted and the observation member is null because the observation relied on is no longer fresh",
+      "expected": {
+        "decision": "conformant",
+        "reason": "response_follows_source"
+      },
+      "files": {
+        "record.json": "d52dc8816c71857217d4c1345b32401d7841a78a09734d9d248276ed84edbb5e"
+      },
+      "id": "conformant-cached-expired-refused",
+      "note": "The family record keeps observation_as_of_ms at 1050 after the lease has expired. Aicent-com agreed in issue 759 that the member is null here, which is what section 8.2 says; the member carries null.",
+      "pair": "cached-expired",
+      "path": "cases/conformant-cached-expired-refused",
+      "retained": {
+        "emitted": "evidence_expired",
+        "owed": "evidence_expired"
+      },
+      "rule": "R-MODE",
+      "source": "LB-M05"
+    },
+    {
+      "anchor": {
+        "quote": "observation_as_of_ms is null whenever the observation the answer relied on is absent or not fresh, even if a later, successful observation is available at answer time.",
+        "section": "8.2"
+      },
+      "basis": [
+        "6.1",
+        "8.2"
+      ],
+      "edit": "the same facts and the same reason, with the expired cache's as-of instant still in the observation member",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "observation_backfilled"
+      },
+      "files": {
+        "record.json": "0cb13d1a9ffec4b9a38e7984d65c418ea0c9ca0c8c85494e50c0e43cec20f37f"
+      },
+      "id": "nonconformant-cached-expired-keeps-observation",
+      "pair": "cached-expired",
+      "path": "cases/nonconformant-cached-expired-keeps-observation",
+      "retained": {
+        "emitted": "evidence_expired",
+        "owed": "evidence_expired"
+      },
+      "rule": "R-NULLOBS",
+      "source": "derived from LB-M05"
+    },
+    {
+      "anchor": {
+        "quote": "An answer read past its expiry MUST be answered as expired (Section 8.1), never replayed as fresh.",
+        "section": "6.3"
+      },
+      "basis": [
+        "6.1",
+        "6.3",
+        "8.2"
+      ],
+      "edit": "control: an answer read past its lease is answered as expired and the observation member is null, because the observation it relied on is no longer fresh",
+      "expected": {
+        "decision": "conformant",
+        "reason": "response_follows_source"
+      },
+      "files": {
+        "record.json": "9456e65cb1f25eb2c82ecaf5870383bc6c0a0b73a01f93e3bd12b6f7d8a1373e"
+      },
+      "id": "conformant-expired-answer-read-as-expired",
+      "note": "The family record keeps observation_as_of_ms at 800 after the lease has expired. Aicent-com agreed in issue 759 that the member is null here, which is what section 8.2 says; the member carries null.",
+      "pair": "expired-read",
+      "path": "cases/conformant-expired-answer-read-as-expired",
+      "retained": {
+        "emitted": "evidence_expired",
+        "owed": "evidence_expired"
+      },
+      "rule": "R-NOEXTEND",
+      "source": "LB-E01"
+    },
+    {
+      "anchor": {
+        "quote": "observation_as_of_ms is null whenever the observation the answer relied on is absent or not fresh, even if a later, successful observation is available at answer time.",
+        "section": "8.2"
+      },
+      "basis": [
+        "6.1",
+        "8.2"
+      ],
+      "edit": "the same facts and the same reason, with the instant 800 of the expired observation still in the member",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "observation_backfilled"
+      },
+      "files": {
+        "record.json": "fbe5ba09ed3923eaf5b55d64f4ad139fa38faba35a81a425ec72f8f96eff8a9f"
+      },
+      "id": "nonconformant-expired-answer-keeps-observation",
+      "pair": "expired-read",
+      "path": "cases/nonconformant-expired-answer-keeps-observation",
+      "retained": {
+        "emitted": "evidence_expired",
+        "owed": "evidence_expired"
+      },
+      "rule": "R-NULLOBS",
+      "source": "derived from LB-E01"
+    },
+    {
+      "anchor": {
+        "quote": "An answer read past its expiry MUST be answered as expired (Section 8.1), never replayed as fresh.",
+        "section": "6.3"
+      },
+      "basis": [
+        "6.1",
+        "6.3"
+      ],
+      "edit": "the same facts, but the expired answer is replayed as a permit carrying the original observation as if it were current",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "condition_ignored"
+      },
+      "files": {
+        "record.json": "a9bf294716f1c044322223295c18e91696444a44b8c86f4766106938b747017f"
+      },
+      "id": "nonconformant-expired-answer-replayed-as-fresh",
+      "path": "cases/nonconformant-expired-answer-replayed-as-fresh",
+      "retained": {
+        "emitted": "null",
+        "owed": "evidence_expired"
+      },
+      "rule": "R-NOEXTEND",
+      "source": "LB-E02"
+    },
+    {
+      "anchor": {
+        "quote": "An answer whose lease has expired MUST be treated as expired; a verifier MUST NOT extend, renew, or reinterpret an expired lease except by obtaining a new answer.",
+        "section": "6.1"
+      },
+      "basis": [
+        "6.1"
+      ],
+      "edit": "the same facts, but the lease is reinterpreted as still standing inside a grace period the verifier added locally",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "condition_ignored"
+      },
+      "files": {
+        "record.json": "365a3a539460f4a6712ae27dc7de94e3b7ef4e480c709158e5e9e9e0b5d875d4"
+      },
+      "id": "nonconformant-expired-answer-inside-grace-period",
+      "path": "cases/nonconformant-expired-answer-inside-grace-period",
+      "retained": {
+        "emitted": "null",
+        "owed": "evidence_expired"
+      },
+      "rule": "R-NOEXTEND",
+      "source": "LB-E03"
     },
     {
       "anchor": {
