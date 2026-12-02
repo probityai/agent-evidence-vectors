@@ -52,7 +52,6 @@ import sys
 from collections.abc import Callable, Iterator
 from typing import Any
 
-from agent_evidence_vectors import strictjson
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -62,7 +61,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "packaging"))
 
 import run_vectors  # noqa: E402,F401  (the reader resolves the rail's Ed25519 through it)
-from agent_evidence_vectors import auditrecord  # noqa: E402
+from agent_evidence_vectors import auditrecord, strictjson  # noqa: E402
 from canonical import canonical_bytes  # noqa: E402
 
 
