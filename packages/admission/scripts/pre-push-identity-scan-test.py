@@ -874,10 +874,14 @@ def _wide_walk_failure() -> str | None:
     row: list[object] = [0] * 1_000_000
     row[-1] = "last"
     document = _nest(row, 899)
+    started = time.monotonic()
     got = list(decoding._json_strings(document, "$"))
+    elapsed = time.monotonic() - started
     want = [("$" + "[0]" * 899 + "[999999]", "last")]
     if got != want:
         return f"a million-wide row yielded {got[:2]}, not {want}"
+    if elapsed >= 30:
+        return f"the walk of a million-wide row took {elapsed:.0f}s, over the 30s bound"
     peak = _peak_bytes(_exhaust, document)
     if peak >= WALK_PEAK_BYTES:
         return f"the walk of a million-wide row held {peak >> 20} MiB at once"
