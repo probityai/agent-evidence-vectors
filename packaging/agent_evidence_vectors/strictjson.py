@@ -37,6 +37,17 @@ nesting past the same depth, an integer past the same length and a number that o
 double (``encoding/json`` with ``UseNumber`` keeps ``1e400`` as text and would not), and
 ``strictDecode`` there refuses a repeated member. One table,
 ``corpusreaders/testdata/strict-json-profile.json``, holds both readers to the same answers.
+
+The Go lint ``strictdecode_lint_internal_test.go`` refuses any Go decode outside
+``strictjson.go``; ``tests/test_strict_json_readers.py`` refuses a Python ``json.loads`` that
+passes neither this module nor both refusal hooks. A reader's own rules stay its own: number
+hooks run before the profile's number refusals, an object hook names a repeated member under
+the reader's own refusal, and ``exempt`` leaves the repeats inside one top-level member to a
+later rule of the reader (Go's ``strictDecodeExcept`` and ``strictDecodeExempt``).
+A corpus parser that owns its number domain in json's parse hooks, with a lenient sweep that
+admits an overflowing literal (``corpora/vectors-agent-decision/canonical.py``), is outside
+this module, and its Go twin reads a token stream that leaves the number literals to it
+(``newStrictTokenStreamOwnNumbers``).
 """
 
 from __future__ import annotations
