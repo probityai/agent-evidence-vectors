@@ -647,6 +647,25 @@ def _nested_document_cases() -> tuple[int, list[str]]:
     return len(labels), bad
 
 
+def _deepest_parsed_depth() -> int:
+    """The deepest array nest the JSON parser accepts, from past the recursion limit down.
+
+    A nest deeper than the interpreter's recursion limit is the one a recursive
+    walk cannot survive, so it is tried first and the depth falls by 100 until
+    the parser takes it. The floor of 700 is the depth the first version of
+    this case used; it must always parse.
+    """
+    depth = sys.getrecursionlimit() + 500
+    while depth > 700:
+        try:
+            json.loads("[" * depth + "]" * depth)
+        except RecursionError:
+            depth -= 100
+        else:
+            return depth
+    return 700
+
+
 def _cycle_guard_cases() -> tuple[int, list[str]]:
     """Assert the cycle guard: a self-referring document, and its mechanism."""
     bad: list[str] = []
@@ -692,9 +711,12 @@ def _cycle_guard_cases() -> tuple[int, list[str]]:
     # A document nested hundreds of levels deep parses, and walking it used to
     # run out of Python frames, which crashed the scan of the whole push range
     # (a corpus vector of that depth did exactly this in CI). The host sits at
-    # the bottom, so a walk that gave up early would miss it.
+    # the bottom, so a walk that gave up early would miss it. The document is
+    # nested past the interpreter's recursion limit when its parser accepts that
+    # depth (3.12 and later keep the parser's own limit apart), because a
+    # shallower one is walked by a recursive generator without a crash.
     ran += 1
-    depth = 700
+    depth = _deepest_parsed_depth()
     deep = "[" * depth + json.dumps(_envelope(_statement(FORBIDDEN_URI))) + "]" * depth
     try:
         layers = scan.views(deep)
