@@ -1,0 +1,591 @@
+{
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/rttp-route-shard",
+  "corpusDigest": "13a16d96e2e26797d0b801930d24c6cafcdb8c43fb607288fcaec6e81d07683b",
+  "counts": {
+    "conformant": 11,
+    "nonconformant": 11
+  },
+  "provenance": {
+    "author": "ShaoBao Li (Lee), Aicent Stack",
+    "families": [
+      "https://github.com/Aicent-Stack/conformance/tree/main/candidates/aicent-route-shard"
+    ],
+    "issue": "https://github.com/probityai/agent-evidence-vectors/issues/760",
+    "note": "The family is cited, not copied: each member here was written for this corpus from the authority and the outcome the family states, and carries the family's case id in source. The two A-label members rest on the author's reading in issue 760 of 1 December 2026; the two members marked own are written here.",
+    "source": "Aicent Stack, issue 760"
+  },
+  "spec": {
+    "alsoCheckedAgainst": {
+      "draft": "draft-li-rttp-iqa-addressing-03",
+      "note": "every sentence quoted below reads the same in -03",
+      "sha256": "73470850daae844c51f281d6acf6d74419bb1b8c762270f1c411469c78cbc52c"
+    },
+    "draft": "draft-li-rttp-iqa-addressing-02",
+    "posted": "2026-11-01",
+    "sections": [
+      "4.2",
+      "4.4",
+      "7.2.1",
+      "9.1",
+      "13"
+    ],
+    "sha256": "02491c5a59d1e7471be04e8e0d4933dfc22ce19f9b054ead0aa449d6b4485044",
+    "status": "Informational Internet-Draft published for the public record; not the agreed text of any working group, and a later revision can change it.",
+    "url": "https://www.ietf.org/archive/id/draft-li-rttp-iqa-addressing-02.txt"
+  },
+  "suite": "rttp-route-shard/v1",
+  "synthetic": true,
+  "vectors": [
+    {
+      "anchor": {
+        "quote": "ROUTE_SHARD = SHA-256(ASCII(authority))[0:16] = 557c8154d3780cb78cc5fa1bd72b331c",
+        "section": "7.2.1"
+      },
+      "basis": [
+        "7.2.1"
+      ],
+      "edit": "the example authority of section 4.1 derives the address section 7.2.1 prints",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "8637e4b7870f8cd3df9071e7483ba1c2059566b4082ea183d0c4357789993794"
+      },
+      "id": "conformant-section-4-1-example-derives-the-published-address",
+      "path": "cases/conformant-section-4-1-example-derives-the-published-address",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "557c8154d3780cb78cc5fa1bd72b331c"
+      },
+      "rule": "R-SHARD",
+      "source": "aicent-route-shard RS-D01"
+    },
+    {
+      "anchor": {
+        "quote": "ROUTE_SHARD = SHA-256(ASCII(canonical_authority))[0:16]",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "an authority whose intent segment is a name derives deterministically",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "9ee85afd919467b69a9f16332abb71fd24be050fe2c58b3c7bb7e6f059118020"
+      },
+      "id": "conformant-name-intent-authority-derives",
+      "path": "cases/conformant-name-intent-authority-derives",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "1c9a4d9520e1a823ad60a7b367a33b8a"
+      },
+      "rule": "R-SHARD",
+      "source": "aicent-route-shard RS-D02"
+    },
+    {
+      "anchor": {
+        "quote": "ROUTE_SHARD = SHA-256(ASCII(canonical_authority))[0:16]",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "an authority of digits and hyphens derives deterministically",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "185232b3686b59c514f7b8435f4e6db0ff414f22ef7239a4cada6d1b9ebbc878"
+      },
+      "id": "conformant-digits-and-hyphens-authority-derives",
+      "path": "cases/conformant-digits-and-hyphens-authority-derives",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "4db4cc93f4c9db93270853ddaa22f2e2"
+      },
+      "rule": "R-SHARD",
+      "source": "aicent-route-shard RS-D03"
+    },
+    {
+      "anchor": {
+        "quote": "The authority only: the scheme name, \"//\" and any action are excluded.",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "two actions on one authority hash the authority alone and yield one address",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "00c4f55dc76dcb6391d835fa81eab0c5776a2be953fb750543eed3cd1bc1450d"
+      },
+      "id": "conformant-two-actions-one-address",
+      "path": "cases/conformant-two-actions-one-address",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "557c8154d3780cb78cc5fa1bd72b331c|557c8154d3780cb78cc5fa1bd72b331c"
+      },
+      "rule": "R-ACTION-INDEPENDENT",
+      "source": "aicent-route-shard RS-B01"
+    },
+    {
+      "anchor": {
+        "quote": "The authority only: the scheme name, \"//\" and any action are excluded.",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "the action is hashed with the authority, so one subject gets two addresses",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "derivation_input_not_authority"
+      },
+      "files": {
+        "record.json": "fa646d2aafe9d36e139ad35dc04c82587c36e44f04516f717136bdccb8481e3d"
+      },
+      "id": "nonconformant-action-included-splits-one-subject",
+      "path": "cases/nonconformant-action-included-splits-one-subject",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "437e89b8d2c646e01f96ff9c84461704|05ae097d48811656ca42dba96ed89a2e"
+      },
+      "rule": "R-ACTION-INDEPENDENT",
+      "source": "aicent-route-shard RS-B02"
+    },
+    {
+      "anchor": {
+        "quote": "The authority only: the scheme name, \"//\" and any action are excluded.",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "the bare authority is hashed and matches the published address",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "11dbdcb31fe6b57c0975f297eec2dc524c110ecd6b4e2e98f3752e29156af3a9"
+      },
+      "id": "conformant-bare-authority-derivation",
+      "path": "cases/conformant-bare-authority-derivation",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "557c8154d3780cb78cc5fa1bd72b331c"
+      },
+      "rule": "R-AUTHORITY-ONLY",
+      "source": "aicent-route-shard RS-B03"
+    },
+    {
+      "anchor": {
+        "quote": "The authority only: the scheme name, \"//\" and any action are excluded.",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "the whole URI, scheme and action included, is hashed",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "derivation_input_not_authority"
+      },
+      "files": {
+        "record.json": "a3beef9a24f973f78e0702c0fd77395fabf1bd21f358b6a76f75f143e3690913"
+      },
+      "id": "nonconformant-whole-uri-hashed",
+      "path": "cases/nonconformant-whole-uri-hashed",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "437e89b8d2c646e01f96ff9c84461704"
+      },
+      "rule": "R-AUTHORITY-ONLY",
+      "source": "aicent-route-shard RS-B04"
+    },
+    {
+      "anchor": {
+        "quote": "canonical_authority = intent \".\" pillar \".\" root (lowercase, US-ASCII)",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "an uppercase authority is invalid input and is refused, not normalised",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "dfb635a33d5a52e7c304ebdfafd2b05f6426b901538a1f6ab72225f23c7acee4"
+      },
+      "id": "conformant-uppercase-authority-refused",
+      "path": "cases/conformant-uppercase-authority-refused",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "refused"
+      },
+      "rule": "R-CANONICAL-FORM",
+      "source": "aicent-route-shard RS-B05"
+    },
+    {
+      "anchor": {
+        "quote": "canonical_authority = intent \".\" pillar \".\" root (lowercase, US-ASCII)",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "the uppercase authority is lowercased before hashing, so two strings share one address",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "noncanonical_authority_derived"
+      },
+      "files": {
+        "record.json": "8694769c2ba80c01b377b38ab2f48dc778e691b21b595e10760adb0bad262a89"
+      },
+      "id": "nonconformant-uppercase-lowercased-before-hashing",
+      "path": "cases/nonconformant-uppercase-lowercased-before-hashing",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "557c8154d3780cb78cc5fa1bd72b331c"
+      },
+      "rule": "R-CANONICAL-FORM",
+      "source": "aicent-route-shard RS-B06"
+    },
+    {
+      "anchor": {
+        "quote": "canonical_authority = intent \".\" pillar \".\" root (lowercase, US-ASCII)",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "a non-ASCII authority is refused",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "5376cf77deef0da7e27fb5575ae76880876075af712397e67af002de06c76ba1"
+      },
+      "id": "conformant-non-ascii-authority-refused",
+      "path": "cases/conformant-non-ascii-authority-refused",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "refused"
+      },
+      "rule": "R-CANONICAL-FORM",
+      "source": "aicent-route-shard RS-B07"
+    },
+    {
+      "anchor": {
+        "quote": "canonical_authority = intent \".\" pillar \".\" root (lowercase, US-ASCII)",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "the non-ASCII authority is hashed as UTF-8 instead of being refused",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "noncanonical_authority_derived"
+      },
+      "files": {
+        "record.json": "566f7170a523c69d70ea2b93333ea5093be0b4c057d9da8a5f20a4480d3c1b80"
+      },
+      "id": "nonconformant-non-ascii-authority-coerced",
+      "path": "cases/nonconformant-non-ascii-authority-coerced",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "037e28922de2ff474e621313cd68be62"
+      },
+      "rule": "R-CANONICAL-FORM",
+      "source": "aicent-route-shard RS-B08"
+    },
+    {
+      "anchor": {
+        "quote": "canonical_authority = intent \".\" pillar \".\" root (lowercase, US-ASCII)",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "an A-label typed as given is an ordinary lowercase ASCII authority and derives an address; this is the pair member beside RS-B07",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "097d2d3e974efd25286803298d89d0120b85a3ed83f2f0bc91251e564ceb6b70"
+      },
+      "id": "conformant-a-label-typed-directly",
+      "path": "cases/conformant-a-label-typed-directly",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "11673c288c29a423e6c52b7214546b49"
+      },
+      "rule": "R-A-LABEL",
+      "source": "issue 760, Aicent-com, 1 Dec 2026"
+    },
+    {
+      "anchor": {
+        "quote": "a client MUST NOT map a Unicode label to its ASCII form (for example, by case folding or by applying an IDNA-style transformation) in order to accept it",
+        "section": "13"
+      },
+      "basis": [
+        "13"
+      ],
+      "edit": "the Unicode label is mapped to its A-label to get an address, the transformation section 13 forbids as a way to accept it",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "unicode_label_mapped"
+      },
+      "files": {
+        "record.json": "583bc6cd08b298e92d03f818b4f5a53580fde0848861f7e831963cbdd73859c8"
+      },
+      "id": "nonconformant-unicode-label-mapped-to-a-label",
+      "path": "cases/nonconformant-unicode-label-mapped-to-a-label",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "11673c288c29a423e6c52b7214546b49"
+      },
+      "rule": "R-A-LABEL",
+      "source": "issue 760, Aicent-com, 1 Dec 2026"
+    },
+    {
+      "anchor": {
+        "quote": "canonical_authority = intent \".\" pillar \".\" root (lowercase, US-ASCII)",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "the client refuses every A-label, which would turn the derivation into a provenance test the draft does not define; own member, the other reading the question in issue 760 offered",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "canonical_authority_refused"
+      },
+      "files": {
+        "record.json": "409ad2fa5382de4797a1581e5df9f8cc5f43cff12c2b1bb1af92162e4cb56912"
+      },
+      "id": "nonconformant-a-label-typed-directly-refused",
+      "path": "cases/nonconformant-a-label-typed-directly-refused",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "refused"
+      },
+      "rule": "R-A-LABEL",
+      "source": "own, issue 760"
+    },
+    {
+      "anchor": {
+        "quote": "canonical_authority = intent \".\" pillar \".\" root (lowercase, US-ASCII)",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "only the intent segment is hashed; the pillar and root take no part",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "derivation_input_not_authority"
+      },
+      "files": {
+        "record.json": "563952149797995f0e5e10d650d6730e68e01dbd0fc4d910bfca11f5b1b17a60"
+      },
+      "id": "nonconformant-intent-segment-alone-hashed",
+      "path": "cases/nonconformant-intent-segment-alone-hashed",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "24a1c6f17abb7f9041edeb8db20ea7ac"
+      },
+      "rule": "R-FULL-AUTHORITY",
+      "source": "aicent-route-shard RS-B09"
+    },
+    {
+      "anchor": {
+        "quote": "canonical_authority = intent \".\" pillar \".\" root (lowercase, US-ASCII)",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "the same facts with the full authority hashed",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "4b73f57d2263346bab78f9d9d72d4f813af42510db40cbdff7255945d2b95b0e"
+      },
+      "id": "conformant-full-authority-hashed",
+      "path": "cases/conformant-full-authority-hashed",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "557c8154d3780cb78cc5fa1bd72b331c"
+      },
+      "rule": "R-FULL-AUTHORITY",
+      "source": "aicent-route-shard RS-B10"
+    },
+    {
+      "anchor": {
+        "quote": "ROUTE_SHARD = SHA-256(ASCII(canonical_authority))[0:16]",
+        "section": "4.4"
+      },
+      "basis": [
+        "4.4"
+      ],
+      "edit": "the address keeps 8 octets of the digest, not 16; own member for the wrong truncation mutant of the family's mutate.py",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "route_shard_wrong"
+      },
+      "files": {
+        "record.json": "e41a9eae5025e26146c00665cde45ccd86ff5a16a8072b6bc92d172f58c2984b"
+      },
+      "id": "nonconformant-shard-truncated-to-8-octets",
+      "path": "cases/nonconformant-shard-truncated-to-8-octets",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "557c8154d3780cb7"
+      },
+      "rule": "R-SHARD",
+      "source": "own, aicent-route-shard mutate.py"
+    },
+    {
+      "anchor": {
+        "quote": "They are display conveniences over the full hash forms and MUST NOT be used as the sole identifier of a subject (Sections 4.1 and 5.1).",
+        "section": "9.1"
+      },
+      "basis": [
+        "9.1"
+      ],
+      "edit": "two authorities that share an intent segment yield two addresses; a spot check, not a collision search",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "03bbc423660b0848ec0790af16e754fde5df7b60240f05684d67273fee777924"
+      },
+      "id": "conformant-distinct-authorities-distinct-addresses",
+      "path": "cases/conformant-distinct-authorities-distinct-addresses",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "557c8154d3780cb78cc5fa1bd72b331c|06278af7186267d679dfd2192d64ff51"
+      },
+      "rule": "R-DISTINCT-AUTHORITIES",
+      "source": "aicent-route-shard RS-B11"
+    },
+    {
+      "anchor": {
+        "quote": "They are display conveniences over the full hash forms and MUST NOT be used as the sole identifier of a subject (Sections 4.1 and 5.1).",
+        "section": "9.1"
+      },
+      "basis": [
+        "9.1"
+      ],
+      "edit": "the 8-hex display form is the only identifier, so two subjects read as one",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "display_form_sole_identifier"
+      },
+      "files": {
+        "record.json": "f80463c38b639fa31ff985db7897173e7584fa01e172b5ff55d19a500ead2947"
+      },
+      "id": "nonconformant-display-form-sole-identifier",
+      "path": "cases/nonconformant-display-form-sole-identifier",
+      "retained": {
+        "identifier": "display_form",
+        "shards": "557c8154d3780cb78cc5fa1bd72b331c|06278af7186267d679dfd2192d64ff51"
+      },
+      "rule": "R-DISTINCT-AUTHORITIES",
+      "source": "aicent-route-shard RS-B12"
+    },
+    {
+      "anchor": {
+        "quote": "They are display conveniences over the full hash forms and MUST NOT be used as the sole identifier of a subject (Sections 4.1 and 5.1).",
+        "section": "9.1"
+      },
+      "basis": [
+        "9.1"
+      ],
+      "edit": "the display form is shown as a convenience over the full hash form",
+      "expected": {
+        "decision": "conformant",
+        "reason": "derivation_follows_source"
+      },
+      "files": {
+        "record.json": "55274a098ef25759cdeffad302f7caa780c1597d4dae6227cdf32fb15afea311"
+      },
+      "id": "conformant-display-form-beside-the-full-hash",
+      "path": "cases/conformant-display-form-beside-the-full-hash",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "557c8154d3780cb78cc5fa1bd72b331c|06278af7186267d679dfd2192d64ff51"
+      },
+      "rule": "R-DISTINCT-AUTHORITIES",
+      "source": "aicent-route-shard RS-B13"
+    },
+    {
+      "anchor": {
+        "quote": "The record names the contract it is written against, as every record of this repository's decision corpora does.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the record names no contract",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "contract_id_missing"
+      },
+      "files": {
+        "record.json": "ef05646b8b147711932ad6dd90eb33505dee085b923099904ecbcdfbb20179db"
+      },
+      "id": "nonconformant-contract-id-missing",
+      "path": "cases/nonconformant-contract-id-missing",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "557c8154d3780cb78cc5fa1bd72b331c"
+      },
+      "rule": "envelope",
+      "source": "envelope"
+    },
+    {
+      "anchor": {
+        "quote": "The record names the contract it is written against, as every record of this repository's decision corpora does.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the record names a contract version that does not exist",
+      "expected": {
+        "decision": "nonconformant",
+        "reason": "contract_id_unknown"
+      },
+      "files": {
+        "record.json": "5ff481b609a40f6c02e1a5932eadde69b0e0abf2b84d0d3dbec5a4d37f6f5414"
+      },
+      "id": "nonconformant-contract-id-unknown",
+      "path": "cases/nonconformant-contract-id-unknown",
+      "retained": {
+        "identifier": "full_hash",
+        "shards": "557c8154d3780cb78cc5fa1bd72b331c"
+      },
+      "rule": "envelope",
+      "source": "envelope"
+    }
+  ],
+  "verifierContract": "verifier record.json --json; exit 0 conformant, 1 nonconformant"
+}

@@ -1,0 +1,13 @@
+{
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/rttp-route-shard",
+  "derivations": [
+    {
+      "input": "f3b2a1c4.pillar.example",
+      "path": "typed",
+      "presented": "f3b2a1c4.pillar.example",
+      "refused": false,
+      "routeShard": "557c8154d3780cb78cc5fa1bd72b331c"
+    }
+  ],
+  "recordId": "record-conformant-section-4-1-example-derives-the-published-address"
+}
