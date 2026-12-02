@@ -190,7 +190,10 @@ class TypeConfusionTests(unittest.TestCase):
 
 class RetainedTests(unittest.TestCase):
     def dated(self, bundle: dict[str, Any]) -> tuple[str, list[str], str, list[str]]:
-        report, dating = auditrecord.verify_retained(json.dumps(bundle).encode(), POLICY, HEADS)
+        return self.dated_raw(json.dumps(bundle).encode())
+
+    def dated_raw(self, raw: bytes) -> tuple[str, list[str], str, list[str]]:
+        report, dating = auditrecord.verify_retained(raw, POLICY, HEADS)
         return report.verdict, report.codes, dating.entry, dating.codes
 
     def test_any_anchor_within_in_range_is_read_exactly(self) -> None:
@@ -226,14 +229,21 @@ class RetainedTests(unittest.TestCase):
                 self.assertEqual((verdict, codes), ("malformed", ["signature-invalid"]))
                 self.assertIn(entry, ("well-formed", "malformed"))
 
-    def test_a_deep_or_unwritable_envelope_is_judged(self) -> None:
-        bundle = json.loads(member("R1"))
-        bundle["envelope"]["deep"] = json.loads('{"a":' * 900 + "1" + "}" * 900)
+    def test_a_retained_file_outside_the_profile_is_unreadable(self) -> None:
+        """The retained file is read under the JSON profile of Section 4.1 (I-JSON, which
+        admits no lone surrogate, and nesting bounded at 128), so a file that breaks it is
+        unreadable as a whole, whichever of the envelope or the entry carries the break.
+        corpusreaders/auditrecord_hostile_test.go holds the Go reader to the same answers."""
         unreadable = ("malformed", ["retained-unreadable"], "malformed", ["retained-unreadable"])
-        self.assertEqual(self.dated(bundle), unreadable)
-        bundle = json.loads(member("R1"))
-        bundle["envelope"]["note"] = "\ud800"
-        self.assertEqual(self.dated(bundle)[2:], ("malformed", ["value-not-representable"]))
+        deep = json.loads('{"a":' * 900 + "1" + "}" * 900)
+        for part in ("envelope", "retention"):
+            for name, value in (("deep", deep), ("note", "\ud800"), ("\udc00", 1)):
+                bundle = json.loads(member("R1"))
+                bundle[part][name] = value
+                self.assertEqual(self.dated(bundle), unreadable, (part, name))
+        # the same half pair written as raw bytes, which no UTF-8 text carries
+        raw = member("R1").replace(b'"', b'"\xed\xa0\x80', 1)
+        self.assertEqual(self.dated_raw(raw), unreadable)
 
 
 if __name__ == "__main__":
