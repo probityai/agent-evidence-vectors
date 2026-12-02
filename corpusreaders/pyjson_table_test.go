@@ -117,7 +117,7 @@ func TestPythonCompactJSONAgreesWithTheSharedTable(t *testing.T) {
 				t.Errorf("%s: no %s cell", c.Name, column)
 				continue
 			}
-			value, err := decodeJSONNumbers([]byte(c.Doc))
+			value, err := decodeTableDocument(c.Doc)
 			if err != nil {
 				t.Fatalf("%s: the document does not decode: %v", c.Name, err)
 			}
@@ -170,4 +170,17 @@ func TestNumberTruthAgreesWithTheSharedTable(t *testing.T) {
 			t.Errorf("%s: the cross-run record reader's falsiness test says %t, CPython says %t", row.Token, got, row.Falsy)
 		}
 	}
+}
+
+// decodeTableDocument reads a table document with numbers kept as json.Number and
+// without the strict profile. The table holds the encoders, whose own refusals (a
+// float, a number that is not finite) guard values a reader assembled some other
+// way; a strict reader refuses such a document before any encoder sees it, which
+// testdata/strict-json-profile.json holds.
+func decodeTableDocument(doc string) (any, error) {
+	dec := json.NewDecoder(strings.NewReader(doc))
+	dec.UseNumber()
+	var value any
+	err := dec.Decode(&value)
+	return value, err
 }

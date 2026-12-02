@@ -189,5 +189,5 @@ def judge(step: dict[str, Any], skip: frozenset[str] = frozenset()) -> dict[str,
 
 def verify(case_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
     """Judge one case directory's ``case.json``."""
-    case = strictjson.loads(case_path.read_text(encoding="utf-8"))
+    case = strictjson.load_path(case_path)
     return judge(case.get("step"), skip)

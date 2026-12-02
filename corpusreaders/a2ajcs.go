@@ -179,7 +179,7 @@ func a2aAnswer(target string, text []byte) ([]byte, error) {
 	if err := dec.Decode(&value); err != nil {
 		return nil, errA2ARefused
 	}
-	if err := refuseRepeatedMembers(text); err != nil {
+	if err := strictCheck(text); err != nil {
 		return nil, errA2ARefused
 	}
 	if card, ok := value.(map[string]any); ok && target == "card-signing-input" {

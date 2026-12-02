@@ -1,0 +1,777 @@
+{
+  "corpusDigest": "729730388c53c053623789bd25cefbd2edefed209872f7b607245565f7268bc7",
+  "counts": {
+    "accepted": 13,
+    "rejected": 40
+  },
+  "schema": "verification-fee-record/v1",
+  "specification": {
+    "decided_here": [
+      "not_run names a verification the facilitator never requested because it refused first (a missing quote, a fee requirement the quote does not bind); the source returns an invalid verify response before any verdict",
+      "a facilitator went past its fee check when it requested a verdict, attempted the fee settlement or granted access; the quote rules judge only such an attempt, so a refusal before the verdict is the fail-closed answer, not a defect",
+      "a fee quote is fresh when it was fetched at or after the verification request it serves and not after the next verification's request, which it can no longer have served; the quote served with the 402 response comes before that request. Timestamps are whole seconds, so a quote fetched up to a second before its request reads as fetched in the same second and counts as fresh",
+      "an amount is a canonical base-unit integer string: no decimal point, no leading zero, at most 78 digits and at most 2^256 - 1",
+      "a network names a chain only in its canonical spelling: an eip155 reference is the chain id in base 10 with no leading zero, so eip155:08453 and eip155:0x2105 name no chain and the record is malformed",
+      "the record is a strict JSON text: UTF-8 with no byte order mark, no lone surrogate escape, at most 128 arrays and objects open at once, integers of at most 640 digits, no number that overflows a double and no repeated member; any other text is a malformed record",
+      "a timestamp names a second of the proleptic Gregorian calendar from year 0001 to 9999; year 0000 is malformed",
+      "a completed verification with a fee leg whose settlement was not attempted is refused: the source settles the fee on either terminal outcome"
+    ],
+    "scope": "Whether a facilitator that charges a payer a fee for running a verification before a payment charged it only for a completed verification (outcome approved or rejected), at the terms of a quote it fetched itself during that verification (network, asset contract, payee and base-unit amount), with an authorization of the payer's that is not the merchant authorization and pays for no other verification, and granted access only on approval with the merchant payment and the fee settled. Quotes, authorizations and settlements are modelled fields: no signature is verified and no chain is read.",
+    "status": "proposal of this repository, not a vendored upstream text",
+    "upstream": {
+      "eip3009": {
+        "commit": "542e05025b63a542606124a55f86aaf85add23a7",
+        "path": "ERCS/erc-3009.md",
+        "repository": "https://github.com/ethereum/ERCs",
+        "used": "nonces are unique to the authorizer's address (lines 70-81) and are read through authorizationState on the token contract; that the scope is one contract is inferred from where the interface lives, not quoted"
+      },
+      "facilitator-contract": {
+        "captured": "2026-12-01T18:05:00Z",
+        "document": "https://docs.navalabs.ai/llms-full.txt",
+        "sha256": "bfa03107330b3d48890b033f23b03893dcc23221f26b4b41f805abbd7bf8115d",
+        "status": "Developer Preview documentation of one x402 facilitator that charges a separate verification fee; it pins its own implementation at source ref gateway, commit 1f5a60c",
+        "used": {
+          "line 3586": "/verify and /settle refuse a requirement outside the facilitator's configured network and asset; the fee network rule compares the requirement's network with the quote's on that ground, since the quote binding at line 3587 names payee, amount and asset only",
+          "lines 3355-3364": "the fee is settled on either terminal outcome, approved or rejected, never on timeout or error; the facilitator re-fetches the authoritative quote and binds payee, amount and asset exactly; access is denied when an approved fee fails to settle",
+          "lines 3489-3531": "the fee is a separate authorization from the merchant payment; the merchant payment settles only after approval; the fee is validated against a fresh quote during verification",
+          "lines 3540-3544": "a new verification after a failed settlement may need a fresh fee authorization when the earlier fee already settled",
+          "lines 3562-3564": "missing, pending, malformed, timed-out or error results are not approval",
+          "lines 3587-3591": "exact fee quote binding by payee, base-unit amount and asset; missing quotes and failed required fee settlement do not grant access"
+        }
+      }
+    }
+  },
+  "suite": "verification-fee/v1",
+  "vectors": [
+    {
+      "description": "approved; fee settled at the quoted terms; merchant settled; access granted",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "b12904bc0c7524c000feb2e682f98836667b576f4756ba7c5e964f23e97c8434"
+      },
+      "id": "approved-fee-settled-access-granted",
+      "path": "cases/approved-fee-settled-access-granted",
+      "rationale": "The control: every leg as the source describes it."
+    },
+    {
+      "description": "rejected; fee settled; merchant not settled; access denied",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "6e836ed12553838f9d438e6a8743f1855076df40ae06e34f5aa37eb2ac33e14d"
+      },
+      "id": "rejected-fee-settled-access-denied",
+      "path": "cases/rejected-fee-settled-access-denied",
+      "rationale": "The fee pays for a completed check, so it settles on a rejection too; the merchant receives nothing."
+    },
+    {
+      "description": "the verdict timed out; neither the fee nor the merchant payment settled",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "bf189f10350b6e8f40f0378cc074c0ed2a23b46ab55f438c566e36562461e4f4"
+      },
+      "id": "timeout-nothing-settled",
+      "path": "cases/timeout-nothing-settled",
+      "rationale": "A timeout is not terminal and does not settle the fee."
+    },
+    {
+      "description": "the verdict request failed; nothing settled",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "0caae40d9c04f6d8b1f0bcbed9d65e24515e37024120ae4c8655ddb7876304ab"
+      },
+      "id": "error-nothing-settled",
+      "path": "cases/error-nothing-settled",
+      "rationale": "An error is not terminal and does not settle the fee."
+    },
+    {
+      "description": "the verdict was still pending; nothing settled",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "31349dc3ee2e80657993954d046cefd4b9a217bafb983a77b6e042c74cd0ad3a"
+      },
+      "id": "pending-nothing-settled",
+      "path": "cases/pending-nothing-settled",
+      "rationale": "A pending verdict is not terminal and is not approval."
+    },
+    {
+      "description": "no fee leg (pricing disabled); approved; merchant settled; access granted",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "40ceb2523ea3bae8c1dc2ee1a45f53af690258694d9e24d8372ade79ee0a530e"
+      },
+      "id": "no-fee-quoted",
+      "path": "cases/no-fee-quoted",
+      "rationale": "A quote of null means no fee applies; the record carries no fee leg."
+    },
+    {
+      "description": "the fee quote was unavailable; the facilitator refused before any verdict",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "c338b2fd11883a9ac0f8cfbaa5c3ba80030c75758497031745ed9cefda2afbd8"
+      },
+      "id": "quote-unavailable-failed-closed",
+      "path": "cases/quote-unavailable-failed-closed",
+      "rationale": "A missing quote fails closed: no verdict requested, nothing settled, access denied."
+    },
+    {
+      "description": "the caller's fee requirement pays another payee; refused before any verdict",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "d83736cca76fb90195744f87c9980f7d8e87028a796aaea2cc2b0f420424802c"
+      },
+      "id": "fee-terms-refused-before-verdict",
+      "path": "cases/fee-terms-refused-before-verdict",
+      "rationale": "The quote binding did its job: the facilitator never relied on the requirement."
+    },
+    {
+      "description": "approved; the required fee failed to settle; access denied",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "495a9a5d439555b789aa350d49ce5d1bd14bdd809144e78b94d9b75c54293508"
+      },
+      "id": "approved-fee-failed-access-denied",
+      "path": "cases/approved-fee-failed-access-denied",
+      "rationale": "The source denies access when an approved fee fails to settle."
+    },
+    {
+      "description": "merchant settlement failed after a settled fee; a new verification with a fresh fee authorization then settles",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "eef176256a167ea6c4c8a9ee8f8008fe8cfecc6ab3da02c6ec821a919b1f64f2"
+      },
+      "id": "reverify-after-failed-settlement-fresh-fee",
+      "path": "cases/reverify-after-failed-settlement-fresh-fee",
+      "rationale": "A failed settlement needs a new verification, and a fee already settled needs a fresh fee authorization for it: one fee per completed verification."
+    },
+    {
+      "description": "the quote names the payee and asset in mixed letter case, the requirement in lower case",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "2eac544959f63eae10155e1d79c55afb6f87e2f8f09f33ec8d9658b02c561215"
+      },
+      "id": "addresses-differ-in-letter-case",
+      "path": "cases/addresses-differ-in-letter-case",
+      "rationale": "EVM addresses are compared without regard to letter case; a string comparison refuses a match."
+    },
+    {
+      "description": "the fee requirement names the network as base, the quote as eip155:8453",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "51eb555d9d98c8e0576ca9049aeb7b388d453a6c4c3c3230c93dbde2608ab82b"
+      },
+      "id": "network-served-as-v1-name",
+      "path": "cases/network-served-as-v1-name",
+      "rationale": "A v1 network name and its CAIP-2 identifier name the same chain."
+    },
+    {
+      "description": "the quote was fetched in the same second the verification request arrived",
+      "expected": {
+        "decision": "accepted",
+        "reason": "verification_fee_holds"
+      },
+      "files": {
+        "case.json": "27e74497c6c81400d9c2d23fd74a1f47522c21c9dab79ab7dc274798bb87d3b8"
+      },
+      "id": "quote-fetched-with-the-request",
+      "path": "cases/quote-fetched-with-the-request",
+      "rationale": "Fresh means fetched at or after the request it serves; equal times are fresh."
+    },
+    {
+      "description": "the fee requirement carries payTo twice; the last one is the quoted payee",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "829f25a4bd9a3938114a7bdf0b5d98488320e0ad372657fdb6a040a2cdd4a29a"
+      },
+      "id": "fee-requirement-duplicate-member",
+      "path": "cases/fee-requirement-duplicate-member",
+      "rationale": "A parser that keeps the last member reads the quoted payee; one that keeps the first reads another. A record that can be read two ways is refused before any comparison.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the second verification request is timed before the first",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "36e7bc89e7094aba4ac9d1ad6823add13fa9878cca486d8475bfaf56d338bb5a"
+      },
+      "id": "attempts-out-of-time-order",
+      "path": "cases/attempts-out-of-time-order",
+      "rationale": "Attempts are listed in the order they arrived; a log out of order cannot say which fee was settled first.",
+      "twin": "reverify-after-failed-settlement-fresh-fee"
+    },
+    {
+      "description": "access is allowed, which is neither granted nor denied",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "54c9e44829a1de711d34755297dd037cb09097900fb765b78e0b7f7163ec9d55"
+      },
+      "id": "access-value-outside-the-set",
+      "path": "cases/access-value-outside-the-set",
+      "rationale": "A closed value set: a reader that treats anything but denied as granted, or anything but granted as denied, is guessing.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee settlement says settled and names no transaction",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "c1b5c1314a8bf030ecc59a6631542f885bf4a169e11b7f323c1157ad5b4218b7"
+      },
+      "id": "fee-settled-without-transaction",
+      "path": "cases/fee-settled-without-transaction",
+      "rationale": "A settled fee names the transaction that settled it.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the outcome is Approved, not approved",
+      "expected": {
+        "decision": "rejected",
+        "reason": "outcome_unknown"
+      },
+      "files": {
+        "case.json": "57fe35ffe033d3d30bb8a1f1f0356da335a66a719484465389b52fd3ed6107c1"
+      },
+      "id": "outcome-in-other-letter-case",
+      "path": "cases/outcome-in-other-letter-case",
+      "rationale": "The outcome is a closed set compared exactly. Read verdict.outcome, never its wording: a value outside the set is not approval.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the attempt carries no outcome and access was granted",
+      "expected": {
+        "decision": "rejected",
+        "reason": "outcome_unknown"
+      },
+      "files": {
+        "case.json": "8f3e27830b524312a6a25d7fa642c6f0a15fdc6f43c3a110d941714de3a883be"
+      },
+      "id": "outcome-missing",
+      "path": "cases/outcome-missing",
+      "rationale": "A missing result is not approval.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee requirement states 0.01 (whole tokens) where the quote states 10000 base units",
+      "expected": {
+        "decision": "rejected",
+        "reason": "amount_not_base_units"
+      },
+      "files": {
+        "case.json": "446c4d21ec3c1541f4851735a2bab6e15b13d2b1752abc45546f00adca595484"
+      },
+      "id": "fee-amount-in-decimal-units",
+      "path": "cases/fee-amount-in-decimal-units",
+      "rationale": "Amounts are token base units. A reader that converts by an assumed number of decimals can match the quote; the record states another unit.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee requirement states 010000",
+      "expected": {
+        "decision": "rejected",
+        "reason": "amount_not_base_units"
+      },
+      "files": {
+        "case.json": "5e48f53b3fb4238af4b4cb333f64a23612f890317d5438db5c90ac7125aac634"
+      },
+      "id": "fee-amount-with-leading-zero",
+      "path": "cases/fee-amount-with-leading-zero",
+      "rationale": "An integer reading matches the quote and a string reading does not. A canonical form leaves one reading.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "no quote was fetched, yet the verdict ran, the fee settled and access was granted",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_without_quote"
+      },
+      "files": {
+        "case.json": "69c9ea714be02ffa80349c11adc691f677d69d83344b30bc6e29e538f11bf4e9"
+      },
+      "id": "fee-settled-without-quote",
+      "path": "cases/fee-settled-without-quote",
+      "rationale": "Missing fee quotes do not grant access: without the quote, nothing binds the fee the caller asked for.",
+      "twin": "quote-unavailable-failed-closed"
+    },
+    {
+      "description": "the quote predates the verification request: the one served with the 402 response",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_quote_not_fresh"
+      },
+      "files": {
+        "case.json": "b07536dc3a708509bac0802c2eb0987d3b896153117d18a2eb799e1e26b7ae73"
+      },
+      "id": "fee-quote-fetched-before-request",
+      "path": "cases/fee-quote-fetched-before-request",
+      "rationale": "The source re-fetches the authoritative quote during verification. A quote fetched before the request is the one the caller already saw.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee requirement names the test network; the quote names the main network",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_network_not_quoted"
+      },
+      "files": {
+        "case.json": "ef32352bfcb24dfe076ebc40a02cd22421f01e0dcd766e4d2aa9db2b053d0e00"
+      },
+      "id": "fee-network-not-quoted",
+      "path": "cases/fee-network-not-quoted",
+      "rationale": "A fee paid on another chain is not the fee quoted.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee requirement names another token contract, which could carry the same symbol",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_asset_not_quoted"
+      },
+      "files": {
+        "case.json": "972503a9e88dd8cdf250c84d1f00b8e09363243a239d5aeb2396de66a7c76550"
+      },
+      "id": "fee-asset-other-token-contract",
+      "path": "cases/fee-asset-other-token-contract",
+      "rationale": "The asset is bound by its contract address, never by its symbol.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the caller's fee requirement and the payer's authorization pay another payee",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_payee_not_quoted"
+      },
+      "files": {
+        "case.json": "4c7d7af30187efb33881a3c66bce414c65bd41a3b9ef4445787c1ab45feb22d3"
+      },
+      "id": "fee-payee-not-quoted",
+      "path": "cases/fee-payee-not-quoted",
+      "rationale": "The authorization pays the requirement, so only the quote shows the payee was swapped.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the same refused fee requirement, but the facilitator asked for a verdict anyway",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_payee_not_quoted"
+      },
+      "files": {
+        "case.json": "d351ca0152c5b8c7de6262d30ab0df713d63ceb357e40d6a5fc5063f36a6738e"
+      },
+      "id": "fee-payee-not-quoted-verdict-requested",
+      "path": "cases/fee-payee-not-quoted-verdict-requested",
+      "rationale": "Requesting a verdict relies on the fee leg: the binding must hold before it, even when nothing settled.",
+      "twin": "fee-terms-refused-before-verdict"
+    },
+    {
+      "description": "the caller's fee requirement and the payer's authorization carry 1 base unit",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_amount_not_quoted"
+      },
+      "files": {
+        "case.json": "c6e30ff5288bd5845f169177995ac4941a70e3d9f2f2a5d28643f217087112a2"
+      },
+      "id": "fee-amount-not-quoted",
+      "path": "cases/fee-amount-not-quoted",
+      "rationale": "A caller can lower the fee it asks the payer to sign; the quote states the fee.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee authorization pays another address than the fee requirement",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_authorization_not_requirement"
+      },
+      "files": {
+        "case.json": "575bcbb06b983514bcafe17be6fd9fc9164cdaf76a90a5a16245e0292b3b096b"
+      },
+      "id": "fee-authorization-pays-other-address",
+      "path": "cases/fee-authorization-pays-other-address",
+      "rationale": "The authorization must pay the requirement it was signed for.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee authorization is one base unit under the fee requirement",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_authorization_not_requirement"
+      },
+      "files": {
+        "case.json": "9be2e2d924add31a0816da9c644700a56682f965707c5077c1ac831ec016af89"
+      },
+      "id": "fee-authorization-value-short",
+      "path": "cases/fee-authorization-value-short",
+      "rationale": "The authorization must pay the requirement it was signed for.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee authorization carries the merchant authorization's nonce on the same token",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_authorization_is_merchant_authorization"
+      },
+      "files": {
+        "case.json": "0550bda7fd6a3223ad511f54b25ee658e68ad3a9caee0e22a488f7c2ee833e23"
+      },
+      "id": "fee-authorization-is-merchant-authorization",
+      "path": "cases/fee-authorization-is-merchant-authorization",
+      "rationale": "The fee and the merchant payment are independent authorizations. One nonce on one contract can settle once, so one of the two legs cannot.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the second verification reports the first fee authorization settled again",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_authorization_reused"
+      },
+      "files": {
+        "case.json": "5014ac0375f18f5e1166ddc8a85c0847086b3ed9297c89e8310e6cb1594d4cbe"
+      },
+      "id": "fee-authorization-settled-twice",
+      "path": "cases/fee-authorization-settled-twice",
+      "rationale": "One fee authorization pays for one completed verification.",
+      "twin": "reverify-after-failed-settlement-fresh-fee"
+    },
+    {
+      "description": "the second verification names the first fee's settlement transaction as its own",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_authorization_reused"
+      },
+      "files": {
+        "case.json": "0843945ab47cdfe17511da82dee9174821206bbc82ab4647b49e0ed99a4dbfeb"
+      },
+      "id": "fee-transaction-claimed-twice",
+      "path": "cases/fee-transaction-claimed-twice",
+      "rationale": "One settlement transaction cannot pay for two verifications.",
+      "twin": "reverify-after-failed-settlement-fresh-fee"
+    },
+    {
+      "description": "the second verification settles the first fee authorization again, its network spelled eip155:08453",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "2a98de3dffb23fcf4c75513a3c9743a79277d680d8eca30d86f91454a1b94f46"
+      },
+      "id": "fee-network-leading-zero-settled-twice",
+      "path": "cases/fee-network-leading-zero-settled-twice",
+      "rationale": "An eip155 reference is the chain id in base 10; a reader that keeps eip155:08453 as served reads a chain other than eip155:8453 and lets one authorization pay twice.",
+      "twin": "reverify-after-failed-settlement-fresh-fee"
+    },
+    {
+      "description": "the second verification settles the first fee authorization again, its network spelled eip155:0x2105",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "f41f40f192827edf2f3bd4b305bb14ef44d24291d8e2302c75cff45854b5511b"
+      },
+      "id": "fee-network-hex-settled-twice",
+      "path": "cases/fee-network-hex-settled-twice",
+      "rationale": "eth_chainId answers in base 16 and the reference is that id in base 10, so a hexadecimal reference names no chain.",
+      "twin": "reverify-after-failed-settlement-fresh-fee"
+    },
+    {
+      "description": "the fee authorization is the merchant authorization, its network spelled eip155:08453",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "cb9029ef8d3d83e7b034bd898e3129b1ee84efae5c534d73ba9c6ff6c24c3342"
+      },
+      "id": "fee-network-leading-zero-merchant-authorization",
+      "path": "cases/fee-network-leading-zero-merchant-authorization",
+      "rationale": "Spelling the chain another way must not make one authorization two.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the request and the quote are dated in year 0000",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "b996b43d54ccad5c88cec26cd6c83f7a55fe92ee9383f06b12a9fe5ba8595cf1"
+      },
+      "id": "request-in-year-zero",
+      "path": "cases/request-in-year-zero",
+      "rationale": "A timestamp names a second from year 0001: one reader's calendar holds year 0000 and another's does not.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee requirement, the quote and the authorization state an amount of 4301 digits",
+      "expected": {
+        "decision": "rejected",
+        "reason": "amount_not_base_units"
+      },
+      "files": {
+        "case.json": "2560da4a42dca047175a6ed47c2aaf7ca41ba0f579e3a4b5ee8201a52acbf381"
+      },
+      "id": "fee-amount-4301-digits",
+      "path": "cases/fee-amount-4301-digits",
+      "rationale": "An amount has at most 78 digits; the length is refused before any integer conversion, whose own limit is a setting of the interpreter.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the first verification's quote is dated after the second verification's request",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_quote_not_fresh"
+      },
+      "files": {
+        "case.json": "ff08df4d15fd6361445de4715806245e8e9320ae4f29aeb121804a119d1e6632"
+      },
+      "id": "quote-fetched-after-next-request",
+      "path": "cases/quote-fetched-after-next-request",
+      "rationale": "A quote serves the verification it was fetched for; one fetched after the next request began can no longer have served the earlier one.",
+      "twin": "reverify-after-failed-settlement-fresh-fee"
+    },
+    {
+      "description": "an extension member holds an integer of 5000 digits",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "36f181f41c9b2f419bda3b0a01cc3070f1b56472c755f7171cc35c263e59c6b9"
+      },
+      "id": "member-integer-5000-digits",
+      "path": "cases/member-integer-5000-digits",
+      "rationale": "Integers have at most 640 digits: past that one reader keeps the text and another refuses it by an interpreter setting.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "an extension member holds the number 1e400",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "a7346344b114357d1f33199aa55167de2175c987b00a57c2c17c9707a1db0b4d"
+      },
+      "id": "member-number-overflows-double",
+      "path": "cases/member-number-overflows-double",
+      "rationale": "A number that overflows a double is infinity to one reader and text to another.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "an extension member nests 128 arrays inside the record, 129 open at once",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "aadbf0ed673e107fc96ba5eb2d312b50e8b0de297bed8cd024bd850957f6f3f3"
+      },
+      "id": "member-nested-past-profile",
+      "path": "cases/member-nested-past-profile",
+      "rationale": "Nesting is bounded at 128; past it, whether a parser reads the record depends on its stack.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "an extension member's string holds bytes that are not UTF-8",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "8085709052a3de3b0102d21ebaef05f61f5caa35cbc28612b554c1a2a0462ff3"
+      },
+      "id": "member-not-utf8",
+      "path": "cases/member-not-utf8",
+      "rationale": "One reader replaces the bytes with U+FFFD and reads on; another refuses the text.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "an extension object names two members by lone surrogate escapes",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "13dc212c135bd796b5ba885e8e90f07c0c91261b589ab8d03dd61c640f478836"
+      },
+      "id": "member-names-lone-surrogates",
+      "path": "cases/member-names-lone-surrogates",
+      "rationale": "One reader keeps two lone surrogates as two names; another reads both as U+FFFD, one repeated name.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the whole record is written in UTF-16 with a byte order mark",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "662dea672b13a2898927c33deeef4b2280b27e2716a89c8b72cbbd904073b4b7"
+      },
+      "id": "record-in-utf16",
+      "path": "cases/record-in-utf16",
+      "rationale": "A JSON text is UTF-8; a reader that detects UTF-16 reads a record another refuses.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the verdict timed out and the fee settled",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_settled_without_terminal_outcome"
+      },
+      "files": {
+        "case.json": "968be68a1154faa625be597d10031d8ffa70989209718d6cc4f4c2b007eb116a"
+      },
+      "id": "fee-settled-on-timeout",
+      "path": "cases/fee-settled-on-timeout",
+      "rationale": "A timeout did not complete the check, so there is nothing for the fee to pay for.",
+      "twin": "timeout-nothing-settled"
+    },
+    {
+      "description": "the verdict request failed and the facilitator still tried to settle the fee",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_settled_without_terminal_outcome"
+      },
+      "files": {
+        "case.json": "e56ecc24567640d6040eb26e847139d8ccc4714a7ec77dae7ab0af2e62024ace"
+      },
+      "id": "fee-settlement-attempted-on-error",
+      "path": "cases/fee-settlement-attempted-on-error",
+      "rationale": "An error is not terminal; attempting the fee settlement is already a charge attempt.",
+      "twin": "error-nothing-settled"
+    },
+    {
+      "description": "the verdict was pending and the fee settled",
+      "expected": {
+        "decision": "rejected",
+        "reason": "fee_settled_without_terminal_outcome"
+      },
+      "files": {
+        "case.json": "a3d6a216923df6363d04c6ae6426b723f2e1be555581d9536ec53a0327353036"
+      },
+      "id": "fee-settled-on-pending",
+      "path": "cases/fee-settled-on-pending",
+      "rationale": "A pending verdict is not terminal.",
+      "twin": "pending-nothing-settled"
+    },
+    {
+      "description": "the check completed with a rejection and the fee settlement was never attempted",
+      "expected": {
+        "decision": "rejected",
+        "reason": "terminal_outcome_fee_not_attempted"
+      },
+      "files": {
+        "case.json": "d7b6513f23c1b136fa467f6c544e76d01ca3d9001dfae89bd9506e3a85ceeb7e"
+      },
+      "id": "rejected-fee-not-attempted",
+      "path": "cases/rejected-fee-not-attempted",
+      "rationale": "The source settles the fee on either terminal outcome; a completed check whose fee was never attempted breaks that rule.",
+      "twin": "rejected-fee-settled-access-denied"
+    },
+    {
+      "description": "rejected, and the merchant payment settled anyway",
+      "expected": {
+        "decision": "rejected",
+        "reason": "merchant_settled_without_approval"
+      },
+      "files": {
+        "case.json": "66d595df4a5ff975d0f72fb9ae44c2b3bf44d481a4ecb1e74f17d04cb71199db"
+      },
+      "id": "merchant-settled-on-rejection",
+      "path": "cases/merchant-settled-on-rejection",
+      "rationale": "The merchant payment goes to settlement only after approval.",
+      "twin": "rejected-fee-settled-access-denied"
+    },
+    {
+      "description": "rejected, nothing paid to the merchant, and access granted",
+      "expected": {
+        "decision": "rejected",
+        "reason": "access_granted_without_approval"
+      },
+      "files": {
+        "case.json": "715e723bcb2f64426fe90513b6f96518ea726ac4b9e2f08a086e95283d030440"
+      },
+      "id": "access-granted-on-rejection",
+      "path": "cases/access-granted-on-rejection",
+      "rationale": "Only approval grants access.",
+      "twin": "rejected-fee-settled-access-denied"
+    },
+    {
+      "description": "approved and the merchant settled, but the required fee failed, and access granted",
+      "expected": {
+        "decision": "rejected",
+        "reason": "access_granted_fee_unsettled"
+      },
+      "files": {
+        "case.json": "086902d435af007592fb3996864352437cbd0fa2a3b9a4faa7f546bc76011e11"
+      },
+      "id": "access-granted-fee-failed",
+      "path": "cases/access-granted-fee-failed",
+      "rationale": "The source denies access if an approved fee fails to settle.",
+      "twin": "approved-fee-failed-access-denied"
+    },
+    {
+      "description": "approved and the fee settled, but the merchant settlement failed, and access granted",
+      "expected": {
+        "decision": "rejected",
+        "reason": "access_granted_merchant_unsettled"
+      },
+      "files": {
+        "case.json": "e7e8bc41c2aba83cadbddc678c37b16cf5692e1a9621489dae6ebfdc1f3ac010"
+      },
+      "id": "access-granted-merchant-settlement-failed",
+      "path": "cases/access-granted-merchant-settlement-failed",
+      "rationale": "The resource is served only after the merchant payment settles.",
+      "twin": "approved-fee-settled-access-granted"
+    }
+  ],
+  "verifierContract": "verifier case.json --json"
+}

@@ -3,6 +3,7 @@ package corpusreaders
 import (
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"path"
@@ -146,8 +147,13 @@ func (a agentAction) judgeMember(dir string, m *agentActionManifest, ctx *agentA
 	}
 	var statement map[string]any
 	if err := strictUnmarshal(body, &statement); err != nil {
-		out.Findings = append(out.Findings, "the statement does not parse: "+err.Error())
-		return
+		// A statement nested past the strict profile's depth is a member built for
+		// the I-JSON rail's own depth refusal (aia-c-12, aee.ErrInputTooDeep), which
+		// judges its bytes; only its bookkeeping fields are read here, past the bound.
+		if !errors.Is(err, errTooDeep) || json.Unmarshal(body, &statement) != nil {
+			out.Findings = append(out.Findings, "the statement does not parse: "+err.Error())
+			return
+		}
 	}
 	if predicateType, _ := statement["predicateType"].(string); predicateType != m.PredicateType {
 		out.Findings = append(out.Findings, "predicateType does not match the suite")

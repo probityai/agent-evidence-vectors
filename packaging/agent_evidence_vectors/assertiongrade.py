@@ -1016,7 +1016,7 @@ def decide(case: Doc, skip: frozenset[str] = frozenset()) -> Doc:
 
 
 def verify(case_path: Path, skip: frozenset[str] = frozenset()) -> Doc:
-    return decide(strictjson.loads(case_path.read_text(encoding="utf-8")), skip)
+    return decide(strictjson.load_path(case_path), skip)
 
 
 # --- corpus harness -------------------------------------------------------------------------------
@@ -1050,7 +1050,7 @@ def _twin_error(entries: list[Doc]) -> str | None:
 
 
 def _validated_entries(root: Path) -> tuple[list[Doc], str | None]:
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     entries = manifest["vectors"]
     if _sha_hex(_json(entries)) != manifest["corpusDigest"]:
         return [], "manifest digest mismatch"
@@ -1123,7 +1123,7 @@ def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str)
     directory = Path(root)
     answered, errors = check(verifier, directory)
     try:
-        manifest = strictjson.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
+        manifest = strictjson.load_path(directory / "MANIFEST.json")
         total = len(manifest["vectors"])
     except (OSError, ValueError, KeyError, TypeError):
         manifest, total = {}, 0
@@ -1174,7 +1174,7 @@ def main(argv: list[str] | None = None) -> int:
     answered, errors = check(args.verifier)
     for error in errors:
         print(error)
-    manifest = strictjson.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(ROOT / "MANIFEST.json")
     print(f"answered {answered} of {len(manifest['vectors'])} cases")
     return 1 if errors or answered != len(manifest["vectors"]) else 0
 

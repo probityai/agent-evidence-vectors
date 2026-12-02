@@ -125,7 +125,7 @@ ZERO = "sha256:" + "0" * 64
 def _registry_codes() -> tuple[str, ...]:
     """The codes of refusal-code/v1, read from the registry file beside this module."""
     registry_file = Path(__file__).resolve().parent / "refusal_codes.json"
-    document = strictjson.loads(registry_file.read_text("utf-8"))
+    document = strictjson.load_path(registry_file)
     return tuple(entry["code"] for entry in document["codes"])
 
 

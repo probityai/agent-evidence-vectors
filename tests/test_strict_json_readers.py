@@ -24,11 +24,13 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "packaging"))
-import run_vectors
-from agent_evidence_vectors import strictjson
+import run_vectors  # noqa: E402
+from agent_evidence_vectors import strictjson  # noqa: E402
 
 # Readers whose ``verify(path)`` judges one member file of a corpus with a manifest of
 # ``{"id", "path", "files", "expected"}`` entries. The other readers are covered below by
@@ -191,6 +193,9 @@ OWN_PROFILE = {
     # corpus mutation check skips the malformed-record refusal, to show that refusal is
     # load-bearing and the strict loader ahead of it is what refuses the spelling.
     ("packaging/agent_evidence_vectors/paymentmandate.py", "verify"),
+    # The same switch in the verification-fee reader: with record_malformed skipped, a mutant
+    # reads the bytes keep-the-last, so the corpus shows the strict refusal is what refuses.
+    ("packaging/agent_evidence_vectors/verificationfee.py", "_lenient"),
     # A forcing check: it reads each case with the plain json module on purpose, to show the
     # case is credited by a reader without the strict loader and refused by the strict one.
     ("corpora/vectors-agent-registration-classification/check_vectors.py", "lenient"),
@@ -229,3 +234,143 @@ def _lenient_calls(source: Path) -> list[str]:
 def test_no_reader_parses_with_the_lenient_json_module() -> None:
     found = [site for source in _module_sources() for site in _lenient_calls(source)]
     assert found == [], "\n".join(found)
+
+
+PROFILE = json.loads(
+    (REPO / "corpusreaders" / "testdata" / "strict-json-profile.json").read_text(encoding="utf-8")
+)
+
+
+@pytest.mark.parametrize("case", PROFILE["cases"], ids=[c["name"] for c in PROFILE["cases"]])
+def test_strictjson_admits_exactly_the_profile_table(case: dict) -> None:
+    """The table corpusreaders/strictjson_profile_internal_test.go holds the Go rail to."""
+    data = bytes.fromhex(case["hex"])
+    try:
+        strictjson.loads(data)
+        admitted = True
+    except strictjson.NotStrictJson:
+        admitted = False
+    assert admitted is case["accepted"]
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return
+    try:
+        strictjson.loads(text)
+        admitted_text = True
+    except strictjson.NotStrictJson:
+        admitted_text = False
+    assert admitted_text is case["accepted"], "the str and bytes forms of one text differ"
+
+
+def test_load_path_refuses_bytes_that_are_not_utf8(tmp_path: Path) -> None:
+    for name, data in (("invalid", b'{"a": "\xff"}'), ("utf16", '{"a": 1}'.encode("utf-16")),
+                       ("bom", b"\xef\xbb\xbf{}")):
+        path = tmp_path / f"{name}.json"
+        path.write_bytes(data)
+        with pytest.raises(strictjson.NotStrictJson):
+            strictjson.load_path(path)
+    good = tmp_path / "good.json"
+    good.write_bytes('{"a": "\u00e9"}'.encode())
+    assert strictjson.load_path(good) == {"a": "\u00e9"}
+
+
+def test_the_profile_holds_under_any_integer_digit_limit() -> None:
+    """The integer bound is checked before conversion, so the interpreter's own limit,
+    which an environment variable sets, never decides a verdict."""
+    before = sys.get_int_max_str_digits()
+    try:
+        for limit in (640, 0, 4300):
+            sys.set_int_max_str_digits(limit)
+            assert strictjson.loads("[" + "9" * 640 + "]")[0] == int("9" * 640)
+            with pytest.raises(strictjson.NotStrictJson):
+                strictjson.loads("[" + "9" * 641 + "]")
+    finally:
+        sys.set_int_max_str_digits(before)
+
+
+def test_a_reader_number_hook_does_not_lift_the_profile() -> None:
+    from decimal import Decimal
+
+    with pytest.raises(strictjson.NotStrictJson):
+        strictjson.loads("[1e400]", parse_float=Decimal)
+    with pytest.raises(strictjson.NotStrictJson):
+        strictjson.loads("[" + "1" * 641 + "]", parse_int=Decimal)
+    assert strictjson.loads("[1e-400, 2]", parse_float=Decimal, parse_int=Decimal) == [
+        Decimal("1e-400"), Decimal(2)]
+
+
+# Each lone form is lone whatever follows it, so two drawn in a row never make a pair.
+_LONE = st.sampled_from(["\\ud800a", "\\udfff", "\\udc00\\ud800a", "\\ud800\\u0041"])
+_UNIT = st.sampled_from(["a", "\\n", "\\\\", '\\"', "\\u00e9", "\u00e9", "\\ud83d\\ude00",
+                         "\\\\ud800", "[", "{", "1e400"])
+
+
+class _Grammar:
+    """Draws one JSON text from the profile's grammar and records, apart from the parser,
+    whether the profile admits it: depth at most MAX_DEPTH, integers of at most
+    MAX_INTEGER_DIGITS digits, finite floats, no lone surrogate escape."""
+
+    def __init__(self, draw: st.DrawFn) -> None:
+        self.draw, self.depth, self.bad, self.names = draw, 0, False, 0
+
+    def container(self, depth: int) -> str:
+        if self.draw(st.integers(0, 4)) == 0:
+            n = self.draw(st.integers(90, 160))
+            self.depth = max(self.depth, depth + n)
+            return "[" * n + "]" * n
+        self.depth = max(self.depth, depth + 1)
+        items = [self.value(depth + 1) for _ in range(self.draw(st.integers(0, 2)))]
+        if self.draw(st.booleans()):
+            return "[" + ",".join(items) + "]"
+        members = []
+        for item in items:
+            self.names += 1
+            members.append(f'"k{self.names}":{item}')
+        return "{" + ",".join(members) + "}"
+
+    def string(self) -> str:
+        parts = []
+        for _ in range(self.draw(st.integers(0, 4))):
+            lone = self.draw(st.integers(0, 11)) == 0
+            self.bad |= lone
+            parts.append(self.draw(_LONE if lone else _UNIT))
+        return '"' + "".join(parts) + '"'
+
+    def number(self, kind: int) -> str:
+        if kind < 7:
+            digits = self.draw(st.integers(600, 680))
+            self.bad |= digits > strictjson.MAX_INTEGER_DIGITS
+            return self.draw(st.sampled_from(["", "-"])) + "4" * digits
+        exponent = self.draw(st.integers(300, 320))
+        self.bad |= exponent > 308
+        return f"1e{exponent}"
+
+    def value(self, depth: int) -> str:
+        kind = self.draw(st.integers(0, 9))
+        if kind < 3 and depth < 160:
+            return self.container(depth)
+        if kind < 5:
+            return self.string()
+        if kind < 8:
+            return self.number(kind)
+        return self.draw(st.sampled_from(["true", "false", "null", "0", "-0.5e-400", "12"]))
+
+
+@st.composite
+def _documents(draw: st.DrawFn) -> tuple[str, bool]:
+    grammar = _Grammar(draw)
+    text = grammar.value(0)
+    return text, not grammar.bad and grammar.depth <= strictjson.MAX_DEPTH
+
+
+@settings(max_examples=1500, deadline=None)
+@given(_documents())
+def test_strictjson_admits_exactly_the_profile_grammar(document: tuple[str, bool]) -> None:
+    text, admitted = document
+    try:
+        strictjson.loads(text.encode("utf-8"))
+        got = True
+    except strictjson.NotStrictJson:
+        got = False
+    assert got is admitted, text[:300]

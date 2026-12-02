@@ -47,6 +47,12 @@ func (e xbExpected) accepted() bool {
 
 var xbCAIP2 = regexp.MustCompile(`^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}$`)
 
+// xbEIP155Reference is the one spelling of an eip155 reference: the chain id in
+// base 10 with no sign, prefix or leading zero (ChainAgnostic namespaces,
+// eip155/caip2.md). eip155:08453 and eip155:0x2105 match xbCAIP2 and name chain
+// 8453 too; a reader that kept them as served would hold three keys for one chain.
+var xbEIP155Reference = regexp.MustCompile(`^(0|[1-9][0-9]*)$`)
+
 var xbInteger = regexp.MustCompile(`^-?[0-9]+$`)
 
 var xbDigits = regexp.MustCompile(`^[0-9]+$`)
@@ -61,13 +67,21 @@ var xbV1ChainIDs = map[string]int{
 	"flare": 14, "hemi": 43111, "hemi-testnet": 743111,
 }
 
-// xbNetwork is the chain a served identifier names, or "" when it names none.
+// xbNetwork is the chain a served identifier names, in its one canonical
+// spelling, or "" when it names none. A CAIP-2 identifier names itself, except an
+// eip155 reference spelled other than in base 10 without a leading zero, which is
+// refused rather than rewritten; an x402 v1 name maps to the canonical eip155
+// identifier of its chain. The rule is network_id's in x402binding.py.
 func xbNetwork(v any) string {
 	s, ok := v.(string)
 	if !ok {
 		return ""
 	}
 	if xbCAIP2.MatchString(s) {
+		namespace, reference, _ := strings.Cut(s, ":")
+		if namespace == "eip155" && !xbEIP155Reference.MatchString(reference) {
+			return ""
+		}
 		return s
 	}
 	if chain, known := xbV1ChainIDs[s]; known {

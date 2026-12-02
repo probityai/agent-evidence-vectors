@@ -1616,7 +1616,7 @@ func asgJudgeMember(caseDir string, v asgVector) []string {
 	if err != nil {
 		return append(findings, "case.json cannot be read: "+err.Error())
 	}
-	if err := refuseRepeatedMembers(body); err != nil {
+	if err := strictCheck(body); err != nil {
 		return append(findings, "case.json does not parse: "+err.Error())
 	}
 	doc, err := asgDecode(body)

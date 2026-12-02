@@ -416,7 +416,7 @@ def _first_failure(record: Record, skip: frozenset[str]) -> str | None:
 
 
 def _load(record_path: Path) -> Record:
-    loaded: Record = strictjson.loads(record_path.read_text(encoding="utf-8"))
+    loaded: Record = strictjson.load_path(record_path)
     return loaded
 
 

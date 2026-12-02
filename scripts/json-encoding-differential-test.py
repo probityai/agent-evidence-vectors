@@ -56,7 +56,7 @@ from typing import Any
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "packaging"))
 
-from agent_evidence_vectors import mcpowasp, w3creport  # noqa: E402
+from agent_evidence_vectors import mcpowasp, strictjson, w3creport  # noqa: E402
 
 TABLE = REPO / "corpusreaders" / "testdata" / "json-encodings.json"
 
@@ -245,6 +245,14 @@ def _mcpowasp(doc: str) -> bytes:
     try:
         return mcpowasp.compact(mcpowasp.load_record(doc))
     except mcpowasp.FloatRefused as exc:
+        raise Refused("float") from exc
+    except strictjson.NotStrictJson as exc:
+        # A float literal that overflows a double is refused by the strict profile at
+        # the parse, before the reader's own float refusal is reached; it is a float,
+        # so the reader refuses it for that reason either way. Any other profile
+        # refusal is not a cell this table holds and is raised.
+        if "overflows to a non-finite value" not in exc.msg:
+            raise
         raise Refused("float") from exc
 
 

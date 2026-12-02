@@ -483,8 +483,8 @@ def _check_coverage(
 def judge(directory: str | Path = ROOT) -> Judged:
     root = Path(directory)
     judged = Judged()
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
-    registry = strictjson.loads((root / manifest["registry"]).read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
+    registry = strictjson.load_path(root / manifest["registry"])
     requirements, threats = _check_registry(registry, judged)
     if manifest.get("suite") != SUITE:
         judged.findings.append(f"suite is {manifest.get('suite')!r}, not {SUITE!r}")

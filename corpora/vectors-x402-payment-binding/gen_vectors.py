@@ -148,8 +148,9 @@ PROFILE = {
     "networkIdentifiers": {
         "rule": (
             "Kept in the record exactly as the origin served it. Compared after mapping: a "
-            "CAIP-2 identifier names itself, a v1 name maps through the table below, any "
-            "other identifier is unknown and leaves the comparison unresolved."
+            "CAIP-2 identifier names itself, an eip155 reference only as the chain id in base "
+            "10 with no leading zero; a v1 name maps through the table below; any other "
+            "identifier is unknown and leaves the comparison unresolved."
         ),
         "v1": V1_NETWORKS,
     },
@@ -375,6 +376,14 @@ def _unknown_network(r: dict[str, Any]) -> None:
     r["binding"]["authorization"]["network"] = "base-mainnet"
 
 
+def _network_spelled(reference: str) -> Callable[[dict[str, Any]], None]:
+    def mutate(r: dict[str, Any]) -> None:
+        r["offer"]["accepted"]["network"] = f"eip155:{reference}"
+        r["binding"]["authorization"]["network"] = f"eip155:{reference}"
+
+    return mutate
+
+
 def _binding_other_nonce(r: dict[str, Any]) -> None:
     r["binding"]["authorization"]["nonce"] = NONCE_2
 
@@ -496,6 +505,16 @@ MEMBERS: tuple[Member, ...] = (
      "the network is served as base-mainnet, which no mapping names",
      "TKCollective's rule: with an unknown identifier the network comparison stays "
      "unresolved, so the authorization's scope is not established."),
+    ("network-eip155-leading-zero", "c-confirmed-single-transfer", _network_spelled("08453"),
+     _v(INDETERMINATE, "binding_network_unknown"), UNIDENTIFIED,
+     "the network is served as eip155:08453, chain 8453 with a leading zero",
+     "An eip155 reference is the chain id in base 10 (ChainAgnostic namespaces, "
+     "eip155/caip2.md); a second spelling of one chain would let one record name it twice."),
+    ("network-eip155-hex-reference", "c-confirmed-single-transfer", _network_spelled("0x2105"),
+     _v(INDETERMINATE, "binding_network_unknown"), UNIDENTIFIED,
+     "the network is served as eip155:0x2105, chain 8453 in hexadecimal",
+     "eth_chainId answers in base 16 and the eip155 reference is that id converted to base "
+     "10, so a hexadecimal reference names no chain."),
     ("binding-nonce-not-payment-nonce", "c-confirmed-single-transfer", _binding_other_nonce,
      _v(CONTRADICTED, "binding_not_record_authorization"), UNIDENTIFIED,
      "the binding names another nonce than the authorization the record carries",

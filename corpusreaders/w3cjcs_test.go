@@ -42,7 +42,7 @@ func TestW3CEncodingsAgreeWithTheSharedTable(t *testing.T) {
 				t.Errorf("%s: no %s cell", c.Name, column)
 				continue
 			}
-			value, err := decodeJSONNumbers([]byte(c.Doc))
+			value, err := decodeTableDocument(c.Doc)
 			if err != nil {
 				t.Fatalf("%s: the document does not decode: %v", c.Name, err)
 			}
