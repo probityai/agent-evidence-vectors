@@ -1,8 +1,8 @@
 {
-  "corpusDigest": "729730388c53c053623789bd25cefbd2edefed209872f7b607245565f7268bc7",
+  "corpusDigest": "24e75892b512c1471b05b0a39ff41f5482c3c1ea1d42eedd36b9d66dfe50d3fa",
   "counts": {
     "accepted": 13,
-    "rejected": 40
+    "rejected": 44
   },
   "schema": "verification-fee-record/v1",
   "specification": {
@@ -532,6 +532,62 @@
       "id": "fee-network-leading-zero-merchant-authorization",
       "path": "cases/fee-network-leading-zero-merchant-authorization",
       "rationale": "Spelling the chain another way must not make one authorization two.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee authorization is the merchant authorization, its network spelled evm:8453",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "3136b7a39c316f5d0806cacf710da99287e46323bbb716d6accf27f1c060acff"
+      },
+      "id": "fee-network-namespace-evm",
+      "path": "cases/fee-network-namespace-evm",
+      "rationale": "A verification fee is an EIP-3009 authorization, signed under an EVM chain id. A namespace other than eip155 names no chain it can be signed under, and a reader that keeps it as a chain of its own keys one authorization twice.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the fee authorization is the merchant authorization, its network spelled eip-155:8453",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "6c670e809cb2408b0edadf87dee86594f08d8c75f347d522e78c4a3882347868"
+      },
+      "id": "fee-network-namespace-eip-155",
+      "path": "cases/fee-network-namespace-eip-155",
+      "rationale": "eip-155 is not the eip155 namespace; it names no EVM chain.",
+      "twin": "approved-fee-settled-access-granted"
+    },
+    {
+      "description": "the second verification settles the first fee authorization again, its network spelled evm:8453",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "2dbaaa3cb3fcd89dc11d9a10ba68e1485a71d3df36a28ce6b5cd58da52a54f46"
+      },
+      "id": "fee-settled-twice-namespace-evm",
+      "path": "cases/fee-settled-twice-namespace-evm",
+      "rationale": "Spelling the chain in another namespace must not let one authorization pay twice.",
+      "twin": "reverify-after-failed-settlement-fresh-fee"
+    },
+    {
+      "description": "the merchant requirement names its network evm:8453",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "5a178abea35f59587f312a1140267465cc010d16af71f8c9442cc235298cbf7d"
+      },
+      "id": "merchant-network-namespace-evm",
+      "path": "cases/merchant-network-namespace-evm",
+      "rationale": "The merchant authorization is an EIP-3009 authorization too; its network names an EVM chain in the eip155 namespace or the record is refused.",
       "twin": "approved-fee-settled-access-granted"
     },
     {

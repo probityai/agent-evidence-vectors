@@ -25,7 +25,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 import shlex
 import subprocess
 from collections.abc import Callable
@@ -33,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from agent_evidence_vectors import strictjson
+from agent_evidence_vectors.caip2 import network_id
 
 SUITE = "x402-payment-binding/v1"
 VERIFIED, CONTRADICTED = "verified", "contradicted"
@@ -40,49 +40,12 @@ INDETERMINATE, NOT_EVALUATED = "indeterminate", "not_evaluated"
 STATES = (VERIFIED, CONTRADICTED, INDETERMINATE, NOT_EVALUATED)
 AUTH_OK, SETTLE_OK = "authorization_identified", "transfer_identified"
 VERDICTS = ("authorization", "settlement")
-CAIP2 = re.compile(r"^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}$")
-#: The one spelling of an eip155 reference: the chain id in base 10, with no sign, prefix or
-#: leading zero (ChainAgnostic namespaces, eip155/caip2.md: the chain id "should be converted
-#: to base 10"). `eip155:08453` and `eip155:0x2105` match CAIP2 and name chain 8453 too; a
-#: reader that kept them as served would hold three keys for one chain.
-EIP155_REFERENCE = re.compile(r"^(0|[1-9][0-9]*)$")
 _HERE = Path(__file__).resolve().parent
 ROOT = (
     _HERE / "corpora" / "vectors-x402-payment-binding"
     if (_HERE / "corpora").exists()
     else _HERE.parents[1] / "corpora" / "vectors-x402-payment-binding"
 )
-
-#: x402 v1 network names and their EVM chain ids, at the x402 commit the manifest pins
-#: (python/x402/mechanisms/evm/v1/constants.py). The corpus profile carries the same
-#: table, and a test holds the two equal.
-V1_CHAIN_IDS = {
-    "base": 8453,
-    "base-sepolia": 84532,
-    "ethereum": 1,
-    "polygon": 137,
-    "polygon-amoy": 80002,
-    "avalanche": 43114,
-    "avalanche-fuji": 43113,
-    "abstract": 2741,
-    "abstract-testnet": 11124,
-    "iotex": 4689,
-    "sei": 1329,
-    "sei-testnet": 1328,
-    "peaq": 3338,
-    "story": 1514,
-    "educhain": 41923,
-    "skale-base-sepolia": 324705682,
-    "megaeth": 4326,
-    "monad": 143,
-    "monad-testnet": 10143,
-    "stable": 988,
-    "stable-testnet": 2201,
-    "celo": 42220,
-    "flare": 14,
-    "hemi": 43111,
-    "hemi-testnet": 743111,
-}
 
 
 def _sha(data: bytes) -> str:
@@ -100,25 +63,6 @@ def _get(record: Any, path: str) -> Any:
             return None
         node = node[part]
     return node
-
-
-def network_id(value: object) -> str | None:
-    """The chain a served network identifier names, in its one canonical spelling, or None.
-
-    A CAIP-2 identifier names itself, except an eip155 reference spelled other than in base 10
-    without a leading zero, which names no chain here: it is refused rather than rewritten, so
-    a record that spells one chain two ways is never read as one record. An x402 v1 name maps
-    to the canonical eip155 identifier of its chain.
-    """
-    if not isinstance(value, str):
-        return None
-    if CAIP2.fullmatch(value):
-        namespace, reference = value.split(":", 1)
-        if namespace == "eip155" and not EIP155_REFERENCE.fullmatch(reference):
-            return None
-        return value
-    chain = V1_CHAIN_IDS.get(value)
-    return None if chain is None else f"eip155:{chain}"
 
 
 def _same(a: object, b: object) -> bool:

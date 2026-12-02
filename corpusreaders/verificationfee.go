@@ -37,7 +37,7 @@ func verificationFee() ruleCorpus {
 				})
 			}},
 			{"fee_quote_not_fresh", vfQuoteNotFresh},
-			{"fee_network_not_quoted", vfQuoteDiffers("network", func(v any) string { return xbNetwork(v) })},
+			{"fee_network_not_quoted", vfQuoteDiffers("network", evmNetwork)},
 			{"fee_asset_not_quoted", vfQuoteDiffers("asset", vfLower)},
 			{"fee_payee_not_quoted", vfQuoteDiffers("payTo", vfLower)},
 			{"fee_amount_not_quoted", vfQuoteDiffers("amount", vfUnits)},
@@ -197,7 +197,7 @@ func vfRequirementOK(v any) bool {
 		return false
 	}
 	_, amount := node["amount"]
-	return xbNetwork(node["network"]) != "" && vfMatch(vfAddress, node["asset"]) &&
+	return evmNetwork(node["network"]) != "" && vfMatch(vfAddress, node["asset"]) &&
 		vfMatch(vfAddress, node["payTo"]) && amount
 }
 
@@ -358,7 +358,7 @@ func vfAuthorizationNotRequirement(r any) bool {
 // vfKey is an EIP-3009 authorization's identity: network, asset contract, payer
 // and nonce.
 func vfKey(network, asset, payer, nonce any) string {
-	return strings.Join([]string{xbNetwork(network), vfLower(asset), vfLower(payer), vfLower(nonce)}, "|")
+	return strings.Join([]string{evmNetwork(network), vfLower(asset), vfLower(payer), vfLower(nonce)}, "|")
 }
 
 func vfMerchantKey(r any) string {

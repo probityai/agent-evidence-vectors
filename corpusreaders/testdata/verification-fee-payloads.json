@@ -50,7 +50,14 @@
     "S8-quote-same-second": "accepted/verification_fee_holds",
     "S9-not-run-terms-differ": "accepted/verification_fee_holds",
     "S9b-not-run-fee-failed": "rejected/fee_payee_not_quoted",
-    "S9c-not-run-stale-quote-merchant-nonce": "accepted/verification_fee_holds"
+    "S9c-not-run-stale-quote-merchant-nonce": "accepted/verification_fee_holds",
+    "N1-fee-is-merchant-auth-namespace-evm": "rejected/record_malformed",
+    "N1b-fee-is-merchant-auth-namespace-eip-155": "rejected/record_malformed",
+    "N1c-fee-is-merchant-auth-namespace-eip155x": "rejected/record_malformed",
+    "N2-fee-auth-settled-twice-namespace-evm": "rejected/record_malformed",
+    "N1d-control-fee-is-merchant-auth-canonical": "rejected/fee_authorization_is_merchant_authorization",
+    "N1e-control-fee-is-merchant-auth-v1-base": "rejected/fee_authorization_is_merchant_authorization",
+    "N2c-control-fee-auth-settled-twice-v1-base": "rejected/fee_authorization_reused"
   },
   "open": {
     "S3-fee-tx-is-merchant-tx": "merchant-leg sequencing across attempts is outside this corpus's per-attempt invariant; accepted until the sequencing rules land (board row VF-MERCHANT-SEQUENCING)",

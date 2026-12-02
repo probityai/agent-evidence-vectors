@@ -28,7 +28,7 @@ The fee pays for a completed verification. It settles on either terminal outcome
 | Binding | Compared | Refused when |
 | --- | --- | --- |
 | the quote the facilitator fetched itself | fetched at or after the verification request it serves, and not after the next verification's request | missing (`fee_without_quote`), older than the request or newer than the next one (`fee_quote_not_fresh`) |
-| the caller-supplied fee requirement | network (after mapping a v1 name to CAIP-2; an eip155 reference only as the chain id in base 10 with no leading zero), asset contract, payee, base-unit amount, each against the quote | any one differs (`fee_network_not_quoted`, `fee_asset_not_quoted`, `fee_payee_not_quoted`, `fee_amount_not_quoted`) |
+| the caller-supplied fee requirement | network (after mapping a v1 name to CAIP-2; only an EVM chain: the eip155 namespace with the chain id in base 10, 1 to 19 digits, no leading zero, the grammar an EIP-3009 authorization is signed under; any other namespace or spelling is `record_malformed`, in the merchant requirement too), asset contract, payee, base-unit amount, each against the quote | any one differs (`fee_network_not_quoted`, `fee_asset_not_quoted`, `fee_payee_not_quoted`, `fee_amount_not_quoted`) |
 | the payer's fee authorization | pays the requirement's payee its amount | it pays another address or value (`fee_authorization_not_requirement`) |
 | independence | network, asset contract, payer and nonce | the fee authorization is the merchant authorization (`fee_authorization_is_merchant_authorization`), or one fee authorization or settlement transaction pays for two verifications (`fee_authorization_reused`) |
 
