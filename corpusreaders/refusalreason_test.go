@@ -56,7 +56,14 @@ func TestRefusalReasonEachCheckMovesTheVerdict(t *testing.T) {
 		"nonconformant-undeclared-answer-outside-both-readings",
 		"nonconformant-refusal-without-condition", "nonconformant-permit-over-diagnostic-read",
 		"nonconformant-revocation-over-expiry", "nonconformant-diagnostic-backfills-observation",
-		"nonconformant-diagnostic-renews-expiry"}
+		"nonconformant-diagnostic-renews-expiry",
+		"nonconformant-inclusive-declared-expired-at-instant",
+		"nonconformant-exclusive-declared-permit-at-instant",
+		"nonconformant-live-unreachable-cache-admitted",
+		"nonconformant-cached-current-policy-admitted",
+		"nonconformant-cached-undeclared-policy-admitted",
+		"nonconformant-cached-expired-keeps-observation",
+		"nonconformant-expired-answer-replayed-as-fresh"}
 	for _, from := range refused {
 		t.Run("the control with the record of "+from, func(t *testing.T) {
 			dir := rsnStage(t, control, rsnRead(t, from))
@@ -65,13 +72,19 @@ func TestRefusalReasonEachCheckMovesTheVerdict(t *testing.T) {
 			}
 		})
 	}
-	for _, from := range []string{"open-boundary-undeclared", "open-inclusive-declared-expired-at-instant"} {
-		dir := rsnStage(t, control, rsnRead(t, from))
-		if got := scDerived(t, dir, control); !strings.Contains(got, "derived ambiguous/") {
-			t.Fatalf("%s: want a derived ambiguous, got %q", from, got)
+	dir := rsnStage(t, control, rsnRead(t, "open-boundary-undeclared"))
+	if got := scDerived(t, dir, control); !strings.Contains(got, "derived ambiguous/boundary_undeclared") {
+		t.Fatalf("want a derived ambiguous, got %q", got)
+	}
+	for _, from := range []string{"conformant-cached-lease-fresh-policy-admitted",
+		"conformant-cached-lease-fresh-policy-refused", "conformant-live-unreachable-refused",
+		"conformant-cached-expired-refused", "conformant-expired-answer-read-as-expired"} {
+		staged := rsnStage(t, "nonconformant-granted-value", rsnRead(t, from))
+		if got := scDerived(t, staged, "nonconformant-granted-value"); !strings.Contains(got, "derived conformant/response_follows_source") {
+			t.Fatalf("%s: want a derived conformant, got %q", from, got)
 		}
 	}
-	dir := rsnStage(t, "nonconformant-granted-value", rsnRead(t, control))
+	dir = rsnStage(t, "nonconformant-granted-value", rsnRead(t, control))
 	if got := scDerived(t, dir, "nonconformant-granted-value"); !strings.Contains(got, "derived conformant/response_follows_source") {
 		t.Fatalf("want a derived conformant, got %q", got)
 	}
