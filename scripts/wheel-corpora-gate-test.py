@@ -38,6 +38,9 @@ FILES = {
     "corpora/vectors-ietf-demo/MANIFEST.json": b'{"i":1}',
     "corpora/vectors-ietf-demo/cases/c1.json": b'{"case":2}',
     "corpora/vectors-ietf-demo/upstream/u.json": b'{"u":1}',
+    # A loader script a model copy carries is stored under a data name, so the
+    # wheel (which drops every corpus .py) still lists it.
+    "corpora/vectors-ietf-demo/cases/extra/copy-loader.py.bytes": b"import os\n",
 }
 DIGEST_LINES = "".join(
     f"{'0' * 64}  {c}/MANIFEST.json  suite  vectors=1  no-suiteRevision\n" for c in CORPORA
@@ -82,6 +85,10 @@ def drop_one_file(shipped: dict[str, bytes]) -> None:
     del shipped["corpora/vectors-ietf-demo/upstream/u.json"]
 
 
+def drop_stored_loader(shipped: dict[str, bytes]) -> None:
+    del shipped["corpora/vectors-ietf-demo/cases/extra/copy-loader.py.bytes"]
+
+
 def alter_a_byte(shipped: dict[str, bytes]) -> None:
     shipped["vectors-alpha/cases/c1.json"] = b'{"case":9}'
 
@@ -90,6 +97,7 @@ CASES: list[tuple[str, Callable[[dict[str, bytes]], None], str | None]] = [
     ("a whole pair passes", whole, None),
     ("a corpus dropped from both artifacts is named", drop_corpus, "vectors-ietf-demo"),
     ("one case file dropped is named", drop_one_file, "upstream/u.json"),
+    ("a loader stored as data and dropped is named", drop_stored_loader, "copy-loader.py.bytes"),
     ("an altered byte is named", alter_a_byte, "differs from the checkout"),
 ]
 

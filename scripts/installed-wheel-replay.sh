@@ -99,5 +99,8 @@ names = zipfile.ZipFile(sys.argv[1]).namelist()
 stray = [n for n in names if n.startswith("agent_evidence_vectors/corpora/") and n.endswith(".py")]
 if stray:
     sys.exit("the wheel ships corpus-directory scripts: " + ", ".join(stray))
+loader = "agent_evidence_vectors/corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py.bytes"
+if loader not in names:
+    sys.exit("the wheel does not list the stored loader fixture: " + loader)
 print("the wheel carries corpus data and the packaged readers only")
 PY
