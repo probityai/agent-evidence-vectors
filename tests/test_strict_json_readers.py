@@ -164,38 +164,13 @@ def test_the_rail_parser_refuses_non_finite_and_repeated_members(raw: bytes) -> 
 
 
 def _module_sources() -> list[Path]:
-    package = REPO / "packaging" / "agent_evidence_vectors"
-    sources = [p for p in package.rglob("*.py") if p.name != "strictjson.py"]
-    sources.append(REPO / "packaging" / "run_vectors.py")
-    sources.extend(sorted((REPO / "corpora").glob("*/check_vectors.py")))
-    return sources
+    return sorted((REPO / "corpora").glob("*/check_vectors.py"))
 
 
-# A json.loads that keeps its own call is strict when it passes both refusal hooks. These
-# do not, and each says why; some are mutation switches.
+# A json.loads in a corpus checker is strict when it passes both refusal hooks; the
+# packaging readers are held to the stricter rule of tests/test_strict_decode_lint.py. These
+# checkers do not pass both, and each says why.
 OWN_PROFILE = {
-    # The A2A JCS corpus reads NaN and Infinity and refuses them at canonicalization, under
-    # the reason its number-serialization vectors (A5-REJECT-016 to 018) expect.
-    ("packaging/agent_evidence_vectors/a2ajcs.py", "parse"),
-    # A detector, not a reader: it reports whether the payload repeats a member, which the
-    # signature-coverage rules then refuse under their own reason.
-    ("packaging/agent_evidence_vectors/signaturecoverage.py", "_repeated_member"),
-    # Ablation readers, reached only when a run skips one named check to show that check is
-    # load-bearing: with jws_malformed skipped, the header is read as a lenient verifier reads
-    # it; with duplicate_member skipped, the catalog is read keep-the-last. The strict path
-    # ahead of each (strict_loads) refuses both spellings.
-    ("packaging/agent_evidence_vectors/catalogtrust.py", "_lenient_jws"),
-    ("packaging/agent_evidence_vectors/catalogtrust.py", "load"),
-    # The lenient parse runs only when the corpus mutation check switches the strict-JSON
-    # rule off, to prove a repeated-member payload is refused by that rule and no other.
-    ("packaging/agent_evidence_vectors/credreach.py", "_statement"),
-    # The same switch in the payment-mandate reader: the lenient parse runs only when the
-    # corpus mutation check skips the malformed-record refusal, to show that refusal is
-    # load-bearing and the strict loader ahead of it is what refuses the spelling.
-    ("packaging/agent_evidence_vectors/paymentmandate.py", "verify"),
-    # The same switch in the verification-fee reader: with record_malformed skipped, a mutant
-    # reads the bytes keep-the-last, so the corpus shows the strict refusal is what refuses.
-    ("packaging/agent_evidence_vectors/verificationfee.py", "_lenient"),
     # A forcing check: it reads each case with the plain json module on purpose, to show the
     # case is credited by a reader without the strict loader and refused by the strict one.
     ("corpora/vectors-agent-registration-classification/check_vectors.py", "lenient"),

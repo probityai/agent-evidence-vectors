@@ -278,8 +278,10 @@ def _attempts(c: dict[str, Any]) -> list[dict[str, Any]]:
 
 def _statement(body: bytes, policy: dict[str, Any], skip: frozenset[str]) -> dict[str, Any]:
     try:
-        payload: Any = (json.loads(body) if "strict_json" in skip else strictjson.loads(body))
-    except (UnicodeDecodeError, ValueError):
+        payload: Any = (
+            strictjson.lenient(body) if "strict_json" in skip else strictjson.loads(body)
+        )
+    except ValueError:
         payload = None
     if not isinstance(payload, dict):
         if "payload_object" in skip and isinstance(payload, list) and payload:

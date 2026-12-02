@@ -690,13 +690,13 @@ def verify(
     policy: Policy | None = None,
 ) -> dict[str, str]:
     """Judge one case file; bytes a strict parser refuses are a malformed record."""
-    text = case_path.read_text(encoding="utf-8")
+    data = case_path.read_bytes()
     try:
-        record = strictjson.loads(text)
+        record = strictjson.loads(data)
     except strictjson.NotStrictJson:
         if MALFORMED not in skip:
             return {"decision": REJECTED, "reason": MALFORMED}
-        record = json.loads(text)
+        record = strictjson.lenient(data)
     return decide(record, skip, policy)
 
 

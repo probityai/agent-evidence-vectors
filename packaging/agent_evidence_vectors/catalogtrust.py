@@ -711,10 +711,11 @@ def verify(suite: str, case: Path, skip: frozenset[str] = frozenset()) -> dict[s
 def _lenient_jws(parts: list[str]) -> tuple[dict[str, Any], bytes]:
     """What a lenient verifier reads: padding allowed, an attached payload ignored."""
     try:
-        header = json.loads(base64.urlsafe_b64decode(parts[0] + "=" * (-len(parts[0]) % 4)))
+        header_bytes = base64.urlsafe_b64decode(parts[0] + "=" * (-len(parts[0]) % 4))
         signature = base64.urlsafe_b64decode(parts[2] + "=" * (-len(parts[2]) % 4))
     except (ValueError, binascii.Error) as exc:
         raise Refused("jws_malformed") from exc
+    header = strictjson.lenient(header_bytes)
     if not isinstance(header, dict):
         raise Refused("jws_malformed")
     return header, signature
@@ -787,7 +788,7 @@ class _Read:
             catalog, documents = strict_loads(raw_catalog), strict_loads(raw_documents)
         except Duplicate:
             self.fail("duplicate_member")
-            catalog, documents = json.loads(raw_catalog), json.loads(raw_documents)
+            catalog, documents = strictjson.lenient(raw_catalog), strictjson.lenient(raw_documents)
         except (ValueError, UnicodeDecodeError) as exc:
             raise Refused("json_invalid") from exc
         if not isinstance(catalog, dict) or not isinstance(documents, dict):

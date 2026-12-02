@@ -41,6 +41,8 @@ import json
 import re
 from typing import Any
 
+from .. import strictjson
+
 __all__ = [
     "CLAIMS",
     "CONTRADICTED",
@@ -73,28 +75,11 @@ class MalformedCase(ValueError):
     """The input is not a trail of the ot-federation-case/v1 shape."""
 
 
-def _refuse_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in out:
-            raise MalformedCase(f"duplicate member {key!r}")
-        out[key] = value
-    return out
-
-
-def _refuse_constant(name: str) -> Any:
-    raise MalformedCase(f"non-finite number {name}")
-
-
 def load_case(data: bytes) -> Any:
     """Parse one case file as UTF-8 JSON, refusing duplicate members and NaN or Infinity."""
     try:
-        return json.loads(
-            data.decode("utf-8"),
-            object_pairs_hook=_refuse_duplicates,
-            parse_constant=_refuse_constant,
-        )
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return strictjson.loads(data)
+    except strictjson.NotStrictJson as exc:
         raise MalformedCase(f"not UTF-8 JSON: {exc}") from exc
 
 

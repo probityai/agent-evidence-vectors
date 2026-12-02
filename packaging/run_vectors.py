@@ -641,11 +641,10 @@ def parse_json_value(raw: bytes) -> Any:
     if _max_json_depth(text) > MAX_PARSE_DEPTH:
         raise IJsonError("payload-not-ijson", "payload nesting exceeds the maximum depth")
     try:
-        obj = json.loads(
+        obj = strictjson.loads(
             text,
             object_pairs_hook=_reject_dup_pairs,
             parse_float=_safe_integer_literal,
-            parse_constant=strictjson.refuse_constant,
         )
     except IJsonError:
         raise

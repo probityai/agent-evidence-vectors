@@ -113,18 +113,10 @@ def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def _no_constant(name: str) -> Any:
-    raise NotJSON(f"{name} is not JSON")
-
-
 def parse_record(data: bytes) -> Any:
     """Parse record bytes strictly: UTF-8, no duplicate member, no NaN or Infinity."""
     try:
-        text = data.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise NotJSON("not UTF-8") from exc
-    try:
-        return json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constant)
+        return strictjson.loads(data, object_pairs_hook=_no_duplicates)
     except json.JSONDecodeError as exc:
         raise NotJSON(str(exc)) from exc
 

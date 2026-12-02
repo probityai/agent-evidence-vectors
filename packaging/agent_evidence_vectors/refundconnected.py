@@ -349,28 +349,13 @@ def ref_of(value: Any) -> str:
 # ----------------------------------------------------------------------------
 
 
-def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    if len({k for k, _ in pairs}) != len(pairs):
-        raise ValueError("duplicate member")
-    return dict(pairs)
-
-
 def _no_float(text: str) -> Any:
     raise ValueError("float")
 
 
-def _no_const(text: str) -> Any:
-    raise ValueError("constant")
-
-
 def parse(data: bytes) -> Any:
     """Parse one JSON document strictly: UTF-8, no duplicate members, floats or constants."""
-    return json.loads(
-        data.decode("utf-8"),
-        object_pairs_hook=_pairs,
-        parse_float=_no_float,
-        parse_constant=_no_const,
-    )
+    return strictjson.loads(data, parse_float=_no_float)
 
 
 def typed_equal(a: Any, b: Any) -> bool:

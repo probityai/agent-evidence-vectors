@@ -849,14 +849,29 @@ def acceptance_failures(work: Path, binary: str | None) -> list[str]:
     return failures
 
 
+def _reject_constant(name: str) -> Any:
+    raise ValueError(f"invalid character in literal {name}")
+
+
+def _scrub(value: Any) -> Any:
+    """The earlier decode's reading of an unpaired surrogate: U+FFFD, as Go's decoder reads it."""
+    if isinstance(value, str):
+        return re.sub("[\ud800-\udfff]", "�", value)
+    if isinstance(value, list):
+        return [_scrub(item) for item in value]
+    if isinstance(value, dict):
+        return {_scrub(key): _scrub(item) for key, item in value.items()}
+    return value
+
+
 def lenient_decode(raw: bytes) -> Any:
     """The reader's earlier decode: the first JSON value, whatever follows it."""
     text = raw.decode("utf-8", errors="replace").lstrip(" \t\n\r")
     decoder = json.JSONDecoder(
-        parse_int=srr._int_token, parse_float=srr._float_token, parse_constant=srr._reject_constant
+        parse_int=srr._int_token, parse_float=srr._float_token, parse_constant=_reject_constant
     )
     value, _ = decoder.raw_decode(text)
-    return srr._scrub(value)
+    return _scrub(value)
 
 
 def acceptance_stub_failures(work: Path) -> list[str]:

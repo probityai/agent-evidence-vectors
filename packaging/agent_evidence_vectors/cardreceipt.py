@@ -186,19 +186,14 @@ def _reject_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def _no_constant(name: str) -> Any:
-    raise Malformed(f"{name} is not JSON")
-
-
 def strict_object(data: bytes | None,
                   parse_int: Callable[[str], Any] | None = None) -> dict[str, Any]:
     """Parse strict JSON that must be an object; raise Malformed otherwise."""
     if data is None:
         raise Malformed("absent")
     try:
-        value = json.loads(data.decode("utf-8"), object_pairs_hook=_reject_duplicates,
-                           parse_constant=_no_constant, parse_int=parse_int)
-    except (UnicodeDecodeError, ValueError) as exc:
+        value = strictjson.loads(data, object_pairs_hook=_reject_duplicates, parse_int=parse_int)
+    except ValueError as exc:
         raise Malformed(str(exc)) from exc
     if not isinstance(value, dict):
         raise Malformed("not an object")

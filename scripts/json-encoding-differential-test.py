@@ -163,7 +163,17 @@ def _w3c(encode: Callable[[Any], bytes]) -> Callable[[str], bytes]:
 
     def run(doc: str) -> bytes:
         try:
-            return encode(w3creport.load_json(doc))
+            # The encoders' own table role: a number that overflows a double or runs past the
+            # profile's digit bound reaches the encoder, which names it (the Go table reads
+            # it the same way), where w3creport.load_json refuses it at the parse.
+            value = json.loads(
+                doc,
+                object_pairs_hook=strictjson.refuse_repeated,
+                parse_int=w3creport.IntToken,
+                parse_float=w3creport.NumberToken,
+                parse_constant=strictjson.refuse_constant,
+            )
+            return encode(value)
         except w3creport.DigestRefused as exc:
             # The cause, not the token: each reader names the token in its own
             # spelling (serde_json writes 1e21 back as 1e+21), and the cause is

@@ -128,42 +128,15 @@ def _safe_int(text: str) -> int:
     return value
 
 
-def _finite(text: str) -> float:
-    value = float(text)
-    if value in (float("inf"), float("-inf")) or value != value:
-        raise Refused("record_shape")
-    return value
-
-
-def _no_lone_surrogate(value: Any) -> None:
-    if isinstance(value, str):
-        if any(0xD800 <= ord(c) <= 0xDFFF for c in value):
-            raise Refused("record_shape")
-    elif isinstance(value, list):
-        for item in value:
-            _no_lone_surrogate(item)
-    elif isinstance(value, dict):
-        for key, item in value.items():
-            _no_lone_surrogate(key)
-            _no_lone_surrogate(item)
-
-
 def parse_records(text: str) -> list[Any]:
     """Strict I-JSON: a repeated member, an unsafe integer, a non-finite number or a lone
     surrogate is refused."""
     try:
-        value = json.loads(
-            text,
-            object_pairs_hook=_pairs,
-            parse_int=_safe_int,
-            parse_float=_finite,
-            parse_constant=lambda c: (_ for _ in ()).throw(Refused("record_shape")),
-        )
+        value = strictjson.loads(text, object_pairs_hook=_pairs, parse_int=_safe_int)
     except Refused:
         raise
     except ValueError as exc:
         raise Refused("record_shape") from exc
-    _no_lone_surrogate(value)
     if not isinstance(value, list):
         raise Refused("record_shape")
     return value

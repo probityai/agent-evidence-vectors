@@ -184,23 +184,6 @@ def _read_in(directory: str | Path, rel: str) -> bytes:
     return Path(os.path.normpath(os.path.join(directory, rel.lstrip("/")))).read_bytes()
 
 
-def _reject_constant(token: str) -> Any:
-    raise ValueError(f"{token} is not JSON")
-
-
-def _loads(raw: bytes) -> Any:
-    """Parse JSON as Go does: invalid UTF-8 is replaced, NaN and Infinity are refused.
-
-    A repeated member is refused too, where Go keeps the last: the Go reader refuses it
-    before decoding, so the two readers never judge different members of one record.
-    """
-    return json.loads(
-        raw.decode("utf-8", errors="replace"),
-        object_pairs_hook=strictjson.refuse_repeated,
-        parse_constant=_reject_constant,
-    )
-
-
 # ---------------------------------------------------------------------------
 # Times, held as integer nanoseconds since the epoch so that instants in
 # different zones compare as instants.
@@ -272,7 +255,7 @@ def _parse_envelope(raw: bytes) -> tuple[str, bytes, list[tuple[str, bytes]]] | 
     if len(raw) > MAX_ENVELOPE_BYTES:
         return None
     try:
-        doc = _loads(raw)
+        doc = strictjson.loads(raw)
     except (ValueError, RecursionError):
         return None
     if not isinstance(doc, dict):
@@ -302,7 +285,7 @@ def _parse_record(directory: str | Path, name: str, payload_type: str) -> Record
     if envelope is None or envelope[0] != payload_type:
         return None
     try:
-        fields = _loads(envelope[1])
+        fields = strictjson.loads(envelope[1])
     except (ValueError, RecursionError):
         return None
     if not isinstance(fields, dict):
@@ -808,7 +791,7 @@ def decide_dir(case_dir: str | Path, skip: frozenset[str] = frozenset()) -> tupl
     the corpus's own mutation sweep, and a verifier never sets it.
     """
     try:
-        case = _loads(_read_in(case_dir, "case.json"))
+        case = strictjson.loads(_read_in(case_dir, "case.json"))
     except (OSError, ValueError, RecursionError) as exc:
         raise ValueError(f"case.json cannot be read: {exc}") from exc
     if not isinstance(case, dict) or not isinstance(case.get("policy"), dict):
@@ -894,7 +877,7 @@ def _digest_finding(manifest: dict[str, Any]) -> str:
 
 def judge(directory: str | Path = ROOT) -> Judged:
     root = Path(directory)
-    manifest = _loads((root / "MANIFEST.json").read_bytes())
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     judged = Judged()
     rows = manifest.get("vectors") or []
     vectors = [v for v in rows if isinstance(v, dict)]

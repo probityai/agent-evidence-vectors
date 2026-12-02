@@ -442,15 +442,6 @@ def exit_code(answer: dict[str, Any]) -> int:
     return 0 if answer.get("decision") == ACCEPTED else 1
 
 
-def _lenient(data: bytes) -> Any:
-    """What a lenient reader makes of the bytes: invalid UTF-8 replaced, the last repeated
-    member kept, and nothing at all where even it cannot read them."""
-    try:
-        return json.loads(data.decode("utf-8", "replace"))
-    except (ValueError, RecursionError):
-        return None
-
-
 def verify(case_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
     """Judge one case file. Bytes outside the strict profile are a malformed record.
 
@@ -463,7 +454,7 @@ def verify(case_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str
     except strictjson.NotStrictJson:
         if MALFORMED not in skip:
             return {"decision": REJECTED, "reason": MALFORMED}
-        record = _lenient(data)
+        record = strictjson.lenient(data)
     return decide(record, skip)
 
 

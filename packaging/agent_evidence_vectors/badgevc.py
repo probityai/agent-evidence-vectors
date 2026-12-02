@@ -147,16 +147,11 @@ def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def _no_constant(name: str) -> Any:
-    raise Malformed(f"{name} is not JSON")
-
-
 def strict_json(data: bytes) -> Any:
     """Parse UTF-8 JSON with no duplicate member and no NaN or Infinity."""
     try:
-        return json.loads(data.decode("utf-8"), object_pairs_hook=_no_duplicates,
-                          parse_constant=_no_constant)
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return strictjson.loads(data, object_pairs_hook=_no_duplicates)
+    except json.JSONDecodeError as exc:
         raise Malformed(str(exc)) from exc
 
 
