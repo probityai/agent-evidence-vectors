@@ -84,8 +84,11 @@ class GatewaySummary(unittest.TestCase):
                      f"answered {n} of 0 cases\n"):
             with self.assertRaises(SystemExit, msg=text):
                 aggregate(G.GATEWAY, text)
-        with self.assertRaises(SystemExit):
-            aggregate(G.DELEGATION, "answered 20 of 21 cases\n")
+        delegation = sum(manifest_counts(G.DELEGATION).values())
+        for text in (f"answered {delegation} of {delegation + 1} cases\n",
+                     f"answered {delegation - 1} of {delegation} cases\n"):
+            with self.assertRaises(SystemExit, msg=text):
+                aggregate(G.DELEGATION, text)
 
     def test_the_total_is_read_as_an_integer_of_one_width(self) -> None:
         with self.assertRaises(SystemExit):
