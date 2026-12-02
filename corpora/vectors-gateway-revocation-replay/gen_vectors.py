@@ -1619,6 +1619,52 @@ def deny_outcome_names_another_call_sealed() -> Spec:
     )
 
 
+GRANT = "ab" * 32
+GRANT_LISTS = chain(
+    (f"{DAY}T09:00:00Z", []),
+    (f"{DAY}T09:10:00Z", [("grant", GRANT), ("agent", "agent-a")]),
+)
+
+
+def _subject_form(cid: str, edit: str, grants: list[str], agent: str) -> Callable[[], Spec]:
+    """List 2 revokes a grant and agent-a; a call after its install names a subject outside
+    the form its list kind holds, so no list could ever revoke it as written."""
+
+    def build() -> Spec:
+        w = Writer(cid, lists=GRANT_LISTS)
+        w.begin(1)
+        w.install(1)
+        w.begin(2)
+        w.install(2)
+
+        def spell(p: dict[str, Any]) -> None:
+            p["revocation"]["subjects"]["grants"] = grants
+
+        d = w.decision("call-01", [agent], seq=2, edit=spell)
+        w.outcome(d, "call-01", committed=2)
+        return refusal(cid, edit, "deny", "record_malformed:revocation.subjects", files(w))
+
+    return build
+
+
+CASES.append(
+    _subject_form(
+        "deny-record-malformed-subjects-grant-upper-case",
+        "a call names the revoked grant in upper case hex, a form no grant list holds",
+        [GRANT.upper()],
+        "agent-c",
+    )
+)
+CASES.append(
+    _subject_form(
+        "deny-record-malformed-subjects-agent-space",
+        "a call names the revoked agent with a trailing space, a form no agent list holds",
+        [],
+        "agent-a ",
+    )
+)
+
+
 @case
 def deny_repeated() -> Spec:
     w = Writer("deny-outcome-repeated")

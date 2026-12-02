@@ -338,6 +338,18 @@ def test_a_subject_id_the_list_format_cannot_hold_is_malformed(
     assert _said(answer) == ("deny", "record_malformed:revocation.subjects")
 
 
+@pytest.mark.parametrize("agent", ["agent a", "agent-\u00e9", ""])
+def test_a_disclosed_subject_outside_its_form_is_malformed(tmp_path: Path, agent: str) -> None:
+    """The sealed form: the disclosure opens its commitment, and the opened subjects are read
+    by the same form rule as the clear form's."""
+    w = gen.Writer("p-sealed-subject-form", sealed=True)
+    w.begin(1)
+    w.install(1)
+    d = w.decision("call-01", [agent])
+    w.outcome(d, "call-01", committed=1)
+    assert _said(_run(tmp_path, w)) == ("deny", "record_malformed:revocation.subjects")
+
+
 # ---- a deny is not downgraded by a line after it ------------------------------------------
 
 DENY_CASE = "deny-relayed-after-revocation"

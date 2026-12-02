@@ -1,8 +1,8 @@
 {
-  "corpusDigest": "380f65d5204e076415e0735f3833df3b650296e94440b0ad310e80309421ac5b",
+  "corpusDigest": "490aceffc0f3a50c874bd2ffa02026921fd9ba6ebf9bd7e35bc8ca16608752ae",
   "counts": {
     "allow": 27,
-    "deny": 56,
+    "deny": 58,
     "not_established": 18
   },
   "keys": {
@@ -2260,6 +2260,68 @@
       "records": {
         "decision": 3,
         "outcome": 3,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a call names the revoked agent with a trailing space, a form no agent list holds",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:revocation.subjects"
+      },
+      "files": {
+        "journal.jsonl": "e0811e684358e5b36ec2b316217f58d9c2d4706dfe506262acffd22e7038b1fc",
+        "lists.json": "0ef00cf7ed895c58c84c5712b8ebd9f2c36174061d783d1a24f7997ad14a0597",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-subjects-agent-space",
+      "path": "cases/deny-record-malformed-subjects-agent-space",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
+        "revocation": 4
+      }
+    },
+    {
+      "edit": "a call names the revoked grant in upper case hex, a form no grant list holds",
+      "expected": {
+        "decision": "deny",
+        "faces": {
+          "admission": "not_checked",
+          "agent_subject": "not_checked",
+          "currency": "not_checked",
+          "enumeration": "not_checked",
+          "latency": "not_checked",
+          "outcome_binding": "not_checked",
+          "relay": "not_checked",
+          "signer_key": "not_checked"
+        },
+        "judgedLines": 0,
+        "namedWithoutDecision": 0,
+        "reason": "record_malformed:revocation.subjects"
+      },
+      "files": {
+        "journal.jsonl": "acbb375c41ac4e8fb8986c77222b57b40f8850340efefd44f337ad8188ca2575",
+        "lists.json": "0ef00cf7ed895c58c84c5712b8ebd9f2c36174061d783d1a24f7997ad14a0597",
+        "trust.json": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+      },
+      "id": "deny-record-malformed-subjects-grant-upper-case",
+      "path": "cases/deny-record-malformed-subjects-grant-upper-case",
+      "records": {
+        "decision": 1,
+        "outcome": 1,
         "revocation": 4
       }
     },

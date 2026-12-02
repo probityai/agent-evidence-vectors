@@ -289,6 +289,7 @@ KILLED_BY = {
         "deny-record-malformed-decision-subject-intent-digest",
         "deny-record-malformed-sealed-subject-leaf",
     ],
+    "subject-id-any-string": ["deny-record-malformed-subjects-grant-upper-case"],
     "latency-forwards-only": ["deny-list-not-applied-outcome-released"],
     "signer-key-installed-only": [
         "deny-signer-key-revoked-list-not-taken-up",

@@ -91,7 +91,12 @@ call was admitted), `list_digest` (`sha256:` and 64 hex: that list's digest), `e
 (string) and `subjects`: an object with exactly the members `agents`, `streams`, `grants`,
 `sponsors` and `builds`, each an array of strings, naming every subject the call answers to
 under the list kinds `agent`, `stream`, `grant`, `sponsor` and `build`. The subjects are the
-gateway's own report of what the call answered to.
+gateway's own report of what the call answered to. Each id is in the one form its list kind
+holds: a `grant` id is 64 lowercase hex; an `agent`, `stream`, `sponsor` or `build` id is 1 to
+512 printable ASCII characters without a space. A list can revoke an id only in its kind's
+form, so an id outside it could never meet a revocation; it is
+`record_malformed:revocation.subjects`, in the clear form and in a disclosed sealed form
+alike. A list entry outside its kind's form is `revocation_list_shape`.
 
 In the sealed form `intent` (whose `action_id` member is the action id) and
 `revocation.subjects` are sealed with a keyed commitment each (`erasure.commitments`
