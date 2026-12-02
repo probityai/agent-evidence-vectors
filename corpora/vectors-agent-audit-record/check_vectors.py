@@ -635,7 +635,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "the v2 URI read with the v1 input set",
         _v2_without_extension,
-        "PS1,PS1b,PS3,PS4,PS5",
+        "PS1,PS1c,PS3,PS4,PS5",
     ),
     (
         "agent.authentication without api-key",
@@ -693,7 +693,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "an age measured to issuedAt rather than the reference time",
         lambda: _freshness(reference="issuedAt"),
-        "FR9,FR21,FR22,FR23,FR25",
+        "FR2,FR9,FR21,FR22,FR23,FR25",
     ),
     (
         "the proposed text read with the published boundary: an age equal to maxAge fresh",
@@ -763,7 +763,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "evaluated not checked against the entries",
         lambda: _swapped_rule("evaluation", _evaluation_reading(evaluated_by_entries=False)),
-        "FR2,FR8,FR17c,FR15,FR24",
+        "FR8,FR17c,FR15,FR24,FR28",
     ),
     (
         "an evaluation member the draft does not define accepted",
