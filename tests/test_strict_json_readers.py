@@ -337,7 +337,8 @@ def test_a_reader_object_hook_names_its_own_repeat_after_the_profile_held() -> N
         strictjson.loads('{"a": {"b": 1, "b": 2}}', object_pairs_hook=_own_repeat)
     # Every other refusal of the profile comes first, wherever it sits in the text, as Go's
     # strictProfile scans the whole text before the reader's parser reads a token.
-    for text in ('{"a": 1, "a": 2, "s": "\\ud800"}', '{"a": 1, "a": 2, "d": ' + "[" * 129 + "]" * 129 + "}",
+    deep = "[" * 129 + "]" * 129
+    for text in ('{"a": 1, "a": 2, "s": "\\ud800"}', '{"a": 1, "a": 2, "d": ' + deep + "}",
                  '{"a": 1, "a": 2, "n": ' + "9" * 641 + "}", '{"a": 1, "a": 2, "f": 1e400}'):
         with pytest.raises(strictjson.NotStrictJson):
             strictjson.loads(text, object_pairs_hook=_own_repeat)
@@ -351,15 +352,39 @@ def test_a_reader_object_hook_names_its_own_repeat_after_the_profile_held() -> N
         seen.append([key for key, _ in pairs])
         return dict(pairs)
 
-    assert strictjson.loads('{"x": {"p": 1}, "y": [{"q": {"r": 2}}, {"s": 3}]}', object_pairs_hook=record) == {
+    nested = '{"x": {"p": 1}, "y": [{"q": {"r": 2}}, {"s": 3}]}'
+    assert strictjson.loads(nested, object_pairs_hook=record) == {
         "x": {"p": 1}, "y": [{"q": {"r": 2}}, {"s": 3}]}
     assert seen == [["p"], ["r"], ["q"], ["s"], ["x", "y"]]
-    assert seen == _json_hook_order('{"x": {"p": 1}, "y": [{"q": {"r": 2}}, {"s": 3}]}')
+    assert seen == _json_hook_order(nested)
+
+
+def test_an_exempt_member_leaves_its_repeats_to_the_reader_hook() -> None:
+    # Go's strictDecodeExcept and strictDecodeExempt: inside the exempt top-level member, at any
+    # depth, a repeat is the hook's to judge (last one kept here); everywhere else it is refused,
+    # and every other refusal of the profile holds inside the member too.
+    text = '{"payload": {"a": 1, "a": 2, "b": [{"c": 1, "c": 3}]}, "signature": {"k": 1}}'
+    assert strictjson.loads(text, object_pairs_hook=dict, exempt="payload") == {
+        "payload": {"a": 2, "b": [{"c": 3}]}, "signature": {"k": 1}}
+    with pytest.raises(strictjson.NotStrictJson):
+        strictjson.loads(text, object_pairs_hook=dict)
+    for refused in ('{"payload": {}, "payload": {}}',
+                    '{"payload": {}, "signature": {"k": 1, "k": 1}}',
+                    '{"payload": {"a": 1e400}}', '{"payload": {"a": "\\ud800"}}',
+                    '{"payload": {"a": ' + "9" * 641 + "}}"):
+        with pytest.raises(strictjson.NotStrictJson):
+            strictjson.loads(refused, object_pairs_hook=dict, exempt="payload")
+    with pytest.raises(ValueError, match="object_pairs_hook"):
+        strictjson.loads(text, exempt="payload")
 
 
 def _json_hook_order(text: str) -> list[list[str]]:
     seen: list[list[str]] = []
-    json.loads(text, object_pairs_hook=lambda pairs: seen.append([k for k, _ in pairs]) or dict(pairs))
+    def hook(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        seen.append([k for k, _ in pairs])
+        return dict(pairs)
+
+    json.loads(text, object_pairs_hook=hook)
     return seen
 
 

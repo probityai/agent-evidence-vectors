@@ -159,7 +159,22 @@ def _refuse_outside_profile(value: Any, max_depth: int) -> None:
             stack.extend((child, depth + 1) for child in _children(node))
 
 
-def _objects(value: Any, hook: Callable[[list[tuple[str, Any]]], Any] | None) -> Any:
+def _exempt_nodes(value: Any, exempt: str | None) -> set[int]:
+    """The arrays and objects inside the top-level member ``exempt``, by identity."""
+    free: set[int] = set()
+    if exempt is None or not isinstance(value, _Pairs):
+        return free
+    roots = [item for key, item in value if key == exempt and isinstance(item, list)]
+    while roots:
+        node = roots.pop()
+        free.add(id(node))
+        roots.extend(child for child in _children(node) if isinstance(child, list))
+    return free
+
+
+def _objects(
+    value: Any, hook: Callable[[list[tuple[str, Any]]], Any] | None, exempt: str | None = None
+) -> Any:
     """Every object in ``value`` made from its members, innermost first and in document order,
     the order in which :mod:`json` itself calls an ``object_pairs_hook``.
 
@@ -168,10 +183,15 @@ def _objects(value: Any, hook: Callable[[list[tuple[str, Any]]], Any] | None) ->
     stream do); :func:`refuse_repeated` then refuses a repeat the hook let through. Every other
     refusal of the profile has held for the whole text before any hook runs, as Go's
     ``strictProfile`` scans the whole text before a reader reads a token.
+
+    ``exempt`` names a member of a top-level object whose value is left to the reader's hook
+    for repeated members (Go's ``strictDecodeExcept`` and ``strictDecodeExempt``): a reader
+    that names a repeat inside it under a later rule of its own keeps that rule.
     """
     if not isinstance(value, list):
         return value
     built: dict[int, Any] = {}
+    free = _exempt_nodes(value, exempt)
 
     def made(node: Any) -> Any:
         return built[id(node)] if isinstance(node, list) else node
@@ -191,7 +211,8 @@ def _objects(value: Any, hook: Callable[[list[tuple[str, Any]]], Any] | None) ->
                     built[id(node)] = refuse_repeated(pairs)
                 else:
                     built[id(node)] = hook(pairs)
-                    refuse_repeated(pairs)
+                    if id(node) not in free:
+                        refuse_repeated(pairs)
             else:
                 built[id(node)] = [made(item) for item in node]
     return built[id(value)]
@@ -215,6 +236,7 @@ def loads(
     parse_int: Any = None,
     object_pairs_hook: Callable[[list[tuple[str, Any]]], Any] | None = None,
     max_depth: int = MAX_DEPTH,
+    exempt: str | None = None,
 ) -> Any:
     """Parse one JSON text, refusing what :mod:`json` lets through.
 
@@ -227,9 +249,15 @@ def loads(
 
     ``max_depth`` is :data:`MAX_DEPTH` or :data:`WAIVED_MAX_DEPTH` and nothing else; any other
     value raises ``ValueError``, so a third bound cannot appear by accident.
+
+    ``exempt`` names one member of a top-level object whose value's repeated members are the
+    reader's ``object_pairs_hook``'s to judge (see :func:`_objects`); it needs that hook, and
+    every other refusal of the profile still holds inside the member.
     """
     if max_depth not in (MAX_DEPTH, WAIVED_MAX_DEPTH):
         raise ValueError(f"depth bound {max_depth} is neither MAX_DEPTH nor WAIVED_MAX_DEPTH")
+    if exempt is not None and object_pairs_hook is None:
+        raise ValueError("exempt names a member whose repeats a reader's object_pairs_hook judges")
     text = _text(data)
     try:
         value = json.loads(
@@ -249,7 +277,7 @@ def loads(
         raise NotStrictJson(str(exc) or type(exc).__name__, text, 0) from None
     try:
         _refuse_outside_profile(value, max_depth)
-        return _objects(value, object_pairs_hook)
+        return _objects(value, object_pairs_hook, exempt)
     except NotStrictJson as exc:
         raise NotStrictJson(exc.msg, text, 0) from None
 
