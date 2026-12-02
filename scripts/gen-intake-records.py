@@ -545,45 +545,45 @@ REGISTRATION_LINE = re.compile(r"^CLASSIFICATION_PASS (\d+) generated cases; ")
 SCITT_LINE = re.compile(r"^OK (\d+) accept, (\d+) reject, (\d+) indeterminate, ")
 
 
+#: Corpora whose checker prints one summary line and whose manifest declares the counts:
+#: (the summary line, the verdict each manifest count names, whether the line's case total
+#: must equal the manifest's counts added up).
+MANIFEST_COUNTED: dict[str, tuple[re.Pattern[str], dict[str, str], bool]] = {
+    DELEGATION: (DELEGATION_LINE, {"accept": "allow", "reject": "deny"}, False),
+    GATEWAY: (GATEWAY_LINE, {"accept": "allow", "reject": "deny",
+                             "indeterminate": "not_established"}, True),
+    REGISTRATION: (REGISTRATION_LINE, {"accept": "registration_credit",
+                                       "reject": "no_registration_credit"}, True),
+}
+
+
+def summary_line(
+    directory: str, pattern: re.Pattern[str], output: str
+) -> tuple[str, re.Match[str]]:
+    line = output.rstrip("\n")
+    match = pattern.match(line)
+    if match is None:
+        raise SystemExit(f"FAIL: {directory} printed no summary line: {output!r}")
+    return line, match
+
+
+def manifest_counted(directory: str, output: str) -> dict[str, Any]:
+    pattern, verdicts, must_sum = MANIFEST_COUNTED[directory]
+    line, match = summary_line(directory, pattern, output)
+    declared = json.loads(read(f"{where(directory)}/MANIFEST.json"))["counts"]
+    counts = {verdict: declared[name] for verdict, name in verdicts.items()}
+    if must_sum and int(match[1]) != sum(counts.values()):
+        raise SystemExit(f"FAIL: {directory} summary counts {match[1]} cases, "
+                         f"its manifest declares {sum(counts.values())}")
+    return {"line": line, "total": int(match[1]), "counts": counts}
+
+
 def aggregate_of(directory: str, text: Run) -> dict[str, Any]:
     output = text.stdout.decode("utf-8")
-    if directory == DELEGATION:
-        line = output.rstrip("\n")
-        match = DELEGATION_LINE.match(line)
-        if match is None:
-            raise SystemExit(f"FAIL: {DELEGATION} printed no summary line: {output!r}")
-        declared = json.loads(read(f"{where(DELEGATION)}/MANIFEST.json"))["counts"]
-        counts = {"accept": declared["allow"], "reject": declared["deny"]}
-        return {"line": line, "total": int(match[1]), "counts": counts}
-    if directory == GATEWAY:
-        line = output.rstrip("\n")
-        match = GATEWAY_LINE.match(line)
-        if match is None:
-            raise SystemExit(f"FAIL: {GATEWAY} printed no summary line: {output!r}")
-        declared = json.loads(read(f"{where(GATEWAY)}/MANIFEST.json"))["counts"]
-        counts = {"accept": declared["allow"], "reject": declared["deny"],
-                  "indeterminate": declared["not_established"]}
-        if int(match[1]) != sum(counts.values()):
-            raise SystemExit(f"FAIL: {GATEWAY} summary counts {match[1]} cases, "
-                             f"its manifest declares {sum(counts.values())}")
-        return {"line": line, "total": int(match[1]), "counts": counts}
-    if directory == REGISTRATION:
-        line = output.rstrip("\n")
-        match = REGISTRATION_LINE.match(line)
-        if match is None:
-            raise SystemExit(f"FAIL: {REGISTRATION} printed no summary line: {output!r}")
-        declared = json.loads(read(f"{where(REGISTRATION)}/MANIFEST.json"))["counts"]
-        counts = {"accept": declared["registration_credit"],
-                  "reject": declared["no_registration_credit"]}
-        if int(match[1]) != sum(counts.values()):
-            raise SystemExit(f"FAIL: {REGISTRATION} summary counts {match[1]} cases, "
-                             f"its manifest declares {sum(counts.values())}")
-        return {"line": line, "total": int(match[1]), "counts": counts}
+    if directory in MANIFEST_COUNTED:
+        return manifest_counted(directory, output)
     if directory == SCITT:
-        line = output.rstrip("\n")
-        match = SCITT_LINE.match(line)
-        if match is None:
-            raise SystemExit(f"FAIL: {SCITT} printed no summary line: {output!r}")
+        line, match = summary_line(SCITT, SCITT_LINE, output)
         counts = {"accept": int(match[1]), "reject": int(match[2]),
                   "indeterminate": int(match[3])}
         return {"line": line, "total": sum(counts.values()), "counts": counts}

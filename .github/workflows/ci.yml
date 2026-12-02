@@ -996,6 +996,10 @@ jobs:
       # the merge resolution that replaces hand-editing generated records.
       - name: derived files are marked, checked together and resolved by regeneration
         run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived-test.py
+      # The intake generator reads a Python checker's summary line and takes the counts
+      # from the corpus manifest; this holds that reading to the one exact line.
+      - name: the intake generator reads a Python checker's summary line exactly
+        run: uv run --locked --extra generators python scripts/gen-intake-records-test.py
       # The a2a-jcs-v01 corpus is judged by a Go reader in aee-verify and the
       # Python reader other projects import as agent_evidence_vectors.a2ajcs,
       # each with its own canonicalizer. This holds the two to the same failing
