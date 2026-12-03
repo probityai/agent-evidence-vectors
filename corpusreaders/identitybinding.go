@@ -148,12 +148,26 @@ func ibParseInstant(value any, what string) (time.Time, error) {
 	return parsed, nil
 }
 
+// ibContract is the external-verifier contract the manifest states: the exit
+// codes of evaluation_claim.verification_decision (accepted, rejected,
+// indeterminate) for verified, rejected and not_established.
+const ibContract = "verifier case.json --json; exit 0 verified, 1 rejected, " +
+	"2 not_established, 2 invalid input with no decision"
+
 func (identityBinding) Judge(dir string, raw []byte) (*Result, error) {
-	var manifest scManifest
+	var manifest struct {
+		scManifest
+		VerifierContract string `json:"verifierContract"`
+	}
 	if err := strictUnmarshal(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
+	if manifest.VerifierContract != ibContract {
+		result.Findings = append(result.Findings, fmt.Sprintf(
+			"the manifest states the verifier contract %q, the reader holds %q",
+			manifest.VerifierContract, ibContract))
+	}
 	for _, entry := range manifest.Vectors {
 		var v ibVector
 		if err := strictUnmarshal(entry, &v); err != nil {
@@ -164,7 +178,7 @@ func (identityBinding) Judge(dir string, raw []byte) (*Result, error) {
 		member.Findings = ibJudgeMember(filepath.Join(dir, v.Path), v)
 		result.Members = append(result.Members, member)
 	}
-	if finding := scCorpusDigest(manifest); finding != "" {
+	if finding := scCorpusDigest(manifest.scManifest); finding != "" {
 		result.Findings = append(result.Findings, finding)
 	}
 	return result, nil
