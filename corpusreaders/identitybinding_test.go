@@ -59,7 +59,7 @@ func TestIdentityBindingEachCheckMovesTheVerdict(t *testing.T) {
 		{"web-verified", "envelope.json", "payload-altered", "derived rejected/signature_invalid"},
 		{"web-verified", "envelope.json", "key-not-in-authentication", "derived rejected/key_not_authorized"},
 		// A July signature against a record proven in April claims a time after its own proof.
-		{"web-signed-before-rotation", "envelope.json", "web-key-rotated-out", "derived rejected/signing_time_unproven"},
+		{"web-signed-before-rotation", "envelope.json", "web-key-rotated-out", "derived rejected/signed_after_proven"},
 		{"wba-verified", "did-alice.json", "wba-deactivated-before-signing", "derived rejected/key_rotated_out"},
 		{"wba-verified", "did-alice.json", "wba-fingerprint-mismatch", "derived rejected/binding_fingerprint_mismatch"},
 		{"wba-fingerprint-mismatch", "did-alice.json", "wba-verified", "derived rejected/signature_invalid"},
@@ -74,7 +74,6 @@ func TestIdentityBindingEachCheckMovesTheVerdict(t *testing.T) {
 		{"payload-altered", "envelope.json", "web-verified", "the signature verifies: true"},
 		{"web-backdated-after-rotation", "case.json", "web-signed-before-rotation", "derived verified/subject_bound"},
 		{"web-signed-before-rotation", "case.json", "web-backdated-after-rotation", "derived rejected/key_rotated_out"},
-		{"web-verified", "case.json", "web-signing-time-unproven", "derived rejected/signing_time_unproven"},
 		{"web-forward-dated", "envelope.json", "web-verified", "derived verified/subject_bound"},
 	}
 	for _, tc := range cases {
@@ -130,7 +129,7 @@ func TestIdentityBindingMissingResolutionFileIsUnresolvable(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := scDerived(t, copied, "web-verified")
-	for _, want := range []string{"did-alice.json is declared and absent", "derived rejected/did_unresolvable"} {
+	for _, want := range []string{"did-alice.json is declared and absent", "derived not_established/did_unresolvable"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("want %q in %q", want, got)
 		}

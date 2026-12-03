@@ -628,33 +628,39 @@ def check(
     errors: list[str] = []
     answered = 0
     for entry in entries:
-        name, directory = entry["id"], root / entry["path"]
-        fixture_error = _fixture_error(directory, entry)
-        if fixture_error:
-            errors.append(f"{name}: {fixture_error}")
-            continue
-        case_path = directory / "case.json"
-        try:
-            loaded = load(case_path)
-        except InvalidCase as exc:
-            errors.append(f"{name}: the reference reader cannot read the case: {exc}")
-            continue
-        if signature_verifies(loaded) != entry["signatureVerifies"]:
-            errors.append(f"{name}: declared signature property does not hold")
-        observed: dict[str, Any] | str
-        if command is None:
-            checks = statuses(loaded, skip)
-            ran, observed = True, decide(checks)
-            if checks != entry.get("checks"):
-                errors.append(f"{name}: expected checks {entry.get('checks')}, got {checks}")
-        else:
-            ran, observed = _external_answer(command, case_path)
-        answered += int(ran)
-        if isinstance(observed, str):
-            errors.append(f"{name}: {observed}")
-        elif observed != entry["expected"]:
-            errors.append(f"{name}: expected {entry['expected']}, got {observed}")
+        answered += _check_entry(entry, root, command, skip, errors)
     return answered, errors
+
+
+def _check_entry(entry: dict[str, Any], root: Path, command: list[str] | None,
+                 skip: frozenset[str], errors: list[str]) -> int:
+    """Judge one manifest entry, append its disagreements, and return 1 when it was answered."""
+    name, directory = entry["id"], root / entry["path"]
+    fixture_error = _fixture_error(directory, entry)
+    if fixture_error:
+        errors.append(f"{name}: {fixture_error}")
+        return 0
+    case_path = directory / "case.json"
+    try:
+        loaded = load(case_path)
+    except InvalidCase as exc:
+        errors.append(f"{name}: the reference reader cannot read the case: {exc}")
+        return 0
+    if signature_verifies(loaded) != entry["signatureVerifies"]:
+        errors.append(f"{name}: declared signature property does not hold")
+    observed: dict[str, Any] | str
+    if command is None:
+        checks = statuses(loaded, skip)
+        ran, observed = True, decide(checks)
+        if checks != entry.get("checks"):
+            errors.append(f"{name}: expected checks {entry.get('checks')}, got {checks}")
+    else:
+        ran, observed = _external_answer(command, case_path)
+    if isinstance(observed, str):
+        errors.append(f"{name}: {observed}")
+    elif observed != entry["expected"]:
+        errors.append(f"{name}: expected {entry['expected']}, got {observed}")
+    return int(ran)
 
 
 def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str) -> int:

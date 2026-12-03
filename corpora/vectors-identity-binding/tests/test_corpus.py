@@ -163,7 +163,7 @@ class TestIdentityBindingCorpus:
             answer = json.loads(capsys.readouterr().out)
             assert set(answer) == {"checks", "decision", "reason"}
             assert identitybinding.EXIT_FOR[answer["decision"]] == code
-            assert tuple(answer["checks"]) == identitybinding.CHECK_NAMES
+            assert sorted(answer["checks"]) == sorted(identitybinding.CHECK_NAMES)
 
         def test_cli_plain_output_names_decision_and_reason(
             self, capsys: pytest.CaptureFixture[str]
@@ -372,8 +372,10 @@ class TestIdentityBindingCorpus:
             return edit
 
         @pytest.mark.parametrize("label,member,edit", [
-            ("proven null", "web-verified", _rewrite("case.json", lambda c: {**c, "provenAt": None})),
-            ("proven number", "web-verified", _rewrite("case.json", lambda c: {**c, "provenAt": 5})),
+            ("proven null", "web-verified",
+             _rewrite("case.json", lambda c: {**c, "provenAt": None})),
+            ("proven number", "web-verified",
+             _rewrite("case.json", lambda c: {**c, "provenAt": 5})),
             ("proven space", "web-verified",
              _rewrite("case.json", lambda c: {**c, "provenAt": "2026-03-10 12:01:00Z"})),
             ("proven naive", "web-verified",

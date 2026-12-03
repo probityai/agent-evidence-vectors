@@ -1,9 +1,9 @@
 {
-  "corpusDigest": "2e7a6fd0ca90628a577211aadb5d4828a6c05809c2e9de56e59b61f8e7a3ff21",
+  "corpusDigest": "27363750b06d878c8c6ed1d152750f7b6faaa32fc4e3669dc580c1f00d20aec0",
   "counts": {
     "not_established": 4,
     "rejected": 16,
-    "verified": 4
+    "verified": 5
   },
   "didWbaSource": {
     "commit": "c6a467b4e690137d237d8068f2c60b48955dbaf6",
@@ -495,6 +495,33 @@
       },
       "id": "web-history-observed-at-proof",
       "path": "cases/web-history-observed-at-proof",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "control: proven at the very instant it says it was signed; a signing time equal to the proven time is not after it",
+      "expected": {
+        "decision": "verified",
+        "reason": "subject_bound"
+      },
+      "files": {
+        "case.json": "237a77317c442f661913707cc7f4009d093e89accd26207dddb45af5e317d35c",
+        "did-alice.json": "b082928fae83b9734ddaa282fe8394b889e564e56922198a7da94aacb2ced337",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-proven-at-signing",
+      "path": "cases/web-proven-at-signing",
       "signatureVerifies": true
     },
     {

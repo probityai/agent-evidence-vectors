@@ -38,6 +38,7 @@ when another check could not run.
 | web-backdated-after-rotation | did:web | yes | rejected, `key_rotated_out` |
 | wba-deactivated-after-signing | did:wba | yes | rejected, `key_rotated_out` |
 | web-signing-time-unproven | did:web | yes | not_established, `signing_time_unproven` |
+| web-proven-at-signing | did:web | yes | verified, `subject_bound` (proven at the instant it says it was signed) |
 | web-forward-dated | did:web | yes | rejected, `signed_after_proven` |
 | web-history-observed-before-transfer | did:web | yes | not_established, `history_unobserved` |
 | web-history-observed-unstated | did:web | yes | not_established, `history_unobserved` |

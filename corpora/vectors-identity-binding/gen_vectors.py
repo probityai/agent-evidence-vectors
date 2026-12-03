@@ -221,7 +221,8 @@ def cases() -> list[Case]:
              {"alice": ALICE_WEB_ROTATING}, "verified", "subject_bound", True,
              "control: signed in March and proven to exist in April by a key rotated out in "
              "June; the key held from signing through proof", APR, {}),
-        Case("key-not-in-authentication", "web", envelope(WEB_ALICE, MAR, alice2, "web-alice-invoke"),
+        Case("key-not-in-authentication", "web",
+             envelope(WEB_ALICE, MAR, alice2, "web-alice-invoke"),
              {"alice": ALICE_WEB}, "rejected", "key_not_authorized", True,
              "signed by a key the document lists only under capabilityInvocation", ANCHORED[MAR],
              {"key_authorized": "failed"}),
@@ -297,6 +298,10 @@ def cases() -> list[Case]:
              "verified", "subject_bound", True,
              "control: the history was observed at the moment the record was proven to exist",
              ANCHORED[JUL], {}),
+        Case("web-proven-at-signing", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": ALICE_WEB}, "verified", "subject_bound", True,
+             "control: proven at the very instant it says it was signed; a signing time equal "
+             "to the proven time is not after it", MAR, {}),
         Case("web-forward-dated", "web", envelope(WEB_ALICE, JUL, alice1, "web-alice"),
              {"alice": ALICE_WEB}, "rejected", "signed_after_proven", True,
              "says it was signed in July, but was proven to exist in March: the signer's date "
@@ -308,13 +313,15 @@ def cases() -> list[Case]:
              {"bob": BOB_WEB}, "rejected", "signer_not_subject", False,
              "a key of another DID, whose document is not supplied, signs a record about Bob",
              ANCHORED[MAR], {"signer_is_subject": "failed", **UNRESOLVED}),
-        Case("unresolvable-signed-after-proven", "wba", envelope(WBA_CAROL, JUL, carol1, "wba-carol"),
+        Case("unresolvable-signed-after-proven", "wba",
+             envelope(WBA_CAROL, JUL, carol1, "wba-carol"),
              {}, "rejected", "signed_after_proven", False,
              "no DID document is supplied, and the record says it was signed in July but was "
              "proven to exist in March", ANCHORED[MAR], {"signing_time": "failed", **UNRESOLVED}),
         Case("unobserved-key-rotated-out", "web", envelope(WEB_ALICE, JUL, alice1, "web-alice"),
              {"alice": resolution(WEB_ALICE,
-                                  (web_document(WEB_ALICE, {"key-1": "web-alice"}, ("key-1",)), JAN),
+                                  (web_document(WEB_ALICE, {"key-1": "web-alice"},
+                                                ("key-1",)), JAN),
                                   (web_document(WEB_ALICE, {"key-3": "web-alice-rotated"},
                                                 ("key-3",)), JUN), observed=None)},
              "rejected", "key_rotated_out", True,
