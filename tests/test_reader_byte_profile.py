@@ -15,8 +15,11 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 import shutil
+import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -27,7 +30,12 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "packaging"))
 
 import run_vectors  # noqa: E402, F401  (the identity-binding reader borrows its Ed25519)
-from agent_evidence_vectors import identitybinding, strictjson  # noqa: E402
+from agent_evidence_vectors import (  # noqa: E402
+    ed25519key,
+    identitybinding,
+    regularfile,
+    strictjson,
+)
 
 TABLE = json.loads((REPO / "corpusreaders" / "testdata" / "reader-byte-probes.json")
                    .read_text(encoding="utf-8"))
@@ -182,3 +190,76 @@ def test_an_unexpected_error_exits_two_with_no_decision(
     case = apply({"name": "unchanged", "suite": suite, "base": base, "edits": []},
                  tmp_path / "case")
     assert cli(suite, case) == (2, "")
+
+
+EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
+def _cap_memory() -> None:
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
+
+
+def test_every_section_of_the_table_holds_rows() -> None:
+    """A section that is missing or empty would hold the readers to nothing."""
+    for section in ("documents", "probes", "instants", "ed25519Keys"):
+        assert TABLE[section], section
+    assert TABLE["instantPattern"]
+
+
+def test_the_instant_pattern_is_the_one_the_table_states() -> None:
+    """One string on both rails: the Go test asserts ibInstant compiles it too."""
+    assert identitybinding.INSTANT_PATTERN == TABLE["instantPattern"]
+    assert identitybinding._INSTANT.pattern == TABLE["instantPattern"]
+
+
+@pytest.mark.parametrize("row", TABLE["instants"], ids=lambda r: repr(r["text"]))
+def test_each_instant_parses_as_the_table_states(row: dict[str, Any]) -> None:
+    if not row["accept"]:
+        with pytest.raises(identitybinding.InvalidCase):
+            identitybinding.instant(row["text"], "instant")
+        return
+    parsed = identitybinding.instant(row["text"], "instant")
+    assert (parsed - EPOCH) // timedelta(microseconds=1) == row["utcMicros"]
+
+
+@pytest.mark.parametrize("row", TABLE["ed25519Keys"], ids=lambda r: r["name"])
+def test_each_key_is_accepted_as_the_table_states(row: dict[str, Any]) -> None:
+    assert ed25519key.acceptable(bytes.fromhex(row["hex"])) is row["accept"]
+
+
+def test_a_regular_file_and_a_link_to_one_are_read(tmp_path: Path) -> None:
+    (tmp_path / "regular").write_bytes(b"{}\n")
+    os.symlink("regular", tmp_path / "link")
+    assert regularfile.read_regular(tmp_path / "regular") == b"{}\n"
+    assert regularfile.read_regular(tmp_path / "link") == b"{}\n"
+
+
+@pytest.mark.parametrize("shape", ["directory", "devnull", "devzero", "fifo"])
+def test_anything_but_a_regular_file_is_refused_without_blocking(
+        shape: str, tmp_path: Path) -> None:
+    """Run in a child with a deadline, so a regression fails here instead of hanging the
+    suite (a FIFO) or exhausting its memory (/dev/zero)."""
+    target = tmp_path / shape
+    if shape == "directory":
+        target.mkdir()
+    elif shape == "fifo":
+        os.mkfifo(target)
+    else:
+        os.symlink("/dev/null" if shape == "devnull" else "/dev/zero", target)
+    code = ("import sys\n"
+            f"sys.path.insert(0, {str(REPO / 'packaging')!r})\n"
+            "from agent_evidence_vectors import regularfile\n"
+            "try:\n"
+            "    regularfile.read_regular(sys.argv[1])\n"
+            "except regularfile.NotRegularFile:\n"
+            "    print('refused')\n")
+    result = subprocess.run([sys.executable, "-I", "-c", code, str(target)],
+                            capture_output=True, text=True, timeout=20, check=False,
+                            preexec_fn=_cap_memory)
+    assert result.stdout.strip() == "refused", result.stderr
+
+
+def test_a_missing_file_raises_file_not_found(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        regularfile.read_regular(tmp_path / "absent")

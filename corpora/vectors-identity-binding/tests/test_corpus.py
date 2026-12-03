@@ -33,11 +33,15 @@ SIGNED_REJECTS = {"subject-swap", "web-key-rotated-out", "wba-deactivated-before
                   "wba-fingerprint-mismatch", "key-not-in-authentication",
                   "web-backdated-after-rotation", "wba-deactivated-after-signing",
                   "web-forward-dated", "unobserved-key-rotated-out",
-                  "unproven-time-key-not-authorized"}
+                  "unproven-time-key-not-authorized",
+                  # Signed with the key key-1 was given in April and dated March.
+                  "web-key-replaced-signed-with-new-backdated"}
 # Members whose signature verifies and which a verifier must still not verify,
 # because a check it needs cannot be decided from the inputs.
 SIGNED_NOT_ESTABLISHED = {"web-signing-time-unproven", "web-history-observed-before-transfer",
-                          "web-history-observed-unstated"}
+                          "web-history-observed-unstated",
+                          # Signed with the April key, dated March, with no proof time.
+                          "unproven-time-signed-with-later-key"}
 # Members a verifier that trusts a DID history however long ago it was observed accepts.
 STALE_HISTORY_ACCEPTS = {"web-history-observed-before-transfer", "web-history-observed-unstated"}
 # Members a verifier that judges the key only at the signer-asserted signedAt
@@ -45,11 +49,22 @@ STALE_HISTORY_ACCEPTS = {"web-history-observed-before-transfer", "web-history-ob
 # that a record proven before its own signing date is refuted.
 SIGNED_AT_ONLY_ACCEPTS = {"web-backdated-after-rotation", "wba-deactivated-after-signing",
                           "web-signing-time-unproven", "web-forward-dated",
-                          "unresolvable-signed-after-proven", "web-key-replaced-before-proof"}
+                          "unresolvable-signed-after-proven", "web-key-replaced-before-proof",
+                          # With provenAt set to signedAt, the April and at-proof versions
+                          # fall after the proof, so the key read is the January one: the
+                          # newest-first twin of replaced-before-proof and the at-proof
+                          # replacement verify, the backdated April signature fails its
+                          # signature instead of key_held, and the two members with no
+                          # provenAt gain one and decide on the January key.
+                          "web-key-history-newest-first", "web-key-replaced-at-proof",
+                          "web-key-replaced-signed-with-new-backdated",
+                          "unproven-time-key-replaced-since", "unproven-time-signed-with-later-key"}
 # Members where a check that cannot be decided sits beside a refutation the inputs
 # still allow: a reader that stops at the first undecidable check misses it.
 MASKING = {"unresolvable-signed-after-proven", "unobserved-key-rotated-out",
-           "unproven-time-key-not-authorized", "unobserved-payload-altered"}
+           "unproven-time-key-not-authorized", "unobserved-payload-altered",
+           # signing_time unavailable before a failed signature.
+           "unproven-time-key-replaced-since"}
 # Members whose only finding is a check that cannot be decided.
 COULD_NOT_CHECK = {"did-unresolvable", "web-signing-time-unproven",
                    "web-history-observed-before-transfer", "web-history-observed-unstated"}
@@ -354,6 +369,9 @@ class TestIdentityBindingCorpus:
             "\u0662026-01-01T00:00:00Z", "2026-01-01T00:00Z", "2026-02-30T00:00:00Z",
             "2026-01-01T24:00:00Z", "2026-12-31T23:59:60Z", "2026-01-01T00:00:00+24:00",
             "0000-01-01T00:00:00Z", "2026-01-01T00:00:00.1234567Z", "20260101T000000Z", 5, None,
+            # Offset minutes 60 to 99 and hours past 23: fromisoformat reads +00:60 as +01:00.
+            "2026-01-01T00:00:00+00:60", "2026-01-01T00:00:00+05:99", "2026-01-01T00:00:00-00:75",
+            "2026-01-01T00:00:00+23:60", "2026-01-01T00:00:00+99:00",
         ])
         def test_instants_outside_the_shared_profile_are_invalid(self, text: object) -> None:
             with pytest.raises(identitybinding.InvalidCase):
@@ -361,7 +379,7 @@ class TestIdentityBindingCorpus:
 
         @pytest.mark.parametrize("text", [
             "2026-01-01T00:00:00Z", "2026-01-01T00:00:00.5Z", "2026-01-01T00:00:00.123456+05:30",
-            "2026-01-01T00:00:00-23:59"])
+            "2026-01-01T00:00:00-23:59", "2026-01-01T00:00:00+00:59"])
         def test_instants_in_the_shared_profile_parse(self, text: str) -> None:
             assert identitybinding.instant(text, "t").utcoffset() is not None
 

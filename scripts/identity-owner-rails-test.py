@@ -18,6 +18,19 @@ Mutants. Each JSON value of each file of each committed case is deleted, or repl
 value drawn deterministically from a fixed list, one edit per copy; a pinned owner block is
 re-pinned after its edit. Both rails must derive the same outcome and statuses for every
 copy, and the copies must move outcomes, or the differential is not exercising the rules.
+The list holds instants with offset minutes past 59 and at the +23:59 edge, and the JWK x of
+the identity point and of the point of order 2.
+
+Permutation. Every committed identity-binding member whose resolution holds two or more
+versions is judged again with the versions listed in reverse: both rails must give the
+outcome and statuses of the committed order, because a history's list order is not evidence.
+
+File shapes. Each reader's command line runs as a child under a 10 s deadline and a 4 GiB
+address-space limit, on a case whose file is a FIFO, a link to /dev/null or a link to
+/dev/zero, made at test time and never committed. A non-regular file at an optional name
+(the resolution fixture, the owner block) is not there; at a required name (case.json, the
+envelope) it is input with no decision, exit 2 and nothing on stdout. A regression fails
+here instead of hanging or exhausting CI.
 
 Usage: python3 scripts/identity-owner-rails-test.py
 Exit 0 when every check holds; 1 otherwise.
@@ -29,6 +42,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -53,6 +67,9 @@ VALUES: list[Any] = [
     "domain", "email", "did:web:agents.example.com:alice",
     "did:web:agents.example.com:alice#key-1", {"host": "github.com", "id": 48213907},
     ["domain"], ["email", "domain"], "é", "\U0001f600",
+    "2026-09-15T13:00:00+00:60", "2026-09-15T12:00:00-00:75", "2026-09-15T12:00:00+23:59",
+    # JWK x of the identity point and of the point of order 2: keys no private key holds.
+    "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "7P_______________________________________38",
 ]
 
 
@@ -218,6 +235,98 @@ def check_mutants(binary: Path, work: Path) -> int:
     return failures
 
 
+def check_permutation(binary: Path, work: Path) -> int:
+    """Reversing a committed history moves no outcome on either rail."""
+    root = REPO / "corpora" / CORPUS[IDENTITY] / "cases"
+    rows: list[tuple[str, Path, tuple[str, dict[str, str]]]] = []
+    for case_dir in sorted(p for p in root.iterdir() if p.is_dir()):
+        target = work / case_dir.name
+        shutil.copytree(case_dir, target)
+        reversed_any = False
+        for file in sorted(target.glob("did-*.json")):
+            doc = json.loads(file.read_bytes())
+            if len(doc.get("versions", [])) >= 2:
+                doc["versions"].reverse()
+                file.write_bytes(_dump(doc))
+                reversed_any = True
+        if reversed_any:
+            rows.append((case_dir.name, target / "case.json",
+                         python_outcome(IDENTITY, case_dir / "case.json")))
+    go = go_outcomes(binary, IDENTITY, [case for _, case, _ in rows])
+    failures = 0
+    for (name, case, committed), go_answer in zip(rows, go, strict=True):
+        py_answer = python_outcome(IDENTITY, case)
+        if py_answer != committed or go_answer != committed:
+            failures += 1
+            print(f"FAIL permutation {name}: committed {committed}, reversed python "
+                  f"{py_answer}, go {go_answer}")
+    if len(rows) < 5:
+        failures += 1
+        print(f"FAIL permutation: only {len(rows)} members hold two or more versions")
+    if not failures:
+        print(f"ok   permutation: {len(rows)} histories listed in reverse keep their outcome "
+              "on both rails")
+    return failures
+
+
+def _cap() -> None:
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+
+
+def _cli(argv: list[str]) -> str:
+    """One reader's command line: decision/reason with its exit code, invalid with its exit
+    code when stdout holds no decision, or TIMEOUT."""
+    try:
+        proc = subprocess.run(argv, capture_output=True, text=True, timeout=10, check=False,
+                              cwd=REPO, preexec_fn=_cap)
+    except subprocess.TimeoutExpired:
+        return "TIMEOUT"
+    if not proc.stdout.strip():
+        return f"invalid rc={proc.returncode}"
+    try:
+        answer = json.loads(proc.stdout)
+        return f"{answer['decision']}/{answer['reason']} rc={proc.returncode}"
+    except (ValueError, KeyError, TypeError):
+        return f"unreadable stdout rc={proc.returncode}"
+
+
+# (suite, committed case, file replaced, expected on both rails). The expectations are
+# written here by hand from the rule, never read back from a reader.
+FILE_SHAPES = [
+    (IDENTITY, "web-verified", "did-alice.json", "not_established/did_unresolvable rc=2"),
+    (IDENTITY, "web-verified", "case.json", "invalid rc=2"),
+    (IDENTITY, "web-verified", "envelope.json", "invalid rc=2"),
+    (OWNER, "all-in-force", "owner-block.json", "not_established/owner_block_unavailable rc=2"),
+    (OWNER, "all-in-force", "case.json", "invalid rc=2"),
+]
+
+
+def check_file_shapes(binary: Path, work: Path) -> int:
+    failures = runs = 0
+    for suite, base, name, want in FILE_SHAPES:
+        reader = REPO / "corpora" / CORPUS[suite] / "check_vectors.py"
+        for shape in ("fifo", "devnull", "devzero"):
+            target = work / f"{CORPUS[suite]}-{base}-{name}-{shape}"
+            shutil.copytree(REPO / "corpora" / CORPUS[suite] / "cases" / base, target)
+            (target / name).unlink()
+            if shape == "fifo":
+                os.mkfifo(target / name)
+            else:
+                os.symlink(f"/dev/{shape[3:]}", target / name)
+            case = str(target / "case.json")
+            py = _cli([sys.executable, str(reader), case, "--json"])
+            go = _cli([str(binary), "-suite", suite, case, "--json"])
+            runs += 1
+            if py != want or go != want:
+                failures += 1
+                print(f"FAIL file shape {suite} {name} is {shape}: want {want}, python {py}, "
+                      f"go {go}")
+    if not failures:
+        print(f"ok   file shapes: both command lines give the rule's answer on {runs} cases")
+    return failures
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="identity-owner-rails-") as tmp:
         work = Path(tmp)
@@ -229,6 +338,8 @@ def main() -> int:
             print(f"FAIL: case-verdict did not build:\n{build.stdout}{build.stderr}")
             return 1
         failures = (check_contract(binary) + check_probes(binary, work / "probes")
+                    + check_permutation(binary, work / "permutation")
+                    + check_file_shapes(binary, work / "shapes")
                     + check_mutants(binary, work / "mutants"))
     if failures:
         print(f"\n{failures} check(s) failed")

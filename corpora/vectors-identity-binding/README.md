@@ -48,6 +48,24 @@ when another check could not run.
 | unobserved-key-rotated-out | did:web | yes | rejected, `key_rotated_out` |
 | unproven-time-key-not-authorized | did:web | yes | rejected, `key_not_authorized` |
 | unobserved-payload-altered | did:web | no | rejected, `signature_invalid` |
+| web-key-removed-after-proof | did:web | yes | verified, `subject_bound` (a version after the proof is never read) |
+| web-key-malformed-after-proof | did:web | yes | verified, `subject_bound` |
+| web-key-replaced-after-proof | did:web | yes | verified, `subject_bound` |
+| web-key-removed-before-signing | did:web | no | rejected, `signature_invalid` (an older key never stands in) |
+| web-key-replaced-before-proof | did:web | no | rejected, `key_rotated_out` (the key changed before the proof) |
+| web-key-history-newest-first | did:web | no | rejected, `key_rotated_out` (the history listed newest first) |
+| web-key-removed-history-newest-first | did:web | no | rejected, `signature_invalid` |
+| web-key-replaced-signed-with-new-backdated | did:web | yes | rejected, `key_rotated_out` (signed with the April key, dated March) |
+| web-key-replaced-signed-with-new-after | did:web | yes | verified, `subject_bound` |
+| web-key-replaced-at-proof | did:web | no | rejected, `key_rotated_out` (the key changed at the instant of the proof) |
+| web-key-reencoded-before-proof | did:web | yes | verified, `subject_bound` (the same key written as a Multikey) |
+| unproven-time-key-replaced-since | did:web | no | rejected, `signature_invalid` |
+| unproven-time-signed-with-later-key | did:web | yes | not_established, `signing_time_unproven` |
+| web-key-identity-point | did:web | no | rejected, `signature_invalid` (a small-order key) |
+| web-key-noncanonical-identity | did:web | no | rejected, `signature_invalid` (y = 1 + p) |
+| web-key-negative-zero-identity | did:web | no | rejected, `signature_invalid` (x = 0 with the sign bit) |
+| web-key-order-8 | did:web | no | rejected, `signature_invalid` (a point of order 8) |
+| wba-key-identity-point | did:wba | no | rejected, `binding_fingerprint_mismatch` (the `e1_` segment names the identity point) |
 
 `signedAt` is the signer's word. Four cases hold a signature that a reader
 judging the key only at `signedAt` accepts: a record that says it was signed in
@@ -106,9 +124,9 @@ that holds vacuously, such as the binding fingerprint of a did:web DID, is
 | 4 | `signing_time`: the case states `provenAt`, and `signedAt` is not later than it | `signed_after_proven` | `signing_time_unproven` |
 | 5 | `history_observed`: the fixture states `observedAt`, and it is not earlier than `provenAt` | | `history_unobserved` |
 | 6 | `binding_fingerprint`: for a did:wba path DID, the `e1_` segment is the thumbprint of an Ed25519 `Multikey` the document authorises for authentication | `binding_fingerprint_mismatch` | |
-| 7 | `key_held`: every version in effect from signing through `provenAt` still authorises the key and is not deactivated, where a version at or before signing authorised it | `key_rotated_out` | |
-| 8 | `key_authorized`: the version in effect at signing lists the key under `authentication` or `assertionMethod` | `key_not_authorized` | |
-| 9 | `signature`: the DSSE signature verifies under that key | `signature_invalid` | |
+| 7 | `key_held`: every version in effect from signing through `provenAt` still authorises `keyid`, gives it the same key material as the version in effect at signing (compared as decoded bytes), and is not deactivated, where a version at or before signing authorised it | `key_rotated_out` | |
+| 8 | `key_authorized`: the version in effect at signing lists `keyid` under `authentication` or `assertionMethod` | `key_not_authorized` | |
+| 9 | `signature`: the DSSE signature verifies under the key `keyid` names in the newest version that names it and took effect no later than `provenAt` (any version without `provenAt`) | `signature_invalid` | |
 
 Checks 5 to 9 read the DID document, so without a resolution fixture they are
 `not_checked`. Check 5 is `not_checked` without `provenAt`, and check 7 is
@@ -123,6 +141,31 @@ statuses, and the order is part of the contract:
 3. Otherwise `verified`, with reason `subject_bound`.
 
 One reason never stands for two decisions.
+
+## Rules every reader shares
+
+Both readers apply four more rules, and `corpusreaders/testdata/reader-byte-probes.json`
+holds both to the same rows:
+
+- An instant is RFC 3339 with seconds and a zone, matching one pattern exactly
+  (`instantPattern` in the table): offset hours 00 to 23 and minutes 00 to 59. A
+  parser that reads `+00:60` as `+01:00` gives a decision where another gives none.
+- An Ed25519 public key is accepted only when it is canonical (y below p, and no
+  sign bit on x = 0) and is not one of the eight points of small order. A
+  signature with R the identity and s = 0 verifies under every small-order key
+  with no private key at all, and one widely used library accepts non-canonical
+  keys another refuses. The rule is applied where the key is decoded, so a
+  refused key is no key for the fingerprint, for `key_held` and for the
+  signature alike.
+- A resolution's versions are ordered by `updated` as instants; the order the
+  fixture lists them in decides nothing, and two versions at one instant (one
+  time written in two offsets is one instant) are input with no decision. A DID
+  document that defines one verification-method id twice is likewise input with
+  no decision.
+- Every file is read only when it is a regular file, opened without blocking. A
+  FIFO, a device or a directory at the resolution fixture's name is not there
+  (`did_unresolvable`); at `case.json` or the envelope's name it is input with no
+  decision.
 
 ## Running it
 
