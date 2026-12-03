@@ -442,12 +442,55 @@ def exit_code(answer: dict[str, Any]) -> int:
     return 0 if answer.get("decision") == ACCEPTED else 1
 
 
+#: The most arrays and objects open at once the mutant's lenient read admits. Every supported
+#: interpreter's ``json`` reads this many levels, so up to it the lenient read reads what
+#: Python reads, and past it every host reads ``None``. It is the waived depth bound of the
+#: strict profile (strictjson ``WAIVED_MAX_DEPTH``, Go ``strictWaivedMaxDepth``).
+LENIENT_MAX_DEPTH = 512
+
+
+def _deepest(text: str) -> int:
+    """The most arrays and objects open at once in ``text``, read without parsing it, so the
+    count never depends on the interpreter's stack. Brackets inside a string do not count; an
+    unterminated string or an unbalanced bracket is left for the parser to refuse."""
+    depth = deepest = 0
+    in_string = escaped = False
+    for char in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in "[{":
+            depth += 1
+            deepest = max(deepest, depth)
+        elif char in "]}":
+            depth -= 1
+    return deepest
+
+
 def _lenient(data: bytes) -> Any:
-    """What a lenient reader makes of the bytes: invalid UTF-8 replaced, the last repeated
-    member kept, and nothing at all where even it cannot read them."""
+    """What a lenient reader makes of the bytes, for the mutant that switches the malformed
+    rule off: invalid UTF-8 replaced, the last of a repeated member kept, ``NaN`` and an
+    overflowing number admitted, and ``None`` where even that reader cannot read them: syntax,
+    an integer past the interpreter's digit limit, or nesting past :data:`LENIENT_MAX_DEPTH`.
+
+    The nesting bound is fixed here, not left to the interpreter. CPython's own ``json`` reads
+    about a thousand levels on 3.11 and ten thousand on 3.12 and 3.13, so a lenient read that
+    left the bound to the interpreter would give a mutant one answer on one host and another
+    elsewhere (a record nested 2000 deep). Only the mutant paths call it."""
+    text = data.decode("utf-8", "replace")
+    if _deepest(text) > LENIENT_MAX_DEPTH:
+        return None
     try:
-        return json.loads(data.decode("utf-8", "replace"))
+        return json.loads(text)
     except (ValueError, RecursionError):
+        # RecursionError: a caller already deep in its own stack on an interpreter that counts
+        # frames (3.11); the same None as nesting past the bound.
         return None
 
 
@@ -490,7 +533,7 @@ def _expected_error(entry: dict[str, Any]) -> str | None:
 
 
 def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
-    manifest = strictjson.load_path(root / "MANIFEST.json")
+    manifest = strictjson.loads((root / "MANIFEST.json").read_bytes())
     entries = manifest["vectors"]
     if _sha(_json(entries)) != manifest["corpusDigest"]:
         return [], "manifest digest mismatch"
@@ -582,7 +625,7 @@ def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str)
     directory = Path(root)
     answered, errors = check(verifier, directory)
     try:
-        manifest = strictjson.load_path(directory / "MANIFEST.json")
+        manifest = strictjson.loads((directory / "MANIFEST.json").read_bytes())
         total = len(manifest["vectors"])
     except (OSError, ValueError, KeyError, TypeError):
         manifest, total = {}, 0
@@ -628,7 +671,7 @@ def main(argv: list[str] | None = None) -> int:
     answered, errors = check(args.verifier)
     for error in errors:
         print(error)
-    total = len(strictjson.load_path(ROOT / "MANIFEST.json")["vectors"])
+    total = len(strictjson.loads((ROOT / "MANIFEST.json").read_bytes())["vectors"])
     print(f"answered {answered} of {total} cases")
     return 1 if errors or answered != total else 0
 
