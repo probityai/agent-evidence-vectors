@@ -104,6 +104,7 @@ func TestIdentityBindingUnreadableInputsAreFindings(t *testing.T) {
 		{"web-verified", "case.json", `{"envelope":"envelope.json","provenAt":"2026-03-10 12:01:00Z"}`, "is not an RFC 3339 instant"},
 		{"web-verified", "case.json", `{"envelope":"../web-verified/envelope.json"}`, "is not a file name inside the case directory"},
 		{"web-verified", "case.json", `{"envelope":"envelope.json","resolutions":[]}`, "resolutions is not a JSON object"},
+		{"web-verified", "case.json", `{"envelope":"envelope.json","resolutions":{"did:web:agents.example.com:alice":null}}`, "resolution <nil> is not a file name inside the case directory"},
 		{"web-verified", "case.json", `{"envelope":"envelope.json","provenAt":"2026-03-10T12:01:00Z","provenAt":"2026-03-10T12:01:00Z"}`, "does not parse"},
 		{"web-verified", "did-alice.json", `{"observedAt":5,"versions":[]}`, "observedAt 5 is not an RFC 3339 instant"},
 		{"web-verified", "did-alice.json", `{"observedAt":null,"versions":[]}`, "is not an RFC 3339 instant"},

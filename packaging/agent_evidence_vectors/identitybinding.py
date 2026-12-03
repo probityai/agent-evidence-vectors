@@ -429,8 +429,10 @@ def _load(case_path: Path) -> _Case:
     proven_at = instant(case["provenAt"], "provenAt") if "provenAt" in case else None
     resolutions = _object(case.get("resolutions", {}), "resolutions")
     versions = observed_at = None
-    name = resolutions.get(signer)
-    if name is not None and (base / _file_name(name, "resolution")).is_file():
+    # A DID with no entry does not resolve; an entry that is present must name a
+    # file, so a null entry is invalid input in both readers, never "unresolved".
+    name = _file_name(resolutions[signer], "resolution") if signer in resolutions else None
+    if name is not None and (base / name).is_file():
         resolution = _object(_read_json(base / name, name), name)
         versions = _versions(resolution, name)
         if "observedAt" in resolution:

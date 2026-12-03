@@ -53,9 +53,11 @@ when another check could not run.
 judging the key only at `signedAt` accepts: a record that says it was signed in
 March, before the June rotation or deactivation, but that the verifier can first
 prove existed in July cannot be told apart from one its holder backdated after
-losing the key. The last five cases each pair a check that cannot run with a
-refutation the inputs still carry; a reader that stops at the first check it
-cannot decide answers `not_established` where the record is `rejected`.
+losing the key. Four of the last five cases pair a check that cannot run with
+a later refutation the inputs still carry; a reader that stops at the first
+check it cannot decide answers `not_established` where the record is
+`rejected`. The fifth, `unresolvable-signer-not-subject`, pins that a
+refutation earlier in the order than the check that cannot run still decides.
 
 ## What a case holds
 

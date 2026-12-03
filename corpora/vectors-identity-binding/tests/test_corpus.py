@@ -393,6 +393,8 @@ class TestIdentityBindingCorpus:
              _rewrite("did-alice.json", lambda r: {**r, "versions": {}})),
             ("document not an object", "web-verified", _rewrite("did-alice.json", lambda r: {
                 **r, "versions": [{**v, "didDocument": []} for v in r["versions"]]})),
+            ("resolution entry null", "web-verified", _rewrite("case.json", lambda c: {
+                **c, "resolutions": {k: None for k in c["resolutions"]}})),
             ("resolutions not an object", "web-verified",
              _rewrite("case.json", lambda c: {**c, "resolutions": []})),
             ("envelope outside the case", "web-verified",
