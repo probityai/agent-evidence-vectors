@@ -275,9 +275,8 @@ def _ref(entry: Any) -> str | None:
     """The id an entry names: a string reference or an embedded method's id."""
     if isinstance(entry, str):
         return entry
-    if isinstance(entry, dict) and isinstance(entry.get("id"), str):
-        return entry["id"]
-    return None
+    ref = entry.get("id") if isinstance(entry, dict) else None
+    return ref if isinstance(ref, str) else None
 
 
 def _methods(doc: dict[str, Any]) -> dict[str, dict[str, Any]]:
