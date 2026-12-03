@@ -24,7 +24,8 @@ GATE = "github.event_name != 'pull_request' || startsWith(github.head_ref, 'merg
 STATUS_FN = re.compile(r"\b(always|failure|cancelled)\s*\(")
 # Workflows that must run on every pull request, with the reason.
 EXEMPT = {
-    "dco.yml": "posts the required dco/sign-off commit status, which a skipped job never posts",
+    "dco.yml": "its job is the required dco/sign-off check, which must report on every pull "
+    "request with its own verdict; a skipped job would read as a pass",
     "pr-title.yml": "lints the title the queue squashes into the subject; skipped, a bad title "
     "fails every merge group behind it",
 }

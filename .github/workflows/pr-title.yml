@@ -10,13 +10,17 @@ name: pr-title
 # only in batches, so this cheap check runs on every pull request instead, and
 # merge-train leaves a pull request with a failed check out of the queue.
 #
-# It runs on pull_request_target so the hook judging the title comes from the
-# base branch; nothing from the pull request is checked out or run. Dependabot
-# titles are exempt here: the range lint exempts its commits from the length
-# rule alone (LENGTH_EXEMPT_AUTHORS in .githooks/commit-msg).
+# It runs on pull_request (pull_request_target, which it used until 2 December
+# 2026, is blocked by default in public repositories). The hook that judges the
+# title is checked out from the base commit; nothing from the pull request is
+# run. A pull request can edit this file and so its own title check; that is
+# bounded, because the merge group's range lint re-checks the squash subject
+# from the merged tree, and the title check needs no token beyond a read.
+# Dependabot titles are exempt here: the range lint exempts its commits from the
+# length rule alone (LENGTH_EXEMPT_AUTHORS in .githooks/commit-msg).
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
@@ -34,6 +38,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The base commit's hook, not the pull request's copy of it.
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
           sparse-checkout: .githooks
       - name: Lint the prospective squash subject
