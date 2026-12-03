@@ -19,7 +19,7 @@ import os
 import shutil
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -192,7 +192,7 @@ def test_an_unexpected_error_exits_two_with_no_decision(
     assert cli(suite, case) == (2, "")
 
 
-EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 def _cap_memory() -> None:

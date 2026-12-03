@@ -133,7 +133,8 @@ PROBE_MUTANTS = [
 KEY_SOURCE = PACKAGING / "agent_evidence_vectors" / "ed25519key.py"
 KEY_MUTANTS = [
     ("no small-order blocklist", "    return raw not in SMALL_ORDER", "    return True"),
-    ("no canonical y check", "    if y >= P:\n        return False", "    if False:\n        return False"),
+    ("no canonical y check", "    if y >= P:\n        return False",
+     "    if False:\n        return False"),
     ("no x = 0 sign check", "    if raw[31] >> 7 and y in (1, P - 1):", "    if False:"),
 ]
 

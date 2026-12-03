@@ -62,7 +62,13 @@ func TestReadInReadsRegularFilesOnly(t *testing.T) {
 			t.Errorf("%s: read %q, %v, exists %t; want the file", name, body, err, existsIn(dir, name))
 		}
 	}
-	for _, name := range []string{"link-devnull", "link-devzero", "fifo", "directory"} {
+	// A link to /dev/zero is only asked of existsIn here: readIn on it, were the
+	// rule ever lost, would read until memory ran out instead of failing. The
+	// differential (scripts/identity-owner-rails-test.py) reads it under a cap.
+	if existsIn(dir, "link-devzero") {
+		t.Error("link-devzero: existsIn reports a file")
+	}
+	for _, name := range []string{"link-devnull", "fifo", "directory"} {
 		if existsIn(dir, name) {
 			t.Errorf("%s: existsIn reports a file", name)
 		}
