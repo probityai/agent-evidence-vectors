@@ -269,7 +269,7 @@ def decodings(value: str) -> Iterator[tuple[str, str]]:
 def _json_strings(node: Any, path: str) -> Iterator[tuple[str, str]]:
     """Every string value in a parsed document, with its key path, in document order.
 
-    The walk keeps its own stack rather than recursing: a document the parser
+    The walk keeps its own stack and does not recurse: a document the parser
     admits can nest deeper than the interpreter's recursion limit has room for
     once the decoding layers above it are on the stack, and a scanner that
     raises there reports no finding at all.

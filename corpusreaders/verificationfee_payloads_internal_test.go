@@ -3,10 +3,8 @@ package corpusreaders
 import (
 	"encoding/json"
 	"fmt"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -119,12 +117,12 @@ func vfJudgeNetwork(t *testing.T, network any) {
 	got := verificationFee().decide(record)
 	reading := got.Decision + "/" + got.Reason
 	merchant := evmNetwork(rlGet(record, "merchant.requirement.network"))
-	switch evm := evmNetwork(network); {
-	case evm == "":
+	switch evm := evmNetwork(network); evm {
+	case "":
 		if reading != "rejected/record_malformed" {
 			t.Fatalf("fee network %q names no EVM chain and reads %s", network, reading)
 		}
-	case evm == merchant:
+	case merchant:
 		if reading != "rejected/fee_authorization_is_merchant_authorization" {
 			t.Fatalf("fee network %q names the merchant's chain and reads %s", network, reading)
 		}
@@ -155,16 +153,7 @@ func TestVFFeeNetworkIsAnEVMChainOrMalformed(t *testing.T) {
 	for _, row := range rlList(rlMap(table)["cases"]) {
 		vfJudgeNetwork(t, rlMap(row)["served"])
 	}
-	alphabet := []rune("-_0123456789abcdefABCDEFxXz:eipvmEIPVM١１ \n")
-	rng := rand.New(rand.NewPCG(3, 4))
-	for i := 0; i < 2000; i++ {
-		var b strings.Builder
-		if i%2 == 0 {
-			b.WriteString("eip155:")
-		}
-		for n := rng.IntN(24); n >= 0; n-- {
-			b.WriteRune(alphabet[rng.IntN(len(alphabet))])
-		}
-		vfJudgeNetwork(t, b.String())
+	for _, network := range drawnNetworks(3, 4, 2000) {
+		vfJudgeNetwork(t, network)
 	}
 }

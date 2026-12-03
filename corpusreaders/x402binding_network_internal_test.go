@@ -72,22 +72,37 @@ func netTestAuthorization() map[string]any {
 	}
 }
 
-// TestEVMNetworkGrammar states the EVM grammar apart from the code over random
-// identifiers drawn from the CAIP-2 alphabet and its near misses: an identifier
-// names an EVM chain exactly when it is eip155: and a chain id of 1 to 19 ASCII
-// digits with no leading zero.
-func TestEVMNetworkGrammar(t *testing.T) {
-	alphabet := []rune("-_0123456789abcdefABCDEFxXz:eipvmEIPVM\u0661\uff11 \n")
-	rng := rand.New(rand.NewPCG(1, 2))
-	for i := 0; i < 20000; i++ {
+// caip2Alphabet is the CAIP-2 alphabet and its near misses: the hex digits in
+// both cases, the separators, the letters of eip155 and evm in both cases, an
+// Arabic-Indic and a fullwidth digit, a space and a newline.
+var caip2Alphabet = []rune("-_0123456789abcdefABCDEFxXz:eipvmEIPVM\u0661\uff11 \n")
+
+// drawnNetworks draws count network identifiers from caip2Alphabet, every other
+// one under the eip155: prefix. The draw is seeded so a failure names the same
+// identifier on every run; it is test input and never key material, which is
+// why the deterministic generator is the right one here.
+func drawnNetworks(seed1, seed2 uint64, count int) []string {
+	rng := rand.New(rand.NewPCG(seed1, seed2)) // #nosec G404 -- a seeded draw of test input, repeated on every run
+	drawn := make([]string, 0, count)
+	for i := 0; i < count; i++ {
 		var b strings.Builder
 		if i%2 == 0 {
 			b.WriteString("eip155:")
 		}
 		for n := rng.IntN(24); n >= 0; n-- {
-			b.WriteRune(alphabet[rng.IntN(len(alphabet))])
+			b.WriteRune(caip2Alphabet[rng.IntN(len(caip2Alphabet))])
 		}
-		served := b.String()
+		drawn = append(drawn, b.String())
+	}
+	return drawn
+}
+
+// TestEVMNetworkGrammar states the EVM grammar apart from the code over random
+// identifiers drawn from the CAIP-2 alphabet and its near misses: an identifier
+// names an EVM chain exactly when it is eip155: and a chain id of 1 to 19 ASCII
+// digits with no leading zero.
+func TestEVMNetworkGrammar(t *testing.T) {
+	for _, served := range drawnNetworks(1, 2, 20000) {
 		want := ""
 		if ref, ok := strings.CutPrefix(served, "eip155:"); ok && len(ref) >= 1 && len(ref) <= 19 && ref[0] != '0' &&
 			strings.Trim(ref, "0123456789") == "" {

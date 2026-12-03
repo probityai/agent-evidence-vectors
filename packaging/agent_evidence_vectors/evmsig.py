@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import re
+from collections.abc import Mapping
 
 from agent_evidence_vectors import caip2
 
@@ -270,7 +271,7 @@ def _encode_value(kind: str, value: object, types: Types) -> bytes:
     raise ValueError(f"unsupported EIP-712 type {kind}")
 
 
-def hash_struct(name: str, value: dict[str, object], types: Types) -> bytes:
+def hash_struct(name: str, value: Mapping[str, object], types: Types) -> bytes:
     """``keccak256(typeHash || encodeData(value))``; a missing member is an error."""
     encoded = keccak256(encode_type(name, types).encode("ascii"))
     for field, kind in types[name]:
@@ -281,7 +282,7 @@ def hash_struct(name: str, value: dict[str, object], types: Types) -> bytes:
 
 
 def typed_data_digest(
-    domain: dict[str, object], primary: str, message: dict[str, object], types: Types
+    domain: Mapping[str, object], primary: str, message: Mapping[str, object], types: Types
 ) -> bytes:
     """The digest an EIP-712 signature is taken over."""
     all_types = {"EIP712Domain": EIP712_DOMAIN, **types}
@@ -293,7 +294,11 @@ def typed_data_digest(
 
 
 def eip3009_digest(
-    authorization: dict[str, object], network: object, asset: object, name: object, version: object
+    authorization: Mapping[str, object],
+    network: object,
+    asset: object,
+    name: object,
+    version: object,
 ) -> bytes:
     """The digest of an EIP-3009 TransferWithAuthorization under the token's domain.
 

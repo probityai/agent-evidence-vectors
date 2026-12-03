@@ -142,7 +142,7 @@ NETWORKS = json.loads((TESTDATA / "network-spellings.json").read_text(encoding="
 CAIP2_ALPHABET = "-_0123456789abcdefABCDEFxXz:eipvmEIPVM١１ \n"
 
 
-def _fee_is_merchant_on(network: object) -> dict[str, object]:
+def _fee_is_merchant_on(network: object) -> dict[str, Any]:
     """C0 with the fee authorization made the merchant authorization, the fee requirement and
     its quote naming the merchant's requirement on ``network``."""
     record = json.loads((PAYLOADS / "C0-one-attempt-accepted.json").read_text(encoding="utf-8"))
