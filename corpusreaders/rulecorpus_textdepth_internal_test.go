@@ -8,9 +8,9 @@ import (
 	"testing"
 )
 
-// TestJSONDepth holds jsonDepth to the shared table the Python reader's
+// TestTextDepth holds textDepth to the shared table the Python reader's
 // _deepest is held to by corpora/vectors-verification-fee/tests/test_payloads.py.
-func TestJSONDepth(t *testing.T) {
+func TestTextDepth(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("testdata", "json-depth.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -28,8 +28,8 @@ func TestJSONDepth(t *testing.T) {
 		t.Fatalf("the table holds %d cases", len(table.Cases))
 	}
 	for _, c := range table.Cases {
-		if got := jsonDepth([]byte(c.Text)); got != c.Depth {
-			t.Errorf("jsonDepth(%.40q) = %d, the table says %d", c.Text, got, c.Depth)
+		if got := textDepth([]byte(c.Text)); got != c.Depth {
+			t.Errorf("textDepth(%.40q) = %d, the table says %d", c.Text, got, c.Depth)
 		}
 	}
 }

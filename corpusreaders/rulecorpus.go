@@ -28,7 +28,7 @@ type ruleCorpus struct {
 	// refusal, as the corpus's Python reader does, rather than as an unreadable member.
 	malformed string
 	// maxDepth, when above zero, refuses a case file holding more arrays and
-	// objects open at once, counted before it is decoded (jsonDepth), so the
+	// objects open at once, counted before it is decoded (textDepth), so the
 	// answer never rests on how deep encoding/json or the Python interpreter reads.
 	maxDepth int
 }
@@ -37,19 +37,19 @@ type ruleCorpus struct {
 // nesting past maxDepth is refused before the decode, then decodeJSONNumbers
 // refuses a repeated member and keeps numbers as json.Number.
 func (c ruleCorpus) read(body []byte) (any, error) {
-	if c.maxDepth > 0 && jsonDepth(body) > c.maxDepth {
+	if c.maxDepth > 0 && textDepth(body) > c.maxDepth {
 		return nil, fmt.Errorf("more than %d arrays and objects open at once", c.maxDepth)
 	}
 	return decodeJSONNumbers(body)
 }
 
-// jsonDepth is the most arrays and objects open at once in a JSON text, read
+// textDepth is the most arrays and objects open at once in a JSON text, read
 // lexically without decoding it: a bracket inside a string does not count, and a
 // backslash in a string takes the next byte with it. An unterminated string or an
 // unbalanced bracket is left for the decoder to refuse. It counts what the
 // Python readers' _deepest counts, byte for byte, since every byte it reads
 // outside a string is ASCII.
-func jsonDepth(b []byte) int {
+func textDepth(b []byte) int {
 	depth, deepest := 0, 0
 	inString, escaped := false, false
 	for _, c := range b {

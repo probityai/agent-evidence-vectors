@@ -1,5 +1,5 @@
 {
-  "about": "JSON texts and the most arrays and objects each holds open at once, counted without parsing: brackets inside a string do not count and a backslash in a string takes the next character with it. Read by corpusreaders/rulecorpus_depth_internal_test.go (jsonDepth) and corpora/vectors-verification-fee/tests/test_payloads.py (verificationfee._deepest), so the two readers' nesting bound counts the same.",
+  "about": "JSON texts and the most arrays and objects each holds open at once, counted without parsing: brackets inside a string do not count and a backslash in a string takes the next character with it. Read by corpusreaders/rulecorpus_textdepth_internal_test.go (textDepth) and corpora/vectors-verification-fee/tests/test_payloads.py (verificationfee._deepest), so the two readers' nesting bound counts the same.",
   "cases": [
     {
       "text": "1",
