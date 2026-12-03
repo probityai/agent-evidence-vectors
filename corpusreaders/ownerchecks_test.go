@@ -172,6 +172,9 @@ func TestOwnerChecksUnreadableBlocksAreFindings(t *testing.T) {
       "principal": "owner.example.org"`, "lastReadAt"},
 		{"repeated member", `"kind": "domain"`, `"kind": "domain", "kind": "domain"`, "repeated object member"},
 		{"checks not a list", `"checks": [`, `"checks": "none", "unused": [`, "checks is not a list"},
+		// Members the reader never reads still have to parse as the Python reader parses them.
+		{"an unread member overflows", `"checks": [`, `"note": 1e999, "checks": [`, "overflows to a non-finite value"},
+		{"an unread member is a 4301-digit integer", `"checks": [`, `"note": 1` + strings.Repeat("0", 4300) + `, "checks": [`, "exceeds the 4300"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -181,6 +184,24 @@ func TestOwnerChecksUnreadableBlocksAreFindings(t *testing.T) {
 				t.Fatalf("want a refusal containing %q, got %q", tc.want, got)
 			}
 		})
+	}
+}
+
+func TestOwnerChecksNumbersPythonReadsAreRead(t *testing.T) {
+	// An underflowing float and a 4300-digit integer are read by CPython's json,
+	// so they must not be refused here either.
+	for _, note := range []string{"1e-999", "1" + strings.Repeat("0", 4299)} {
+		dir := ocStage(t, "all-in-force", ocBlock(t, `"checks": [`, `"note": `+note+`, "checks": [`), nil)
+		if got := scDerived(t, dir, "all-in-force"); strings.Contains(got, "cannot read") || strings.Contains(got, "derived") {
+			t.Fatalf("note %.12s: got %q", note, got)
+		}
+	}
+}
+
+func TestOwnerChecksUnreadableCaseNumbersAreFindings(t *testing.T) {
+	dir := ocStage(t, "all-in-force", nil, func(c map[string]any) { c["note"] = json.RawMessage("1e999") })
+	if got := scDerived(t, dir, "all-in-force"); !strings.Contains(got, "overflows to a non-finite value") {
+		t.Fatalf("got %q", got)
 	}
 }
 

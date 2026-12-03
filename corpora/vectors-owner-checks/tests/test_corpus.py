@@ -234,6 +234,22 @@ class TestOwnerChecksCorpus:
         assert reader.main([str(path), "--json"]) == reader.EXIT_INVALID
         assert capsys.readouterr().out == ""
 
+    @pytest.mark.parametrize("note,readable", [
+        ("1e999", False), ("1" + "0" * 4300, False), ("1e-999", True), ("1" + "0" * 4299, True)])
+    def test_unread_numbers_parse_as_both_readers_parse_them(
+            self, tmp_path: Path, note: str, readable: bool) -> None:
+        """A member the reader never reads still has to parse: the Go reader refuses an
+        overflowing float and an integer longer than CPython converts, as this one does."""
+        held = generator._json(generator.block(generator.IN_FORCE)).replace(
+            b'"checks": [', f'"note": {note}, "checks": ['.encode(), 1)
+        directory = tmp_path / "case"
+        directory.mkdir()
+        (directory / "owner-block.json").write_bytes(held)
+        case = {**_case(), "ownerBlockSha256": generator._sha(held)}
+        (directory / "case.json").write_text(json.dumps(case), encoding="utf-8")
+        code = reader.main([str(directory / "case.json"), "--json"])
+        assert code == (0 if readable else reader.EXIT_INVALID)
+
     def test_block_named_outside_the_case_is_invalid(self, tmp_path: Path) -> None:
         path = _write(tmp_path, {**_case(), "ownerBlock": "../x.json",
                                  "ownerBlockSha256": "0" * 64}, None)

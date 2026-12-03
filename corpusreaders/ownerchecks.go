@@ -2,12 +2,15 @@ package corpusreaders
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"math"
 	"math/big"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -259,11 +262,57 @@ func ocReadObject(caseDir, name string) (map[string]any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s cannot be read: %w", name, err)
 	}
-	value, err := decodeJSONNumbers(body)
+	value, err := ocDecode(body)
 	if err != nil {
 		return nil, fmt.Errorf("%s does not parse: %w", name, err)
 	}
 	return ibObject(value, name)
+}
+
+// ocMaxIntDigits is CPython's default limit on the digits of an integer it
+// converts from text (sys.get_int_max_str_digits): json.loads refuses a longer
+// integer literal with a ValueError, which the Python reader reads as no decision.
+const ocMaxIntDigits = 4300
+
+// ocDecode is decodeJSONNumbers plus the two number refusals of the Python
+// reader's strictjson.loads that json.Number defers: a float literal that
+// overflows to infinity (1e999) and an integer literal longer than CPython
+// converts. Without them a member the reader never reads, such as "note": 1e999,
+// would leave Go deciding a case Python refuses.
+func ocDecode(body []byte) (any, error) {
+	value, err := decodeJSONNumbers(body)
+	if err != nil {
+		return nil, err
+	}
+	return value, ocNumbersReadable(value)
+}
+
+func ocNumbersReadable(value any) error {
+	switch v := value.(type) {
+	case json.Number:
+		text := v.String()
+		if strings.ContainsAny(text, ".eE") {
+			if f, err := strconv.ParseFloat(text, 64); math.IsInf(f, 0) || (err != nil && !errors.Is(err, strconv.ErrRange)) {
+				return fmt.Errorf("number %s overflows to a non-finite value", text)
+			}
+		} else if len(strings.TrimPrefix(text, "-")) > ocMaxIntDigits {
+			return fmt.Errorf("an integer of %d digits exceeds the %d a Python reader converts",
+				len(strings.TrimPrefix(text, "-")), ocMaxIntDigits)
+		}
+	case []any:
+		for _, item := range v {
+			if err := ocNumbersReadable(item); err != nil {
+				return err
+			}
+		}
+	case map[string]any:
+		for _, key := range sortedKeys(v) {
+			if err := ocNumbersReadable(v[key]); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 func ocText(value any, what string) (string, error) {
@@ -444,7 +493,7 @@ func ocHeldBlock(caseDir string, caseFile map[string]any) (map[string]any, strin
 	if err != nil || sha(body) != text {
 		return nil, "owner_block_unavailable", nil
 	}
-	value, err := decodeJSONNumbers(body)
+	value, err := ocDecode(body)
 	if err != nil {
 		return nil, "", fmt.Errorf("the owner block cannot be read: %w", err)
 	}
