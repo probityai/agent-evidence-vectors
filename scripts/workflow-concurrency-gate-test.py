@@ -56,8 +56,23 @@ def fixture(files: dict[str, str]) -> subprocess.CompletedProcess[str]:
         )
 
 
+DCO = """name: dco
+on:
+  pull_request:
+  merge_group:
+concurrency:
+  group: dco-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  dco:
+    name: dco/sign-off
+    runs-on: x
+    steps: []
+"""
+
+
 def base() -> dict[str, str]:
-    return {"ci.yml": ci()}
+    return {"ci.yml": ci(), "dco.yml": DCO}
 
 
 def main() -> int:
@@ -79,8 +94,19 @@ def main() -> int:
     assert r.returncode == 1 and "always()" in r.stdout, r.stdout
     r = fixture({"ci.yml": ci(AGGREGATOR.replace("[go, python]", "[go]"))})
     assert r.returncode == 1 and "does not need python" in r.stdout, r.stdout
-    r = fixture({"ci.yml": ci(merge_group=False)})
-    assert r.returncode == 1 and "does not run on merge_group" in r.stdout, r.stdout
+    r = fixture({**base(), "ci.yml": ci(merge_group=False)})
+    assert r.returncode == 1 and "'ci-ok': ci.yml does not run on merge_group" in r.stdout
+    # The second required check, a plain job matched by its name, not its key.
+    r = fixture({"ci.yml": ci()})
+    assert r.returncode == 1 and "workflow dco.yml is missing" in r.stdout, r.stdout
+    r = fixture({**base(), "dco.yml": DCO.replace("name: dco/sign-off", "name: dco")})
+    assert r.returncode == 1 and "'dco/sign-off': no job of that name" in r.stdout, r.stdout
+    r = fixture({**base(), "dco.yml": DCO.replace("  merge_group:\n", "")})
+    assert r.returncode == 1 and "'dco/sign-off': dco.yml does not run on merge_group" in r.stdout
+    # pull_request_target alone never starts in a public repository: the check pends.
+    prt = DCO.replace("  pull_request:\n", "  pull_request_target:\n")
+    r = fixture({**base(), "dco.yml": prt})
+    assert r.returncode == 1 and "dco.yml does not run on pull_request" in r.stdout, r.stdout
     # Rule 5, the 24 Nov 2026 batch: 3 systems x 8 row groups asked for 8 macOS jobs.
     fan = (
         "  m:\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n"
