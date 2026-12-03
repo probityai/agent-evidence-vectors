@@ -64,7 +64,7 @@ MUTANTS = [
      '    if False:'),
     ("pin not required", '    if digest is None:\n        return "owner_block_not_pinned"',
      '    if digest is None and False:\n        return "owner_block_not_pinned"'),
-    ("pin not compared", ' or _sha(path.read_bytes()) != digest:', ':'),
+    ("pin not compared", '    if held is None or _sha(held) != digest:', '    if held is None:'),
     ("absent read as contradicted", '    if not checks:\n        return "absent"',
      '    if not checks:\n        return "mismatch"'),
     ("could-not-check before refutation", '    if "mismatch" in kinds.values():',

@@ -45,7 +45,7 @@ STALE_HISTORY_ACCEPTS = {"web-history-observed-before-transfer", "web-history-ob
 # that a record proven before its own signing date is refuted.
 SIGNED_AT_ONLY_ACCEPTS = {"web-backdated-after-rotation", "wba-deactivated-after-signing",
                           "web-signing-time-unproven", "web-forward-dated",
-                          "unresolvable-signed-after-proven"}
+                          "unresolvable-signed-after-proven", "web-key-replaced-before-proof"}
 # Members where a check that cannot be decided sits beside a refutation the inputs
 # still allow: a reader that stops at the first undecidable check misses it.
 MASKING = {"unresolvable-signed-after-proven", "unobserved-key-rotated-out",

@@ -174,7 +174,7 @@ func TestOwnerChecksUnreadableBlocksAreFindings(t *testing.T) {
 		{"checks not a list", `"checks": [`, `"checks": "none", "unused": [`, "checks is not a list"},
 		// Members the reader never reads still have to parse as the Python reader parses them.
 		{"an unread member overflows", `"checks": [`, `"note": 1e999, "checks": [`, "overflows to a non-finite value"},
-		{"an unread member is a 4301-digit integer", `"checks": [`, `"note": 1` + strings.Repeat("0", 4300) + `, "checks": [`, "exceeds the 4300"},
+		{"an unread member is a 4301-digit integer", `"checks": [`, `"note": 1` + strings.Repeat("0", 4300) + `, "checks": [`, "exceeds 4300"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
