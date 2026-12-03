@@ -102,7 +102,7 @@ def expand_matrix(matrix: Any) -> list[dict[str, Any]]:
     axes = {
         k: v for k, v in matrix.items() if k not in ("include", "exclude") and isinstance(v, list)
     }
-    combos = (
+    combos: list[dict[str, Any]] = (
         [dict(zip(axes, values, strict=True)) for values in itertools.product(*axes.values())]
         if axes
         else []
@@ -122,7 +122,7 @@ def expand_matrix(matrix: Any) -> list[dict[str, Any]]:
                 c.setdefault(k, v)
         if not hits:
             combos.append(dict(inc))
-    return combos or [{}]
+    return combos if combos else [{}]
 
 
 def runner_label(runs_on: str, combo: dict[str, Any]) -> str:
