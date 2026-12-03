@@ -342,7 +342,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"}]' || '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.10"},{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"},{"wheel":"manylinux-aarch64","runner":"ubuntu-24.04-arm","python":"3.14"},{"wheel":"macos-aarch64","runner":"macos-latest","python":"3.14"},{"wheel":"windows-x86_64","runner":"windows-latest","python":"3.14"}]') }}
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"}]' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main' && '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.10"},{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"},{"wheel":"manylinux-aarch64","runner":"ubuntu-24.04-arm","python":"3.14"},{"wheel":"windows-x86_64","runner":"windows-latest","python":"3.14"}]' || '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.10"},{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"},{"wheel":"manylinux-aarch64","runner":"ubuntu-24.04-arm","python":"3.14"},{"wheel":"macos-aarch64","runner":"macos-latest","python":"3.14"},{"wheel":"windows-x86_64","runner":"windows-latest","python":"3.14"}]') }}
     defaults:
       run:
         shell: bash
@@ -384,8 +384,9 @@ jobs:
           "$py" -m pytest crates/jcs-admit/python/tests -p no:cacheprovider
 
   python-release-check:
-    # Needs all seven wheels; a pull request builds one, and release.yml runs this check on a release.
-    if: github.event_name != 'pull_request'
+    # Needs all seven wheels, so it skips where the build leaves some out: a pull request, a merge
+    # group and a push to main. The nightly run does it, and release.yml runs this check on a release.
+    if: ${{ !(github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') }}
     needs: python-build
     runs-on: ubuntu-latest
     timeout-minutes: 10

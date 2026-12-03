@@ -75,6 +75,80 @@ def base() -> dict[str, str]:
     return {"ci.yml": ci(), "dco.yml": DCO}
 
 
+PR = "github.event_name == 'pull_request'"
+QUEUE = (
+    "github.event_name == 'merge_group' || "
+    "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+)
+LINUX = '["ubuntu-24.04"]'
+BOTH = '["ubuntu-24.04","macos-15"]'
+MAC_ROW = '[{"os":"macos-15"}]'
+
+
+def called(job: str) -> dict[str, str]:
+    """ci.yml calling a.yml calling b.yml, which holds `job`."""
+    plain = "  go:\n    runs-on: x\n    steps: []\n"
+    assert plain in ci()
+    top = ci().replace(plain, "  go:\n    uses: ./.github/workflows/a.yml\n")
+    mid = "on: {workflow_call: }\njobs:\n  a:\n    uses: ./.github/workflows/b.yml\n"
+    return {"ci.yml": top, "a.yml": mid, "b.yml": "on: {workflow_call: }\njobs:\n" + job}
+
+
+def matrix_job(os_value: str, include: str = "") -> str:
+    extra = f"        include: {include}\n" if include else ""
+    return (
+        "  t:\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n"
+        f"        os: {os_value}\n{extra}    steps: []\n"
+    )
+
+
+def choice(*arms: str) -> str:
+    return "${{ fromJSON(" + " || ".join(arms) + ") }}"
+
+
+def when(condition: str, value: str) -> str:
+    return f"{condition} && '{value}'"
+
+
+def queue_path_cases() -> None:
+    refused = [
+        "  t:\n    runs-on: macos-latest\n    steps: []\n",
+        matrix_job("[ubuntu-24.04, macos-15]"),
+        matrix_job("[ubuntu-24.04]", "[{os: macos-15}]"),
+        # the pull-request-only choice this rule replaces: the full list on a merge group
+        matrix_job(choice(when(PR, LINUX), f"'{BOTH}'")),
+        # the arms swapped, an unknown condition, a narrower one and another shape
+        matrix_job(choice(when(QUEUE, BOTH), f"'{LINUX}'")),
+        matrix_job(choice(when("github.actor == 'x'", LINUX), f"'{BOTH}'")),
+        matrix_job(choice(when("github.event_name == 'merge_group'", LINUX), f"'{BOTH}'")),
+        matrix_job(choice(when(QUEUE + " && github.actor == 'x'", LINUX), f"'{BOTH}'")),
+        matrix_job("${{ fromJSON(needs.x.outputs.macos) }}"),
+        matrix_job("[ubuntu-24.04]", choice(when(PR, "[]"), f"'{MAC_ROW}'")),
+    ]
+    for job in refused:
+        r = fixture({**base(), **called(job)})
+        assert r.returncode == 1 and "b.yml: job t asks for macOS" in r.stdout, job + r.stdout
+    admitted = [
+        matrix_job(choice(when(QUEUE, LINUX), f"'{BOTH}'")),
+        matrix_job(choice(when(PR, LINUX), when(QUEUE, LINUX), f"'{BOTH}'")),
+        matrix_job("[ubuntu-24.04]", choice(when(QUEUE, "[]"), f"'{MAC_ROW}'")),
+    ]
+    for job in admitted:
+        r = fixture({**base(), **called(job)})
+        assert r.returncode == 0, job + r.stdout
+    # include-only matrices: every entry is its own job, so a later macOS one counts
+    only_include = (
+        "  t:\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n"
+        "        include: [{os: ubuntu-24.04}, {os: macos-15}]\n    steps: []\n"
+    )
+    r = fixture({**base(), **called(only_include)})
+    assert r.returncode == 1 and "b.yml: job t asks for macOS" in r.stdout, r.stdout
+    missing = {**base(), **called("  t:\n    runs-on: x\n")}
+    del missing["b.yml"]
+    r = fixture(missing)
+    assert r.returncode == 1 and "not verified" in r.stdout, r.stdout
+
+
 def main() -> int:
     real = subprocess.run([sys.executable, str(GATE)], capture_output=True, text=True, check=False)
     assert real.returncode == 0, real.stdout + real.stderr
@@ -144,6 +218,7 @@ def main() -> int:
     bare = fan.replace(rows, rows + "        include: [skip]\n")
     r = fixture({**base(), "mac.yml": head + bare})
     assert r.returncode == 1 and "mac.yml: 6 macOS jobs in one run" in r.stdout, r.stdout
+    queue_path_cases()
     assert fixture({}).returncode == 2
     print("workflow-concurrency-gate-test: ok")
     return 0

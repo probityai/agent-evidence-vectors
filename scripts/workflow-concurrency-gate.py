@@ -26,6 +26,14 @@ Rules, each a refusal:
      multiple attempts", run 45429763085) and the required check failed on a
      queue, not on code. A matrix or expression this gate cannot expand counts
      nothing, so it reads low, never high.
+  6. No job that a merge group or a push to main reaches asks for a macOS runner,
+     through every local `uses:` call from a required workflow. Measured
+     2026-12-03: hosted macOS arm64 runners were not acquired in four such runs,
+     with as few as four macOS jobs asked for, and ci-ok failed on main and in
+     the queue with no fault in the code. macOS runs on the nightly run, tags and
+     releases. A runner list written as an expression is read only in the form
+     `fromJSON(<condition> && '<json>' || ... || '<json>')`; any other expression
+     that can name macOS counts as macOS.
 
 Exit 0 when the set is sound, 1 on a finding, 2 when a file could not be read.
 Usage: python3 scripts/workflow-concurrency-gate.py [--workflows DIR]
@@ -35,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import json
 import re
 import sys
 from pathlib import Path
@@ -100,9 +109,12 @@ def expand_matrix(matrix: Any) -> list[dict[str, Any]]:
     combos = [
         c for c in combos if not any(all(c.get(k) == v for k, v in ex.items()) for ex in excludes)
     ]
+    # An include merges only into a combination the axes built, never into one an
+    # earlier include added, and with no axes every include is its own job.
+    built = list(combos) if axes else []
     includes = literal_entries(matrix.get("include"))
     for inc in includes:
-        hits = [c for c in combos if all(c.get(k) == v for k, v in inc.items() if k in axes)]
+        hits = [c for c in built if all(c.get(k) == v for k, v in inc.items() if k in axes)]
         for c in hits:
             for k, v in inc.items():
                 c.setdefault(k, v)
@@ -124,6 +136,92 @@ def macos_jobs(doc: dict[str, Any]) -> int:
             )
             total += label.startswith("macos-")
     return total
+
+
+# The two conditions rule 6 reads. A pull request condition is false on a merge
+# group and on a push; the queue-path condition is true on both.
+PR_CONDITION = "github.event_name == 'pull_request'"
+QUEUE_CONDITION = (
+    "github.event_name == 'merge_group' || "
+    "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+)
+CHOICE = re.compile(r"\$\{\{\s*fromJSON\((.*)\)\s*\}\}", re.DOTALL)
+CONDITION = re.compile(r"\s*(?P<when>(?:[^&|']|'[^']*'|&&|\|\|)+?)\s*&&\s*(?='[\[{])")
+LITERAL = re.compile(r"\s*'(?P<json>[^']*)'\s*(?P<more>\|\||$)")
+
+
+def queue_value(value: Any) -> Any:
+    """What `value` is on a merge group or a push to main. An expression this cannot
+    decide is returned as it stands, so every runner it names still counts."""
+    if isinstance(value, dict):
+        return {k: queue_value(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [queue_value(v) for v in value]
+    match = CHOICE.fullmatch(value.strip()) if isinstance(value, str) else None
+    if match is None:
+        return value
+    text, at = match.group(1), 0
+    while True:
+        condition = CONDITION.match(text, at)
+        literal = LITERAL.match(text, condition.end() if condition else at)
+        if literal is None:
+            return value
+        when = condition.group("when") if condition else None
+        if when is None or when == QUEUE_CONDITION:
+            try:
+                return json.loads(literal.group("json"))
+            except json.JSONDecodeError:
+                return value
+        if when != PR_CONDITION or not literal.group("more"):
+            return value
+        at = literal.end()
+
+
+def asks_macos(job: dict[str, Any]) -> bool:
+    """Whether a job can ask for a macOS runner on the queue path."""
+    strategy = job.get("strategy")
+    matrix = strategy.get("matrix") if isinstance(strategy, dict) else strategy
+    matrix = queue_value(matrix)
+    runs_on = str(queue_value(job.get("runs-on", "")))
+    if "macos" in runs_on:
+        return True
+    keys = MATRIX_REF.findall(runs_on)
+    # A runner taken from a matrix this cannot expand is judged by the whole text
+    # it could expand from.
+    opaque = isinstance(matrix, str) or (
+        isinstance(matrix, dict)
+        and any(isinstance(matrix.get(k), str) for k in (*keys, "include"))
+    )
+    if opaque:
+        return "macos" in f"{matrix} {runs_on}"
+    return any(
+        "macos" in MATRIX_REF.sub(lambda m, c=combo: str(c.get(m.group(1), "")), runs_on)
+        for combo in expand_matrix(matrix)
+    )
+
+
+def queue_macos(docs: dict[str, dict[str, Any]], root: str) -> list[str]:
+    """Every job reached from `root` that asks for macOS on the queue path."""
+    found: list[str] = []
+    todo, seen = [root], set()
+    while todo:
+        name = todo.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        if name not in docs:
+            found.append(f"{name}: called on the queue path and not found, so not verified")
+            continue
+        for key, job in (docs[name].get("jobs") or {}).items():
+            uses = str(job.get("uses", ""))
+            if uses.startswith("./"):
+                todo.append(uses.rsplit("/", 1)[-1])
+            elif asks_macos(job):
+                found.append(
+                    f"{name}: job {key} asks for macOS on a merge group or a push to main, "
+                    "where a runner GitHub never provides fails the required check"
+                )
+    return found
 
 
 def check_file(name: str, doc: dict[str, Any]) -> list[str]:
@@ -208,6 +306,9 @@ def main(argv: list[str] | None = None) -> int:
         for context, wf in REQUIRED.items()
         if wf in docs
         for f in check_aggregator(context, wf, docs[wf])
+    ]
+    findings += [
+        f for wf in sorted(set(REQUIRED.values())) if wf in docs for f in queue_macos(docs, wf)
     ]
     for f in findings:
         print(f"FINDING: {f}")
