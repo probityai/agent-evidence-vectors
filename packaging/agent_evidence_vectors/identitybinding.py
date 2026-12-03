@@ -266,8 +266,13 @@ def _decoded_key(method: dict[str, Any]) -> bytes | None:
         return None
     jwk = method.get("publicKeyJwk")
     if isinstance(jwk, dict) and jwk.get("kty") == "OKP" and jwk.get("crv") == "Ed25519":
+        # x is a JSON string (RFC 7517, RFC 8037): a number or any other value is
+        # never turned into text and read as a key, as in the Go reader.
+        x = jwk.get("x")
+        if not isinstance(x, str):
+            return None
         try:
-            raw = strictb64.url(str(jwk.get("x", "")))
+            raw = strictb64.url(x)
         except ValueError:
             return None
         return raw if len(raw) == 32 else None
