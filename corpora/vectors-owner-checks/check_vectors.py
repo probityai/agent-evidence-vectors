@@ -49,7 +49,10 @@ with no decision on stdout, and so does a fault of the reader itself.
 
 case.json and the block are read under the two-rail byte profile
 (``strictjson.loads_profiled``), the rule the Go reader reads with, so the two refuse the
-same bytes.
+same bytes, and only when each is a regular file (``regularfile.read_regular``, the Go
+reader's readIn): a FIFO, a device or a directory at the owner block's name is no block
+(owner_block_unavailable), and at case.json it is input the reader cannot read, never a
+hang.
 """
 
 from __future__ import annotations
@@ -68,7 +71,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
 
-from agent_evidence_vectors import strictjson  # noqa: E402
+from agent_evidence_vectors import regularfile, strictjson  # noqa: E402
 from agent_evidence_vectors.identitybinding import InvalidCase, instant  # noqa: E402
 
 SUITE = "owner-checks/v1"
@@ -225,10 +228,10 @@ def _held_block(case_path: Path, case: dict[str, Any]) -> dict[str, Any] | str:
     path = case_path.parent / _file_name(case.get("ownerBlock"))
     if digest is None:
         return "owner_block_not_pinned"
-    # A name the file system refuses, or a file it cannot read, holds no block: the
-    # block is unavailable, as the Go reader finds it.
+    # A name the file system refuses, a file it cannot read, and anything but a regular
+    # file hold no block: the block is unavailable, as the Go reader finds it.
     try:
-        held = path.read_bytes() if path.is_file() else None
+        held = regularfile.read_regular(path) if path.is_file() else None
     except OSError:
         held = None
     if held is None or _sha(held) != digest:
@@ -249,7 +252,8 @@ def _login_drift(checks: list[dict[str, Any]], at: datetime,
 def judge(case_path: Path) -> dict[str, Any]:
     """The reference reader's decision, reason and per-kind status for one case."""
     try:
-        case = _object(strictjson.loads_profiled(case_path.read_bytes()), "case.json")
+        case = _object(strictjson.loads_profiled(regularfile.read_regular(case_path)),
+                       "case.json")
     except (OSError, ValueError) as exc:
         raise InvalidCase(f"case.json cannot be read: {exc}") from exc
     at, subject, required, pinned, pinned_login = _assessment(case)
@@ -295,7 +299,7 @@ def check(verifier: str | list[str] | None = None, root: Path = ROOT,
     """Judge every member through ``reader`` (default the reference reader) or a
     verifier command; return the number answered and every disagreement."""
     try:
-        manifest = strictjson.loads((root / "MANIFEST.json").read_bytes())
+        manifest = strictjson.loads(regularfile.read_regular(root / "MANIFEST.json"))
         entries = manifest["vectors"]
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return 0, [f"invalid corpus: {exc}"]
@@ -317,7 +321,8 @@ def _check_entry(entry: dict[str, Any], root: Path, command: list[str] | None,
     directory = root / "cases" / entry["id"]
     files = entry["files"]
     if ({p.name for p in directory.iterdir() if p.is_file()} != set(files)
-            or any(_sha((directory / n).read_bytes()) != d for n, d in files.items())):
+            or any(_sha(regularfile.read_regular(directory / n)) != d
+                   for n, d in files.items())):
         errors.append(f"{entry['id']}: fixture digest mismatch")
         return 0
     observed: dict[str, Any] | str

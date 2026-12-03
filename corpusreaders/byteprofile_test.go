@@ -10,8 +10,10 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf16"
@@ -36,6 +38,7 @@ type bpProbe struct {
 }
 
 type bpTable struct {
+	About   string `json:"about"`
 	Profile struct {
 		MaxDepth         int `json:"maxDepth"`
 		MaxIntegerDigits int `json:"maxIntegerDigits"`
@@ -45,7 +48,18 @@ type bpTable struct {
 		Bytes  bpSegments `json:"bytes"`
 		Accept bool       `json:"accept"`
 	} `json:"documents"`
-	Probes []bpProbe `json:"probes"`
+	Probes         []bpProbe `json:"probes"`
+	InstantPattern string    `json:"instantPattern"`
+	Instants       []struct {
+		Text      string `json:"text"`
+		Accept    bool   `json:"accept"`
+		UTCMicros *int64 `json:"utcMicros"`
+	} `json:"instants"`
+	Ed25519Keys []struct {
+		Name   string `json:"name"`
+		Hex    string `json:"hex"`
+		Accept bool   `json:"accept"`
+	} `json:"ed25519Keys"`
 }
 
 func bpLoad(t *testing.T) bpTable {
@@ -55,8 +69,14 @@ func bpLoad(t *testing.T) bpTable {
 		t.Fatal(err)
 	}
 	var table bpTable
-	if err := json.Unmarshal(raw, &table); err != nil {
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&table); err != nil {
 		t.Fatal(err)
+	}
+	if len(table.Documents) == 0 || len(table.Probes) == 0 || len(table.Instants) == 0 ||
+		len(table.Ed25519Keys) == 0 || table.InstantPattern == "" {
+		t.Fatal("a section of the table is empty, so the rail would hold the readers to nothing")
 	}
 	return table
 }
@@ -235,5 +255,98 @@ func TestReaderByteProfileProbes(t *testing.T) {
 		if got != p.Expect {
 			t.Errorf("%s (%s): got %s, the table states %s", p.Name, p.Suite, got, p.Expect)
 		}
+	}
+}
+
+// The instant profile is one string on both rails: the Go reader compiles the
+// pattern the table states, and the Python test asserts the same of
+// identitybinding.INSTANT_PATTERN.
+func TestReaderByteProfileInstantPattern(t *testing.T) {
+	if got, want := ibInstant.String(), bpLoad(t).InstantPattern; got != want {
+		t.Fatalf("ibInstant is %q, the table states %q", got, want)
+	}
+}
+
+// Each instant row is accepted or refused as the table states, and an accepted
+// one parses to the UTC instant the table states, so the two rails cannot read
+// one text as two times.
+func TestReaderByteProfileInstants(t *testing.T) {
+	for _, row := range bpLoad(t).Instants {
+		parsed, err := ibParseInstant(row.Text, "instant")
+		if accepted := err == nil; accepted != row.Accept {
+			t.Errorf("%q: accepted %t, the table states %t (%v)", row.Text, accepted, row.Accept, err)
+			continue
+		}
+		if row.Accept && (row.UTCMicros == nil || parsed.UnixMicro() != *row.UTCMicros) {
+			t.Errorf("%q: parsed to %d microseconds, the table states %v", row.Text, parsed.UnixMicro(), row.UTCMicros)
+		}
+	}
+}
+
+// Each key row is accepted or refused by the encoding rule as the table states.
+func TestReaderByteProfileEd25519Keys(t *testing.T) {
+	for _, row := range bpLoad(t).Ed25519Keys {
+		key, err := hex.DecodeString(row.Hex)
+		if err != nil {
+			t.Fatalf("%s: %v", row.Name, err)
+		}
+		if got := ed25519KeyAcceptable(key); got != row.Accept {
+			t.Errorf("%s: accepted %t, the table states %t", row.Name, got, row.Accept)
+		}
+	}
+}
+
+// The permutation property: listing a committed history in another order moves
+// no outcome and no check status.
+func TestIdentityBindingHistoryOrderDecidesNothing(t *testing.T) {
+	root := filepath.Join("..", "corpora", "vectors-identity-binding", "cases")
+	members, err := os.ReadDir(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	permuted := 0
+	for _, member := range members {
+		probe := bpProbe{Name: member.Name(), Suite: "agent-did-identity-binding/v1", Base: member.Name()}
+		dir := bpApply(t, probe)
+		want, wantStatuses := bpOutcome(probe.Suite, dir)
+		files, err := filepath.Glob(filepath.Join(dir, "did-*.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		changed := false
+		for _, file := range files {
+			body, err := os.ReadFile(file) // #nosec G304 -- a test reading its own copy
+			if err != nil {
+				t.Fatal(err)
+			}
+			var fixture map[string]any
+			if err := json.Unmarshal(body, &fixture); err != nil {
+				t.Fatal(err)
+			}
+			versions, _ := fixture["versions"].([]any)
+			if len(versions) < 2 {
+				continue
+			}
+			slices.Reverse(versions)
+			out, err := json.Marshal(fixture)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(file, out, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			changed = true
+		}
+		if !changed {
+			continue
+		}
+		permuted++
+		got, gotStatuses := bpOutcome(probe.Suite, dir)
+		if got != want || !maps.Equal(gotStatuses, wantStatuses) {
+			t.Errorf("%s: listed in reverse it gives %s %v, in order %s %v", member.Name(), got, gotStatuses, want, wantStatuses)
+		}
+	}
+	if permuted < 5 {
+		t.Fatalf("only %d members carry a history of two or more versions", permuted)
 	}
 }

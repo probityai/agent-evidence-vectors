@@ -47,12 +47,17 @@ the binding fingerprint of a did:web DID, is ``verified``.
    RFC 7638 thumbprint of an Ed25519 Multikey its document authorises for
    authentication (failed: ``binding_fingerprint_mismatch``);
 7. ``key_held``: every document version in effect from the signing time
-   through ``provenAt`` still carries the key, and the DID is not deactivated
-   in that span, where a version at or before the signing time carried it
-   (failed: ``key_rotated_out``; without ``provenAt`` a pass is
-   ``not_checked``, because the span has no end);
-8. ``key_authorized``: the version in effect at signing lists the key under
-   ``authentication`` or ``assertionMethod`` (failed: ``key_not_authorized``);
+   through ``provenAt`` still authorises ``keyid``, gives it the same key
+   material as the version in effect at signing (compared as decoded bytes, so
+   re-encoding one key from a JWK to a Multikey is no change, and a key refused
+   at decode is no material), and is not deactivated, where a version at or
+   before the signing time authorised it (failed: ``key_rotated_out``; without
+   ``provenAt`` a pass is ``not_checked``, because the span has no end). A
+   record that names a key first published after its own ``signedAt`` fails
+   here: its signing time is provably false;
+8. ``key_authorized``: the version in effect at signing lists ``keyid`` under
+   ``authentication`` or ``assertionMethod`` (failed: ``key_not_authorized``).
+   The id is this check's question; continuity of the material is check 7's;
 9. ``signature``: the DSSE signature verifies under the key ``keyid`` names in
    the newest version that names it and took effect no later than ``provenAt``
    (any version without ``provenAt``). A version after the proof is an event
@@ -83,7 +88,24 @@ no decision either, and exits 2 the same way.
 
 Every file is read under the two-rail byte profile
 (:func:`strictjson.loads_profiled`), the rule the Go reader reads with, so the
-two refuse the same bytes.
+two refuse the same bytes, and only when it is a regular file
+(:func:`regularfile.read_regular`): a FIFO, a device or a directory at a name
+the case gives is not there, so an optional resolution fixture is unresolvable
+and a required file is invalid input, never a hang.
+
+Four more rules are shared with the Go reader, each held by data both rails read
+(corpusreaders/testdata/reader-byte-probes.json):
+
+- an instant is the one RFC 3339 profile :data:`INSTANT_PATTERN` states, offset
+  minutes 00 to 59 and hours 00 to 23;
+- a public key is accepted only when it is canonical and not of small order
+  (:func:`ed25519key.acceptable`), applied where the key is decoded, so every
+  check that reads key material sees a refused key as absent;
+- a resolution's versions are ordered by ``updated`` as instants, and two
+  versions at one instant are invalid input: the order a resolver lists them in
+  decides nothing;
+- a DID document that defines one verification-method id twice is invalid
+  input: which definition counts would otherwise be decided by position.
 """
 
 from __future__ import annotations
@@ -103,7 +125,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import strictb64, strictjson
+from . import ed25519key, regularfile, strictb64, strictjson
 
 SUITE = "agent-did-identity-binding/v1"
 VERIFIED, REJECTED, NOT_ESTABLISHED = "verified", "rejected", "not_established"
@@ -217,7 +239,17 @@ def jwk_thumbprint(public: bytes) -> str:
 
 
 def public_key(method: dict[str, Any]) -> bytes | None:
-    """The raw Ed25519 public key bytes of a verification method, or None."""
+    """The raw Ed25519 public key bytes of a verification method, or None.
+
+    A key that :func:`ed25519key.acceptable` refuses (non-canonical, or of small
+    order) decodes to None: it names no key, for every check that reads one.
+    """
+    raw = _decoded_key(method)
+    return raw if raw is not None and ed25519key.acceptable(raw) else None
+
+
+def _decoded_key(method: dict[str, Any]) -> bytes | None:
+    """The 32 bytes a method's key material decodes to, before the key rule."""
     multibase = method.get("publicKeyMultibase")
     if isinstance(multibase, str):
         # A method that states a multibase key is judged on it alone: a value
@@ -247,15 +279,20 @@ class InvalidCase(ValueError):
 
 
 # One spelling of an instant, the RFC 3339 profile both readers accept: a full
-# date, ``T``, a time with seconds, an optional fraction of up to six digits and
-# ``Z`` or a numeric offset. ``datetime.fromisoformat`` alone also reads a space
-# separator, a date with no time, a time with no zone, lowercase ``t`` and ``z``
-# and non-ASCII digits, none of which the Go reader reads; a naive time also
-# raises when it meets an aware one. Anything outside this pattern is invalid
-# input in both readers, never a time.
-_INSTANT = re.compile(
-    r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?"
-    r"(?:Z|[+-][0-9]{2}:[0-9]{2})", re.ASCII)
+# date, ``T``, a time with seconds (hour 00 to 23, minute and second 00 to 59),
+# an optional fraction of up to six digits and ``Z`` or a numeric offset (hours
+# 00 to 23, minutes 00 to 59). ``datetime.fromisoformat`` alone also reads a
+# space separator, a date with no time, a time with no zone, lowercase ``t`` and
+# ``z``, non-ASCII digits and offset minutes 60 to 99 (+00:60 as +01:00), none of
+# which the Go reader reads; a naive time also raises when it meets an aware one.
+# Anything outside this pattern is invalid input in both readers, never a time.
+# The string is the Go reader's ibInstant byte for byte, and
+# reader-byte-probes.json states it, so the two cannot drift. It is used with
+# fullmatch: Python's $ also matches before a final newline.
+INSTANT_PATTERN = (
+    r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]"
+    r"(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$")
+_INSTANT = re.compile(INSTANT_PATTERN, re.ASCII)
 
 
 def instant(value: Any, what: str) -> datetime:
@@ -340,7 +377,7 @@ class _Case:
     proven_at: datetime | None
 
     def reached(self) -> list[_Version]:
-        """Every version updated at or before the signing time, in order."""
+        """Every version updated at or before the signing time, oldest first."""
         return [v for v in self.versions or () if v.updated <= self.signed_at]
 
     def in_effect(self) -> _Version | None:
@@ -390,13 +427,14 @@ def _file_name(value: Any, what: str) -> str:
 
 def _read_json(path: Path, what: str) -> Any:
     try:
-        return strictjson.loads_profiled(path.read_bytes())
+        return strictjson.loads_profiled(regularfile.read_regular(path))
     except (OSError, ValueError) as exc:
         raise InvalidCase(f"{what} cannot be read: {exc}") from exc
 
 
 def _is_file(path: Path) -> bool:
-    """Whether ``path`` names a file; a name the file system refuses names none, as in Go."""
+    """Whether ``path`` names a regular file (after following links); a name the file
+    system refuses names none, as in Go's existsIn."""
     try:
         return path.is_file()
     except OSError:
@@ -410,7 +448,29 @@ def subject_of(envelope: dict[str, Any]) -> str:
     return _text(_object(record.get("subject"), "subject").get("id"), "subject.id")
 
 
+def _methods_defined_once(doc: dict[str, Any], what: str) -> None:
+    """Refuse a document that defines one verification-method id twice, across
+    ``verificationMethod`` and the methods embedded in ``authentication`` and
+    ``assertionMethod``: which definition counts would be decided by position."""
+    seen: set[str] = set()
+    for relationship in ("verificationMethod", *AUTHORISING):
+        for entry in _entries(doc, relationship):
+            ref = _ref(entry)
+            if isinstance(entry, dict) and ref is not None:
+                full = _absolute(doc, ref)
+                if full in seen:
+                    raise InvalidCase(f"{what} defines the method {full} twice")
+                seen.add(full)
+
+
 def _versions(resolution: dict[str, Any], name: str) -> tuple[_Version, ...]:
+    """The versions of a resolution, ordered by ``updated`` as instants.
+
+    A history is a set of dated versions; the order a resolver lists them in is not
+    evidence, so it decides nothing. Two versions at one instant (compared as
+    instants, so one time written in two offsets is one instant) are invalid input:
+    neither is the newer.
+    """
     raw = resolution.get("versions")
     if not isinstance(raw, list):
         raise InvalidCase(f"{name}: versions is not a list")
@@ -420,8 +480,14 @@ def _versions(resolution: dict[str, Any], name: str) -> tuple[_Version, ...]:
         doc = _object(version.get("didDocument"), f"{name}: version {i} didDocument")
         meta = _object(version.get("didDocumentMetadata"),
                        f"{name}: version {i} didDocumentMetadata")
+        _methods_defined_once(doc, f"{name}: version {i} didDocument")
         out.append(_Version(instant(meta.get("updated"), f"{name}: updated"), doc, meta))
-    return tuple(out)
+    ordered = sorted(out, key=lambda v: v.updated)
+    for earlier, later in zip(ordered, ordered[1:], strict=False):
+        if earlier.updated == later.updated:
+            raise InvalidCase(f"{name}: two versions take effect at one instant "
+                              f"{later.updated.isoformat()}")
+    return tuple(ordered)
 
 
 def load(case_path: Path) -> _Case:
@@ -483,12 +549,21 @@ def _fingerprint_mismatch(c: _Case) -> bool:
     return True
 
 
+def _material(version: _Version, keyid: str) -> bytes | None:
+    """The key material a version gives keyid, decoded under the key rule; None when the
+    version names no such method, or its key is absent, malformed or refused."""
+    method = _methods(version.doc).get(keyid)
+    return public_key(method) if method is not None else None
+
+
 def _rotated_out(c: _Case) -> bool:
     version = c.in_effect()
     if version is None or not any(authorised(v.doc, c.keyid) for v in c.reached()):
         return False
-    return any(_deactivated(held) or not authorised(held.doc, c.keyid)
-               for held in (version, *c.until_proven()))
+    held = _material(version, c.keyid)
+    return any(_deactivated(v) or not authorised(v.doc, c.keyid)
+               or _material(v, c.keyid) != held
+               for v in (version, *c.until_proven()))
 
 
 def _not_authorised(c: _Case) -> bool:
@@ -595,13 +670,14 @@ def _fixture_error(directory: Path, entry: dict[str, Any]) -> str | None:
     actual = {path.name for path in directory.iterdir() if path.is_file()}
     if actual != set(files):
         return "file set changed"
-    if any(_sha((directory / name).read_bytes()) != digest for name, digest in files.items()):
+    if any(_sha(regularfile.read_regular(directory / name)) != digest
+           for name, digest in files.items()):
         return "fixture digest mismatch"
     return None
 
 
 def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.loads(regularfile.read_regular(root / "MANIFEST.json"))
     entries = manifest["vectors"]
     if _sha(_json(entries)) != manifest["corpusDigest"]:
         return [], "manifest digest mismatch"
@@ -695,7 +771,7 @@ def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str)
     directory = Path(root)
     answered, errors = check(verifier, directory)
     try:
-        manifest = strictjson.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
+        manifest = strictjson.loads(regularfile.read_regular(directory / "MANIFEST.json"))
         total = len(manifest["vectors"])
     except (OSError, ValueError, KeyError, TypeError):
         manifest, total = {}, 0
@@ -740,7 +816,7 @@ def main(argv: list[str] | None = None) -> int:
     answered, errors = check(args.verifier)
     for error in errors:
         print(error)
-    total = len(strictjson.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
+    total = len(strictjson.loads(regularfile.read_regular(ROOT / "MANIFEST.json"))["vectors"])
     print(f"answered {answered} of {total} cases")
     return 1 if errors or answered != total else 0
 

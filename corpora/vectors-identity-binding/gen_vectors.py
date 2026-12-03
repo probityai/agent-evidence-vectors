@@ -45,6 +45,7 @@ WEB_CONTEXT = ["https://www.w3.org/ns/did/v1", "https://w3id.org/security/suites
 JAN, MAR, APR, JUN, JUL = ("2026-01-05T09:00:00Z", "2026-03-10T12:00:00Z", "2026-04-02T08:00:00Z",
                            "2026-06-01T00:00:00Z", "2026-07-14T16:30:00Z")
 FEB = "2026-02-16T10:00:00Z"
+MAY = "2026-05-01T00:00:00Z"
 # ``provenAt`` for a record anchored when it was signed: a transparency-log inclusion or a checked
 # timestamp a minute after ``signedAt``.
 ANCHORED = {MAR: "2026-03-10T12:01:00Z", JUL: "2026-07-14T16:31:00Z"}
@@ -75,13 +76,34 @@ def _b58encode(data: bytes) -> str:
     return "1" * (len(data) - len(data.lstrip(b"\x00"))) + out
 
 
+def _multikey_raw(public: bytes) -> str:
+    return "z" + _b58encode(reader.MULTIKEY_ED25519 + public)
+
+
 def _multikey(label: str) -> str:
-    return "z" + _b58encode(reader.MULTIKEY_ED25519 + _public(label))
+    return _multikey_raw(_public(label))
+
+
+def _jwk_raw(public: bytes) -> dict[str, str]:
+    """A JWK carrying 32 bytes as they are, whatever point (or none) they encode."""
+    x = base64.urlsafe_b64encode(public).rstrip(b"=").decode()
+    return {"crv": "Ed25519", "kty": "OKP", "x": x}
 
 
 def _jwk(label: str) -> dict[str, str]:
-    x = base64.urlsafe_b64encode(_public(label)).rstrip(b"=").decode()
-    return {"crv": "Ed25519", "kty": "OKP", "x": x}
+    return _jwk_raw(_public(label))
+
+
+# Ed25519 encodings no private key stands behind. A signature with R the identity and
+# s = 0 verifies under every point of small order, so a document publishing one of these
+# would bind records anyone can make. Each is written here as bytes, never derived from a
+# seed: there is no private key for them, which is the point.
+P = 2**255 - 19
+IDENTITY = (1).to_bytes(32, "little")
+IDENTITY_NONCANONICAL = (1 + P).to_bytes(32, "little")  # y = 1 + p, which reduces to 1
+IDENTITY_NEGATIVE_ZERO = bytes([1] + [0] * 30 + [0x80])  # y = 1 with the sign bit, x = 0
+ORDER_8 = bytes.fromhex("c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a")
+KEYLESS_SIGNATURE = IDENTITY + bytes(32)  # R the identity, s = 0
 
 
 def _sha(data: bytes) -> str:
@@ -143,6 +165,17 @@ def resolution(did: str, *versions: tuple[dict[str, Any], str],
         for i, (doc, updated) in enumerate(versions)]}
 
 
+def keyless_envelope(subject: str, signed_at: str, keyid: str) -> bytes:
+    """A DSSE envelope over the record whose signature is R the identity and s = 0, made
+    with no key at all."""
+    record = {"signedAt": signed_at, "statement": "Opened ticket 4411 in queue support.",
+              "subject": {"id": subject}}
+    payload = bytes(rail.jcs_dumps(record))
+    return _json({"payload": base64.b64encode(payload).decode(), "payloadType": PAYLOAD_TYPE,
+                  "signatures": [{"keyid": keyid,
+                                  "sig": base64.b64encode(KEYLESS_SIGNATURE).decode()}]})
+
+
 def envelope(subject: str, signed_at: str, keyid: str, label: str,
              statement: str = "Opened ticket 4411 in queue support.",
              served: str | None = None) -> bytes:
@@ -172,6 +205,42 @@ def with_key1(doc: dict[str, Any], jwk: dict[str, str] | None) -> dict[str, Any]
 
 ALICE_KEY1 = web_document(WEB_ALICE, {"key-1": "web-alice"}, ("key-1",))
 MALFORMED_JWK = {"crv": "Ed25519", "kty": "OKP", "x": "!!"}
+ROTATED_JWK = _jwk("web-alice-rotated")
+
+
+def newest_first(fixture: dict[str, Any]) -> dict[str, Any]:
+    """The same history with its versions listed newest first: the order a resolver lists
+    versions in is not evidence, so it must decide nothing."""
+    out = copy.deepcopy(fixture)
+    out["versions"].reverse()
+    return out
+
+
+def alice_reencoded() -> dict[str, Any]:
+    """Alice's key-1 in January as a JWK, then in April the same key as a Multikey."""
+    later = copy.deepcopy(ALICE_KEY1)
+    for method in later["verificationMethod"]:
+        if method["id"].endswith("#key-1"):
+            del method["publicKeyJwk"]
+            method["type"] = "Multikey"
+            method["publicKeyMultibase"] = _multikey("web-alice")
+    return resolution(WEB_ALICE, (ALICE_KEY1, JAN), (later, APR))
+
+
+def alice_keyless(public: bytes) -> dict[str, Any]:
+    """Alice's history with one version whose key-1 is the given 32 bytes."""
+    return resolution(WEB_ALICE, (with_key1(ALICE_KEY1, _jwk_raw(public)), JAN))
+
+
+WBA_IDENTITY = f"did:wba:agents.example.com:user:alice:e1_{reader.jwk_thumbprint(IDENTITY)}"
+
+
+def wba_identity_point() -> dict[str, Any]:
+    """A did:wba path DID whose e1_ segment is the thumbprint of the identity point, and
+    whose document gives key-1 that point as a Multikey."""
+    doc = wba_document(WBA_IDENTITY, "wba-alice")
+    doc["verificationMethod"][0]["publicKeyMultibase"] = _multikey_raw(IDENTITY)
+    return resolution(WBA_IDENTITY, (doc, JAN))
 
 
 def alice_then(updated: str, jwk: dict[str, str] | None) -> dict[str, Any]:
@@ -393,11 +462,93 @@ def cases() -> list[Case]:
              "key is never read in its place", ANCHORED[MAR], {"signature": "failed"}),
         Case("web-key-replaced-before-proof", "web",
              envelope(WEB_ALICE, MAR, alice1, "web-alice"),
-             {"alice": alice_then(APR, _jwk("web-alice-rotated"))}, "rejected",
-             "signature_invalid", False,
+             {"alice": alice_then(APR, ROTATED_JWK)}, "rejected",
+             "key_rotated_out", False,
              "signed in March and first proven in June; an April version gives key-1 another "
-             "key, so the key keyid names when the record was proven did not sign it", JUN,
+             "key, so the key did not hold from signing through the proof, and the key keyid "
+             "names when the record was proven did not sign it", JUN,
+             {"key_held": "failed", "signature": "failed"}),
+        # The history is a set of dated versions: listing it newest first decides nothing.
+        Case("web-key-history-newest-first", "web",
+             envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": newest_first(alice_then(APR, ROTATED_JWK))}, "rejected",
+             "key_rotated_out", False,
+             "web-key-replaced-before-proof with its versions listed newest first; the versions "
+             "are ordered by when they took effect, never by their place in the list", JUN,
+             {"key_held": "failed", "signature": "failed"}),
+        Case("web-key-removed-history-newest-first", "web",
+             envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": newest_first(alice_then(FEB, None))}, "rejected", "signature_invalid",
+             False,
+             "web-key-removed-before-signing with its versions listed newest first; the "
+             "February version is still the one in effect", ANCHORED[MAR],
              {"signature": "failed"}),
+        # The key material must hold from signing through the proof, not only the key id.
+        Case("web-key-replaced-signed-with-new-backdated", "web",
+             envelope(WEB_ALICE, MAR, alice1, "web-alice-rotated"),
+             {"alice": alice_then(APR, ROTATED_JWK)}, "rejected", "key_rotated_out", True,
+             "signed with the key key-1 was given in April, but dated March, when key-1 was "
+             "another key: the signature verifies and the signing date is provably false",
+             JUN, {"key_held": "failed"}),
+        Case("web-key-replaced-signed-with-new-after", "web",
+             envelope(WEB_ALICE, MAY, alice1, "web-alice-rotated"),
+             {"alice": alice_then(APR, ROTATED_JWK)}, "verified", "subject_bound", True,
+             "control: signed in May with the key key-1 was given in April, and proven in June",
+             JUN, {}),
+        Case("web-key-replaced-at-proof", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": alice_then(ANCHORED[MAR], ROTATED_JWK)}, "rejected", "key_rotated_out",
+             False,
+             "key-1 is given another key at the very instant the record is proven: a version "
+             "taking effect at provenAt is in the span the key must hold through",
+             ANCHORED[MAR], {"key_held": "failed", "signature": "failed"}),
+        Case("web-key-reencoded-before-proof", "web",
+             envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": alice_reencoded()}, "verified", "subject_bound", True,
+             "control: an April version writes the same key-1 as a Multikey instead of a JWK; "
+             "key material is compared as decoded bytes, so nothing changed", JUN, {}),
+        # Without provenAt the record may have been made at any time up to now, so only the
+        # newest key counts, and a key since replaced proves nothing.
+        Case("unproven-time-key-replaced-since", "web",
+             envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": alice_then(APR, ROTATED_JWK)}, "rejected", "signature_invalid", False,
+             "no proven time is stated, and the record is signed with the January key that an "
+             "April version replaced", None,
+             {"signing_time": "unavailable", "history_observed": "not_checked",
+              "key_held": "not_checked", "signature": "failed"}),
+        Case("unproven-time-signed-with-later-key", "web",
+             envelope(WEB_ALICE, MAR, alice1, "web-alice-rotated"),
+             {"alice": alice_then(APR, ROTATED_JWK)}, "not_established",
+             "signing_time_unproven", True,
+             "no proven time is stated; the record is signed with the April key and dated "
+             "March, and without a proof time the span the key held through has no end", None,
+             {"signing_time": "unavailable", "history_observed": "not_checked",
+              "key_held": "not_checked"}),
+        # Keys no private key stands behind, signed with R the identity and s = 0.
+        Case("web-key-identity-point", "web", keyless_envelope(WEB_ALICE, MAR, alice1),
+             {"alice": alice_keyless(IDENTITY)}, "rejected", "signature_invalid", False,
+             "key-1 is the identity point, under which a signature made with no key verifies; "
+             "a key of small order names no key", ANCHORED[MAR], {"signature": "failed"}),
+        Case("web-key-noncanonical-identity", "web", keyless_envelope(WEB_ALICE, MAR, alice1),
+             {"alice": alice_keyless(IDENTITY_NONCANONICAL)}, "rejected", "signature_invalid",
+             False,
+             "key-1 is the identity point written with y = 1 + p, a non-canonical encoding "
+             "one Ed25519 library accepts and another refuses", ANCHORED[MAR],
+             {"signature": "failed"}),
+        Case("web-key-negative-zero-identity", "web", keyless_envelope(WEB_ALICE, MAR, alice1),
+             {"alice": alice_keyless(IDENTITY_NEGATIVE_ZERO)}, "rejected", "signature_invalid",
+             False,
+             "key-1 is the identity point written with the sign bit set on x = 0, a "
+             "non-canonical encoding", ANCHORED[MAR], {"signature": "failed"}),
+        Case("web-key-order-8", "web", keyless_envelope(WEB_ALICE, MAR, alice1),
+             {"alice": alice_keyless(ORDER_8)}, "rejected", "signature_invalid", False,
+             "key-1 is a point of order 8, under which a signature made with no key verifies",
+             ANCHORED[MAR], {"signature": "failed"}),
+        Case("wba-key-identity-point", "wba",
+             keyless_envelope(WBA_IDENTITY, MAR, f"{WBA_IDENTITY}#key-1"),
+             {"alice": wba_identity_point()}, "rejected", "binding_fingerprint_mismatch", False,
+             "a did:wba path DID whose e1_ segment is the thumbprint of the identity point: "
+             "the binding names a key no one holds, so it binds nothing", ANCHORED[MAR],
+             {"binding_fingerprint": "failed", "signature": "failed"}),
     ]
 
 

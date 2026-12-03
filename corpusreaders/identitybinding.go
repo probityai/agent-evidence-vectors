@@ -9,6 +9,7 @@ import (
 	"math/big"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -40,12 +41,17 @@ func init() { register(identityBinding{}) }
 //     thumbprint of an Ed25519 Multikey under authentication (failed:
 //     binding_fingerprint_mismatch);
 //  7. key_held: every version in effect from signing through provenAt still
-//     authorises the key and is not deactivated, where a version at or before
-//     signing authorised it (failed: key_rotated_out; signedAt is the signer's
-//     word, so a key dropped before provenAt cannot be told from a backdated
-//     signature; without provenAt a pass is not_checked);
-//  8. key_authorized: the version in effect at signing lists the key under
-//     authentication or assertionMethod (failed: key_not_authorized);
+//     authorises keyid, gives it the same key material as the version in
+//     effect at signing (compared as decoded bytes, so re-encoding one key is
+//     no change, and a key refused at decode is no material), and is not
+//     deactivated, where a version at or before signing authorised it (failed:
+//     key_rotated_out; signedAt is the signer's word, so a key dropped or
+//     replaced before provenAt cannot be told from a backdated signature, and
+//     a record naming a key first published after its signedAt is provably
+//     misdated; without provenAt a pass is not_checked);
+//  8. key_authorized: the version in effect at signing lists keyid under
+//     authentication or assertionMethod (failed: key_not_authorized); the id
+//     is this check's question, continuity of the material is check 7's;
 //  9. signature: the DSSE signature verifies under the key keyid names in the
 //     newest version that names it and took effect no later than provenAt (any
 //     version without provenAt); a version after the proof is never read, and
@@ -57,6 +63,15 @@ func init() { register(identityBinding{}) }
 // check that cannot run never hides a refutation. Any failed check gives
 // rejected with the first failed reason; otherwise any unavailable check gives
 // not_established with the first such reason; otherwise verified/subject_bound.
+//
+// Four rules are shared with the Python reader and held by data both rails read
+// (testdata/reader-byte-probes.json): an instant is the one profile ibInstant
+// states; a public key is accepted only when canonical and not of small order
+// (ed25519KeyAcceptable), applied where it is decoded; a resolution's versions
+// are ordered by updated as instants, and two at one instant are invalid input;
+// and a DID document defining one verification-method id twice is invalid
+// input. Every file is read as a regular file only (readIn), so a FIFO or a
+// device at an optional name is not there and at a required one is invalid.
 //
 // The reader also recomputes each member's declared signatureVerifies, because
 // the corpus's claim is that several rejected records carry a good signature,
@@ -131,8 +146,10 @@ var (
 	ibDIDWBA = regexp.MustCompile(`^did:wba:` + ibHost + `(?:(?::` + ibSegment + `)*:e1_[A-Za-z0-9_-]{43})?$`)
 	// ibInstant is the one RFC 3339 profile both readers accept: a full date, T,
 	// a time with seconds, an optional fraction of up to six digits and Z or a
-	// numeric offset. time.Parse alone also reads year 0000, which Python's
-	// datetime cannot hold; the Python reader uses the same pattern.
+	// numeric offset whose hours are 00 to 23 and minutes 00 to 59. time.Parse
+	// alone also reads year 0000, which Python's datetime cannot hold. The
+	// Python reader compiles the same string (identitybinding.INSTANT_PATTERN),
+	// and testdata/reader-byte-probes.json states it, so the two cannot drift.
 	ibInstant = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$`)
 )
 
@@ -372,10 +389,23 @@ func (c *ibCase) loadResolution(caseDir, name string) error {
 		if v.meta, err = ibObject(version["didDocumentMetadata"], what+" didDocumentMetadata"); err != nil {
 			return err
 		}
+		if err := ibMethodsDefinedOnce(v.doc, what+" didDocument"); err != nil {
+			return err
+		}
 		if v.updated, err = ibParseInstant(v.meta["updated"], name+": updated"); err != nil {
 			return err
 		}
 		c.versions = append(c.versions, v)
+	}
+	// A history is a set of dated versions; the order a resolver lists them in
+	// is not evidence. Ordered by updated as instants, two versions at one
+	// instant (one time written in two offsets is one instant) are invalid.
+	slices.SortStableFunc(c.versions, func(a, b ibVersion) int { return a.updated.Compare(b.updated) })
+	for i := 1; i < len(c.versions); i++ {
+		if c.versions[i].updated.Equal(c.versions[i-1].updated) {
+			return fmt.Errorf("%s: two versions take effect at one instant %s",
+				name, c.versions[i].updated.UTC().Format(time.RFC3339Nano))
+		}
 	}
 	if observed, ok := resolution["observedAt"]; ok {
 		at, err := ibParseInstant(observed, name+": observedAt")
@@ -454,7 +484,7 @@ func ibDecide(statuses map[string]string) scDecision {
 	return scDecision{"verified", "subject_bound"}
 }
 
-// reached is every version updated at or before the signing time, in order.
+// reached is every version updated at or before the signing time, oldest first.
 func (c *ibCase) reached() []ibVersion {
 	var out []ibVersion
 	for _, v := range c.versions {
@@ -496,6 +526,16 @@ func ibDeactivated(v ibVersion) bool {
 	return v.doc["deactivated"] == true || v.meta["deactivated"] == true
 }
 
+// ibMaterial is the key material a version gives keyID, decoded under the key
+// rule; nil when the version names no such method, or its key is absent,
+// malformed or refused.
+func ibMaterial(v ibVersion, keyID string) ed25519.PublicKey {
+	if method := ibMethods(v.doc)[keyID]; method != nil {
+		return ibPublicKey(method)
+	}
+	return nil
+}
+
 func (c *ibCase) rotatedOut() bool {
 	v := c.inEffect()
 	if v == nil {
@@ -508,8 +548,10 @@ func (c *ibCase) rotatedOut() bool {
 	if !ever {
 		return false
 	}
+	material := ibMaterial(*v, c.keyID)
 	for _, held := range append([]ibVersion{*v}, c.untilProven()...) {
-		if ibDeactivated(held) || !ibAuthorised(held.doc, c.keyID) {
+		if ibDeactivated(held) || !ibAuthorised(held.doc, c.keyID) ||
+			!bytes.Equal(ibMaterial(held, c.keyID), material) {
 			return true
 		}
 	}
@@ -598,6 +640,28 @@ func ibRefs(doc map[string]any, relationship string) []string {
 	return out
 }
 
+// ibMethodsDefinedOnce refuses a document that defines one verification-method
+// id twice, across verificationMethod and the methods embedded in
+// authentication and assertionMethod: which definition counts would be decided
+// by position.
+func ibMethodsDefinedOnce(doc map[string]any, what string) error {
+	seen := map[string]bool{}
+	for _, relationship := range []string{"verificationMethod", "authentication", "assertionMethod"} {
+		entries, _ := doc[relationship].([]any)
+		for _, entry := range entries {
+			_, isMethod := entry.(map[string]any)
+			if id, ok := ibRef(entry); ok && isMethod {
+				full := ibAbsolute(doc, id)
+				if seen[full] {
+					return fmt.Errorf("%s defines the method %s twice", what, full)
+				}
+				seen[full] = true
+			}
+		}
+	}
+	return nil
+}
+
 func ibMethods(doc map[string]any) map[string]map[string]any {
 	found := map[string]map[string]any{}
 	for _, relationship := range []string{"verificationMethod", "authentication", "assertionMethod"} {
@@ -623,12 +687,23 @@ func ibAuthorised(doc map[string]any, keyID string) bool {
 	return false
 }
 
-// ibPublicKey returns the Ed25519 key of a Multikey or a JsonWebKey method.
+// ibPublicKey returns the Ed25519 key of a Multikey or a JsonWebKey method, or
+// nil. A key ed25519KeyAcceptable refuses (non-canonical, or of small order)
+// decodes to nil: it names no key, for every check that reads one.
 func ibPublicKey(method map[string]any) ed25519.PublicKey {
+	if raw := ibDecodedKey(method); raw != nil && ed25519KeyAcceptable(raw) {
+		return ed25519.PublicKey(raw)
+	}
+	return nil
+}
+
+// ibDecodedKey is the 32 bytes a method's key material decodes to, before the
+// key rule, or nil.
+func ibDecodedKey(method map[string]any) []byte {
 	if multibase, ok := method["publicKeyMultibase"].(string); ok {
 		raw := ibB58Decode(strings.TrimPrefix(multibase, "z"))
 		if strings.HasPrefix(multibase, "z") && len(raw) == 34 && raw[0] == 0xed && raw[1] == 0x01 {
-			return ed25519.PublicKey(raw[2:])
+			return raw[2:]
 		}
 		return nil
 	}
@@ -638,7 +713,7 @@ func ibPublicKey(method map[string]any) ed25519.PublicKey {
 	if jwk["kty"] != "OKP" || jwk["crv"] != "Ed25519" || err != nil || len(raw) != ed25519.PublicKeySize {
 		return nil
 	}
-	return ed25519.PublicKey(raw)
+	return raw
 }
 
 // ibB58Decode decodes base58-btc, returning nil for a character outside it.
