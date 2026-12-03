@@ -200,6 +200,29 @@ REASON_FOR = {"absent": "owner_check_absent", "expired": "owner_check_expired_at
               "not_yet_verified": "owner_check_not_yet_verified"}
 
 
+def _held_block(case_path: Path, case: dict[str, Any]) -> dict[str, Any] | str:
+    """The pinned block, or the not_established reason it cannot be read for."""
+    digest = case.get("ownerBlockSha256")
+    if digest is not None and (not isinstance(digest, str) or not _HEX.fullmatch(digest)):
+        raise InvalidCase("ownerBlockSha256 is not 64 lowercase hex characters")
+    path = case_path.parent / _file_name(case.get("ownerBlock"))
+    if digest is None:
+        return "owner_block_not_pinned"
+    if not path.is_file() or _sha(path.read_bytes()) != digest:
+        return "owner_block_unavailable"
+    try:
+        return _object(strictjson.loads(path.read_bytes()), "the owner block")
+    except ValueError as exc:
+        raise InvalidCase(f"the owner block cannot be read: {exc}") from exc
+
+
+def _login_drift(checks: list[dict[str, Any]], at: datetime,
+                 pinned_login: str | None) -> dict[str, Any] | None:
+    """The login is reported, never bound: a rename keeps the account."""
+    stated = next((c["login"] for c in checks if c["first"] <= at < c["expires"]), None)
+    return None if stated == pinned_login else {"pinned": pinned_login, "stated": stated}
+
+
 def judge(case_path: Path) -> dict[str, Any]:
     """The reference reader's decision, reason and per-kind status for one case."""
     try:
@@ -207,18 +230,9 @@ def judge(case_path: Path) -> dict[str, Any]:
     except (OSError, ValueError) as exc:
         raise InvalidCase(f"case.json cannot be read: {exc}") from exc
     at, subject, required, pinned, pinned_login = _assessment(case)
-    digest = case.get("ownerBlockSha256")
-    if digest is not None and (not isinstance(digest, str) or not _HEX.fullmatch(digest)):
-        raise InvalidCase("ownerBlockSha256 is not 64 lowercase hex characters")
-    path = case_path.parent / _file_name(case.get("ownerBlock"))
-    if digest is None:
-        return {"decision": NOT_ESTABLISHED, "reason": "owner_block_not_pinned", "kinds": {}}
-    if not path.is_file() or _sha(path.read_bytes()) != digest:
-        return {"decision": NOT_ESTABLISHED, "reason": "owner_block_unavailable", "kinds": {}}
-    try:
-        block = _object(strictjson.loads(path.read_bytes()), "the owner block")
-    except ValueError as exc:
-        raise InvalidCase(f"the owner block cannot be read: {exc}") from exc
+    block = _held_block(case_path, case)
+    if isinstance(block, str):
+        return {"decision": NOT_ESTABLISHED, "reason": block, "kinds": {}}
     by_kind = _checks(block)
     if _subject(block.get("subject"), "block subject") != subject:
         return {"decision": NOT_ESTABLISHED, "reason": "owner_block_subject_mismatch",
@@ -226,11 +240,9 @@ def judge(case_path: Path) -> dict[str, Any]:
     kinds = {kind: _kind_status(by_kind.get(kind, []), at, pinned[kind]) for kind in required}
     answer: dict[str, Any] = {"kinds": kinds}
     if kinds.get("github") == "in_force":
-        # The login is reported, never bound: a rename keeps the account.
-        stated = next((c["login"] for c in by_kind["github"]
-                       if c["first"] <= at < c["expires"]), None)
-        if stated != pinned_login:
-            answer["githubLoginDrift"] = {"pinned": pinned_login, "stated": stated}
+        drift = _login_drift(by_kind["github"], at, pinned_login)
+        if drift:
+            answer["githubLoginDrift"] = drift
     if "mismatch" in kinds.values():
         return {"decision": CONTRADICTED, "reason": "owner_principal_mismatch", **answer}
     for kind in required:
@@ -272,31 +284,38 @@ def check(verifier: str | list[str] | None = None, root: Path = ROOT,
     errors: list[str] = []
     answered = 0
     for entry in entries:
-        directory = root / "cases" / entry["id"]
-        files = entry["files"]
-        if ({p.name for p in directory.iterdir() if p.is_file()} != set(files)
-                or any(_sha((directory / n).read_bytes()) != d for n, d in files.items())):
-            errors.append(f"{entry['id']}: fixture digest mismatch")
-            continue
-        observed: dict[str, Any] | str
-        if command is None:
-            try:
-                full = (reader or judge)(directory / "case.json")
-            except InvalidCase as exc:
-                errors.append(f"{entry['id']}: the reader cannot read the case: {exc}")
-                continue
-            observed = {"decision": full["decision"], "reason": full["reason"]}
-            if full.get("kinds") != entry["kinds"]:
-                errors.append(f"{entry['id']}: expected kinds {entry['kinds']}, "
-                              f"got {full.get('kinds')}")
-        else:
-            observed = _external(command, directory / "case.json")
-        answered += int(not (isinstance(observed, str) and "did not run" in observed))
-        if isinstance(observed, str):
-            errors.append(f"{entry['id']}: {observed}")
-        elif observed != entry["expected"]:
-            errors.append(f"{entry['id']}: expected {entry['expected']}, got {observed}")
+        answered += _check_entry(entry, root, command, reader or judge, errors)
     return answered, errors
+
+
+def _check_entry(entry: dict[str, Any], root: Path, command: list[str] | None,
+                 reader: Any, errors: list[str]) -> int:
+    """Judge one member, append its disagreements, and return 1 when it was answered."""
+    directory = root / "cases" / entry["id"]
+    files = entry["files"]
+    if ({p.name for p in directory.iterdir() if p.is_file()} != set(files)
+            or any(_sha((directory / n).read_bytes()) != d for n, d in files.items())):
+        errors.append(f"{entry['id']}: fixture digest mismatch")
+        return 0
+    observed: dict[str, Any] | str
+    if command is None:
+        try:
+            full = reader(directory / "case.json")
+        except InvalidCase as exc:
+            errors.append(f"{entry['id']}: the reader cannot read the case: {exc}")
+            return 0
+        observed = {"decision": full["decision"], "reason": full["reason"]}
+        if full.get("kinds") != entry["kinds"]:
+            errors.append(f"{entry['id']}: expected kinds {entry['kinds']}, "
+                          f"got {full.get('kinds')}")
+    else:
+        observed = _external(command, directory / "case.json")
+    if isinstance(observed, str):
+        errors.append(f"{entry['id']}: {observed}")
+        return int("did not run" not in observed)
+    if observed != entry["expected"]:
+        errors.append(f"{entry['id']}: expected {entry['expected']}, got {observed}")
+    return 1
 
 
 def main(argv: list[str] | None = None) -> int:
