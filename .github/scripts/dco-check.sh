@@ -182,10 +182,18 @@ imported_commits() {
 check_pr() {
   local repo=$1 pr=$2 pr_json pr_author association expected base head listed
   DCO_REPO=$repo
-  if ! pr_json=$(gh api "repos/$repo/pulls/$pr"); then
-    echo "::error::could not read pull request $repo#$pr; nothing was verified"
-    return 2
-  fi
+  # The API can trail a push by a few seconds, so a head that differs from the
+  # expected one is read again before the run refuses (exit 2): a lag alone
+  # never leaves a failed check on the current head.
+  local attempt
+  for attempt in 1 2 3 4; do
+    if ! pr_json=$(gh api "repos/$repo/pulls/$pr"); then
+      echo "::error::could not read pull request $repo#$pr; nothing was verified"
+      return 2
+    fi
+    head_matches "${DCO_EXPECT_HEAD:-}" "$(jq -r '.head.sha' <<<"$pr_json")" && break
+    [ "$attempt" -lt 4 ] && sleep "$((attempt * 5))"
+  done
   pr_author=$(jq -r '.user.login' <<<"$pr_json")
   association=$(jq -r '.author_association' <<<"$pr_json")
   expected=$(jq -r '.commits' <<<"$pr_json")
