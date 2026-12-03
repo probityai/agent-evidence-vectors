@@ -26,6 +26,7 @@ func verificationFee() ruleCorpus {
 		suite:     "verification-fee/v1",
 		accept:    "verification_fee_holds",
 		malformed: "record_malformed",
+		maxDepth:  vfMaxDepth,
 		rules: []rlRule{
 			{"record_malformed", vfMalformed},
 			{"outcome_unknown", func(r any) bool {
@@ -103,6 +104,12 @@ var (
 	vfInstantRe = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$`)
 	vfUint256   = new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 256), big.NewInt(1))
 )
+
+// vfMaxDepth is MAX_DEPTH in verificationfee.py: a case file holding more arrays
+// and objects open at once is malformed. encoding/json reads 10000 levels and
+// CPython about 1000 on 3.11 and 10000 on 3.12 and 3.13, so without a bound of the
+// reader's own a record nested 2000 deep reads one way here and another there.
+const vfMaxDepth = 512
 
 const vfSchema = "verification-fee-record/v1"
 

@@ -34,7 +34,7 @@ func TestVerificationFeePayloads(t *testing.T) {
 			t.Fatal(err)
 		}
 		got := rlExpected{Decision: "rejected", Reason: c.malformed}
-		if record, err := decodeJSONNumbers(body); err == nil {
+		if record, err := c.read(body); err == nil {
 			got = c.decide(record)
 		}
 		if got.Decision+"/"+got.Reason != want {

@@ -63,6 +63,32 @@ def test_a_mutant_never_stops_on_a_payload(rule: str, name: str) -> None:
     assert answer["decision"] in {verificationfee.ACCEPTED, verificationfee.REJECTED}
 
 
+DEPTHS = json.loads((TESTDATA / "json-depth.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("case", DEPTHS["cases"], ids=lambda case: repr(case["text"][:40]))
+def test_deepest_counts_what_the_go_reader_counts(case: dict[str, Any]) -> None:
+    """The nesting count reads brackets outside strings only, as jsonDepth in
+    corpusreaders/rulecorpus.go does over the same table."""
+    assert verificationfee._deepest(case["text"]) == case["depth"]
+
+
+@pytest.mark.parametrize("rule", ["", verificationfee.MALFORMED])
+def test_nesting_past_the_bound_reads_the_same_on_every_interpreter(
+    rule: str, tmp_path: Path
+) -> None:
+    """Past MAX_DEPTH the strict read refuses and the lenient read reads None before
+    either parser runs, so a record nested 2000 deep never reaches a stack limit."""
+    deep = tmp_path / "deep.json"
+    deep.write_text("[" * 2000 + "]" * 2000, encoding="utf-8")
+    assert verificationfee._lenient(deep.read_bytes()) is None
+    answer = verificationfee.verify(deep, frozenset({rule}) if rule else frozenset())
+    if not rule:
+        assert answer == {"decision": "rejected", "reason": "record_malformed"}
+    at = "[" * verificationfee.MAX_DEPTH + "]" * verificationfee.MAX_DEPTH
+    assert verificationfee._lenient(at.encode()) == json.loads(at)
+
+
 def test_units_compares_by_value_at_any_length() -> None:
     long = "1" * 5000
     assert verificationfee._units(long) == verificationfee._units("000" + long)

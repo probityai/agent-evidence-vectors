@@ -442,11 +442,14 @@ def exit_code(answer: dict[str, Any]) -> int:
     return 0 if answer.get("decision") == ACCEPTED else 1
 
 
-#: The most arrays and objects open at once the mutant's lenient read admits. Every supported
-#: interpreter's ``json`` reads this many levels, so up to it the lenient read reads what
-#: Python reads, and past it every host reads ``None``. It is the waived depth bound of the
-#: strict profile (strictjson ``WAIVED_MAX_DEPTH``, Go ``strictWaivedMaxDepth``).
-LENIENT_MAX_DEPTH = 512
+#: The most arrays and objects a case file may hold open at once. Past it the record is
+#: malformed on the strict read and ``None`` on the mutant's lenient read. CPython's ``json``
+#: reads about a thousand levels on 3.11 and ten thousand on 3.12 and 3.13, and Go's
+#: ``encoding/json`` ten thousand, so without a bound of the reader's own a record nested 2000
+#: deep would parse on one host and not on another. Every supported interpreter reads 512
+#: levels with room to spare, so up to it every host and both readers read the same record.
+#: The Go reader applies the same count (``vfMaxDepth`` in corpusreaders/verificationfee.go).
+MAX_DEPTH = 512
 
 
 def _deepest(text: str) -> int:
@@ -473,18 +476,26 @@ def _deepest(text: str) -> int:
     return deepest
 
 
+def _strict(data: bytes) -> Any:
+    """The record the strict parser reads from the bytes, refusing nesting past
+    :data:`MAX_DEPTH` before the parser runs, so no host's stack decides the answer."""
+    if _deepest(data.decode("utf-8", "replace")) > MAX_DEPTH:
+        raise strictjson.NotStrictJson(f"more than {MAX_DEPTH} arrays and objects open", "", 0)
+    return strictjson.loads(data)
+
+
 def _lenient(data: bytes) -> Any:
     """What a lenient reader makes of the bytes, for the mutant that switches the malformed
     rule off: invalid UTF-8 replaced, the last of a repeated member kept, ``NaN`` and an
     overflowing number admitted, and ``None`` where even that reader cannot read them: syntax,
-    an integer past the interpreter's digit limit, or nesting past :data:`LENIENT_MAX_DEPTH`.
+    an integer past the interpreter's digit limit, or nesting past :data:`MAX_DEPTH`.
 
     The nesting bound is fixed here, not left to the interpreter. CPython's own ``json`` reads
     about a thousand levels on 3.11 and ten thousand on 3.12 and 3.13, so a lenient read that
     left the bound to the interpreter would give a mutant one answer on one host and another
     elsewhere (a record nested 2000 deep). Only the mutant paths call it."""
     text = data.decode("utf-8", "replace")
-    if _deepest(text) > LENIENT_MAX_DEPTH:
+    if _deepest(text) > MAX_DEPTH:
         return None
     try:
         return json.loads(text)
@@ -502,7 +513,7 @@ def verify(case_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str
     """
     data = case_path.read_bytes()
     try:
-        record = strictjson.loads(data)
+        record = _strict(data)
     except strictjson.NotStrictJson:
         if MALFORMED not in skip:
             return {"decision": REJECTED, "reason": MALFORMED}

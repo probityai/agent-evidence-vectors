@@ -29,6 +29,8 @@
     "D8b-extra-nesting-20000": "rejected/record_malformed",
     "D8c-extra-nesting-127": "accepted/verification_fee_holds",
     "D8d-extra-nesting-128": "rejected/record_malformed",
+    "D8e-extra-nesting-511": "accepted/verification_fee_holds",
+    "D8f-extra-nesting-512": "rejected/record_malformed",
     "D9-extra-invalid-utf8": "rejected/record_malformed",
     "S1-fee-auth-settled-twice-network-leading-zero": "rejected/record_malformed",
     "S10-merchant-nonce-other-token": "accepted/verification_fee_holds",
