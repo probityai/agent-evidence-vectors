@@ -39,7 +39,7 @@ CASES: list[tuple[str, str, str]] = [
     (f"refs/heads/gh-readonly-queue/main/pr-791-{SHA.upper()}", "", "upper-case hex"),
     (f"refs/heads/gh-readonly-queue/main/pr-791-{SHA} ", "", "a trailing space"),
     (f" refs/heads/gh-readonly-queue/main/pr-791-{SHA}", "", "a leading space"),
-    (f"refs/heads/gh-readonly-queue/main/pr-791-{SHA}\n", "791", "a trailing newline ends the line"),
+    (f"refs/heads/gh-readonly-queue/main/pr-791-{SHA}\n", "791", "a trailing newline"),
     (f"refs/heads/gh-readonly-queue/main/pr-791-{SHA}\npr-5", "791", "a second line is not read"),
     (f"refs/heads/gh-readonly-queue/a/b/pr-791-{SHA}", "", "a base with a slash"),
     (f"refs/heads/other/main/pr-791-{SHA}", "", "a branch outside the queue"),
