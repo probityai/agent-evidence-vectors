@@ -1943,6 +1943,8 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-receipt-chain-end/tests -q
       - name: identity-binding cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-identity-binding/tests -q
+      - name: owner-check cases regenerate and force every guard of the reader
+        run: uv run --extra dev pytest corpora/vectors-owner-checks/tests -q
       - name: key-directory observation cases regenerate and keep cache apart from evidence
         run: uv run --extra dev pytest corpora/vectors-key-directory-observation/tests -q
       - name: status-receipt-binding cases regenerate and refuse a receipt matched by identifier
