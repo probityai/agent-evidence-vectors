@@ -77,8 +77,8 @@ def base() -> dict[str, str]:
 
 PR = "github.event_name == 'pull_request'"
 QUEUE = (
-    "github.event_name == 'merge_group' || "
-    "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+    "(github.event_name == 'merge_group' || "
+    "github.event_name == 'push' && github.ref == 'refs/heads/main')"
 )
 LINUX = '["ubuntu-24.04"]'
 BOTH = '["ubuntu-24.04","macos-15"]'
@@ -128,6 +128,8 @@ def queue_path_cases() -> None:
         matrix_job(choice(when("github.event_name == 'merge_group'", LINUX), f"'{BOTH}'")),
         matrix_job(choice(when(QUEUE + " && github.actor == 'x'", LINUX), f"'{BOTH}'")),
         matrix_job("${{ fromJSON(needs.x.outputs.macos) }}"),
+        # no parentheses: && binds tighter than ||, so a merge group gets `true`, not a list
+        matrix_job(choice(when(QUEUE[1:-1], LINUX), f"'{BOTH}'")),
         matrix_job("[ubuntu-24.04]", choice(when(PR, "[]"), f"'{MAC_ROW}'")),
     ]
     for job in refused:

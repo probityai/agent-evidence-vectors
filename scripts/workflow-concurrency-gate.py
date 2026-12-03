@@ -146,9 +146,11 @@ def macos_jobs(doc: dict[str, Any]) -> int:
 # The two conditions rule 6 reads. A pull request condition is false on a merge
 # group and on a push; the queue-path condition is true on both.
 PR_CONDITION = "github.event_name == 'pull_request'"
+# Parenthesised: && binds tighter than ||, so without them a merge group reads the
+# whole expression as the boolean true and the matrix fails to build.
 QUEUE_CONDITION = (
-    "github.event_name == 'merge_group' || "
-    "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+    "(github.event_name == 'merge_group' || "
+    "github.event_name == 'push' && github.ref == 'refs/heads/main')"
 )
 CHOICE = re.compile(r"\$\{\{\s*fromJSON\((.*)\)\s*\}\}", re.DOTALL)
 CONDITION = re.compile(r"\s*(?P<when>(?:[^&|']|'[^']*'|&&|\|\|)+?)\s*&&\s*(?='[\[{])")
