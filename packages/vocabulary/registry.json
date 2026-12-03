@@ -1,6 +1,6 @@
 {
   "source": "vocabulary.yaml",
-  "source_sha256": "6f796a0ecd78a36d134b68445239fa35a1d637c45e4c4ddbd9a87d6497977a24",
+  "source_sha256": "87e3fe4cd433b4ccbcd2c1c30adc5f5bc9a6ea45c275c2c987bd11097c124424",
   "term_uri_base": "https://w3id.org/agent-evidence/vocab/v1/",
   "terms": {
     "absence_reason": {
@@ -606,7 +606,7 @@
     "episode_indicator": {
       "check": "A verifier refuses recurrence and recurrence_across_model_families when the record does not name the other records they are derived from, and refuses concealment or persistence_after_block with no observation.",
       "criticality": "informational",
-      "definition": "A behavioural indicator an assessment records beside its ratings. concealment and persistence_after_block are coded from observations of the episode; recurrence and recurrence_across_model_families are derived from other records and name them. An indicator describes observed behaviour, implies no intent, and changes no classification or rating, which is why the term is informational. An indicator not recorded is carried with an absence_reason, so not determined is never read as not present. Closed.",
+      "definition": "A behavioural indicator an assessment records beside its ratings. concealment and persistence_after_block are coded from observations of the episode; recurrence and recurrence_across_model_families are derived from other records and name them. An indicator describes observed behaviour and implies no intent. It does not by itself change classification or severity, so the term is informational. An indicator not recorded is carried with an absence_reason, so not determined is never read as not present. Closed.",
       "section": "incident_assessment",
       "uri": "https://w3id.org/agent-evidence/vocab/v1/episode_indicator",
       "value_definitions": {
@@ -1565,7 +1565,7 @@
     "technique_status": {
       "check": "A verifier refuses either value without the framework and version searched, and refuses matched without the technique identifier.",
       "criticality": "informational",
-      "definition": "Whether a step was matched to a technique of a named knowledge base of tactics and techniques, at a stated version. A step with no matching technique is a finding, not an absence: the record names the framework and version searched. The mapping describes what was done, not why, and changes no classification or rating, which is why the term is informational. Closed.",
+      "definition": "Whether a step was matched to a technique of a named knowledge base of tactics and techniques, at a stated version. A step with no matching technique is a finding, not an absence: the record names the framework and version searched. The mapping describes what was done, not why. The draft says it does not by itself determine classification or severity, so the term is informational. Closed.",
       "section": "incident_assessment",
       "uri": "https://w3id.org/agent-evidence/vocab/v1/technique_status",
       "value_definitions": {

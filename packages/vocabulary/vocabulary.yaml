@@ -207,8 +207,10 @@ meta:
     Classifying AI Control Incidents and Their Severity (version 0.1,
     November 2026). They are this registry's own terms and not the draft's
     format. Thirteen are critical; technique_status and episode_indicator
-    are informational, because the draft says neither changes a
-    classification or a rating. Their source paths name members of an
+    are informational, because the draft says indicators do not by
+    themselves change classification or severity, and the technique
+    mapping does not by itself determine either. Their source paths
+    name members of an
     incident assessment predicate that is not yet specified.
     observer_failure_coupling widens observation_vantage beyond execution
     evidence and changes nothing about it. No published identifier moved.
@@ -2574,9 +2576,9 @@ incident_assessment:
       Whether a step was matched to a technique of a named knowledge base of
       tactics and techniques, at a stated version. A step with no matching
       technique is a finding, not an absence: the record names the framework
-      and version searched. The mapping describes what was done, not why, and
-      changes no classification or rating, which is why the term is
-      informational. Closed.
+      and version searched. The mapping describes what was done, not why. The
+      draft says it does not by itself determine classification or severity,
+      so the term is informational. Closed.
     check: >
       A verifier refuses either value without the framework and version
       searched, and refuses matched without the technique identifier.
@@ -2793,8 +2795,9 @@ incident_assessment:
       concealment and persistence_after_block are coded from observations of
       the episode; recurrence and recurrence_across_model_families are derived
       from other records and name them. An indicator describes observed
-      behaviour, implies no intent, and changes no classification or rating,
-      which is why the term is informational. An indicator not recorded is
+      behaviour and implies no intent. It does not by itself change
+      classification or severity, so the term is informational. An
+      indicator not recorded is
       carried with an absence_reason, so not determined is never read as not
       present. Closed.
     check: >
