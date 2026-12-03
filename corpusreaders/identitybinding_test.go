@@ -6,6 +6,8 @@ package corpusreaders_test
 // the declared decision passes the committed corpus and fails every case here.
 
 import (
+	"encoding/base64"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -45,8 +47,8 @@ func TestIdentityBindingCommittedCorpusIsClean(t *testing.T) {
 		t.Fatalf("findings: %v %v", result.Findings, result.Members)
 	}
 	counts := result.CountsByVerdict()
-	if counts["verified"] == 0 || counts["rejected"] == 0 {
-		t.Fatalf("both verdicts must be present: %v", counts)
+	if counts["verified"] == 0 || counts["rejected"] == 0 || counts["not_established"] == 0 {
+		t.Fatalf("all three decisions must be present: %v", counts)
 	}
 }
 
@@ -61,7 +63,12 @@ func TestIdentityBindingEachCheckMovesTheVerdict(t *testing.T) {
 		{"wba-verified", "did-alice.json", "wba-deactivated-before-signing", "derived rejected/key_rotated_out"},
 		{"wba-verified", "did-alice.json", "wba-fingerprint-mismatch", "derived rejected/binding_fingerprint_mismatch"},
 		{"wba-fingerprint-mismatch", "did-alice.json", "wba-verified", "derived rejected/signature_invalid"},
-		{"wba-verified", "envelope.json", "did-unresolvable", "derived rejected/did_unresolvable"},
+		{"wba-verified", "envelope.json", "did-unresolvable", "derived not_established/did_unresolvable"},
+		{"web-verified", "case.json", "web-signing-time-unproven", "derived not_established/signing_time_unproven"},
+		{"web-verified", "did-alice.json", "web-history-observed-unstated", "derived not_established/history_unobserved"},
+		{"web-verified", "envelope.json", "web-forward-dated", "derived rejected/signed_after_proven"},
+		{"web-history-observed-unstated", "envelope.json", "payload-altered", "derived rejected/signature_invalid"},
+		{"web-signing-time-unproven", "envelope.json", "key-not-in-authentication", "derived rejected/key_not_authorized"},
 		{"wba-verified", "envelope.json", "did-malformed", "derived rejected/did_malformed"},
 		{"web-verified", "envelope.json", "subject-swap", "derived rejected/signer_not_subject"},
 		{"payload-altered", "envelope.json", "web-verified", "the signature verifies: true"},
@@ -88,11 +95,22 @@ func TestIdentityBindingUnreadableInputsAreFindings(t *testing.T) {
 		want         string
 	}{
 		{"web-verified", "case.json", "{", "case.json does not parse"},
-		{"web-verified", "envelope.json", "[]", "envelope.json does not parse"},
+		{"web-verified", "envelope.json", "[]", "envelope.json is not a JSON object"},
 		{"web-verified", "envelope.json", `{"payload":"!!","signatures":[{"keyid":"x"}]}`, "the payload is not base64"},
 		{"web-verified", "envelope.json", `{"payload":"e30=","signatures":[]}`, "carries no signature"},
 		{"web-verified", "did-alice.json", "{", "did-alice.json does not parse"},
-		{"web-verified", "envelope.json", `{"payload":"eyJzaWduZWRBdCI6Im5vdyJ9","signatures":[{"keyid":"x"}]}`, "does not parse"},
+		{"web-verified", "envelope.json", `{"payload":"eyJzaWduZWRBdCI6Im5vdyJ9","signatures":[{"keyid":"x"}]}`, "is not a string"},
+		{"web-verified", "case.json", `{"envelope":"envelope.json","provenAt":null}`, "provenAt <nil> is not an RFC 3339 instant"},
+		{"web-verified", "case.json", `{"envelope":"envelope.json","provenAt":5}`, "provenAt 5 is not an RFC 3339 instant"},
+		{"web-verified", "case.json", `{"envelope":"envelope.json","provenAt":"2026-03-10 12:01:00Z"}`, "is not an RFC 3339 instant"},
+		{"web-verified", "case.json", `{"envelope":"../web-verified/envelope.json"}`, "is not a file name inside the case directory"},
+		{"web-verified", "case.json", `{"envelope":"envelope.json","resolutions":[]}`, "resolutions is not a JSON object"},
+		{"web-verified", "case.json", `{"envelope":"envelope.json","provenAt":"2026-03-10T12:01:00Z","provenAt":"2026-03-10T12:01:00Z"}`, "does not parse"},
+		{"web-verified", "did-alice.json", `{"observedAt":5,"versions":[]}`, "observedAt 5 is not an RFC 3339 instant"},
+		{"web-verified", "did-alice.json", `{"observedAt":null,"versions":[]}`, "is not an RFC 3339 instant"},
+		{"web-verified", "did-alice.json", `{"versions":{}}`, "versions is not a list"},
+		{"web-verified", "did-alice.json", `{"versions":[{"didDocument":[],"didDocumentMetadata":{}}]}`, "didDocument is not a JSON object"},
+		{"web-verified", "did-alice.json", `{"versions":[{"didDocument":{},"didDocumentMetadata":{"updated":"2026-01-05"}}]}`, "is not an RFC 3339 instant"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.file+" "+tc.want, func(t *testing.T) {
@@ -143,5 +161,74 @@ func TestIdentityBindingDamagedManifestIsAFinding(t *testing.T) {
 	}
 	if _, err := corpusreaders.Judge(copied); err == nil {
 		t.Fatal("an unparseable manifest must be an error")
+	}
+}
+
+// ibPayload rewrites web-verified's envelope over a new payload; the signature
+// no longer verifies, which is beside the point: the payload must not load.
+func ibPayload(t *testing.T, payload string) []byte {
+	t.Helper()
+	var env map[string]any
+	if err := json.Unmarshal(ibRead(t, "web-verified", "envelope.json"), &env); err != nil {
+		t.Fatal(err)
+	}
+	env["payload"] = base64.StdEncoding.EncodeToString([]byte(payload))
+	body, err := json.Marshal(env)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return body
+}
+
+// A member name encoding/json would match case-insensitively is not the member
+// the Python reader reads, so both readers refuse it rather than judge two
+// different records.
+func TestIdentityBindingPayloadMembersAreReadByExactName(t *testing.T) {
+	cases := []struct{ payload, want string }{
+		{`{"SIGNEDAT":"2026-03-10T12:00:00Z","subject":{"id":"did:web:agents.example.com:alice"}}`, "signedAt <nil> is not an RFC 3339 instant"},
+		{`{"signedAt":"2026-03-10T12:00:00Z","Subject":{"id":"did:web:agents.example.com:alice"}}`, "subject is not a JSON object"},
+		{`{"signedAt":"2026-03-10T12:00:00Z","subject":{"ID":"did:web:agents.example.com:alice"}}`, "subject.id is not a string"},
+		{`{"signedAt":"2026-03-10t12:00:00Z","subject":{"id":"did:web:agents.example.com:alice"}}`, "is not an RFC 3339 instant"},
+		{`{"signedAt":"2026-03-10T12:00:00Z","subject":{"id":5}}`, "subject.id is not a string"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.want, func(t *testing.T) {
+			dir := ibStage(t, "web-verified", "envelope.json", ibPayload(t, tc.payload))
+			if got := scDerived(t, dir, "web-verified"); !strings.Contains(got, tc.want) {
+				t.Fatalf("want a finding containing %q, got %q", tc.want, got)
+			}
+		})
+	}
+}
+
+// A declared check status the reader does not derive is a finding, so the
+// corpus pins every check and not only the headline decision.
+func TestIdentityBindingDeclaredCheckStatusIsHeldToTheReader(t *testing.T) {
+	copied := filepath.Join(t.TempDir(), ibDir)
+	copyTree(t, corpusPath(ibDir), copied)
+	path := filepath.Join(copied, corpusreaders.ManifestName)
+	raw, err := os.ReadFile(path) // #nosec G304 -- a test reading its own copy
+	if err != nil {
+		t.Fatal(err)
+	}
+	damaged := strings.Replace(string(raw), `"resolution": "unavailable"`, `"resolution": "verified"`, 1)
+	if damaged == string(raw) {
+		t.Fatal("the manifest carries no unavailable resolution to damage")
+	}
+	if err := os.WriteFile(path, []byte(damaged), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	result, err := corpusreaders.Judge(copied)
+	if err != nil {
+		t.Fatalf("judge: %v", err)
+	}
+	found := false
+	for _, m := range result.Members {
+		for _, f := range m.Findings {
+			found = found || strings.Contains(f, "derived check resolution unavailable")
+		}
+	}
+	if !found {
+		t.Fatalf("want a check-status finding, got %v", result.Members)
 	}
 }

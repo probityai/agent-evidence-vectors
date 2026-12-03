@@ -13,6 +13,14 @@ it that the key belongs to the DID the record is about. The column headed
 a signature that verifies under the key the envelope names, and only the
 binding between that key and the subject DID refuses them.
 
+A verifier reaches one of three decisions. `verified` and `rejected` say the
+inputs settle the binding one way or the other. `not_established` says they do
+not: the DID document is not supplied, the verifier states no time at which it
+can prove the record existed, or the DID history was last observed before that
+time. A check that cannot run is never read as a refutation, and never hides one
+either: a record that fails a check the inputs still allow is `rejected` even
+when another check could not run.
+
 | Case | Method | Signature verifies | Expected |
 | --- | --- | --- | --- |
 | web-verified | did:web | yes | verified, `subject_bound` |
@@ -20,7 +28,7 @@ binding between that key and the subject DID refuses them.
 | web-signed-before-rotation | did:web | yes | verified, `subject_bound` (proven in April, before the June rotation) |
 | key-not-in-authentication | did:web | yes | rejected, `key_not_authorized` |
 | key-absent-from-document | did:web | no | rejected, `key_not_authorized` |
-| did-unresolvable | did:wba | no | rejected, `did_unresolvable` |
+| did-unresolvable | did:wba | no | not_established, `did_unresolvable` |
 | web-key-rotated-out | did:web | yes | rejected, `key_rotated_out` |
 | wba-deactivated-before-signing | did:wba | yes | rejected, `key_rotated_out` |
 | subject-swap | did:web | yes | rejected, `signer_not_subject` |
@@ -29,17 +37,24 @@ binding between that key and the subject DID refuses them.
 | payload-altered | did:web | no | rejected, `signature_invalid` |
 | web-backdated-after-rotation | did:web | yes | rejected, `key_rotated_out` |
 | wba-deactivated-after-signing | did:wba | yes | rejected, `key_rotated_out` |
-| web-signing-time-unproven | did:web | yes | rejected, `signing_time_unproven` |
-| web-forward-dated | did:web | yes | rejected, `signing_time_unproven` |
-| web-history-observed-before-transfer | did:web | yes | rejected, `history_unobserved` |
-| web-history-observed-unstated | did:web | yes | rejected, `history_unobserved` |
+| web-signing-time-unproven | did:web | yes | not_established, `signing_time_unproven` |
+| web-forward-dated | did:web | yes | rejected, `signed_after_proven` |
+| web-history-observed-before-transfer | did:web | yes | not_established, `history_unobserved` |
+| web-history-observed-unstated | did:web | yes | not_established, `history_unobserved` |
 | web-history-observed-at-proof | did:web | yes | verified, `subject_bound` |
+| unresolvable-signer-not-subject | did:web | no | rejected, `signer_not_subject` |
+| unresolvable-signed-after-proven | did:wba | no | rejected, `signed_after_proven` |
+| unobserved-key-rotated-out | did:web | yes | rejected, `key_rotated_out` |
+| unproven-time-key-not-authorized | did:web | yes | rejected, `key_not_authorized` |
+| unobserved-payload-altered | did:web | no | rejected, `signature_invalid` |
 
-`signedAt` is the signer's word. The last four cases hold a signature that a
-reader judging the key only at `signedAt` accepts: a record that says it was
-signed in March, before the June rotation or deactivation, but that the
-verifier can first prove existed in July cannot be told apart from one its
-holder backdated after losing the key.
+`signedAt` is the signer's word. Four cases hold a signature that a reader
+judging the key only at `signedAt` accepts: a record that says it was signed in
+March, before the June rotation or deactivation, but that the verifier can first
+prove existed in July cannot be told apart from one its holder backdated after
+losing the key. The last five cases each pair a check that cannot run with a
+refutation the inputs still carry; a reader that stops at the first check it
+cannot decide answers `not_established` where the record is `rejected`.
 
 ## What a case holds
 
@@ -74,30 +89,37 @@ methods, so a verifier must read both key forms.
 
 ## The checks, in order
 
-A verifier names the first check that fails. The order is part of the
-contract, so a record that fails two checks has one expected reason.
+A verifier runs nine checks and gives each one of the five check statuses
+`verified`, `failed`, `not_checked`, `unavailable` and `not_supported`. A check
+that holds vacuously, such as the binding fingerprint of a did:web DID, is
+`verified`. `MANIFEST.json` lists every check's status for every case under
+`checks`; the packaged reference reader and the Go reader both reproduce it.
 
-1. The subject DID and the signer DID are well formed did:web or did:wba
-   strings; a did:wba path DID must end in its `e1_` segment
-   (`did_malformed`).
-2. The DID the signing key belongs to is the record's subject
-   (`signer_not_subject`).
-3. A resolution fixture exists for that DID (`did_unresolvable`).
-4. The case states `provenAt`, and `signedAt` is not later than it
-   (`signing_time_unproven`).
-5. The fixture states `observedAt`, and it is not earlier than `provenAt`
-   (`history_unobserved`).
-6. For a did:wba path DID, the `e1_` segment is the thumbprint of an Ed25519
-   `Multikey` the document authorises for authentication
-   (`binding_fingerprint_mismatch`).
-7. Every version in effect from signing through `provenAt` still authorises
-   the key and is not deactivated, where a version at or before signing
-   authorised it (`key_rotated_out`).
-8. The version in effect at signing lists the key under `authentication` or
-   `assertionMethod` (`key_not_authorized`).
-9. The DSSE signature verifies under that key (`signature_invalid`).
+| # | Check | Failed | Unavailable |
+| --- | --- | --- | --- |
+| 1 | `did_syntax`: the subject DID and the signer DID are well formed did:web or did:wba strings; a did:wba path DID must end in its `e1_` segment | `did_malformed` | |
+| 2 | `signer_is_subject`: the DID the signing key belongs to is the record's subject | `signer_not_subject` | |
+| 3 | `resolution`: a resolution fixture exists for that DID | | `did_unresolvable` |
+| 4 | `signing_time`: the case states `provenAt`, and `signedAt` is not later than it | `signed_after_proven` | `signing_time_unproven` |
+| 5 | `history_observed`: the fixture states `observedAt`, and it is not earlier than `provenAt` | | `history_unobserved` |
+| 6 | `binding_fingerprint`: for a did:wba path DID, the `e1_` segment is the thumbprint of an Ed25519 `Multikey` the document authorises for authentication | `binding_fingerprint_mismatch` | |
+| 7 | `key_held`: every version in effect from signing through `provenAt` still authorises the key and is not deactivated, where a version at or before signing authorised it | `key_rotated_out` | |
+| 8 | `key_authorized`: the version in effect at signing lists the key under `authentication` or `assertionMethod` | `key_not_authorized` | |
+| 9 | `signature`: the DSSE signature verifies under that key | `signature_invalid` | |
 
-A record that passes all nine is `verified` with reason `subject_bound`.
+Checks 5 to 9 read the DID document, so without a resolution fixture they are
+`not_checked`. Check 5 is `not_checked` without `provenAt`, and check 7 is
+`not_checked` without `provenAt` unless the history already refutes it. Every
+other check runs on what the inputs allow. The decision follows from the
+statuses, and the order is part of the contract:
+
+1. Any check `failed`: `rejected`, with the failed reason of the first failed
+   check.
+2. Otherwise any check `unavailable`: `not_established`, with the unavailable
+   reason of the first such check.
+3. Otherwise `verified`, with reason `subject_bound`.
+
+One reason never stands for two decisions.
 
 ## Running it
 
@@ -109,7 +131,10 @@ agent-evidence-vectors --corpus vectors-identity-binding
 ```
 
 A verifier under test takes `case.json --json`, prints one JSON object carrying
-`decision` and `reason`, and exits 0 for `verified` and 1 for `rejected`:
+`decision` and `reason`, and exits 0 for `verified`, 1 for `rejected` and 3 for
+`not_established`. Input it cannot read (a time outside RFC 3339 with seconds
+and a zone, a repeated member, a file named outside the case directory) gets
+exit 2 and no decision:
 
 ```sh
 agent-evidence-vectors --corpus vectors-identity-binding --verifier './verifier'
@@ -121,6 +146,11 @@ Regenerate the cases with `python3 vectors-identity-binding/gen_vectors.py`.
 The keys are Ed25519 seeds derived from published labels in the generator, so
 anyone can rebuild every signature; they protect nothing.
 
-Passing these cases does not establish that the verifier's `provenAt` is
-itself true (that is the timestamp or log the verifier trusts), or that a
-resolver fetched the document it returned from the host the DID names.
+The decision is over the inputs as given. The resolution fixtures and
+`provenAt` are what the caller supplies, and their authenticity is the caller's
+to establish: passing these cases does not establish that the verifier's
+`provenAt` is itself true (that is the timestamp or log the verifier trusts),
+or that a resolver fetched the document it returned from the host the DID
+names. A suspension or rotation after `provenAt` is outside what this corpus
+judges: the binding is judged over the span from signing to proof, not at the
+moment a relying party acts on the record.
