@@ -92,7 +92,8 @@ def _write(tmp_path: Path, case: dict, block: dict | None) -> Path:  # type: ign
     return directory / "case.json"
 
 
-def _case(required: list[str] | None = None, **assessment: object) -> dict:  # type: ignore[type-arg]
+def _case(required: list[str] | None = None,
+          **assessment: object) -> dict:  # type: ignore[type-arg]
     required = required or ["github"]
     return {"assessment": {"at": generator.AT, "subject": generator.SUBJECT,
                            "required": required,
