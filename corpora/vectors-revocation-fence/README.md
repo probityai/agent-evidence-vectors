@@ -170,6 +170,14 @@ and [RISC 1.0](https://openid.net/specs/openid-risc-1_0-final.html):
 A `rotated` result carries `not_before_s`: the floor of `event_timestamp` when it is a number
 no later than `iat`, else the floor of `iat`.
 
+## Reasons of the propagation, ledger and feed kinds
+
+The reason of a case that is not refused names what the reader did.
+
+- propagation: `propagation_done` when no gateway is waited on and the label is `revoked for new admissions`; `propagation_pending` while any gateway is waited on.
+- ledger, decision `done`: `resolved` when a request is reconciled as committed or not committed; `read_only_status` when a read-only retry returns the state of an unresolved request; `marked_unknown` when an outcome turns unknown after its subject is revoked; `retry_allowed` when a retry of another subject's unknown outcome is not refused. The refused reason is `retry_after_revoke`.
+- feed: the reason of an event that is acted on is its type with the hyphens written as underscores: `session_revoked` (CAEP `session-revoked`, result `session_ended` or `rotated`), `credential_change` (CAEP `credential-change`, result `journalled` or `rotated`), `account_disabled` and `account_purged` (RISC, result `revoked`), `account_enabled` and `risk_level_change` (result `journalled`). A token whose `jti` is already journalled with the same bytes has the decision `delivered` and the reason `jti_delivered`; with other bytes it is refused as `jti_reused`. An event type this receiver does not act on is refused as `event_unknown`.
+
 ## Revocation status
 
 Every case about a revocation states `revocation_status`, one of `live`, `partial`, `closed`
