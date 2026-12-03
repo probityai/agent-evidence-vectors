@@ -128,10 +128,9 @@ SPECIFICATION = {
             "name no chain and the record is malformed"
         ),
         (
-            "the record is a strict JSON text: UTF-8 with no byte order mark, no lone "
-            "surrogate escape, at most 128 arrays and objects open at once, integers of at "
-            "most 640 digits, no number that overflows a double and no repeated member; any "
-            "other text is a malformed record"
+            "the record is a strict JSON text: no repeated member, no NaN or Infinity and "
+            "at most 512 arrays and objects open at once; any other text is a malformed "
+            "record"
         ),
         (
             "a timestamp names a second of the proleptic Gregorian calendar from year 0001 to "
@@ -559,10 +558,6 @@ def _extra_member(member: bytes) -> Callable[[dict[str, Any]], bytes]:
     return mutate
 
 
-def _utf16(record: dict[str, Any]) -> bytes:
-    return _json(record).decode("ascii").encode("utf-16")
-
-
 def _many(*mutations: Callable[[dict[str, Any]], None]) -> Callable[[dict[str, Any]], None]:
     def mutate(record: dict[str, Any]) -> None:
         for m in mutations:
@@ -728,29 +723,11 @@ REJECTS: tuple[tuple[str, str, Mutation, str, str, str], ...] = (
      "the first verification's quote is dated after the second verification's request",
      "A quote serves the verification it was fetched for; one fetched after the next "
      "request began can no longer have served the earlier one."),
-    ("member-integer-5000-digits", A1, _extra_member(b"1" * 5000), "record_malformed",
-     "an extension member holds an integer of 5000 digits",
-     "Integers have at most 640 digits: past that one reader keeps the text and another "
-     "refuses it by an interpreter setting."),
-    ("member-number-overflows-double", A1, _extra_member(b"1e400"), "record_malformed",
-     "an extension member holds the number 1e400",
-     "A number that overflows a double is infinity to one reader and text to another."),
-    ("member-nested-past-profile", A1, _extra_member(b"[" * 128 + b"]" * 128),
+    ("member-nested-past-bound", A1, _extra_member(b"[" * 512 + b"]" * 512),
      "record_malformed",
-     "an extension member nests 128 arrays inside the record, 129 open at once",
-     "Nesting is bounded at 128; past it, whether a parser reads the record depends on its "
-     "stack."),
-    ("member-not-utf8", A1, _extra_member(b'"\xff\xfe"'), "record_malformed",
-     "an extension member's string holds bytes that are not UTF-8",
-     "One reader replaces the bytes with U+FFFD and reads on; another refuses the text."),
-    ("member-names-lone-surrogates", A1,
-     _extra_member(b'{"\\ud800": 1, "\\udbff": 2}'), "record_malformed",
-     "an extension object names two members by lone surrogate escapes",
-     "One reader keeps two lone surrogates as two names; another reads both as U+FFFD, one "
-     "repeated name."),
-    ("record-in-utf16", A1, _utf16, "record_malformed",
-     "the whole record is written in UTF-16 with a byte order mark",
-     "A JSON text is UTF-8; a reader that detects UTF-16 reads a record another refuses."),
+     "an extension member nests 512 arrays inside the record, 513 open at once",
+     "Nesting is bounded at 512; past it, whether a parser reads the record depends on its "
+     "stack: CPython reads about 1000 levels on 3.11 and 10000 on 3.12 and 3.13."),
     ("fee-settled-on-timeout", A3, _set("fee.settlement", {
         "status": "settled", "transaction": _word("transaction/fee-1")}),
      "fee_settled_without_terminal_outcome",

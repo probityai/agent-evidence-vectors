@@ -6,6 +6,8 @@ For: x402 facilitators and resource servers that charge for a check, payers and 
 
 `gen_vectors.py` writes every case, `MANIFEST.json`, `INDEX.md` and `profile.json`. The manifest pins the published facilitator contract the rules come from by URL, SHA-256 and line range; that contract is a Developer Preview and says so.
 
+[![Checked with Probity](https://img.shields.io/badge/checked-with_Probity-blue?style=flat-square&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAkFBMVEX8%2B%2Bzr5NPgyrfKyLnSq5Wzo4tWltqRkZI2kPU1kvk1j%2FMwkPgzjfI2jO80jO40jO3MdWOZc1SLblN1aFxxXFJzVDY2i%2B40i%2B00i%2Bw0i%2Bs0ius1iOZAapwugNYtdbUqaq0qV4tkRzJXOB47Oz43JRkjNEYiHBwlFxIfFxMcEg0XEQ0WEAwXDAUWCAEOCQcJAgCa503RAAAB3klEQVR42rWT2ZacIBCGceHYoN240SK2Crig4vL%2BbxfszJyZTmaSm6S4rI9a%2FwK3vxj41wDj5E9AwS%2Foxjn7DmARqgVHCBHyJcBxJeZtEG2Nv4hAGEPXYVumddvWAbFfgJJECDfDukxa63ldmw%2FiCTCEK%2BteFzNbQI%2BbQPwzwKJGjNO2LMacxNqK1wgcNfO2mqfbHMs8NEkeXT8AjurRTKfbMlqOa5vFyc8cZclu4PSvWptlPlOMeb4PsQu78MoYQWFIwKUet0nPZl%2FMki1H3x%2FKd1PVhhdkS2tDgM7m9bR3XX8EXtYde59SSVVXNx2NMwuIbbGl74HUu%2BcFXrArSpXqlVSpGz8sUG%2FjoCej1RHA6ZAgl1SmUvVUQjduEGDIdt0MxuwjCHYNAZSwT1IbhaZ%2BFt7BrUAXbguxnx3gZ9AJVJLal0hKaYv4OShGbu249Z4F4jhQ1PcpTUYLDBF5WxZB9dBB14O%2Bm6eu48QQpjBXIizf113iS9sF0LYxZMD1PODbVvtznu96sGOrWyFEiwQEwHNcC8gaF58UxfG1qiqMqzx2AACJ0i0qXyRXEIwjwnD1SBOYdKJ%2B7vxF1eRUaxGF9ePRVgiX3xxOccdhiK5v6v%2Fysgp2Z%2BR%2F3ebv9gP5RU8tSdZhDwAAAABJRU5ErkJggg%3D%3D)](https://github.com/probityai/probity)
+
 ## Run it
 
 ```bash
@@ -41,7 +43,7 @@ The binding rules judge an attempt only once the facilitator relied on its fee l
 - **Fresh.** The source re-fetches the quote during verification. Here a quote is fresh when it was fetched at or after the request it serves and not after the next verification's request, so the quote served with the 402 response is not. Timestamps are whole seconds: a quote fetched up to a second before its request reads as fetched in the same second, and counts as fresh.
 - **A completed check whose fee was never attempted** is refused (`terminal_outcome_fee_not_attempted`): the source settles the fee on either terminal outcome.
 - **Amounts** are canonical base-unit integer strings, no decimal point, no leading zero and at most 78 digits, so a string reading and an integer reading agree and no length reaches an interpreter's own integer limit.
-- **Strict JSON.** A record is UTF-8 with no byte order mark, has no lone surrogate escape, no more than 128 arrays and objects open at once, no integer of more than 640 digits, no number that overflows a double and no repeated member; anything else is `record_malformed`. Timestamps name a second from year 0001.
+- **Strict JSON.** A record repeats no member, holds no `NaN` or `Infinity` and holds no more than 512 arrays and objects open at once; anything else is `record_malformed`. Past 512 levels, whether a parser reads the record would depend on its interpreter's stack. Timestamps name a second from year 0001.
 - **A record that can be read two ways** (a repeated member, a value outside a closed set, attempts out of time order) is refused before anything is compared.
 
 ## Cases

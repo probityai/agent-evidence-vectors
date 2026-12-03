@@ -39,11 +39,11 @@ def test_the_reader_reaches_the_table_decision(name: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "name", ["D9-extra-invalid-utf8", "D16-utf16", "D14-bom", "S11d-amount-5000-digits"]
+    "name", ["D8-extra-nesting-2000", "D8b-extra-nesting-20000", "S11d-amount-5000-digits"]
 )
 def test_the_command_line_answers_bytes_it_cannot_read(name: str) -> None:
-    """A file that is not UTF-8, or an amount past the interpreter's digit limit, is a
-    decision on stdout and exit 1, never a traceback."""
+    """A record nested past every interpreter's stack, or an amount past the interpreter's
+    digit limit, is a decision on stdout and exit 1, never a traceback."""
     result = subprocess.run(
         [sys.executable, "-m", "agent_evidence_vectors.verificationfee",
          str(PAYLOADS / f"{name}.json"), "--json"],

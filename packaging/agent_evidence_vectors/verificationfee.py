@@ -506,7 +506,7 @@ def _lenient(data: bytes) -> Any:
 
 
 def verify(case_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
-    """Judge one case file. Bytes outside the strict profile are a malformed record.
+    """Judge one case file. Bytes the strict read refuses are a malformed record.
 
     With the malformed rule switched off (a mutant), the bytes are read the way Python's
     lenient parser reads them, so the mutant judges what it reads and never stops on them.

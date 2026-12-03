@@ -213,7 +213,7 @@ def test_a_tampered_case_is_refused(tmp_path: Path) -> None:
     work = tmp_path / "copy"
     shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns("__pycache__", "tests"))
     target = next((work / "cases").iterdir()) / "case.json"
-    # Bytes, not text: a case may be a record in UTF-16 or not UTF-8 at all.
+    # Bytes, not text: a case need not be text a decoder reads.
     target.write_bytes(target.read_bytes() + b" ")
     _, errors = verificationfee.check(root=work)
     assert errors
