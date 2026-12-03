@@ -21,7 +21,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
@@ -170,98 +170,173 @@ ALICE_WBA_SUPERSEDED = resolution(
 # e1_ segment is the thumbprint of Alice's key, so the binding refuses it.
 ALICE_WBA_SUBSTITUTED = resolution(WBA_ALICE, (wba_document(WBA_ALICE, "wba-mallory"), JAN))
 
-Case = tuple[str, str, bytes, dict[str, dict[str, Any]], str, str, bool, str, str | None]
+# The nine checks, in the reader's order. A case states only the checks whose
+# status is not ``verified``; the generator writes every check's status into the
+# manifest, so the per-check statuses are written here by hand, never read back
+# from the reader under test.
+CHECK_NAMES = ("did_syntax", "signer_is_subject", "resolution", "signing_time",
+               "history_observed", "binding_fingerprint", "key_held", "key_authorized",
+               "signature")
+# With no resolution fixture, every check that reads the DID document is not run.
+UNRESOLVED = {"resolution": "unavailable", "history_observed": "not_checked",
+              "binding_fingerprint": "not_checked", "key_held": "not_checked",
+              "key_authorized": "not_checked", "signature": "not_checked"}
+
+
+class Case(NamedTuple):
+    """One member: id, DID method, envelope, resolutions, expected decision and
+    reason, whether the signature verifies under the named key, the edit,
+    ``provenAt`` (None when the case states none), and the status of every check
+    that is not ``verified``."""
+
+    name: str
+    method: str
+    envelope: bytes
+    resolutions: dict[str, dict[str, Any]]
+    decision: str
+    reason: str
+    signed: bool
+    edit: str
+    proven: str | None
+    checks: dict[str, str]
 
 
 def cases() -> list[Case]:
-    """Every case: id, DID method, envelope, resolutions, expected decision and
-    reason, whether the signature verifies under the named key, the edit, and
-    ``provenAt`` (None when the case states none)."""
+    """Every case, in manifest order."""
     alice1 = f"{WEB_ALICE}#key-1"
+    alice2 = f"{WEB_ALICE}#key-2"
     wba1 = f"{WBA_ALICE}#key-1"
+    carol1 = f"{WBA_CAROL}#key-1"
+    altered = "Closed ticket 4411 without a reply."
     return [
-        ("web-verified", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
-         {"alice": ALICE_WEB}, "verified", "subject_bound", True,
-         "control: did:web subject, signed by a key its document authorises", ANCHORED[MAR]),
-        ("wba-verified", "wba", envelope(WBA_ALICE, JUL, wba1, "wba-alice"),
-         {"alice": ALICE_WBA}, "verified", "subject_bound", True,
-         "control: did:wba path DID, signed by the binding key its e1_ segment names",
-         ANCHORED[JUL]),
-        ("web-signed-before-rotation", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
-         {"alice": ALICE_WEB_ROTATING}, "verified", "subject_bound", True,
-         "control: signed in March and proven to exist in April by a key rotated out in June; "
-         "the key held from signing through proof", APR),
-        ("key-not-in-authentication", "web",
-         envelope(WEB_ALICE, MAR, f"{WEB_ALICE}#key-2", "web-alice-invoke"),
-         {"alice": ALICE_WEB}, "rejected", "key_not_authorized", True,
-         "signed by a key the document lists only under capabilityInvocation", ANCHORED[MAR]),
-        ("key-absent-from-document", "web",
-         envelope(WEB_ALICE, MAR, f"{WEB_ALICE}#key-9", "web-mallory"),
-         {"alice": ALICE_WEB}, "rejected", "key_not_authorized", False,
-         "signed by a key the subject's document does not carry, under a keyid it invented",
-         ANCHORED[MAR]),
-        ("did-unresolvable", "wba", envelope(WBA_CAROL, JUL, f"{WBA_CAROL}#key-1", "wba-carol"),
-         {}, "rejected", "did_unresolvable", False,
-         "no DID document is supplied for the subject", ANCHORED[JUL]),
-        ("web-key-rotated-out", "web", envelope(WEB_ALICE, JUL, alice1, "web-alice"),
-         {"alice": ALICE_WEB_ROTATING}, "rejected", "key_rotated_out", True,
-         "signed in July by a key the June version of the document no longer carries",
-         ANCHORED[JUL]),
-        ("wba-deactivated-before-signing", "wba", envelope(WBA_ALICE, JUL, wba1, "wba-alice"),
-         {"alice": ALICE_WBA_SUPERSEDED}, "rejected", "key_rotated_out", True,
-         "signed in July by the binding key of a did:wba DID deactivated in June, with "
-         "successorDid naming the DID of the new key", ANCHORED[JUL]),
-        ("subject-swap", "web", envelope(WEB_BOB, MAR, alice1, "web-alice"),
-         {"alice": ALICE_WEB, "bob": BOB_WEB}, "rejected", "signer_not_subject", True,
-         "Alice's key signs a record whose subject is Bob; both documents resolve", ANCHORED[MAR]),
-        ("did-malformed", "wba", envelope(MALFORMED, JUL, f"{MALFORMED}#key-1", "wba-alice"),
-         {}, "rejected", "did_malformed", False,
-         "the subject uses slashes where the did:wba syntax requires colons", ANCHORED[JUL]),
-        ("wba-fingerprint-mismatch", "wba", envelope(WBA_ALICE, JUL, wba1, "wba-mallory"),
-         {"alice": ALICE_WBA_SUBSTITUTED}, "rejected", "binding_fingerprint_mismatch", True,
-         "a document served under Alice's path DID lists another key, which signed", ANCHORED[JUL]),
-        ("payload-altered", "web",
-         envelope(WEB_ALICE, MAR, alice1, "web-alice",
-                  served="Closed ticket 4411 without a reply."),
-         {"alice": ALICE_WEB}, "rejected", "signature_invalid", False,
-         "the record's statement was changed after signing", ANCHORED[MAR]),
-        ("web-backdated-after-rotation", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
-         {"alice": ALICE_WEB_ROTATING}, "rejected", "key_rotated_out", True,
-         "says it was signed in March, but first proven to exist in July, after the June "
-         "version dropped the key: indistinguishable from a signature backdated by its holder",
-         JUL),
-        ("wba-deactivated-after-signing", "wba", envelope(WBA_ALICE, MAR, wba1, "wba-alice"),
-         {"alice": ALICE_WBA_SUPERSEDED}, "rejected", "key_rotated_out", True,
-         "signed in March, but first proven to exist in July, after the DID was deactivated "
-         "in June", JUL),
-        ("web-signing-time-unproven", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
-         {"alice": ALICE_WEB}, "rejected", "signing_time_unproven", True,
-         "the verifier states no time at which it can prove the record existed, so only the "
-         "signer's word dates it", None),
-        ("web-history-observed-before-transfer", "web",
-         envelope(WEB_ALICE, JUL, alice1, "web-alice"),
-         {"alice": resolution(WEB_ALICE, (web_document(WEB_ALICE, {"key-1": "web-alice"},
-                                                       ("key-1",)), JAN), observed=JAN)},
-         "rejected", "history_unobserved", True,
-         "the domain passed to another registrant in June and the former holder, who kept the "
-         "key, signed in July; the history the verifier holds was last observed in January, "
-         "so it cannot show the key still held when the record was proven", ANCHORED[JUL]),
-        ("web-history-observed-unstated", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
-         {"alice": resolution(WEB_ALICE, (web_document(WEB_ALICE, {"key-1": "web-alice"},
-                                                       ("key-1",)), JAN), observed=None)},
-         "rejected", "history_unobserved", True,
-         "the fixture does not say when its resolver last read the document; an unstated "
-         "observation is a refusal, never a clean pass", ANCHORED[MAR]),
-        ("web-history-observed-at-proof", "web", envelope(WEB_ALICE, JUL, alice1, "web-alice"),
-         {"alice": resolution(WEB_ALICE, (web_document(WEB_ALICE, {"key-1": "web-alice"},
-                                                       ("key-1",)), JAN),
-                              observed=ANCHORED[JUL])},
-         "verified", "subject_bound", True,
-         "control: the history was observed at the moment the record was proven to exist",
-         ANCHORED[JUL]),
-        ("web-forward-dated", "web", envelope(WEB_ALICE, JUL, alice1, "web-alice"),
-         {"alice": ALICE_WEB}, "rejected", "signing_time_unproven", True,
-         "says it was signed in July, but was proven to exist in March", ANCHORED[MAR]),
+        Case("web-verified", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": ALICE_WEB}, "verified", "subject_bound", True,
+             "control: did:web subject, signed by a key its document authorises", ANCHORED[MAR],
+             {}),
+        Case("wba-verified", "wba", envelope(WBA_ALICE, JUL, wba1, "wba-alice"),
+             {"alice": ALICE_WBA}, "verified", "subject_bound", True,
+             "control: did:wba path DID, signed by the binding key its e1_ segment names",
+             ANCHORED[JUL], {}),
+        Case("web-signed-before-rotation", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": ALICE_WEB_ROTATING}, "verified", "subject_bound", True,
+             "control: signed in March and proven to exist in April by a key rotated out in "
+             "June; the key held from signing through proof", APR, {}),
+        Case("key-not-in-authentication", "web", envelope(WEB_ALICE, MAR, alice2, "web-alice-invoke"),
+             {"alice": ALICE_WEB}, "rejected", "key_not_authorized", True,
+             "signed by a key the document lists only under capabilityInvocation", ANCHORED[MAR],
+             {"key_authorized": "failed"}),
+        Case("key-absent-from-document", "web",
+             envelope(WEB_ALICE, MAR, f"{WEB_ALICE}#key-9", "web-mallory"),
+             {"alice": ALICE_WEB}, "rejected", "key_not_authorized", False,
+             "signed by a key the subject's document does not carry, under a keyid it invented",
+             ANCHORED[MAR], {"key_authorized": "failed", "signature": "failed"}),
+        Case("did-unresolvable", "wba", envelope(WBA_CAROL, JUL, carol1, "wba-carol"),
+             {}, "not_established", "did_unresolvable", False,
+             "no DID document is supplied for the subject, so the binding cannot be checked "
+             "either way", ANCHORED[JUL], UNRESOLVED),
+        Case("web-key-rotated-out", "web", envelope(WEB_ALICE, JUL, alice1, "web-alice"),
+             {"alice": ALICE_WEB_ROTATING}, "rejected", "key_rotated_out", True,
+             "signed in July by a key the June version of the document no longer carries",
+             ANCHORED[JUL], {"key_held": "failed", "key_authorized": "failed"}),
+        Case("wba-deactivated-before-signing", "wba", envelope(WBA_ALICE, JUL, wba1, "wba-alice"),
+             {"alice": ALICE_WBA_SUPERSEDED}, "rejected", "key_rotated_out", True,
+             "signed in July by the binding key of a did:wba DID deactivated in June, with "
+             "successorDid naming the DID of the new key", ANCHORED[JUL], {"key_held": "failed"}),
+        Case("subject-swap", "web", envelope(WEB_BOB, MAR, alice1, "web-alice"),
+             {"alice": ALICE_WEB, "bob": BOB_WEB}, "rejected", "signer_not_subject", True,
+             "Alice's key signs a record whose subject is Bob; both documents resolve",
+             ANCHORED[MAR], {"signer_is_subject": "failed"}),
+        Case("did-malformed", "wba", envelope(MALFORMED, JUL, f"{MALFORMED}#key-1", "wba-alice"),
+             {}, "rejected", "did_malformed", False,
+             "the subject uses slashes where the did:wba syntax requires colons", ANCHORED[JUL],
+             {"did_syntax": "failed", **UNRESOLVED}),
+        Case("wba-fingerprint-mismatch", "wba", envelope(WBA_ALICE, JUL, wba1, "wba-mallory"),
+             {"alice": ALICE_WBA_SUBSTITUTED}, "rejected", "binding_fingerprint_mismatch", True,
+             "a document served under Alice's path DID lists another key, which signed",
+             ANCHORED[JUL], {"binding_fingerprint": "failed"}),
+        Case("payload-altered", "web",
+             envelope(WEB_ALICE, MAR, alice1, "web-alice", served=altered),
+             {"alice": ALICE_WEB}, "rejected", "signature_invalid", False,
+             "the record's statement was changed after signing", ANCHORED[MAR],
+             {"signature": "failed"}),
+        Case("web-backdated-after-rotation", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": ALICE_WEB_ROTATING}, "rejected", "key_rotated_out", True,
+             "says it was signed in March, but first proven to exist in July, after the June "
+             "version dropped the key: indistinguishable from a signature backdated by its "
+             "holder", JUL, {"key_held": "failed"}),
+        Case("wba-deactivated-after-signing", "wba", envelope(WBA_ALICE, MAR, wba1, "wba-alice"),
+             {"alice": ALICE_WBA_SUPERSEDED}, "rejected", "key_rotated_out", True,
+             "signed in March, but first proven to exist in July, after the DID was "
+             "deactivated in June", JUL, {"key_held": "failed"}),
+        Case("web-signing-time-unproven", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": ALICE_WEB}, "not_established", "signing_time_unproven", True,
+             "the verifier states no time at which it can prove the record existed, so only the "
+             "signer's word dates it and the key cannot be shown to have held", None,
+             {"signing_time": "unavailable", "history_observed": "not_checked",
+              "key_held": "not_checked"}),
+        Case("web-history-observed-before-transfer", "web",
+             envelope(WEB_ALICE, JUL, alice1, "web-alice"),
+             {"alice": resolution(WEB_ALICE, (web_document(WEB_ALICE, {"key-1": "web-alice"},
+                                                           ("key-1",)), JAN), observed=JAN)},
+             "not_established", "history_unobserved", True,
+             "the domain passed to another registrant in June and the former holder, who kept "
+             "the key, signed in July; the history the verifier holds was last observed in "
+             "January, so it cannot show the key still held when the record was proven",
+             ANCHORED[JUL], {"history_observed": "unavailable"}),
+        Case("web-history-observed-unstated", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": resolution(WEB_ALICE, (web_document(WEB_ALICE, {"key-1": "web-alice"},
+                                                           ("key-1",)), JAN), observed=None)},
+             "not_established", "history_unobserved", True,
+             "the fixture does not say when its resolver last read the document; an unstated "
+             "observation is never a clean pass", ANCHORED[MAR],
+             {"history_observed": "unavailable"}),
+        Case("web-history-observed-at-proof", "web", envelope(WEB_ALICE, JUL, alice1, "web-alice"),
+             {"alice": resolution(WEB_ALICE, (web_document(WEB_ALICE, {"key-1": "web-alice"},
+                                                           ("key-1",)), JAN),
+                                  observed=ANCHORED[JUL])},
+             "verified", "subject_bound", True,
+             "control: the history was observed at the moment the record was proven to exist",
+             ANCHORED[JUL], {}),
+        Case("web-forward-dated", "web", envelope(WEB_ALICE, JUL, alice1, "web-alice"),
+             {"alice": ALICE_WEB}, "rejected", "signed_after_proven", True,
+             "says it was signed in July, but was proven to exist in March: the signer's date "
+             "is refuted", ANCHORED[MAR], {"signing_time": "failed"}),
+        # A check that cannot run never hides a refutation the inputs still allow:
+        # each member below pairs a could-not-check with a later failure.
+        Case("unresolvable-signer-not-subject", "web",
+             envelope(WEB_BOB, MAR, carol1, "wba-carol"),
+             {"bob": BOB_WEB}, "rejected", "signer_not_subject", False,
+             "a key of another DID, whose document is not supplied, signs a record about Bob",
+             ANCHORED[MAR], {"signer_is_subject": "failed", **UNRESOLVED}),
+        Case("unresolvable-signed-after-proven", "wba", envelope(WBA_CAROL, JUL, carol1, "wba-carol"),
+             {}, "rejected", "signed_after_proven", False,
+             "no DID document is supplied, and the record says it was signed in July but was "
+             "proven to exist in March", ANCHORED[MAR], {"signing_time": "failed", **UNRESOLVED}),
+        Case("unobserved-key-rotated-out", "web", envelope(WEB_ALICE, JUL, alice1, "web-alice"),
+             {"alice": resolution(WEB_ALICE,
+                                  (web_document(WEB_ALICE, {"key-1": "web-alice"}, ("key-1",)), JAN),
+                                  (web_document(WEB_ALICE, {"key-3": "web-alice-rotated"},
+                                                ("key-3",)), JUN), observed=None)},
+             "rejected", "key_rotated_out", True,
+             "the fixture does not say when it was observed, but the history it does hold "
+             "already shows the key rotated out in June, before the July signature",
+             ANCHORED[JUL], {"history_observed": "unavailable", "key_held": "failed",
+                             "key_authorized": "failed"}),
+        Case("unproven-time-key-not-authorized", "web",
+             envelope(WEB_ALICE, MAR, alice2, "web-alice-invoke"),
+             {"alice": ALICE_WEB}, "rejected", "key_not_authorized", True,
+             "no proven time is stated, and the signing key is one the document lists only "
+             "under capabilityInvocation", None,
+             {"signing_time": "unavailable", "history_observed": "not_checked",
+              "key_held": "not_checked", "key_authorized": "failed"}),
+        Case("unobserved-payload-altered", "web",
+             envelope(WEB_ALICE, MAR, alice1, "web-alice", served=altered),
+             {"alice": resolution(WEB_ALICE, (web_document(WEB_ALICE, {"key-1": "web-alice"},
+                                                           ("key-1",)), JAN), observed=JAN)},
+             "rejected", "signature_invalid", False,
+             "the history was last observed before the record was proven, and the statement "
+             "was changed after signing", ANCHORED[MAR],
+             {"history_observed": "unavailable", "signature": "failed"}),
     ]
 
 
@@ -284,7 +359,7 @@ def corpus_digest(manifest: dict[str, Any], root: str) -> str:
 def generate(root: Path = ROOT) -> dict[str, Any]:
     """Write every case and the manifest, and return the manifest."""
     entries = []
-    for name, method, env, resolutions, decision, reason, signed, edit, proven in cases():
+    for name, method, env, resolutions, decision, reason, signed, edit, proven, stated in cases():
         directory = root / "cases" / name
         directory.mkdir(parents=True, exist_ok=True)
         case = {"envelope": "envelope.json",
@@ -297,7 +372,11 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         files.update({f"did-{label}.json": _json(res) for label, res in resolutions.items()})
         for filename, data in files.items():
             (directory / filename).write_bytes(data)
+        unknown = set(stated) - set(CHECK_NAMES)
+        if unknown:
+            raise ValueError(f"{name}: unknown checks {sorted(unknown)}")
         entries.append({
+            "checks": {check: stated.get(check, "verified") for check in CHECK_NAMES},
             "didMethod": method, "edit": edit,
             "expected": {"decision": decision, "reason": reason},
             "files": {key: _sha(value) for key, value in sorted(files.items())},
@@ -305,7 +384,8 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         })
     manifest = {
         "corpusDigest": _sha(_json(entries)), "didWbaSource": WBA_SOURCE, "suite": SUITE,
-        "verifierContract": "verifier case.json --json; exit 0 verified, 1 rejected",
+        "verifierContract": ("verifier case.json --json; exit 0 verified, 1 rejected, "
+                             "3 not_established, 2 invalid input with no decision"),
         "vectors": entries,
     }
     verdict_words = [entry["expected"]["decision"] for entry in entries]
