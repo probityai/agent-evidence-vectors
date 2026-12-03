@@ -162,7 +162,7 @@ def corpus_digest(manifest: dict[str, Any], root: str) -> str:
 
 def generate(root: Path = ROOT) -> dict[str, Any]:
     """Write every case and the manifest, and return the manifest."""
-    entries = []
+    entries: list[dict[str, Any]] = []
     for c in cases():
         directory = root / "cases" / c.name
         directory.mkdir(parents=True, exist_ok=True)
@@ -184,7 +184,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         entries.append({"edit": c.edit, "expected": {"decision": c.decision, "reason": c.reason},
                         "files": {k: _sha(v) for k, v in sorted(files.items())},
                         "id": c.name, "kinds": c.kinds, "path": f"cases/{c.name}"})
-    manifest = {"corpusDigest": _sha(_json(entries)), "suite": SUITE,
+    manifest: dict[str, Any] = {"corpusDigest": _sha(_json(entries)), "suite": SUITE,
                 "verifierContract": ("verifier case.json --json; exit 0 supported, "
                                      "1 contradicted, 2 not_established, 2 invalid input "
                                      "with no decision"),

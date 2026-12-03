@@ -17,6 +17,7 @@ every signature. They are test keys and protect nothing.
 from __future__ import annotations
 
 import base64
+import copy
 import hashlib
 import json
 import sys
@@ -43,6 +44,7 @@ WBA_CONTEXT = ["https://www.w3.org/ns/did/v1", "https://w3id.org/security/data-i
 WEB_CONTEXT = ["https://www.w3.org/ns/did/v1", "https://w3id.org/security/suites/jws-2020/v1"]
 JAN, MAR, APR, JUN, JUL = ("2026-01-05T09:00:00Z", "2026-03-10T12:00:00Z", "2026-04-02T08:00:00Z",
                            "2026-06-01T00:00:00Z", "2026-07-14T16:30:00Z")
+FEB = "2026-02-16T10:00:00Z"
 # ``provenAt`` for a record anchored when it was signed: a transparency-log inclusion or a checked
 # timestamp a minute after ``signedAt``.
 ANCHORED = {MAR: "2026-03-10T12:01:00Z", JUL: "2026-07-14T16:31:00Z"}
@@ -153,6 +155,29 @@ def envelope(subject: str, signed_at: str, keyid: str, label: str,
         payload = bytes(rail.jcs_dumps({**record, "statement": served}))
     return _json({"payload": base64.b64encode(payload).decode(), "payloadType": PAYLOAD_TYPE,
                   "signatures": [{"keyid": keyid, "sig": base64.b64encode(sig).decode()}]})
+
+
+def with_key1(doc: dict[str, Any], jwk: dict[str, str] | None) -> dict[str, Any]:
+    """``doc`` with key-1's key material replaced by ``jwk``, or removed when None; the
+    method keeps its id and stays authorised."""
+    out = copy.deepcopy(doc)
+    for method in out["verificationMethod"]:
+        if method["id"].endswith("#key-1"):
+            if jwk is None:
+                del method["publicKeyJwk"]
+            else:
+                method["publicKeyJwk"] = jwk
+    return out
+
+
+ALICE_KEY1 = web_document(WEB_ALICE, {"key-1": "web-alice"}, ("key-1",))
+MALFORMED_JWK = {"crv": "Ed25519", "kty": "OKP", "x": "!!"}
+
+
+def alice_then(updated: str, jwk: dict[str, str] | None) -> dict[str, Any]:
+    """Alice's history: key-1 in January, then a version at ``updated`` that keeps key-1
+    authorised under the key material ``jwk`` (none when None)."""
+    return resolution(WEB_ALICE, (ALICE_KEY1, JAN), (with_key1(ALICE_KEY1, jwk), updated))
 
 
 ALICE_WEB = resolution(WEB_ALICE, (web_document(WEB_ALICE, {"key-1": "web-alice",
@@ -344,6 +369,35 @@ def cases() -> list[Case]:
              "the history was last observed before the record was proven, and the statement "
              "was changed after signing", ANCHORED[MAR],
              {"history_observed": "unavailable", "signature": "failed"}),
+        # The signature is checked under the key of the newest version that names keyid
+        # and took effect no later than provenAt. A version after the proof is an event
+        # this corpus does not decide on; an older key never stands in for a newer one.
+        Case("web-key-removed-after-proof", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": alice_then(JUN, None)}, "verified", "subject_bound", True,
+             "control: proven in March; a June version keeps key-1 authorised with no key "
+             "material, which is after the proof and never read", ANCHORED[MAR], {}),
+        Case("web-key-malformed-after-proof", "web",
+             envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": alice_then(JUN, MALFORMED_JWK)}, "verified", "subject_bound", True,
+             "control: proven in March; a June version gives key-1 key material that does "
+             "not decode, after the proof", ANCHORED[MAR], {}),
+        Case("web-key-replaced-after-proof", "web", envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": alice_then(JUN, _jwk("web-alice-rotated"))}, "verified",
+             "subject_bound", True,
+             "control: proven in March; a June version gives key-1 another valid key, after "
+             "the proof", ANCHORED[MAR], {}),
+        Case("web-key-removed-before-signing", "web",
+             envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": alice_then(FEB, None)}, "rejected", "signature_invalid", False,
+             "a February version keeps key-1 authorised with no key material; the January "
+             "key is never read in its place", ANCHORED[MAR], {"signature": "failed"}),
+        Case("web-key-replaced-before-proof", "web",
+             envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": alice_then(APR, _jwk("web-alice-rotated"))}, "rejected",
+             "signature_invalid", False,
+             "signed in March and first proven in June; an April version gives key-1 another "
+             "key, so the key keyid names when the record was proven did not sign it", JUN,
+             {"signature": "failed"}),
     ]
 
 
@@ -365,7 +419,7 @@ def corpus_digest(manifest: dict[str, Any], root: str) -> str:
 
 def generate(root: Path = ROOT) -> dict[str, Any]:
     """Write every case and the manifest, and return the manifest."""
-    entries = []
+    entries: list[dict[str, Any]] = []
     for name, method, env, resolutions, decision, reason, signed, edit, proven, stated in cases():
         directory = root / "cases" / name
         directory.mkdir(parents=True, exist_ok=True)
@@ -389,7 +443,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
             "files": {key: _sha(value) for key, value in sorted(files.items())},
             "id": name, "path": f"cases/{name}", "signatureVerifies": signed,
         })
-    manifest = {
+    manifest: dict[str, Any] = {
         "corpusDigest": _sha(_json(entries)), "didWbaSource": WBA_SOURCE, "suite": SUITE,
         "verifierContract": ("verifier case.json --json; exit 0 verified, 1 rejected, "
                              "2 not_established, 2 invalid input with no decision"),

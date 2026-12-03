@@ -1,9 +1,9 @@
 {
-  "corpusDigest": "27363750b06d878c8c6ed1d152750f7b6faaa32fc4e3669dc580c1f00d20aec0",
+  "corpusDigest": "cf867391ba8c47943a211d52008a29ac666659d7c5bec79356194bca9c8b4d4b",
   "counts": {
     "not_established": 4,
-    "rejected": 16,
-    "verified": 5
+    "rejected": 18,
+    "verified": 8
   },
   "didWbaSource": {
     "commit": "c6a467b4e690137d237d8068f2c60b48955dbaf6",
@@ -683,6 +683,141 @@
       },
       "id": "unobserved-payload-altered",
       "path": "cases/unobserved-payload-altered",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "control: proven in March; a June version keeps key-1 authorised with no key material, which is after the proof and never read",
+      "expected": {
+        "decision": "verified",
+        "reason": "subject_bound"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "2af7c610cb7b478eccfd7a92231071aecd3b9376b3f3b770713a752902d33f43",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-removed-after-proof",
+      "path": "cases/web-key-removed-after-proof",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "control: proven in March; a June version gives key-1 key material that does not decode, after the proof",
+      "expected": {
+        "decision": "verified",
+        "reason": "subject_bound"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "560900fc9a2022fd3f5547c1aa16043e26711c71efe7a71d737f5225e8fd1ac4",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-malformed-after-proof",
+      "path": "cases/web-key-malformed-after-proof",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "control: proven in March; a June version gives key-1 another valid key, after the proof",
+      "expected": {
+        "decision": "verified",
+        "reason": "subject_bound"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "b09cdcd4a0227969e52b237ac163bc07e8926501822b2b43571e9caea029b5a1",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-replaced-after-proof",
+      "path": "cases/web-key-replaced-after-proof",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "a February version keeps key-1 authorised with no key material; the January key is never read in its place",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "ef19605076fa8a509adb7c0c50dcad0f00346784c31fc69ceeac93ea61a9b363",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-removed-before-signing",
+      "path": "cases/web-key-removed-before-signing",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "signed in March and first proven in June; an April version gives key-1 another key, so the key keyid names when the record was proven did not sign it",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e",
+        "did-alice.json": "6318492b1b1ef5d1bc5ed6e3f8d2f2f1ca2be62a45f388d4ea8c55db7dcf2962",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-replaced-before-proof",
+      "path": "cases/web-key-replaced-before-proof",
       "signatureVerifies": false
     }
   ],

@@ -48,6 +48,15 @@ MUTANTS = [
     ("could-not-check reads as rejected",
      '            return {"decision": NOT_ESTABLISHED, "reason": str(check.unavailable)}',
      '            return {"decision": REJECTED, "reason": str(check.unavailable)}'),
+    ("versions after the proof name the signing key",
+     "            if self.proven_at is not None and version.updated > self.proven_at:",
+     "            if False:"),
+    ("an older key stands in for an absent or malformed one",
+     "            method = _methods(version.doc).get(self.keyid)\n"
+     "            if method is not None:\n                return method",
+     "            method = _methods(version.doc).get(self.keyid)\n"
+     "            if method is not None and public_key(method) is not None:\n"
+     "                return method"),
     ("one code for both signing-time outcomes",
      'Check("signing_time", "signed_after_proven", "signing_time_unproven"),',
      'Check("signing_time", "signing_time_unproven", "signing_time_unproven"),'),
