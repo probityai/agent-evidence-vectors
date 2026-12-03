@@ -86,6 +86,7 @@ selftest() {
   expect fail "" $'Fix\n\nSigned-off-by: Ada <>' \
     "an author with no email"
   import_selftest || failed=1
+  head_selftest || failed=1
   return "$failed"
 }
 
@@ -116,11 +117,42 @@ import_selftest() {
   else echo "FAIL  a non-maintainer import merge exempted '$got'"; return 1; fi
 }
 
+# The head binding: a run judges only the head it reports on.
+head_selftest() {
+  local a b failed=0
+  a=0123456789abcdef0123456789abcdef01234567
+  b=89abcdef0123456789abcdef0123456789abcdef
+  hexpect() {
+    local verdict=$1 want=$2 got=$3 label=$4 res=fail
+    if head_matches "$want" "$got"; then res=pass; fi
+    if [ "$res" = "$verdict" ]; then echo "ok    $label"; else echo "FAIL  $label: expected $verdict, got $res"; failed=1; fi
+  }
+  hexpect pass "" "$a" "no expected head (merge queue) binds nothing"
+  hexpect pass "$a" "$a" "the expected head"
+  hexpect fail "$a" "$b" "a newer head is refused"
+  hexpect fail "${a^^}" "$a" "an upper-case expected head is refused"
+  hexpect fail "${a:0:12}" "$a" "an abbreviated expected head is refused"
+  hexpect fail " $a" "$a" "a padded expected head is refused"
+  hexpect fail "$a" "" "an empty actual head is refused"
+  hexpect fail "$a" "$a " "a padded actual head is refused"
+  return "$failed"
+}
+
 IMPORT_SUBJECT='^chore\([^)]+\): import [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+ with its history$'
 
 # commit_login SHA: the GitHub login of a commit's author, or "" when none.
 commit_login() {
   gh api "repos/$DCO_REPO/commits/$1" --jq '.author.login // ""'
+}
+
+# head_matches EXPECTED ACTUAL: succeed when no head is expected, or when
+# ACTUAL is exactly the expected 40-hex commit. The workflow passes the head it
+# reports on as DCO_EXPECT_HEAD, so a verdict read after a newer push never
+# lands on the older head. An expected value that is not a full lowercase sha
+# never matches.
+head_matches() {
+  [ -z "$1" ] && return 0
+  [[ "$1" =~ ^[0-9a-f]{40}$ ]] && [ "$1" = "$2" ]
 }
 
 # is_maintainer LOGIN
@@ -159,6 +191,10 @@ check_pr() {
   expected=$(jq -r '.commits' <<<"$pr_json")
   base=$(jq -r '.base.sha' <<<"$pr_json")
   head=$(jq -r '.head.sha' <<<"$pr_json")
+  if ! head_matches "${DCO_EXPECT_HEAD:-}" "$head"; then
+    echo "::error::$repo#$pr is at $head, not at $DCO_EXPECT_HEAD, the head this run reports on; nothing was verified"
+    return 2
+  fi
   if ! git fetch --quiet --no-tags origin "+refs/pull/$pr/head:refs/dco/head" "$base"; then
     echo "::error::could not fetch the commits of $repo#$pr; nothing was verified"
     return 2
