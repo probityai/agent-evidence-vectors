@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The queue-ref parse in dco.yml reads a pull request number only from a well-formed ref into the default branch.
+"""dco.yml reads a queue entry's pull request number only from a ref into the default branch.
 
 dco.yml reads the pull request number of a merge-queue entry from its branch,
 gh-readonly-queue/<default branch>/pr-<n>-<40-hex base sha>, in the run step
@@ -56,8 +56,18 @@ CASES: list[tuple[str, str, str]] = [
 # (default branch, ref, expected number, label): the queue segment is compared
 # with the default branch as a literal string, never as a pattern.
 DEFAULT_CASES: list[tuple[str, str, str, str]] = [
-    ("trunk", f"refs/heads/gh-readonly-queue/trunk/pr-7-{SHA}", "7", "a default branch named trunk"),
-    ("trunk", f"refs/heads/gh-readonly-queue/main/pr-7-{SHA}", "", "main when the default is trunk"),
+    (
+        "trunk",
+        f"refs/heads/gh-readonly-queue/trunk/pr-7-{SHA}",
+        "7",
+        "a default branch named trunk",
+    ),
+    (
+        "trunk",
+        f"refs/heads/gh-readonly-queue/main/pr-7-{SHA}",
+        "",
+        "main when the default is trunk",
+    ),
     ("ma.n", f"refs/heads/gh-readonly-queue/main/pr-7-{SHA}", "", "a dot is not a wildcard"),
     ("m*", f"refs/heads/gh-readonly-queue/main/pr-7-{SHA}", "", "a star is not a glob"),
     ("", f"refs/heads/gh-readonly-queue/main/pr-7-{SHA}", "", "no default branch"),
@@ -85,9 +95,7 @@ def parse(script: str, stub_dir: str, ref: str, default: str) -> str | None:
     }
     bash = shutil.which("bash")
     assert bash is not None
-    out = subprocess.run(
-        [bash, "-c", script], env=env, capture_output=True, text=True, check=False
-    )
+    out = subprocess.run([bash, "-c", script], env=env, capture_output=True, text=True, check=False)
     if out.returncode != 0:
         return None
     return out.stdout
