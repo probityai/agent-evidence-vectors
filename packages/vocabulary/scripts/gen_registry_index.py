@@ -40,6 +40,7 @@ TERM_SECTIONS = (
     "decision_receipt",
     "record_binding",
     "evaluation_claim",
+    "agent_identity",
 )
 CRITICALITY = ("critical", "informational")
 

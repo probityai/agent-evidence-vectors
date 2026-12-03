@@ -51,7 +51,10 @@ meta:
     re-check. Since 0.10.0 it also names how the bytes of a record are
     canonicalized, hashed, ordered and signed and whose key may sign them, in
     the record_binding section, and how a verdict a record states about
-    itself is re-derived, in the evaluation_claim section. It does not define reputation, wallet,
+    itself is re-derived, in the evaluation_claim section. Since 0.10.0 it also names
+    the closed values agent identity records carry about an agent's standing,
+    signature profile, authorization mode, audience, runtime change and owner
+    checks, in the agent_identity section. It does not define reputation, wallet,
     reasoning-integrity or actor-scoring terms; those are out of scope by
     design (see out_of_scope below).
   promotion_lifecycle: >
@@ -3792,6 +3795,212 @@ evaluation_claim:
       A conformance claim in a README is unsigned and travels nowhere. Inside a
       signed card it travels with every discovery of the agent and cannot be
       dropped without breaking the card.
+
+# agent_identity: the closed values agent identity records carry about the
+# agent's own standing and how a party re-checks it: what happened to the
+# identity (lifecycle_event), how a record is signed (signature_profile), under
+# whose authority the agent acted (authorization_mode), whom the record was made
+# for (record_audience), how far a new runtime differs from the last one
+# (runtime_change_class) and which owner checks a provider ran
+# (owner_check_kind). Added in 0.10.0. The load-bearing rule across the section:
+# every value is derived or re-checked by the reader from members it verifies;
+# a value the record merely states is never taken as attested.
+agent_identity:
+
+  lifecycle_event:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-02"
+    values: [suspended, reinstated, revoked]
+    value_definitions:
+      suspended: "The agent identity statement history moved from active to suspended at its effectiveAt. Reversible: a later reinstated can follow."
+      reinstated: "The history moved from suspended back to active. Never emitted after revoked: revoked is final, and a history that leaves it is invalid."
+      revoked: "The subject entered a revocation list at revokedAt, or the history moved to revoked at its effectiveAt; one event per subject, at the earliest time either source gives, with both sources listed."
+    definition: >
+      A change in an agent identity's standing that a reader derives from two
+      sources it already verifies: the status transitions of an agent identity
+      statement history, and the entries a revocation list adds from one
+      sequence number to the next. A revocation list is monotone, so
+      suspension and reinstatement are never list entries; they exist only as
+      history transitions. Events are ordered by their time and then by their
+      source's sequence number or version. Closed and fail-closed.
+    check: >
+      A reader derives each event from the validated history between two
+      snapshots, never from the endpoints alone, and from the list entries
+      added between two list sequence numbers. A stated event that no
+      transition or entry produces is refused. A repeated revocation of one
+      subject yields one event and no new list entry. An invalid history
+      raises the history reader's refusal and never yields an empty list.
+    source_path: "lifecycle_events(before, after)[].event, derived from agent_identity_statement/v1 history transitions and revocation list entries"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained identity provider, agent registry or gateway that is not us emits these events for an agent identity in a signed record and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      Providers describe a paused agent as disabled, archived, suspended or
+      inactive, and a revoked one as deleted or retired, so a relying party
+      cannot tell a reversible pause from a final revocation by the word
+      alone. Three values, each tied to the record that proves it, keep the
+      reversible and the final apart.
+
+  signature_profile:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-02"
+    values: [ed25519, ed25519+ml-dsa-65]
+    value_definitions:
+      ed25519: "One Ed25519 signature over the DSSE pre-authentication encoding of the payload type and payload."
+      ed25519+ml-dsa-65: "Two DSSE signatures over the same pre-authentication encoding: one Ed25519 and one ML-DSA-65 (FIPS 204, pure mode, empty context string), both verifying under one key pair the consumer pinned. The label spelling in a signed proof is Ed25519+ML-DSA-65."
+    definition: >
+      Which signatures a DSSE envelope must carry for a consumer to accept it.
+      The profile comes only from the consumer's own policy, never from the
+      envelope: a consumer that requires ed25519+ml-dsa-65 refuses an envelope
+      that carries only the Ed25519 signature, and an Ed25519 key that sits in
+      a hybrid pair is never also pinned for the ed25519 profile, so a stripped
+      envelope cannot verify at a classical consumer of the same key.
+      Closed and fail-closed.
+    check: >
+      Under ed25519+ml-dsa-65 both signatures must verify under the same pinned
+      pair. A missing signature leaves the result not established; a present
+      signature that does not verify reports its check failed; an algorithm a
+      reader cannot run reports its check not_supported, never verified. A
+      result is never supported on one algorithm of a hybrid profile. A key
+      pinned both in a pair and alone is refused.
+    source_path: "the consumer policy's signature profile; reported at scope.signature_profile"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained signer or verifier that is not us produces or requires the hybrid profile for DSSE envelopes and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      A hybrid signature is only as strong as the consumer's refusal of its
+      classical half alone. Naming the profile as a consumer setting, with
+      key separation stated in the check, makes a downgrade by stripping a
+      named refusal rather than a silent acceptance.
+
+  authorization_mode:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-02"
+    values: [user_delegated, approval_gated, standing_grant]
+    value_definitions:
+      user_delegated: "A verified user principal is present and the agent acted under that user's token. It says nothing about whether a person was present when the agent acted."
+      approval_gated: "No user principal; approvals were counted to the threshold by verified approver principals."
+      standing_grant: "The autonomous form verified (a standing grant, a sponsor and a session, with no user principal) and no approval was counted."
+    definition: >
+      Under whose authority an agent acted on one recorded call, derived by the
+      reader from the principal members it already verifies. A record may
+      state the value, but a stated value is a self-report: the reader
+      recomputes it and refuses a disagreement. Any combination outside the
+      three (partial approvals, an unverified standing grant, no verified
+      principals) has no value and leaves the mode not established; it is
+      never autonomous by default. Human presence is not claimed by any value.
+      Closed and fail-closed.
+    check: >
+      A reader derives the value from the verified principals. A stated value
+      that differs from the derived one is contradicted
+      (authorization_mode_mismatch). A record without verified principals
+      reports the check not_checked and the decision not_established.
+    source_path: "predicate.authorizationMode (declared); derived from predicate.principals"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained agent gateway or platform that is not us records the authorization mode of an agent call in a signed record and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      Agent listings and audit logs label agents autonomous, supervised or
+      human-operated on the agent's own word. Three values that a reader can
+      recompute from verified principals turn that label from a claim into a
+      check.
+
+  record_audience:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-02"
+    values: null
+    definition: >
+      The parties a tool-call record was made for: a non-empty, sorted list of
+      distinct identifiers, each either an https origin (https://host or
+      https://host:port, lowercase host, no default port, no path, no
+      trailing slash) or a 64-character lowercase hex key id, compared byte for
+      byte. One spelling per value; any other spelling is a shape refusal. It
+      is the record's own audience, distinct from the audience of a token a
+      principal presented.
+    check: >
+      A verifier pins its own audience id. A record whose audience does not
+      contain it is contradicted (record_audience_mismatch): the record was
+      made for someone else. A record without the member is refused at shape
+      (record_audience_missing). When the grant context constrains the
+      audience, the record's audience lies inside it
+      (record_audience_outside_grant). Replay to the same recipient is the
+      single-use permit's concern, not this term's.
+    source_path: "predicate.audience (tool-call record, version 2)"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained agent gateway that is not us binds the intended recipient into a signed tool-call record and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      A record with no audience of its own verifies at every relying party, so
+      a record minted for one can be presented to another. A single spelling
+      for the identifier makes the comparison byte-exact across readers.
+
+  runtime_change_class:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-02"
+    values: [none, minor, major, architecture]
+    value_definitions:
+      none: "The new instance's runtime profile equals the previous certificate's."
+      minor: "Only the toolset digest or the policy digest changed."
+      major: "The model version changed, with the same provider and model family."
+      architecture: "The provider or the model family changed, or the runtime moved to or from undeclared."
+    definition: >
+      How far a new instance's runtime profile differs from the agent's
+      previous instance, derived by the reader from two host-issued instance
+      certificates: the new one and the latest certificate of the agent in the
+      pinned lifecycle authority's ordered history. A major or an architecture
+      change resets standing, so a standing grant issued before it admits
+      nothing after it until it is re-issued. Inside one instance any change
+      is refused. Closed and fail-closed.
+    check: >
+      A reader derives the class from the two certificates and never reads it
+      from the record. A stated class below the derived one is refused
+      (change_class_understated). A missing history leaves the class not
+      established. The certificate proves what the lifecycle authority
+      asserted under its named issuance policy, not that the runtime executed
+      it.
+    source_path: "the instance certificate's changeClass (declared); derived from runtime of the certificate and of its predecessor"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained agent host or lifecycle authority that is not us classifies runtime changes between agent instances in a signed certificate and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      An agent that keeps its name across a model swap keeps standing it did
+      not earn. A closed, derived change class lets a relying party say which
+      changes reset standing without trusting the host's own label.
+
+  owner_check_kind:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-02"
+    values: [domain, github, email]
+    value_definitions:
+      domain: "Control of a DNS domain, compared as lowercase ASCII A-labels, exactly."
+      github: "Control of an account on a GitHub instance, bound by the instance host (lowercase) and the numeric account id, a positive integer below 2^53. The login is reported and never binds."
+      email: "Control of an email address, compared exactly after lowercasing the domain part only."
+    definition: >
+      The kind of owner check an identity provider says it ran for an agent's
+      owner, read from an owner block the relying party pins by digest. A
+      check counts at the time of an action only when it was first verified at
+      or before that time and expires after it; a last-read time is never a
+      verification time. Closed and fail-closed.
+    check: >
+      A reader counts a check at the assessment time when firstVerifiedAt <=
+      at < expiresAt. A counting check that names another principal than the
+      pinned one is contradicted; a github check binds on host and id alone,
+      so a matching login with another id is contradicted and another login
+      with the same id is supported with the login drift reported. An absent,
+      expired or not-yet-verified required check leaves the owner not
+      established, never contradicted. A block whose subject is not the pinned
+      subject proves nothing either way. Two checks of one kind naming
+      different principals are invalid input.
+    source_path: "owner block checks[].kind, read against the assessment's required kinds"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained identity provider or agent registry that is not us publishes owner checks in this shape and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      Providers publish owner verification as a badge with a first date and a
+      rolling expiry, and some show a login that its owner can rename. Three
+      kinds, each with one comparison rule and a validity window read at the
+      action, let a relying party tell a check that was in force from one
+      that lapsed or was granted later.
 
 system_attributes:
   values:
