@@ -311,9 +311,14 @@ nothing extra here.
 your branch, run `git rebase --signoff main` and force-push the branch.
 
 The `dco/sign-off` check verifies the line on every pull request and names each
-commit that lacks one. It does not ask for a sign-off on a merge commit, on a
-commit by a bot account, or on a maintainer's own commits, which the maintainers
-license by publishing them.
+commit that lacks one. On a pull request from a fork every commit needs the line,
+whoever its author email names; the one exception is a merge commit that only
+merges its two parents (`git merge` with no conflict and no further change). A
+merge in which you resolved a conflict carries your sign-off too: run
+`git commit --signoff` to conclude it, or `git merge --signoff`. On a branch of
+this repository, which only maintainers can push, the check also does not ask
+for a sign-off on a merge commit, on a commit by a bot account, or on a
+maintainer's own commits, which the maintainers license by publishing them.
 
 A sign-off is a statement a person makes. If a coding assistant or another tool
 wrote part of a change, you review the change, you are the commit's author, and
