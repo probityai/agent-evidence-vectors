@@ -64,8 +64,10 @@ jobs:
         run: uv run --frozen --only-group dev python -m pytest
       - name: the jcs-admit wheel release check refuses every fault it names
         run: python3 scripts/check-jcs-admit-python-release-test.py
-      - name: the DCO sign-off rule
-        run: bash .github/scripts/dco-check.sh --selftest
+      - name: the DCO sign-off rule and the branch judge sweep
+        run: |
+          bash .github/scripts/dco-check.sh --selftest
+          bash .github/scripts/dco-judges.sh --selftest
       - name: every workflow parses
         run: uvx --from actionlint-py==1.7.12.25 actionlint
       - name: every README stays one screen and every link in it resolves
