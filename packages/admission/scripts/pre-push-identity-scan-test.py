@@ -994,10 +994,15 @@ def _differential_failure() -> str | None:
     return None
 
 
+def _empty_walk(node: object, path: str) -> Generator[tuple[str, str]]:
+    """A walk that finds no string: the swap control's stand-in for the real walk."""
+    yield from ()
+
+
 def _swap_control_failure() -> str | None:
     """Control for the differential: a walk swapped into `_decoding` reaches `views`."""
     text = json.dumps({"payload": base64.b64encode(PLACEHOLDER_HOST.encode()).decode()})
-    if _swapped_views(lambda node, path: iter(()), text) == scan.views(text):
+    if _swapped_views(_empty_walk, text) == scan.views(text):
         return "a walk swapped into _decoding did not change views: the differential is vacuous"
     return None
 
