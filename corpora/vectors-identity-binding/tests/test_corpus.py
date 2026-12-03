@@ -35,7 +35,9 @@ SIGNED_REJECTS = {"subject-swap", "web-key-rotated-out", "wba-deactivated-before
                   "web-forward-dated", "unobserved-key-rotated-out",
                   "unproven-time-key-not-authorized",
                   # Signed with the key key-1 was given in April and dated March.
-                  "web-key-replaced-signed-with-new-backdated"}
+                  "web-key-replaced-signed-with-new-backdated",
+                  # The honest key signed; the fingerprint names a key whose JWK x is an integer.
+                  "wba-key-integer-x"}
 # Members whose signature verifies and which a verifier must still not verify,
 # because a check it needs cannot be decided from the inputs.
 SIGNED_NOT_ESTABLISHED = {"web-signing-time-unproven", "web-history-observed-before-transfer",
