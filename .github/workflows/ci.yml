@@ -1744,6 +1744,12 @@ jobs:
         run: |
           .venv/bin/python -B scripts/workflow-concurrency-gate.py
           .venv/bin/python -B scripts/workflow-concurrency-gate-test.py
+      # dco.yml runs the base commit's sign-off script, so a change to the script
+      # or to the queue-ref parse is tested here, on the changed tree, before it lands.
+      - name: the sign-off rule and the merge-queue ref parse hold their cases
+        run: |
+          bash .github/scripts/dco-check.sh --selftest
+          .venv/bin/python -B scripts/dco-queue-ref-test.py
       # A step that runs a repository script must run it where the script's imports are
       # installed. The pages `resolve` job ran a gate under a bare python3 that launches a
       # build importing `markdown`, and was red on every main push from 24 Nov 2026.
