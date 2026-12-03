@@ -69,6 +69,7 @@ import tempfile
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from unittest import mock
 
 # The scanner only imports `views`, `GUARD_SPANS` and `GUARD_MATERIAL` from
 # `_decoding`; `_descend` and `Budget` are reached here directly, for the
@@ -761,21 +762,48 @@ def _deep_document_cases() -> tuple[int, list[str]]:
             bad.append(f"a forbidden URI under {depth} levels: exit {status}, expected a hit (1)")
         else:
             print(f"ok   deep       a forbidden URI under {depth} levels is found")
-    real = scan.scan_range
-
     def raising(*_args: object) -> object:
         raise RecursionError("a walk that ran out of stack")
 
-    scan.scan_range = raising
-    try:
+    with mock.patch.object(scan, "scan_range", raising):
         status = scan.entry(["scan", "--range", "HEAD~1..HEAD"])
-    finally:
-        scan.scan_range = real
     if status != 2:
         bad.append(f"a scan that raised: exit {status}, expected 2 (did not scan), never a hit")
     else:
         print("ok   deep       a scan that raised answers 2, did not scan")
     return 7, bad
+
+
+def _decoder_copies_cases() -> tuple[int, list[str]]:
+    """Every package's copy of the decoder is this one, its own guard spans aside.
+
+    The packages under packages/ build by directory and cannot import this
+    file, so each keeps a copy. The copies drifted: the iterative string walk
+    and the linear percent-encoding pattern reached only this copy, and a
+    20000-deep payload crashed the packages' push-range scan. Each copy is held
+    to this module's syntax tree with only the GUARD_SPANS assignment removed.
+    """
+    import ast
+
+    def tree(path: Path) -> str:
+        module = ast.parse(path.read_text(encoding="utf-8"))
+        module.body = [
+            node for node in module.body
+            if not (isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+                    and node.target.id == "GUARD_SPANS")
+        ]
+        return ast.dump(module)
+
+    repo = Path(__file__).resolve().parent.parent
+    here = tree(repo / "scripts" / "_decoding.py")
+    copies = sorted((repo / "packages").glob("*/scripts/_decoding.py"))
+    bad = [f"{copy.relative_to(repo)} differs from scripts/_decoding.py outside GUARD_SPANS"
+           for copy in copies if tree(copy) != here]
+    if not copies:
+        bad.append("no package copy of _decoding.py was found under packages/")
+    if not bad:
+        print(f"ok   copies     {len(copies)} package decoder copies match this one")
+    return 1, bad
 
 
 def _long_line_cases() -> tuple[int, list[str]]:
@@ -896,7 +924,8 @@ def main() -> int:
     else:
         print("skip content scanner: this repository does not carry one")
     for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases,
-                  _long_line_cases, _deep_document_cases, _import_exemption_cases):
+                  _long_line_cases, _deep_document_cases, _decoder_copies_cases,
+                  _import_exemption_cases):
         more, bad = cases()
         total += more
         failures += bad
