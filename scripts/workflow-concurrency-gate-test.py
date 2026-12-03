@@ -243,6 +243,10 @@ def release_tests_cases() -> None:
     assert set(testers) <= set(needs), needs
     crate = yaml.safe_load((REPO_WORKFLOWS / "crate-jcs-admit.yml").read_text(encoding="utf-8"))
     assert crate["jobs"]["python-wheel-test"]["uses"] == test_wf
+    # A called workflow cannot read its caller's env, so the uv pin is written in both
+    # files; the wheel tests and the source tests must install the same uv.
+    tests_uv = yaml.safe_load((REPO_WORKFLOWS / "jcs-admit-python-test.yml").read_text())["env"]
+    assert tests_uv["UV_VERSION"] == crate["env"]["UV_VERSION"], (tests_uv, crate["env"])
     tests_path = REPO_WORKFLOWS / "jcs-admit-python-test.yml"
     tests = yaml.safe_load(tests_path.read_text(encoding="utf-8"))
     full = GATE_MODULE.CHOICE.fullmatch(
