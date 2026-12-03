@@ -88,7 +88,9 @@ def triggers(doc: dict[str, Any]) -> dict[str, Any]:
 
 def literal_entries(value: Any) -> list[dict[str, Any]]:
     """The mappings of a literal list, and nothing for an expression GitHub resolves at run time."""
-    return [e for e in value if isinstance(e, dict)] if isinstance(value, list) else []
+    if not isinstance(value, list):
+        return []
+    return [e for e in value if isinstance(e, dict)]
 
 
 def expand_matrix(matrix: Any) -> list[dict[str, Any]]:
@@ -123,6 +125,11 @@ def expand_matrix(matrix: Any) -> list[dict[str, Any]]:
     return combos or [{}]
 
 
+def runner_label(runs_on: str, combo: dict[str, Any]) -> str:
+    """`runs_on` with each matrix reference filled from one combination."""
+    return MATRIX_REF.sub(lambda m: str(combo.get(m.group(1), "")), runs_on)
+
+
 def macos_jobs(doc: dict[str, Any]) -> int:
     """How many jobs of one workflow run on a macOS label, matrix legs counted."""
     total = 0
@@ -131,9 +138,7 @@ def macos_jobs(doc: dict[str, Any]) -> int:
             continue
         strategy = job.get("strategy")
         for combo in expand_matrix(strategy.get("matrix") if isinstance(strategy, dict) else None):
-            label = MATRIX_REF.sub(
-                lambda m, c=combo: str(c.get(m.group(1), "")), str(job.get("runs-on", ""))
-            )
+            label = runner_label(str(job.get("runs-on", "")), combo)
             total += label.startswith("macos-")
     return total
 
@@ -189,15 +194,11 @@ def asks_macos(job: dict[str, Any]) -> bool:
     # A runner taken from a matrix this cannot expand is judged by the whole text
     # it could expand from.
     opaque = isinstance(matrix, str) or (
-        isinstance(matrix, dict)
-        and any(isinstance(matrix.get(k), str) for k in (*keys, "include"))
+        isinstance(matrix, dict) and any(isinstance(matrix.get(k), str) for k in (*keys, "include"))
     )
     if opaque:
         return "macos" in f"{matrix} {runs_on}"
-    return any(
-        "macos" in MATRIX_REF.sub(lambda m, c=combo: str(c.get(m.group(1), "")), runs_on)
-        for combo in expand_matrix(matrix)
-    )
+    return any("macos" in runner_label(runs_on, combo) for combo in expand_matrix(matrix))
 
 
 def queue_macos(docs: dict[str, dict[str, Any]], root: str) -> list[str]:
