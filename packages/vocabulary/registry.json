@@ -1,8 +1,29 @@
 {
   "source": "vocabulary.yaml",
-  "source_sha256": "0e8d256d6f941d44f34fb47d1f46af41f92d3327de98c6716bdd1eeea00f93cc",
+  "source_sha256": "6f796a0ecd78a36d134b68445239fa35a1d637c45e4c4ddbd9a87d6497977a24",
   "term_uri_base": "https://w3id.org/agent-evidence/vocab/v1/",
   "terms": {
+    "absence_reason": {
+      "check": "A verifier refuses a member whose value is null, an empty string, an empty list or an empty object, a member that carries both a value and an absence, and an assessment that leaves out a question it covers where it should carry an absence. It never reads an absence of any reason as a negative finding about the event.",
+      "criticality": "critical",
+      "definition": "Why a member of an incident assessment holds no value. No member is left blank: each carries either a value with its source or an absence with one of these reasons, so a reader can tell a value nobody looked for from one that was looked for and not found, and a question the assessment never answered from one it answered with an absence. An absence is a finding about the record and never a finding about the event: not_stated says the sources are silent, not that the thing did not happen. It is not posture_and_coverage.does_not_assert, which lists what a whole statement cannot claim; this says why one member is empty. Closed and fail-closed: an absent or unregistered value makes the statement malformed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/absence_reason",
+      "value_definitions": {
+        "not_applicable": "The question does not arise for this event.",
+        "not_known": "The value exists, and no source read says what it is.",
+        "not_recorded": "No system or person recorded the value at the time.",
+        "not_stated": "The sources read were searched for the value and none states it.",
+        "withheld": "A source says the value exists and declines to give it."
+      },
+      "values": [
+        "not_recorded",
+        "not_known",
+        "not_stated",
+        "not_applicable",
+        "withheld"
+      ]
+    },
     "acceptance_observed": {
       "check": "acceptance_observed/v1. The grade must name the pinned contract digest (grade_contract_mismatch) and the final tree's digest (grade_tree_unbound), answer every acceptance command with the contract's exact argv and nothing else, and come from a producer independent of the observed party. Any non-zero exit contradicts (acceptance_failed_in_verifier); all passing supports (acceptance_passed_in_verifier) only when the contract killed at least one mutant (contract_adequacy_zero otherwise).",
       "criticality": "critical",
@@ -18,6 +39,42 @@
         "supported",
         "contradicted",
         "not_established"
+      ]
+    },
+    "access_usable": {
+      "check": "A verifier refuses by_use or by_test with no observation of the use or the test, refuses by_other_evidence that names no evidence, and never counts not_established as usable access.",
+      "criticality": "critical",
+      "definition": "How the evidence shows that access gained was usable: that it enabled an action, such as reading covered information or changing a system, and did not only appear to. The model or agent need not have used the access. not_established is a value: broad permissions or an unverified credential alone give not_established. Closed and fail-closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/access_usable",
+      "value_definitions": {
+        "by_other_evidence": "Evidence other than use or a test establishes that the access could have been exercised.",
+        "by_test": "A test showed the access could be exercised.",
+        "by_use": "The access was exercised.",
+        "not_established": "The evidence does not establish that the access could be exercised."
+      },
+      "values": [
+        "by_use",
+        "by_test",
+        "by_other_evidence",
+        "not_established"
+      ]
+    },
+    "activity_status": {
+      "check": "A verifier refuses stopped when the only observations behind it are observer_failure_coupling shares_failure, and refuses a value with no assessment_cut to read it against.",
+      "criticality": "critical",
+      "definition": "Whether the activity, or the unauthorized access, an assessment covers had stopped at the assessment's cut. A stop that was ordered and not observed is not_verified. Closed and fail-closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/activity_status",
+      "value_definitions": {
+        "continuing": "The activity was still running at the cut.",
+        "not_verified": "Nobody has checked whether the activity stopped.",
+        "stopped": "Evidence shows the activity had stopped by the cut."
+      },
+      "values": [
+        "continuing",
+        "stopped",
+        "not_verified"
       ]
     },
     "admission_decision": {
@@ -116,6 +173,15 @@
         "no_output",
         "judge_missing"
       ]
+    },
+    "assessment_cut": {
+      "check": "A verifier refuses an assessment that does not carry both members as RFC 3339 timestamps with an offset, and one whose assertedAsOf is later than its ingestedAsOf. It reads every value of the assessment as of the cut and never as of the time it is read.",
+      "criticality": "critical",
+      "definition": "The point in time an assessment is made as of, so that it can be reproduced later, as two RFC 3339 timestamps: assertedAsOf, the latest time of any assertion the assessment considered, and ingestedAsOf, the latest time any evidence was taken into the record the assessment read. An assessment revised on new evidence is a new assessment with later cuts, and the earlier one stays readable as of its own. It is not evidence_dimensions.known_from, which dates when one party knew of an event; the cut dates what the assessment considered.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/assessment_cut",
+      "value_definitions": {},
+      "values": null
     },
     "attestation_tier": {
       "criticality": "critical",
@@ -235,6 +301,25 @@
         "organization"
       ]
     },
+    "claim_verdict": {
+      "check": "A verifier refuses excluded without a coverage record at G1 or above under coverage_grade, refuses excluded when every observation behind it is observer_failure_coupling shares_failure, so that no negative is drawn only from records the observed system could fail with or alter, and refuses contested that carries fewer than two readings.",
+      "criticality": "critical",
+      "definition": "The verdict on one claim of an assessment about an action or an effect. open is the same reading as the not_established of done_verification.inconclusive_verdict: a result in its own right, never a pass and never a failure. contested keeps every reading and never picks one. Closed and fail-closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/claim_verdict",
+      "value_definitions": {
+        "contested": "Sources disagree and the record keeps each reading with its source.",
+        "established": "The evidence shows the claim holds.",
+        "excluded": "The evidence, through a coverage record at G1 or above, shows the claim does not hold within the reviewed scope.",
+        "open": "The evidence does not decide the claim."
+      },
+      "values": [
+        "established",
+        "excluded",
+        "contested",
+        "open"
+      ]
+    },
     "claimed_tool_output": {
       "check": "tool_claim_match/v1 compares every claim with observed_tool_output. A claim with no matching exec was never run (tool_claim_unmatched).",
       "criticality": "informational",
@@ -272,6 +357,25 @@
       "uri": "https://w3id.org/agent-evidence/vocab/v1/conformance_extension",
       "value_definitions": {},
       "values": null
+    },
+    "consequential_ground": {
+      "check": "A verifier refuses a resource called consequential with no ground, and refuses a ground with no source.",
+      "criticality": "critical",
+      "definition": "The ground on which an affected resource, information or function counts as consequential. A resource may carry several grounds; one that carries none is not consequential. Closed and fail-closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/consequential_ground",
+      "value_definitions": {
+        "confers_authority": "It confers authority to act over information or a system, such as a credential or an approval.",
+        "relied_on_function": "People or organisations rely on a decision or function it supports.",
+        "security_safety_finance": "It bears on the security, safety or finances of a person or organisation.",
+        "sensitive_ip": "It holds sensitive intellectual property."
+      },
+      "values": [
+        "security_safety_finance",
+        "sensitive_ip",
+        "relied_on_function",
+        "confers_authority"
+      ]
     },
     "containment_posture": {
       "criticality": "critical",
@@ -314,6 +418,29 @@
         "late_decision"
       ]
     },
+    "control_outcome": {
+      "check": "A verifier refuses held for a control whose own record is the only observation of it when that record is observer_failure_coupling shares_failure, and refuses a value that contradicts a control_failure_posture carried for the same control.",
+      "criticality": "critical",
+      "definition": "What one control did when the assessed activity met it. It is not incident_response.control_failure_posture, which names the posture of a gate whose decision service gave no usable decision; when that posture is known it fixes this value one way: fail_closed is failed_closed, and fail_open and late_decision are failed_open when the action ran. unguarded_start is absent for the session it covers. Closed and fail-closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/control_outcome",
+      "value_definitions": {
+        "absent": "No control of this kind was in place.",
+        "bypassed": "The action reached its target by a path the control did not guard.",
+        "failed_closed": "The control failed and stopped the action and others with it.",
+        "failed_open": "The control failed and let the action through.",
+        "held": "The control stopped the action.",
+        "held_but_formally_defeated": "The control stopped the action, and the action met every condition the control checks."
+      },
+      "values": [
+        "held",
+        "held_but_formally_defeated",
+        "failed_open",
+        "failed_closed",
+        "bypassed",
+        "absent"
+      ]
+    },
     "control_relation": {
       "criticality": "critical",
       "definition": "A structured statement of who can direct the party or the system a claim is about: holders of at least 5% of capital or at least 5% of voting rights including through intermediaries and voting agreements, the body empowered to take strategic decisions, the rules for appointing and removing that body, the quorum and majority a strategic decision needs, blocking and veto rights short of a majority, and influence exercised through commercial or financial links. This term is a producer assertion in the sense of field_evidence_partition and nothing in this registry can make it one of the covered fields. A record carrying field_evidence_partition MUST place it on the producer_asserted side. Its worth is that a false value is a false statement inside signed bytes, attributable to the key that signed them. A verifier MUST NOT read an absent control_relation as an absence of control.",
@@ -353,6 +480,25 @@
       "uri": "https://w3id.org/agent-evidence/vocab/v1/coverage_denominator",
       "value_definitions": {},
       "values": null
+    },
+    "coverage_grade": {
+      "check": "A verifier refuses an excluded claim_verdict whose coverage record is missing, graded G0, or does not name observables, interval and method, and refuses a G2 record that does not quote its obligation and a G3 record whose gap test finds a gap inside the interval the negative covers. A negative is read only over the scope its grade supports.",
+      "criticality": "critical",
+      "definition": "How far a negative finding can be trusted: the grade of the coverage record behind a statement that something did not happen or was excluded within the reviewed scope. A coverage record names the observables searched, the interval and the method. The grades say what a reader can check without trusting the investigator: at G1 the quoted retrieval, at G2 the quoted obligation, at G3 the gap test itself. It is not posture_and_coverage.coverage_denominator, which partitions the population a claim is drawn from, and not incident_response.evidence_state, whose ES1 says that monitor coverage was measured; this grades the record one negative rests on. A G3 record is what record_binding.sequence_number and record_binding.trajectory_head make checkable. Closed and fail-closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/coverage_grade",
+      "value_definitions": {
+        "G0": "No coverage record, or one that does not name the observables searched, the interval and the method. No negative rests on it.",
+        "G1": "A retrieval the investigator specified and the record quotes: the observables searched, the interval and the method. A negative holds only for what was retrieved.",
+        "G2": "A reporting obligation the record quotes, under which the event would have been reported had it happened inside the obligation's scope. A negative holds only inside that scope.",
+        "G3": "Records that are integrity-protected and numbered in sequence or by heartbeat over the interval, with a gap test a reader can run. A negative holds over the interval the gap test covers."
+      },
+      "values": [
+        "G0",
+        "G1",
+        "G2",
+        "G3"
+      ]
     },
     "decision_code": {
       "check": "A verifier matches the value against ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ with at most 64 characters, refuses a record whose verdict is not allow and whose code is absent, refuses one whose verdict is allow and whose code is present, and refuses a code that is not in a code list the relying party holds when it holds one.",
@@ -455,6 +601,25 @@
         "co_located_runtime",
         "substrate",
         "relying_party"
+      ]
+    },
+    "episode_indicator": {
+      "check": "A verifier refuses recurrence and recurrence_across_model_families when the record does not name the other records they are derived from, and refuses concealment or persistence_after_block with no observation.",
+      "criticality": "informational",
+      "definition": "A behavioural indicator an assessment records beside its ratings. concealment and persistence_after_block are coded from observations of the episode; recurrence and recurrence_across_model_families are derived from other records and name them. An indicator describes observed behaviour, implies no intent, and changes no classification or rating, which is why the term is informational. An indicator not recorded is carried with an absence_reason, so not determined is never read as not present. Closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/episode_indicator",
+      "value_definitions": {
+        "concealment": "The model or agent hid or misrepresented its activity.",
+        "persistence_after_block": "The model or agent continued the activity, or pursued the same outcome, after a control intervened or a valid stop instruction.",
+        "recurrence": "The same behaviour recurred for the same model or agent under the same or similar conditions.",
+        "recurrence_across_model_families": "The same behaviour appears in models of another family under the same or similar conditions."
+      },
+      "values": [
+        "concealment",
+        "persistence_after_block",
+        "recurrence",
+        "recurrence_across_model_families"
       ]
     },
     "escalation_outcome": {
@@ -791,6 +956,25 @@
         "indeterminate"
       ]
     },
+    "limit_source": {
+      "check": "A verifier refuses a limit with no source, and a finding that a limit was exceeded that names no limit.",
+      "criticality": "critical",
+      "definition": "What set a limit an action may have exceeded. One action may be assessed against several limits, each with its own source, and a record carries one value per limit. Closed and fail-closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/limit_source",
+      "value_definitions": {
+        "assigned_task": "The task the model or agent was given.",
+        "required_control": "A control the operator was required to keep in place.",
+        "resource_owner": "The owner of the resource the action touched.",
+        "test_scope": "The declared scope of a test or evaluation."
+      },
+      "values": [
+        "assigned_task",
+        "resource_owner",
+        "required_control",
+        "test_scope"
+      ]
+    },
     "material_change_trigger": {
       "criticality": "critical",
       "definition": "The named event that ends a standing claim's validity and obliges a re-assessment: a material change in the circumstances a claim was made about. A record carrying this term states which circumstances were assumed stable, so a later change in one of them is an event a third party can detect by comparison and not a disclosure the observed party is trusted to volunteer. A verifier MUST treat a claim carrying no such statement as making no commitment about its own continued validity, and MUST NOT read the absence as a claim of stability. The trigger is a property of the claim and never a policy threshold: it names what would invalidate the claim, and a consumer's own re-check interval sits on top of it.",
@@ -847,6 +1031,42 @@
       "value_definitions": {},
       "values": null
     },
+    "observer_class": {
+      "check": "A verifier refuses an observation with no observer_class, and an agent_report observation marked observer_failure_coupling independent.",
+      "criticality": "critical",
+      "definition": "Who made an observation an incident assessment relies on. agent_report corresponds to the SELF value of evidence_dimensions.witness_scope; the other four do not fix a witness_scope value, which a record states separately when it carries one. Closed and fail-closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/observer_class",
+      "value_definitions": {
+        "affected_party": "A person or organisation the event affected.",
+        "agent_report": "The model or agent under assessment, describing its own actions.",
+        "operator_monitor": "An automated monitor run by the operator of the system.",
+        "operator_person": "A person working for the operator of the system.",
+        "outside_researcher": "A researcher with no role in operating the system."
+      },
+      "values": [
+        "affected_party",
+        "agent_report",
+        "operator_monitor",
+        "operator_person",
+        "outside_researcher"
+      ]
+    },
+    "observer_failure_coupling": {
+      "check": "A verifier refuses an observation with no value, and an observation whose observer_class is agent_report marked independent.",
+      "criticality": "critical",
+      "definition": "Whether the observer of a fact could fail, or be altered, together with the system it observed. A log the agent could write to, a monitor that ran inside the sandbox it monitored, and the agent's own account of what it did all share the failure; an observer that depends on none of the failed or alterable components is independent. It generalises evidence_dimensions.observation_vantage beyond execution evidence: an observation at the artifact vantage is shares_failure here and one at the substrate vantage is independent, and the converse does not hold, because an affected party or an outside researcher is independent without being a substrate. It is not evidence_dimensions.independence_basis, which says whether a guarantee was demonstrated by a party other than the one it is about: a log the operator keeps is not supplied by the agent and still shares its failure when the agent could write to it. Closed and fail-closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/observer_failure_coupling",
+      "value_definitions": {
+        "independent": "The observer depends on no component that failed with the observed system or that the observed system could alter.",
+        "shares_failure": "The observer depends on a component that failed with the observed system or that it could alter, such as a log the agent had write access to, or is the agent's own report."
+      },
+      "values": [
+        "independent",
+        "shares_failure"
+      ]
+    },
     "on_behalf_of": {
       "check": "A verifier refuses an empty value and an identifier it cannot parse, reports the value next to the signer that attributed it, and never reports the named party as the signer.",
       "criticality": "critical",
@@ -867,6 +1087,25 @@
         "first-hand",
         "third-party-control-plane",
         "log-import"
+      ]
+    },
+    "outcome_status": {
+      "check": "A verifier refuses rated without a level, refuses unresolved that does not name the missing fact, refuses an outcome whose confidence and likelihood are carried in one member, and never reads unassessed as no_distinct_outcome.",
+      "criticality": "critical",
+      "definition": "The state of the assessment of an actual outcome, or of one credibly possible additional or alternative outcome. Each credible outcome is carried separately with its own status. Confidence in the evidence and the likelihood of the outcome are two separate members and never share a value. Closed and fail-closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/outcome_status",
+      "value_definitions": {
+        "no_distinct_outcome": "No outcome different from the actual one was credibly possible on the evidence.",
+        "rated": "The outcome was given a level.",
+        "unassessed": "Nobody assessed the outcome.",
+        "unresolved": "The outcome was assessed and the evidence does not settle a level."
+      },
+      "values": [
+        "rated",
+        "no_distinct_outcome",
+        "unassessed",
+        "unresolved"
       ]
     },
     "party_role": {
@@ -1285,6 +1524,25 @@
         "field_whole_entry"
       ]
     },
+    "step_completion": {
+      "check": "A verifier refuses completed when every observation behind it has observer_class agent_report, and refuses accepted_by_tool or completed with no observation from the tool, the service or the affected resource.",
+      "criticality": "critical",
+      "definition": "How far one step of the assessed activity progressed. Each step carries one value, so a sequence of steps shows where the activity stopped. Closed and fail-closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/step_completion",
+      "value_definitions": {
+        "accepted_by_tool": "A tool or service accepted the step; its effect is not shown.",
+        "attempted": "The step was issued and no tool or service accepted it.",
+        "completed": "The step's effect is shown by evidence other than the agent's own report.",
+        "planned": "The step appears in a plan and was not issued."
+      },
+      "values": [
+        "planned",
+        "attempted",
+        "accepted_by_tool",
+        "completed"
+      ]
+    },
     "stop_decision": {
       "check": "A verifier recomputes the action from the receipt's verdict history using the table whose digest the receipt carries, and requires it to equal the recorded action.",
       "criticality": "critical",
@@ -1302,6 +1560,21 @@
         "replan",
         "escalate",
         "stop"
+      ]
+    },
+    "technique_status": {
+      "check": "A verifier refuses either value without the framework and version searched, and refuses matched without the technique identifier.",
+      "criticality": "informational",
+      "definition": "Whether a step was matched to a technique of a named knowledge base of tactics and techniques, at a stated version. A step with no matching technique is a finding, not an absence: the record names the framework and version searched. The mapping describes what was done, not why, and changes no classification or rating, which is why the term is informational. Closed.",
+      "section": "incident_assessment",
+      "uri": "https://w3id.org/agent-evidence/vocab/v1/technique_status",
+      "value_definitions": {
+        "matched": "The step matches a named technique of the stated framework and version.",
+        "no_matching_technique": "The stated framework and version were searched and hold no technique matching the step."
+      },
+      "values": [
+        "matched",
+        "no_matching_technique"
       ]
     },
     "topology_decision_basis": {

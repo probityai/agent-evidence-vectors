@@ -1,6 +1,6 @@
 # OpenCRE links
 
-Nine terms in [`vocabulary.yaml`](../vocabulary.yaml) carry an `opencre` list
+Ten terms in [`vocabulary.yaml`](../vocabulary.yaml) carry an `opencre` list
 that links each one to the Common Requirement in [OpenCRE](https://www.opencre.org)
 whose standards state the same requirement. The links live in the registry
 itself, which is the self-maintaining method OpenCRE's contributing guide
@@ -27,6 +27,7 @@ No link here is `exact`.
 | `change_admission.authority_change` | [524-603](https://www.opencre.org/cre/524-603) Limit modification of access controls to specifically authorized actors/users | structural | A harness change that adds a tool or removes a guard modifies the agent's access policy, and needs a human-signed approval naming the exact candidate. |
 | `done_verification.acceptance_observed` | [433-442](https://www.opencre.org/cre/433-442) Verification | partial | Testing in development and acceptance (ISO 27001, SA-11) asks that tests be run and their results kept; the term adds that a separate verifier reruns the contract's commands on the rebuilt final tree, which the requirement does not ask for. |
 | `change_admission.authority_change` | [220-442](https://www.opencre.org/cre/220-442) Model action privilege minimization | partial | Holds a candidate's tool allowlist to its parent's unless a human approves the widening; it bounds growth, and does not show the parent's set was minimal. |
+| `incident_assessment.observer_failure_coupling` | [713-683](https://www.opencre.org/cre/713-683) Protect logs against unauthorized access | partial | Both concern whether a log can be changed by a party it records; the requirement restricts access to logs, while this term records, per observation, whether the observed system could fail with or alter its observer. |
 
 ## Terms with no link
 
@@ -52,6 +53,19 @@ network segregation and isolation items (515-021, 273-600, 708-355), recovery
 and incident items (240-464, 463-577), detection and monitoring items (058-083,
 843-475), and error-handling items (842-876, 513-183, 141-555). Each row names
 the nearest of these and what it does not ask for.
+The `incident_assessment` terms were searched on 2026-12-03 by text in the
+OpenCRE REST API for incident classification, evidence, forensic, log
+integrity, protect log, audit log, tamper, monitoring, coverage, absence,
+timestamp, incident, severity, root cause, impact assessment, threat model,
+least privilege, access control, privilege escalation, attack technique,
+observer, uncertainty, human oversight and AI incident. Incident
+classification, attack technique, observer, uncertainty, human oversight and
+AI incident returned no result; the rest returned incident items (463-577, with
+ISO 27001 5.28 collection of evidence), log items (148-420 log integrity,
+713-683 protect logs, 015-063, 184-284), monitoring (058-083), verification
+(433-442), risk assessment (307-242) and access-control items (117-371,
+801-310). `observer_failure_coupling` links to 713-683; each row below names
+the nearest of the others and what it does not ask for.
 
 | term | why no CRE fits |
 | --- | --- |
@@ -144,6 +158,20 @@ the nearest of these and what it does not ask for.
 | `incident_response.decision_role` | the role-assignment requirements found (ISO 27001 5.2, NIST SSDF PO.2.1, PCI DSS roles and responsibilities) assign roles in advance; none records the role a named party held in one decision, or separates advice from authority |
 | `incident_response.authority_basis` | no requirement names the kind of grant (a role, a standing policy, a contract, an executive approval) that let an authorizer act, as a value a record carries |
 | `incident_response.revocation_coverage` | the user-credential and password items found cover issuing and rotating credentials; none states how much of an issuance population a revocation reached against a manifest the revoker does not control |
+| `incident_assessment.absence_reason` | collection of evidence (463-577 with ISO 27001 5.28) asks that evidence be identified and preserved; none asks that each empty field of an assessment carry why it is empty |
+| `incident_assessment.coverage_grade` | log integrity (148-420) and verification (433-442) ask that logs be kept intact and tests run to a stated depth; none grades the coverage record a negative finding rests on |
+| `incident_assessment.observer_class` | the logging items found (015-063, 184-284) ask that the acting identity be recorded; none classes the observer of a fact an assessment relies on |
+| `incident_assessment.assessment_cut` | the time items found trust the system clock; none asks an assessment to state the times up to which it considered assertions and took in evidence |
+| `incident_assessment.activity_status` | incident response (463-577 with NIST IR-4) asks that incidents be handled; none separates an activity shown stopped from one nobody checked |
+| `incident_assessment.step_completion` | the logging items found (184-284) ask that security events be logged; none grades how far one step progressed or refuses completion on the actor's own report |
+| `incident_assessment.technique_status` | threat modeling (068-102) describes a system's threats in advance; none records whether an observed step matched a named technique or that none matched |
+| `incident_assessment.limit_source` | the access-control items found (117-371, 801-310) ask that access be checked centrally and by attribute; none names what set the limit an action is judged against |
+| `incident_assessment.control_outcome` | no requirement names, as a closed list a record carries, whether a control held, failed open or closed, was bypassed or was absent when an activity met it |
+| `incident_assessment.access_usable` | no requirement asks how the evidence shows that access gained could have been exercised |
+| `incident_assessment.consequential_ground` | security risk assessment (307-242) asks that risk be assessed; none names the ground on which an affected resource counts as consequential |
+| `incident_assessment.outcome_status` | security risk assessment (307-242) asks that impact be assessed; none separates an outcome rated from one unassessed or unresolved, or confidence from likelihood |
+| `incident_assessment.claim_verdict` | collection of evidence (463-577 with ISO 27001 5.28) asks that evidence be preserved; none ties a finding that something did not happen to the coverage it rests on |
+| `incident_assessment.episode_indicator` | monitoring (058-083) asks that activity be watched; none records concealment, persistence after a block or recurrence as indicators beside a rating |
 
 ## History
 
