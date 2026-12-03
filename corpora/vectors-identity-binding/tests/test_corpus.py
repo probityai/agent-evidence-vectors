@@ -176,8 +176,13 @@ class TestIdentityBindingCorpus:
             """One exit code per verdict across every reader: verified, rejected and
             not_established exit as the published term's accepted, rejected and
             indeterminate do, and input with no decision exits as indeterminate does."""
-            vocabulary = _load("vocabulary_registry",
-                               ROOT.parents[1] / "packages" / "vocabulary" / "registry.py")
+            path = ROOT.parents[1] / "packages" / "vocabulary" / "registry.py"
+            spec = importlib.util.spec_from_file_location("identity_binding_vocabulary", path)
+            assert spec and spec.loader
+            vocabulary = importlib.util.module_from_spec(spec)
+            # registry.py declares dataclasses, which look their module up in sys.modules.
+            sys.modules[spec.name] = vocabulary
+            spec.loader.exec_module(vocabulary)
             assert identitybinding.EXIT_FOR == {
                 identitybinding.VERIFIED: vocabulary.exit_status("accepted"),
                 identitybinding.REJECTED: vocabulary.exit_status("rejected"),

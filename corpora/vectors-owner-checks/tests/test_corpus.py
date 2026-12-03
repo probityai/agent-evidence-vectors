@@ -92,6 +92,13 @@ def _write(tmp_path: Path, case: dict, block: dict | None) -> Path:  # type: ign
     return directory / "case.json"
 
 
+def _required(value: object) -> dict:  # type: ignore[type-arg]
+    """A case whose assessment states ``value`` as its required list."""
+    case = _case()
+    case["assessment"]["required"] = value
+    return case
+
+
 def _case(required: list[str] | None = None,
           **assessment: object) -> dict:  # type: ignore[type-arg]
     required = required or ["github"]
@@ -146,6 +153,8 @@ class TestOwnerChecksCorpus:
         spec = importlib.util.spec_from_file_location("owner_checks_vocabulary", path)
         assert spec and spec.loader
         vocabulary = importlib.util.module_from_spec(spec)
+        # registry.py declares dataclasses, which look their module up in sys.modules.
+        sys.modules[spec.name] = vocabulary
         spec.loader.exec_module(vocabulary)
         assert reader.EXIT_FOR == {
             reader.SUPPORTED: vocabulary.exit_status("accepted"),
@@ -211,11 +220,11 @@ class TestOwnerChecksCorpus:
             [generator.check("email", "Owner.Name@\u212aey.example.org")])),
         ("email domain with dotted capital i", _case(["email"]), generator.block(
             [generator.check("email", "Owner.Name@\u0130wner.example.org")])),
-        ("required holds a list", _case(["github"], required=[["github"]]),
+        ("required holds a list", _required([["github"]]),
          generator.block(generator.IN_FORCE)),
-        ("required holds an object", _case(["github"], required=[{}]),
+        ("required holds an object", _required([{}]),
          generator.block(generator.IN_FORCE)),
-        ("required mixes a kind and a number", _case(["github"], required=["github", 1]),
+        ("required mixes a kind and a number", _required(["github", 1]),
          generator.block(generator.IN_FORCE)),
     ])
     def test_unreadable_input_exits_two(self, tmp_path: Path, label: str,
