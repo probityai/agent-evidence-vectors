@@ -392,7 +392,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
     manifest = {
         "corpusDigest": _sha(_json(entries)), "didWbaSource": WBA_SOURCE, "suite": SUITE,
         "verifierContract": ("verifier case.json --json; exit 0 verified, 1 rejected, "
-                             "3 not_established, 2 invalid input with no decision"),
+                             "2 not_established, 2 invalid input with no decision"),
         "vectors": entries,
     }
     verdict_words = [entry["expected"]["decision"] for entry in entries]

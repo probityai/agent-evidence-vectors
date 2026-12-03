@@ -69,8 +69,12 @@ decision follows from the statuses:
 
 The external-verifier contract: ``<verifier> <case-dir>/case.json --json``
 prints one JSON object carrying ``decision`` and ``reason`` (the reference
-reader adds ``checks``), and exits 0 for ``verified``, 1 for ``rejected``, 3
-for ``not_established`` and 2 for input it cannot read, with no decision.
+reader adds ``checks``), and exits 0 for ``verified``, 1 for ``rejected`` and 2
+for ``not_established``: the codes of the vocabulary term
+``evaluation_claim.verification_decision`` (accepted, rejected, indeterminate),
+so one exit code means one verdict across every reader. Input it cannot read
+also exits 2 and prints no decision: neither outcome is a pass or a refutation,
+and the JSON on stdout is what tells them apart.
 """
 
 from __future__ import annotations
@@ -95,7 +99,7 @@ from . import strictb64, strictjson
 SUITE = "agent-did-identity-binding/v1"
 VERIFIED, REJECTED, NOT_ESTABLISHED = "verified", "rejected", "not_established"
 DECISIONS = (VERIFIED, REJECTED, NOT_ESTABLISHED)
-EXIT_FOR = {VERIFIED: 0, REJECTED: 1, NOT_ESTABLISHED: 3}
+EXIT_FOR = {VERIFIED: 0, REJECTED: 1, NOT_ESTABLISHED: 2}
 EXIT_INVALID = 2
 # The five check statuses agent-evidence-verify uses. This reader never
 # produces not_supported; it is listed so a report is read against the full set.
@@ -230,7 +234,7 @@ def public_key(method: dict[str, Any]) -> bytes | None:
 
 
 class InvalidCase(ValueError):
-    """Input the reader cannot read: no decision is made, and the CLI exits 2."""
+    """Input the reader cannot read: no decision is made, and the CLI exits 2 with no JSON."""
 
 
 # One spelling of an instant, the RFC 3339 profile both readers accept: a full

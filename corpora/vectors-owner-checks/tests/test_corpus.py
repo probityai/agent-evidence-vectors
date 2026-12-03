@@ -134,9 +134,29 @@ class TestOwnerChecksCorpus:
         assert answered == len(generator.cases())
 
     @pytest.mark.parametrize("member,code", [("all-in-force", 0), ("domain-mismatch", 1),
-                                             ("required-check-absent", 3)])
+                                             ("required-check-absent", 2)])
     def test_cli_exit_status_names_the_decision(self, member: str, code: int) -> None:
         assert reader.main([str(ROOT / "cases" / member / "case.json"), "--json"]) == code
+
+    def test_exit_codes_are_the_vocabulary_verification_decision_codes(self) -> None:
+        """One exit code per verdict across every reader: supported, contradicted and
+        not_established exit as the published term's accepted, rejected and indeterminate
+        do, and input with no decision exits as indeterminate does."""
+        path = ROOT.parents[1] / "packages" / "vocabulary" / "registry.py"
+        spec = importlib.util.spec_from_file_location("owner_checks_vocabulary", path)
+        assert spec and spec.loader
+        vocabulary = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(vocabulary)
+        assert reader.EXIT_FOR == {
+            reader.SUPPORTED: vocabulary.exit_status("accepted"),
+            reader.CONTRADICTED: vocabulary.exit_status("rejected"),
+            reader.NOT_ESTABLISHED: vocabulary.exit_status("indeterminate"),
+        }
+        assert reader.EXIT_INVALID == vocabulary.exit_status("indeterminate")
+        manifest = json.loads((ROOT / "MANIFEST.json").read_text("utf-8"))
+        assert manifest["verifierContract"] == (
+            "verifier case.json --json; exit 0 supported, 1 contradicted, "
+            "2 not_established, 2 invalid input with no decision")
 
     def test_login_drift_is_reported(self, capsys: pytest.CaptureFixture[str]) -> None:
         reader.main([str(ROOT / "cases" / "github-login-renamed" / "case.json"), "--json"])
@@ -185,6 +205,18 @@ class TestOwnerChecksCorpus:
             [generator.check("github", generator.GITHUB, first="2026-03-01T00:00:00")])),
         ("email without local part", _case(["email"]), generator.block(
             [generator.check("email", "@owner.example.org")])),
+        # str.lower maps KELVIN SIGN to k, and Go's lowercasing maps DOTTED CAPITAL I to i:
+        # a non-ASCII domain is refused before either reader lowercases it.
+        ("email domain with kelvin sign", _case(["email"]), generator.block(
+            [generator.check("email", "Owner.Name@\u212aey.example.org")])),
+        ("email domain with dotted capital i", _case(["email"]), generator.block(
+            [generator.check("email", "Owner.Name@\u0130wner.example.org")])),
+        ("required holds a list", _case(["github"], required=[["github"]]),
+         generator.block(generator.IN_FORCE)),
+        ("required holds an object", _case(["github"], required=[{}]),
+         generator.block(generator.IN_FORCE)),
+        ("required mixes a kind and a number", _case(["github"], required=["github", 1]),
+         generator.block(generator.IN_FORCE)),
     ])
     def test_unreadable_input_exits_two(self, tmp_path: Path, label: str,
                                         case: dict, block: dict,  # type: ignore[type-arg]

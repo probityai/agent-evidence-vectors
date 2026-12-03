@@ -134,10 +134,12 @@ agent-evidence-vectors --corpus vectors-identity-binding
 ```
 
 A verifier under test takes `case.json --json`, prints one JSON object carrying
-`decision` and `reason`, and exits 0 for `verified`, 1 for `rejected` and 3 for
-`not_established`. Input it cannot read (a time outside RFC 3339 with seconds
-and a zone, a repeated member, a file named outside the case directory) gets
-exit 2 and no decision:
+`decision` and `reason`, and exits 0 for `verified`, 1 for `rejected` and 2 for
+`not_established`, the codes the vocabulary term
+`evaluation_claim.verification_decision` gives accepted, rejected and
+indeterminate. Input it cannot read (a time outside RFC 3339 with seconds and a
+zone, a repeated member, a file named outside the case directory) also exits 2,
+with no decision on stdout:
 
 ```sh
 agent-evidence-vectors --corpus vectors-identity-binding --verifier './verifier'

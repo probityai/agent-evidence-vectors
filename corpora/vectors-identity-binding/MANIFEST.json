@@ -686,5 +686,5 @@
       "signatureVerifies": false
     }
   ],
-  "verifierContract": "verifier case.json --json; exit 0 verified, 1 rejected, 3 not_established, 2 invalid input with no decision"
+  "verifierContract": "verifier case.json --json; exit 0 verified, 1 rejected, 2 not_established, 2 invalid input with no decision"
 }

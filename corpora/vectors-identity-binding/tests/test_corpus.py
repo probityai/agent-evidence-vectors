@@ -153,8 +153,8 @@ class TestIdentityBindingCorpus:
                 assert "not_supported" not in entry["checks"].values()
 
         @pytest.mark.parametrize("member,code", [
-            ("web-verified", 0), ("payload-altered", 1), ("did-unresolvable", 3),
-            ("web-history-observed-unstated", 3), ("web-forward-dated", 1)])
+            ("web-verified", 0), ("payload-altered", 1), ("did-unresolvable", 2),
+            ("web-history-observed-unstated", 2), ("web-forward-dated", 1)])
         def test_cli_exit_status_names_the_decision(
             self, member: str, code: int, capsys: pytest.CaptureFixture[str]
         ) -> None:
@@ -169,8 +169,25 @@ class TestIdentityBindingCorpus:
             self, capsys: pytest.CaptureFixture[str]
         ) -> None:
             assert identitybinding.main([str(ROOT / "cases" / "did-unresolvable" /
-                                             "case.json")]) == 3
+                                             "case.json")]) == 2
             assert capsys.readouterr().out.strip() == "not_established did_unresolvable"
+
+        def test_exit_codes_are_the_vocabulary_verification_decision_codes(self) -> None:
+            """One exit code per verdict across every reader: verified, rejected and
+            not_established exit as the published term's accepted, rejected and
+            indeterminate do, and input with no decision exits as indeterminate does."""
+            vocabulary = _load("vocabulary_registry",
+                               ROOT.parents[1] / "packages" / "vocabulary" / "registry.py")
+            assert identitybinding.EXIT_FOR == {
+                identitybinding.VERIFIED: vocabulary.exit_status("accepted"),
+                identitybinding.REJECTED: vocabulary.exit_status("rejected"),
+                identitybinding.NOT_ESTABLISHED: vocabulary.exit_status("indeterminate"),
+            }
+            assert identitybinding.EXIT_INVALID == vocabulary.exit_status("indeterminate")
+            manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))
+            assert manifest["verifierContract"] == (
+                "verifier case.json --json; exit 0 verified, 1 rejected, "
+                "2 not_established, 2 invalid input with no decision")
 
         def test_cli_checks_the_whole_corpus(self, capsys: pytest.CaptureFixture[str]) -> None:
             assert identitybinding.main([]) == 0

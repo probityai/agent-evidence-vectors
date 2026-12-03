@@ -295,5 +295,5 @@
       "path": "cases/block-missing"
     }
   ],
-  "verifierContract": "verifier case.json --json; exit 0 supported, 1 contradicted, 3 not_established, 2 invalid input with no decision"
+  "verifierContract": "verifier case.json --json; exit 0 supported, 1 contradicted, 2 not_established, 2 invalid input with no decision"
 }

@@ -186,7 +186,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
                         "id": c.name, "kinds": c.kinds, "path": f"cases/{c.name}"})
     manifest = {"corpusDigest": _sha(_json(entries)), "suite": SUITE,
                 "verifierContract": ("verifier case.json --json; exit 0 supported, "
-                                     "1 contradicted, 3 not_established, 2 invalid input "
+                                     "1 contradicted, 2 not_established, 2 invalid input "
                                      "with no decision"),
                 "vectors": entries}
     words = [e["expected"]["decision"] for e in entries]

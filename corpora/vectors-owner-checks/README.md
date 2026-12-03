@@ -30,7 +30,7 @@ A provider shows each check with a first-verified date, an expiry and a last-rea
 - `owner-block.json`: `{"subject": {"issuer", "subject"}, "checks": [{"kind", "principal", "firstVerifiedAt", "expiresAt", "lastReadAt"}]}`. `kind` is `domain`, `github` or `email`. A `github` principal is `{"host", "id", "login"}`, with `id` a positive JSON integer below 2^53.
 - `case.json`: names the block, pins its SHA-256 as `ownerBlockSha256`, and states the assessment: `at`, the `subject` the block must be about, the `required` kinds (sorted, distinct) and the `expected` principal for each.
 
-`domain` is lowercase ASCII (A-labels) compared exactly; `email` is compared exactly after lowercasing the domain part only. Input a reader cannot read (a time outside RFC 3339 with seconds and a zone, an unknown kind, an id that is a boolean, a fraction or not below 2^53, an uppercase domain or host, two checks of one kind naming different principals) gets exit 2 and no decision.
+`domain` is lowercase ASCII (A-labels) compared exactly; `email` is compared exactly after lowercasing the domain part only. Input a reader cannot read (a time outside RFC 3339 with seconds and a zone, an unknown kind, an id that is a boolean, a fraction or not below 2^53, an uppercase or non-ASCII domain or host, a required list holding anything but kind names, two checks of one kind naming different principals) gets exit 2 and no decision.
 
 ## Running it
 
@@ -39,6 +39,6 @@ python3 vectors-owner-checks/check_vectors.py
 python3 vectors-owner-checks/check_vectors.py --verifier './verifier'
 ```
 
-A verifier under test takes `case.json --json`, prints one JSON object carrying `decision` and `reason`, and exits 0 for `supported`, 1 for `contradicted`, 3 for `not_established` and 2 for input it cannot read. Regenerate the cases with `python3 vectors-owner-checks/gen_vectors.py`.
+A verifier under test takes `case.json --json`, prints one JSON object carrying `decision` and `reason`, and exits 0 for `supported`, 1 for `contradicted` and 2 for `not_established`, the codes the vocabulary term `evaluation_claim.verification_decision` gives accepted, rejected and indeterminate. Input it cannot read also exits 2, with no decision on stdout. Regenerate the cases with `python3 vectors-owner-checks/gen_vectors.py`.
 
 The block is the provider's own statement and is unsigned, so `supported` says only that the bytes the relying party pinned state the checks; it does not say the provider ran them. The vocabulary term `owner_check_kind` in agent-evidence-vocabulary names the three kinds and their comparison rules.

@@ -56,8 +56,8 @@ MUTANTS = [
 # Mutants of rules the corpus members do not reach. Each test below runs the probe the
 # reader's own unit tests run, and asserts the mutant answers it differently.
 UNIT_MUTANTS = [
-    ("not_established exits 1", "EXIT_FOR = {VERIFIED: 0, REJECTED: 1, NOT_ESTABLISHED: 3}",
-     "EXIT_FOR = {VERIFIED: 0, REJECTED: 1, NOT_ESTABLISHED: 1}"),
+    ("not_established exits 3", "EXIT_FOR = {VERIFIED: 0, REJECTED: 1, NOT_ESTABLISHED: 2}",
+     "EXIT_FOR = {VERIFIED: 0, REJECTED: 1, NOT_ESTABLISHED: 3}"),
     ("instant profile loosened", 'r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}',
      'r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}'),
     ("file names may leave the case",
@@ -96,7 +96,7 @@ def test_every_guard_is_forced_by_the_corpus(name: str, old: str, new: str) -> N
 
 def test_exit_status_of_not_established_is_held() -> None:
     module = _mutant(*UNIT_MUTANTS[0])
-    assert module.main([str(ROOT / "cases" / "did-unresolvable" / "case.json")]) != 3
+    assert module.main([str(ROOT / "cases" / "did-unresolvable" / "case.json")]) != 2
 
 
 def test_instant_profile_is_held() -> None:

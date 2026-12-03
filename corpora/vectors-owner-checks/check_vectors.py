@@ -41,8 +41,11 @@ kinds that are not sorted and distinct.
     python3 vectors-owner-checks/check_vectors.py --verifier CMD   # a verifier under test
 
 A verifier under test takes ``case.json --json``, prints one JSON object carrying
-``decision`` and ``reason``, and exits 0 for ``supported``, 1 for ``contradicted``, 3 for
-``not_established`` and 2, with no decision, for input it cannot read.
+``decision`` and ``reason``, and exits 0 for ``supported``, 1 for ``contradicted`` and 2
+for ``not_established``: the codes the vocabulary term
+``evaluation_claim.verification_decision`` gives accepted, rejected and indeterminate, so
+one exit code means one verdict across every reader. Input it cannot read also exits 2,
+with no decision on stdout.
 """
 
 from __future__ import annotations
@@ -66,7 +69,7 @@ from agent_evidence_vectors.identitybinding import InvalidCase, instant  # noqa:
 
 SUITE = "owner-checks/v1"
 SUPPORTED, CONTRADICTED, NOT_ESTABLISHED = "supported", "contradicted", "not_established"
-EXIT_FOR = {SUPPORTED: 0, CONTRADICTED: 1, NOT_ESTABLISHED: 3}
+EXIT_FOR = {SUPPORTED: 0, CONTRADICTED: 1, NOT_ESTABLISHED: 2}
 EXIT_INVALID = 2
 KINDS = ("domain", "email", "github")
 MAX_ID = 2**53
@@ -102,11 +105,19 @@ def _domain(value: Any, what: str) -> str:
 
 
 def _email(value: Any, what: str) -> str:
-    """An address with its domain part lowercased; the local part is kept as written."""
+    """An address with its domain part lowercased; the local part is kept as written.
+
+    The domain part must be ASCII as written. ``str.lower`` maps some non-ASCII letters to
+    ASCII ones (KELVIN SIGN to ``k``), and another language's lowercasing maps others
+    (Go's maps DOTTED CAPITAL I to ``i``), so lowercasing first would let two readers
+    accept different domains.
+    """
     text = _text(value, what)
     local, at, domain = text.rpartition("@")
     if not at or not local:
         raise InvalidCase(f"{what} {text!r} is not an email address")
+    if not domain.isascii():
+        raise InvalidCase(f"{what} {text!r} has a domain part that is not ASCII")
     return f"{local}@{_domain(domain.lower(), what)}"
 
 
@@ -153,8 +164,10 @@ def _assessment(
     at = instant(assessment.get("at"), "assessment.at")
     subject = _subject(assessment.get("subject"), "assessment.subject")
     required = assessment.get("required")
-    if (not isinstance(required, list) or not required or required != sorted(set(required))
-            or any(kind not in KINDS for kind in required)):
+    # Membership first: sorted(set(...)) raises TypeError on a list or object member.
+    if (not isinstance(required, list) or not required
+            or any(not isinstance(kind, str) or kind not in KINDS for kind in required)
+            or required != sorted(set(required))):
         raise InvalidCase(f"required {required!r} is not a sorted, distinct list of kinds")
     expected = _object(assessment.get("expected"), "assessment.expected")
     pinned = {kind: principal(kind, expected.get(kind), f"expected.{kind}") for kind in required}
