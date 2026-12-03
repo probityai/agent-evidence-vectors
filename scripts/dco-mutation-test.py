@@ -66,6 +66,27 @@ def move_step0(text: str) -> str:
     return text[: step.start()] + checkout.group(0) + step.group(0) + text[checkout.end() :]
 
 
+MARKER = re.compile(
+    r"      # pull_request.base.sha is refreshed only.*?(?=      - name: Self-test)", re.S
+)
+SELFTEST = re.compile(r"      - name: Self-test the sign-off rule\n.*?\n\n", re.S)
+
+
+def drop_marker(text: str) -> str:
+    return MARKER.sub("", text, count=1)
+
+
+def marker_after_selftest(text: str) -> str:
+    step = MARKER.search(text)
+    if step is None:
+        return text
+    rest = text[: step.start()] + text[step.end() :]
+    selftest = SELFTEST.search(rest)
+    if selftest is None:
+        return text
+    return rest[: selftest.end()] + step.group(0) + rest[selftest.end() :]
+
+
 def call_after_fetch(text: str) -> str:
     if BASE_CALL not in text or FETCH_END not in text:
         return text
@@ -82,6 +103,12 @@ def sub(old: str, new: str) -> Callable[[str], str]:
 MUTANTS: list[tuple[str, str, Callable[[str], str]]] = [
     ("drop the refusal step", ".github/workflows/dco.yml", drop_step0),
     ("move the refusal step after the checkout", ".github/workflows/dco.yml", move_step0),
+    ("drop the judge-marker step", ".github/workflows/dco.yml", drop_marker),
+    (
+        "move the judge-marker step after the self-test",
+        ".github/workflows/dco.yml",
+        marker_after_selftest,
+    ),
     (
         "skip the job with if: false",
         ".github/workflows/dco.yml",

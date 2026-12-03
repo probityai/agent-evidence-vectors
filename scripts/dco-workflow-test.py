@@ -28,6 +28,8 @@ WORKFLOWS = HERE.parent / ".github" / "workflows"
 DCO = WORKFLOWS / "dco.yml"
 JUDGES = WORKFLOWS / "dco-judges.yml"
 CONTEXT = "dco/sign-off"
+MARKER_STEP = "Refuse a judge older than the base-branch refusal"
+MARKER_LINE = "grep -qxF 'base_is_default() {' .github/scripts/dco-check.sh"
 
 STEP0_ENV = {
     "EVENT_NAME": "${{ github.event_name }}",
@@ -119,6 +121,28 @@ def job_findings(dco: dict[Any, Any]) -> list[str]:
     return found
 
 
+def marker_findings(dco: dict[Any, Any]) -> list[str]:
+    """Right after the checkout, the job refuses a script without the base refusal."""
+    found: list[str] = []
+    steps = dco["jobs"]["dco"]["steps"]
+    checkouts = [
+        i for i, s in enumerate(steps) if str(s.get("uses", "")).startswith("actions/checkout@")
+    ]
+    marker = [i for i, s in enumerate(steps) if s.get("name") == MARKER_STEP]
+    runs_script = [
+        i
+        for i, s in enumerate(steps)
+        if "dco-check.sh" in str(s.get("run", "")) and i not in marker
+    ]
+    if len(marker) != 1 or not checkouts or marker[0] != checkouts[0] + 1:
+        found.append("the judge-marker step is not the step right after the checkout")
+    elif MARKER_LINE not in str(steps[marker[0]].get("run", "")):
+        found.append("the judge-marker step does not test for the base_is_default line")
+    elif any(i < marker[0] for i in runs_script):
+        found.append("a step runs dco-check.sh before the judge-marker step")
+    return found
+
+
 def trigger_findings(dco: dict[Any, Any], others: dict[str, Any]) -> list[str]:
     """dco.yml re-judges a base change, and no other workflow can stand in for its job."""
     found: list[str] = []
@@ -182,7 +206,12 @@ def main() -> int:
             if p.name != DCO.name
         }
         script = dco["jobs"]["dco"]["steps"][0]["run"]
-        found = job_findings(dco) + trigger_findings(dco, others) + judges_findings(judges)
+        found = (
+            job_findings(dco)
+            + marker_findings(dco)
+            + trigger_findings(dco, others)
+            + judges_findings(judges)
+        )
     except (OSError, KeyError, IndexError, TypeError, AttributeError, yaml.YAMLError) as exc:
         print(f"could not read the workflows: {exc!r}", file=sys.stderr)
         return 2

@@ -47,7 +47,10 @@ name: dco
 # verdict says nothing about main. Stale branches that still carry an older
 # script are deleted, and the daily sweep in dco-judges.yml names any that come
 # back. The edited event re-runs the check when a pull request's base changes,
-# since a base change sends no synchronize.
+# since a base change sends no synchronize. GitHub refreshes a pull request's
+# base.sha only on a push or a base change, so the checked-out script can be
+# older than main's; the step after checkout fails the job unless that script
+# holds the base refusal.
 #
 # In the merge queue the pull request number is read from the queue branch
 # (gh-readonly-queue/<default branch>/pr-<n>-<base sha>), and the check run
@@ -113,6 +116,18 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           fetch-depth: 0
           persist-credentials: false
+
+      # pull_request.base.sha is refreshed only on a head push or a base
+      # change, so on a pull request opened before the refusal landed it can
+      # name a commit whose script is an older, more lenient judge. Whatever
+      # commit was checked out, its script must hold the base refusal.
+      - name: Refuse a judge older than the base-branch refusal
+        run: |
+          set -euo pipefail
+          if ! grep -qxF 'base_is_default() {' .github/scripts/dco-check.sh; then
+            echo "::error::the base commit's dco-check.sh predates the default-branch refusal; nothing was verified. Update the pull request's branch (or push) so it is judged by the current script."
+            exit 2
+          fi
 
       - name: Self-test the sign-off rule
         run: bash .github/scripts/dco-check.sh --selftest
