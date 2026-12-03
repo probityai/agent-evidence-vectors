@@ -46,8 +46,11 @@ func init() { register(identityBinding{}) }
 //     signature; without provenAt a pass is not_checked);
 //  8. key_authorized: the version in effect at signing lists the key under
 //     authentication or assertionMethod (failed: key_not_authorized);
-//  9. signature: the DSSE signature verifies under that key (failed:
-//     signature_invalid).
+//  9. signature: the DSSE signature verifies under the key keyid names in the
+//     newest version that names it and took effect no later than provenAt (any
+//     version without provenAt); a version after the proof is never read, and
+//     an older version's key is never read in place of a newer version's absent
+//     or malformed one (failed: signature_invalid).
 //
 // Checks 5 to 9 read the DID document and are not_checked without a
 // resolution fixture; every other check runs on what the inputs allow, so a
@@ -241,10 +244,17 @@ func ibString(value any, what string) (string, error) {
 	return text, nil
 }
 
+// ibReadObject reads one JSON object under the two-rail byte profile
+// (decodeProfiled), the rule the Python reader reads with, so the two refuse
+// the same bytes.
 func ibReadObject(caseDir, name string) (map[string]any, error) {
-	var value any
-	if err := scReadJSON(caseDir, name, &value); err != nil {
-		return nil, err
+	body, err := readIn(caseDir, name)
+	if err != nil {
+		return nil, fmt.Errorf("%s cannot be read: %w", name, err)
+	}
+	value, err := decodeProfiled(body)
+	if err != nil {
+		return nil, fmt.Errorf("%s does not parse: %w", name, err)
 	}
 	return ibObject(value, name)
 }
@@ -314,8 +324,8 @@ func (c *ibCase) loadEnvelope() error {
 	if c.sig, err = ibString(first["sig"], "sig"); err != nil {
 		return err
 	}
-	var value any
-	if err := strictUnmarshal(c.payload, &value); err != nil {
+	value, err := decodeProfiled(c.payload)
+	if err != nil {
 		return fmt.Errorf("the payload does not parse: %w", err)
 	}
 	record, err := ibObject(value, "the payload")
@@ -520,14 +530,31 @@ func (c *ibCase) untilProven() []ibVersion {
 	return out
 }
 
+// signingMethod is the verification method keyid names in the newest version
+// that names it and took effect no later than provenAt (any version when the
+// case states no provenAt). A version after provenAt is an event after the
+// proof, which this corpus does not decide on. The newest such version is the
+// answer even when its key material is absent or malformed: an older version's
+// key is never read in its place.
+func (c *ibCase) signingMethod() map[string]any {
+	for i := len(c.versions) - 1; i >= 0; i-- {
+		v := c.versions[i]
+		if c.provenAt != nil && v.updated.After(*c.provenAt) {
+			continue
+		}
+		if method := ibMethods(v.doc)[c.keyID]; method != nil {
+			return method
+		}
+	}
+	return nil
+}
+
 // signatureVerifies reports whether the DSSE signature verifies under the key
-// keyid names in any version of the signer's document.
+// of signingMethod.
 func (c *ibCase) signatureVerifies() bool {
 	var key ed25519.PublicKey
-	for i := len(c.versions) - 1; i >= 0 && key == nil; i-- {
-		if method := ibMethods(c.versions[i].doc)[c.keyID]; method != nil {
-			key = ibPublicKey(method)
-		}
+	if method := c.signingMethod(); method != nil {
+		key = ibPublicKey(method)
 	}
 	sig, err := decodeCanonical(base64.StdEncoding, c.sig)
 	if key == nil || err != nil {

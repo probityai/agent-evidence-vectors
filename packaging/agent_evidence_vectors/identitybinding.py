@@ -53,8 +53,12 @@ the binding fingerprint of a did:web DID, is ``verified``.
    ``not_checked``, because the span has no end);
 8. ``key_authorized``: the version in effect at signing lists the key under
    ``authentication`` or ``assertionMethod`` (failed: ``key_not_authorized``);
-9. ``signature``: the DSSE signature verifies under that key (failed:
-   ``signature_invalid``).
+9. ``signature``: the DSSE signature verifies under the key ``keyid`` names in
+   the newest version that names it and took effect no later than ``provenAt``
+   (any version without ``provenAt``). A version after the proof is an event
+   this corpus does not decide on, so it is never read; and an older version's
+   key is never read in place of a newer version's absent or malformed one
+   (failed: ``signature_invalid``).
 
 Checks 5 to 9 read the DID document, so without a resolution fixture they are
 ``not_checked``. Every other check runs on what the inputs allow, so a check
@@ -74,7 +78,12 @@ for ``not_established``: the codes of the vocabulary term
 ``evaluation_claim.verification_decision`` (accepted, rejected, indeterminate),
 so one exit code means one verdict across every reader. Input it cannot read
 also exits 2 and prints no decision: neither outcome is a pass or a refutation,
-and the JSON on stdout is what tells them apart.
+and the JSON on stdout is what tells them apart. A fault of the reader itself is
+no decision either, and exits 2 the same way.
+
+Every file is read under the two-rail byte profile
+(:func:`strictjson.loads_profiled`), the rule the Go reader reads with, so the
+two refuse the same bytes.
 """
 
 from __future__ import annotations
@@ -347,8 +356,12 @@ class _Case:
                 if self.signed_at < v.updated <= self.proven_at]
 
     def method(self) -> dict[str, Any] | None:
-        """The verification method keyid names, from any version of the document."""
+        """The verification method keyid names in the newest version that names it and
+        took effect no later than ``provenAt`` (any version without it), even when that
+        method's key is absent or malformed."""
         for version in reversed(self.versions or ()):
+            if self.proven_at is not None and version.updated > self.proven_at:
+                continue
             method = _methods(version.doc).get(self.keyid)
             if method is not None:
                 return method
@@ -377,14 +390,23 @@ def _file_name(value: Any, what: str) -> str:
 
 def _read_json(path: Path, what: str) -> Any:
     try:
-        return strictjson.loads(path.read_bytes())
+        return strictjson.loads_profiled(path.read_bytes())
     except (OSError, ValueError) as exc:
         raise InvalidCase(f"{what} cannot be read: {exc}") from exc
 
 
+def _is_file(path: Path) -> bool:
+    """Whether ``path`` names a file; a name the file system refuses names none, as in Go."""
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
+
 def subject_of(envelope: dict[str, Any]) -> str:
     """The subject DID a DSSE envelope's payload names."""
-    record = _object(strictjson.loads(strictb64.std(envelope["payload"])), "the payload")
+    record = _object(strictjson.loads_profiled(strictb64.std(envelope["payload"])),
+                     "the payload")
     return _text(_object(record.get("subject"), "subject").get("id"), "subject.id")
 
 
@@ -424,7 +446,7 @@ def _load(case_path: Path) -> _Case:
     payload = strictb64.std(_text(envelope.get("payload"), "payload"))
     _text(envelope.get("payloadType"), "payloadType")
     _text(first.get("sig"), "sig")
-    record = _object(strictjson.loads(payload), "the payload")
+    record = _object(strictjson.loads_profiled(payload), "the payload")
     subject = _text(_object(record.get("subject"), "subject").get("id"), "subject.id")
     signed_at = instant(record.get("signedAt"), "signedAt")
     keyid = _text(first.get("keyid"), "keyid")
@@ -435,7 +457,7 @@ def _load(case_path: Path) -> _Case:
     # A DID with no entry does not resolve; an entry that is present must name a
     # file, so a null entry is invalid input in both readers, never "unresolved".
     name = _file_name(resolutions[signer], "resolution") if signer in resolutions else None
-    if name is not None and (base / name).is_file():
+    if name is not None and _is_file(base / name):
         resolution = _object(_read_json(base / name, name), name)
         versions = _versions(resolution, name)
         if "observedAt" in resolution:
@@ -708,6 +730,9 @@ def main(argv: list[str] | None = None) -> int:
             answer = report(Path(args.case))
         except InvalidCase as exc:
             print(f"invalid input: {exc}", file=sys.stderr)
+            return EXIT_INVALID
+        except Exception as exc:  # a reader fault is no decision, never a refutation
+            print(f"no decision, the reader failed: {exc!r}", file=sys.stderr)
             return EXIT_INVALID
         print(json.dumps(answer, sort_keys=True) if args.json else
               f"{answer['decision']} {answer['reason']}")

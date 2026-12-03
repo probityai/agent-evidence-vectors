@@ -45,7 +45,11 @@ A verifier under test takes ``case.json --json``, prints one JSON object carryin
 for ``not_established``: the codes the vocabulary term
 ``evaluation_claim.verification_decision`` gives accepted, rejected and indeterminate, so
 one exit code means one verdict across every reader. Input it cannot read also exits 2,
-with no decision on stdout.
+with no decision on stdout, and so does a fault of the reader itself.
+
+case.json and the block are read under the two-rail byte profile
+(``strictjson.loads_profiled``), the rule the Go reader reads with, so the two refuse the
+same bytes.
 """
 
 from __future__ import annotations
@@ -221,10 +225,16 @@ def _held_block(case_path: Path, case: dict[str, Any]) -> dict[str, Any] | str:
     path = case_path.parent / _file_name(case.get("ownerBlock"))
     if digest is None:
         return "owner_block_not_pinned"
-    if not path.is_file() or _sha(path.read_bytes()) != digest:
+    # A name the file system refuses, or a file it cannot read, holds no block: the
+    # block is unavailable, as the Go reader finds it.
+    try:
+        held = path.read_bytes() if path.is_file() else None
+    except OSError:
+        held = None
+    if held is None or _sha(held) != digest:
         return "owner_block_unavailable"
     try:
-        return _object(strictjson.loads(path.read_bytes()), "the owner block")
+        return _object(strictjson.loads_profiled(held), "the owner block")
     except ValueError as exc:
         raise InvalidCase(f"the owner block cannot be read: {exc}") from exc
 
@@ -239,7 +249,7 @@ def _login_drift(checks: list[dict[str, Any]], at: datetime,
 def judge(case_path: Path) -> dict[str, Any]:
     """The reference reader's decision, reason and per-kind status for one case."""
     try:
-        case = _object(strictjson.loads(case_path.read_bytes()), "case.json")
+        case = _object(strictjson.loads_profiled(case_path.read_bytes()), "case.json")
     except (OSError, ValueError) as exc:
         raise InvalidCase(f"case.json cannot be read: {exc}") from exc
     at, subject, required, pinned, pinned_login = _assessment(case)
@@ -342,6 +352,9 @@ def main(argv: list[str] | None = None) -> int:
             answer = judge(Path(args.case))
         except InvalidCase as exc:
             print(f"invalid input: {exc}", file=sys.stderr)
+            return EXIT_INVALID
+        except Exception as exc:  # a reader fault is no decision, never a refutation
+            print(f"no decision, the reader failed: {exc!r}", file=sys.stderr)
             return EXIT_INVALID
         print(json.dumps(answer, sort_keys=True) if args.json else
               f"{answer['decision']} {answer['reason']}")
