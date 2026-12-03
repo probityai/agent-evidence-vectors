@@ -4240,14 +4240,33 @@ def run_suite(args: argparse.Namespace) -> int:
     args.report_written = report_path
     shown = getattr(args, "report_shown", None) or report_path
     status = _run_exit_status(failures, executed)
-    # The verdict and the report are decided above. Printing the summary is
-    # presentation, so a console that cannot take it (a closed pipe, a code page
-    # that cannot encode a character) must not turn a clean replay into exit 1.
-    try:
-        _run_print_table(report, rows_out, suite_notes, rail_note, shown, report_base)
-    except (OSError, UnicodeError, ValueError) as exc:
-        _say_stderr(f"agent-evidence-vectors: the summary table could not be printed ({type(exc).__name__}: {exc}); the report was written and the exit status is the replay's")
+    _run_print_summary(report, rows_out, suite_notes, rail_note, shown, report_base)
     return status
+
+
+def _run_print_summary(
+    report: dict[str, Any],
+    rows_out: list[dict[str, Any]],
+    suite_notes: list[str],
+    rail_note: str,
+    report_path: str,
+    report_base: str,
+) -> None:
+    """Print the summary table, and report on stderr a console that cannot take it.
+
+    The verdict and the report are decided before this runs. Printing the summary
+    is presentation, so a console that cannot take it (a closed pipe, a code page
+    that cannot encode a character, a report path on another drive) must not turn
+    a clean replay into exit 1.
+    """
+    try:
+        _run_print_table(report, rows_out, suite_notes, rail_note, report_path, report_base)
+    except (OSError, UnicodeError, ValueError) as exc:
+        _say_stderr(
+            "agent-evidence-vectors: the summary table could not be printed "
+            f"({type(exc).__name__}: {exc}); the report was written and the exit "
+            "status is the replay's"
+        )
 
 
 def _run_exit_status(failures: int, executed: int | None) -> int:
