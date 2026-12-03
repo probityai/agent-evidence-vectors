@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
 
 import run_vectors as rail  # noqa: E402
+from agent_evidence_vectors import ed25519key, strictb64  # noqa: E402
 from agent_evidence_vectors import identitybinding as reader  # noqa: E402
 
 SUITE = reader.SUITE
@@ -243,12 +244,52 @@ def wba_identity_point() -> dict[str, Any]:
     return resolution(WBA_IDENTITY, (doc, JAN))
 
 
+def _integer_x() -> tuple[int, bytes]:
+    """The first JSON integer whose 43 decimal digits are unpadded base64url of 32 bytes the
+    key rule accepts, and those bytes. A reader that turns a JWK ``x`` into text reads it as
+    a key; ``x`` is a JSON string (RFC 7517, RFC 8037), so it names no key."""
+    for n in range(10**6):
+        core = str(10**41 + n)
+        for last in "048":
+            try:
+                raw = strictb64.url(core + last)
+            except ValueError:
+                continue
+            if len(raw) == 32 and ed25519key.acceptable(raw):
+                return int(core + last), raw
+    raise ValueError("no integer decodes to a key")
+
+
+INTEGER_X, INTEGER_X_KEY = _integer_x()
+INTEGER_JWK = {"crv": "Ed25519", "kty": "OKP", "x": INTEGER_X}
+
+
+def wba_integer_x() -> tuple[str, dict[str, Any]]:
+    """A did:wba DID whose e1_ segment is the thumbprint of a key whose JWK ``x`` is a JSON
+    integer, and its document: key-1 is the honest binding key, key-2 the integer-x key."""
+    did = f"did:wba:agents.example.com:user:mallory:e1_{reader.jwk_thumbprint(INTEGER_X_KEY)}"
+    doc = wba_document(did, "wba-alice")
+    doc["verificationMethod"].append({"controller": did, "id": f"{did}#key-2",
+                                      "publicKeyJwk": INTEGER_JWK, "type": "Multikey"})
+    doc["authentication"].append(f"{did}#key-2")
+    return did, resolution(did, (doc, JAN))
+
+
+def web_integer_x() -> dict[str, Any]:
+    """Alice's history: key-1 holds an integer ``x`` in January and an ``x`` that decodes to
+    nothing in April, so no key is held at signing or at any version through the proof."""
+    first = with_key1(ALICE_KEY1, INTEGER_JWK)
+    return resolution(WEB_ALICE, (first, JAN),
+                      (with_key1(ALICE_KEY1, {**INTEGER_JWK, "x": "!!"}), APR))
+
+
 def alice_then(updated: str, jwk: dict[str, str] | None) -> dict[str, Any]:
     """Alice's history: key-1 in January, then a version at ``updated`` that keeps key-1
     authorised under the key material ``jwk`` (none when None)."""
     return resolution(WEB_ALICE, (ALICE_KEY1, JAN), (with_key1(ALICE_KEY1, jwk), updated))
 
 
+WBA_INTEGER_X, WBA_INTEGER_X_RESOLUTION = wba_integer_x()
 ALICE_WEB = resolution(WEB_ALICE, (web_document(WEB_ALICE, {"key-1": "web-alice",
                                                              "key-2": "web-alice-invoke"},
                                                 ("key-1",), ("key-2",)), JAN))
@@ -549,6 +590,19 @@ def cases() -> list[Case]:
              "a did:wba path DID whose e1_ segment is the thumbprint of the identity point: "
              "the binding names a key no one holds, so it binds nothing", ANCHORED[MAR],
              {"binding_fingerprint": "failed", "signature": "failed"}),
+        Case("wba-key-integer-x", "wba", envelope(WBA_INTEGER_X, JUL, f"{WBA_INTEGER_X}#key-1",
+                                                   "wba-alice"),
+             {"alice": WBA_INTEGER_X_RESOLUTION}, "rejected", "binding_fingerprint_mismatch",
+             True,
+             "a did:wba path DID whose e1_ segment is the thumbprint of a key written with a JSON "
+             "integer x, beside the honest key that signed: x is a string, so the integer is no "
+             "key and the binding names nothing", ANCHORED[JUL], {"binding_fingerprint": "failed"}),
+        Case("web-key-integer-x-undecodable-before-proof", "web",
+             envelope(WEB_ALICE, MAR, alice1, "web-alice"),
+             {"alice": web_integer_x()}, "rejected", "signature_invalid", False,
+             "key-1 holds a JSON integer x when signed and an x that decodes to nothing in April: "
+             "no key held from signing through the proof, and the signature has no key to verify "
+             "under", JUN, {"signature": "failed"}),
     ]
 
 

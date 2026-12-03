@@ -70,6 +70,9 @@ VALUES: list[Any] = [
     "2026-09-15T13:00:00+00:60", "2026-09-15T12:00:00-00:75", "2026-09-15T12:00:00+23:59",
     # JWK x of the identity point and of the point of order 2: keys no private key holds.
     "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "7P_______________________________________38",
+    # A JSON integer whose 43 digits are base64url of a 32-byte key: x is a string, so a
+    # reader that turns it into text reads a key the other rail refuses.
+    1000000000000000000000000000000000000000000,
 ]
 
 

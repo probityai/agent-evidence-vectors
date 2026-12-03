@@ -1,8 +1,8 @@
 {
-  "corpusDigest": "d7ebd5d299d1591d5a2cf430368149f687ba0c403fba3a0dae610e480b8ceb78",
+  "corpusDigest": "110cad9d8ea93413a5e6b670818079afbdcca8a2b9e31be2a1dc00f63e579441",
   "counts": {
     "not_established": 5,
-    "rejected": 28,
+    "rejected": 30,
     "verified": 10
   },
   "didWbaSource": {
@@ -1169,6 +1169,60 @@
       },
       "id": "wba-key-identity-point",
       "path": "cases/wba-key-identity-point",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "failed",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "wba",
+      "edit": "a did:wba path DID whose e1_ segment is the thumbprint of a key written with a JSON integer x, beside the honest key that signed: x is a string, so the integer is no key and the binding names nothing",
+      "expected": {
+        "decision": "rejected",
+        "reason": "binding_fingerprint_mismatch"
+      },
+      "files": {
+        "case.json": "aa940548a3a7384c05ea33f29797912983dec5b131e4b73ac31d29badcffb84a",
+        "did-alice.json": "4c712a16698a71f3a3e029a3854f52644bec21a7bf2fc14599b97906f2468dbf",
+        "envelope.json": "d4b2facec09e22ff18d07798b3795f990cfd559bbc31eea7e98f36c59285d825"
+      },
+      "id": "wba-key-integer-x",
+      "path": "cases/wba-key-integer-x",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "key-1 holds a JSON integer x when signed and an x that decodes to nothing in April: no key held from signing through the proof, and the signature has no key to verify under",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e",
+        "did-alice.json": "f9b95b4a7cc64298d4681a2a9d9d55eaafc75d0143d0f834a616b027890f5c85",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-integer-x-undecodable-before-proof",
+      "path": "cases/web-key-integer-x-undecodable-before-proof",
       "signatureVerifies": false
     }
   ],

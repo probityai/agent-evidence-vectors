@@ -60,6 +60,11 @@ type bpTable struct {
 		Hex    string `json:"hex"`
 		Accept bool   `json:"accept"`
 	} `json:"ed25519Keys"`
+	JWKKeys []struct {
+		Name   string         `json:"name"`
+		Method map[string]any `json:"method"`
+		Accept bool           `json:"accept"`
+	} `json:"jwkKeys"`
 }
 
 func bpLoad(t *testing.T) bpTable {
@@ -75,7 +80,7 @@ func bpLoad(t *testing.T) bpTable {
 		t.Fatal(err)
 	}
 	if len(table.Documents) == 0 || len(table.Probes) == 0 || len(table.Instants) == 0 ||
-		len(table.Ed25519Keys) == 0 || table.InstantPattern == "" {
+		len(table.Ed25519Keys) == 0 || len(table.JWKKeys) == 0 || table.InstantPattern == "" {
 		t.Fatal("a section of the table is empty, so the rail would hold the readers to nothing")
 	}
 	return table
@@ -292,6 +297,15 @@ func TestReaderByteProfileEd25519Keys(t *testing.T) {
 		}
 		if got := ed25519KeyAcceptable(key); got != row.Accept {
 			t.Errorf("%s: accepted %t, the table states %t", row.Name, got, row.Accept)
+		}
+	}
+}
+
+// A JWK x is a JSON string: any other value names no key, as the table states.
+func TestReaderByteProfileJWKKeys(t *testing.T) {
+	for _, row := range bpLoad(t).JWKKeys {
+		if got := ibPublicKey(row.Method) != nil; got != row.Accept {
+			t.Errorf("%s: names a key %t, the table states %t", row.Name, got, row.Accept)
 		}
 	}
 }

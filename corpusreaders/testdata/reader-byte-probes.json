@@ -90,6 +90,17 @@
     {"name": "31 bytes", "hex": "8fe5a608fe5cdf6d6434a2f5f0213ec0ccfdb030f2dabadfb9058c967d4c97", "accept": false},
     {"name": "33 bytes", "hex": "8fe5a608fe5cdf6d6434a2f5f0213ec0ccfdb030f2dabadfb9058c967d4c979700", "accept": false}
   ],
+  "jwkKeys": [
+    {"name": "JWK x as a string: the key", "method": {"publicKeyJwk": {"crv": "Ed25519", "kty": "OKP", "x": "X-cItgw-q6ZYaphoP3RtckzQZwE5a_yHhoJIhbVT_q0"}}, "accept": true},
+    {"name": "JWK x as the JSON integer 1000000000000000000000000000000000000000000", "method": {"publicKeyJwk": {"crv": "Ed25519", "kty": "OKP", "x": 1000000000000000000000000000000000000000000}}, "accept": false},
+    {"name": "JWK x as the string of those digits, which is base64url of 32 bytes", "method": {"publicKeyJwk": {"crv": "Ed25519", "kty": "OKP", "x": "1000000000000000000000000000000000000000000"}}, "accept": true},
+    {"name": "JWK x as a JSON number 1.0", "method": {"publicKeyJwk": {"crv": "Ed25519", "kty": "OKP", "x": 1.0}}, "accept": false},
+    {"name": "JWK x as true", "method": {"publicKeyJwk": {"crv": "Ed25519", "kty": "OKP", "x": true}}, "accept": false},
+    {"name": "JWK x as null", "method": {"publicKeyJwk": {"crv": "Ed25519", "kty": "OKP", "x": null}}, "accept": false},
+    {"name": "JWK x as an array holding the string", "method": {"publicKeyJwk": {"crv": "Ed25519", "kty": "OKP", "x": ["X-cItgw-q6ZYaphoP3RtckzQZwE5a_yHhoJIhbVT_q0"]}}, "accept": false},
+    {"name": "JWK x as an object", "method": {"publicKeyJwk": {"crv": "Ed25519", "kty": "OKP", "x": {"v": "X-cItgw-q6ZYaphoP3RtckzQZwE5a_yHhoJIhbVT_q0"}}}, "accept": false},
+    {"name": "JWK with no x", "method": {"publicKeyJwk": {"crv": "Ed25519", "kty": "OKP"}}, "accept": false}
+  ],
   "documents": [
     {"name": "plain object", "bytes": ["{\"a\": [1, 2.5, \"x\"]}"], "accept": true},
     {"name": "UTF-8 byte order mark", "bytes": [{"hex": "efbbbf"}, "{}"], "accept": false},
@@ -345,6 +356,8 @@
     {"name": "history: key replaced one microsecond after provenAt", "suite": "agent-did-identity-binding/v1", "base": "web-key-replaced-at-proof", "edits": [{"op": "replace", "file": "did-alice.json", "old": "\"updated\": \"2026-03-10T12:01:00Z\"", "new": ["\"updated\": \"2026-03-10T13:01:00.000001+01:00\""]}], "expect": "verified/subject_bound"},
     {"name": "document: one method id defined twice, embedded under authentication", "suite": "agent-did-identity-binding/v1", "base": "web-verified", "edits": [{"op": "replace", "file": "did-alice.json", "old": "\"authentication\": [\n          \"did:web:agents.example.com:alice#key-1\"\n        ]", "new": ["\"authentication\": [{\"controller\": \"did:web:agents.example.com:alice\", \"id\": \"did:web:agents.example.com:alice#key-1\", \"publicKeyJwk\": {\"crv\": \"Ed25519\", \"kty\": \"OKP\", \"x\": \"X-cItgw-q6ZYaphoP3RtckzQZwE5a_yHhoJIhbVT_q0\"}, \"type\": \"JsonWebKey\"}]"]}], "expect": "invalid"},
     {"name": "document: one method id defined twice, once as a relative id", "suite": "agent-did-identity-binding/v1", "base": "web-verified", "edits": [{"op": "replace", "file": "did-alice.json", "old": "\"authentication\": [\n          \"did:web:agents.example.com:alice#key-1\"\n        ]", "new": ["\"authentication\": [{\"controller\": \"did:web:agents.example.com:alice\", \"id\": \"#key-1\", \"publicKeyJwk\": {\"crv\": \"Ed25519\", \"kty\": \"OKP\", \"x\": \"X-cItgw-q6ZYaphoP3RtckzQZwE5a_yHhoJIhbVT_q0\"}, \"type\": \"JsonWebKey\"}]"]}], "expect": "invalid"},
-    {"name": "document: an embedded method under its own id", "suite": "agent-did-identity-binding/v1", "base": "web-verified", "edits": [{"op": "replace", "file": "did-alice.json", "old": "\"authentication\": [\n          \"did:web:agents.example.com:alice#key-1\"\n        ]", "new": ["\"authentication\": [{\"controller\": \"did:web:agents.example.com:alice\", \"id\": \"#key-9\", \"publicKeyJwk\": {\"crv\": \"Ed25519\", \"kty\": \"OKP\", \"x\": \"X-cItgw-q6ZYaphoP3RtckzQZwE5a_yHhoJIhbVT_q0\"}, \"type\": \"JsonWebKey\"}]"]}], "expect": "verified/subject_bound"}
+    {"name": "document: an embedded method under its own id", "suite": "agent-did-identity-binding/v1", "base": "web-verified", "edits": [{"op": "replace", "file": "did-alice.json", "old": "\"authentication\": [\n          \"did:web:agents.example.com:alice#key-1\"\n        ]", "new": ["\"authentication\": [{\"controller\": \"did:web:agents.example.com:alice\", \"id\": \"#key-9\", \"publicKeyJwk\": {\"crv\": \"Ed25519\", \"kty\": \"OKP\", \"x\": \"X-cItgw-q6ZYaphoP3RtckzQZwE5a_yHhoJIhbVT_q0\"}, \"type\": \"JsonWebKey\"}]"]}], "expect": "verified/subject_bound"},
+    {"name": "ib wba fingerprint key with integer x", "suite": "agent-did-identity-binding/v1", "base": "wba-key-integer-x", "edits": [], "expect": "rejected/binding_fingerprint_mismatch"},
+    {"name": "ib key-1 integer x at signing, undecodable before proof", "suite": "agent-did-identity-binding/v1", "base": "web-key-integer-x-undecodable-before-proof", "edits": [], "expect": "rejected/signature_invalid"}
   ]
 }

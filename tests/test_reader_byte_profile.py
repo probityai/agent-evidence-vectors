@@ -202,7 +202,7 @@ def _cap_memory() -> None:
 
 def test_every_section_of_the_table_holds_rows() -> None:
     """A section that is missing or empty would hold the readers to nothing."""
-    for section in ("documents", "probes", "instants", "ed25519Keys"):
+    for section in ("documents", "probes", "instants", "ed25519Keys", "jwkKeys"):
         assert TABLE[section], section
     assert TABLE["instantPattern"]
 
@@ -226,6 +226,26 @@ def test_each_instant_parses_as_the_table_states(row: dict[str, Any]) -> None:
 @pytest.mark.parametrize("row", TABLE["ed25519Keys"], ids=lambda r: r["name"])
 def test_each_key_is_accepted_as_the_table_states(row: dict[str, Any]) -> None:
     assert ed25519key.acceptable(bytes.fromhex(row["hex"])) is row["accept"]
+
+
+@pytest.mark.parametrize("row", TABLE["jwkKeys"], ids=lambda r: r["name"])
+def test_each_jwk_names_a_key_as_the_table_states(row: dict[str, Any]) -> None:
+    """A JWK x is a JSON string: any other value names no key, on both rails."""
+    assert (identitybinding.public_key(row["method"]) is not None) is row["accept"]
+
+
+@pytest.mark.parametrize("kid", [1, 1.5, True, ["a"], {"a": 1}])
+def test_a_receipt_key_set_kid_that_is_not_a_string_is_refused(
+        kid: object, tmp_path: Path) -> None:
+    """The key-set reader never turns a kid into text, as the Go reader refuses it."""
+    from agent_evidence_vectors import receiptsignature
+    body = json.dumps({"keys": [{"kid": kid, "x": "AA"}]}).encode()
+    (tmp_path / "keys.json").write_bytes(body)
+    corpus = receiptsignature._Corpus(str(tmp_path), {})
+    keys = corpus._load_keys(
+        {"file": "keys.json", "sha256": hashlib.sha256(body).hexdigest()}, "windowed")
+    assert keys == {}
+    assert any("does not parse" in f for f in corpus.findings), corpus.findings
 
 
 def test_a_regular_file_and_a_link_to_one_are_read(tmp_path: Path) -> None:
