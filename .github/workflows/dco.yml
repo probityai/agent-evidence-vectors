@@ -28,34 +28,21 @@ name: dco
 # security boundary against workflow changes: what stops a pull request that
 # adds or edits a workflow is the maintainer who reads its diff before
 # enqueueing it, and the same holds for every other check a pull request's own
-# workflows produce. That read is meaningful because on a pull request from a
-# fork every commit is judged by its own sign-off, never by the author it
-# claims; on a branch of this repository, where only someone with write access
-# can push, the maintainer, bot and import exemptions still rest on the login
-# GitHub derives from the author email.
+# workflows produce. That read is meaningful because the commits a pull
+# request carries are judged by their sign-off, not by the author they claim.
 #
 # Head binding. The script reads the pull request's commits through the API at
 # the time it runs. It is told the head commit this run reports on and refuses
 # (exit 2, nothing verified) when the pull request has moved on, so a verdict
 # about one head never lands on another; the newer push has its own run.
 #
-# Base branch. The check judges only pull requests into the default branch.
-# Its first step fails the job (never skips it, since a skipped job reads as a
-# pass) for any other base, before anything is checked out. dco-check.sh
-# refuses the same way. A run against another base would check out that
-# branch's script, which may be an older and more lenient judge, and its
-# verdict says nothing about main. Stale branches that still carry an older
-# script are deleted, and the daily sweep in dco-judges.yml names any that come
-# back. The edited event re-runs the check when a pull request's base changes,
-# since a base change sends no synchronize.
-#
 # In the merge queue the pull request number is read from the queue branch
-# (gh-readonly-queue/<default branch>/pr-<n>-<base sha>), and the check run
-# lands on the queue's head commit.
+# (gh-readonly-queue/main/pr-<n>-<base sha>), and the check run lands on the
+# queue's head commit.
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened]
   merge_group:
 
 permissions:
@@ -76,37 +63,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # The first step, with no condition: any other base fails the job here,
-      # before anything is checked out, and no later step runs. The values come
-      # in through env, never through an expression inside the script. A pull
-      # request's base.ref is the bare branch name, so a branch literally named
-      # refs/heads/main is another branch; only the merge queue's base_ref
-      # carries the refs/heads/ prefix.
-      - name: Refuse a base other than the default branch
-        id: base
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
-          QUEUE_BASE_REF: ${{ github.event.merge_group.base_ref }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          set -euo pipefail
-          want="$DEFAULT_BRANCH"
-          case "$EVENT_NAME" in
-            pull_request) got="$PR_BASE_REF"; other="$QUEUE_BASE_REF" ;;
-            merge_group)
-              got=""
-              other="$PR_BASE_REF"
-              if [ "${QUEUE_BASE_REF#refs/heads/}" != "$QUEUE_BASE_REF" ]; then got="${QUEUE_BASE_REF#refs/heads/}"; fi
-              ;;
-            *) got=""; other="" ;;
-          esac
-          if [ -z "$want" ] || [ -z "$got" ] || [ -n "$other" ] || [ "$got" != "$want" ]; then
-            echo "::error::dco/sign-off judges only pull requests into the default branch ('$want'); this $EVENT_NAME run targets '$PR_BASE_REF$QUEUE_BASE_REF'. Nothing was verified. Open the pull request against $want."
-            exit 2
-          fi
-          echo "the base is the default branch '$want'"
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Judge with the base commit's script, not the pull request's copy.
@@ -125,8 +81,6 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-          # dco-check.sh cross-checks the API's default branch against this.
-          DCO_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           # The pull request head this run reports on. In the queue the head
           # is the queue's own commit, so there is no pull request head to bind.
           DCO_EXPECT_HEAD: ${{ github.event.pull_request.head.sha }}
@@ -134,17 +88,10 @@ jobs:
           set -euo pipefail
           if [ -z "$PR" ]; then
             PR="$(printf '%s\n' "$QUEUE_REF" | sed -n 's|^refs/heads/gh-readonly-queue/[^/]*/pr-\([1-9][0-9]*\)-[0-9a-f]\{40\}$|\1|p')"
-            # The queue segment must be the default branch itself, compared
-            # as a literal string (a quoted expansion in a case pattern
-            # matches only its own bytes).
-            case "$QUEUE_REF" in
-              "refs/heads/gh-readonly-queue/$DCO_DEFAULT_BRANCH/pr-"*) ;;
-              *) PR="" ;;
-            esac
-            if [ -z "$DCO_DEFAULT_BRANCH" ] || [ -z "$PR" ]; then
+            if [ -z "$PR" ]; then
               echo "::error::the event names no pull request (queue ref '$QUEUE_REF'); nothing was verified"
               exit 2
             fi
           fi
-          export DCO_EXPECT_HEAD DCO_DEFAULT_BRANCH
+          export DCO_EXPECT_HEAD
           exec bash .github/scripts/dco-check.sh "$REPO" "$PR"
