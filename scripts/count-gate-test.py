@@ -45,6 +45,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GATE = REPO_ROOT / "scripts" / "count-gate.py"
+CACHE_ENV = "COUNT_CENSUS_CACHE"
 
 Mutation = Callable[[Path], None]
 Case = tuple[str, Mutation, tuple[str, ...]]
@@ -1454,6 +1455,15 @@ def main() -> int:
         template = tmp / "template"
         template.mkdir()
         stage(template)
+        # Every case reads a tree that differs from the template in one file, and masking and
+        # tokenizing the rest was most of a case's 22 seconds. The census keeps what it computes
+        # from a file's bytes in this directory (scripts/countcensus.py, CACHE_ENV, named by the
+        # bytes and the masks, so an edited file is never served a stale result); one run on the
+        # template fills it before the cases start, so no two of them fill it at once.
+        os.environ[CACHE_ENV] = str(tmp / "census-cache")
+        primed, output = run(template)
+        if primed != 0:
+            raise SystemExit(f"the gate refuses the staged tree it is about to mutate:\n{output}")
         # Every case is submitted, and every result is collected in submission
         # order, so the report reads the same as the serial run did. A case that
         # raises (a rig that no longer matches its file) re-raises here when its
