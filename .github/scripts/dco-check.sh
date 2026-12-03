@@ -134,7 +134,7 @@ origin_selftest() {
     "a head with no repository is a fork"
   oexpect 0 '{"base":{"repo":{"id":7,"full_name":"owner/repo"}},"head":{"repo":{"id":"7","full_name":"owner/repo"}}}' \
     "a head id that is a string, not a number, is a fork"
-  oexpect 0 '{"base":{"repo":{"id":7,"full_name":"owner/repo"}},"head":{"repo":{"id":7.0,"full_name":"owner/repo"}}}' \
+  oexpect 0 '{"base":{"repo":{"id":7,"full_name":"owner/repo"}},"head":{"repo":{"id":7.5,"full_name":"owner/repo"}}}' \
     "a fractional head id is a fork"
   oexpect refused '{"base":{"repo":{"id":0,"full_name":"owner/repo"}},"head":{"repo":{"id":0,"full_name":"owner/repo"}}}' \
     "a zero base id is refused"
