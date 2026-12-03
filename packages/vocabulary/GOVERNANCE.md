@@ -64,6 +64,16 @@ the exact defect a listing must not carry under the rule above. Nobody had filed
 Demoting those six is the evidence, and the current state is not. A rule that has never had to move
 against the person who wrote it has not yet been tested.
 
+## Reverting a merge that skipped a step
+
+When a change reaches `main` and a step this document requires was not run on it (the evidence check
+on a crosswalk, a reviewer free of a declared interest, the agreement of another party whose term or
+filing the change alters), the maintainer who merged it reverts the merge. The revert goes in as its
+own commit, and a comment on the original pull request names the step that was skipped and links the
+revert. The change then comes back through the process like any other. A revert of this kind says
+nothing about whether the change was right, only that it arrived without the step, and it applies to
+the founding maintainer's merges first.
+
 ## Convergence and review
 
 A proposal that asks more than one party to agree names a date by which it
