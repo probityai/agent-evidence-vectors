@@ -114,6 +114,11 @@ def queue_path_cases() -> None:
     refused = [
         "  t:\n    runs-on: macos-latest\n    steps: []\n",
         matrix_job("[ubuntu-24.04, macos-15]"),
+        "  t:\n    runs-on: macOS-latest\n    steps: []\n",
+        matrix_job("[MacOS-15]"),
+        # a nested matrix key, which the expansion does not fill
+        "  t:\n    runs-on: ${{ matrix.p.os }}\n    strategy:\n      matrix:\n"
+        "        p: [{os: macos-15}]\n    steps: []\n",
         matrix_job("[ubuntu-24.04]", "[{os: macos-15}]"),
         # the pull-request-only choice this rule replaces: the full list on a merge group
         matrix_job(choice(when(PR, LINUX), f"'{BOTH}'")),

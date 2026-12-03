@@ -188,7 +188,8 @@ def asks_macos(job: dict[str, Any]) -> bool:
     matrix = strategy.get("matrix") if isinstance(strategy, dict) else strategy
     matrix = queue_value(matrix)
     runs_on = str(queue_value(job.get("runs-on", "")))
-    if "macos" in runs_on:
+    # Runner labels are not case sensitive.
+    if "macos" in runs_on.lower():
         return True
     keys = MATRIX_REF.findall(runs_on)
     # A runner taken from a matrix this cannot expand is judged by the whole text
@@ -197,8 +198,15 @@ def asks_macos(job: dict[str, Any]) -> bool:
         isinstance(matrix, dict) and any(isinstance(matrix.get(k), str) for k in (*keys, "include"))
     )
     if opaque:
-        return "macos" in f"{matrix} {runs_on}"
-    return any("macos" in runner_label(runs_on, combo) for combo in expand_matrix(matrix))
+        return "macos" in f"{matrix} {runs_on}".lower()
+    for combo in expand_matrix(matrix):
+        label = runner_label(runs_on, combo).lower()
+        # A reference left unfilled (a nested matrix key, an input, an output) is
+        # judged by everything the job says it could come from.
+        unfilled = not label or "${{" in label
+        if "macos" in label or (unfilled and "macos" in f"{job} {matrix}".lower()):
+            return True
+    return False
 
 
 def queue_macos(docs: dict[str, dict[str, Any]], root: str) -> list[str]:
