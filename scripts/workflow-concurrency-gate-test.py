@@ -3,14 +3,23 @@
 
 from __future__ import annotations
 
+import importlib.util
+import json
+import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+import yaml
+
 HERE = Path(__file__).resolve().parent
 GATE = HERE / "workflow-concurrency-gate.py"
 REPO_WORKFLOWS = HERE.parent / ".github" / "workflows"
+_spec = importlib.util.spec_from_file_location("gate", GATE)
+assert _spec is not None and _spec.loader is not None
+GATE_MODULE = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(GATE_MODULE)
 
 GOOD = """name: x
 on:
@@ -110,50 +119,183 @@ def when(condition: str, value: str) -> str:
     return f"{condition} && '{value}'"
 
 
+MACOS_FINDING = "b.yml: job t asks for macOS"
+UNVERIFIED_FINDING = "b.yml: job t runner on a merge group or a push to main is not verified"
+
+
+def expect(files: dict[str, str], finding: str | None, label: str) -> None:
+    """The gate's verdict on `files`: refused with `finding`, or admitted when None."""
+    r = fixture(files)
+    if finding is None:
+        assert r.returncode == 0, label + "\n" + r.stdout
+    else:
+        assert r.returncode == 1 and finding in r.stdout, label + "\n" + r.stdout
+
+
+def step_job(runs_on: str, extra: str = "") -> str:
+    return f"  t:\n{extra}    runs-on: {runs_on}\n    steps: []\n"
+
+
 def queue_path_cases() -> None:
-    refused = [
-        "  t:\n    runs-on: macos-latest\n    steps: []\n",
+    asks = [
+        step_job("macos-latest"),
         matrix_job("[ubuntu-24.04, macos-15]"),
-        "  t:\n    runs-on: macOS-latest\n    steps: []\n",
+        step_job("macOS-latest"),
         matrix_job("[MacOS-15]"),
-        # a nested matrix key, which the expansion does not fill
-        "  t:\n    runs-on: ${{ matrix.p.os }}\n    strategy:\n      matrix:\n"
-        "        p: [{os: macos-15}]\n    steps: []\n",
+        step_job("[self-hosted, macOS]"),
         matrix_job("[ubuntu-24.04]", "[{os: macos-15}]"),
         # the pull-request-only choice this rule replaces: the full list on a merge group
         matrix_job(choice(when(PR, LINUX), f"'{BOTH}'")),
-        # the arms swapped, an unknown condition, a narrower one and another shape
+        # the arms swapped
         matrix_job(choice(when(QUEUE, BOTH), f"'{LINUX}'")),
+        matrix_job("[ubuntu-24.04]", choice(when(PR, "[]"), f"'{MAC_ROW}'")),
+        # A job that runs only on a schedule never reaches the queue, but its `if` is
+        # not read: refusing it is strict, never unsafe. Gate it out of ci.yml instead.
+        step_job("macos-15", "    if: github.event_name == 'schedule'\n"),
+    ]
+    for job in asks:
+        expect({**base(), **called(job)}, MACOS_FINDING, job)
+    # Every runner this gate cannot read is refused as not verified, whatever it names.
+    unverified = [
+        # a nested matrix key, which the expansion does not fill
+        "  t:\n    runs-on: ${{ matrix.p.os }}\n    strategy:\n      matrix:\n"
+        "        p: [{os: macos-15}]\n    steps: []\n",
+        # an unknown condition, a narrower one, and another shape
         matrix_job(choice(when("github.actor == 'x'", LINUX), f"'{BOTH}'")),
         matrix_job(choice(when("github.event_name == 'merge_group'", LINUX), f"'{BOTH}'")),
         matrix_job(choice(when(QUEUE + " && github.actor == 'x'", LINUX), f"'{BOTH}'")),
-        matrix_job("${{ fromJSON(needs.x.outputs.macos) }}"),
         # no parentheses: && binds tighter than ||, so a merge group gets `true`, not a list
         matrix_job(choice(when(QUEUE[1:-1], LINUX), f"'{BOTH}'")),
-        matrix_job("[ubuntu-24.04]", choice(when(PR, "[]"), f"'{MAC_ROW}'")),
+        # a job output, with and without a telling name
+        matrix_job("${{ fromJSON(needs.x.outputs.macos) }}"),
+        matrix_job("${{ fromJSON(needs.changes.outputs.oses) }}"),
+        # an empty-string arm: not JSON, so nothing is known
+        matrix_job(choice(when(QUEUE, ""), f"'{BOTH}'")),
+        # a variable, format() and a runner group
+        step_job("${{ vars.MAC_RUNNER }}"),
+        step_job("${{ format('mac{0}', 'os-15') }}"),
+        step_job("{group: mac-pool}"),
+        step_job("${{ matrix.os }}"),
+        # an include GitHub builds at run time
+        matrix_job("[ubuntu-24.04]", "${{ fromJSON(needs.x.outputs.rows) }}"),
+        # a whole strategy written as an expression
+        "  t:\n    runs-on: ${{ matrix.os }}\n    strategy: ${{ fromJSON(needs.x.outputs.s) }}\n"
+        "    steps: []\n",
     ]
-    for job in refused:
-        r = fixture({**base(), **called(job)})
-        assert r.returncode == 1 and "b.yml: job t asks for macOS" in r.stdout, job + r.stdout
+    for job in unverified:
+        expect({**base(), **called(job)}, UNVERIFIED_FINDING, job)
     admitted = [
         matrix_job(choice(when(QUEUE, LINUX), f"'{BOTH}'")),
         matrix_job(choice(when(PR, LINUX), when(QUEUE, LINUX), f"'{BOTH}'")),
         matrix_job("[ubuntu-24.04]", choice(when(QUEUE, "[]"), f"'{MAC_ROW}'")),
+        # an exclude on the queue path can only remove legs
+        matrix_job("[ubuntu-24.04, macos-15]").replace(
+            "    steps: []\n",
+            "        exclude: " + choice(when(QUEUE, MAC_ROW), "'[]'") + "\n    steps: []\n",
+        ),
+        # a plain label list and a label built from two literal axes
+        step_job("[self-hosted, linux]"),
+        "  t:\n    runs-on: ubuntu-${{ matrix.v }}\n    strategy:\n      matrix:\n"
+        "        v: ['24.04', 24.04-arm]\n    steps: []\n",
     ]
     for job in admitted:
-        r = fixture({**base(), **called(job)})
-        assert r.returncode == 0, job + r.stdout
+        expect({**base(), **called(job)}, None, job)
     # include-only matrices: every entry is its own job, so a later macOS one counts
     only_include = (
         "  t:\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n"
         "        include: [{os: ubuntu-24.04}, {os: macos-15}]\n    steps: []\n"
     )
-    r = fixture({**base(), **called(only_include)})
-    assert r.returncode == 1 and "b.yml: job t asks for macOS" in r.stdout, r.stdout
+    expect({**base(), **called(only_include)}, MACOS_FINDING, only_include)
     missing = {**base(), **called("  t:\n    runs-on: x\n")}
     del missing["b.yml"]
-    r = fixture(missing)
-    assert r.returncode == 1 and "not verified" in r.stdout, r.stdout
+    expect(missing, "b.yml: called on the queue path and not found, so not verified", "missing")
+    # A called workflow that takes its runner from the caller's `with:` is not read
+    # through the call, so the input in its runs-on is refused, whatever the caller passes.
+    by_input = {
+        "b.yml": "on: {workflow_call: {inputs: {os: {type: string}}}}\njobs:\n"
+        + step_job("${{ inputs.os }}"),
+    }
+    top = called("  t:\n    runs-on: x\n    steps: []\n")
+    call = "uses: ./.github/workflows/b.yml\n"
+    top["a.yml"] = top["a.yml"].replace(call, call + "    with: {os: macos-15}\n")
+    expect({**base(), **top, **by_input}, UNVERIFIED_FINDING, "inputs runner")
+    # A reusable workflow at a full path, ours or not, is not the file read here.
+    for uses in (
+        "probityai/agent-evidence-vectors/.github/workflows/b.yml@main",
+        "./.github/workflows/sub/b.yml",
+        "./other/b.yml",
+    ):
+        files = called("  t:\n    runs-on: x\n    steps: []\n")
+        files["a.yml"] = files["a.yml"].replace("./.github/workflows/b.yml", uses)
+        expect({**base(), **files}, f"a.yml: job a calls '{uses}', which this gate cannot read",
+               uses)
+
+
+def release_tests_cases() -> None:
+    """With macOS off the queue path, the release is where a macOS wheel is first tested:
+    the wheel tests are one workflow, called by the crate's checks and by release.yml,
+    and the PyPI publish of the binding needs them."""
+    release = yaml.safe_load((REPO_WORKFLOWS / "release.yml").read_text(encoding="utf-8"))
+    test_wf = "./.github/workflows/jcs-admit-python-test.yml"
+    testers = [k for k, j in release["jobs"].items() if j.get("uses") == test_wf]
+    assert testers, "release.yml does not call the wheel tests"
+    needs = release["jobs"]["publish-jcs-admit-python"]["needs"]
+    assert set(testers) <= set(needs), needs
+    crate = yaml.safe_load((REPO_WORKFLOWS / "crate-jcs-admit.yml").read_text(encoding="utf-8"))
+    assert crate["jobs"]["python-wheel-test"]["uses"] == test_wf
+    tests_path = REPO_WORKFLOWS / "jcs-admit-python-test.yml"
+    tests = yaml.safe_load(tests_path.read_text(encoding="utf-8"))
+    full = GATE_MODULE.CHOICE.fullmatch(
+        tests["jobs"]["python-wheel-test"]["strategy"]["matrix"]["include"]
+    )
+    assert full is not None and '"wheel":"macos-aarch64"' in full.group(1).rsplit("||", 1)[-1]
+
+
+def judge_step(env_name: str = "NEEDS", run: str | None = None) -> str:
+    body = (run if run is not None else GATE_MODULE.JUDGE).rstrip("\n").split("\n")
+    return (
+        "  ok:\n    if: always()\n    needs: [go, python]\n    runs-on: x\n    steps:\n"
+        f"      - env:\n          {env_name}: ${{{{ toJSON(needs) }}}}\n        run: |\n"
+        + "".join(f"          {line}\n" for line in body)
+    )
+
+
+def judge_cases() -> None:
+    """Rule 7, and the judge itself run on every result GitHub can report."""
+    head = GOOD.split("jobs:")[0] + "jobs:\n" + jobs("go", "python").split("jobs:\n")[1]
+    expect({**base(), "j.yml": head + judge_step()}, None, "the one judge")
+    denylist = GATE_MODULE.JUDGE.replace(
+        'not in ("success", "skipped")', 'in ("failure", "cancelled")'
+    )
+    finding = "j.yml: job ok reads toJSON(needs) and does not judge it with the one allowlist judge"
+    expect({**base(), "j.yml": head + judge_step(run=denylist)}, finding, "denylist judge")
+    expect({**base(), "j.yml": head + judge_step(env_name="RESULTS")}, finding, "renamed env")
+    wildcard = (
+        "  ok:\n    if: ${{ always() && !contains(needs.*.result, 'failure') }}\n"
+        "    needs: [go, python]\n    runs-on: x\n    steps: []\n"
+    )
+    expect({**base(), "j.yml": head + wildcard}, "j.yml: job ok judges needs.*.result", "wildcard")
+    # The judge every aggregator runs, taken from the real workflows and executed.
+    for wf, job in (("ci.yml", "ci-ok"), ("parts.yml", "ci-ok")):
+        doc = yaml.safe_load((REPO_WORKFLOWS / wf).read_text(encoding="utf-8"))
+        runs = [s["run"] for s in doc["jobs"][job]["steps"] if "run" in s]
+        assert runs == [GATE_MODULE.JUDGE], (wf, runs)
+    for results, passes in (
+        (["success", "skipped"], True),
+        (["success"], True),
+        (["skipped"], True),
+        (["success", "failure"], False),
+        (["cancelled"], False),
+        (["abandoned"], False),
+        (["success", "some result nobody listed"], False),
+    ):
+        needs = {f"j{i}": {"result": r, "outputs": {}} for i, r in enumerate(results)}
+        done = subprocess.run(
+            ["bash", "-c", GATE_MODULE.JUDGE],
+            env={**os.environ, "NEEDS": json.dumps(needs)},
+            capture_output=True, text=True, check=False,
+        )
+        assert (done.returncode == 0) is passes, (results, done.stdout, done.stderr)
 
 
 def main() -> int:
@@ -226,6 +368,8 @@ def main() -> int:
     r = fixture({**base(), "mac.yml": head + bare})
     assert r.returncode == 1 and "mac.yml: 6 macOS jobs in one run" in r.stdout, r.stdout
     queue_path_cases()
+    judge_cases()
+    release_tests_cases()
     assert fixture({}).returncode == 2
     print("workflow-concurrency-gate-test: ok")
     return 0

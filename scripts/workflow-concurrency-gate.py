@@ -32,8 +32,17 @@ Rules, each a refusal:
      with as few as four macOS jobs asked for, and ci-ok failed on main and in
      the queue with no fault in the code. macOS runs on the nightly run, tags and
      releases. A runner list written as an expression is read only in the form
-     `fromJSON(<condition> && '<json>' || ... || '<json>')`; any other expression
-     that can name macOS counts as macOS.
+     `fromJSON(<condition> && '<json>' || ... || '<json>')`. The rule fails
+     closed: a job passes only when every runner it can get on that path is a
+     plain label that is not macOS. A runner from any other expression (an
+     input, a variable, a job output, format(), a nested matrix key, an include
+     built at run time), a runner group, or a job-level `uses:` that is not a
+     workflow file of this repository is refused as not verified.
+  7. Every job that judges `toJSON(needs)` runs the one judge, JUDGE below, which
+     passes only success and skipped. Measured 2026-12-03: ci-ok's judge refused
+     only failure and cancelled, a reusable workflow whose macOS runners were
+     never acquired reported "abandoned", and a batch merged with the wheel
+     tests of a crate never run (run 47182044438).
 
 Exit 0 when the set is sound, 1 on a finding, 2 when a file could not be read.
 Usage: python3 scripts/workflow-concurrency-gate.py [--workflows DIR]
@@ -184,35 +193,82 @@ def queue_value(value: Any) -> Any:
         at = literal.end()
 
 
-def asks_macos(job: dict[str, Any]) -> bool:
-    """Whether a job can ask for a macOS runner on the queue path."""
+# A runner label this gate can read: plain text, no expression left in it.
+PLAIN_LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+MACOS = "macos"
+NOT_VERIFIED = "not verified"
+# The one form a job-level `uses:` may take for the gate to follow it.
+LOCAL_WORKFLOW = re.compile(r"\./\.github/workflows/([A-Za-z0-9._-]+\.ya?ml)")
+
+
+def queue_combos(matrix: Any, wanted: list[str]) -> tuple[list[dict[str, Any]], str | None]:
+    """The matrix legs that fill `wanted`, or why they cannot be known."""
+    keys = {k for w in wanted for k in MATRIX_REF.findall(w)}
+    if not keys:
+        return [{}], None
+    if not isinstance(matrix, dict):
+        return [], f"its runner comes from the matrix {matrix!r}, which is not literal"
+    for key in sorted(keys | {"include"}):
+        value = matrix.get(key)
+        if isinstance(value, str):
+            return [], f"matrix {key} is the expression {value!r}"
+    return expand_matrix(matrix), None
+
+
+def queue_runners(job: dict[str, Any]) -> tuple[list[str], str | None]:
+    """The runner labels a job asks for on the queue path, or why they are unknown.
+
+    FAIL CLOSED. A label counts as known only when it is plain text after the
+    queue-path choice is taken and every `${{ matrix.<key> }}` is filled from a
+    literal matrix. Any other expression (an input, a variable, a job output,
+    format(), a nested matrix key, an include GitHub builds at run time) could
+    name macOS, so it is returned as the reason the job is not verified, never
+    read as "not macOS". An exclude written as an expression can only remove
+    legs, so the literal axes still bound what runs.
+    """
     strategy = job.get("strategy")
-    matrix = strategy.get("matrix") if isinstance(strategy, dict) else strategy
-    matrix = queue_value(matrix)
-    runs_on = str(queue_value(job.get("runs-on", "")))
+    if strategy is not None and not isinstance(strategy, dict):
+        return [], f"its strategy is the expression {strategy!r}"
+    runs_on = queue_value(job.get("runs-on"))
+    if isinstance(runs_on, str):
+        wanted = [runs_on]
+    elif isinstance(runs_on, list) and all(isinstance(v, str) for v in runs_on):
+        wanted = list(runs_on)
+    else:
+        return [], f"runs-on is {runs_on!r}, not a label or a list of labels"
+    combos, unknown = queue_combos(queue_value((strategy or {}).get("matrix")), wanted)
+    if unknown is not None:
+        return [], unknown
+    labels: list[str] = []
+    for combo in combos:
+        for w in wanted:
+            values = {k: combo.get(k) for k in MATRIX_REF.findall(w)}
+            unfilled = [k for k, v in values.items() if not isinstance(v, (str, int, float))]
+            if unfilled:
+                return [], f"matrix {', '.join(unfilled)} is not a plain value in every leg"
+            label = runner_label(w, combo)
+            if not PLAIN_LABEL.fullmatch(label):
+                return [], f"runner {label!r} is not a plain label"
+            labels.append(label)
+    return labels, None
+
+
+def asks_macos(job: dict[str, Any]) -> str | None:
+    """MACOS when a job asks for macOS on the queue path, NOT_VERIFIED with the
+    reason when its runners cannot be read, and None only when every runner it
+    can get is a plain label that is not macOS."""
+    labels, unknown = queue_runners(job)
+    if unknown is not None:
+        return f"{NOT_VERIFIED}: {unknown}"
     # Runner labels are not case sensitive.
-    if "macos" in runs_on.lower():
-        return True
-    keys = MATRIX_REF.findall(runs_on)
-    # A runner taken from a matrix this cannot expand is judged by the whole text
-    # it could expand from.
-    opaque = isinstance(matrix, str) or (
-        isinstance(matrix, dict) and any(isinstance(matrix.get(k), str) for k in (*keys, "include"))
-    )
-    if opaque:
-        return "macos" in f"{matrix} {runs_on}".lower()
-    for combo in expand_matrix(matrix):
-        label = runner_label(runs_on, combo).lower()
-        # A reference left unfilled (a nested matrix key, an input, an output) is
-        # judged by everything the job says it could come from.
-        unfilled = not label or "${{" in label
-        if "macos" in label or (unfilled and "macos" in f"{job} {matrix}".lower()):
-            return True
-    return False
+    if any(MACOS in label.lower() for label in labels):
+        return MACOS
+    return None
 
 
 def queue_macos(docs: dict[str, dict[str, Any]], root: str) -> list[str]:
-    """Every job reached from `root` that asks for macOS on the queue path."""
+    """Every job reached from `root` that asks for macOS on the queue path, or
+    whose runner this gate cannot prove is not macOS."""
     found: list[str] = []
     todo, seen = [root], set()
     while todo:
@@ -221,16 +277,34 @@ def queue_macos(docs: dict[str, dict[str, Any]], root: str) -> list[str]:
             continue
         seen.add(name)
         if name not in docs:
-            found.append(f"{name}: called on the queue path and not found, so not verified")
+            found.append(f"{name}: called on the queue path and not found, so {NOT_VERIFIED}")
             continue
         for key, job in (docs[name].get("jobs") or {}).items():
-            uses = str(job.get("uses", ""))
-            if uses.startswith("./"):
-                todo.append(uses.rsplit("/", 1)[-1])
-            elif asks_macos(job):
+            if not isinstance(job, dict):
+                found.append(f"{name}: job {key} is not a mapping, so {NOT_VERIFIED}")
+                continue
+            if "uses" in job:
+                local = LOCAL_WORKFLOW.fullmatch(str(job["uses"]))
+                if local is None:
+                    # A workflow in another repository, or at another ref of this
+                    # one, is not the file this gate read.
+                    found.append(
+                        f"{name}: job {key} calls {job['uses']!r}, which this gate cannot "
+                        f"read, so {NOT_VERIFIED}"
+                    )
+                else:
+                    todo.append(local.group(1))
+                continue
+            verdict = asks_macos(job)
+            if verdict == MACOS:
                 found.append(
                     f"{name}: job {key} asks for macOS on a merge group or a push to main, "
                     "where a runner GitHub never provides fails the required check"
+                )
+            elif verdict is not None:
+                found.append(
+                    f"{name}: job {key} runner on a merge group or a push to main is "
+                    f"{verdict}"
                 )
     return found
 
@@ -296,6 +370,63 @@ def check_aggregator(context: str, wf: str, doc: dict[str, Any]) -> list[str]:
     return found
 
 
+# THE ONE JUDGE OF A NEEDS RESULT. An allowlist: GitHub reports success,
+# failure, cancelled and skipped for a job, and other words for a called
+# workflow it gave up on ("abandoned"), so a judge that lists the bad results
+# passes the next word nobody listed. A skipped job is one whose `if` was false
+# or whose need failed; that need is itself in `needs` (rule 4), so its failure
+# is what fails the judge.
+JUDGE = """python3 - <<'PY'
+import json, os, sys
+needs = json.loads(os.environ["NEEDS"])
+for name, job in sorted(needs.items()):
+    print(f"{name}: {job['result']}")
+bad = {n: j["result"] for n, j in needs.items() if j["result"] not in ("success", "skipped")}
+if bad:
+    sys.exit(f"failed: {bad}")
+print("every needed job passed or was not needed")
+PY
+"""
+NEEDS_JSON = re.compile(r"\$\{\{\s*toJSON\(\s*needs\s*\)\s*\}\}")
+NEEDS_RESULTS = re.compile(r"needs\s*\.\s*\*\s*\.\s*result")
+
+
+def check_judges(name: str, doc: dict[str, Any]) -> list[str]:
+    """Rule 7: a job that reads every need's result judges it with JUDGE."""
+    found: list[str] = []
+    for key, job in (doc.get("jobs") or {}).items():
+        if not isinstance(job, dict):
+            continue
+        reads = NEEDS_JSON.search(str(job.get("env", ""))) is not None
+        steps = [s for s in job.get("steps") or [] if isinstance(s, dict)]
+        judged = False
+        for step in steps:
+            env = step.get("env") or {}
+            if any(NEEDS_JSON.search(str(v)) for v in env.values()) or NEEDS_JSON.search(
+                str(step.get("run", ""))
+            ):
+                reads = True
+                judged = judged or (
+                    env.get("NEEDS") is not None
+                    and NEEDS_JSON.fullmatch(str(env["NEEDS"]).strip()) is not None
+                    and step.get("run") == JUDGE
+                )
+        # The expression form of the same judgement, `contains(needs.*.result, 'failure')`,
+        # is a denylist by construction, so it is refused wherever it appears.
+        if NEEDS_RESULTS.search(str(job)):
+            found.append(
+                f"{name}: job {key} judges needs.*.result in an expression; judge "
+                "toJSON(needs) with the one allowlist judge instead"
+            )
+        if reads and not judged:
+            found.append(
+                f"{name}: job {key} reads toJSON(needs) and does not judge it with the one "
+                "allowlist judge (scripts/workflow-concurrency-gate.py JUDGE), so a result "
+                "nobody listed can pass"
+            )
+    return found
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--workflows", type=Path, default=DEFAULT_DIR)
@@ -321,6 +452,7 @@ def main(argv: list[str] | None = None) -> int:
     findings += [
         f for wf in sorted(set(REQUIRED.values())) if wf in docs for f in queue_macos(docs, wf)
     ]
+    findings += [f for n, d in docs.items() for f in check_judges(n, d)]
     for f in findings:
         print(f"FINDING: {f}")
     print(f"checked {len(docs)} workflows, {len(findings)} findings")
