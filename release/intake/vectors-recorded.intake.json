@@ -223,7 +223,7 @@
       {
         "path": "go.mod",
         "serialization": "bytes",
-        "sha256": "c9f5a67159789ead4e2879e86805505c6ba22150b04bef360e6b3333125fb1c2"
+        "sha256": "bdaced9786d1897a3423a12ea42b0a348eb81d75be40c67321e9f6cf8c701365"
       },
       {
         "path": "go.work",
@@ -383,7 +383,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "1cf317a019dec7fac45b126f80ce773070799992f4716ac67783857cac199fb8"
+      "sha256": "1e1a613a12b1e67d64f10e9a3eeec423708e47cd2b92a06657982bddbddd2237"
     },
     "runtime": {
       "name": "go",
