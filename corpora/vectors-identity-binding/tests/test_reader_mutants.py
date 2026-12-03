@@ -60,7 +60,9 @@ UNIT_MUTANTS = [
      "EXIT_FOR = {VERIFIED: 0, REJECTED: 1, NOT_ESTABLISHED: 1}"),
     ("instant profile loosened", 'r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}',
      'r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}'),
-    ("file names may leave the case", '''    if name in ("", ".", "..") or "/" in name or "\\\\" in name or "\\x00" in name:''',
+    ("file names may leave the case",
+     '''    if name in ("", ".", "..") or "/" in name or "\\\\" in name'''
+     ''' or "\\x00" in name:''',
      '''    if name in ("", ".", ".."):'''),
 ]
 
