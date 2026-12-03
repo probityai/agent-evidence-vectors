@@ -1,0 +1,75 @@
+{
+  "case_id": "vectors-agent-payment-mandate-charge-over-limit-2p53",
+  "credential": {
+    "consumed_token_ids": [],
+    "mandate_digest": "3b79abef6419ecd6e18129898f146eb9a193a74d47c66b3af9790e910a6f95bd",
+    "single_use": true,
+    "token_id": "tok-0001"
+  },
+  "execution": {
+    "agent_key_id": "agent-key-1",
+    "agent_signature": {
+      "alg": "ed25519",
+      "key_id": "agent-key-1",
+      "value": "8cafe6efa2e2006edb86afb7c94bec66d59d6212749eb18f6a97d98fd0753446c005d78311d0ec97f5384bd5596ad87fab1ba64b0aeda76ac61d98772b904a03"
+    },
+    "amount_minor": 9007199254740993,
+    "currency": "USD",
+    "executed_at": "2026-11-02T10:15:00Z",
+    "merchant": "merchant-a.example",
+    "rail": "card",
+    "token_id": "tok-0001"
+  },
+  "mandate": {
+    "digest": "3b79abef6419ecd6e18129898f146eb9a193a74d47c66b3af9790e910a6f95bd",
+    "signature": {
+      "alg": "ed25519",
+      "key_id": "issuer-key-1",
+      "value": "124401cc01c045a79300482957c2832b6bcca6402c6525159b8367d7695033d48526aa991cbf437214e74cebdeb767535c4c315e457893cdb9ce5d8ebe4e690f"
+    },
+    "terms": {
+      "agent": {
+        "key_id": "agent-key-1",
+        "public_key": "17cb79fb2b4120f2b1ec65e4198d6e08b28e813feb01e4a400839b85e18080ce"
+      },
+      "currency": "USD",
+      "expires_at": "2026-11-30T00:00:00Z",
+      "issued_at": "2026-11-01T09:00:00Z",
+      "issuer": "did:example:issuer-1",
+      "kind": "cart",
+      "max_amount_minor": 9007199254740992,
+      "merchant": "merchant-a.example",
+      "post_checkout_required": [
+        "capture",
+        "fulfilment"
+      ],
+      "rails": [
+        "card"
+      ],
+      "single_use": true
+    }
+  },
+  "post_checkout": {
+    "recorded": [
+      "capture",
+      "fulfilment"
+    ],
+    "required": [
+      "capture",
+      "fulfilment"
+    ]
+  },
+  "receipt": {
+    "execution_digest": "10c391e6b5446c9d6bc44b69d5a806311037e2e1c552eb0c272aad248e118fc2",
+    "mandate_digest": "3b79abef6419ecd6e18129898f146eb9a193a74d47c66b3af9790e910a6f95bd",
+    "receipt_id": "rcpt-0001",
+    "signature": {
+      "alg": "ed25519",
+      "key_id": "witness-key-1",
+      "value": "4a866db27a5153b2a98187ee2e64ecdef824ec7f31bd7c40dcd81747a1064975c630aae05a5fd5aa7b6dc02c786986f86819b2270d1a0bcfc06e685254520f01"
+    },
+    "token_use_seq": 1
+  },
+  "schema": "agent-payment-mandate-record/v1",
+  "scheme": "ap2-cart-mandate"
+}

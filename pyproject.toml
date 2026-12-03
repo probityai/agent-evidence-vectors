@@ -112,7 +112,7 @@ crosscheck = ["agent-evidence-verify==0.6.0; python_full_version >= '3.12'"]
 # tests under tests/). The packages under packages/ are standalone projects built
 # by directory (`uv build packages/<name>`); none of them has a runtime dependency. Their ruff run
 # reads ruff-parts.toml, not the rules below, which the corpora and the rail keep.
-dev = ["jsonschema==4.26.0", "packaging==26.3", "pytest==9.2.0", "ruff==0.17.5"]
+dev = ["hypothesis==6.170.15", "jsonschema==4.26.0", "packaging==26.3", "pytest==9.2.0", "ruff==0.17.5"]
 
 # What the wheel carries, and where. The rail is a single stdlib-only module
 # kept at packaging/run_vectors.py, where every gate in scripts/ imports it by
@@ -229,6 +229,7 @@ only-include = [
     "corpora/vectors-test-tampering",
     "corpora/vectors-trace-anchor",
     "corpora/vectors-uncertain-effect",
+    "corpora/vectors-verification-fee",
     "corpora/vectors-w3c-intake",
     "corpora/vectors-w3c-report",
     "corpora/vectors-x402-evidence-join",
@@ -333,6 +334,7 @@ exclude = [
     "corpora/vectors-test-tampering/**/*.py",
     "corpora/vectors-trace-anchor/**/*.py",
     "corpora/vectors-uncertain-effect/**/*.py",
+    "corpora/vectors-verification-fee/**/*.py",
     "corpora/vectors-w3c-intake/**/*.py",
     "corpora/vectors-w3c-report/**/*.py",
     "corpora/vectors-x402-evidence-join/**/*.py",
@@ -436,6 +438,7 @@ exclude = [
 "corpora/vectors-test-tampering" = "agent_evidence_vectors/corpora/vectors-test-tampering"
 "corpora/vectors-trace-anchor" = "agent_evidence_vectors/corpora/vectors-trace-anchor"
 "corpora/vectors-uncertain-effect" = "agent_evidence_vectors/corpora/vectors-uncertain-effect"
+"corpora/vectors-verification-fee" = "agent_evidence_vectors/corpora/vectors-verification-fee"
 "corpora/vectors-w3c-intake" = "agent_evidence_vectors/corpora/vectors-w3c-intake"
 "corpora/vectors-w3c-report" = "agent_evidence_vectors/corpora/vectors-w3c-report"
 "corpora/vectors-x402-evidence-join" = "agent_evidence_vectors/corpora/vectors-x402-evidence-join"
@@ -614,6 +617,7 @@ only-include = [
     "corpora/vectors-test-tampering",
     "corpora/vectors-trace-anchor",
     "corpora/vectors-uncertain-effect",
+    "corpora/vectors-verification-fee",
     "corpora/vectors-w3c-intake",
     "corpora/vectors-w3c-report",
     "corpora/vectors-x402-evidence-join",

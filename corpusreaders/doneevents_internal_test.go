@@ -7,6 +7,7 @@ package corpusreaders
 // same answer.
 
 import (
+	"math/big"
 	"os"
 	"reflect"
 	"sort"
@@ -186,7 +187,7 @@ func checkDoneWrites(t *testing.T, cases doneEventFixture) {
 		}
 	}
 	for _, item := range cases.Links {
-		if got := doneSortedKeys(doneLinks(item.Record, item.Before)); !reflect.DeepEqual(got, item.Want) {
+		if got := doneSortedKeys(doneLinks(item.Record, big.NewInt(item.Before))); !reflect.DeepEqual(got, item.Want) {
 			t.Errorf("links(%v, %d): got %q, Python gives %q", item.Record, item.Before, got, item.Want)
 		}
 	}

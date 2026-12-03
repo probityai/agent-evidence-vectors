@@ -2,14 +2,14 @@
   "aggregate": {
     "counts": {
       "contradicted/indeterminate": 1,
-      "indeterminate/indeterminate": 4,
+      "indeterminate/indeterminate": 6,
       "verified/contradicted": 5,
       "verified/indeterminate": 7,
       "verified/not_evaluated": 1,
       "verified/verified": 3
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 21
+    "total": 23
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -21,7 +21,7 @@
     "routine": "corpus_digest in corpora/vectors-x402-payment-binding/gen_vectors.py",
     "routine-file": "corpora/vectors-x402-payment-binding/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "787d9edabc2f19a78a53fb7ca7368df78a8494524c1ae6462611309768c83de8",
+    "sha256": "b4edad54024b94721a69b11a28ff811e450c219b85ef42e41dad726417e71240",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -33,7 +33,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -42,21 +42,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "swapped-in": "af30f17679bf9eccbf763fbf7535ae881fb82f72db5c7265aa7036e443aeeaa8",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-x402-payment-binding/INDEX.md",
       "serialization": "bytes",
-      "sha256": "8ca044b2f4ab3b9d686f12567f41a93a024fff7e1c22d12882902055554d47b7"
+      "sha256": "14b575a4363038de1ad79167df15771dad0d727892d9244e36300a1fedef4e29"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -65,21 +65,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "swapped-in": "be4d820aeef1653bdb5a4d153e1c6a0abdf8b291513b0bf0dc72aae87a37477f",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-x402-payment-binding/README.md",
       "serialization": "bytes",
-      "sha256": "7def9691fb2da9b69cfea23a245f7b13b2d84dd79d2ade42497fe644be018bcd"
+      "sha256": "16d231acd2e6a65c7d8848058e267f82ea4a9624923cd97259d81e9831c537b6"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -88,7 +88,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "swapped-in": "26a3f2420849dba615e3673f32841320083dee3d8f0e72d7b58adbc2cf52faf3",
         "test": "swap-and-re-pin"
@@ -102,7 +102,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -111,21 +111,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "swapped-in": "170c8ea7f6067844ec3b2b1ad4f944ef5578f194cb1ce43b8af573956cc59f1b",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-x402-payment-binding/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "8358b08b77598d9daa080f8d523b20fbfaad8cb3a509846cc42e43a5f401fd06"
+      "sha256": "d78ae9e4d61850ecfc690f5aa58cbe43164df731ad2da9b492703a57d36b3b9c"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -134,7 +134,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "swapped-in": "3deec0e1db0b4a85e4b9bce8300b7c7b3d9dd1b0b6c2676e6cbe69c9ac1737e7",
         "test": "swap-and-re-pin"
@@ -148,7 +148,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -157,21 +157,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "swapped-in": "b671b371399499496465068b148f6d82149a55de723debe7400f333e54a5f293",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-x402-payment-binding/profile.json",
       "serialization": "bytes",
-      "sha256": "5559ff1b260e2c1e7615e114e8fc6064f8faf08a7f142d89f4c5421636aadc2a"
+      "sha256": "7d95e63c12582422d0f2f4f04c1407e3e797326b60e0fab68664a200114a4dbb"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -180,14 +180,37 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
         },
         "swapped-in": "2f7f32bdbafe679b6309973207cd9d8de3f7bab14cf96d2dfcca9672a918fe38",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-x402-payment-binding/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "439356757558cf6d97fd47e62dbbc3b66546f55f4e7486749aed6c51fb8160e3"
+      "sha256": "1bab1b147e6628318aa93bc757d643edd9cd203d11a42443a377a4ccdea09719"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
+        },
+        "swapped-in": "1067565fa030cbd66d0fae7371ad6af828a1c9c23b1fe59c2050d8adac43d7d5",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-x402-payment-binding/tests/test_network_spellings.py",
+      "serialization": "bytes",
+      "sha256": "0edcddfd08dbcc787e0a9c50f482995633733425d885080902ed2a640df93628"
     }
   ],
   "boundary": {
@@ -202,7 +225,7 @@
     "root": "corpora/vectors-x402-payment-binding"
   },
   "byte-identity": {
-    "pins": 21,
+    "pins": 23,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -280,11 +303,13 @@
         "corpusreaders/aveidresolution.go",
         "corpusreaders/badgevc.go",
         "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
         "corpusreaders/cardreceipt.go",
         "corpusreaders/catalogtrust.go",
         "corpusreaders/cborreceiptchain.go",
+        "corpusreaders/census.go",
         "corpusreaders/changeadmission.go",
         "corpusreaders/chunkedexport.go",
         "corpusreaders/common.go",
@@ -340,6 +365,7 @@
         "corpusreaders/printwitness.go",
         "corpusreaders/propagationstep.go",
         "corpusreaders/pyjson.go",
+        "corpusreaders/pynumber.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
         "corpusreaders/recorded.go",
@@ -367,6 +393,7 @@
         "corpusreaders/traceanchor.go",
         "corpusreaders/uncertaineffect.go",
         "corpusreaders/verdictlines.go",
+        "corpusreaders/verificationfee.go",
         "corpusreaders/w3cintake.go",
         "corpusreaders/w3cjcs.go",
         "corpusreaders/w3creport.go",
@@ -379,7 +406,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "1e1a613a12b1e67d64f10e9a3eeec423708e47cd2b92a06657982bddbddd2237"
+      "sha256": "570ed3da8e79e2d803959ead53d9977a21ee849ae2e9412f6bbb6a7acbcdff57"
     },
     "runtime": {
       "name": "go",
@@ -433,11 +460,13 @@
       "corpusreaders/aveidresolution.go",
       "corpusreaders/badgevc.go",
       "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
       "corpusreaders/cardreceipt.go",
       "corpusreaders/catalogtrust.go",
       "corpusreaders/cborreceiptchain.go",
+      "corpusreaders/census.go",
       "corpusreaders/changeadmission.go",
       "corpusreaders/chunkedexport.go",
       "corpusreaders/common.go",
@@ -493,6 +522,7 @@
       "corpusreaders/printwitness.go",
       "corpusreaders/propagationstep.go",
       "corpusreaders/pyjson.go",
+      "corpusreaders/pynumber.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
       "corpusreaders/recorded.go",
@@ -520,6 +550,7 @@
       "corpusreaders/traceanchor.go",
       "corpusreaders/uncertaineffect.go",
       "corpusreaders/verdictlines.go",
+      "corpusreaders/verificationfee.go",
       "corpusreaders/w3cintake.go",
       "corpusreaders/w3cjcs.go",
       "corpusreaders/w3creport.go",
@@ -686,6 +717,22 @@
       "state": "pass"
     },
     {
+      "check": "network-eip155-leading-zero",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate/indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "network-eip155-hex-reference",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate/indeterminate"
+      },
+      "state": "pass"
+    },
+    {
       "check": "binding-nonce-not-payment-nonce",
       "native": {
         "reasons": [],
@@ -704,7 +751,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "210843617e11160d546072acdd4fe557ad756fc0d5d3e23b6a4d4bbcda12fd4c"
+    "sha256": "721ab51c586c92f1cd9f6b52e6ecc987aebbd063ad81f81a7c3e0cf6ade547dd"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -733,11 +780,13 @@
       "c-chain-read-other-network",
       "c-transfer-pays-other-address",
       "network-identifier-unknown",
+      "network-eip155-leading-zero",
+      "network-eip155-hex-reference",
       "binding-nonce-not-payment-nonce",
       "binding-without-asset"
     ],
     "path": "corpora/vectors-x402-payment-binding/MANIFEST.json",
-    "sha256": "a15702aa55e6eaa086674959fdd7e1d80e1699f1c3435dd16da2d8815574d61b"
+    "sha256": "420d037ce1c7dcd437bb331b6ea37db84e726f976787380ca784f266e7990cf5"
   },
   "members": [
     {
@@ -914,6 +963,24 @@
     {
       "files": [
         {
+          "path": "corpora/vectors-x402-payment-binding/cases/network-eip155-leading-zero/case.json",
+          "sha256": "5343843f5792382243d045f92be77ed13e2d9b36559ac0605a87b873bbbb5b80"
+        }
+      ],
+      "id": "network-eip155-leading-zero"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-payment-binding/cases/network-eip155-hex-reference/case.json",
+          "sha256": "59982f6325d61337e75e3f75a43ccd3ffede2b1195b9f7f26ab4204ec4bd4fd2"
+        }
+      ],
+      "id": "network-eip155-hex-reference"
+    },
+    {
+      "files": [
+        {
           "path": "corpora/vectors-x402-payment-binding/cases/binding-nonce-not-payment-nonce/case.json",
           "sha256": "88db61962a7abf4f8c7f4caa50c52ff5b8177f13f02d3d840dea17a7d6d96803"
         }
@@ -946,7 +1013,7 @@
       "reference": {
         "path": "release/intake/native/vectors-x402-payment-binding.json",
         "serialization": "bytes",
-        "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+        "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
       }
     },
     {
@@ -955,7 +1022,7 @@
       "reference": {
         "path": "release/intake/native/vectors-x402-payment-binding.txt",
         "serialization": "bytes",
-        "sha256": "f1dc0b629894c406bc31da7a1027852082b9e6779f480410c5b65317b93e3a98"
+        "sha256": "4d9805dea55d454cf03da3a32a1f6e272e5fe20fc35ec80cecb335f7b0bed5e0"
       }
     },
     {
@@ -980,11 +1047,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+        "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
       },
       {
         "process": "run-2",
-        "sha256": "28e8301efeabb1dd34818539dce4b5de37767adda03d8803b6617ee42ae798dc"
+        "sha256": "b6b226744a8e56391348afb92f4e5afa9870df5be9be720a2fa9f413d8db692d"
       }
     ],
     "seed": null,
@@ -998,7 +1065,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 21 pinned members of x402-payment-binding/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 23 pinned members of x402-payment-binding/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -1009,7 +1076,7 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 21,
+    "matched": 23,
     "require": "at-least-one",
     "selected": [
       "b-batch-log-index-names-transfer",
@@ -1031,6 +1098,8 @@
       "c-chain-read-other-network",
       "c-transfer-pays-other-address",
       "network-identifier-unknown",
+      "network-eip155-leading-zero",
+      "network-eip155-hex-reference",
       "binding-nonce-not-payment-nonce",
       "binding-without-asset"
     ]

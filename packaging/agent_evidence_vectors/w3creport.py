@@ -198,10 +198,6 @@ class NumberToken(decimal.Decimal):
         return made
 
 
-def _refuse_constant(name: str) -> Any:
-    raise ValueError(f"{name} is not a JSON number")
-
-
 def load_json(raw: bytes | str) -> Any:
     """Parse JSON the way this reader reads it: every number keeps its token.
 
@@ -210,13 +206,7 @@ def load_json(raw: bytes | str) -> Any:
     names the token as it was written. NaN and Infinity are not JSON, and an
     object that names one member twice is refused rather than read as its last.
     """
-    return json.loads(
-        raw,
-        object_pairs_hook=strictjson.refuse_repeated,
-        parse_int=IntToken,
-        parse_float=NumberToken,
-        parse_constant=_refuse_constant,
-    )
+    return strictjson.loads(raw, parse_int=IntToken, parse_float=NumberToken)
 
 
 def _token(value: int | decimal.Decimal) -> str:

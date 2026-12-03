@@ -179,7 +179,7 @@ def judge(scenario: dict[str, Any], counts: Counts, reported: dict[str, Any] | N
     if record_path is not None and record_path.exists():
         try:
             answer = reader.verify(record_path)
-            record = strictjson.loads(record_path.read_text(encoding="utf-8"))
+            record = strictjson.load_path(record_path)
             recorded = record["decision"]["outcome"]
         except (OSError, ValueError, KeyError, TypeError) as exc:
             return [*problems, f"the decision record does not read: {exc}"]
@@ -227,7 +227,7 @@ def drive(command: list[str], scenario: dict[str, Any]) -> tuple[bool, list[str]
 
 def check_runtime(client: str | list[str], root: Path = reader.ROOT) -> dict[str, Any]:
     """Drive the client through every scenario and return the report body."""
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     command = shlex.split(client) if isinstance(client, str) else client
     if not command:
         raise ValueError("client command is empty")

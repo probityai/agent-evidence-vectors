@@ -471,7 +471,7 @@ def judge(record: bytes, vector: bytes, policy: dict[str, Any], supplied: dict[s
 
 def verify(case_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
     """Judge one case directory's ``case.json``."""
-    case = strictjson.loads(case_path.read_text(encoding="utf-8"))
+    case = strictjson.load_path(case_path)
     base = case_path.parent
     supplied = {name: (base / file).read_bytes() for name, file in case["supplied"].items()}
     return judge((base / case["record"]).read_bytes(), (base / case["vector"]).read_bytes(),

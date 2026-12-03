@@ -269,7 +269,7 @@ func ocsfFingerprintShape(fp any, where string, t *ocsfTally) {
 		name string
 		n    int64
 	}{{"algorithm_id", 3}, {"encoding_id", 1}, {"serialization_id", 2}} {
-		if !pyEqualInt(m[want.name], want.n) {
+		if !ocsfEqualInt(m[want.name], want.n) {
 			t.fail("%s.%s is %v, not %d (SHA-256, Hex, JCS)", where, want.name, m[want.name], want.n)
 		}
 	}
@@ -280,13 +280,13 @@ func ocsfFingerprintShape(fp any, where string, t *ocsfTally) {
 
 func ocsfStructural(doc map[string]any) ocsfDim {
 	t := &ocsfTally{}
-	if !pyEqualInt(doc["class_uid"], ocsfClassUID) {
+	if !ocsfEqualInt(doc["class_uid"], ocsfClassUID) {
 		t.fail("class_uid is %v, not %d (API Activity)", doc["class_uid"], ocsfClassUID)
 	}
 	activity := doc["activity_id"]
 	if !ocsfIsInt(activity) {
 		t.fail("activity_id is not an integer")
-	} else if want := new(big.Int).Add(big.NewInt(ocsfClassUID*100), ocsfInt(activity)); !pyEqual(doc["type_uid"], ocsfNum{isInt: true, i: want}) {
+	} else if want := new(big.Int).Add(big.NewInt(ocsfClassUID*100), ocsfInt(activity)); !ocsfEqual(doc["type_uid"], ocsfNum{isInt: true, i: want}) {
 		t.fail("type_uid is %v, not class_uid * 100 + activity_id (%s)", doc["type_uid"], want)
 	}
 	if !ocsfTime(doc["time"]).ok() {
@@ -377,7 +377,7 @@ func ocsfAttestationShape(doc, att, unmapped map[string]any, t *ocsfTally) {
 		} else {
 			for _, s := range list {
 				m := s.(map[string]any)
-				if !pyEqualInt(m["algorithm_id"], 3) || !pyEqualInt(m["serialization_id"], 5) {
+				if !ocsfEqualInt(m["algorithm_id"], 3) || !ocsfEqualInt(m["serialization_id"], 5) {
 					t.fail("attestation_list[0].signatures names an algorithm other than ECDSA over DSSE")
 					break
 				}
@@ -418,8 +418,8 @@ func ocsfRuling(doc map[string]any) string {
 	for _, r := range ocsfRulings {
 		action, _ := doc["action"].(string)
 		disposition, _ := doc["disposition"].(string)
-		if pyEqualInt(doc["action_id"], r.actionID) && action == r.action &&
-			pyEqualInt(doc["disposition_id"], r.dispositionID) && disposition == r.disposition {
+		if ocsfEqualInt(doc["action_id"], r.actionID) && action == r.action &&
+			ocsfEqualInt(doc["disposition_id"], r.dispositionID) && disposition == r.disposition {
 			return r.name
 		}
 	}
@@ -472,10 +472,10 @@ func ocsfConsistency(doc map[string]any) ocsfDim {
 		if ruling != "deny" {
 			t.fail("aid.decision.verdict denies, and the base event records %s", ruling)
 		}
-		if !pyEqual(doc["status_code"], deny["code"]) {
+		if !ocsfEqual(doc["status_code"], deny["code"]) {
 			t.fail("status_code %v is not the verdict's code %v", doc["status_code"], deny["code"])
 		}
-		if !pyEqual(doc["status_detail"], deny["reason"]) {
+		if !ocsfEqual(doc["status_detail"], deny["reason"]) {
 			t.fail("status_detail is not the verdict's reason")
 		}
 	case verdict == "allow":

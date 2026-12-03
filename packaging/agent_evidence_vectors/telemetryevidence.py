@@ -92,12 +92,11 @@ def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def _strict(text: str) -> Any:
+    """One JSON text through the strict profile, as the Go reader's teStrict reads it: a text
+    outside the profile is record_shape before any member is read, and a repeated member is
+    no_duplicate_member."""
     try:
-        return json.loads(
-            text,
-            object_pairs_hook=_pairs,
-            parse_constant=lambda c: (_ for _ in ()).throw(Refused("record_shape")),
-        )
+        return strictjson.loads(text, object_pairs_hook=_pairs)
     except Refused:
         raise
     except ValueError as exc:
@@ -397,7 +396,7 @@ def judge(record: dict[str, Any]) -> dict[str, str]:
 
 
 def verify(record_path: Path) -> dict[str, str]:
-    return judge(strictjson.loads(record_path.read_text(encoding="utf-8")))
+    return judge(strictjson.load_path(record_path))
 
 
 def _external(command: list[str], path: Path) -> tuple[bool, dict[str, Any] | str]:
@@ -467,7 +466,7 @@ def main(argv: list[str] | None = None) -> int:
     answered, errors = check(args.verifier)
     for error in errors:
         print(error)
-    total = len(strictjson.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
+    total = len(strictjson.load_path(ROOT / "MANIFEST.json")["vectors"])
     print(f"answered {answered} of {total} cases")
     return 1 if errors or answered != total else 0
 

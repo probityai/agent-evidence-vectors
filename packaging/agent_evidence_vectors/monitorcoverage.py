@@ -168,7 +168,7 @@ def _first_failure(record: Record, skip: frozenset[str]) -> str | None:
 
 
 def _load(record_path: Path) -> Record:
-    loaded: Record = strictjson.loads(record_path.read_text(encoding="utf-8"))
+    loaded: Record = strictjson.load_path(record_path)
     return loaded
 
 
@@ -191,7 +191,7 @@ def _fixture_error(directory: Path, entry: dict[str, Any]) -> str | None:
 
 
 def _validated_entries(root: Path, suite: str) -> tuple[list[dict[str, Any]], str | None]:
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     entries = manifest["vectors"]
     if _sha(_json(entries)) != manifest["corpusDigest"]:
         return [], "manifest digest mismatch"
@@ -277,7 +277,7 @@ def run_corpus(suite: str, checker: Callable[..., tuple[int, list[str]]], root: 
     directory = Path(root)
     answered, errors = checker(verifier, directory)
     try:
-        manifest = strictjson.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
+        manifest = strictjson.load_path(directory / "MANIFEST.json")
         total = len(manifest["vectors"])
     except (OSError, ValueError, KeyError, TypeError):
         manifest, total = {}, 0
@@ -323,7 +323,7 @@ def cli(argv: list[str] | None, doc: str | None, verify_one: Callable[[Path], di
     answered, errors = checker(args.verifier)
     for error in errors:
         print(error)
-    total = len(strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
+    total = len(strictjson.load_path(root / "MANIFEST.json")["vectors"])
     print(f"answered {answered} of {total} cases")
     return 1 if errors or answered != total else 0
 

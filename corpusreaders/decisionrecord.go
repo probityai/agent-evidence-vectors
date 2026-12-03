@@ -41,14 +41,12 @@ func drecMemberSpan(text []byte, start int, name string) (int, int, bool) {
 		if at >= len(text) {
 			return nil, 0, false
 		}
-		dec := json.NewDecoder(bytes.NewReader(text[at:]))
-		var raw json.RawMessage
-		if dec.Decode(&raw) != nil {
+		var value any
+		span, _ := strictDecodePrefix(text[at:], &value)
+		if span == 0 {
 			return nil, 0, false
 		}
-		var value any
-		_ = json.Unmarshal(raw, &value)
-		return value, at + int(dec.InputOffset()), true
+		return value, at + span, true
 	}
 	skip := func(set string) bool {
 		for i < len(text) && strings.IndexByte(set, text[i]) >= 0 {
@@ -761,7 +759,7 @@ type drecVector struct {
 
 func (decisionRecord) Judge(dir string, raw []byte) (*Result, error) {
 	var m drecManifest
-	if err := json.Unmarshal(raw, &m); err != nil {
+	if err := strictDecode(raw, &m); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -900,7 +898,7 @@ func drecDeclaredDifferences(r *drecReport, declared map[string]json.RawMessage)
 	for _, name := range sortedKeys(declared) {
 		if name == "strict" {
 			var want map[string]string
-			if json.Unmarshal(declared[name], &want) != nil {
+			if strictDecode(declared[name], &want) != nil {
 				out = append(out, "strict: the declared dimensions are not a map of statuses")
 				continue
 			}
@@ -914,7 +912,7 @@ func drecDeclaredDifferences(r *drecReport, declared map[string]json.RawMessage)
 		}
 		var want string
 		got, known := r.dims[name]
-		if json.Unmarshal(declared[name], &want) != nil || !known || got.Status != want {
+		if strictDecode(declared[name], &want) != nil || !known || got.Status != want {
 			out = append(out, fmt.Sprintf("%s: declared %s, read %s", name, string(declared[name]), got.Status))
 		}
 	}
@@ -929,7 +927,7 @@ func drecDeclaresCase(declared map[string]json.RawMessage, expected map[string]a
 	for _, name := range drecBindingDimensions {
 		var want string
 		raw, has := declared[name]
-		if !has || json.Unmarshal(raw, &want) != nil {
+		if !has || strictDecode(raw, &want) != nil {
 			return false
 		}
 		published, named := expected[name]

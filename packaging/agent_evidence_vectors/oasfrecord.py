@@ -113,18 +113,10 @@ def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def _no_constant(name: str) -> Any:
-    raise NotJSON(f"{name} is not JSON")
-
-
 def parse_record(data: bytes) -> Any:
     """Parse record bytes strictly: UTF-8, no duplicate member, no NaN or Infinity."""
     try:
-        text = data.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise NotJSON("not UTF-8") from exc
-    try:
-        return json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constant)
+        return strictjson.loads(data, object_pairs_hook=_no_duplicates)
     except json.JSONDecodeError as exc:
         raise NotJSON(str(exc)) from exc
 
@@ -251,7 +243,7 @@ def _first_failure(case: dict[str, Any], record_bytes: bytes,
 
 def verify(case_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
     """The reference reader's decision and reason for one case."""
-    case: dict[str, Any] = strictjson.loads(case_path.read_text(encoding="utf-8"))
+    case: dict[str, Any] = strictjson.load_path(case_path)
     record_bytes = (case_path.parent / "record.json").read_bytes()
     failure = _first_failure(case, record_bytes, skip)
     if failure is not None:
@@ -270,7 +262,7 @@ def _fixture_error(directory: Path, entry: dict[str, Any]) -> str | None:
 
 
 def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     entries = manifest["vectors"]
     if _sha(_json(entries)) != manifest["corpusDigest"]:
         return [], "manifest digest mismatch"
@@ -346,7 +338,7 @@ def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str)
     directory = Path(root)
     answered, errors = check(verifier, directory)
     try:
-        manifest = strictjson.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
+        manifest = strictjson.load_path(directory / "MANIFEST.json")
         total = len(manifest["vectors"])
     except (OSError, ValueError, KeyError, TypeError):
         manifest, total = {}, 0
@@ -384,7 +376,7 @@ def main(argv: list[str] | None = None) -> int:
     answered, errors = check(args.verifier)
     for error in errors:
         print(error)
-    total = len(strictjson.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
+    total = len(strictjson.load_path(ROOT / "MANIFEST.json")["vectors"])
     print(f"answered {answered} of {total} cases")
     return 1 if errors or answered != total else 0
 

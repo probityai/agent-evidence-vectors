@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"math"
 	"math/big"
 	"os"
@@ -75,14 +74,14 @@ var (
 
 func (receiptChainEnd) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	ids := map[string]bool{}
 	for _, entry := range manifest.Vectors {
 		var v rceVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -206,22 +205,24 @@ type rceVal struct {
 }
 
 func rceParse(raw []byte) (*rceVal, error) {
-	if err := refuseRepeatedMembers(raw); err != nil {
+	if err := strictCheck(raw); err != nil {
 		return nil, err
 	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
+	dec, err := newStrictTokenStream(raw)
+	if err != nil {
+		return nil, err
+	}
 	v, err := rceDecode(dec)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+	if !dec.Ended() {
 		return nil, errors.New("trailing data after the JSON value")
 	}
 	return v, nil
 }
 
-func rceDecode(dec *json.Decoder) (*rceVal, error) {
+func rceDecode(dec *strictTokenStream) (*rceVal, error) {
 	tok, err := dec.Token()
 	if err != nil {
 		return nil, err
@@ -352,19 +353,16 @@ func (v *rceVal) encode(buf *bytes.Buffer) error {
 	return nil
 }
 
-// rceNumeric is the value Python compares a number or a bool by.
-func rceNumeric(v *rceVal) (*big.Float, bool) {
+// rceNumeric is the decoded scalar Python compares a number or a bool as,
+// for pyEqual.
+func rceNumeric(v *rceVal) (any, bool) {
 	switch {
 	case v == nil:
 		return nil, false
 	case v.kind == 'b':
-		if v.b {
-			return big.NewFloat(1), true
-		}
-		return big.NewFloat(0), true
+		return v.b, true
 	case v.kind == 'n':
-		f, ok := new(big.Float).SetPrec(256).SetString(v.num.String())
-		return f, ok
+		return v.num, true
 	}
 	return nil, false
 }
@@ -377,7 +375,7 @@ func rceEqual(a, b *rceVal) bool {
 	}
 	if x, ok := rceNumeric(a); ok {
 		y, ok := rceNumeric(b)
-		return ok && x.Cmp(y) == 0
+		return ok && pyEqual(x, y)
 	}
 	if a.kind != b.kind {
 		return false
@@ -437,10 +435,11 @@ func rcePyStr(v *rceVal, def string) string {
 		}
 		return "False"
 	case 'n':
-		if n, ok := new(big.Int).SetString(v.num.String(), 10); ok {
-			return n.String()
+		if text, ok := pyNumberText(v.num); ok {
+			return text
 		}
-		return v.num.String()
+		f, _ := pyFloat(v.num)
+		return capreqFloat(f)
 	}
 	body, _ := v.compact()
 	return string(body)
@@ -519,11 +518,14 @@ func rceSessionOpenGenesis(p *rceVal) (string, bool) {
 		frame([]byte(rcePyStr(p.get(name), "")))
 	}
 	beat, ok := rcePyInt(p.get("heartbeat_seconds"))
-	if !ok || beat.BitLen() > 64 {
+	if !ok {
 		return "", false
 	}
 	if beat.Sign() < 0 {
 		beat = new(big.Int)
+	}
+	if beat.BitLen() > 64 {
+		return "", false
 	}
 	var n [8]byte
 	beat.FillBytes(n[:])
@@ -547,13 +549,13 @@ func rcePyInt(v *rceVal) (*big.Int, bool) {
 		}
 		return new(big.Int), true
 	case 'n':
-		if n, ok := new(big.Int).SetString(v.num.String(), 10); ok {
+		if n, ok := pyInt(v.num); ok {
 			return n, true
 		}
 		// CPython reads a non-integer token as a double, and int() of an
 		// infinite double raises.
-		f, err := strconv.ParseFloat(v.num.String(), 64)
-		if err != nil || math.IsInf(f, 0) {
+		f, ok := pyFloat(v.num)
+		if !ok || math.IsInf(f, 0) {
 			return nil, false
 		}
 		n, _ := big.NewFloat(f).Int(nil)

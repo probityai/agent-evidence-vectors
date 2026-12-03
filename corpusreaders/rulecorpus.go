@@ -23,6 +23,10 @@ type ruleCorpus struct {
 	accept        string
 	rules         []rlRule
 	indeterminate map[string]bool
+	// malformed, when it names a rule code, decides a case file a strict parser
+	// refuses (a repeated member, a constant JSON does not admit) as that rule's
+	// refusal, as the corpus's Python reader does, rather than as an unreadable member.
+	malformed string
 }
 
 func (c ruleCorpus) Suite() string { return c.suite }
@@ -54,7 +58,7 @@ func (c ruleCorpus) decide(record any) rlExpected {
 
 func (c ruleCorpus) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -62,7 +66,7 @@ func (c ruleCorpus) Judge(dir string, raw []byte) (*Result, error) {
 	var vectors []rlVector
 	for _, entry := range manifest.Vectors {
 		var v rlVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -89,11 +93,18 @@ func (c ruleCorpus) judgeMember(caseDir string, v rlVector) []string {
 	if err != nil {
 		return append(findings, "case.json cannot be read: "+err.Error())
 	}
-	record, err := decodeJSONNumbers(body)
-	if err != nil {
+	var got rlExpected
+	var record any
+	err = strictDecode(body, &record)
+	switch {
+	case err == nil:
+		got = c.decide(record)
+	case c.malformed != "":
+		got = rlExpected{Decision: "rejected", Reason: c.malformed}
+	default:
 		return append(findings, "case.json does not parse: "+err.Error())
 	}
-	if got := c.decide(record); got != v.Expected {
+	if got != v.Expected {
 		findings = append(findings, fmt.Sprintf("derived %s/%s, the manifest declares %s/%s",
 			got.Decision, got.Reason, v.Expected.Decision, v.Expected.Reason))
 	}

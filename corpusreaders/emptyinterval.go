@@ -108,13 +108,13 @@ var eiInstant = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$`)
 
 func (emptyInterval) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v eiVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -190,7 +190,7 @@ func eiLoad(caseDir string, c eiCase) (eiInput, error) {
 			continue
 		}
 		var env eiEnvelope
-		if err := json.Unmarshal(line, &env); err != nil {
+		if err := strictDecode(line, &env); err != nil {
 			return in, fmt.Errorf("a ledger line does not parse: %w", err)
 		}
 		in.lines, in.events = append(in.lines, line), append(in.events, env)
@@ -201,9 +201,9 @@ func eiLoad(caseDir string, c eiCase) (eiInput, error) {
 			return in, err
 		}
 		in.statement = &env
-		in.bodyOK = json.Unmarshal(env.Statement, &in.body) == nil
+		in.bodyOK = strictDecode(env.Statement, &in.body) == nil
 		if in.bodyOK {
-			in.cpOK = json.Unmarshal(in.body.Checkpoint.Checkpoint, &in.cp) == nil
+			in.cpOK = strictDecode(in.body.Checkpoint.Checkpoint, &in.cp) == nil
 		}
 	}
 	return in, nil
@@ -272,7 +272,7 @@ func (in eiInput) chainFailure(upto int) string {
 		if i > 0 {
 			want = sha(in.lines[i-1])
 		}
-		if json.Unmarshal(in.events[i].Record, &rec) != nil || rec.Prev != want || rec.Index != i {
+		if strictDecode(in.events[i].Record, &rec) != nil || rec.Prev != want || rec.Index != i {
 			return "chain_link_broken"
 		}
 	}
@@ -284,7 +284,7 @@ func (in eiInput) readLedger() scDecision {
 	var found []int
 	for _, env := range in.events {
 		var rec eiRecord
-		if json.Unmarshal(env.Record, &rec) != nil {
+		if strictDecode(env.Record, &rec) != nil {
 			continue
 		}
 		if rec.Kind == "revoked" && rec.Credential == q.Credential && rec.Index >= q.FromIndex && rec.Index <= q.ToIndex {

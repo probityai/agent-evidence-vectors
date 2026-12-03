@@ -1,16 +1,15 @@
 package corpusreaders
 
 import (
-	"bytes"
 	"crypto/ed25519"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/big"
 	"path/filepath"
 	"reflect"
 	"slices"
-	"strings"
 
 	"github.com/probityai/agent-evidence-vectors/internal/identifiers"
 )
@@ -68,13 +67,13 @@ type sigCovRecord struct {
 
 func (signatureCoverage) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v sigCovVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -95,7 +94,7 @@ func sigCovPairsFinding(dir string, raw []byte) string {
 	var declared struct {
 		SignerPairsSha256 string `json:"signerPairsSha256"`
 	}
-	if err := strictUnmarshal(raw, &declared); err != nil {
+	if err := strictDecode(raw, &declared); err != nil {
 		return fmt.Sprintf("MANIFEST.json does not parse: %v", err)
 	}
 	body, err := readIn(dir, "signer-pairs.json")
@@ -148,10 +147,8 @@ func sigCovBytes(r sigCovRecord) (payload, key, signature []byte, err error) {
 }
 
 func sigCovDecode(raw []byte) (any, error) {
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
 	var value any
-	err := dec.Decode(&value)
+	err := strictDecode(raw, &value)
 	return value, err
 }
 
@@ -232,11 +229,8 @@ func sigCovFlatten(value any) any {
 func sigCovInexactInteger(value any) bool {
 	switch v := value.(type) {
 	case json.Number:
-		if strings.ContainsAny(v.String(), ".eE") {
-			return false
-		}
-		n, ok := new(big.Int).SetString(v.String(), 10)
-		return !ok || n.CmpAbs(big.NewInt(1<<53-1)) > 0
+		n, isInt := pyInt(v)
+		return isInt && n.CmpAbs(big.NewInt(1<<53-1)) > 0
 	case []any:
 		return slices.ContainsFunc(v, sigCovInexactInteger)
 	case map[string]any:
@@ -252,14 +246,13 @@ func sigCovInexactInteger(value any) bool {
 // sigCovSame compares two JSON values, numbers by value. Reached only after
 // sigCovInexactInteger, so every integer here converts to float64 exactly.
 func sigCovSame(left, right any) bool {
-	if a, ok := left.(json.Number); ok {
-		b, ok := right.(json.Number)
+	if a, ok := pyNumber(left); ok {
+		b, ok := pyNumber(right)
 		if !ok {
 			return false
 		}
-		x, errX := a.Float64()
-		y, errY := b.Float64()
-		return errX == nil && errY == nil && x == y
+		c, ok := pyCompare(a, b)
+		return ok && c == 0
 	}
 	switch a := left.(type) {
 	case map[string]any:
@@ -305,9 +298,9 @@ func sigCovReadingDiffers(source, payload any, excluded []string) bool {
 
 func sigCovDecide(r sigCovRecord, source any, payload, key, signature []byte) scDecision {
 	var contract string
-	known := len(r.ContractID) > 0 && strictUnmarshal(r.ContractID, &contract) == nil && identifiers.CanonicalIdentifier(contract) == sigCovContractID
+	known := len(r.ContractID) > 0 && strictDecode(r.ContractID, &contract) == nil && identifiers.CanonicalIdentifier(contract) == sigCovContractID
 	verified := len(key) == ed25519.PublicKeySize && ed25519.Verify(key, payload, signature)
-	repeated := bvNoDuplicates(json.NewDecoder(bytes.NewReader(payload))) != nil
+	repeated := errors.Is(strictCheck(payload), errRepeatedMember)
 	parsed, err := sigCovDecode(payload)
 	readsUnsigned := slices.ContainsFunc(r.ConsumerReads, func(path []string) bool {
 		return len(path) > 0 && slices.Contains(r.Envelope.Excluded, path[0])

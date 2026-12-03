@@ -71,7 +71,6 @@ ROOT = (
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _RFC3339_UTC = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 _HEX_DIGITS = re.compile(r"(?:[0-9a-fA-F]{2})*")
-_LONE_SURROGATE = re.compile("[\ud800-\udfff]")
 
 # The closed vocabularies, each a registered term in agent-evidence-vocabulary.
 VOCABULARIES = {
@@ -179,27 +178,6 @@ def _float_token(text: str) -> _Number:
     return _Number(text, True)
 
 
-def _reject_constant(name: str) -> Any:
-    raise ValueError(f"invalid character in literal {name}")
-
-
-def _scrub(value: Any) -> Any:
-    """Replace each unpaired surrogate with U+FFFD, as Go's decoder does.
-
-    Python keeps a lone ``\\ud800`` escape as a lone surrogate, which no later
-    comparison can tell from a legitimately written one and which cannot be
-    encoded. Go reads it as the replacement character, and so do the preimages
-    this module builds.
-    """
-    if isinstance(value, str):
-        return _LONE_SURROGATE.sub("�", value)
-    if isinstance(value, list):
-        return [_scrub(item) for item in value]
-    if isinstance(value, dict):
-        return {_scrub(key): _scrub(item) for key, item in value.items()}
-    return value
-
-
 def decode_member(raw: bytes) -> Any:
     """The one JSON document in *raw*, numbers kept as tokens.
 
@@ -209,17 +187,7 @@ def decode_member(raw: bytes) -> Any:
     infinities are refused too, which JSON has no spelling for, and so is a
     member name that repeats in one object, which readers resolve differently.
     """
-    text = raw.decode("utf-8").lstrip(" \t\n\r")
-    decoder = json.JSONDecoder(
-        parse_int=_int_token,
-        parse_float=_float_token,
-        parse_constant=_reject_constant,
-        object_pairs_hook=strictjson.refuse_repeated,
-    )
-    value, end = decoder.raw_decode(text)
-    if text[end:].strip(" \t\n\r"):
-        raise ValueError("extra data after the statement")
-    return _scrub(value)
+    return strictjson.loads(raw, parse_int=_int_token, parse_float=_float_token)
 
 
 class _Refused(ValueError):

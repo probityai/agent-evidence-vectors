@@ -175,7 +175,7 @@ def judge(case: dict[str, Any], skip: frozenset[str] = frozenset()) -> dict[str,
 def verify(case_json: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
     """Read one case file and judge it."""
     try:
-        case = strictjson.loads(Path(case_json).read_text(encoding="utf-8"))
+        case = strictjson.load_path(Path(case_json))
     except (OSError, ValueError):
         return _answer(NO_VERDICT, "malformed_case:unreadable")
     if not isinstance(case, dict):

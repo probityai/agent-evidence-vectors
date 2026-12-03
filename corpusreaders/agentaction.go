@@ -3,9 +3,11 @@ package corpusreaders
 import (
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -80,7 +82,7 @@ type agentActionVector struct {
 
 func (a agentAction) Judge(dir string, raw []byte) (*Result, error) {
 	var m agentActionManifest
-	if err := strictUnmarshal(raw, &m); err != nil {
+	if err := strictDecode(raw, &m); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -144,8 +146,8 @@ func (a agentAction) judgeMember(dir string, m *agentActionManifest, ctx *agentA
 		out.Findings = append(out.Findings, err.Error())
 		return
 	}
-	var statement map[string]any
-	if err := strictUnmarshal(body, &statement); err != nil {
+	statement, err := aaDecodeStatement(body, v.Conditions)
+	if err != nil {
 		out.Findings = append(out.Findings, "the statement does not parse: "+err.Error())
 		return
 	}
@@ -283,14 +285,14 @@ func (agentAction) checkUnsafeInteger(body []byte, out *Member) {
 		out.Findings = append(out.Findings, "carries no predicate.action.durationMs to measure")
 		return
 	}
-	magnitude := strings.TrimPrefix(value.String(), "-")
-	if n, err := strconv.ParseInt(magnitude, 10, 64); err == nil && n < 1<<53 {
+	if n, isInt := pyInt(value); isInt && n.BitLen() <= 53 {
 		out.Findings = append(out.Findings, "claims an unsafe integer and carries a safe one")
 	}
 }
 
 func rawNumberAt(body []byte, keys ...string) (json.Number, bool) {
-	value, err := decodeJSONNumbers(body)
+	var value any
+	err := strictDecode(body, &value)
 	if err != nil {
 		return "", false
 	}
@@ -339,8 +341,8 @@ func (agentAction) checkChainMembers(v agentActionVector, lines [][]byte, out *M
 			if v.Kind == "accept" {
 				out.Findings = append(out.Findings, "an accept member carries an unencodable string")
 			}
-		} else if value, err := decodeJSONNumbers(line); err == nil {
-			if encoded, err := pythonCompactJSONOpts(value, pyEncodeOpts{}); err == nil {
+		} else if value := new(any); strictDecode(line, value) == nil {
+			if encoded, err := pythonCompactJSONOpts(*value, pyEncodeOpts{}); err == nil {
 				canonical = sha(encoded) == sha(line)
 			}
 		}
@@ -460,7 +462,8 @@ func checkMemberNameSides(v agentActionVector, extensions map[string]any, out *M
 // checkOrderingDigests recomputes both declared digests from the sidecar
 // record and asserts the sidecar itself carries the bytes RFC 8785 requires.
 func checkOrderingDigests(v agentActionVector, last []byte, diverges bool, out *Member) {
-	record, err := decodeJSONNumbers(last)
+	var record any
+	err := strictDecode(last, &record)
 	if err != nil {
 		out.Findings = append(out.Findings, "the sidecar record does not parse: "+err.Error())
 		return
@@ -658,4 +661,19 @@ func (agentAction) checkProvenance(dir string, m *agentActionManifest) []string 
 		findings = append(findings, bad)
 	}
 	return findings
+}
+
+// aaDecodeStatement reads a member's statement under the strict profile. A
+// member built for the I-JSON rail's own depth refusal (aia-c-12,
+// aee.ErrInputTooDeep), which judges its bytes, nests past the profile's depth
+// bound; for that member alone the bound is waived to strictWaivedMaxDepth and
+// every other profile rule still holds, so only its bookkeeping fields are read.
+func aaDecodeStatement(body []byte, conditions []string) (map[string]any, error) {
+	var statement map[string]any
+	err := strictDecode(body, &statement)
+	if errors.Is(err, errTooDeep) && slices.Contains(conditions, depthCondition) {
+		statement = nil
+		err = strictDecodeDepth(body, &statement, strictWaivedMaxDepth)
+	}
+	return statement, err
 }

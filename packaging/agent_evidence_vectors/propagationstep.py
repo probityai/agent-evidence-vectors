@@ -151,7 +151,7 @@ def _first_failure(record: Record, skip: frozenset[str]) -> str | None:
 
 def verify(record_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
     """The reference reader's decision and reason for one record."""
-    record: Record = strictjson.loads(record_path.read_text(encoding="utf-8"))
+    record: Record = strictjson.load_path(record_path)
     failure = _first_failure(record, skip)
     if failure is not None:
         return {"decision": DENY, "reason": failure}

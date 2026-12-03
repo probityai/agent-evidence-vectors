@@ -28,6 +28,8 @@ import hashlib
 import json
 from typing import Any
 
+from .. import strictjson
+
 ESTABLISHED = "ESTABLISHED"
 CONTRADICTED = "CONTRADICTED"
 NOT_ESTABLISHED = "NOT_ESTABLISHED"
@@ -59,37 +61,15 @@ class MalformedInput(ValueError):
     """Raised for input this reader refuses before it judges any axis."""
 
 
-def _refuse_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in out:
-            raise MalformedInput(f"duplicate member name {key!r}")
-        out[key] = value
-    return out
-
-
 def _refuse_float(text: str) -> Any:
     raise MalformedInput(f"non-integer number {text!r} has no exact canonical form here")
-
-
-def _refuse_constant(text: str) -> Any:
-    raise MalformedInput(f"non-JSON number {text!r}")
 
 
 def parse_strict(data: bytes) -> Any:
     """Parse UTF-8 JSON, refusing duplicate names, floats and NaN/Infinity."""
     try:
-        text = data.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise MalformedInput("member is not UTF-8") from exc
-    try:
-        return json.loads(
-            text,
-            object_pairs_hook=_refuse_duplicates,
-            parse_float=_refuse_float,
-            parse_constant=_refuse_constant,
-        )
-    except json.JSONDecodeError as exc:
+        return strictjson.loads(data, parse_float=_refuse_float)
+    except strictjson.NotStrictJson as exc:
         raise MalformedInput(f"member is not JSON: {exc.msg}") from exc
 
 

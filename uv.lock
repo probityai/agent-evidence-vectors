@@ -52,6 +52,7 @@ crosscheck = [
     { name = "agent-evidence-verify", marker = "python_full_version >= '3.12'" },
 ]
 dev = [
+    { name = "hypothesis" },
     { name = "jsonschema" },
     { name = "packaging" },
     { name = "pytest" },
@@ -91,6 +92,7 @@ provides-extras = ["generators", "artifact-binding", "dev"]
 [package.metadata.requires-dev]
 crosscheck = [{ name = "agent-evidence-verify", marker = "python_full_version >= '3.12'", specifier = "==0.6.0" }]
 dev = [
+    { name = "hypothesis", specifier = "==6.170.15" },
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "packaging", specifier = "==26.3" },
     { name = "pytest", specifier = "==9.2.0" },

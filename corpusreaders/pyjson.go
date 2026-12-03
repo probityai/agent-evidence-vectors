@@ -3,12 +3,8 @@ package corpusreaders
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"math/big"
 	"sort"
-	"strconv"
-	"strings"
 	"unicode/utf16"
 )
 
@@ -51,42 +47,6 @@ func pythonCompactJSONOpts(value any, opts pyEncodeOpts) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-// jsonNumberIsZero reports whether CPython reads a JSON number token as zero,
-// which is what a Python reader's truth test of the parsed value asks. An
-// integer token is read exactly, so -0 is zero; any other token is read as the
-// double CPython parses it into, so 0.0, -0.0 and a token too small for a
-// double are zero, and a token too large for one is infinity, which is not.
-// Comparing the token's text with "0" read -0 and 0.0 as true where every
-// Python reader reads them as false.
-func jsonNumberIsZero(n json.Number) bool {
-	s := n.String()
-	if !strings.ContainsAny(s, ".eE") {
-		i, ok := new(big.Int).SetString(s, 10)
-		return ok && i.Sign() == 0
-	}
-	f, err := strconv.ParseFloat(s, 64)
-	if err != nil && !errors.Is(err, strconv.ErrRange) {
-		return false
-	}
-	return f == 0
-}
-
-// decodeJSONNumbers parses raw JSON with numbers kept as json.Number, so a
-// re-encoding can tell an integer from a float instead of routing both through
-// float64 and printing 1 as 1.0.
-func decodeJSONNumbers(raw []byte) (any, error) {
-	if err := refuseRepeatedMembers(raw); err != nil {
-		return nil, err
-	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
-	var value any
-	if err := dec.Decode(&value); err != nil {
-		return nil, err
-	}
-	return value, nil
-}
-
 func encodePythonOpts(buf *bytes.Buffer, value any, opts pyEncodeOpts) error {
 	switch v := value.(type) {
 	case nil:
@@ -100,26 +60,17 @@ func encodePythonOpts(buf *bytes.Buffer, value any, opts pyEncodeOpts) error {
 	case string:
 		writePythonString(buf, v, opts.EnsureASCII)
 	case json.Number:
-		s := v.String()
-		if strings.ContainsAny(s, ".eE") {
-			return fmt.Errorf("corpora: %s is a JSON float, and this encoder refuses one "+
-				"rather than guess whether CPython's repr and Go's strconv agree on it", s)
-		}
 		// CPython reads an integer token into an int and writes that int back,
 		// so the bytes are the integer's value in decimal, not the token as
 		// written. The two differ on one valid JSON integer token, -0, which
 		// CPython reads as 0 and writes as 0; every other integer has exactly
 		// one spelling in the JSON grammar (no leading zero, no plus sign).
-		// Copying the token wrote -0 where the Python readers write 0, so two
-		// digests over one value differed by which reader computed them.
-		n, ok := new(big.Int).SetString(s, 10)
-		if !ok {
-			return fmt.Errorf("corpora: %s is not a JSON integer", s)
+		n, ok := pyNumber(v)
+		if !ok || !n.isInt {
+			return fmt.Errorf("corpora: %s is a JSON float, and this encoder refuses one "+
+				"rather than guess whether CPython's repr and Go's strconv agree on it", v)
 		}
-		buf.WriteString(n.String())
-	case float64:
-		return fmt.Errorf("corpora: a float reached the CPython-compatible encoder; "+
-			"decode with json.Number so integers stay integers (got %v)", v)
+		buf.WriteString(n.i.String())
 	case []any:
 		buf.WriteByte('[')
 		for i, item := range v {

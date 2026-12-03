@@ -98,7 +98,7 @@ Case = dict[str, Any]
 
 
 def _load(path: Path) -> Any:
-    return strictjson.loads(path.read_text(encoding="utf-8"))
+    return strictjson.load_path(path)
 
 
 def _statement(case: Case, case_dir: Path) -> Any:
@@ -305,7 +305,7 @@ def main(argv: list[str] | None = None) -> int:
     answered, errors = check(args.verifier)
     for error in errors:
         print(error)
-    total = len(strictjson.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
+    total = len(strictjson.load_path(ROOT / "MANIFEST.json")["vectors"])
     print(f"answered {answered} of {total} cases")
     return 1 if errors or answered != total else 0
 

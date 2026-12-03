@@ -149,7 +149,7 @@ def _fixture_error(directory: Path, entry: dict[str, Any]) -> str | None:
 
 
 def validated_entries(root: Path, suite: str) -> tuple[list[dict[str, Any]], str | None]:
-    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.load_path(root / "MANIFEST.json")
     entries = manifest["vectors"]
     if manifest.get("suite") != suite:
         return [], "unexpected suite"
@@ -219,7 +219,7 @@ def run(suite: str, root: str, verifier: list[str] | None, report_path: str,
     directory = Path(root)
     answered, errors = check(suite, directory)
     try:
-        manifest = strictjson.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
+        manifest = strictjson.load_path(directory / "MANIFEST.json")
         total = len(manifest["vectors"])
     except (OSError, ValueError, KeyError, TypeError):
         manifest, total = {}, 0

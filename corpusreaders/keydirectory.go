@@ -3,7 +3,6 @@ package corpusreaders
 import (
 	"crypto/sha256"
 	"encoding/base64"
-	"encoding/json"
 	"fmt"
 	"net/url"
 	"path/filepath"
@@ -74,13 +73,13 @@ type kdEntry struct {
 
 func (keyDirectory) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v kdVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -149,7 +148,7 @@ func kdKeys(body []byte) ([]map[string]any, bool) {
 		return nil, false
 	}
 	var parsed map[string]any
-	if json.Unmarshal(body, &parsed) != nil {
+	if strictDecode(body, &parsed) != nil {
 		return nil, false
 	}
 	list, ok := parsed["keys"].([]any)

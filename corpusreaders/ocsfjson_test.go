@@ -165,7 +165,7 @@ func TestPyEqualFollowsPython(t *testing.T) {
 		{map[string]any{"k": num(2)}, map[string]any{"k": flt(2.0)}},
 	}
 	for i, p := range equal {
-		if !pyEqual(p[0], p[1]) {
+		if !ocsfEqual(p[0], p[1]) {
 			t.Errorf("equal pair %d: %v == %v is True in Python", i, p[0], p[1])
 		}
 	}
@@ -180,12 +180,12 @@ func TestPyEqualFollowsPython(t *testing.T) {
 		{flt(0.5), num(0)}, {struct{}{}, struct{}{}},
 	}
 	for i, p := range unequal {
-		if pyEqual(p[0], p[1]) {
+		if ocsfEqual(p[0], p[1]) {
 			t.Errorf("unequal pair %d: %v == %v is False in Python", i, p[0], p[1])
 		}
 	}
-	if !pyEqualInt(flt(3.0), 3) || pyEqualInt("3", 3) {
-		t.Error("pyEqualInt: 3.0 == 3 and '3' != 3")
+	if !ocsfEqualInt(flt(3.0), 3) || ocsfEqualInt("3", 3) {
+		t.Error("ocsfEqualInt: 3.0 == 3 and '3' != 3")
 	}
 }
 

@@ -1,7 +1,6 @@
 package corpusreaders
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -54,7 +53,7 @@ func VerdictLines(dir string, verifier Verifier) ([]VerdictLine, error) {
 		return nil, err
 	}
 	var m vlManifest
-	if err := json.Unmarshal(raw, &m); err != nil {
+	if err := strictDecode(raw, &m); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	if m.Suite == "" || m.CorpusDigest == "" || len(m.Vectors) == 0 {
@@ -141,5 +140,6 @@ func vlUncertain(caseDir string) vlAnswer {
 	if err := ueValidateTimes(record); err != nil {
 		return vlAnswer{err: err}
 	}
-	return vlAnswer{decision: ueDecide(record)}
+	got, err := ueDecide(record)
+	return vlAnswer{decision: got, err: err}
 }

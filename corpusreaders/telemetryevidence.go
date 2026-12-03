@@ -11,7 +11,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"math"
 	"math/big"
 	"path/filepath"
@@ -81,13 +80,13 @@ type teRecord struct {
 
 func (telemetryEvidence) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v teVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -141,19 +140,23 @@ func teJudge(r teRecord) (scDecision, error) {
 // A repeated name is raised when its object closes, as the Python object hook
 // does, so a syntax error later in the same object still wins.
 func teStrict(text string) (any, error) {
-	dec := json.NewDecoder(strings.NewReader(text))
-	dec.UseNumber()
+	dec, err := newStrictTokenStream([]byte(text))
+	if err != nil {
+		// The profile's refusals are a ValueError from strictjson.loads, which
+		// the Python reader raises as record_shape.
+		return nil, teRefuse("record_shape")
+	}
 	value, err := teStrictValue(dec)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+	if !dec.Ended() {
 		return nil, teRefuse("record_shape")
 	}
 	return value, nil
 }
 
-func teStrictValue(dec *json.Decoder) (any, error) {
+func teStrictValue(dec *strictTokenStream) (any, error) {
 	tok, err := dec.Token()
 	if err != nil {
 		return nil, teRefuse("record_shape")
@@ -182,7 +185,7 @@ func teStrictValue(dec *json.Decoder) (any, error) {
 	return nil, teRefuse("record_shape")
 }
 
-func teStrictObject(dec *json.Decoder) (any, error) {
+func teStrictObject(dec *strictTokenStream) (any, error) {
 	out := map[string]any{}
 	duplicate := false
 	for dec.More() {
@@ -309,20 +312,15 @@ func teJCSWrite(buf *bytes.Buffer, value any) error {
 // value when that value is an integer inside the safe range; anything else has
 // no form under the suite's profile.
 func teJCSNumber(n json.Number) (string, error) {
-	token := n.String()
-	if !strings.ContainsAny(token, ".eE") {
-		i, ok := new(big.Int).SetString(token, 10)
-		if !ok {
-			return "", fmt.Errorf("%q is not a JSON number", token)
-		}
-		return i.String(), nil
+	if text, isInt := pyNumberText(n); isInt {
+		return text, nil
 	}
-	f, err := strconv.ParseFloat(token, 64)
-	if err != nil && !errors.Is(err, strconv.ErrRange) {
-		return "", err
+	f, ok := pyFloat(n)
+	if !ok {
+		return "", fmt.Errorf("%q is not a JSON number", n)
 	}
 	if math.IsInf(f, 0) || f != math.Trunc(f) || math.Abs(f) >= teSafeInt {
-		return "", fmt.Errorf("%q is outside the integers-only profile", token)
+		return "", fmt.Errorf("%q is outside the integers-only profile", n)
 	}
 	if f == 0 {
 		return "0", nil
@@ -551,7 +549,10 @@ func teHash(alg string, data []byte) string {
 
 // teConsumed reads the consumed copies in the order the record writes them.
 func teConsumed(raw json.RawMessage) ([]teCopy, error) {
-	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec, err := newStrictTokenStream(raw)
+	if err != nil {
+		return nil, teRefuse("record_shape")
+	}
 	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
 		return nil, errors.New("consumed is not an object")
 	}
@@ -586,7 +587,7 @@ func teCopyOf(id string, entry json.RawMessage) (teCopy, error) {
 		return teCopy{id: id, null: true}, nil
 	}
 	var fields map[string]string
-	if err := json.Unmarshal(entry, &fields); err != nil || len(fields) != 1 {
+	if err := strictDecode(entry, &fields); err != nil || len(fields) != 1 {
 		return teCopy{}, errors.New("a consumed copy is {text} or {hex}")
 	}
 	if text, ok := fields["text"]; ok {
@@ -819,12 +820,8 @@ func teEvents(text string) ([]teEvent, error) {
 			return nil, err
 		}
 		fields, _ := value.(map[string]any)
-		number, isNumber := fields["seq"].(json.Number)
-		if !isNumber || strings.ContainsAny(number.String(), ".eE") {
-			return nil, teRefuse("record_shape")
-		}
-		seq, ok := new(big.Int).SetString(number.String(), 10)
-		if !ok {
+		seq, isInt := pyInt(fields["seq"])
+		if !isInt {
 			return nil, teRefuse("record_shape")
 		}
 		prev, err := teHexd(fields["prev"], 64)
@@ -860,12 +857,8 @@ func teReadHead(r teRecord) (*teHead, string, error) {
 			return nil, "", teRefuse("record_shape")
 		}
 	}
-	number, isNumber := fields["count"].(json.Number)
-	if !isNumber || strings.ContainsAny(number.String(), ".eE") {
-		return nil, "", teRefuse("record_shape")
-	}
-	count, ok := new(big.Int).SetString(number.String(), 10)
-	if !ok {
+	count, isInt := pyInt(fields["count"])
+	if !isInt {
 		return nil, "", teRefuse("record_shape")
 	}
 	keyHex, err := teHexd(fields["keyid"], 64)
@@ -903,7 +896,7 @@ func teEventDigest(event teEvent) (string, error) {
 	return hex.EncodeToString(sum[:]), nil
 }
 
-func teOrder(events []teEvent, digests []string, r teRecord, first *big.Int) error {
+func teOrder(events []teEvent, digests []string, r teRecord, first any) error {
 	seen := map[string]bool{}
 	for _, d := range digests {
 		if seen[d] {
@@ -912,7 +905,14 @@ func teOrder(events []teEvent, digests []string, r teRecord, first *big.Int) err
 		seen[d] = true
 	}
 	for i, e := range events {
-		if e.seq.Cmp(new(big.Int).Add(first, big.NewInt(int64(i)))) != 0 {
+		// e["seq"] != first + i: an int first adds exactly, a float first as
+		// a double, and anything else raises where _order reads it.
+		base, ok := pyNumberOrBool(first)
+		want, added := pyAdd(base, pyNum{isInt: true, i: big.NewInt(int64(i))})
+		if !ok || !added {
+			return errors.New("coverage.first_seq is not a number")
+		}
+		if c, ok := pyCompare(pyNum{isInt: true, i: e.seq}, want); !ok || c != 0 {
 			return teRefuse("sequence")
 		}
 	}
@@ -933,8 +933,9 @@ func teOrder(events []teEvent, digests []string, r teRecord, first *big.Int) err
 	return nil
 }
 
-func teCoverage(raw json.RawMessage) (map[string]any, *big.Int, error) {
-	value, err := decodeJSONNumbers(raw)
+func teCoverage(raw json.RawMessage) (map[string]any, any, error) {
+	var value any
+	err := strictDecode(raw, &value)
 	if err != nil {
 		return nil, nil, errors.New("coverage is absent or does not parse")
 	}
@@ -942,12 +943,7 @@ func teCoverage(raw json.RawMessage) (map[string]any, *big.Int, error) {
 	if !ok {
 		return nil, nil, errors.New("coverage is not an object")
 	}
-	number, isNumber := coverage["first_seq"].(json.Number)
-	first, ok := new(big.Int).SetString(number.String(), 10)
-	if !isNumber || !ok {
-		return nil, nil, errors.New("coverage.first_seq is not an integer")
-	}
-	return coverage, first, nil
+	return coverage, coverage["first_seq"], nil
 }
 
 func teJudgeLog(r teRecord) (string, string, error) {

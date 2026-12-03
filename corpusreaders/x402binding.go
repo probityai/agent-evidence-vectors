@@ -2,10 +2,9 @@ package corpusreaders
 
 import (
 	"fmt"
+	"math/big"
 	"path/filepath"
-	"reflect"
 	"regexp"
-	"strconv"
 	"strings"
 )
 
@@ -45,36 +44,7 @@ func (e xbExpected) accepted() bool {
 	return e.Authorization.State == "verified" && e.Settlement.State == "verified"
 }
 
-var xbCAIP2 = regexp.MustCompile(`^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}$`)
-
-var xbInteger = regexp.MustCompile(`^-?[0-9]+$`)
-
 var xbDigits = regexp.MustCompile(`^[0-9]+$`)
-
-var xbV1ChainIDs = map[string]int{
-	"base": 8453, "base-sepolia": 84532, "ethereum": 1, "polygon": 137,
-	"polygon-amoy": 80002, "avalanche": 43114, "avalanche-fuji": 43113,
-	"abstract": 2741, "abstract-testnet": 11124, "iotex": 4689, "sei": 1329,
-	"sei-testnet": 1328, "peaq": 3338, "story": 1514, "educhain": 41923,
-	"skale-base-sepolia": 324705682, "megaeth": 4326, "monad": 143,
-	"monad-testnet": 10143, "stable": 988, "stable-testnet": 2201, "celo": 42220,
-	"flare": 14, "hemi": 43111, "hemi-testnet": 743111,
-}
-
-// xbNetwork is the chain a served identifier names, or "" when it names none.
-func xbNetwork(v any) string {
-	s, ok := v.(string)
-	if !ok {
-		return ""
-	}
-	if xbCAIP2.MatchString(s) {
-		return s
-	}
-	if chain, known := xbV1ChainIDs[s]; known {
-		return "eip155:" + strconv.Itoa(chain)
-	}
-	return ""
-}
 
 // xbSame is equality, with strings compared without regard to letter case.
 func xbSame(a, b any) bool {
@@ -83,7 +53,7 @@ func xbSame(a, b any) bool {
 	if aok && bok {
 		return strings.EqualFold(as, bs)
 	}
-	return reflect.DeepEqual(a, b)
+	return pyEqual(a, b)
 }
 
 // xbTruthy is Python's truth value for a decoded JSON value.
@@ -100,8 +70,7 @@ func xbTruthy(v any) bool {
 	case map[string]any:
 		return len(t) > 0
 	default:
-		f, err := strconv.ParseFloat(fmt.Sprint(t), 64)
-		return err != nil || f != 0
+		return !pyIsZero(t)
 	}
 }
 
@@ -139,8 +108,8 @@ func xbAssetLogs(r any, event string) []map[string]any {
 }
 
 func xbReadOfBoundNetwork(r any) bool {
-	bound := xbNetwork(xbBoundNetwork(r))
-	return bound != "" && bound == xbNetwork(rlGet(r, "chain_read.network"))
+	bound := caip2Network(xbBoundNetwork(r))
+	return bound != "" && bound == caip2Network(rlGet(r, "chain_read.network"))
 }
 
 func xbReadOK(r any) bool {
@@ -163,19 +132,19 @@ func xbScopeIncomplete(r any) bool {
 }
 
 func xbNetworkUnknown(r any) bool {
-	if xbNetwork(xbBoundNetwork(r)) == "" {
+	if caip2Network(xbBoundNetwork(r)) == "" {
 		return true
 	}
-	return rlGet(r, "binding.settlement") != nil && xbNetwork(rlGet(r, "binding.settlement.network")) == ""
+	return rlGet(r, "binding.settlement") != nil && caip2Network(rlGet(r, "binding.settlement.network")) == ""
 }
 
 func xbBindingNotRecordAuthorization(r any) bool {
 	if xbKind(r) != "authorization" {
 		return false
 	}
-	bound := xbNetwork(rlGet(r, "binding.authorization.network"))
+	bound := caip2Network(rlGet(r, "binding.authorization.network"))
 	pairs := [][2]any{
-		{bound, xbNetwork(rlGet(r, "offer.accepted.network"))},
+		{bound, caip2Network(rlGet(r, "offer.accepted.network"))},
 		{rlGet(r, "binding.authorization.asset"), rlGet(r, "offer.accepted.asset")},
 	}
 	if rlGet(r, "payment.authorization") != nil {
@@ -184,7 +153,7 @@ func xbBindingNotRecordAuthorization(r any) bool {
 			[2]any{rlGet(r, "binding.authorization.nonce"), rlGet(r, "payment.authorization.nonce")})
 	}
 	if rlGet(r, "binding.settlement") != nil {
-		pairs = append(pairs, [2]any{bound, xbNetwork(rlGet(r, "binding.settlement.network"))})
+		pairs = append(pairs, [2]any{bound, caip2Network(rlGet(r, "binding.settlement.network"))})
 	}
 	for _, p := range pairs {
 		if !xbSame(p[0], p[1]) {
@@ -238,13 +207,14 @@ func xbStateUsed(r any) int {
 
 func xbPastValidBefore(r any) bool {
 	before := rlStr(rlGet(r, "payment.authorization.validBefore"))
-	head := fmt.Sprint(rlGet(r, "chain_read.head.timestamp"))
-	if !xbDigits.MatchString(before) || !xbInteger.MatchString(head) {
+	// type(head) is int and head >= int(before), exact; before is ASCII
+	// digits only (x402binding.py reads it with the same pattern).
+	head, isInt := pyInt(rlGet(r, "chain_read.head.timestamp"))
+	if !xbDigits.MatchString(before) || !isInt {
 		return false
 	}
-	b, errB := strconv.ParseInt(before, 10, 64)
-	h, errH := strconv.ParseInt(head, 10, 64)
-	return errB == nil && errH == nil && rlGet(r, "chain_read.head.finalized") == true && h >= b
+	b, _ := new(big.Int).SetString(before, 10)
+	return rlGet(r, "chain_read.head.finalized") == true && head.Cmp(b) >= 0
 }
 
 func xbUsedTransaction(r any) any {
@@ -258,7 +228,7 @@ func xbIdentifiedTransfer(r any) map[string]any {
 	tx := xbUsedTransaction(r)
 	if index := rlGet(r, "binding.settlement.log_index"); index != nil {
 		for _, g := range xbLogs(r) {
-			if xbSame(g["transaction"], tx) && reflect.DeepEqual(g["log_index"], index) {
+			if xbSame(g["transaction"], tx) && pyEqual(g["log_index"], index) {
 				return g
 			}
 		}
@@ -359,7 +329,7 @@ func xbDecide(record any) xbExpected {
 
 func (c x402PaymentBinding) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -367,7 +337,7 @@ func (c x402PaymentBinding) Judge(dir string, raw []byte) (*Result, error) {
 	var vectors []xbVector
 	for _, entry := range manifest.Vectors {
 		var v xbVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -395,7 +365,8 @@ func (x402PaymentBinding) judgeMember(caseDir string, v xbVector) []string {
 	if err != nil {
 		return append(findings, "case.json cannot be read: "+err.Error())
 	}
-	record, err := decodeJSONNumbers(body)
+	var record any
+	err = strictDecode(body, &record)
 	if err != nil {
 		return append(findings, "case.json does not parse: "+err.Error())
 	}

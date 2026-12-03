@@ -1,0 +1,2151 @@
+{
+  "aggregate": {
+    "counts": {
+      "accepted": 14,
+      "rejected": 45
+    },
+    "line": "verdict: every member behaves as MANIFEST.json declares",
+    "total": 59
+  },
+  "anchor": {
+    "kind": "digest-list-line",
+    "manifest": "vectors-verification-fee/MANIFEST.json",
+    "reference": {
+      "path": "release/CORPUS-DIGESTS.txt",
+      "uri": "https://github.com/probityai/agent-evidence-vectors/blob/main/release/CORPUS-DIGESTS.txt"
+    },
+    "routine": "corpus_digest in corpora/vectors-verification-fee/gen_vectors.py",
+    "routine-file": "corpora/vectors-verification-fee/gen_vectors.py",
+    "serialization": "corpus-routine",
+    "sha256": "0339bca9c6b61becc668d435ac907eb7593e31af291d8f6471a19802cfe0892e",
+    "verdicts": {
+      "availability-failure": "inconclusive",
+      "integrity-failure": "fail"
+    }
+  },
+  "artifacts": [
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "swapped-in": "16f1114adee6ed1f8d9b058602fa81eca80c4118587020920ff5afcc67d03222",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-verification-fee/INDEX.md",
+      "serialization": "bytes",
+      "sha256": "f9e4a3ccd450933e1b7338975c7c6a52030fa98be3202b679a3db69c7c69a33e"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "swapped-in": "6d4b2f7741b861c5575bc62f0382643fd1d7515be0dc9644fa65fbe17df74a99",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-verification-fee/README.md",
+      "serialization": "bytes",
+      "sha256": "d4fb96291a16cdbee9b841b244b7db85bce90558df4d6507303c3eb608fd5dd7"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "swapped-in": "30fd5a9e26d41c7f5ac7246fef0fcecf0068ea23f0ac69c2365404ab53767bbd",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-verification-fee/check_vectors.py",
+      "serialization": "bytes",
+      "sha256": "6a8d1d37d960b43778344e0bd9679812f7d826329dadb9a8a7edc329ff1f2110"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "swapped-in": "4e5609402edb94a179f5973c342407007ea36987bc5b33dab54b3a48b9462121",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-verification-fee/gen_vectors.py",
+      "serialization": "bytes",
+      "sha256": "f91ebe0588330c62376d1d07b09c70e5d04001efe650e3d8ee8715a4c6928e1e"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "swapped-in": "0d48d996de8cf5c2d520a6c752b18f4adf66c2bbcf12d7de318e833e938848ed",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-verification-fee/mutation_check.py",
+      "serialization": "bytes",
+      "sha256": "5aa304bd24b6c8c05b4521f521c81a8f04938c1ad836b8b03f6e4cedafd50fd1"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "swapped-in": "b9001b6867729bea1e2d9c8edd71b4992120501c9d2b31b65b94bfd414a8a2ff",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-verification-fee/profile.json",
+      "serialization": "bytes",
+      "sha256": "0f7f0fad9b1aed9c5552575ffe2bc02c9ac88e005cd7db5f5c656041eb985953"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "swapped-in": "ee043cb1a83d5a350f6c2d18d5d4ef53423f7ec898821e7b079732de8051f0ac",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-verification-fee/tests/test_corpus.py",
+      "serialization": "bytes",
+      "sha256": "56d0e66b376604b05588c40875b11ef102d5fb4e143d45ff2df27215a262d6b8"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+        },
+        "swapped-in": "4cafe673211fb92061c561fafff6815d5d275c12c8c1f1317fe0701ccfdd52a8",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-verification-fee/tests/test_payloads.py",
+      "serialization": "bytes",
+      "sha256": "d9758a8bce5799dfcc8da2c6b7612c4920da458fd42125c3b0675e77df97e327"
+    }
+  ],
+  "boundary": {
+    "complete": true,
+    "member-locations": [
+      {
+        "dir": "cases",
+        "recursive": true,
+        "suffix": ""
+      }
+    ],
+    "root": "corpora/vectors-verification-fee"
+  },
+  "byte-identity": {
+    "pins": 59,
+    "serialization": "bytes"
+  },
+  "canonicalization": {
+    "encoding": "jcs-sha256"
+  },
+  "checker": {
+    "commands": [
+      "go build -o aee-verify ./cmd/aee-verify",
+      "aee-verify -json corpora/vectors-verification-fee",
+      "aee-verify -json corpora/vectors-verification-fee",
+      "aee-verify corpora/vectors-verification-fee"
+    ],
+    "dependencies": [
+      {
+        "path": "go.mod",
+        "serialization": "bytes",
+        "sha256": "bdaced9786d1897a3423a12ea42b0a348eb81d75be40c67321e9f6cf8c701365"
+      },
+      {
+        "path": "go.work",
+        "serialization": "bytes",
+        "sha256": "bba3245567badf24ef1d4e89bfbd02355dbe5786ab709b4299e2c006db2b9093"
+      }
+    ],
+    "helpers": [],
+    "name": "aee-verify",
+    "relationship": "same-implementation",
+    "revision": {
+      "kind": "source-listing",
+      "paths": [
+        "aee/admission.go",
+        "aee/carried_base64.go",
+        "aee/codes.go",
+        "aee/commitments.go",
+        "aee/jcs.go",
+        "aee/merkle.go",
+        "aee/pae.go",
+        "aee/recompute.go",
+        "aee/revocationlist.go",
+        "aee/runbinding.go",
+        "aee/statement.go",
+        "aee/tier.go",
+        "aee/types.go",
+        "aee/validity.go",
+        "aee/verify.go",
+        "cmd/aee-verify/corpus.go",
+        "cmd/aee-verify/main.go",
+        "corpusreaders/a2ajcs.go",
+        "corpusreaders/aci.go",
+        "corpusreaders/acscore.go",
+        "corpusreaders/actormarker.go",
+        "corpusreaders/admission.go",
+        "corpusreaders/aeecorpus.go",
+        "corpusreaders/agentaction.go",
+        "corpusreaders/agentaction_chain.go",
+        "corpusreaders/agentdecision.go",
+        "corpusreaders/agenticprocess.go",
+        "corpusreaders/agentidentity.go",
+        "corpusreaders/agentregistrationclassification.go",
+        "corpusreaders/agentrequestproof.go",
+        "corpusreaders/aggregateaccounting.go",
+        "corpusreaders/aigeneration.go",
+        "corpusreaders/anchoredchain.go",
+        "corpusreaders/anchorstream.go",
+        "corpusreaders/approvalbinding.go",
+        "corpusreaders/artifactbinding.go",
+        "corpusreaders/assertiongrade.go",
+        "corpusreaders/auditrecord.go",
+        "corpusreaders/auditrecord_consumption.go",
+        "corpusreaders/auditrecord_datasubject.go",
+        "corpusreaders/auditrecord_dating.go",
+        "corpusreaders/auditrecord_principal.go",
+        "corpusreaders/auditrecord_sequence.go",
+        "corpusreaders/authoritydispatch.go",
+        "corpusreaders/aveidresolution.go",
+        "corpusreaders/badgevc.go",
+        "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
+        "corpusreaders/canonical_base64.go",
+        "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardreceipt.go",
+        "corpusreaders/catalogtrust.go",
+        "corpusreaders/cborreceiptchain.go",
+        "corpusreaders/census.go",
+        "corpusreaders/changeadmission.go",
+        "corpusreaders/chunkedexport.go",
+        "corpusreaders/common.go",
+        "corpusreaders/completionconfirmation.go",
+        "corpusreaders/connectorscope.go",
+        "corpusreaders/containmentjournal.go",
+        "corpusreaders/contextdiscovery.go",
+        "corpusreaders/controldecision.go",
+        "corpusreaders/convertedargs.go",
+        "corpusreaders/credreach.go",
+        "corpusreaders/decisionclient.go",
+        "corpusreaders/decisionrecord.go",
+        "corpusreaders/decisionrecord_binding.go",
+        "corpusreaders/decisionrecord_json.go",
+        "corpusreaders/decisionrecord_read.go",
+        "corpusreaders/delegationchain.go",
+        "corpusreaders/delegationlifecycle.go",
+        "corpusreaders/delegatorright.go",
+        "corpusreaders/dispatchfence.go",
+        "corpusreaders/dnsaid.go",
+        "corpusreaders/doneargv.go",
+        "corpusreaders/donechecks.go",
+        "corpusreaders/donerecords.go",
+        "corpusreaders/donerun.go",
+        "corpusreaders/emptyinterval.go",
+        "corpusreaders/evidencecell.go",
+        "corpusreaders/evidencestate.go",
+        "corpusreaders/evmsig.go",
+        "corpusreaders/executionbilling.go",
+        "corpusreaders/gradefloor.go",
+        "corpusreaders/htxcases.go",
+        "corpusreaders/identitybinding.go",
+        "corpusreaders/ietfagentrecord.go",
+        "corpusreaders/keydirectory.go",
+        "corpusreaders/keyrevocation.go",
+        "corpusreaders/lifecyclebinding.go",
+        "corpusreaders/mcpauthz.go",
+        "corpusreaders/mcpowasp.go",
+        "corpusreaders/mcprecord.go",
+        "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/monitorcoverage.go",
+        "corpusreaders/oasfrecord.go",
+        "corpusreaders/observedeffect.go",
+        "corpusreaders/ocsfdecision.go",
+        "corpusreaders/ocsfjson.go",
+        "corpusreaders/ocsfrecord.go",
+        "corpusreaders/ocsfstream.go",
+        "corpusreaders/openweight.go",
+        "corpusreaders/paymentmandate.go",
+        "corpusreaders/physicalcompletion.go",
+        "corpusreaders/principalaction.go",
+        "corpusreaders/principalbinding.go",
+        "corpusreaders/printwitness.go",
+        "corpusreaders/propagationstep.go",
+        "corpusreaders/pyjson.go",
+        "corpusreaders/pynumber.go",
+        "corpusreaders/receiptchainend.go",
+        "corpusreaders/receiptsignature.go",
+        "corpusreaders/recorded.go",
+        "corpusreaders/refundconnected.go",
+        "corpusreaders/refundconnected_aps.go",
+        "corpusreaders/refundconnected_run.go",
+        "corpusreaders/refundconnected_steps.go",
+        "corpusreaders/refundconnected_trust.go",
+        "corpusreaders/refundconnected_value.go",
+        "corpusreaders/refusalreason.go",
+        "corpusreaders/registry.go",
+        "corpusreaders/responsibilityescalation.go",
+        "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationlist.go",
+        "corpusreaders/rsadigestinfo.go",
+        "corpusreaders/rulecorpus.go",
+        "corpusreaders/runmetrics.go",
+        "corpusreaders/scittcose.go",
+        "corpusreaders/selfreported.go",
+        "corpusreaders/signaturecoverage.go",
+        "corpusreaders/sourcecoverage.go",
+        "corpusreaders/statusreceipt.go",
+        "corpusreaders/strictjson.go",
+        "corpusreaders/telemetryevidence.go",
+        "corpusreaders/traceanchor.go",
+        "corpusreaders/uncertaineffect.go",
+        "corpusreaders/verdictlines.go",
+        "corpusreaders/verificationfee.go",
+        "corpusreaders/w3cintake.go",
+        "corpusreaders/w3cjcs.go",
+        "corpusreaders/w3creport.go",
+        "corpusreaders/x402binding.go",
+        "corpusreaders/x402join.go",
+        "internal/identifiers/identifiers.go",
+        "observedeffect/ijson.go",
+        "observedeffect/rules.go",
+        "observedeffect/verify.go",
+        "go.mod"
+      ],
+      "serialization": "sha256-listing-v1",
+      "sha256": "570ed3da8e79e2d803959ead53d9977a21ee849ae2e9412f6bbb6a7acbcdff57"
+    },
+    "runtime": {
+      "name": "go",
+      "version": "1.26"
+    },
+    "shared-verification-code": [
+      "aee/admission.go",
+      "aee/carried_base64.go",
+      "aee/codes.go",
+      "aee/commitments.go",
+      "aee/jcs.go",
+      "aee/merkle.go",
+      "aee/pae.go",
+      "aee/recompute.go",
+      "aee/revocationlist.go",
+      "aee/runbinding.go",
+      "aee/statement.go",
+      "aee/tier.go",
+      "aee/types.go",
+      "aee/validity.go",
+      "aee/verify.go",
+      "cmd/aee-verify/corpus.go",
+      "cmd/aee-verify/main.go",
+      "corpusreaders/a2ajcs.go",
+      "corpusreaders/aci.go",
+      "corpusreaders/acscore.go",
+      "corpusreaders/actormarker.go",
+      "corpusreaders/admission.go",
+      "corpusreaders/aeecorpus.go",
+      "corpusreaders/agentaction.go",
+      "corpusreaders/agentaction_chain.go",
+      "corpusreaders/agentdecision.go",
+      "corpusreaders/agenticprocess.go",
+      "corpusreaders/agentidentity.go",
+      "corpusreaders/agentregistrationclassification.go",
+      "corpusreaders/agentrequestproof.go",
+      "corpusreaders/aggregateaccounting.go",
+      "corpusreaders/aigeneration.go",
+      "corpusreaders/anchoredchain.go",
+      "corpusreaders/anchorstream.go",
+      "corpusreaders/approvalbinding.go",
+      "corpusreaders/artifactbinding.go",
+      "corpusreaders/assertiongrade.go",
+      "corpusreaders/auditrecord.go",
+      "corpusreaders/auditrecord_consumption.go",
+      "corpusreaders/auditrecord_datasubject.go",
+      "corpusreaders/auditrecord_dating.go",
+      "corpusreaders/auditrecord_principal.go",
+      "corpusreaders/auditrecord_sequence.go",
+      "corpusreaders/authoritydispatch.go",
+      "corpusreaders/aveidresolution.go",
+      "corpusreaders/badgevc.go",
+      "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
+      "corpusreaders/canonical_base64.go",
+      "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardreceipt.go",
+      "corpusreaders/catalogtrust.go",
+      "corpusreaders/cborreceiptchain.go",
+      "corpusreaders/census.go",
+      "corpusreaders/changeadmission.go",
+      "corpusreaders/chunkedexport.go",
+      "corpusreaders/common.go",
+      "corpusreaders/completionconfirmation.go",
+      "corpusreaders/connectorscope.go",
+      "corpusreaders/containmentjournal.go",
+      "corpusreaders/contextdiscovery.go",
+      "corpusreaders/controldecision.go",
+      "corpusreaders/convertedargs.go",
+      "corpusreaders/credreach.go",
+      "corpusreaders/decisionclient.go",
+      "corpusreaders/decisionrecord.go",
+      "corpusreaders/decisionrecord_binding.go",
+      "corpusreaders/decisionrecord_json.go",
+      "corpusreaders/decisionrecord_read.go",
+      "corpusreaders/delegationchain.go",
+      "corpusreaders/delegationlifecycle.go",
+      "corpusreaders/delegatorright.go",
+      "corpusreaders/dispatchfence.go",
+      "corpusreaders/dnsaid.go",
+      "corpusreaders/doneargv.go",
+      "corpusreaders/donechecks.go",
+      "corpusreaders/donerecords.go",
+      "corpusreaders/donerun.go",
+      "corpusreaders/emptyinterval.go",
+      "corpusreaders/evidencecell.go",
+      "corpusreaders/evidencestate.go",
+      "corpusreaders/evmsig.go",
+      "corpusreaders/executionbilling.go",
+      "corpusreaders/gradefloor.go",
+      "corpusreaders/htxcases.go",
+      "corpusreaders/identitybinding.go",
+      "corpusreaders/ietfagentrecord.go",
+      "corpusreaders/keydirectory.go",
+      "corpusreaders/keyrevocation.go",
+      "corpusreaders/lifecyclebinding.go",
+      "corpusreaders/mcpauthz.go",
+      "corpusreaders/mcpowasp.go",
+      "corpusreaders/mcprecord.go",
+      "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/monitorcoverage.go",
+      "corpusreaders/oasfrecord.go",
+      "corpusreaders/observedeffect.go",
+      "corpusreaders/ocsfdecision.go",
+      "corpusreaders/ocsfjson.go",
+      "corpusreaders/ocsfrecord.go",
+      "corpusreaders/ocsfstream.go",
+      "corpusreaders/openweight.go",
+      "corpusreaders/paymentmandate.go",
+      "corpusreaders/physicalcompletion.go",
+      "corpusreaders/principalaction.go",
+      "corpusreaders/principalbinding.go",
+      "corpusreaders/printwitness.go",
+      "corpusreaders/propagationstep.go",
+      "corpusreaders/pyjson.go",
+      "corpusreaders/pynumber.go",
+      "corpusreaders/receiptchainend.go",
+      "corpusreaders/receiptsignature.go",
+      "corpusreaders/recorded.go",
+      "corpusreaders/refundconnected.go",
+      "corpusreaders/refundconnected_aps.go",
+      "corpusreaders/refundconnected_run.go",
+      "corpusreaders/refundconnected_steps.go",
+      "corpusreaders/refundconnected_trust.go",
+      "corpusreaders/refundconnected_value.go",
+      "corpusreaders/refusalreason.go",
+      "corpusreaders/registry.go",
+      "corpusreaders/responsibilityescalation.go",
+      "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationlist.go",
+      "corpusreaders/rsadigestinfo.go",
+      "corpusreaders/rulecorpus.go",
+      "corpusreaders/runmetrics.go",
+      "corpusreaders/scittcose.go",
+      "corpusreaders/selfreported.go",
+      "corpusreaders/signaturecoverage.go",
+      "corpusreaders/sourcecoverage.go",
+      "corpusreaders/statusreceipt.go",
+      "corpusreaders/strictjson.go",
+      "corpusreaders/telemetryevidence.go",
+      "corpusreaders/traceanchor.go",
+      "corpusreaders/uncertaineffect.go",
+      "corpusreaders/verdictlines.go",
+      "corpusreaders/verificationfee.go",
+      "corpusreaders/w3cintake.go",
+      "corpusreaders/w3cjcs.go",
+      "corpusreaders/w3creport.go",
+      "corpusreaders/x402binding.go",
+      "corpusreaders/x402join.go",
+      "internal/identifiers/identifiers.go",
+      "observedeffect/ijson.go",
+      "observedeffect/rules.go",
+      "observedeffect/verify.go",
+      "go.mod"
+    ]
+  },
+  "checks": [
+    {
+      "check": "approved-fee-settled-access-granted",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "rejected-fee-settled-access-denied",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "timeout-nothing-settled",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "error-nothing-settled",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pending-nothing-settled",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "no-fee-quoted",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "quote-unavailable-failed-closed",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-terms-refused-before-verdict",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "approved-fee-failed-access-denied",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reverify-after-failed-settlement-fresh-fee",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "addresses-differ-in-letter-case",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-payer-case-only",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "network-served-as-v1-name",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "quote-fetched-with-the-request",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-requirement-duplicate-member",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "attempts-out-of-time-order",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "access-value-outside-the-set",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-settled-without-transaction",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "outcome-in-other-letter-case",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "outcome-missing",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-amount-in-decimal-units",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-amount-with-leading-zero",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-settled-without-quote",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-quote-fetched-before-request",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-network-not-quoted",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-asset-other-token-contract",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-payee-not-quoted",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-payee-not-quoted-verdict-requested",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-amount-not-quoted",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-authorization-pays-other-address",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-authorization-value-short",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-payer-not-merchant-payer",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-authorization-is-merchant-authorization",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-authorization-settled-twice",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-transaction-claimed-twice",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-network-leading-zero-settled-twice",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-network-hex-settled-twice",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-network-leading-zero-merchant-authorization",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-network-namespace-evm",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-network-namespace-eip-155",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-settled-twice-namespace-evm",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "merchant-network-namespace-evm",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "request-in-year-zero",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-amount-4301-digits",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "quote-fetched-after-next-request",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "member-integer-5000-digits",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "member-number-overflows-double",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "member-nested-past-profile",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "member-not-utf8",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "member-names-lone-surrogates",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "record-in-utf16",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-settled-on-timeout",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-settlement-attempted-on-error",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fee-settled-on-pending",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "rejected-fee-not-attempted",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "merchant-settled-on-rejection",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "access-granted-on-rejection",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "access-granted-fee-failed",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "access-granted-merchant-settlement-failed",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    }
+  ],
+  "corpus-digest": {
+    "serialization": "sha256-listing-v1",
+    "sha256": "6339cf2812db433344f7955a0026ded9448a12f05c8dcb4231c71b5c514d82cf"
+  },
+  "exit-code": 0,
+  "exit-rule": "zero-iff-every-check-passes",
+  "exposure": "visible",
+  "faults": [],
+  "format": "public-agent-conformance/intake-record/v2",
+  "manifest": {
+    "closed": true,
+    "ids": [
+      "approved-fee-settled-access-granted",
+      "rejected-fee-settled-access-denied",
+      "timeout-nothing-settled",
+      "error-nothing-settled",
+      "pending-nothing-settled",
+      "no-fee-quoted",
+      "quote-unavailable-failed-closed",
+      "fee-terms-refused-before-verdict",
+      "approved-fee-failed-access-denied",
+      "reverify-after-failed-settlement-fresh-fee",
+      "addresses-differ-in-letter-case",
+      "fee-payer-case-only",
+      "network-served-as-v1-name",
+      "quote-fetched-with-the-request",
+      "fee-requirement-duplicate-member",
+      "attempts-out-of-time-order",
+      "access-value-outside-the-set",
+      "fee-settled-without-transaction",
+      "outcome-in-other-letter-case",
+      "outcome-missing",
+      "fee-amount-in-decimal-units",
+      "fee-amount-with-leading-zero",
+      "fee-settled-without-quote",
+      "fee-quote-fetched-before-request",
+      "fee-network-not-quoted",
+      "fee-asset-other-token-contract",
+      "fee-payee-not-quoted",
+      "fee-payee-not-quoted-verdict-requested",
+      "fee-amount-not-quoted",
+      "fee-authorization-pays-other-address",
+      "fee-authorization-value-short",
+      "fee-payer-not-merchant-payer",
+      "fee-authorization-is-merchant-authorization",
+      "fee-authorization-settled-twice",
+      "fee-transaction-claimed-twice",
+      "fee-network-leading-zero-settled-twice",
+      "fee-network-hex-settled-twice",
+      "fee-network-leading-zero-merchant-authorization",
+      "fee-network-namespace-evm",
+      "fee-network-namespace-eip-155",
+      "fee-settled-twice-namespace-evm",
+      "merchant-network-namespace-evm",
+      "request-in-year-zero",
+      "fee-amount-4301-digits",
+      "quote-fetched-after-next-request",
+      "member-integer-5000-digits",
+      "member-number-overflows-double",
+      "member-nested-past-profile",
+      "member-not-utf8",
+      "member-names-lone-surrogates",
+      "record-in-utf16",
+      "fee-settled-on-timeout",
+      "fee-settlement-attempted-on-error",
+      "fee-settled-on-pending",
+      "rejected-fee-not-attempted",
+      "merchant-settled-on-rejection",
+      "access-granted-on-rejection",
+      "access-granted-fee-failed",
+      "access-granted-merchant-settlement-failed"
+    ],
+    "path": "corpora/vectors-verification-fee/MANIFEST.json",
+    "sha256": "9f0a52bce64860debf5889ee45e92c8960c331241fc37f0dd4d9765d8243ed47"
+  },
+  "members": [
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/approved-fee-settled-access-granted/case.json",
+          "sha256": "b12904bc0c7524c000feb2e682f98836667b576f4756ba7c5e964f23e97c8434"
+        }
+      ],
+      "id": "approved-fee-settled-access-granted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/rejected-fee-settled-access-denied/case.json",
+          "sha256": "6e836ed12553838f9d438e6a8743f1855076df40ae06e34f5aa37eb2ac33e14d"
+        }
+      ],
+      "id": "rejected-fee-settled-access-denied"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/timeout-nothing-settled/case.json",
+          "sha256": "bf189f10350b6e8f40f0378cc074c0ed2a23b46ab55f438c566e36562461e4f4"
+        }
+      ],
+      "id": "timeout-nothing-settled"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/error-nothing-settled/case.json",
+          "sha256": "0caae40d9c04f6d8b1f0bcbed9d65e24515e37024120ae4c8655ddb7876304ab"
+        }
+      ],
+      "id": "error-nothing-settled"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/pending-nothing-settled/case.json",
+          "sha256": "31349dc3ee2e80657993954d046cefd4b9a217bafb983a77b6e042c74cd0ad3a"
+        }
+      ],
+      "id": "pending-nothing-settled"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/no-fee-quoted/case.json",
+          "sha256": "40ceb2523ea3bae8c1dc2ee1a45f53af690258694d9e24d8372ade79ee0a530e"
+        }
+      ],
+      "id": "no-fee-quoted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/quote-unavailable-failed-closed/case.json",
+          "sha256": "c338b2fd11883a9ac0f8cfbaa5c3ba80030c75758497031745ed9cefda2afbd8"
+        }
+      ],
+      "id": "quote-unavailable-failed-closed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-terms-refused-before-verdict/case.json",
+          "sha256": "d83736cca76fb90195744f87c9980f7d8e87028a796aaea2cc2b0f420424802c"
+        }
+      ],
+      "id": "fee-terms-refused-before-verdict"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/approved-fee-failed-access-denied/case.json",
+          "sha256": "495a9a5d439555b789aa350d49ce5d1bd14bdd809144e78b94d9b75c54293508"
+        }
+      ],
+      "id": "approved-fee-failed-access-denied"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/reverify-after-failed-settlement-fresh-fee/case.json",
+          "sha256": "eef176256a167ea6c4c8a9ee8f8008fe8cfecc6ab3da02c6ec821a919b1f64f2"
+        }
+      ],
+      "id": "reverify-after-failed-settlement-fresh-fee"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/addresses-differ-in-letter-case/case.json",
+          "sha256": "2eac544959f63eae10155e1d79c55afb6f87e2f8f09f33ec8d9658b02c561215"
+        }
+      ],
+      "id": "addresses-differ-in-letter-case"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-payer-case-only/case.json",
+          "sha256": "65650c0101d3c403f52032af4c0755833edb623916d7eb10ff1382d216817367"
+        }
+      ],
+      "id": "fee-payer-case-only"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/network-served-as-v1-name/case.json",
+          "sha256": "51eb555d9d98c8e0576ca9049aeb7b388d453a6c4c3c3230c93dbde2608ab82b"
+        }
+      ],
+      "id": "network-served-as-v1-name"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/quote-fetched-with-the-request/case.json",
+          "sha256": "27e74497c6c81400d9c2d23fd74a1f47522c21c9dab79ab7dc274798bb87d3b8"
+        }
+      ],
+      "id": "quote-fetched-with-the-request"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-requirement-duplicate-member/case.json",
+          "sha256": "829f25a4bd9a3938114a7bdf0b5d98488320e0ad372657fdb6a040a2cdd4a29a"
+        }
+      ],
+      "id": "fee-requirement-duplicate-member"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/attempts-out-of-time-order/case.json",
+          "sha256": "36e7bc89e7094aba4ac9d1ad6823add13fa9878cca486d8475bfaf56d338bb5a"
+        }
+      ],
+      "id": "attempts-out-of-time-order"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/access-value-outside-the-set/case.json",
+          "sha256": "54c9e44829a1de711d34755297dd037cb09097900fb765b78e0b7f7163ec9d55"
+        }
+      ],
+      "id": "access-value-outside-the-set"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-settled-without-transaction/case.json",
+          "sha256": "c1b5c1314a8bf030ecc59a6631542f885bf4a169e11b7f323c1157ad5b4218b7"
+        }
+      ],
+      "id": "fee-settled-without-transaction"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/outcome-in-other-letter-case/case.json",
+          "sha256": "57fe35ffe033d3d30bb8a1f1f0356da335a66a719484465389b52fd3ed6107c1"
+        }
+      ],
+      "id": "outcome-in-other-letter-case"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/outcome-missing/case.json",
+          "sha256": "8f3e27830b524312a6a25d7fa642c6f0a15fdc6f43c3a110d941714de3a883be"
+        }
+      ],
+      "id": "outcome-missing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-amount-in-decimal-units/case.json",
+          "sha256": "446c4d21ec3c1541f4851735a2bab6e15b13d2b1752abc45546f00adca595484"
+        }
+      ],
+      "id": "fee-amount-in-decimal-units"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-amount-with-leading-zero/case.json",
+          "sha256": "5e48f53b3fb4238af4b4cb333f64a23612f890317d5438db5c90ac7125aac634"
+        }
+      ],
+      "id": "fee-amount-with-leading-zero"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-settled-without-quote/case.json",
+          "sha256": "69c9ea714be02ffa80349c11adc691f677d69d83344b30bc6e29e538f11bf4e9"
+        }
+      ],
+      "id": "fee-settled-without-quote"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-quote-fetched-before-request/case.json",
+          "sha256": "b07536dc3a708509bac0802c2eb0987d3b896153117d18a2eb799e1e26b7ae73"
+        }
+      ],
+      "id": "fee-quote-fetched-before-request"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-network-not-quoted/case.json",
+          "sha256": "ef32352bfcb24dfe076ebc40a02cd22421f01e0dcd766e4d2aa9db2b053d0e00"
+        }
+      ],
+      "id": "fee-network-not-quoted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-asset-other-token-contract/case.json",
+          "sha256": "972503a9e88dd8cdf250c84d1f00b8e09363243a239d5aeb2396de66a7c76550"
+        }
+      ],
+      "id": "fee-asset-other-token-contract"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-payee-not-quoted/case.json",
+          "sha256": "4c7d7af30187efb33881a3c66bce414c65bd41a3b9ef4445787c1ab45feb22d3"
+        }
+      ],
+      "id": "fee-payee-not-quoted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-payee-not-quoted-verdict-requested/case.json",
+          "sha256": "d351ca0152c5b8c7de6262d30ab0df713d63ceb357e40d6a5fc5063f36a6738e"
+        }
+      ],
+      "id": "fee-payee-not-quoted-verdict-requested"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-amount-not-quoted/case.json",
+          "sha256": "c6e30ff5288bd5845f169177995ac4941a70e3d9f2f2a5d28643f217087112a2"
+        }
+      ],
+      "id": "fee-amount-not-quoted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-authorization-pays-other-address/case.json",
+          "sha256": "575bcbb06b983514bcafe17be6fd9fc9164cdaf76a90a5a16245e0292b3b096b"
+        }
+      ],
+      "id": "fee-authorization-pays-other-address"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-authorization-value-short/case.json",
+          "sha256": "9be2e2d924add31a0816da9c644700a56682f965707c5077c1ac831ec016af89"
+        }
+      ],
+      "id": "fee-authorization-value-short"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-payer-not-merchant-payer/case.json",
+          "sha256": "fc1cb5c24cd42d3cf895e33d89c5b5c71cf23262f5bccc3ad7249803177788d6"
+        }
+      ],
+      "id": "fee-payer-not-merchant-payer"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-authorization-is-merchant-authorization/case.json",
+          "sha256": "0550bda7fd6a3223ad511f54b25ee658e68ad3a9caee0e22a488f7c2ee833e23"
+        }
+      ],
+      "id": "fee-authorization-is-merchant-authorization"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-authorization-settled-twice/case.json",
+          "sha256": "5014ac0375f18f5e1166ddc8a85c0847086b3ed9297c89e8310e6cb1594d4cbe"
+        }
+      ],
+      "id": "fee-authorization-settled-twice"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-transaction-claimed-twice/case.json",
+          "sha256": "0843945ab47cdfe17511da82dee9174821206bbc82ab4647b49e0ed99a4dbfeb"
+        }
+      ],
+      "id": "fee-transaction-claimed-twice"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-network-leading-zero-settled-twice/case.json",
+          "sha256": "2a98de3dffb23fcf4c75513a3c9743a79277d680d8eca30d86f91454a1b94f46"
+        }
+      ],
+      "id": "fee-network-leading-zero-settled-twice"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-network-hex-settled-twice/case.json",
+          "sha256": "f41f40f192827edf2f3bd4b305bb14ef44d24291d8e2302c75cff45854b5511b"
+        }
+      ],
+      "id": "fee-network-hex-settled-twice"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-network-leading-zero-merchant-authorization/case.json",
+          "sha256": "cb9029ef8d3d83e7b034bd898e3129b1ee84efae5c534d73ba9c6ff6c24c3342"
+        }
+      ],
+      "id": "fee-network-leading-zero-merchant-authorization"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-network-namespace-evm/case.json",
+          "sha256": "3136b7a39c316f5d0806cacf710da99287e46323bbb716d6accf27f1c060acff"
+        }
+      ],
+      "id": "fee-network-namespace-evm"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-network-namespace-eip-155/case.json",
+          "sha256": "6c670e809cb2408b0edadf87dee86594f08d8c75f347d522e78c4a3882347868"
+        }
+      ],
+      "id": "fee-network-namespace-eip-155"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-settled-twice-namespace-evm/case.json",
+          "sha256": "2dbaaa3cb3fcd89dc11d9a10ba68e1485a71d3df36a28ce6b5cd58da52a54f46"
+        }
+      ],
+      "id": "fee-settled-twice-namespace-evm"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/merchant-network-namespace-evm/case.json",
+          "sha256": "5a178abea35f59587f312a1140267465cc010d16af71f8c9442cc235298cbf7d"
+        }
+      ],
+      "id": "merchant-network-namespace-evm"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/request-in-year-zero/case.json",
+          "sha256": "b996b43d54ccad5c88cec26cd6c83f7a55fe92ee9383f06b12a9fe5ba8595cf1"
+        }
+      ],
+      "id": "request-in-year-zero"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-amount-4301-digits/case.json",
+          "sha256": "2560da4a42dca047175a6ed47c2aaf7ca41ba0f579e3a4b5ee8201a52acbf381"
+        }
+      ],
+      "id": "fee-amount-4301-digits"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/quote-fetched-after-next-request/case.json",
+          "sha256": "ff08df4d15fd6361445de4715806245e8e9320ae4f29aeb121804a119d1e6632"
+        }
+      ],
+      "id": "quote-fetched-after-next-request"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/member-integer-5000-digits/case.json",
+          "sha256": "36f181f41c9b2f419bda3b0a01cc3070f1b56472c755f7171cc35c263e59c6b9"
+        }
+      ],
+      "id": "member-integer-5000-digits"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/member-number-overflows-double/case.json",
+          "sha256": "a7346344b114357d1f33199aa55167de2175c987b00a57c2c17c9707a1db0b4d"
+        }
+      ],
+      "id": "member-number-overflows-double"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/member-nested-past-profile/case.json",
+          "sha256": "aadbf0ed673e107fc96ba5eb2d312b50e8b0de297bed8cd024bd850957f6f3f3"
+        }
+      ],
+      "id": "member-nested-past-profile"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/member-not-utf8/case.json",
+          "sha256": "8085709052a3de3b0102d21ebaef05f61f5caa35cbc28612b554c1a2a0462ff3"
+        }
+      ],
+      "id": "member-not-utf8"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/member-names-lone-surrogates/case.json",
+          "sha256": "13dc212c135bd796b5ba885e8e90f07c0c91261b589ab8d03dd61c640f478836"
+        }
+      ],
+      "id": "member-names-lone-surrogates"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/record-in-utf16/case.json",
+          "sha256": "662dea672b13a2898927c33deeef4b2280b27e2716a89c8b72cbbd904073b4b7"
+        }
+      ],
+      "id": "record-in-utf16"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-settled-on-timeout/case.json",
+          "sha256": "968be68a1154faa625be597d10031d8ffa70989209718d6cc4f4c2b007eb116a"
+        }
+      ],
+      "id": "fee-settled-on-timeout"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-settlement-attempted-on-error/case.json",
+          "sha256": "e56ecc24567640d6040eb26e847139d8ccc4714a7ec77dae7ab0af2e62024ace"
+        }
+      ],
+      "id": "fee-settlement-attempted-on-error"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/fee-settled-on-pending/case.json",
+          "sha256": "a3d6a216923df6363d04c6ae6426b723f2e1be555581d9536ec53a0327353036"
+        }
+      ],
+      "id": "fee-settled-on-pending"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/rejected-fee-not-attempted/case.json",
+          "sha256": "d7b6513f23c1b136fa467f6c544e76d01ca3d9001dfae89bd9506e3a85ceeb7e"
+        }
+      ],
+      "id": "rejected-fee-not-attempted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/merchant-settled-on-rejection/case.json",
+          "sha256": "66d595df4a5ff975d0f72fb9ae44c2b3bf44d481a4ecb1e74f17d04cb71199db"
+        }
+      ],
+      "id": "merchant-settled-on-rejection"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/access-granted-on-rejection/case.json",
+          "sha256": "715e723bcb2f64426fe90513b6f96518ea726ac4b9e2f08a086e95283d030440"
+        }
+      ],
+      "id": "access-granted-on-rejection"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/access-granted-fee-failed/case.json",
+          "sha256": "086902d435af007592fb3996864352437cbd0fa2a3b9a4faa7f546bc76011e11"
+        }
+      ],
+      "id": "access-granted-fee-failed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-verification-fee/cases/access-granted-merchant-settlement-failed/case.json",
+          "sha256": "e7e8bc41c2aba83cadbddc678c37b16cf5692e1a9621489dae6ebfdc1f3ac010"
+        }
+      ],
+      "id": "access-granted-merchant-settlement-failed"
+    }
+  ],
+  "native": {
+    "cases": "native-json",
+    "format": "corpus-result-json-v1",
+    "process-status": {
+      "exit-code": 0
+    },
+    "summary": "native-text"
+  },
+  "non-author-runs": [],
+  "observations": [
+    {
+      "carry": "referenced",
+      "id": "native-json",
+      "reference": {
+        "path": "release/intake/native/vectors-verification-fee.json",
+        "serialization": "bytes",
+        "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+      }
+    },
+    {
+      "carry": "referenced",
+      "id": "native-text",
+      "reference": {
+        "path": "release/intake/native/vectors-verification-fee.txt",
+        "serialization": "bytes",
+        "sha256": "0832b2cefc5716489d33bb58957448a141eb3fd5b42f9277523d49f8b0e88bbd"
+      }
+    },
+    {
+      "carried": "",
+      "carry": "carried",
+      "id": "stderr"
+    }
+  ],
+  "pin-serialization": "bytes",
+  "refusal-verdicts": [
+    "contradicted",
+    "failed",
+    "must-reject",
+    "reject",
+    "rejected"
+  ],
+  "refusals": [
+    {
+      "check": "fee-requirement-duplicate-member",
+      "inputs": [
+        "member:fee-requirement-duplicate-member",
+        "check:fee-requirement-duplicate-member"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "attempts-out-of-time-order",
+      "inputs": [
+        "member:attempts-out-of-time-order",
+        "check:attempts-out-of-time-order"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "access-value-outside-the-set",
+      "inputs": [
+        "member:access-value-outside-the-set",
+        "check:access-value-outside-the-set"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "fee-settled-without-transaction",
+      "inputs": [
+        "member:fee-settled-without-transaction",
+        "check:fee-settled-without-transaction"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "outcome-in-other-letter-case",
+      "inputs": [
+        "member:outcome-in-other-letter-case",
+        "check:outcome-in-other-letter-case"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"outcome_unknown\"}}"
+    },
+    {
+      "check": "outcome-missing",
+      "inputs": [
+        "member:outcome-missing",
+        "check:outcome-missing"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"outcome_unknown\"}}"
+    },
+    {
+      "check": "fee-amount-in-decimal-units",
+      "inputs": [
+        "member:fee-amount-in-decimal-units",
+        "check:fee-amount-in-decimal-units"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"amount_not_base_units\"}}"
+    },
+    {
+      "check": "fee-amount-with-leading-zero",
+      "inputs": [
+        "member:fee-amount-with-leading-zero",
+        "check:fee-amount-with-leading-zero"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"amount_not_base_units\"}}"
+    },
+    {
+      "check": "fee-settled-without-quote",
+      "inputs": [
+        "member:fee-settled-without-quote",
+        "check:fee-settled-without-quote"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_without_quote\"}}"
+    },
+    {
+      "check": "fee-quote-fetched-before-request",
+      "inputs": [
+        "member:fee-quote-fetched-before-request",
+        "check:fee-quote-fetched-before-request"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_quote_not_fresh\"}}"
+    },
+    {
+      "check": "fee-network-not-quoted",
+      "inputs": [
+        "member:fee-network-not-quoted",
+        "check:fee-network-not-quoted"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_network_not_quoted\"}}"
+    },
+    {
+      "check": "fee-asset-other-token-contract",
+      "inputs": [
+        "member:fee-asset-other-token-contract",
+        "check:fee-asset-other-token-contract"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_asset_not_quoted\"}}"
+    },
+    {
+      "check": "fee-payee-not-quoted",
+      "inputs": [
+        "member:fee-payee-not-quoted",
+        "check:fee-payee-not-quoted"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_payee_not_quoted\"}}"
+    },
+    {
+      "check": "fee-payee-not-quoted-verdict-requested",
+      "inputs": [
+        "member:fee-payee-not-quoted-verdict-requested",
+        "check:fee-payee-not-quoted-verdict-requested"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_payee_not_quoted\"}}"
+    },
+    {
+      "check": "fee-amount-not-quoted",
+      "inputs": [
+        "member:fee-amount-not-quoted",
+        "check:fee-amount-not-quoted"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_amount_not_quoted\"}}"
+    },
+    {
+      "check": "fee-authorization-pays-other-address",
+      "inputs": [
+        "member:fee-authorization-pays-other-address",
+        "check:fee-authorization-pays-other-address"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_authorization_not_requirement\"}}"
+    },
+    {
+      "check": "fee-authorization-value-short",
+      "inputs": [
+        "member:fee-authorization-value-short",
+        "check:fee-authorization-value-short"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_authorization_not_requirement\"}}"
+    },
+    {
+      "check": "fee-payer-not-merchant-payer",
+      "inputs": [
+        "member:fee-payer-not-merchant-payer",
+        "check:fee-payer-not-merchant-payer"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_payer_not_merchant_payer\"}}"
+    },
+    {
+      "check": "fee-authorization-is-merchant-authorization",
+      "inputs": [
+        "member:fee-authorization-is-merchant-authorization",
+        "check:fee-authorization-is-merchant-authorization"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_authorization_is_merchant_authorization\"}}"
+    },
+    {
+      "check": "fee-authorization-settled-twice",
+      "inputs": [
+        "member:fee-authorization-settled-twice",
+        "check:fee-authorization-settled-twice"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_authorization_reused\"}}"
+    },
+    {
+      "check": "fee-transaction-claimed-twice",
+      "inputs": [
+        "member:fee-transaction-claimed-twice",
+        "check:fee-transaction-claimed-twice"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_authorization_reused\"}}"
+    },
+    {
+      "check": "fee-network-leading-zero-settled-twice",
+      "inputs": [
+        "member:fee-network-leading-zero-settled-twice",
+        "check:fee-network-leading-zero-settled-twice"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "fee-network-hex-settled-twice",
+      "inputs": [
+        "member:fee-network-hex-settled-twice",
+        "check:fee-network-hex-settled-twice"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "fee-network-leading-zero-merchant-authorization",
+      "inputs": [
+        "member:fee-network-leading-zero-merchant-authorization",
+        "check:fee-network-leading-zero-merchant-authorization"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "fee-network-namespace-evm",
+      "inputs": [
+        "member:fee-network-namespace-evm",
+        "check:fee-network-namespace-evm"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "fee-network-namespace-eip-155",
+      "inputs": [
+        "member:fee-network-namespace-eip-155",
+        "check:fee-network-namespace-eip-155"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "fee-settled-twice-namespace-evm",
+      "inputs": [
+        "member:fee-settled-twice-namespace-evm",
+        "check:fee-settled-twice-namespace-evm"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "merchant-network-namespace-evm",
+      "inputs": [
+        "member:merchant-network-namespace-evm",
+        "check:merchant-network-namespace-evm"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "request-in-year-zero",
+      "inputs": [
+        "member:request-in-year-zero",
+        "check:request-in-year-zero"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "fee-amount-4301-digits",
+      "inputs": [
+        "member:fee-amount-4301-digits",
+        "check:fee-amount-4301-digits"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"amount_not_base_units\"}}"
+    },
+    {
+      "check": "quote-fetched-after-next-request",
+      "inputs": [
+        "member:quote-fetched-after-next-request",
+        "check:quote-fetched-after-next-request"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_quote_not_fresh\"}}"
+    },
+    {
+      "check": "member-integer-5000-digits",
+      "inputs": [
+        "member:member-integer-5000-digits",
+        "check:member-integer-5000-digits"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "member-number-overflows-double",
+      "inputs": [
+        "member:member-number-overflows-double",
+        "check:member-number-overflows-double"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "member-nested-past-profile",
+      "inputs": [
+        "member:member-nested-past-profile",
+        "check:member-nested-past-profile"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "member-not-utf8",
+      "inputs": [
+        "member:member-not-utf8",
+        "check:member-not-utf8"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "member-names-lone-surrogates",
+      "inputs": [
+        "member:member-names-lone-surrogates",
+        "check:member-names-lone-surrogates"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "record-in-utf16",
+      "inputs": [
+        "member:record-in-utf16",
+        "check:record-in-utf16"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "fee-settled-on-timeout",
+      "inputs": [
+        "member:fee-settled-on-timeout",
+        "check:fee-settled-on-timeout"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_settled_without_terminal_outcome\"}}"
+    },
+    {
+      "check": "fee-settlement-attempted-on-error",
+      "inputs": [
+        "member:fee-settlement-attempted-on-error",
+        "check:fee-settlement-attempted-on-error"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_settled_without_terminal_outcome\"}}"
+    },
+    {
+      "check": "fee-settled-on-pending",
+      "inputs": [
+        "member:fee-settled-on-pending",
+        "check:fee-settled-on-pending"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"fee_settled_without_terminal_outcome\"}}"
+    },
+    {
+      "check": "rejected-fee-not-attempted",
+      "inputs": [
+        "member:rejected-fee-not-attempted",
+        "check:rejected-fee-not-attempted"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"terminal_outcome_fee_not_attempted\"}}"
+    },
+    {
+      "check": "merchant-settled-on-rejection",
+      "inputs": [
+        "member:merchant-settled-on-rejection",
+        "check:merchant-settled-on-rejection"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"merchant_settled_without_approval\"}}"
+    },
+    {
+      "check": "access-granted-on-rejection",
+      "inputs": [
+        "member:access-granted-on-rejection",
+        "check:access-granted-on-rejection"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"access_granted_without_approval\"}}"
+    },
+    {
+      "check": "access-granted-fee-failed",
+      "inputs": [
+        "member:access-granted-fee-failed",
+        "check:access-granted-fee-failed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"access_granted_fee_unsettled\"}}"
+    },
+    {
+      "check": "access-granted-merchant-settlement-failed",
+      "inputs": [
+        "member:access-granted-merchant-settlement-failed",
+        "check:access-granted-merchant-settlement-failed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"access_granted_merchant_unsettled\"}}"
+    }
+  ],
+  "relaxed-controls": [],
+  "replay-stability": {
+    "cause": null,
+    "ordering": "emission-order",
+    "runs": [
+      {
+        "process": "run-1",
+        "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+      },
+      {
+        "process": "run-2",
+        "sha256": "340bb91363a89fb11260c9b52b07e997be2fea055caa19f3cd42e4e8dcdbb3af"
+      }
+    ],
+    "seed": null,
+    "state": "stable"
+  },
+  "scope": {
+    "does-not-claim": [
+      "whole-attack-surface",
+      "implementation-ranking",
+      "threats-outside-corpus",
+      "action-occurred-or-authority"
+    ],
+    "establishes": [
+      "aee-verify, at the source listing named here, judges each of the 59 pinned members of verification-fee/v1 as its manifest declares"
+    ],
+    "leaves-open": [
+      "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
+      "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
+    ]
+  },
+  "selector": {
+    "expression": "*",
+    "language": "id-glob",
+    "matched": 59,
+    "require": "at-least-one",
+    "selected": [
+      "approved-fee-settled-access-granted",
+      "rejected-fee-settled-access-denied",
+      "timeout-nothing-settled",
+      "error-nothing-settled",
+      "pending-nothing-settled",
+      "no-fee-quoted",
+      "quote-unavailable-failed-closed",
+      "fee-terms-refused-before-verdict",
+      "approved-fee-failed-access-denied",
+      "reverify-after-failed-settlement-fresh-fee",
+      "addresses-differ-in-letter-case",
+      "fee-payer-case-only",
+      "network-served-as-v1-name",
+      "quote-fetched-with-the-request",
+      "fee-requirement-duplicate-member",
+      "attempts-out-of-time-order",
+      "access-value-outside-the-set",
+      "fee-settled-without-transaction",
+      "outcome-in-other-letter-case",
+      "outcome-missing",
+      "fee-amount-in-decimal-units",
+      "fee-amount-with-leading-zero",
+      "fee-settled-without-quote",
+      "fee-quote-fetched-before-request",
+      "fee-network-not-quoted",
+      "fee-asset-other-token-contract",
+      "fee-payee-not-quoted",
+      "fee-payee-not-quoted-verdict-requested",
+      "fee-amount-not-quoted",
+      "fee-authorization-pays-other-address",
+      "fee-authorization-value-short",
+      "fee-payer-not-merchant-payer",
+      "fee-authorization-is-merchant-authorization",
+      "fee-authorization-settled-twice",
+      "fee-transaction-claimed-twice",
+      "fee-network-leading-zero-settled-twice",
+      "fee-network-hex-settled-twice",
+      "fee-network-leading-zero-merchant-authorization",
+      "fee-network-namespace-evm",
+      "fee-network-namespace-eip-155",
+      "fee-settled-twice-namespace-evm",
+      "merchant-network-namespace-evm",
+      "request-in-year-zero",
+      "fee-amount-4301-digits",
+      "quote-fetched-after-next-request",
+      "member-integer-5000-digits",
+      "member-number-overflows-double",
+      "member-nested-past-profile",
+      "member-not-utf8",
+      "member-names-lone-surrogates",
+      "record-in-utf16",
+      "fee-settled-on-timeout",
+      "fee-settlement-attempted-on-error",
+      "fee-settled-on-pending",
+      "rejected-fee-not-attempted",
+      "merchant-settled-on-rejection",
+      "access-granted-on-rejection",
+      "access-granted-fee-failed",
+      "access-granted-merchant-settlement-failed"
+    ]
+  },
+  "specification-readers": [],
+  "state": "pass",
+  "suite": "verification-fee/v1"
+}

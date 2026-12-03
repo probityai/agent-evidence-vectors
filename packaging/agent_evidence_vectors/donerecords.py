@@ -22,12 +22,13 @@ its Python syntax tree (``contract_equivalence_unjudged``).
 from __future__ import annotations
 
 import hashlib
-import json
 import posixpath
 import re
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
+
+from . import strictjson
 
 MUTATION_TYPES = frozenset({"write", "create", "rename", "link", "unlink", "truncate", "chmod"})
 EXEC_TYPE = "exec"
@@ -81,6 +82,21 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _has_constant(data: bytes) -> bool:
+    """A bare NaN, Infinity or -Infinity outside any string (doneHasConstant in Go)."""
+    in_string = escaped = False
+    for i, byte in enumerate(data):
+        if in_string and escaped:
+            escaped = False
+        elif in_string and byte == 0x5C:
+            escaped = True
+        elif byte == 0x22:
+            in_string = not in_string
+        elif not in_string and data.startswith((b"NaN", b"Infinity", b"-Infinity"), i):
+            return True
+    return False
+
+
 def strict_json(data: bytes, record: str) -> Any:
     """Parse UTF-8 JSON, refusing a duplicate member or a non-JSON number."""
 
@@ -92,14 +108,11 @@ def strict_json(data: bytes, record: str) -> Any:
             found[key] = value
         return found
 
-    def refuse(token: str) -> None:
-        raise RecordError(f"{record}_json_number", token)
-
     try:
-        return json.loads(data.decode("utf-8"), object_pairs_hook=unique, parse_constant=refuse)
-    except (UnicodeDecodeError, ValueError) as exc:
-        if isinstance(exc, RecordError):
-            raise
+        return strictjson.loads(data, object_pairs_hook=unique)
+    except strictjson.NotStrictJson as exc:
+        if _has_constant(data):
+            raise RecordError(f"{record}_json_number", str(exc)) from exc
         raise RecordError(f"{record}_json_invalid", str(exc)) from exc
 
 

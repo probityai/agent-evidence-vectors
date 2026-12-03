@@ -132,3 +132,48 @@ func TestAuditRecordDatingAtEitherEndOfTheCalendar(t *testing.T) {
 		}
 	}
 }
+
+// A retained file is read under the JSON profile of Section 4.1 (I-JSON, which
+// admits no lone surrogate, and nesting bounded at 128), so a file that breaks
+// it is unreadable as a whole, whichever of the envelope or the entry carries
+// the break: the answers scripts/auditrecord-hostile-input-test.py holds the
+// Python reader to.
+func TestAuditRecordRetainedFileOutsideTheProfileIsUnreadable(t *testing.T) {
+	manifest, heads, bodies, _ := arRetainedMembers(t)
+	key := manifest.Keys.Observer.PublicKey
+	deep := strings.Repeat(`{"a":`, 900) + "1" + strings.Repeat("}", 900)
+	cases := map[string][2]string{
+		"deep":      {`"deep":"SLOT"`, `"deep":` + deep},
+		"string":    {`"note":"SLOT"`, `"note":"\ud800"`},
+		"uppercase": {`"note":"SLOT"`, `"note":"\uDBFF"`},
+		"reversed":  {`"note":"SLOT"`, `"note":"\udc00\ud800"`},
+		"name":      {`"note":"SLOT"`, `"\udc00":1`},
+		"raw bytes": {`"note":"SLOT"`, "\"note\":\"\xed\xa0\x80\""},
+	}
+	judge := func(label string, raw []byte) {
+		t.Helper()
+		report, dated := arVerifyRetained(raw, manifest.PredicateType, key, heads, "")
+		if report.verdict != "malformed" || report.code != "retained-unreadable" ||
+			dated.Entry != "malformed" || len(dated.Codes) != 1 || dated.Codes[0] != "retained-unreadable" {
+			t.Errorf("%s: got %s %s and %+v, want retained-unreadable for both", label, report.verdict, report.code, dated)
+		}
+	}
+	for _, part := range []string{"envelope", "retention"} {
+		for label, swap := range cases {
+			bundle := arBundle(t, bodies["R1"])
+			field := swap[0][1:strings.Index(swap[0], `":`)]
+			bundle[part].(map[string]any)[field] = "SLOT"
+			raw, err := json.Marshal(bundle)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(raw), swap[0]) {
+				t.Fatalf("%s %s: the marshalled bundle holds no %s", part, label, swap[0])
+			}
+			if report, _ := arVerifyRetained(raw, manifest.PredicateType, key, heads, ""); report.code == "retained-unreadable" {
+				t.Fatalf("%s %s: the bundle before the swap is already unreadable", part, label)
+			}
+			judge(part+" "+label, []byte(strings.Replace(string(raw), swap[0], swap[1], 1)))
+		}
+	}
+}

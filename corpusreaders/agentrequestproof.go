@@ -7,7 +7,6 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"math/big"
 	"path/filepath"
@@ -137,11 +136,11 @@ func arpB64url(s string) ([]byte, error) {
 
 func arpDecode(raw []byte) arpRecord {
 	var r arpRecord
-	if strictUnmarshal(raw, &r.env) != nil {
+	if strictDecode(raw, &r.env) != nil {
 		return r
 	}
 	payload, err := base64.StdEncoding.DecodeString(r.env.Payload)
-	if err != nil || strictUnmarshal(payload, &r.stmt) != nil {
+	if err != nil || strictDecode(payload, &r.stmt) != nil {
 		return r
 	}
 	if !arpStatementShaped(r.stmt) {
@@ -189,9 +188,7 @@ func arpStatementShaped(s arpStatement) bool {
 
 // arpDecodeJSON decodes one JSON object keeping numbers exact.
 func arpDecodeJSON(b []byte, into *map[string]any) error {
-	d := json.NewDecoder(strings.NewReader(string(b)))
-	d.UseNumber()
-	return d.Decode(into)
+	return strictDecode(b, into)
 }
 
 func (r arpRecord) recorderSigned(key ed25519.PublicKey) bool {
@@ -227,14 +224,9 @@ func (r arpRecord) proofVerifies() bool {
 	return rsa.VerifyPKCS1v15(pub, crypto.SHA256, digest[:], r.proofSig) == nil
 }
 
-func arpInt(v any) (int64, bool) {
-	n, ok := v.(json.Number)
-	if !ok {
-		return 0, false
-	}
-	i, err := n.Int64()
-	return i, err == nil
-}
+// arpInt is agentrequestproof.py's isinstance(v, int): an int of any size, and
+// a bool as 0 or 1, since the Python reader does not refuse a bool here.
+func arpInt(v any) (*big.Int, bool) { return pyIntOrBool(v) }
 
 func (r arpRecord) expired() bool {
 	iat, ok1 := arpInt(r.claims["iat"])
@@ -243,8 +235,9 @@ func (r arpRecord) expired() bool {
 		return true
 	}
 	profile, known := arpProfiles[*r.stmt.Predicate.Proof.Typ]
-	obs := r.observed.Unix()
-	return !known || obs < iat || obs >= exp || exp-iat > profile.maxLifetime
+	obs := big.NewInt(r.observed.Unix())
+	lifetime := new(big.Int).Sub(exp, iat)
+	return !known || obs.Cmp(iat) < 0 || obs.Cmp(exp) >= 0 || lifetime.Cmp(big.NewInt(profile.maxLifetime)) > 0
 }
 
 func (r arpRecord) replayKey() string {
@@ -330,7 +323,7 @@ func arpLoad(caseDir string) (arpCase, error) {
 		return c, err
 	}
 	var cf arpCaseFile
-	if err := strictUnmarshal(raw, &cf); err != nil {
+	if err := strictDecode(raw, &cf); err != nil {
 		return c, fmt.Errorf("case.json does not parse: %w", err)
 	}
 	key, err := base64.StdEncoding.DecodeString(cf.RecorderKey)
@@ -386,13 +379,13 @@ func arpJudgeMember(caseDir string, v arpVector) []string {
 
 func (agentRequestProof) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v arpVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -169,10 +170,15 @@ def test_the_scitt_checker_attributes_a_finding_to_its_member(tmp_path: Path) ->
     body = bytearray(target.read_bytes())
     body[len(body) // 2] ^= 0x01
     target.write_bytes(bytes(body))
+    # The copy sits outside the checkout, so the checker's own path insert names no
+    # packaging/ directory: hand it the repository's packaged readers, as a bare
+    # checkout would, rather than lean on an installed wheel.
     proc = subprocess.run(
         [sys.executable, str(copy / "check_vectors.py"), "--json"],
         capture_output=True, text=True, check=False,
+        env={**os.environ, "PYTHONPATH": str(REPO / "packaging")},
     )
+    assert "Traceback" not in proc.stderr, proc.stderr
     assert proc.returncode == 1
     result = json.loads(proc.stdout)
     named = {m["id"]: m.get("findings", []) for m in result["members"]}

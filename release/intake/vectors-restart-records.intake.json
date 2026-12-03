@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-restart-records/check_vectors.py",
       "serialization": "bytes",
-      "sha256": "f98a45408be1e86667b67836053195089adb5f56089ab3057e44f4e13ec0efce"
+      "sha256": "f0e0789eb66cc059d8f6bd78ceb9a5c1a322e73a4a281b66230898e427d3fba9"
     },
     {
       "consumed": "unconsumed",
@@ -160,7 +160,7 @@
       },
       "path": "corpora/vectors-restart-records/tests/test_go_parity.py",
       "serialization": "bytes",
-      "sha256": "36d4b0efc0c7952b81e171a55ab03c44fe5db74509e5d5a8d50f4f60fb7aa5ae"
+      "sha256": "0a34c95f9d9f49b389166747e03374b2a61bdc811a674a45aea30e7a1b02536d"
     }
   ],
   "boundary": {
@@ -253,11 +253,13 @@
         "corpusreaders/aveidresolution.go",
         "corpusreaders/badgevc.go",
         "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
         "corpusreaders/cardreceipt.go",
         "corpusreaders/catalogtrust.go",
         "corpusreaders/cborreceiptchain.go",
+        "corpusreaders/census.go",
         "corpusreaders/changeadmission.go",
         "corpusreaders/chunkedexport.go",
         "corpusreaders/common.go",
@@ -313,6 +315,7 @@
         "corpusreaders/printwitness.go",
         "corpusreaders/propagationstep.go",
         "corpusreaders/pyjson.go",
+        "corpusreaders/pynumber.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
         "corpusreaders/recorded.go",
@@ -340,6 +343,7 @@
         "corpusreaders/traceanchor.go",
         "corpusreaders/uncertaineffect.go",
         "corpusreaders/verdictlines.go",
+        "corpusreaders/verificationfee.go",
         "corpusreaders/w3cintake.go",
         "corpusreaders/w3cjcs.go",
         "corpusreaders/w3creport.go",
@@ -352,7 +356,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "1e1a613a12b1e67d64f10e9a3eeec423708e47cd2b92a06657982bddbddd2237"
+      "sha256": "570ed3da8e79e2d803959ead53d9977a21ee849ae2e9412f6bbb6a7acbcdff57"
     },
     "runtime": {
       "name": "go",
@@ -406,11 +410,13 @@
       "corpusreaders/aveidresolution.go",
       "corpusreaders/badgevc.go",
       "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
       "corpusreaders/cardreceipt.go",
       "corpusreaders/catalogtrust.go",
       "corpusreaders/cborreceiptchain.go",
+      "corpusreaders/census.go",
       "corpusreaders/changeadmission.go",
       "corpusreaders/chunkedexport.go",
       "corpusreaders/common.go",
@@ -466,6 +472,7 @@
       "corpusreaders/printwitness.go",
       "corpusreaders/propagationstep.go",
       "corpusreaders/pyjson.go",
+      "corpusreaders/pynumber.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
       "corpusreaders/recorded.go",
@@ -493,6 +500,7 @@
       "corpusreaders/traceanchor.go",
       "corpusreaders/uncertaineffect.go",
       "corpusreaders/verdictlines.go",
+      "corpusreaders/verificationfee.go",
       "corpusreaders/w3cintake.go",
       "corpusreaders/w3cjcs.go",
       "corpusreaders/w3creport.go",
@@ -965,7 +973,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "4ad55e63b7aa712f0c0a398b69e9e27bf9bea799cf331dc0b4b323d854a7cfd1"
+    "sha256": "1fd18e0bf41441524cbaaf8b0a8ca449ca091263e20a63a7991f6eb3f9a7b2b9"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

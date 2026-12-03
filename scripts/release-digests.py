@@ -231,6 +231,7 @@ RECOMPUTERS: dict[str, Callable[[Path, dict[str, Any]], str]] = {
     "vectors-agent-payment-mandate": _recompute_from_generator,
     "vectors-x402-evidence-join": _recompute_from_generator,
     "vectors-x402-payment-binding": _recompute_from_generator,
+    "vectors-verification-fee": _recompute_from_generator,
     "vectors-agent-change-admission": _recompute_from_generator,
     "vectors-agentic-process-evidence": _recompute_from_generator,
     "vectors-delegation-lifecycle": _recompute_from_generator,

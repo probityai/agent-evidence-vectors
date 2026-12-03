@@ -50,7 +50,8 @@ func TestMCPOWASPEachRuleOwnsItsReject(t *testing.T) {
 
 func moObs(t *testing.T, raw string) map[string]any {
 	t.Helper()
-	v, err := decodeJSONNumbers([]byte(raw))
+	var v any
+	err := strictDecode([]byte(raw), &v)
 	if err != nil {
 		t.Fatal(err)
 	}

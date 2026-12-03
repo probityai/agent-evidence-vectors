@@ -117,7 +117,7 @@ func TestPythonCompactJSONAgreesWithTheSharedTable(t *testing.T) {
 				t.Errorf("%s: no %s cell", c.Name, column)
 				continue
 			}
-			value, err := decodeJSONNumbers([]byte(c.Doc))
+			value, err := decodeTableDocument(c.Doc)
 			if err != nil {
 				t.Fatalf("%s: the document does not decode: %v", c.Name, err)
 			}
@@ -141,7 +141,7 @@ func TestPythonCompactJSONAgreesWithTheSharedTable(t *testing.T) {
 // TestNumberTruthAgreesWithTheSharedTable: a Python reader tests the truth of
 // the value it parsed, so -0, 0.0 and a token too small for a double are false
 // there. The Go readers compared the token's text with "0" and read them as
-// true; jsonNumberIsZero reads the value, and the table's answers are CPython's.
+// true; pyIsZero reads the value, and the table's answers are CPython's.
 func TestNumberTruthAgreesWithTheSharedTable(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("testdata", "json-encodings.json"))
 	if err != nil {
@@ -160,8 +160,8 @@ func TestNumberTruthAgreesWithTheSharedTable(t *testing.T) {
 		t.Fatal("the shared table holds no number-truth tokens")
 	}
 	for _, row := range table.Truth {
-		if got := jsonNumberIsZero(json.Number(row.Token)); got != row.Falsy {
-			t.Errorf("%s: CPython reads it as false=%t, jsonNumberIsZero says %t", row.Token, row.Falsy, got)
+		if got := pyIsZero(json.Number(row.Token)); got != row.Falsy {
+			t.Errorf("%s: CPython reads it as false=%t, pyIsZero says %t", row.Token, row.Falsy, got)
 		}
 		if got := moTruthy(json.Number(row.Token)); got == row.Falsy {
 			t.Errorf("%s: the mcp-owasp reader's truth test says %t, CPython's bool says %t", row.Token, got, !row.Falsy)
@@ -170,4 +170,17 @@ func TestNumberTruthAgreesWithTheSharedTable(t *testing.T) {
 			t.Errorf("%s: the cross-run record reader's falsiness test says %t, CPython says %t", row.Token, got, row.Falsy)
 		}
 	}
+}
+
+// decodeTableDocument reads a table document with numbers kept as json.Number and
+// without the strict profile. The table holds the encoders, whose own refusals (a
+// float, a number that is not finite) guard values a reader assembled some other
+// way; a strict reader refuses such a document before any encoder sees it, which
+// testdata/strict-json-profile.json holds.
+func decodeTableDocument(doc string) (any, error) {
+	dec := json.NewDecoder(strings.NewReader(doc))
+	dec.UseNumber()
+	var value any
+	err := dec.Decode(&value)
+	return value, err
 }

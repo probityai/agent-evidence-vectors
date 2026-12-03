@@ -1,13 +1,11 @@
 package corpusreaders
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"math/big"
 	"path/filepath"
 	"regexp"
@@ -49,13 +47,13 @@ func (oasfRecord) Suite() string { return "oasf-record/v1" }
 
 func (oasfRecord) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v drVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -141,79 +139,18 @@ func orParse(record []byte) (any, error) {
 	if !utf8.Valid(record) || a2aLoneSurrogate(record) {
 		return nil, errA2ARefused
 	}
-	if err := orNoDuplicates(json.NewDecoder(bytes.NewReader(record))); err != nil {
-		return nil, err
-	}
-	dec := json.NewDecoder(bytes.NewReader(record))
-	dec.UseNumber()
 	var value any
-	if err := dec.Decode(&value); err != nil {
+	if err := strictDecode(record, &value); err != nil {
 		return nil, err
-	}
-	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
-		return nil, errA2ARefused
 	}
 	return value, nil
-}
-
-// orNoDuplicates walks the token stream once and refuses a member name that
-// repeats inside one object.
-func orNoDuplicates(dec *json.Decoder) error {
-	type frame struct {
-		object bool
-		seen   map[string]bool
-		key    bool
-	}
-	var stack []*frame
-	for {
-		tok, err := dec.Token()
-		if errors.Is(err, io.EOF) {
-			return nil
-		}
-		if err != nil {
-			return err
-		}
-		top := (*frame)(nil)
-		if len(stack) > 0 {
-			top = stack[len(stack)-1]
-		}
-		if delim, ok := tok.(json.Delim); ok {
-			switch delim {
-			case '{', '[':
-				if top != nil && top.object {
-					top.key = true
-				}
-				stack = append(stack, &frame{object: delim == '{', seen: map[string]bool{}, key: true})
-			default:
-				stack = stack[:len(stack)-1]
-			}
-			continue
-		}
-		if top == nil || !top.object {
-			continue
-		}
-		if top.key {
-			name, _ := tok.(string)
-			if top.seen[name] {
-				return errORDuplicate
-			}
-			top.seen[name] = true
-			top.key = false
-			continue
-		}
-		top.key = true
-	}
 }
 
 func orExact(value any) bool {
 	switch v := value.(type) {
 	case json.Number:
-		text := string(v)
-		if strings.ContainsAny(text, ".eE") {
-			return true
-		}
-		n, ok := new(big.Int).SetString(text, 10)
-		return ok && new(big.Int).Abs(n).Cmp(orExactLimit) <= 0
+		n, ok := pyInt(v)
+		return !ok || new(big.Int).Abs(n).Cmp(orExactLimit) <= 0
 	case []any:
 		for _, item := range v {
 			if !orExact(item) {
@@ -276,6 +213,5 @@ func orSkill(value any) bool {
 	if name, ok := skill["name"].(string); ok && name != "" {
 		return true
 	}
-	number, ok := skill["id"].(json.Number)
-	return ok && !strings.ContainsAny(string(number), ".eE")
+	return pyIsInt(skill["id"])
 }

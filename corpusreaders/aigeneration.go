@@ -114,7 +114,7 @@ type agExpected struct {
 
 func (r aiGeneration) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest agManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -503,14 +503,14 @@ func newAGSubject(dir string, v agVector, body, trailer []byte) (*agSubject, str
 // declares as invalid with the code duplicate-member (ofg-c-21), and valueDomain names
 // it; refusing it here would replace that named verdict with an unparsed envelope.
 func agUnmarshalEnvelope(body []byte, env *agEnvelope) error {
-	return strictUnmarshalExcept(body, env, "statement")
+	return strictDecodeExcept(body, env, "statement")
 }
 
+// agDecode reads the statement agUnmarshalEnvelope exempted: a repeated member in
+// it is valueDomain's to name (duplicate-member), so the last of the two is kept.
 func agDecode(raw []byte) (any, error) {
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
 	var value any
-	if err := dec.Decode(&value); err != nil {
+	if err := strictDecodeExempt(raw, &value); err != nil {
 		return nil, err
 	}
 	return value, nil

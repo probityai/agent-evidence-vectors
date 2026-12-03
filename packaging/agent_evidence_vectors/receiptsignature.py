@@ -152,9 +152,7 @@ def _repeats(value: Any) -> bool:
 def parse_envelope(body: bytes) -> tuple[dict[str, Any] | None, str | None]:
     """The envelope shape of Section 2.1, or the outcome that stops at the shape."""
     try:
-        top = json.loads(
-            body, object_pairs_hook=_objects, parse_constant=strictjson.refuse_constant
-        )
+        top = strictjson.loads(body, object_pairs_hook=_objects, exempt="payload")
     except ValueError:
         return None, outcome_text(UNDECIDABLE, "not_envelope_shape")
     if not isinstance(top, dict) or set(top) != {"payload", "signature"}:

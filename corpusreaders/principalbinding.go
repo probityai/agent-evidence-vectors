@@ -74,13 +74,13 @@ var pbEchoed = []string{"template_id", "terms_uri", "purpose", "scope", "family"
 
 func (principalBinding) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v pbVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -152,7 +152,7 @@ func pbReadJWS(c pbCase, token []byte) pbBinding {
 	}
 	var body map[string]any
 	if herr != nil || perr != nil || serr != nil ||
-		strictUnmarshal(headerRaw, &header) != nil || strictUnmarshal(payloadRaw, &body) != nil {
+		strictDecode(headerRaw, &header) != nil || strictDecode(payloadRaw, &body) != nil {
 		return pbBinding{}
 	}
 	key, kerr := pbB64u(header.JWK.X)
@@ -173,7 +173,7 @@ func pbReadEnvelope(c pbCase, raw []byte) pbBinding {
 		Sig   string          `json:"sig"`
 	}
 	var body map[string]any
-	if strictUnmarshal(raw, &envelope) != nil || strictUnmarshal(envelope.Grant, &body) != nil {
+	if strictDecode(raw, &envelope) != nil || strictDecode(envelope.Grant, &body) != nil {
 		return pbBinding{}
 	}
 	key, kerr := hex.DecodeString(c.Keys["authorization-service"])
@@ -221,7 +221,7 @@ type pbCheck struct {
 
 func pbUMAChecks(c pbCase, b pbBinding) []pbCheck {
 	var template map[string]any
-	parsed := json.Unmarshal(c.Template, &template) == nil
+	parsed := strictDecode(c.Template, &template) == nil
 	return []pbCheck{
 		{"echo_mismatch", func() bool { return !parsed || pbEchoMismatch(template, b.body) }},
 		{"terms_weakened", func() bool { return pbTermsWeakened(template, b.body) }},
@@ -265,9 +265,14 @@ func pbTermsWeakened(template, body map[string]any) bool {
 	if !pbSubset(pbStrings(template["prohibited"]), pbStrings(body["prohibited"])) {
 		return true
 	}
-	expires, ok := body["expires_in"].(float64)
-	limit, lok := template["expires_in"].(float64)
-	return !ok || !lok || expires != float64(int64(expires)) || expires > limit
+	// principalbinding.py: type(expires) is not int is weakened; then the body's
+	// int against the template's value, compared exactly as Python compares them.
+	if !pyIsInt(body["expires_in"]) {
+		return true
+	}
+	expires, _ := pyNumber(body["expires_in"])
+	limit, lok := pyNumberOrBool(template["expires_in"])
+	return !lok || pyLess(limit, expires)
 }
 
 func pbEqual(a, b any) bool {

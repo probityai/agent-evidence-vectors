@@ -1,15 +1,11 @@
 package corpusreaders
 
 import (
-	"bytes"
 	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"math/big"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -78,13 +74,13 @@ func (agentIdentity) Suite() string { return aisSuite }
 
 func (a agentIdentity) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := strictUnmarshal(raw, &manifest); err != nil {
+	if err := strictDecode(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v crVector
-		if err := strictUnmarshal(entry, &v); err != nil {
+		if err := strictDecode(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -129,13 +125,15 @@ func aisStrict(data []byte) (any, error) {
 	if data == nil || !utf8.Valid(data) || a2aLoneSurrogate(data) {
 		return nil, errAIS
 	}
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
+	dec, err := newStrictTokenStream(data)
+	if err != nil {
+		return nil, errAIS
+	}
 	value, err := cabDecode(dec)
 	if err != nil {
 		return nil, errAIS
 	}
-	if _, extra := dec.Token(); !errors.Is(extra, io.EOF) {
+	if !dec.Ended() {
 		return nil, errAIS
 	}
 	return value, nil
@@ -296,15 +294,11 @@ func aisKeySet(value any) (map[string]bool, bool) {
 
 // aisVersionNumber is the predicate's version: a plain integer in 1..2^53-1.
 func aisVersionNumber(value any) (int64, bool) {
-	number, ok := value.(json.Number)
-	if !ok {
+	n, ok := pyInt64(value)
+	if !ok || n < 1 || n > aisMaxVersion {
 		return 0, false
 	}
-	n, ok := new(big.Int).SetString(string(number), 10)
-	if !ok || n.Sign() < 1 || n.Cmp(big.NewInt(aisMaxVersion)) > 0 {
-		return 0, false
-	}
-	return n.Int64(), true
+	return n, true
 }
 
 // aisPredicate parses and checks the predicate; the digest is the statement's.

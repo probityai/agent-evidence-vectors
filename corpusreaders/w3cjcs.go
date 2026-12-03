@@ -137,6 +137,26 @@ func (d jcsDecimal) belowSafeBound() bool {
 
 // integerText is an integer below the safe bound in decimal: what RFC 8785
 // writes for it, since every such integer is an exact double printed in full.
+// w3cNumberEqualsInt is the Python reader's value == want for a value its
+// load_json read (w3creport.py:205-219): an integer as IntToken, any other
+// number as the exact Decimal of its token, a bool as the int it is. A number
+// equals want when its exact value is that integer (2.0 == 2,
+// 9007199254740993.0 == 9007199254740993); anything else is unequal.
+func w3cNumberEqualsInt(v any, want int64) bool {
+	if b, ok := v.(bool); ok {
+		return (b && want == 1) || (!b && want == 0)
+	}
+	n, ok := v.(json.Number)
+	if !ok {
+		return false
+	}
+	d := decomposeNumber(string(n))
+	if !d.isInteger() || (d.digits != "" && int64(len(d.digits))+d.exp10 > 20) {
+		return false
+	}
+	return d.integerText() == strconv.FormatInt(want, 10)
+}
+
 func (d jcsDecimal) integerText() string {
 	if d.digits == "" {
 		return "0"

@@ -281,11 +281,6 @@ class _State:
 # --------------------------------------------------------------------------
 
 
-def _no_constant(token: str) -> Any:
-    """NaN, Infinity and -Infinity are not JSON; Python's parser accepts them unless told not to."""
-    raise Malformed("not-parseable")
-
-
 def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     """Refuse a repeated member name at any depth.
 
@@ -1212,15 +1207,10 @@ def verify(raw: bytes, policy: Policy, *, disabled: str | None = None) -> Report
     whether that rule is load-bearing. Production verification never passes it.
     """
     try:
-        envelope = json.loads(
-            raw, object_pairs_hook=_no_duplicates, parse_constant=_no_constant
-        )
+        envelope = strictjson.loads(raw, object_pairs_hook=_no_duplicates)
         payload = strictb64.std(envelope["payload"])
-        statement = json.loads(
-            payload,
-            object_pairs_hook=_no_duplicates,
-            parse_constant=_no_constant,
-            parse_float=Decimal,
+        statement = strictjson.loads(
+            payload, object_pairs_hook=_no_duplicates, parse_float=Decimal
         )
     except Malformed as exc:
         return Report("malformed", [exc.code])

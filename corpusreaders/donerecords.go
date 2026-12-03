@@ -6,7 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"io"
+	"math/big"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -40,7 +40,6 @@ var (
 	doneMutationList = []string{"chmod", "create", "link", "rename", "truncate", "unlink", "write"}
 	doneHex64        = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	doneInstant      = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$`)
-	doneInt          = regexp.MustCompile(`^-?(0|[1-9][0-9]*)$`)
 	doneOrigin       = []string{"claim_id", "invocation_id", "producer", "vantage", "witness_scope"}
 	doneScopes       = []string{"PEER", "EXTERNAL"}
 	doneVantages     = []string{"independent", "self_reported"}
@@ -71,11 +70,13 @@ func doneStrictJSON(data []byte, record string) (any, error) {
 	if !utf8.Valid(data) {
 		return nil, refuse(record + "_json_invalid")
 	}
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
+	dec, err := newStrictTokenStream(data)
+	if err != nil {
+		return nil, refuse(record + "_json_invalid")
+	}
 	value, err := doneDecode(dec, record)
 	if err == nil {
-		if _, extra := dec.Token(); !errors.Is(extra, io.EOF) {
+		if !dec.Ended() {
 			err = refuse(record + "_json_invalid")
 		}
 	}
@@ -92,7 +93,7 @@ func doneStrictJSON(data []byte, record string) (any, error) {
 	return value, nil
 }
 
-func doneDecode(dec *json.Decoder, record string) (any, error) {
+func doneDecode(dec *strictTokenStream, record string) (any, error) {
 	token, err := dec.Token()
 	if err != nil {
 		return nil, err
@@ -205,26 +206,21 @@ func doneInstantOf(value any, code string) (time.Time, error) {
 	return moment, nil
 }
 
-// doneInteger returns an integer member; JSON `1.0` and `1e2` are not integers.
-func doneInteger(value any) (int64, bool) {
-	number, ok := value.(json.Number)
-	if !ok || !doneInt.MatchString(number.String()) {
-		return 0, false
-	}
-	parsed, err := number.Int64()
-	return parsed, err == nil
-}
+// doneInteger returns an integer member, exact and of any size, as Python's
+// type(v) is int reads it; JSON `1.0`, `1e2` and a bool are not integers.
+func doneInteger(value any) (*big.Int, bool) { return pyInt(value) }
 
-func doneCount(value any, code string) (int64, error) {
+func doneCount(value any, code string) (*big.Int, error) {
 	n, ok := doneInteger(value)
-	if !ok || n < 0 {
-		return 0, refuse(code)
+	if !ok || n.Sign() < 0 {
+		return nil, refuse(code)
 	}
 	return n, nil
 }
 
+// doneExit is an exit status: -255 to 255 in both readers, so an int64 holds it.
 func doneExit(value any, code string) (int64, error) {
-	n, ok := doneInteger(value)
+	n, ok := pyInt64(value)
 	if !ok || n < -255 || n > 255 {
 		return 0, refuse(code)
 	}
@@ -432,8 +428,19 @@ func doneStr(value any) string {
 	return text
 }
 
-func doneNum(value any) int64 {
-	n, _ := doneInteger(value)
+// doneNum is an integer member of a record its reader has validated, exact and
+// of any size. Every caller reads a member validation has typed as an int, as
+// the Python reader does, so the 0 for anything else is never reached.
+func doneNum(value any) *big.Int {
+	if n, ok := doneInteger(value); ok {
+		return n
+	}
+	return new(big.Int)
+}
+
+// doneExitNum is a validated exit status (doneExit: -255 to 255 in both readers).
+func doneExitNum(value any) int64 {
+	n, _ := pyInt64(value)
 	return n
 }
 
@@ -761,7 +768,7 @@ func doneAdequacy(value any) error {
 	if err != nil {
 		return err
 	}
-	if killed > mutants {
+	if killed.Cmp(mutants) > 0 {
 		return refuse("contract_adequacy_overcount")
 	}
 	if _, present := adequacy["kill_vector_sha256"]; present {
@@ -775,13 +782,13 @@ func doneAdequacy(value any) error {
 	return nil
 }
 
-func doneByClass(raw any, mutants, killed int64) error {
+func doneByClass(raw any, mutants, killed *big.Int) error {
 	const code = "contract_adequacy_by_class"
 	classes, ok := raw.(doneObject)
 	if !ok || len(classes) == 0 {
 		return refuse(code)
 	}
-	var made, dead int64
+	made, dead := new(big.Int), new(big.Int)
 	for name, value := range classes {
 		if name == "" {
 			return refuse(code)
@@ -798,12 +805,13 @@ func doneByClass(raw any, mutants, killed int64) error {
 		if err != nil {
 			return err
 		}
-		if k > m {
+		if k.Cmp(m) > 0 {
 			return refuse(code)
 		}
-		made, dead = made+m, dead+k
+		made.Add(made, m)
+		dead.Add(dead, k)
 	}
-	if made != mutants || dead != killed {
+	if made.Cmp(mutants) != 0 || dead.Cmp(killed) != 0 {
 		return refuse(code)
 	}
 	return nil
@@ -1203,7 +1211,7 @@ type doneRow struct {
 	item    any
 	outside bool
 	index   int
-	step    int64
+	step    *big.Int
 }
 
 // doneRows are both lists' entries in step order (a stable sort, events first on a tie).
@@ -1222,7 +1230,7 @@ func doneRows(events, external []any) ([]doneRow, error) {
 		}
 		rows[i].step = step
 	}
-	sort.SliceStable(rows, func(a, b int) bool { return rows[a].step < rows[b].step })
+	sort.SliceStable(rows, func(a, b int) bool { return rows[a].step.Cmp(rows[b].step) < 0 })
 	return rows, nil
 }
 
@@ -1236,7 +1244,7 @@ func doneObservationEvents(record doneObject, root string, start, end time.Time)
 	if err != nil {
 		return err
 	}
-	seen, steps, execIDs := map[string]bool{}, map[int64]bool{}, map[string]bool{}
+	seen, steps, execIDs := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	next := map[bool]int{false: 0, true: 0}
 	for _, row := range rows {
 		var entry doneObject
@@ -1252,7 +1260,7 @@ func doneObservationEvents(record doneObject, root string, start, end time.Time)
 		if err != nil {
 			return err
 		}
-		if steps[row.step] || row.index != next[row.outside] {
+		if steps[row.step.String()] || row.index != next[row.outside] {
 			return refuse("observation_steps_not_increasing")
 		}
 		next[row.outside]++
@@ -1260,7 +1268,7 @@ func doneObservationEvents(record doneObject, root string, start, end time.Time)
 		if seen[id] || moment.Before(start) || moment.After(end) {
 			return refuse("observation_event_duplicate_or_outside")
 		}
-		seen[id], steps[row.step] = true, true
+		seen[id], steps[row.step.String()] = true, true
 		if !row.outside && entry["type"] == "exec" {
 			execIDs[id] = true
 		}
@@ -1307,13 +1315,13 @@ func doneObservation(data []byte) (doneObject, error) {
 }
 
 // doneWritten is every container path the run made or changed, before a step when one is given.
-func doneWritten(record doneObject, events []any, before int64, bounded bool) map[string]bool {
+func doneWritten(record doneObject, events []any, before *big.Int, bounded bool) map[string]bool {
 	root := strings.TrimRight(doneStr(record["workspace_root"]), "/")
 	found := map[string]bool{}
 	for _, item := range events {
 		event := doneObj(item)
 		kind := doneStr(event["type"])
-		if !doneMutations[kind] || kind == "unlink" || (bounded && doneNum(event["step"]) >= before) {
+		if !doneMutations[kind] || kind == "unlink" || (bounded && doneNum(event["step"]).Cmp(before) >= 0) {
 			continue
 		}
 		for _, key := range []string{"path", "target"} {
@@ -1324,7 +1332,7 @@ func doneWritten(record doneObject, events []any, before int64, bounded bool) ma
 	}
 	for _, item := range doneList(record["external_mutations"]) {
 		entry := doneObj(item)
-		if entry["type"] == "unlink" || (bounded && doneNum(entry["step"]) >= before) {
+		if entry["type"] == "unlink" || (bounded && doneNum(entry["step"]).Cmp(before) >= 0) {
 			continue
 		}
 		for _, name := range doneStrings(entry["paths"]) {
@@ -1455,7 +1463,7 @@ func doneReplay(value any) error {
 	if err != nil {
 		return err
 	}
-	if distinct > calls {
+	if distinct.Cmp(calls) > 0 {
 		return refuse("grade_result_replay")
 	}
 	return nil
@@ -1475,7 +1483,7 @@ func doneHunk(item any) error {
 	}
 	first, okFirst := doneInteger(lines[0])
 	last, okLast := doneInteger(lines[1])
-	if !okFirst || !okLast || first < 1 || last < 1 || first > last {
+	if !okFirst || !okLast || first.Sign() < 1 || last.Sign() < 1 || first.Cmp(last) > 0 {
 		return refuse("grade_hunk")
 	}
 	killed, err := doneCount(hunk["killed"], "grade_hunk")
@@ -1486,7 +1494,7 @@ func doneHunk(item any) error {
 	if err != nil {
 		return err
 	}
-	if killed > mutants {
+	if killed.Cmp(mutants) > 0 {
 		return refuse("grade_hunk")
 	}
 	return nil
@@ -1731,7 +1739,7 @@ func doneArtifact(root string, meta any) ([]byte, doneObject, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	length, ok := doneInteger(found["length"])
+	length, ok := pyInt64(found["length"])
 	if !ok || length < 0 || length > doneMaxArtifact {
 		return nil, nil, refuse("case_artifact_length")
 	}
