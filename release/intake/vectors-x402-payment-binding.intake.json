@@ -210,7 +210,7 @@
       },
       "path": "corpora/vectors-x402-payment-binding/tests/test_network_spellings.py",
       "serialization": "bytes",
-      "sha256": "1c7d50e7e970190fa6e8237883e743b6024727284078971c13b51b344969cf82"
+      "sha256": "0edcddfd08dbcc787e0a9c50f482995633733425d885080902ed2a640df93628"
     }
   ],
   "boundary": {
@@ -751,7 +751,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "28754071c345ea8c9ca4e028d3c0d0f72db3878b2b30a199efbbedd41b2e69ef"
+    "sha256": "721ab51c586c92f1cd9f6b52e6ecc987aebbd063ad81f81a7c3e0cf6ade547dd"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
