@@ -1,7 +1,7 @@
 """Aggregate MCP conformance ``checks.json`` files, or replay the frozen corpus.
 
     agent-evidence-vectors mcpchecks aggregate --results DIR --expected expected.json \\
-        [--expected-failures baseline.yaml] [--output record.json]
+        [--expected-failures baseline.yaml] [--output DIR]
     agent-evidence-vectors mcpchecks run --output DIR
 
 ``aggregate`` reads the result directories the suite's runner wrote with ``-o``, joins them
@@ -147,9 +147,7 @@ def _cmd_aggregate(args: argparse.Namespace) -> int:
     if args.output is None:
         sys.stdout.write(text)
     else:
-        if args.output.exists():
-            raise FileExistsError(args.output)
-        write_records(args.output.parent, {args.output.name: record})
+        write_records(args.output, {"record.json": record})
         print(json.dumps({"verdict": record["verdict"], "reasons": record["reasons"]}))
     return EXIT_ACCEPT if record["verdict"] == "accept" else EXIT_REJECT
 
@@ -170,7 +168,7 @@ def build_parser() -> argparse.ArgumentParser:
     agg.add_argument("--results", type=Path, required=True, help="the runner's -o directory")
     agg.add_argument("--expected", type=Path, required=True, help="the population, expected.json")
     agg.add_argument("--expected-failures", type=Path, default=None)
-    agg.add_argument("--output", type=Path, default=None, help="write the record here, not stdout")
+    agg.add_argument("--output", type=Path, default=None, help="write record.json into this new directory, not stdout")
     agg.set_defaults(func=_cmd_aggregate)
     return parser
 
