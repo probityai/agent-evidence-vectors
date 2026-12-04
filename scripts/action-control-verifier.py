@@ -13,7 +13,12 @@ constant, and a green run on it says less than it looks.
 
 Under the v0.1 per-check report contract (corpora/vectors-w3c-report/README.md)
 the argument is a directory, and the answer is the constant verdict with exit 0.
-It names no requirement, so an always-reject control passes no member there.
+A reject passes there only when it names exactly the rows the member expects,
+so this control, naming no row, passes no member, and a constant naming every
+row passes none either. The strongest constant reject names the one row most
+members expect and passes those members alone; that stays under the
+must-reject share (tests/test_w3c_report_external_verifier.py holds it), so
+the control verdict is the same either way.
 
 Under the generic contract (docs/reference/verifier-contract.md) accept is exit
 0 with `{"verdict": "valid"}` and reject is exit 1 with `{"verdict":

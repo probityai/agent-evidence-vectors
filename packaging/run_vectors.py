@@ -6234,7 +6234,10 @@ def rail_main() -> int:
         help="command line for an external verifier to run differentially, e.g. "
         "'./aee-verify -validity-only -json' (also read from AEE_EXTERNAL_VERIFIER); it always "
         "runs, and a verifier that cannot be started exits 2 rather than falling "
-        f"back to the reference rail; the key policy is handed to it in ${EXTERNAL_KEYS_ENV}",
+        f"back to the reference rail; the key policy is handed to it in ${EXTERNAL_KEYS_ENV}. "
+        "Under --corpus vectors-w3c-report it runs once per section 10 member on a "
+        "directory holding that member, and a reject passes only when its rejects name "
+        "exactly the rows the member expects (corpora/vectors-w3c-report/README.md)",
     )
     parser.add_argument(
         "--report",
