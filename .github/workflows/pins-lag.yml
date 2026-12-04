@@ -1,0 +1,39 @@
+name: pins-lag
+
+# A release tag is cut before its release is published (RELEASING.md steps 8 to 11), so the
+# checks a pull request and a merge group must pass defer the lag of CITATION.cff and the
+# install pins behind the newest tag (`--lag defer`). This run does not defer: once the
+# newest tag has a published release for more than 24 hours and the citation and pins still
+# name the previous release, it fails and emails the maintainer. It reads the release with the
+# workflow token and never writes. It runs on a schedule and by hand only, because a
+# pull-request run would block the very queue the deferral keeps open.
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  lag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Every tag, because the newest tag is what the pins are judged against.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: the check judges what it says it judges
+        run: python3 scripts/pins-lag-test.py
+      - name: a published release has its citation and pins moved within 24 hours
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: python3 scripts/pins-lag.py --repo "$REPO" --grace-hours 24

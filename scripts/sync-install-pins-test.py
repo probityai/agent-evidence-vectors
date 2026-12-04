@@ -66,6 +66,7 @@ class SyncTest(unittest.TestCase):
         git(self.root, "add", "-A")
         git(self.root, "commit", "-q", "-m", "release 0.30.0 source")
         git(self.root, "tag", "-a", "v0.9.0", "-m", "older")
+        git(self.root, "tag", "-a", "v0.26.0", "-m", "cited")
         git(self.root, "tag", "-a", "v0.30.0", "-m", "newest")
         git(self.root, "commit", "-q", "--allow-empty", "-m", "after the release")
 
@@ -113,10 +114,29 @@ class SyncTest(unittest.TestCase):
         git(self.root, "checkout", "-q", "v0.30.0")
         self.assertIsNone(_release_source.lagging(self.root, "0.26.0"))
 
-    def test_repo_pins_follow_the_newest_tag(self) -> None:
-        version = mod.published_version(mod.ROOT)
+    def test_deferred_lag_judges_the_pins_against_the_cited_release(self) -> None:
+        # setUp's pages and citation name 0.26.0 while the newest tag is v0.30.0.
+        self.assertEqual(mod.followed_version(self.root, "0.30.0", "enforce"), "0.30.0")
+        self.assertEqual(mod.followed_version(self.root, "0.30.0", "defer"), "0.26.0")
+        mod.sync(self.root, "0.26.0", apply=True)  # the state a published v0.26.0 left behind
+        self.assertEqual(mod.sync(self.root, "0.26.0", apply=False), [])
+        # Once the citation names the newest tag there is nothing to defer.
+        mod.sync(self.root, "0.30.0", apply=True)
+        self.assertEqual(mod.followed_version(self.root, "0.30.0", "defer"), "0.30.0")
+
+    def test_a_page_on_another_release_still_fails_under_deferred_lag(self) -> None:
+        mod.sync(self.root, "0.26.0", apply=True)
+        (self.root / "DISTRIBUTION.md").write_text("git checkout v0.20.0\n")
+        version = mod.followed_version(self.root, "0.30.0", "defer")
+        self.assertEqual(mod.sync(self.root, version, apply=False), ["DISTRIBUTION.md"])
+
+    def test_repo_pins_follow_the_release_they_cite(self) -> None:
+        # The pins on this checkout follow the newest tag, or the cited release while a newer
+        # tag awaits its publication (the same rule as `--check --lag defer`).
         import _release_source
 
+        newest = mod.published_version(mod.ROOT)
+        version = mod.followed_version(mod.ROOT, newest, "defer")
         if _release_source.head_is_tag_commit(mod.ROOT, version):
             return  # the tagged commit cannot name its own tag
         self.assertEqual(mod.sync(mod.ROOT, version, apply=False), [])

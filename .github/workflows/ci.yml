@@ -1706,7 +1706,7 @@ jobs:
       # Keep the release recipe, corpus list and form aligned with their sources.
       - name: check distribution metadata and release recipe
         run: |
-          python3 scripts/distribution-gate.py
+          python3 scripts/distribution-gate.py --lag defer
           python3 scripts/distribution-gate-test.py
           uv run --extra dev python -m pytest -q scripts/test_doc_gate_migration.py
       # A Verified by Probity grant is re-checked against the evidence rule on
@@ -1787,7 +1787,7 @@ jobs:
           python3 scripts/action-download-budget-test.py
       - name: the install pins on the inbound pages match the published release
         run: |
-          python3 scripts/sync-install-pins.py --check
+          python3 scripts/sync-install-pins.py --check --lag defer
           python3 scripts/sync-install-pins-test.py
       - name: the Action summary and every spec README carry the Probity bridge line
         run: python3 scripts/probity-bridge-test.py

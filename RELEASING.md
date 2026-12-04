@@ -249,6 +249,10 @@ git push origin refs/tags/vX.Y.Z:refs/tags/vX.Y.Z
 #    which must exit 0. The script does not track every reference: grep the
 #    pages for the previous version (a `git checkout vX.Y.Z` line, a link
 #    text such as `[vX.Y.Z release]`) and move what it missed.
+#    Between the tag push (step 9) and this merge the checks every pull request must
+#    pass run with `--lag defer`, so the merge queue stays open through the approval
+#    wait; scripts/pins-lag.py (the pins-lag workflow, every six hours) fails once the
+#    release has been published for 24 hours and the pins have not moved.
 #    Merge it when every check passes, the `pins` check
 #    included, then clear the freeze:
 #    `merge-freeze clear probityai/agent-evidence-vectors`.

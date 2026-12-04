@@ -646,17 +646,26 @@ def _python_install_failures(root: Path, text: str, rel: str, version: str) -> l
     return found
 
 
-def _lag_failures(root: Path, citation: str) -> list[str]:
-    """The citation and every pin follow the newest release tag, the one source."""
+def _lag_failures(root: Path, citation: str, defer_lag: bool) -> list[str]:
+    """The citation and every pin follow the newest release tag, the one source.
+
+    A tag is cut before its release is published, and the pins stay on the previous
+    release until then (RELEASING.md steps 8 to 11). With `defer_lag` the newer tag is
+    reported and not refused, so every other pull request keeps passing through the
+    approval wait; scripts/pins-lag.py refuses the lag once the release is published.
+    """
     try:
         cited = released_version(citation)
     except GateError as exc:
         return [str(exc)]
     refusal = _release_source.lagging(root, cited)
+    if refusal and defer_lag:
+        print(f"note: {CITATION_REL}: {refusal} (deferred to scripts/pins-lag.py)")
+        return []
     return [f"{CITATION_REL}: {refusal}"] if refusal else []
 
 
-def failures(root: Path) -> list[str]:
+def failures(root: Path, defer_lag: bool = False) -> list[str]:
     """Every disagreement, collected rather than raised one at a time.
 
     A page wrong in two ways should print two lines. A gate that stops at the
@@ -673,7 +682,7 @@ def failures(root: Path) -> list[str]:
 
     return (
         _recipe_and_tag_failures(reference, page, citation)
-        + _lag_failures(root, citation)
+        + _lag_failures(root, citation, defer_lag)
         + _published_identity_failures(root, citation)
         + _consumer_pin_failures(root, citation)
         + _module_path_failures(root, page)
@@ -685,9 +694,15 @@ def failures(root: Path) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
+    parser.add_argument(
+        "--lag",
+        choices=("enforce", "defer"),
+        default="enforce",
+        help="defer: report a release tag newer than the citation and do not refuse it",
+    )
     args = parser.parse_args()
 
-    found = failures(args.root)
+    found = failures(args.root, defer_lag=args.lag == "defer")
     if found:
         print("distribution-gate: the inbound page disagrees with the repository.")
         for line in found:

@@ -8,6 +8,15 @@ which exists until the tag is cut, and RELEASING.md forbids advancing published
 install instructions before publication. So the follow-up commit that names the
 new tag is the one that moves them, and `lagging()` is how a descendant of the
 tag is refused while they still name an older release.
+
+The tag exists before the release is published: `publish` waits for an approval,
+and RELEASING.md steps 8 to 11 keep the pins on the previous release until then.
+A gate that refused every descendant of the tag for that whole stretch dropped
+every pull request in the merge queue on 4 December 2026 (about 08:16 to 16:39,
+the unrelated dependency bumps included). So the checks that every pull request
+and merge group must pass run with `--lag defer`: they judge the pins against
+the release the citation names, and `scripts/pins-lag.py` refuses the lag once
+the release is published and the grace has run out.
 """
 
 from __future__ import annotations
@@ -48,6 +57,13 @@ def head_is_tag_commit(root: Path, version: str) -> bool:
     """True on the tagged commit itself, where the citation cannot yet name it."""
     facts = tag_facts(root, version)
     return facts is not None and facts["commit"] == _git(root, "rev-parse", "HEAD")
+
+
+def cited_version(citation: str) -> str | None:
+    """The version CITATION.cff's `preferred-citation` names, or None when it has none."""
+    block = re.search(r"(?m)^preferred-citation:\n((?:[ \t]+[^\n]*\n|\n)*)", citation)
+    found = re.findall(r"(?m)^  version:\s*(\S+)\s*$", block.group(1)) if block else []
+    return found[0] if len(found) == 1 else None
 
 
 def lagging(root: Path, cited: str) -> str | None:

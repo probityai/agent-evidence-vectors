@@ -215,9 +215,9 @@ def _staged_copy(tmp: Path) -> Path:
     return root
 
 
-def _run_gate(root: Path) -> tuple[int, str]:
+def _run_gate(root: Path, *extra: str) -> tuple[int, str]:
     proc = subprocess.run(
-        [sys.executable, str(root / GATE_REL), "--root", str(root)],
+        [sys.executable, str(root / GATE_REL), "--root", str(root), *extra],
         capture_output=True,
         text=True,
         cwd=str(root),
@@ -356,6 +356,24 @@ def candidate_tag_control() -> list[str]:
         code, output = _run_gate(root)
         if code == 0 or "newest release tag is v99.0.0" not in output:
             return [f"a newer tag did not make the citation lag:\n{output}"]
+        # The tag is cut before its release is published; the queue must pass meanwhile.
+        code, output = _run_gate(root, "--lag", "defer")
+        if code != 0 or "note: CITATION.cff: the newest release tag is v99.0.0" not in output:
+            return [f"--lag defer did not report the newer tag and pass:\n{output}"]
+        # Deferring the lag defers nothing else: a page that disagrees with the citation fails.
+        _edit(
+            root,
+            Path("DISTRIBUTION.md"),
+            lambda text: _sub(
+                r"agent-evidence-vectors==\d+\.\d+\.\d+",
+                "agent-evidence-vectors==0.0.1",
+                text,
+                count=0,
+            ),
+        )
+        code, output = _run_gate(root, "--lag", "defer")
+        if code == 0:
+            return [f"--lag defer passed a page that names another release:\n{output}"]
         return []
 
 

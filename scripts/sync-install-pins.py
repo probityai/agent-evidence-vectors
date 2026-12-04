@@ -12,6 +12,9 @@ object that do not exist until the tag is cut. On the tagged commit itself
 
     python3 scripts/sync-install-pins.py           rewrite in place
     python3 scripts/sync-install-pins.py --check   exit 1 when anything lags the tag
+    python3 scripts/sync-install-pins.py --check --lag defer
+        judge the pins against the release the citation names while a newer tag has not
+        been published; scripts/pins-lag.py refuses that lag once it has
 """
 
 from __future__ import annotations
@@ -70,6 +73,20 @@ def published_version(root: Path) -> str:
 
 
 CITATION = "CITATION.cff"
+
+
+def followed_version(root: Path, newest: str, lag: str) -> str:
+    """The release the pins must name: the newest tag, or while `lag` is deferred and a
+    newer tag has no pin move yet, the release the citation names."""
+    if lag != "defer":
+        return newest
+    cited = _release_source.cited_version((root / CITATION).read_text())
+    if cited is None or _release_source.lagging(root, cited) is None:
+        return newest
+    print(f"note: tag v{newest} is newer than the cited v{cited}; pins judged against v{cited}")
+    return cited
+
+
 BLOCK = re.compile(r"(?m)^(preferred-citation:\n(?:[ \t]+[^\n]*\n|\n)*)")
 
 
@@ -147,8 +164,17 @@ def sync(root: Path, version: str, apply: bool) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail instead of rewriting")
+    parser.add_argument(
+        "--lag",
+        choices=("enforce", "defer"),
+        default="enforce",
+        help="with --check, defer: judge against the cited release while a newer tag waits",
+    )
     args = parser.parse_args()
-    version = published_version(ROOT)
+    if args.lag == "defer" and not args.check:
+        parser.error("--lag defer only applies to --check; a rewrite always moves to the newest tag")
+    newest = published_version(ROOT)
+    version = followed_version(ROOT, newest, args.lag)
     if args.check and _release_source.head_is_tag_commit(ROOT, version):
         print(f"HEAD is the v{version} commit; the citation and pins follow in the next commit")
         return 0
