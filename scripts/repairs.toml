@@ -63,14 +63,15 @@ needs_operator = true
 
 [[gate]]
 ident = "install-pins"
-argv = ["python3", "scripts/sync-install-pins.py", "--check", "--lag", "defer"]
+argv = ["python3", "scripts/sync-install-pins.py", "--check"]
 fix = ["python3", "scripts/sync-install-pins.py"]
 why = """
 The pinned install lines on the README, DISTRIBUTION.md and the runner guide are
 generated from the published release in CITATION.cff. A release bumps the
-citation and the bare invocation moves every pin to it. The check defers the
-wait between a new tag and its published release, as ci.yml does, and the
-rewrite reads the release first and refuses one that is not yet published.
+citation and the bare invocation moves every pin to it. The check compares the
+pins with the release the citation names, offline; the rewrite moves them to the
+newest release PyPI lists. Whether the citation is the release to follow is
+scripts/pins-lag.py's question.
 """
 
 [[gate]]

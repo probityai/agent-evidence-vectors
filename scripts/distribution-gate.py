@@ -145,7 +145,13 @@ def released_version(text: str) -> str:
             f"{CITATION_REL} carries {len(found)} published `version:` lines; "
             "exactly one is readable"
         )
-    return str(found[0]).strip("'\"")
+    text = str(found[0])
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "'\"":
+        text = text[1:-1]
+    try:
+        return str(_release_source.Version.parse(text))
+    except ValueError as exc:
+        raise GateError(f"{CITATION_REL}: the published version {exc}") from exc
 
 
 def tags_claimed(page: str, recipe: str) -> dict[str, str]:
@@ -646,36 +652,7 @@ def _python_install_failures(root: Path, text: str, rel: str, version: str) -> l
     return found
 
 
-def _lag_failures(root: Path, citation: str, defer_lag: bool) -> list[str]:
-    """The citation and every pin follow the newest release tag, the one source.
-
-    A tag is cut before its release is published, and the pins stay on the previous
-    release until then (RELEASING.md steps 8 to 11). With `defer_lag` the newer tag is
-    reported and not refused, so every other pull request keeps passing through the
-    approval wait; scripts/pins-lag.py refuses the lag once the release is published.
-    Only that wait is deferred (`_release_source.defer_refusal`): the newest tag must be
-    the release after the cited one, cut within `DEFER_BOUND`.
-    """
-    try:
-        cited = released_version(citation)
-    except GateError as exc:
-        return [str(exc)]
-    if _release_source.newest_tag(root) is None:
-        return [
-            f"{CITATION_REL}: no vX.Y.Z release tag in this checkout, so the lag of the "
-            "citation was not judged; check out with every tag (fetch-depth: 0)"
-        ]
-    refusal = _release_source.lagging(root, cited)
-    if refusal and defer_lag:
-        not_deferred = _release_source.defer_refusal(root, cited)
-        if not_deferred is None:
-            print(f"note: {CITATION_REL}: {refusal} (deferred to scripts/pins-lag.py)")
-            return []
-        return [f"{CITATION_REL}: {refusal}; not deferred: {not_deferred}"]
-    return [f"{CITATION_REL}: {refusal}"] if refusal else []
-
-
-def failures(root: Path, defer_lag: bool = False) -> list[str]:
+def failures(root: Path) -> list[str]:
     """Every disagreement, collected rather than raised one at a time.
 
     A page wrong in two ways should print two lines. A gate that stops at the
@@ -692,7 +669,6 @@ def failures(root: Path, defer_lag: bool = False) -> list[str]:
 
     return (
         _recipe_and_tag_failures(reference, page, citation)
-        + _lag_failures(root, citation, defer_lag)
         + _published_identity_failures(root, citation)
         + _consumer_pin_failures(root, citation)
         + _module_path_failures(root, page)
@@ -704,15 +680,9 @@ def failures(root: Path, defer_lag: bool = False) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
-    parser.add_argument(
-        "--lag",
-        choices=("enforce", "defer"),
-        default="enforce",
-        help="defer: report a release tag newer than the citation and do not refuse it",
-    )
     args = parser.parse_args()
 
-    found = failures(args.root, defer_lag=args.lag == "defer")
+    found = failures(args.root)
     if found:
         print("distribution-gate: the inbound page disagrees with the repository.")
         for line in found:

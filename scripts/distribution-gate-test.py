@@ -215,9 +215,9 @@ def _staged_copy(tmp: Path) -> Path:
     return root
 
 
-def _run_gate(root: Path, *extra: str) -> tuple[int, str]:
+def _run_gate(root: Path) -> tuple[int, str]:
     proc = subprocess.run(
-        [sys.executable, str(root / GATE_REL), "--root", str(root), *extra],
+        [sys.executable, str(root / GATE_REL), "--root", str(root)],
         capture_output=True,
         text=True,
         cwd=str(root),
@@ -348,41 +348,39 @@ def undated_omission(root: Path) -> str:
 
 
 def candidate_tag_control() -> list[str]:
-    """A newer release tag is publication, so a citation still naming the old one lags."""
+    """A tag newer than the citation is not a defect of the page, and a wrong pin still is.
+
+    Whether the citation follows the release PyPI published is scripts/pins-lag.py's
+    question; this gate stays offline and judges the pages against the citation alone. So
+    a newer tag, whether its release is pending, failed or published, changes nothing here,
+    on the tag's own commit or after it, and a page that names another release fails.
+    """
     with tempfile.TemporaryDirectory() as raw:
         root = _staged_copy(Path(raw))
         _git(root, "tag", "-a", "v99.0.0", "-m", "newer release")
-        _git(root, "commit", "--quiet", "--allow-empty", "-m", "after the release")
         code, output = _run_gate(root)
-        if code == 0 or "newest release tag is v99.0.0" not in output:
-            return [f"a newer tag did not make the citation lag:\n{output}"]
-        # The tag is cut before its release is published; the queue must pass meanwhile.
-        code, output = _run_gate(root, "--lag", "defer")
-        note = (
-            "note: CITATION.cff: the newest release tag is v99.0.0 and the published pins name "
-        )
-        if code != 0 or note not in output or "(deferred to scripts/pins-lag.py)" not in output:
-            return [f"--lag defer did not report the newer tag and pass:\n{output}"]
-        # A second newer tag is a lag no approval wait explains: it is not deferred.
+        if code != 0:
+            return [f"a newer tag on HEAD failed the offline gate:\n{output}"]
+        _git(root, "commit", "--quiet", "--allow-empty", "-m", "after the release")
         _git(root, "tag", "-a", "v99.1.0", "-m", "a second release")
-        code, output = _run_gate(root, "--lag", "defer")
-        if code == 0 or "not deferred: the citation names" not in output:
-            return [f"--lag defer deferred a citation two releases behind:\n{output}"]
-        _git(root, "tag", "-d", "v99.1.0")
-        # Deferring the lag defers nothing else: a page that disagrees with the citation fails.
+        code, output = _run_gate(root)
+        if code != 0:
+            return [f"two newer tags failed the offline gate:\n{output}"]
         _edit(
             root,
             Path("DISTRIBUTION.md"),
+            # The staged pages carry source routes, not registry pins, so the release a page
+            # names is its `go install` pin.
             lambda text: _sub(
-                r"agent-evidence-vectors==\d+\.\d+\.\d+",
-                "agent-evidence-vectors==0.0.1",
+                r"^(go install \S+@)v\d+\.\d+\.\d+$",
+                r"\g<1>v0.0.1",
                 text,
-                count=0,
+                flags=re.MULTILINE,
             ),
         )
-        code, output = _run_gate(root, "--lag", "defer")
-        if code == 0:
-            return [f"--lag defer passed a page that names another release:\n{output}"]
+        code, output = _run_gate(root)
+        if code == 0 or "v0.0.1" not in output:
+            return [f"a page that names another release passed:\n{output}"]
         return []
 
 

@@ -82,9 +82,14 @@ installation pins and both copies of the verification recipe.
 | `docs/reference/release-verification.md` | the checkout pin in the verification recipe |
 | `uv.lock` | the `version` of the one `[[package]]` whose source is `virtual = "."` |
 
-After bumping `CITATION.cff`, run `python3 scripts/sync-install-pins.py` to move every pin on
-`README.md`, `DISTRIBUTION.md` and `docs/guides/runner.md` to the published release; CI runs it with
-`--check`.
+After the release is on PyPI, run `python3 scripts/sync-install-pins.py` to move `CITATION.cff` and
+every pin on `README.md`, `DISTRIBUTION.md` and `docs/guides/runner.md` to the newest release PyPI
+lists. CI runs it with `--check`, which compares the pins with the release the citation names.
+A release is published when PyPI has a file for it; a tag alone is not a release.
+`scripts/pins-lag.py` judges whether the citation follows the published releases: the citation names
+a version PyPI lists; on a release commit it names the newest release published before that commit's
+own tag; elsewhere it names the newest published release, or the one before it for 24 hours after
+the newer one's first upload to PyPI.
 
 `scripts/distribution-gate.py` holds the inbound page and `CITATION.cff` to each
 other and refuses any version token on the page that is not the released one.
@@ -249,10 +254,12 @@ git push origin refs/tags/vX.Y.Z:refs/tags/vX.Y.Z
 #    which must exit 0. The script does not track every reference: grep the
 #    pages for the previous version (a `git checkout vX.Y.Z` line, a link
 #    text such as `[vX.Y.Z release]`) and move what it missed.
-#    Between the tag push (step 9) and this merge the checks every pull request must
-#    pass run with `--lag defer`, so the merge queue stays open through the approval
-#    wait; scripts/pins-lag.py (the pins-lag workflow, every six hours) fails once the
-#    release has been published for 24 hours and the pins have not moved.
+#    Until the release is on PyPI the tag counts for nothing: scripts/pins-lag.py
+#    (in ci__python, and in the pins-lag workflow every six hours) judges the
+#    citation against the releases PyPI lists, so the queue stays open through the
+#    approval wait and through a failed attempt. Once the first file is on PyPI the
+#    citation may stay one release behind for 24 hours; after that every run fails
+#    until this pull request is in main.
 #    Merge it when every check passes, the `pins` check
 #    included, then clear the freeze:
 #    `merge-freeze clear probityai/agent-evidence-vectors`.

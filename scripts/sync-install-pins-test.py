@@ -3,11 +3,15 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import subprocess
 import sys
 import tempfile
 import unittest
+from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -73,9 +77,6 @@ class SyncTest(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
-    def test_newest_tag_is_numeric_not_lexical(self) -> None:
-        self.assertEqual(mod.published_version(self.root), "0.30.0")
-
     def test_check_reports_stale_files_without_writing(self) -> None:
         stale = mod.sync(self.root, "0.30.0", apply=False)
         self.assertIn("README.md", stale)
@@ -102,77 +103,107 @@ class SyncTest(unittest.TestCase):
         mod.sync(self.root, "0.30.0", apply=True)
         self.assertEqual(mod.sync(self.root, "0.30.0", apply=False), [])
 
-    def test_a_descendant_of_the_tag_is_refused_while_the_citation_lags(self) -> None:
-        import _release_source
+    def main(self, *argv: str) -> int:
+        original = mod.ROOT
+        mod.ROOT = self.root
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                code: int = mod.main(list(argv))
+        finally:
+            mod.ROOT = original
+        self.output = out.getvalue()
+        return code
 
-        self.assertIsNotNone(_release_source.lagging(self.root, "0.26.0"))
-        self.assertIsNone(_release_source.lagging(self.root, "0.30.0"))
-
-    def test_the_tagged_commit_itself_is_exempt(self) -> None:
-        import _release_source
-
-        git(self.root, "checkout", "-q", "v0.30.0")
-        self.assertIsNone(_release_source.lagging(self.root, "0.26.0"))
-
-    def test_deferred_lag_judges_the_pins_against_the_cited_release(self) -> None:
-        # setUp's pages and citation name 0.26.0 while the newest tag is v0.30.0.
-        self.assertEqual(mod.followed_version(self.root, "0.30.0", "enforce"), "0.30.0")
-        self.assertEqual(mod.followed_version(self.root, "0.30.0", "defer"), "0.26.0")
-        mod.sync(self.root, "0.26.0", apply=True)  # the state a published v0.26.0 left behind
-        self.assertEqual(mod.sync(self.root, "0.26.0", apply=False), [])
-        # Once the citation names the newest tag there is nothing to defer.
-        mod.sync(self.root, "0.30.0", apply=True)
-        self.assertEqual(mod.followed_version(self.root, "0.30.0", "defer"), "0.30.0")
-
-    def test_a_page_on_another_release_still_fails_under_deferred_lag(self) -> None:
+    def test_check_compares_with_the_cited_release_not_the_newest_tag(self) -> None:
+        # setUp's pages and citation name 0.26.0 while a newer tag v0.30.0 exists, unpublished
+        # or not: --check is about agreement with the citation and passes.
         mod.sync(self.root, "0.26.0", apply=True)
+        self.assertEqual(self.main("--check"), 0, self.output)
         (self.root / "DISTRIBUTION.md").write_text("git checkout v0.20.0\n")
-        version = mod.followed_version(self.root, "0.30.0", "defer")
-        self.assertEqual(mod.sync(self.root, version, apply=False), ["DISTRIBUTION.md"])
+        self.assertEqual(self.main("--check"), 1, self.output)
+        self.assertIn("DISTRIBUTION.md", self.output)
 
-    def test_a_citation_two_releases_behind_is_not_deferred(self) -> None:
-        git(self.root, "tag", "-a", "v0.31.0", "-m", "a second release")
-        self.assertEqual(mod.followed_version(self.root, "0.31.0", "defer"), "0.31.0")
+    def test_the_tag_commit_is_checked_too(self) -> None:
+        # A release commit whose pin names neither release: once exempt, now refused.
+        mod.sync(self.root, "0.26.0", apply=True)
+        (self.root / "DISTRIBUTION.md").write_text("pip install agent-evidence-vectors==0.0.1\n")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "release 0.31.0 whose pin names neither release")
+        git(self.root, "tag", "-a", "v0.31.0", "-m", "v0.31.0")
+        self.assertEqual(self.main("--check"), 1, self.output)
+        self.assertIn("DISTRIBUTION.md", self.output)
+
+    def test_check_refuses_a_citation_that_is_not_a_release(self) -> None:
+        for cited in ("v0.26.0", "0.26", ""):
+            text = CITATION.replace("  version: 0.26.0", f"  version: {cited}")
+            (self.root / "CITATION.cff").write_text(text)
+            self.assertEqual(self.main("--check"), 1, (cited, self.output))
+
+    def test_check_without_the_cited_tag_is_not_judged(self) -> None:
+        git(self.root, "tag", "-d", "v0.26.0")
+        self.assertEqual(self.main("--check"), 2, self.output)
+        self.assertIn("fetch the tags", self.output)
+
+    def published(self, answer: object) -> contextlib.AbstractContextManager[None]:
         import _release_source
 
-        self.assertIn("not the release before", _release_source.defer_refusal(self.root, "0.26.0"))
+        @contextlib.contextmanager
+        def patched() -> Iterator[None]:
+            def read(*args: object, **kwargs: object) -> object:
+                if isinstance(answer, BaseException):
+                    raise answer
+                return answer
 
-    def test_a_tag_older_than_the_bound_is_not_deferred(self) -> None:
-        from datetime import UTC, datetime, timedelta
+            original = _release_source.read_published
+            _release_source.read_published = read  # type: ignore[assignment]
+            try:
+                yield
+            finally:
+                _release_source.read_published = original
 
+        return patched()
+
+    def test_a_rewrite_moves_to_the_newest_published_release(self) -> None:
         import _release_source
 
-        now = datetime.now(UTC)
-        self.assertIsNone(_release_source.defer_refusal(self.root, "0.26.0", now))
-        later = now + _release_source.DEFER_BOUND + timedelta(hours=1)
-        why = _release_source.defer_refusal(self.root, "0.26.0", later)
-        self.assertIsNotNone(why)
-        self.assertIn("longer than", why or "")
+        V = _release_source.Version.parse
+        when = datetime(2026, 12, 4, tzinfo=UTC)
+        with self.published({V("0.26.0"): when, V("0.30.0"): when}):
+            self.assertEqual(self.main(), 0, self.output)
+        self.assertIn("agent-evidence-vectors==0.30.0", (self.root / "README.md").read_text())
+        self.assertIn("  version: 0.30.0", (self.root / "CITATION.cff").read_text())
 
-    def test_a_rewrite_reads_the_release_first(self) -> None:
+    def test_a_rewrite_never_moves_to_an_unpublished_tag(self) -> None:
         import _release_source
 
-        def answer(state: str, detail: str = "") -> object:
-            return lambda repo, tag: (state, detail)
+        when = datetime(2026, 12, 4, tzinfo=UTC)
+        with self.published({_release_source.Version.parse("0.26.0"): when}):
+            self.assertEqual(self.main(), 0, self.output)
+        self.assertIn("agent-evidence-vectors==0.26.0", (self.root / "README.md").read_text())
 
-        unpublished = mod.rewrite_refusal("0.30.0", "o/r", answer(_release_source.UNPUBLISHED))
-        self.assertEqual(unpublished and unpublished[0], 1)
-        unread = mod.rewrite_refusal("0.30.0", "o/r", answer(_release_source.UNREAD, "HTTP 403"))
-        self.assertEqual(unread and unread[0], 2)
-        self.assertEqual((mod.rewrite_refusal("0.30.0", "", answer("x")) or (0,))[0], 2)
-        published = answer(_release_source.PUBLISHED, "2026-12-04T14:56:47Z")
-        self.assertIsNone(mod.rewrite_refusal("0.30.0", "o/r", published))
+    def test_a_rewrite_refuses_a_release_with_no_local_tag(self) -> None:
+        import _release_source
+
+        when = datetime(2026, 12, 4, tzinfo=UTC)
+        with self.published({_release_source.Version.parse("0.31.0"): when}):
+            self.assertEqual(self.main(), 1, self.output)
+        self.assertEqual((self.root / "README.md").read_text(), README)
+
+    def test_a_rewrite_refuses_an_unread_pypi(self) -> None:
+        import _release_source
+
+        with self.published(_release_source.Unread("HTTP 503")):
+            self.assertEqual(self.main(), 2, self.output)
+        with self.published({}):
+            self.assertEqual(self.main(), 2, self.output)
+        self.assertEqual((self.root / "README.md").read_text(), README)
 
     def test_repo_pins_follow_the_release_they_cite(self) -> None:
-        # The pins on this checkout follow the newest tag, or the cited release while a newer
-        # tag awaits its publication (the same rule as `--check --lag defer`).
+        # The live pages agree with the release CITATION.cff names (the --check rule).
         import _release_source
 
-        newest = mod.published_version(mod.ROOT)
-        version = mod.followed_version(mod.ROOT, newest, "defer")
-        if _release_source.head_is_tag_commit(mod.ROOT, version):
-            return  # the tagged commit cannot name its own tag
-        self.assertEqual(mod.sync(mod.ROOT, version, apply=False), [])
+        cited = _release_source.cited_version((mod.ROOT / "CITATION.cff").read_text())
+        self.assertEqual(mod.sync(mod.ROOT, str(cited), apply=False), [])
 
 
 if __name__ == "__main__":
