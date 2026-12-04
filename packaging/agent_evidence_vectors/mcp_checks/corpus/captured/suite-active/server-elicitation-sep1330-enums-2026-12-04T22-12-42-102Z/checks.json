@@ -1,0 +1,176 @@
+[
+  {
+    "id": "elicitation-sep1330-untitled-single",
+    "name": "ElicitationSEP1330UntitledSingle",
+    "description": "Untitled single-select enum schema uses enum array",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.116Z",
+    "specReferences": [
+      {
+        "id": "SEP-1330",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1330"
+      }
+    ],
+    "details": {
+      "field": "untitledSingle",
+      "schema": {
+        "type": "string",
+        "description": "Select one option",
+        "enum": [
+          "option1",
+          "option2",
+          "option3"
+        ]
+      }
+    }
+  },
+  {
+    "id": "elicitation-sep1330-titled-single",
+    "name": "ElicitationSEP1330TitledSingle",
+    "description": "Titled single-select enum schema uses oneOf with const/title",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.116Z",
+    "specReferences": [
+      {
+        "id": "SEP-1330",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1330"
+      }
+    ],
+    "details": {
+      "field": "titledSingle",
+      "schema": {
+        "type": "string",
+        "description": "Select one option with titles",
+        "oneOf": [
+          {
+            "const": "value1",
+            "title": "First Option"
+          },
+          {
+            "const": "value2",
+            "title": "Second Option"
+          },
+          {
+            "const": "value3",
+            "title": "Third Option"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "elicitation-sep1330-legacy-enumnames",
+    "name": "ElicitationSEP1330LegacyEnumNames",
+    "description": "Legacy titled enum schema uses enumNames (deprecated)",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.116Z",
+    "specReferences": [
+      {
+        "id": "SEP-1330",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1330"
+      }
+    ],
+    "details": {
+      "field": "legacyEnum",
+      "schema": {
+        "type": "string",
+        "description": "Select one option (legacy)",
+        "enum": [
+          "opt1",
+          "opt2",
+          "opt3"
+        ],
+        "enumNames": [
+          "Option One",
+          "Option Two",
+          "Option Three"
+        ]
+      }
+    }
+  },
+  {
+    "id": "elicitation-sep1330-untitled-multi",
+    "name": "ElicitationSEP1330UntitledMulti",
+    "description": "Untitled multi-select enum schema uses array with items.enum",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.116Z",
+    "specReferences": [
+      {
+        "id": "SEP-1330",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1330"
+      }
+    ],
+    "details": {
+      "field": "untitledMulti",
+      "schema": {
+        "type": "array",
+        "description": "Select multiple options",
+        "minItems": 1,
+        "maxItems": 3,
+        "items": {
+          "type": "string",
+          "enum": [
+            "option1",
+            "option2",
+            "option3"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "elicitation-sep1330-titled-multi",
+    "name": "ElicitationSEP1330TitledMulti",
+    "description": "Titled multi-select enum schema uses array with items.anyOf",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.116Z",
+    "specReferences": [
+      {
+        "id": "SEP-1330",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1330"
+      }
+    ],
+    "details": {
+      "field": "titledMulti",
+      "schema": {
+        "type": "array",
+        "description": "Select multiple options with titles",
+        "minItems": 1,
+        "maxItems": 3,
+        "items": {
+          "anyOf": [
+            {
+              "const": "value1",
+              "title": "First Choice"
+            },
+            {
+              "const": "value2",
+              "title": "Second Choice"
+            },
+            {
+              "const": "value3",
+              "title": "Third Choice"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "wire-schema-valid",
+    "name": "WireSchemaValid",
+    "description": "Every JSON-RPC message the implementation sent is valid per the spec JSON schema for the negotiated spec version",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.117Z",
+    "specReferences": [
+      {
+        "id": "MCP-Schema",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-11-25/schema.json"
+      }
+    ],
+    "details": {
+      "messagesValidated": 7,
+      "violations": []
+    }
+  }
+]

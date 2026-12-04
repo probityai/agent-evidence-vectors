@@ -1,0 +1,63 @@
+[
+  {
+    "id": "tools-call-with-progress",
+    "name": "ToolsCallWithProgress",
+    "description": "Tool reports progress notifications",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:41.985Z",
+    "specReferences": [
+      {
+        "id": "MCP-Progress",
+        "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/utilities/progress"
+      }
+    ],
+    "details": {
+      "progressCount": 3,
+      "progressNotifications": [
+        {
+          "progress": 0,
+          "total": 100,
+          "message": "Completed step 0 of 100",
+          "progressToken": "progress-test-1"
+        },
+        {
+          "progress": 50,
+          "total": 100,
+          "message": "Completed step 50 of 100",
+          "progressToken": "progress-test-1"
+        },
+        {
+          "progress": 100,
+          "total": 100,
+          "message": "Completed step 100 of 100",
+          "progressToken": "progress-test-1"
+        }
+      ],
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "progress-test-1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "wire-schema-valid",
+    "name": "WireSchemaValid",
+    "description": "Every JSON-RPC message the implementation sent is valid per the spec JSON schema for the negotiated spec version",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:41.986Z",
+    "specReferences": [
+      {
+        "id": "MCP-Schema",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-11-25/schema.json"
+      }
+    ],
+    "details": {
+      "messagesValidated": 8,
+      "violations": []
+    }
+  }
+]

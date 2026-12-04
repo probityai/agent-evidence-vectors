@@ -1,0 +1,92 @@
+[
+  {
+    "id": "sep-2322-result-type-included",
+    "name": "ResultTypeIncluded",
+    "description": "Server includes resultType field in InputRequiredResult response",
+    "status": "FAILURE",
+    "timestamp": "2026-12-04T22:16:08.207Z",
+    "errorMessage": "resultType field is missing from response. Servers MUST include resultType to indicate the type of the result.",
+    "specReferences": [
+      {
+        "id": "SEP-2322",
+        "url": "https://modelcontextprotocol.io/specification/draft/basic/utilities/mrtr"
+      }
+    ],
+    "details": {
+      "result": {
+        "inputRequests": {
+          "user_name": {
+            "method": "elicitation/create",
+            "params": {
+              "message": "What is your name?",
+              "requestedSchema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "wire-schema-valid",
+    "name": "WireSchemaValid",
+    "description": "Every JSON-RPC message the implementation sent is valid per the spec JSON schema for the negotiated spec version",
+    "status": "FAILURE",
+    "timestamp": "2026-12-04T22:16:08.208Z",
+    "specReferences": [
+      {
+        "id": "MCP-Schema",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/draft/schema.json"
+      }
+    ],
+    "details": {
+      "messagesValidated": 2,
+      "violations": [
+        {
+          "origin": "implementation",
+          "specVersion": "2026-07-28",
+          "context": "response to 'tools/call'",
+          "errors": [
+            "CallToolResult: must have required property 'content' (result of 'tools/call')",
+            "CallToolResult: must have required property 'resultType' (result of 'tools/call')"
+          ],
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "inputRequests": {
+                "user_name": {
+                  "method": "elicitation/create",
+                  "params": {
+                    "message": "What is your name?",
+                    "requestedSchema": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "errorMessage": "[implementation] response to 'tools/call' (spec 2026-07-28): CallToolResult: must have required property 'content' (result of 'tools/call'); CallToolResult: must have required property 'resultType' (result of 'tools/call') — message: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"inputRequests\":{\"user_name\":{\"method\":\"elicitation/create\",\"params\":{\"message\":\"What is your name?\",\"requestedSchema\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}},\"required\":[\"name\"]}}}}}}"
+  }
+]

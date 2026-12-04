@@ -1,0 +1,35 @@
+{
+  "schema": "mcp-conformance-expected/v1",
+  "suite": {
+    "package": "@modelcontextprotocol/conformance",
+    "revision": "49103de6ed70804e940637bf3e9e29e4a3f54e64"
+  },
+  "scenarios": [
+    {
+      "side": "server",
+      "scenario": "input-required-result-result-type",
+      "required_check_ids": [
+        "sep-2322-result-type-included",
+        "wire-schema-valid"
+      ]
+    },
+    {
+      "side": "server",
+      "scenario": "input-required-result-request-state",
+      "required_check_ids": [
+        "sep-2322-request-state-incomplete",
+        "sep-2322-request-state-complete",
+        "wire-schema-valid"
+      ]
+    },
+    {
+      "side": "client",
+      "scenario": "auth/basic-dcr"
+    },
+    {
+      "side": "server",
+      "scenario": "tools-list",
+      "excluded": "not applicable at 2025-06-18"
+    }
+  ]
+}

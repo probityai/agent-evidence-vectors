@@ -1,0 +1,1086 @@
+{
+  "schema": "mcp-checks-cases/v1",
+  "suite": {
+    "package": "@modelcontextprotocol/conformance",
+    "revision": "49103de6ed70804e940637bf3e9e29e4a3f54e64"
+  },
+  "cases": [
+    {
+      "id": "complete-run",
+      "kind": "positive",
+      "about": "Two server scenarios and one client scenario, every file well formed, every required check present once and passing; a non-required id repeats, as the suite does.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/complete-run",
+      "changed": []
+    },
+    {
+      "id": "excluded-not-applicable",
+      "kind": "positive",
+      "about": "A scenario the consumer excluded with a reason leaves an empty directory and no checks.json, and stays out of the denominator.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-list": {
+            "state": "excluded",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/excluded-not-applicable",
+      "changed": []
+    },
+    {
+      "id": "baselined-failure",
+      "kind": "positive",
+      "about": "A required check fails in a scenario the consumer's expected-failures file lists whole; the run is accepted.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": [
+              "check_failed",
+              "required_check_not_passing"
+            ]
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/baselined-failure",
+      "changed": []
+    },
+    {
+      "id": "extra-result-directory",
+      "kind": "positive",
+      "about": "A result directory outside the population is recorded and does not change the verdict.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": [
+          "server-tools-list-2026-12-04T12-00-00-000Z"
+        ]
+      },
+      "run": "runs/extra-result-directory",
+      "changed": []
+    },
+    {
+      "id": "missing-directory",
+      "kind": "negative",
+      "about": "A scenario of the population has no directory at all.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "directory_missing"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/missing-directory",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "crashed-no-checks-json",
+      "kind": "negative",
+      "about": "A scenario's directory exists with no checks.json, which is what a thrown scenario leaves.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "checks_json_missing"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/crashed-no-checks-json",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/.keep",
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "malformed-json",
+      "kind": "negative",
+      "about": "A checks.json cut short.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "checks_json_unreadable"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/malformed-json",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "duplicate-json-member",
+      "kind": "negative",
+      "about": "A check object with two id members.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "checks_json_unreadable"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/duplicate-json-member",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "not-an-array",
+      "kind": "negative",
+      "about": "A checks.json holding an object, not the array the runner writes.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "checks_json_not_array"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/not-an-array",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "check-not-object",
+      "kind": "negative",
+      "about": "An element of the array that is a string.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "check_not_object"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/check-not-object",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "missing-field",
+      "kind": "negative",
+      "about": "A check with no status member.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "check_field_missing"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/missing-field",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "wrong-type",
+      "kind": "negative",
+      "about": "A check whose id is a number.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "check_field_type"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/wrong-type",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "unknown-status",
+      "kind": "negative",
+      "about": "A check whose status is not one of the suite's five.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "check_status_unknown"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/unknown-status",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "duplicate-required-check",
+      "kind": "negative",
+      "about": "A required check id appears twice in one scenario.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "required_check_repeated"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/duplicate-required-check",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "required-check-absent",
+      "kind": "negative",
+      "about": "A required check id does not appear.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "required_check_absent"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/required-check-absent",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "required-check-not-passing",
+      "kind": "negative",
+      "about": "A required check is present once and skipped.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "unexpected_failure"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "failing",
+            "codes": [
+              "required_check_not_passing"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/required-check-not-passing",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "all-skipped",
+      "kind": "negative",
+      "about": "Every check in a scenario is SKIPPED.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "no_verdict_checks"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/all-skipped",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "zero-checks",
+      "kind": "negative",
+      "about": "A checks.json that is an empty array.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "zero_checks"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/zero-checks",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "multiple-results",
+      "kind": "negative",
+      "about": "Two directories for one scenario, as a rerun into the same output leaves.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "multiple_results"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/multiple-results",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-05-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "failing-check",
+      "kind": "negative",
+      "about": "A non-required check fails.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "unexpected_failure"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "failing",
+            "codes": [
+              "check_failed"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/failing-check",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "warning-check",
+      "kind": "negative",
+      "about": "A non-required check warns; the suite exits 1 on a warning.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "unexpected_failure"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "failing",
+            "codes": [
+              "check_warned"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/warning-check",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "stale-baseline",
+      "kind": "negative",
+      "about": "The expected-failures file lists a scenario that now passes.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "stale_baseline_entry"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/stale-baseline",
+      "changed": [
+        "expected-failures.yaml"
+      ]
+    },
+    {
+      "id": "baseline-does-not-excuse-a-crash",
+      "kind": "negative",
+      "about": "A scenario the baseline lists whole has no checks.json; the baseline does not turn missing output into an expected failure.",
+      "twin": "baselined-failure",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "incomplete",
+            "codes": [
+              "checks_json_missing"
+            ]
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/baseline-does-not-excuse-a-crash",
+      "changed": [
+        "results/server-input-required-result-request-state-2026-12-04T12-00-00-000Z/.keep",
+        "results/server-input-required-result-request-state-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "excluded-but-present",
+      "kind": "negative",
+      "about": "A scenario the consumer excluded has a checks.json.",
+      "twin": "excluded-not-applicable",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-list": {
+            "state": "incomplete",
+            "codes": [
+              "excluded_but_present"
+            ]
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/excluded-but-present",
+      "changed": [
+        "results/server-tools-list-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "empty-population",
+      "kind": "negative",
+      "about": "The consumer's population names no scenario.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "empty_population"
+        ],
+        "scenarios": {},
+        "unexpected_results": [
+          "server-input-required-result-request-state-2026-12-04T12-00-00-000Z",
+          "server-input-required-result-result-type-2026-12-04T12-00-00-000Z",
+          "auth/basic-dcr-2026-12-04T12-00-00-000Z"
+        ]
+      },
+      "run": "runs/empty-population",
+      "changed": [
+        "expected.json"
+      ]
+    },
+    {
+      "id": "real-active-suite",
+      "kind": "positive",
+      "about": "A complete run of the active suite at the pinned revision against its own example server, with the two input-required scenarios.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "unexpected_results": [],
+        "scenarios": {
+          "server:completion-complete": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:dns-rebinding-protection": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:elicitation-sep1034-defaults": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:elicitation-sep1330-enums": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:logging-set-level": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:ping": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:prompts-get-embedded-resource": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:prompts-get-simple": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:prompts-get-with-args": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:prompts-get-with-image": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:prompts-list": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:resources-list": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:resources-read-binary": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:resources-read-text": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:resources-subscribe": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:resources-templates-read": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:resources-unsubscribe": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:server-initialize": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:server-sse-multiple-streams": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-call-audio": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-call-elicitation": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-call-embedded-resource": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-call-error": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-call-image": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-call-mixed-content": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-call-sampling": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-call-simple-text": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-call-with-logging": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-call-with-progress": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:tools-list": {
+            "state": "passing",
+            "codes": []
+          }
+        }
+      },
+      "run": "runs/real-active-suite",
+      "changed": []
+    },
+    {
+      "id": "real-client-scenario",
+      "kind": "positive",
+      "about": "One client scenario, as the client runner writes it, with its stdout and stderr files beside checks.json.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "unexpected_results": [],
+        "scenarios": {
+          "client:sep-2322-client-request-state": {
+            "state": "passing",
+            "codes": []
+          }
+        }
+      },
+      "run": "runs/real-client-scenario",
+      "changed": []
+    },
+    {
+      "id": "real-broken-server-baselined",
+      "kind": "positive",
+      "about": "A deliberately broken server fails both input-required scenarios; the consumer lists both whole in the expected-failures file.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "unexpected_results": [],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": [
+              "check_failed",
+              "required_check_not_passing"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": [
+              "check_failed"
+            ]
+          }
+        }
+      },
+      "run": "runs/real-broken-server-baselined",
+      "changed": []
+    },
+    {
+      "id": "real-broken-server",
+      "kind": "negative",
+      "about": "The same two failing scenarios with no baseline.",
+      "twin": "real-broken-server-baselined",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "unexpected_failure"
+        ],
+        "unexpected_results": [],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "failing",
+            "codes": [
+              "check_failed",
+              "required_check_not_passing"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "failing",
+            "codes": [
+              "check_failed"
+            ]
+          }
+        }
+      },
+      "run": "runs/real-broken-server",
+      "changed": [
+        "expected-failures.yaml"
+      ]
+    },
+    {
+      "id": "real-skip-excluded",
+      "kind": "positive",
+      "about": "A scenario skipped as not applicable leaves an empty directory; the consumer excludes it and the client scenario beside it carries the run.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "unexpected_results": [],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "excluded",
+            "codes": []
+          },
+          "client:sep-2322-client-request-state": {
+            "state": "passing",
+            "codes": []
+          }
+        }
+      },
+      "run": "runs/real-skip-excluded",
+      "changed": []
+    },
+    {
+      "id": "real-skip-not-excluded",
+      "kind": "negative",
+      "about": "The same skipped scenario left in the population: no checks.json, so the run is incomplete.",
+      "twin": "real-skip-excluded",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "unexpected_results": [],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "checks_json_missing"
+            ]
+          },
+          "client:sep-2322-client-request-state": {
+            "state": "passing",
+            "codes": []
+          }
+        }
+      },
+      "run": "runs/real-skip-not-excluded",
+      "changed": [
+        "expected.json"
+      ]
+    }
+  ]
+}

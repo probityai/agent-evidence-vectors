@@ -86,6 +86,10 @@ agent-evidence-vectors-claim = "agent_evidence_vectors.claim_record.run:main"
 # per item apart from verifier identity, and held-out status where absent is unknown.
 # Also reachable as `agent-evidence-vectors evalresult`.
 agent-evidence-vectors-evalresult = "agent_evidence_vectors.eval_result.run:main"
+# The raw checks.json files of the MCP conformance suite, aggregated against the population the
+# consumer names: a missing, crashed, malformed, all-skipped or zero-check scenario is incomplete,
+# never dropped from the denominator. Also reachable as `agent-evidence-vectors mcpchecks`.
+agent-evidence-vectors-mcp-checks = "agent_evidence_vectors.mcp_checks.run:main"
 # Recorded sets: retained bytes from a live run against the digest list their
 # publisher wrote. Also reachable as `agent-evidence-vectors recorded`.
 agent-evidence-vectors-recorded = "agent_evidence_vectors.recorded:main"

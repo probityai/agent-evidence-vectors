@@ -1,0 +1,129 @@
+[
+  {
+    "id": "elicitation-sep1034-string-default",
+    "name": "ElicitationSEP1034StringDefault",
+    "description": "String schema includes default value",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.083Z",
+    "specReferences": [
+      {
+        "id": "SEP-1034",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1034"
+      }
+    ],
+    "details": {
+      "field": "name",
+      "schema": {
+        "type": "string",
+        "description": "User name",
+        "default": "John Doe"
+      }
+    }
+  },
+  {
+    "id": "elicitation-sep1034-integer-default",
+    "name": "ElicitationSEP1034IntegerDefault",
+    "description": "Integer schema includes default value",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.083Z",
+    "specReferences": [
+      {
+        "id": "SEP-1034",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1034"
+      }
+    ],
+    "details": {
+      "field": "age",
+      "schema": {
+        "type": "integer",
+        "description": "User age",
+        "default": 30
+      }
+    }
+  },
+  {
+    "id": "elicitation-sep1034-number-default",
+    "name": "ElicitationSEP1034NumberDefault",
+    "description": "Number schema includes default value",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.083Z",
+    "specReferences": [
+      {
+        "id": "SEP-1034",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1034"
+      }
+    ],
+    "details": {
+      "field": "score",
+      "schema": {
+        "type": "number",
+        "description": "User score",
+        "default": 95.5
+      }
+    }
+  },
+  {
+    "id": "elicitation-sep1034-enum-default",
+    "name": "ElicitationSEP1034EnumDefault",
+    "description": "Enum schema includes valid default value",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.083Z",
+    "specReferences": [
+      {
+        "id": "SEP-1034",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1034"
+      }
+    ],
+    "details": {
+      "field": "status",
+      "schema": {
+        "type": "string",
+        "description": "User status",
+        "enum": [
+          "active",
+          "inactive",
+          "pending"
+        ],
+        "default": "active"
+      }
+    }
+  },
+  {
+    "id": "elicitation-sep1034-boolean-default",
+    "name": "ElicitationSEP1034BooleanDefault",
+    "description": "Boolean schema includes default value",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.083Z",
+    "specReferences": [
+      {
+        "id": "SEP-1034",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1034"
+      }
+    ],
+    "details": {
+      "field": "verified",
+      "schema": {
+        "type": "boolean",
+        "description": "Verification status",
+        "default": true
+      }
+    }
+  },
+  {
+    "id": "wire-schema-valid",
+    "name": "WireSchemaValid",
+    "description": "Every JSON-RPC message the implementation sent is valid per the spec JSON schema for the negotiated spec version",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.084Z",
+    "specReferences": [
+      {
+        "id": "MCP-Schema",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-11-25/schema.json"
+      }
+    ],
+    "details": {
+      "messagesValidated": 7,
+      "violations": []
+    }
+  }
+]

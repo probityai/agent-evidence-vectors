@@ -1,0 +1,3 @@
+server:
+  - input-required-result-result-type
+  - input-required-result-request-state
