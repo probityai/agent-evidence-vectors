@@ -2,7 +2,9 @@
 """Show that each part of the line-break fix has a test that fails without it.
 
 Each mutant undoes one part of the fix in one file, runs the suite that guards
-that part, and must see it fail, naming the test that went red. The `base`
+that part, and counts as killed only when the test it names is among the
+failures; a non-zero exit alone proves nothing, since any other red test would
+give one. The unmutated suites must pass first, or no mutant is judged. The `base`
 mode runs the same suites against the files as they were before the fix (a
 directory holding them at their repository paths, written with `git show
 <rev>:<path>`, so the run needs no history) and must see them fail too. Files are
@@ -97,7 +99,7 @@ MUTANTS = (
     hook_mutant(
         "range lint not verbatim", HOOK,
         "            verbatim=True,\n        )\n", "            verbatim=False,\n        )\n",
-        "test_range ",
+        "test_range",
     ),
     hook_mutant(
         "title not verbatim", HOOK,
@@ -133,9 +135,31 @@ def run(command: list[str], workdir: str, env: dict[str, str]) -> tuple[int, str
 
 
 def red_tests(output: str) -> list[str]:
-    return sorted({line.split(" (")[0] for line in output.splitlines()
-                   if line.startswith(("FAIL: ", "ERROR: "))}
-                  | {line for line in output.splitlines() if line.startswith("FAIL a host")})
+    """The failed unittest names (`FAIL: name (...)`) and the scan test's `FAIL <case>` lines."""
+    lines = output.split("\n")
+    named = {line.split(": ", 1)[1].split(" (")[0] for line in lines
+             if line.startswith(("FAIL: ", "ERROR: "))}
+    cases = {line[len("FAIL "):] for line in lines if line.startswith("FAIL a host")}
+    return sorted(named | cases)
+
+
+def killed(red: str, failures: list[str]) -> bool:
+    """A unittest name must fail exactly; a scan case is matched by its prefix."""
+    if red.startswith("test_"):
+        return red in failures
+    return any(name.startswith(red) for name in failures)
+
+
+def baseline_green() -> bool:
+    """The unmutated suites pass, so a failure under a mutant is the mutant's."""
+    suites = [(LINE_TEST, "."), *((SCAN_TEST, p) for p in (".", "packages/vocabulary",
+                                                           "packages/admission"))]
+    for command, workdir in suites:
+        status, output = run(command, workdir, dict(os.environ))
+        if status != 0:
+            print(f"refusing: the unmutated suite in {workdir} fails: {red_tests(output)}")
+            return False
+    return True
 
 
 def apply(mutant: Mutant) -> str:
@@ -149,6 +173,8 @@ def apply(mutant: Mutant) -> str:
 
 
 def mutants() -> int:
+    if not baseline_green():
+        return 2
     survived = 0
     for mutant in MUTANTS:
         original = apply(mutant)
@@ -156,7 +182,7 @@ def mutants() -> int:
             status, output = run(mutant.command, mutant.workdir, dict(os.environ))
         finally:
             (ROOT / mutant.path).write_text(original, encoding="utf-8")
-        caught = status != 0 and mutant.red in output
+        caught = status != 0 and killed(mutant.red, red_tests(output))
         survived += not caught
         verdict = "KILLED" if caught else "SURVIVED"
         print(f"{verdict} {mutant.name}: exit {status}; red: {red_tests(output)[:6]}")
@@ -187,7 +213,7 @@ def base(directory: Path) -> int:
             status, output = run(SCAN_TEST, prefix or ".", dict(os.environ))
         finally:
             path.write_bytes(original)
-        caught += status != 0 and "a host after U+" in output
+        caught += status != 0 and killed("a host after U+", red_tests(output))
         print(f"base scanner {prefix or './'}: exit {status}; red: {red_tests(output)[:3]}")
     print(f"base: {caught}/4 suites red on the pre-fix code")
     return 0 if caught == 4 else 1
