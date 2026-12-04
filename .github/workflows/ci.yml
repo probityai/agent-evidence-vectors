@@ -5970,10 +5970,11 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - env:
+      - name: every needed job passed or was not needed
+        shell: python3 -I {0}
+        env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
-          python3 - <<'PY'
           import json, os, sys
           needs = json.loads(os.environ["NEEDS"])
           for name, job in sorted(needs.items()):
@@ -5982,4 +5983,3 @@ jobs:
           if bad:
               sys.exit(f"failed: {bad}")
           print("every needed job passed or was not needed")
-          PY

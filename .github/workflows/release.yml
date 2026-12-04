@@ -925,8 +925,9 @@ jobs:
     if: needs.resolve.outputs.registry != 'none' && (needs.resolve.outputs.prefix == 'jcs-admit-py')
     uses: ./.github/workflows/jcs-admit-python-build.yml
 
-  # Every wheel built above, installed alone on its own platform and run against the whole
-  # suite, before anything is published: the merge queue and main pushes build no macOS wheel.
+  # Runs the whole binding suite against four of the wheels built above, each installed alone
+  # on its own platform (jcs-admit-python-test.yml names them), and publishing waits for it.
+  # The musllinux x86_64, musllinux aarch64 and macOS x86_64 wheels have no such run.
   test-jcs-admit-python:
     needs: [resolve, build-jcs-admit-python]
     if: needs.resolve.outputs.registry != 'none' && (needs.resolve.outputs.prefix == 'jcs-admit-py')
