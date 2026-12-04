@@ -52,7 +52,7 @@ The latest release is on [GitHub](https://github.com/probityai/agent-evidence-ve
 
 ## Test your verifier
 
-The harness calls your executable with a vector-file path. Return a verdict through the exit status and a JSON object on the last line of stdout. The [verifier contract](https://github.com/probityai/agent-evidence-vectors/blob/main/docs/reference/verifier-contract.md) covers output fields, key policy and comparison rules.
+The harness calls your executable with a vector-file path. Return a verdict through the exit status and a JSON object on the last line of stdout. The [verifier contract](https://github.com/probityai/agent-evidence-vectors/blob/main/docs/reference/verifier-contract.md) covers output fields, key policy and comparison rules. It covers the default `vectors` corpus, and any corpus whose members expect only `valid` or `invalid`. Corpora with other expectations state their own contract or refuse a named verifier, as [corpus readers](https://github.com/probityai/agent-evidence-vectors/blob/main/docs/reference/corpus-readers.md) lists; `vectors-w3c-report` has [its own](https://github.com/probityai/agent-evidence-vectors/blob/main/corpora/vectors-w3c-report/README.md#external-verifier-contract).
 
 Use the [GitHub Action](https://github.com/probityai/agent-evidence-vectors/blob/main/action.yml) to run the same check in your build and retain its report. The [CI guide](https://github.com/probityai/agent-evidence-vectors/blob/main/docs/guides/runner.md) gives a workflow step and the available inputs.
 

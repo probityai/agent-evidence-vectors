@@ -11,6 +11,9 @@ scored beside the verifier under test. A corpus where a constant answer passes
 more members than must be accepted (or rejected) cannot tell a verifier from a
 constant, and a green run on it says less than it looks.
 
+Under the v0.1 per-check report contract (corpora/vectors-w3c-report/README.md)
+the argument is a directory, and the answer is the constant verdict with exit 0.
+
 Under the generic contract (docs/reference/verifier-contract.md) accept is exit
 0 with `{"verdict": "valid"}` and reject is exit 1 with `{"verdict":
 "invalid", "codes": []}`. Under the a2a canonicalization contract
@@ -23,6 +26,7 @@ stop being a control. Standard library only.
 from __future__ import annotations
 
 import json
+import os
 import sys
 
 
@@ -34,6 +38,10 @@ def main(argv: list[str]) -> int:
         )
         return 2
     mode, rest = argv[0], argv[1:]
+    if len(rest) == 1 and os.path.isdir(rest[0]):
+        # The v0.1 report contract: <directory holding one member>.
+        print(json.dumps({"verdict": mode}))
+        return 0
     if len(rest) == 2:
         # The a2a-jcs contract: <target> <input.json>.
         if mode == "reject":

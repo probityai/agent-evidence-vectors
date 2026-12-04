@@ -4079,6 +4079,7 @@ def _run_non_reference_suite(
         agenticprocess.SUITE: agenticprocess.run,
         sourcecoverage.SUITE: sourcecoverage.run_or_refuse,
         a2ajcs.SUITE: a2ajcs.run,
+        w3creport.SUITE: w3creport.run,
     }.get(suite)
     if full_reader is not None:
         return full_reader(suite_dir, external_cmd, report_path, rail_note)
@@ -4112,15 +4113,13 @@ def _run_non_reference_suite(
         return 2
     # Each remaining suite has a reader of its own that judges the directory and
     # prints in the same words its Go reader prints, so the two rails can be
-    # diffed. The W3C per-check report corpus is judged by its own validator;
-    # the agent audit record corpus states an Internet-Draft's rules in the
+    # diffed. The agent audit record corpus states an Internet-Draft's rules in the
     # order its verification section gives them; the OWASP MCP corpus holds
     # one rule per draft acceptance test; and a suite named by none of them is
     # the Observed Effect corpus, a predicate of its own with a reader of its
     # own.
     reader = {
         receiptsignature.SUITE: receiptsignature,
-        w3creport.SUITE: w3creport,
         w3cintake.SUITE: w3cintake,
         auditrecord.SUITE: auditrecord,
         mcpowasp.SUITE: mcpowasp,

@@ -37,6 +37,47 @@ binding, `W3C-R-029`) are in the v0.1 text and are agreed here. What remains:
   digest encoding below, `W3C-R-030` to `W3C-R-032`, was proposed on the list
   after the text froze and is marked proposed.
 
+## External-verifier contract
+
+`--verifier` runs your reader of v0.1 over the section 10 selection of this
+corpus:
+
+```sh
+uvx agent-evidence-vectors --corpus vectors-w3c-report --verifier "python3 -I reader.py"
+```
+
+In CI, the Action takes the same two inputs as `corpus` and `verifier`.
+
+The harness runs `<verifier> <directory>` once for each selected member. The
+directory holds that member alone, as `<id>.json`, cut down to `id`, `subject`
+and `resolves`. `expected`, `kind`, `family` and `requirements` are not given.
+A reader that reads a directory therefore runs with no adapter, and a crash
+costs one member.
+
+| Channel or field | Contract |
+| --- | --- |
+| Exit status | `0` when the verifier answered. Any other status is `errored` |
+| Last nonempty stdout line | One JSON object on one line; other fields are ignored |
+| `verdict` | `accept`, `reject` or `cannot-tell` |
+| `rejects` | Optional array of the requirement identifiers the report is rejected under |
+
+Each member is `agree`, `differ`, `cannot-tell` or `errored`, and only `agree`
+passes. A `cannot-tell` is counted on its own: it is neither agreement nor a
+difference. When a reject agrees and names `rejects`, at least one identifier
+has to be one the member expects; a verifier that names none is scored on its
+verdict alone, and `totals.rejectsNamed` shows how many rejects were checked
+that far.
+
+The report lists, under `notAttempted`, the members the verifier was not asked
+about and why: the members resting on a proposed requirement, and the Run
+object and discovery snapshot members, which their own drafts judge. A run
+claims nothing about them. `verifier.answersSha256` is SHA-256 over the answer
+lines in member identifier order, each followed by a newline, so a run can be
+compared with one made outside this harness.
+
+The exit status is `0` only when every selected member passes, `1` otherwise,
+and `2` when the verifier did not run.
+
 ## The text is vendored and every identifier is a sentence
 
 The list messages, the v0.1 text and the two drafts carry no requirement

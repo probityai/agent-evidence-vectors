@@ -1,6 +1,6 @@
 # External-verifier contract
 
-Implement this contract to compare your AEE verifier with [vectors/MANIFEST.json](../../vectors/MANIFEST.json). Other corpora declare their own [reader routes](corpus-readers.md).
+Implement this contract to compare your AEE verifier with [vectors/MANIFEST.json](../../vectors/MANIFEST.json). It covers that corpus, and any corpus whose members expect only `valid` or `invalid`. Other corpora state their own contract or refuse a named verifier, as [corpus readers](corpus-readers.md) lists; the v0.1 per-check report corpus has [its own](../../corpora/vectors-w3c-report/README.md#external-verifier-contract).
 
 ## Invocation and output
 
