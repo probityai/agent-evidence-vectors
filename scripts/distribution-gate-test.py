@@ -358,8 +358,17 @@ def candidate_tag_control() -> list[str]:
             return [f"a newer tag did not make the citation lag:\n{output}"]
         # The tag is cut before its release is published; the queue must pass meanwhile.
         code, output = _run_gate(root, "--lag", "defer")
-        if code != 0 or "note: CITATION.cff: the newest release tag is v99.0.0" not in output:
+        note = (
+            "note: CITATION.cff: the newest release tag is v99.0.0 and the published pins name "
+        )
+        if code != 0 or note not in output or "(deferred to scripts/pins-lag.py)" not in output:
             return [f"--lag defer did not report the newer tag and pass:\n{output}"]
+        # A second newer tag is a lag no approval wait explains: it is not deferred.
+        _git(root, "tag", "-a", "v99.1.0", "-m", "a second release")
+        code, output = _run_gate(root, "--lag", "defer")
+        if code == 0 or "not deferred: the citation names" not in output:
+            return [f"--lag defer deferred a citation two releases behind:\n{output}"]
+        _git(root, "tag", "-d", "v99.1.0")
         # Deferring the lag defers nothing else: a page that disagrees with the citation fails.
         _edit(
             root,

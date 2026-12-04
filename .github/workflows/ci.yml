@@ -1708,6 +1708,7 @@ jobs:
         run: |
           python3 scripts/distribution-gate.py --lag defer
           python3 scripts/distribution-gate-test.py
+          python3 scripts/pins-lag-test.py
           uv run --extra dev python -m pytest -q scripts/test_doc_gate_migration.py
       # A Verified by Probity grant is re-checked against the evidence rule on
       # every run, so a revoked workflow SHA shows up before the release.

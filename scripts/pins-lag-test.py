@@ -91,6 +91,31 @@ class PinsLagTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("nothing was judged", line)
 
+    def test_a_stray_higher_tag_does_not_hide_a_published_release(self) -> None:
+        git(self.root, "tag", "-a", "v0.41.0", "-m", "stray, never released")
+        old = (NOW - timedelta(hours=30)).isoformat().replace("+00:00", "Z")
+        answers = {"v0.41.0": (mod.UNPUBLISHED, ""), "v0.40.0": (mod.PUBLISHED, old)}
+        code, line = mod.judge(self.root, "o/r", GRACE, lambda r, t: answers[t], NOW)
+        self.assertEqual(code, 1, line)
+        self.assertIn("v0.40.0 was published", line)
+
+    def test_an_unread_older_tag_is_not_a_pass(self) -> None:
+        git(self.root, "tag", "-a", "v0.41.0", "-m", "stray, never released")
+        answers = {"v0.41.0": (mod.UNPUBLISHED, ""), "v0.40.0": (mod.UNREAD, "HTTP 403")}
+        code, _ = mod.judge(self.root, "o/r", GRACE, lambda r, t: answers[t], NOW)
+        self.assertEqual(code, 2)
+
+    def test_a_lightweight_tag_is_not_a_release(self) -> None:
+        git(self.root, "tag", "v9.9.9")
+        asked: list[str] = []
+
+        def fetch(repo: str, tag: str) -> tuple[str, str]:
+            asked.append(tag)
+            return mod.UNPUBLISHED, ""
+
+        mod.judge(self.root, "o/r", GRACE, fetch, NOW)
+        self.assertEqual(asked, ["v0.40.0"])
+
     def test_a_checkout_without_tags_is_not_judged(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             git(Path(raw), "init", "-q")

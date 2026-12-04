@@ -653,15 +653,25 @@ def _lag_failures(root: Path, citation: str, defer_lag: bool) -> list[str]:
     release until then (RELEASING.md steps 8 to 11). With `defer_lag` the newer tag is
     reported and not refused, so every other pull request keeps passing through the
     approval wait; scripts/pins-lag.py refuses the lag once the release is published.
+    Only that wait is deferred (`_release_source.defer_refusal`): the newest tag must be
+    the release after the cited one, cut within `DEFER_BOUND`.
     """
     try:
         cited = released_version(citation)
     except GateError as exc:
         return [str(exc)]
+    if _release_source.newest_tag(root) is None:
+        return [
+            f"{CITATION_REL}: no vX.Y.Z release tag in this checkout, so the lag of the "
+            "citation was not judged; check out with every tag (fetch-depth: 0)"
+        ]
     refusal = _release_source.lagging(root, cited)
     if refusal and defer_lag:
-        print(f"note: {CITATION_REL}: {refusal} (deferred to scripts/pins-lag.py)")
-        return []
+        not_deferred = _release_source.defer_refusal(root, cited)
+        if not_deferred is None:
+            print(f"note: {CITATION_REL}: {refusal} (deferred to scripts/pins-lag.py)")
+            return []
+        return [f"{CITATION_REL}: {refusal}; not deferred: {not_deferred}"]
     return [f"{CITATION_REL}: {refusal}"] if refusal else []
 
 

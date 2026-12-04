@@ -21,56 +21,27 @@ an unpublished release: only an HTTP 404 from the releases API says there is non
 from __future__ import annotations
 
 import argparse
-import json
-import subprocess
 import sys
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _release_source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CITATION = "CITATION.cff"
-PUBLISHED, UNPUBLISHED, UNREAD = "published", "unpublished", "unread"
+PUBLISHED, UNPUBLISHED, UNREAD = (
+    _release_source.PUBLISHED,
+    _release_source.UNPUBLISHED,
+    _release_source.UNREAD,
+)
 
 # (repo, tag) -> (state, published_at or an error text)
 Fetch = Callable[[str, str], tuple[str, str]]
 
 
-def fetch_release(repo: str, tag: str, run: Callable[..., Any] = subprocess.run) -> tuple[str, str]:
-    """Ask the releases API for `tag`: published (with its time), unpublished or unread.
-
-    Unpublished is only an HTTP 404 or a draft; every other answer that is not a release
-    with a string `published_at` is unread, so nothing malformed reads as a pass.
-    """
-    try:
-        done = run(
-            ["gh", "api", f"repos/{repo}/releases/tags/{tag}"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-    except OSError as exc:
-        return UNREAD, f"gh did not run: {exc}"
-    if done.returncode != 0:
-        if "HTTP 404" in done.stderr:
-            return UNPUBLISHED, ""
-        return UNREAD, (done.stderr or done.stdout).strip() or f"gh exited {done.returncode}"
-    try:
-        body = json.loads(done.stdout)
-    except json.JSONDecodeError as exc:
-        return UNREAD, f"the answer was not JSON: {exc}"
-    if not isinstance(body, dict):
-        return UNREAD, "the answer was not a release object"
-    if body.get("draft") is True:
-        return UNPUBLISHED, ""
-    when = body.get("published_at")
-    if not isinstance(when, str):
-        return UNREAD, "the release has no published_at"
-    return PUBLISHED, when
+fetch_release = _release_source.fetch_release
 
 
 def _age(published_at: str, now: datetime) -> timedelta | None:
@@ -88,9 +59,12 @@ def judge(
     fetch: Fetch = fetch_release,
     now: datetime | None = None,
 ) -> tuple[int, str]:
-    """The exit status and the one line that says why."""
-    newest = _release_source.newest_tag(root)
-    if newest is None:
+    """The exit status and the one line that says why.
+
+    Every release tag newer than the cited one is judged, newest first, so a stray higher
+    tag with no release does not hide an older one that was published and not followed.
+    """
+    if _release_source.newest_tag(root) is None:
         return 2, "no vX.Y.Z tag in this checkout; fetch the tags; nothing was judged"
     try:
         cited = _release_source.cited_version((root / CITATION).read_text())
@@ -100,26 +74,39 @@ def judge(
         return 2, f"{CITATION} names no published release; nothing was judged"
     # The tagged commit itself cannot name its own tag, but a release published for longer
     # than the grace still has to be followed, so this compares the versions directly.
-    if cited == newest:
-        return 0, f"the citation and the pins follow v{newest}"
-    state, detail = fetch(repo, f"v{newest}")
+    newer = _release_source.tags_newer_than(root, cited)
+    if not newer:
+        return 0, f"the citation and the pins follow v{cited}, the newest release tag"
+    waiting: list[str] = []
+    for version in newer:
+        code, line = _judge_one(version, cited, repo, grace, fetch, now or datetime.now(UTC))
+        if code:
+            return code, line
+        waiting.append(line)
+    return 0, "; ".join(waiting)
+
+
+def _judge_one(
+    version: str, cited: str, repo: str, grace: timedelta, fetch: Fetch, now: datetime
+) -> tuple[int, str]:
+    state, detail = fetch(repo, f"v{version}")
     if state == UNREAD:
-        return 2, f"could not read the release of v{newest}: {detail}; nothing was judged"
+        return 2, f"could not read the release of v{version}: {detail}; nothing was judged"
     if state == UNPUBLISHED:
-        return 0, f"v{newest} has no published release yet; the pins may stay on v{cited}"
-    age = _age(detail, now or datetime.now(UTC))
+        return 0, f"v{version} has no published release yet; the pins may stay on v{cited}"
+    age = _age(detail, now)
     if age is None:
         return 2, (
-            f"v{newest} has the publication time {detail!r}, which is not a time; "
+            f"v{version} has the publication time {detail!r}, which is not a time; "
             "nothing was judged"
         )
     if age <= grace:
         return 0, (
-            f"v{newest} was published {age} ago, inside the {grace} grace; pins are on v{cited}"
+            f"v{version} was published {age} ago, inside the {grace} grace; pins are on v{cited}"
         )
     return 1, (
-        f"v{newest} was published {age} ago, past the {grace} grace, and {CITATION} and the pins "
-        f"still name v{cited}; run python3 scripts/sync-install-pins.py and commit the result"
+        f"v{version} was published {age} ago, past the {grace} grace, and {CITATION} and the "
+        f"pins still name v{cited}; run python3 scripts/sync-install-pins.py and commit the result"
     )
 
 

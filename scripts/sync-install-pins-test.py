@@ -130,6 +130,39 @@ class SyncTest(unittest.TestCase):
         version = mod.followed_version(self.root, "0.30.0", "defer")
         self.assertEqual(mod.sync(self.root, version, apply=False), ["DISTRIBUTION.md"])
 
+    def test_a_citation_two_releases_behind_is_not_deferred(self) -> None:
+        git(self.root, "tag", "-a", "v0.31.0", "-m", "a second release")
+        self.assertEqual(mod.followed_version(self.root, "0.31.0", "defer"), "0.31.0")
+        import _release_source
+
+        self.assertIn("not the release before", _release_source.defer_refusal(self.root, "0.26.0"))
+
+    def test_a_tag_older_than_the_bound_is_not_deferred(self) -> None:
+        from datetime import UTC, datetime, timedelta
+
+        import _release_source
+
+        now = datetime.now(UTC)
+        self.assertIsNone(_release_source.defer_refusal(self.root, "0.26.0", now))
+        later = now + _release_source.DEFER_BOUND + timedelta(hours=1)
+        why = _release_source.defer_refusal(self.root, "0.26.0", later)
+        self.assertIsNotNone(why)
+        self.assertIn("longer than", why or "")
+
+    def test_a_rewrite_reads_the_release_first(self) -> None:
+        import _release_source
+
+        def answer(state: str, detail: str = "") -> object:
+            return lambda repo, tag: (state, detail)
+
+        unpublished = mod.rewrite_refusal("0.30.0", "o/r", answer(_release_source.UNPUBLISHED))
+        self.assertEqual(unpublished and unpublished[0], 1)
+        unread = mod.rewrite_refusal("0.30.0", "o/r", answer(_release_source.UNREAD, "HTTP 403"))
+        self.assertEqual(unread and unread[0], 2)
+        self.assertEqual((mod.rewrite_refusal("0.30.0", "", answer("x")) or (0,))[0], 2)
+        published = answer(_release_source.PUBLISHED, "2026-12-04T14:56:47Z")
+        self.assertIsNone(mod.rewrite_refusal("0.30.0", "o/r", published))
+
     def test_repo_pins_follow_the_release_they_cite(self) -> None:
         # The pins on this checkout follow the newest tag, or the cited release while a newer
         # tag awaits its publication (the same rule as `--check --lag defer`).

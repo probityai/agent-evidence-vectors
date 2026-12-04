@@ -21,7 +21,9 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -83,8 +85,49 @@ def followed_version(root: Path, newest: str, lag: str) -> str:
     cited = _release_source.cited_version((root / CITATION).read_text())
     if cited is None or _release_source.lagging(root, cited) is None:
         return newest
+    not_deferred = _release_source.defer_refusal(root, cited)
+    if not_deferred is not None:
+        print(f"note: the lag behind v{newest} is not deferred: {not_deferred}")
+        return newest
     print(f"note: tag v{newest} is newer than the cited v{cited}; pins judged against v{cited}")
     return cited
+
+
+def rewrite_refusal(
+    newest: str, repo: str, fetch: Callable[[str, str], tuple[str, str]]
+) -> tuple[int, str] | None:
+    """Why the pins may not move to `newest` yet, with its exit status, or None.
+
+    RELEASING.md keeps the published pins on the previous release until the new one is
+    published, so a rewrite refuses an unpublished release, and a release it cannot read
+    is never taken for a published one.
+    """
+    if not repo:
+        return 2, "no OWNER/REPO to read the release from; pass --repo"
+    state, detail = fetch(repo, f"v{newest}")
+    if state == _release_source.UNPUBLISHED:
+        return 1, (
+            f"v{newest} has no published release yet, and the pins stay on the previous "
+            "release until it has (RELEASING.md); nothing was rewritten"
+        )
+    if state == _release_source.UNREAD:
+        return 2, f"could not read the release of v{newest}: {detail}; nothing was rewritten"
+    return None
+
+
+ORIGIN = re.compile(r"(?:https://github\.com/|git@github\.com:)([^/]+/[^/]+?)(?:\.git)?")
+
+
+def origin_repo(root: Path) -> str:
+    """OWNER/REPO of the checkout's GitHub origin, or "" when it has none."""
+    url = subprocess.run(
+        ["git", "-C", str(root), "remote", "get-url", "origin"],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    found = ORIGIN.fullmatch(url)
+    return found.group(1) if found else ""
 
 
 BLOCK = re.compile(r"(?m)^(preferred-citation:\n(?:[ \t]+[^\n]*\n|\n)*)")
@@ -170,12 +213,24 @@ def main() -> int:
         default="enforce",
         help="with --check, defer: judge against the cited release while a newer tag waits",
     )
+    parser.add_argument(
+        "--repo",
+        default="",
+        help="OWNER/REPO whose release a rewrite reads first (default: the origin remote)",
+    )
     args = parser.parse_args()
     if args.lag == "defer" and not args.check:
         parser.error(
             "--lag defer only applies to --check; a rewrite always moves to the newest tag"
         )
     newest = published_version(ROOT)
+    if not args.check:
+        refused = rewrite_refusal(
+            newest, args.repo or origin_repo(ROOT), _release_source.fetch_release
+        )
+        if refused is not None:
+            print(f"sync-install-pins: refused: {refused[1]}")
+            return refused[0]
     version = followed_version(ROOT, newest, args.lag)
     if args.check and _release_source.head_is_tag_commit(ROOT, version):
         print(f"HEAD is the v{version} commit; the citation and pins follow in the next commit")
