@@ -90,13 +90,19 @@
         "rootHash": "20e56f9de66020d9cd72165462328e78253ea3bfc19d34fbc2b27cd5c3c7380b",
         "timestamp": "2026-09-19T11:14:11Z",
         "treeSize": 4
+      },
+      {
+        "logId": "2b0601040181fd590101",
+        "rootHash": "2482199c9feb7c7bdadfe21b6f89fa02935a5763335219064657f74a93ffda81",
+        "timestamp": "2026-09-19T11:05:00Z",
+        "treeSize": 3
       }
     ]
   },
-  "corpusDigest": "fd94b69899a1512347498d685a4b797f4ad78ac44735110800ad52a576d7eba6",
+  "corpusDigest": "7c7bfe33ddda9cb35c6f7ec90edc2fe2d57a43188c4583831a9dfc7bafb6bc23",
   "counts": {
     "accept": 118,
-    "indeterminate": 2,
+    "indeterminate": 1,
     "reject": 141
   },
   "draft": "draft-gilda-audit-agent-audit-record-04",
@@ -149,7 +155,7 @@
   "skewTolerance": 300,
   "suite": "agent-audit-record-conformance",
   "textCounts": {
-    "proposed": 26,
+    "proposed": 25,
     "published": 235
   },
   "vectors": [
@@ -1114,15 +1120,18 @@
       "draftId": "FR2",
       "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
-        "codes": [],
-        "derivedTier": "authoritative",
-        "verdict": "valid"
+        "codes": [
+          "evaluation-inconsistent"
+        ],
+        "verdict": "malformed"
       },
       "file": "statements/vb2d65dfff88bebcf.json",
       "id": "vb2d65dfff88bebcf",
-      "kind": "accept",
-      "row": "FR1 with standing-source's age at decision.reportedAt exactly equal to its maxAge, 3600 seconds, so the input is fresh",
-      "slug": "fr2-age-equal-to-max-age-is-fresh"
+      "kind": "reject",
+      "parent": "vc500431013be1967",
+      "parentDraftId": "FR1",
+      "row": "evaluated beside an input whose age at decision.reportedAt is exactly its maxAge, 3600 seconds, so the input is stale",
+      "slug": "fr2-age-equal-to-max-age-is-stale"
     },
     {
       "draftId": "FR3",
@@ -2253,27 +2262,6 @@
       },
       "row": "policy-source's lastResult 301 seconds after decision.evaluatedAt and before decision.reportedAt: the skew is measured to the reference time",
       "slug": "fr27-last-result-past-skew-tolerance-after-evaluated-at"
-    },
-    {
-      "draftId": "FR28",
-      "draftSection": "5.4",
-      "expected": {
-        "codes": [
-          "evaluation-inconsistent"
-        ],
-        "verdict": "malformed"
-      },
-      "file": "statements/vfe6e46457b0cb8ce.json",
-      "id": "vfe6e46457b0cb8ce",
-      "kind": "reject",
-      "parent": "vb2d65dfff88bebcf",
-      "parentDraftId": "FR2",
-      "proposed": {
-        "revision": "draft-gilda-audit-agent-audit-record-05",
-        "text": "docs/proposals/audit-record-04-evaluated-at.md"
-      },
-      "row": "FR2 as a record of its own (recordId differs), standing-source's age at decision.reportedAt exactly its maxAge under evaluated: malformed under the proposed boundary, where an input exactly maxAge old is stale",
-      "slug": "fr28-age-equal-to-max-age-stale-proposed"
     },
     {
       "draftId": "CS1",
@@ -3580,6 +3568,8 @@
           "datedAt": "2026-09-19T11:05:00Z",
           "delegationRoot": {
             "algorithm": "Ed25519",
+            "binding": "not-established",
+            "keyThumbprint": "vM9ymo2m7Td_6D93isEvtcG3rLNNt-RueDwWy6PvdzI",
             "result": "established"
           },
           "entry": "well-formed"
@@ -3824,6 +3814,36 @@
       "slug": "r24-opentimestamps-late-bound-one-second-past"
     },
     {
+      "draftId": "R25",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [],
+          "datedAt": "2026-09-19T11:05:00Z",
+          "delegationRoot": {
+            "algorithm": "P-256",
+            "binding": "not-established",
+            "keyThumbprint": "Yt-C6O77Lc2PzQQFvQCgB4ZPtIFpPZ_B3M_jpwd5et0",
+            "result": "established"
+          },
+          "entry": "well-formed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/vf78d2fb01bb8b261.json",
+      "id": "vf78d2fb01bb8b261",
+      "kind": "accept",
+      "parent": "v5fdda90f44e68c91",
+      "parentDraftId": "R13",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
+      },
+      "row": "R13 with the root a key set holding one P-256 key and no certificate: the key, its algorithm family and its thumbprint as recorded, and its binding to a party not established, never a pass",
+      "slug": "r25-delegation-root-key-set-without-certificate"
+    },
+    {
       "draftId": "IS1",
       "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "expected": {
@@ -3896,49 +3916,18 @@
       "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "5.4",
       "expected": {
-        "codes": [
-          "evaluation-inconsistent"
-        ]
-      },
-      "file": "statements/v12896bcb35edd1b1.json",
-      "id": "v12896bcb35edd1b1",
-      "kind": "indeterminate",
-      "parent": "vd96413ec87814d0b",
-      "parentDraftId": "PS1",
-      "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
-      "readings": [
-        {
-          "rationale": "draft-jackson-wimse-evaluation-05 Section 3: a verifier must not use an input at or past its horizon, its as-of time plus the pinned maximum age, so at an age equal to maxAge the input is unavailable and not-evaluated naming it is the record required. The reading of the text proposed for revision 05, which adopts that boundary (PS1c)",
-          "verdict": "valid"
-        },
-        {
-          "rationale": "Section 5.4 of draft-gilda-audit-agent-audit-record-04: an age equal to maxAge is fresh (FR2), so the derived unavailable set is empty and a not-evaluated record naming the input fails the recompute of Section 4.6",
-          "verdict": "malformed"
-        }
-      ],
-      "row": "principal-standing-source exactly at maxAge (age 3600 under 3600) and not answering, still not-evaluated naming it: open between draft-jackson-wimse-evaluation-05 Section 3 and this section",
-      "slug": "ps1b-principal-standing-age-equal-to-max-age"
-    },
-    {
-      "draftId": "PS1c",
-      "draftSection": "5.4",
-      "expected": {
         "codes": [],
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "statements/vcc629e8ea49174d2.json",
-      "id": "vcc629e8ea49174d2",
+      "file": "statements/v12896bcb35edd1b1.json",
+      "id": "v12896bcb35edd1b1",
       "kind": "accept",
       "parent": "vd96413ec87814d0b",
       "parentDraftId": "PS1",
       "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
-      "proposed": {
-        "revision": "draft-gilda-audit-agent-audit-record-05",
-        "text": "docs/proposals/audit-record-04-evaluated-at.md"
-      },
-      "row": "PS1b as a record of its own (recordId differs): principal-standing-source exactly at maxAge and not answering, not-evaluated naming it, valid under the proposed boundary, where an input exactly maxAge old is stale",
-      "slug": "ps1c-principal-standing-age-equal-to-max-age-proposed"
+      "row": "principal-standing-source exactly at maxAge (age 3600 under 3600) and not answering, not-evaluated naming it: an input exactly maxAge old is stale, the boundary of draft-jackson-wimse-evaluation-05 Section 3 that revision 04 adopts",
+      "slug": "ps1b-principal-standing-age-equal-to-max-age"
     },
     {
       "draftId": "PS3",
