@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '["ubuntu-24.04","ubuntu-24.04-arm"]' || '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","macos-15-intel"]') }}
+        include: ${{ fromJSON((github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '[{"os":"ubuntu-24.04"},{"os":"ubuntu-24.04-arm"}]' || '[{"os":"ubuntu-24.04"},{"os":"ubuntu-24.04-arm"},{"os":"macos-15"},{"os":"macos-15-intel"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:

@@ -10,10 +10,9 @@ name: jcs-admit-python-test
 # x86_64. The musllinux x86_64, musllinux aarch64 and macOS x86_64 wheels are
 # built and published with no run of the suite on their platform.
 #
-# A pull request tests the manylinux x86_64 wheel. A merge group and a push to
-# main leave out macOS, because a hosted macOS runner that is not acquired fails
-# the required check with no fault in the code. The nightly run, tags and
-# releases run every leg named above.
+# A pull request, a merge group and a push to main leave out macOS: a pull request tests what
+# the merge group will, and a hosted macOS runner that is not acquired fails the required check
+# with no fault in the code. The nightly run, tags and releases run every leg named above.
 
 on:
   workflow_call:
@@ -31,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"}]' || (github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.10"},{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"},{"wheel":"manylinux-aarch64","runner":"ubuntu-24.04-arm","python":"3.14"},{"wheel":"windows-x86_64","runner":"windows-latest","python":"3.14"}]' || '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.10"},{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"},{"wheel":"manylinux-aarch64","runner":"ubuntu-24.04-arm","python":"3.14"},{"wheel":"macos-aarch64","runner":"macos-latest","python":"3.14"},{"wheel":"windows-x86_64","runner":"windows-latest","python":"3.14"}]') }}
+        include: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.10"},{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"},{"wheel":"manylinux-aarch64","runner":"ubuntu-24.04-arm","python":"3.14"},{"wheel":"windows-x86_64","runner":"windows-latest","python":"3.14"}]' || '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.10"},{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"},{"wheel":"manylinux-aarch64","runner":"ubuntu-24.04-arm","python":"3.14"},{"wheel":"macos-aarch64","runner":"macos-latest","python":"3.14"},{"wheel":"windows-x86_64","runner":"windows-latest","python":"3.14"}]') }}
     defaults:
       run:
         shell: bash
