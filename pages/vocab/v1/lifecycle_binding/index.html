@@ -23,6 +23,7 @@
    },
    "skos:notation": "lifecycle_binding",
    "skos:prefLabel": "lifecycle_binding",
+   "skos:scopeNote": "Check: A verifier groups by decision and instruction, refuses to choose between two artifacts with one identity (indeterminate, independent of order, and for every group that holds the identity, even when the two artifacts sit in different groups), refuses an artifact that lacks a member or carries one of another type (authenticated is a boolean, the rest are strings), applies its rules in one order to every artifact of the group, the cited decision record included: identity first, then an execution no control covers (not_evaluated), then a missing control, execution or decision record (missing), then authentication (failure), then an inactive key binding (not_evaluated), then the digest comparison. It reports satisfied only when every pair in the group matches, and refuses an artifact of an unregistered type and never skips it. A grouping that compares the first authorization with the first execution, or that reads a keyless self-hash as authentication, is not this profile.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -120,6 +121,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="not_evaluated"><code>https://w3id.org/agent-evidence/vocab/v1/lifecycle_binding#not_evaluated</code>: An artifact needed for the comparison, or the decision it cites, is signed under a key binding that is not active in the supplied revocation snapshot, or the execution cites an instruction no authorization in the supplied set covers.</li>
 <li id="indeterminate"><code>https://w3id.org/agent-evidence/vocab/v1/lifecycle_binding#indeterminate</code>: Two artifacts in the group share one identity; no winner is chosen and nothing is compared.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier groups by decision and instruction, refuses to choose between two artifacts with one identity (indeterminate, independent of order, and for every group that holds the identity, even when the two artifacts sit in different groups), refuses an artifact that lacks a member or carries one of another type (authenticated is a boolean, the rest are strings), applies its rules in one order to every artifact of the group, the cited decision record included: identity first, then an execution no control covers (not_evaluated), then a missing control, execution or decision record (missing), then authentication (failure), then an inactive key binding (not_evaluated), then the digest comparison. It reports satisfied only when every pair in the group matches, and refuses an artifact of an unregistered type and never skips it. A grouping that compares the first authorization with the first execution, or that reads a keyless self-hash as authentication, is not this profile.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

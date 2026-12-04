@@ -23,6 +23,7 @@
    },
    "skos:notation": "escalation_outcome",
    "skos:prefLabel": "escalation_outcome",
+   "skos:scopeNote": "Check: A verifier computes pagedAt minus alertAt against the bound and returns paged or paged_late, returns not_paged when pagedAt is absent, and reports actionAt minus alertAt beside the value. Times that come only from the responder's own system give not_established.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -107,6 +108,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <li id="not_paged"><code>https://w3id.org/agent-evidence/vocab/v1/escalation_outcome#not_paged</code>: The alert reached no responder with authority to act.</li>
 <li id="not_established"><code>https://w3id.org/agent-evidence/vocab/v1/escalation_outcome#not_established</code>: The alert time, the notification time or the bound is missing, or comes only from the responder&#x27;s own system.</li>
 </ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier computes pagedAt minus alertAt against the bound and returns paged or paged_late, returns not_paged when pagedAt is absent, and reports actionAt minus alertAt beside the value. Times that come only from the responder&#x27;s own system give not_established.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

@@ -23,6 +23,7 @@
    },
    "skos:notation": "anchor_early_allowance",
    "skos:prefLabel": "anchor_early_allowance",
+   "skos:scopeNote": "Check: A verifier refuses a value outside 0 to 2^53-1 before any arithmetic, refuses a profile that names an anchor time but lacks this member (never a default of zero or of the late allowance), refuses an anchor earlier than issuance minus the allowance, accepts one exactly at the bound, and holds one vector at the bound and one a second before it.",
    "skos:topConceptOf": {
     "@id": "https://w3id.org/agent-evidence/vocab/v1/"
    }
@@ -52,6 +53,9 @@ th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-
 <p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/anchor_early_allowance">https://w3id.org/agent-evidence/vocab/v1/anchor_early_allowance</a></p>
 <p>Section: <code>evaluation_claim</code>. Criticality: <code>critical</code>.</p>
 <p>The number of seconds by which a record&#x27;s external time anchor may precede the record&#x27;s issuance time: the early bound on the anchor. It is an integer between 0 and 2^53-1. An anchor commits to bytes that already exist, so an anchor earlier than issuance means the issuance time was written later than the record existed, which makes the record read fresher than it is, unless the anchor&#x27;s clock runs behind. A block header time may be set earlier than the moment its block was made, so this allowance covers that clock error and nothing else. It is the early bound&#x27;s own allowance: block_time_allowance widens the late bound only, and neither value widens the other bound.</p>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier refuses a value outside 0 to 2^53-1 before any arithmetic, refuses a profile that names an anchor time but lacks this member (never a default of zero or of the late allowance), refuses an anchor earlier than issuance minus the allowance, accepts one exactly at the bound, and holds one vector at the bound and one a second before it.</p>
 </main>
 <footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
 </body>

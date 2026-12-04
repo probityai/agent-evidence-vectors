@@ -4,47 +4,113 @@ name: dco
 # of Origin sign-off from its author. CONTRIBUTING.md says what the sign-off
 # certifies and how to add one.
 #
-# It runs on pull_request_target so that the script judging a pull request
-# comes from the base branch; on pull_request, the pull request could edit the
-# script that judges it. Nothing from the pull request is run: the script fetches
-# its commits and reads them with git and the API. The verdict is posted as
-# the `dco/sign-off` commit status on the pull request's head commit, which is
-# the name to require in a branch ruleset.
+# The verdict is the conclusion of the job below, whose check run is named
+# `dco/sign-off`: the name main's ruleset requires, pinned to the GitHub
+# Actions app. The job needs no write token, so it runs the same way on a pull
+# request from a fork, where the token is read-only.
 #
-# It also runs on merge_group, because the ruleset requires `dco/sign-off` on
-# the merge queue's commit too; without it every queue entry times out. There
-# the pull request number is read from the queue branch
-# (gh-readonly-queue/main/pr-<n>-<base sha>), the script again comes from the
-# base commit, and the status is posted on the queue's head commit.
+# Authorship. The script never trusts who a commit says wrote it: GitHub maps a
+# commit to an account by its author email, which the author sets. Exemptions
+# for maintainer, bot and imported commits apply only to a pull request whose
+# head branch is in this repository, where only someone with write access can
+# push; a pull request from a fork is judged on each commit's own sign-off
+# (dco-check.sh says which merges are exempt there).
+#
+# Events. It runs on pull_request and merge_group. Until 2 December 2026 it ran
+# on pull_request_target, so that the workflow judging a pull request came from
+# the base branch; GitHub now blocks that event by default in public
+# repositories. Under pull_request the workflows come from the pull request's
+# merge commit, as they already did under merge_group, so a pull request that
+# adds or edits any workflow can change its own judge: a new job named
+# `dco/sign-off` satisfies the required context as well as this one does. The
+# script is still checked out from the base commit, and nothing from the pull
+# request is run. The sign-off check is therefore a record check, not a
+# security boundary against workflow changes: what stops a pull request that
+# adds or edits a workflow is the maintainer who reads its diff before
+# enqueueing it, and the same holds for every other check a pull request's own
+# workflows produce. That read is meaningful because on a pull request from a
+# fork every commit is judged by its own sign-off, never by the author it
+# claims; on a branch of this repository, where only someone with write access
+# can push, the maintainer, bot and import exemptions still rest on the login
+# GitHub derives from the author email.
+#
+# Head binding. The script reads the pull request's commits through the API at
+# the time it runs. It is told the head commit this run reports on and refuses
+# (exit 2, nothing verified) when the pull request has moved on, so a verdict
+# about one head never lands on another; the newer push has its own run.
+#
+# Base branch. The check judges only pull requests into the default branch.
+# Its first step fails the job (never skips it, since a skipped job reads as a
+# pass) for any other base, before anything is checked out. dco-check.sh
+# refuses the same way. A run against another base would check out that
+# branch's script, which may be an older and more lenient judge, and its
+# verdict says nothing about main. Stale branches that still carry an older
+# script are deleted, and the daily sweep in dco-judges.yml names any that come
+# back. The edited event re-runs the check when a pull request's base changes,
+# since a base change sends no synchronize.
+#
+# In the merge queue the pull request number is read from the queue branch
+# (gh-readonly-queue/<default branch>/pr-<n>-<base sha>), and the check run
+# lands on the queue's head commit.
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
   merge_group:
 
 permissions:
   contents: read
 
 concurrency:
-  # A newer push to the same pull request or branch supersedes the older run.
-  # Main and tags never cancel: each main push keeps its own group by sha.
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || (github.ref == 'refs/heads/main' && github.sha) || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' || (github.event_name == 'push' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/')) }}
+  # A newer push to the same pull request supersedes the older run; each queue
+  # entry keeps its own group.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   dco:
+    name: dco/sign-off
     permissions:
       contents: read
       pull-requests: read
-      statuses: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # The first step, with no condition: any other base fails the job here,
+      # before anything is checked out, and no later step runs. The values come
+      # in through env, never through an expression inside the script. A pull
+      # request's base.ref is the bare branch name, so a branch literally named
+      # refs/heads/main is another branch; only the merge queue's base_ref
+      # carries the refs/heads/ prefix.
+      - name: Refuse a base other than the default branch
+        id: base
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          QUEUE_BASE_REF: ${{ github.event.merge_group.base_ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          want="$DEFAULT_BRANCH"
+          case "$EVENT_NAME" in
+            pull_request) got="$PR_BASE_REF"; other="$QUEUE_BASE_REF" ;;
+            merge_group)
+              got=""
+              other="$PR_BASE_REF"
+              if [ "${QUEUE_BASE_REF#refs/heads/}" != "$QUEUE_BASE_REF" ]; then got="${QUEUE_BASE_REF#refs/heads/}"; fi
+              ;;
+            *) got=""; other="" ;;
+          esac
+          if [ -z "$want" ] || [ -z "$got" ] || [ -n "$other" ] || [ "$got" != "$want" ]; then
+            echo "::error::dco/sign-off judges only pull requests into the default branch ('$want'); this $EVENT_NAME run targets '$PR_BASE_REF$QUEUE_BASE_REF'. Nothing was verified. Open the pull request against $want."
+            exit 2
+          fi
+          echo "the base is the default branch '$want'"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # In the merge queue, judge with the base branch's script, not the
-          # queued pull request's copy of it.
-          ref: ${{ github.event.merge_group.base_sha || '' }}
+          # Judge with the base commit's script, not the pull request's copy.
+          ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -59,33 +125,26 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # dco-check.sh cross-checks the API's default branch against this.
+          DCO_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          # The pull request head this run reports on. In the queue the head
+          # is the queue's own commit, so there is no pull request head to bind.
+          DCO_EXPECT_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [ -z "$PR" ] && [ -n "$QUEUE_REF" ]; then
-            PR="$(printf '%s\n' "$QUEUE_REF" | sed -n 's|^refs/heads/gh-readonly-queue/[^/]*/pr-\([0-9][0-9]*\)-[0-9a-f]*$|\1|p')"
-            if [ -z "$PR" ]; then
-              gh api "repos/$REPO/statuses/$HEAD_SHA" -f state=error \
-                -f context=dco/sign-off -f description="The queue branch names no pull request; nothing was verified" \
-                -f target_url="$RUN_URL" > /dev/null
-              echo "could not read a pull request number from $QUEUE_REF"
+          set -euo pipefail
+          if [ -z "$PR" ]; then
+            PR="$(printf '%s\n' "$QUEUE_REF" | sed -n 's|^refs/heads/gh-readonly-queue/[^/]*/pr-\([1-9][0-9]*\)-[0-9a-f]\{40\}$|\1|p')"
+            # The queue segment must be the default branch itself, compared
+            # as a literal string (a quoted expansion in a case pattern
+            # matches only its own bytes).
+            case "$QUEUE_REF" in
+              "refs/heads/gh-readonly-queue/$DCO_DEFAULT_BRANCH/pr-"*) ;;
+              *) PR="" ;;
+            esac
+            if [ -z "$DCO_DEFAULT_BRANCH" ] || [ -z "$PR" ]; then
+              echo "::error::the event names no pull request (queue ref '$QUEUE_REF'); nothing was verified"
               exit 2
             fi
           fi
-          if [ -z "$PR" ]; then
-            echo "This event carries no pull request, so no sign-off was checked."
-            exit 0
-          fi
-          set +e
-          bash .github/scripts/dco-check.sh "$REPO" "$PR"
-          rc=$?
-          set -e
-          case "$rc" in
-            0) state=success; description="Every commit that needs a sign-off has one" ;;
-            1) state=failure; description="A commit lacks a sign-off; the run log names it" ;;
-            *) state=error; description="The check could not run; nothing was verified" ;;
-          esac
-          gh api "repos/$REPO/statuses/$HEAD_SHA" -f state="$state" \
-            -f context=dco/sign-off -f description="$description" \
-            -f target_url="$RUN_URL" > /dev/null
-          exit "$rc"
+          export DCO_EXPECT_HEAD DCO_DEFAULT_BRANCH
+          exec bash .github/scripts/dco-check.sh "$REPO" "$PR"
