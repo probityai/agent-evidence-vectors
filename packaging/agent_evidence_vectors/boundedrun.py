@@ -84,7 +84,7 @@ def new_group(kwargs: dict[str, Any]) -> dict[str, Any]:
     does not fit: start it with these and end it with ``end_group``.
     """
     out = dict(kwargs)
-    if _WINDOWS:
+    if sys.platform == "win32":  # spelled out so a type checker narrows it
         out["creationflags"] = out.get("creationflags", 0) | subprocess.CREATE_NEW_PROCESS_GROUP
     else:
         out["start_new_session"] = True
