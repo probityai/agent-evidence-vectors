@@ -172,7 +172,9 @@ def main() -> int:
     )
     args = parser.parse_args()
     if args.lag == "defer" and not args.check:
-        parser.error("--lag defer only applies to --check; a rewrite always moves to the newest tag")
+        parser.error(
+            "--lag defer only applies to --check; a rewrite always moves to the newest tag"
+        )
     newest = published_version(ROOT)
     version = followed_version(ROOT, newest, args.lag)
     if args.check and _release_source.head_is_tag_commit(ROOT, version):

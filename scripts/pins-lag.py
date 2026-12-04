@@ -25,9 +25,9 @@ import json
 import subprocess
 import sys
 from collections.abc import Callable
-from typing import Any
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _release_source  # noqa: E402
@@ -107,11 +107,16 @@ def judge(
         return 2, f"could not read the release of v{newest}: {detail}; nothing was judged"
     if state == UNPUBLISHED:
         return 0, f"v{newest} has no published release yet; the pins may stay on v{cited}"
-    age = _age(detail, now or datetime.now(timezone.utc))
+    age = _age(detail, now or datetime.now(UTC))
     if age is None:
-        return 2, f"v{newest} has the publication time {detail!r}, which is not a time; nothing was judged"
+        return 2, (
+            f"v{newest} has the publication time {detail!r}, which is not a time; "
+            "nothing was judged"
+        )
     if age <= grace:
-        return 0, f"v{newest} was published {age} ago, inside the {grace} grace; pins are on v{cited}"
+        return 0, (
+            f"v{newest} was published {age} ago, inside the {grace} grace; pins are on v{cited}"
+        )
     return 1, (
         f"v{newest} was published {age} ago, past the {grace} grace, and {CITATION} and the pins "
         f"still name v{cited}; run python3 scripts/sync-install-pins.py and commit the result"
