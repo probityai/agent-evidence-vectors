@@ -19,7 +19,8 @@ from agent_evidence_vectors import w3creport  # noqa: E402
 CORPUS = ROOT / "corpora" / "vectors-w3c-report"
 HARNESS = ROOT / "packaging" / "run_vectors.py"
 MANIFEST = json.loads((CORPUS / "MANIFEST.json").read_text(encoding="utf-8"))
-STATUS = {row["id"]: row["status"] for row in MANIFEST["requirements"]}
+# Only the v0.1 rows carry a status; a draft's own requirement rows have none.
+STATUS = {row["id"]: row.get("status") for row in MANIFEST["requirements"]}
 SELECTED = sorted(
     (e for e in MANIFEST["vectors"] if w3creport.outside_selection(e, STATUS) is None),
     key=lambda e: e["id"],
