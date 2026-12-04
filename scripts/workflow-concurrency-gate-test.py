@@ -178,6 +178,38 @@ def main() -> int:
         doc = yaml.safe_load((REPO_WORKFLOWS / name).read_text(encoding="utf-8"))
         got = gate.macos_jobs(doc)
         assert got == want, f"{name}: {got} macOS jobs counted, {want} expected"
+    # The include merge follows GitHub's own example (workflow syntax reference, "Expanding or
+    # adding matrix configurations"): a later include overwrites a value an earlier include
+    # added, never an original axis value, and never merges into a row an include added.
+    doc_example = {
+        "fruit": ["apple", "pear"],
+        "animal": ["cat", "dog"],
+        "include": [
+            {"color": "green"},
+            {"color": "pink", "animal": "cat"},
+            {"fruit": "apple", "shape": "circle"},
+            {"fruit": "banana"},
+            {"fruit": "banana", "animal": "cat"},
+        ],
+    }
+    doc_rows = [
+        {"fruit": "apple", "animal": "cat", "color": "pink", "shape": "circle"},
+        {"fruit": "apple", "animal": "dog", "color": "green", "shape": "circle"},
+        {"fruit": "pear", "animal": "cat", "color": "pink"},
+        {"fruit": "pear", "animal": "dog", "color": "green"},
+        {"fruit": "banana"},
+        {"fruit": "banana", "animal": "cat"},
+    ]
+    assert gate.expand_matrix(doc_example) == doc_rows, gate.expand_matrix(doc_example)
+    # Six shards, then two includes that set the runner: the second overwrites the first, so
+    # every shard runs on macOS, as Actions runs it.
+    overwrite = (
+        "  m:\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n"
+        "        shard: [1, 2, 3, 4, 5, 6]\n        include:\n"
+        "          - os: ubuntu-24.04\n          - os: macos-15\n    steps: []\n"
+    )
+    r = fixture({**base(), "mac.yml": head + overwrite})
+    assert r.returncode == 1 and "mac.yml: 6 macOS jobs in one run" in r.stdout, r.stdout
     assert fixture({}).returncode == 2
     print("workflow-concurrency-gate-test: ok")
     return 0

@@ -45,6 +45,7 @@ from typing import Any, NamedTuple
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import _gh_matrix  # noqa: E402
 from _branch_authority import (  # noqa: E402
     capture_authority,
     frozen_refs,
@@ -613,23 +614,6 @@ class Step(NamedTuple):
         return f"{self.job}[{self.position}] {self.name}"
 
 
-def scalar(value: Any) -> str:
-    """A YAML scalar as an expression reads it: booleans are `true`/`false`."""
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    return str(value)
-
-
-def _cross(axes: dict[str, list[Any]]) -> list[dict[str, str]]:
-    """The cross product of the matrix's list keys; empty when there are none."""
-    if not axes:
-        return []
-    combos: list[dict[str, str]] = [{}]
-    for key, values in axes.items():
-        combos = [{**combo, key: scalar(value)} for combo in combos for value in values]
-    return combos
-
-
 def _literal(text: str) -> tuple[bool, Any]:
     """(is a literal, its value) for one operand of an expression."""
     if re.fullmatch(r"'(?:[^']|'')*'", text):
@@ -941,26 +925,10 @@ def matrix_combinations(
 
 
 def expand_matrix(matrix: dict[str, Any]) -> tuple[list[dict[str, str]], str]:
-    """The combinations of a matrix whose axes, include and exclude are all literal."""
-    axes = {k: v for k, v in matrix.items() if k not in ("include", "exclude")}
-    if any(
-        not isinstance(v, list) or any(isinstance(x, (dict, list)) for x in v)
-        for v in axes.values()
-    ):
-        return [], "matrix axes must be lists of scalar values"
-    for key in ("include", "exclude"):
-        if not matrix_entries(matrix.get(key, [])):
-            return [], f"matrix {key} must be a list of scalar-valued objects"
-    original = _cross(axes)
-    for entry in matrix.get("exclude") or []:
-        drop = {str(k): scalar(v) for k, v in entry.items()}
-        original = [c for c in original if not all(c.get(k) == v for k, v in drop.items())]
-    added = []
-    for entry in matrix.get("include") or []:
-        row = {str(k): scalar(v) for k, v in entry.items()}
-        if not include_original(original, row, set(axes)):
-            added.append(row)
-    combos = original + added
+    """The combinations of a literal matrix, expanded as GitHub expands it (_gh_matrix)."""
+    combos, reason = _gh_matrix.expand(matrix)
+    if reason:
+        return [], reason
     return (combos, "") if combos else ([], "its matrix expands to no combination")
 
 
@@ -1009,23 +977,6 @@ def fromjson_value(value: str, context: Mapping[str, str]) -> tuple[Any, str]:
     return parsed, ""
 
 
-def matrix_entries(entries: Any) -> bool:
-    """Reject dynamic or nested matrix entries instead of inventing scalar values."""
-    return isinstance(entries, list) and all(
-        isinstance(e, dict) and all(not isinstance(v, (dict, list)) for v in e.values())
-        for e in entries
-    )
-
-
-def include_original(original: list[dict[str, str]], entry: dict[str, str], axes: set[str]) -> bool:
-    matched = False
-    for combo in original:
-        if all(combo.get(k) == v for k, v in entry.items() if k in axes):
-            combo.update({k: v for k, v in entry.items() if k not in axes})
-            matched = True
-    return matched
-
-
 # Set by --only when it names a job of ci.yml: steps_of yields only that job's steps.
 ONLY_JOBS: list[str] = []
 
@@ -1061,7 +1012,7 @@ def steps_of(
                     job=label,
                     position=i,
                     name=name,
-                    run=None if step.get("run") is None else scalar(step.get("run")),
+                    run=None if step.get("run") is None else _gh_matrix.scalar(step.get("run")),
                     uses=str(step.get("uses") or ""),
                     inputs=step.get("with") or {},
                     ident=str(step.get("id") or ""),

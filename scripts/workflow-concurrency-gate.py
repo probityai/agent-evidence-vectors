@@ -46,6 +46,9 @@ from typing import Any
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _gh_matrix  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 DEFAULT_DIR = HERE.parent / ".github" / "workflows"
 
@@ -87,35 +90,19 @@ def literal_entries(value: Any) -> list[dict[str, Any]]:
 
 
 def expand_matrix(matrix: Any) -> list[dict[str, Any]]:
-    """The combinations GitHub builds from a literal matrix: the product of its
-    list axes, minus `exclude`, with each `include` merged into the combinations
-    it matches (never overwriting an axis) or added as a combination of its own."""
+    """The combinations GitHub builds from the literal part of a matrix (_gh_matrix.expand):
+    the product of its list axes, minus `exclude`, with each `include` merged into the
+    combinations whose axis values it matches (setting its other keys, so a later include
+    overwrites what an earlier one added) or added as a combination of its own."""
     if not isinstance(matrix, dict):
         return [{}]
-    axes = {
+    literal: dict[str, Any] = {
         k: v for k, v in matrix.items() if k not in ("include", "exclude") and isinstance(v, list)
     }
-    combos = (
-        [dict(zip(axes, values, strict=True)) for values in itertools.product(*axes.values())]
-        if axes
-        else []
-    )
-    excludes = literal_entries(matrix.get("exclude"))
-    combos = [
-        c for c in combos if not any(all(c.get(k) == v for k, v in ex.items()) for ex in excludes)
-    ]
-    # An include merges only into the combinations the axes built, never into a row another
-    # include added; with no axes every include is a leg of its own, as GitHub runs it.
-    original = combos
-    added: list[dict[str, Any]] = []
-    for inc in literal_entries(matrix.get("include")):
-        hits = [c for c in original if all(c.get(k) == v for k, v in inc.items() if k in axes)]
-        for c in hits:
-            for k, v in inc.items():
-                c.setdefault(k, v)
-        if not hits:
-            added.append(dict(inc))
-    return original + added or [{}]
+    for key in ("include", "exclude"):
+        literal[key] = literal_entries(matrix.get(key))
+    combos: list[dict[str, Any]] = list(_gh_matrix.expand(literal)[0])
+    return combos or [{}]
 
 
 # A single-quoted literal of an Actions expression; '' inside it is one quote.
