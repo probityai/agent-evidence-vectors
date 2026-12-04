@@ -1,13 +1,19 @@
 name: jcs-admit-python-test
 
-# Installs each runnable jcs-admit wheel that jcs-admit-python-build.yml built
-# in this run, alone and with nothing from the source tree, and runs the whole
-# binding suite against it. Two callers, one matrix: crate-jcs-admit.yml after
-# its build, and release.yml after the build it publishes, so a wheel reaches
-# PyPI only after the bytes uploaded were tested on their own platform. A pull
-# request tests the Linux x86_64 wheel; a merge group and a push to main test
-# every wheel they build, which leaves out macOS (scripts/workflow-concurrency-
-# gate.py, rule 6); the nightly run, tags and releases test them all.
+# Installs a jcs-admit wheel that jcs-admit-python-build.yml built in this run,
+# alone and with nothing from the source tree, and runs the whole binding suite
+# against it. Two callers, one matrix: crate-jcs-admit.yml after its build, and
+# release.yml after the build it publishes, where publishing waits for this test.
+#
+# Four of the seven wheels are tested, each on its own platform: manylinux
+# x86_64 (CPython 3.10 and 3.14), manylinux aarch64, macOS aarch64 and Windows
+# x86_64. The musllinux x86_64, musllinux aarch64 and macOS x86_64 wheels are
+# built and published with no run of the suite on their platform.
+#
+# A pull request tests the manylinux x86_64 wheel. A merge group and a push to
+# main leave out macOS, because a hosted macOS runner that is not acquired fails
+# the required check with no fault in the code. The nightly run, tags and
+# releases run every leg named above.
 
 on:
   workflow_call:
