@@ -56,7 +56,7 @@ that is complete, with no unexcused failure and no stale entry.
 python -m pip install agent-evidence-vectors==VERSION
 conformance server --url "$URL" --suite active -o results
 agent-evidence-vectors mcpchecks aggregate --results results --expected expected.json \
-    --expected-failures baseline.yaml --output run-record.json
+    --expected-failures baseline.yaml --output run-record
 agent-evidence-vectors mcpchecks run --output mcpchecks-report
 ```
 

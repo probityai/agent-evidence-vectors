@@ -23,6 +23,7 @@ Two kinds of input:
     python scripts/mcp-checks-build.py --pin-captured  # rewrite captured.json from the tree
 """
 
+# ruff: noqa: E501
 from __future__ import annotations
 
 import argparse

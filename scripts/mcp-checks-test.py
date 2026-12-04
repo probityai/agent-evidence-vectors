@@ -14,6 +14,7 @@ Properties proved here, not assumed:
   command line exits 0, 1 and 2 as documented.
 """
 
+# ruff: noqa: E501
 from __future__ import annotations
 
 import json
@@ -332,11 +333,11 @@ def test_the_command_exits_0_for_accept_1_for_reject_2_for_unusable(
     results, expected = _tree(tmp_path, good=True)
     assert mcpchecks_main(["aggregate", "--results", str(results), "--expected", str(expected)]) == 0
     assert json.loads(capsys.readouterr().out)["verdict"] == "accept"
-    out = tmp_path / "record.json"
+    out = tmp_path / "record"
     code = mcpchecks_main(
         ["aggregate", "--results", str(results), "--expected", str(expected), "--output", str(out)]
     )
-    assert code == 0 and json.loads(out.read_text())["schema"] == "mcp-checks-aggregate/v1"
+    assert code == 0 and json.loads((out / "record.json").read_text())["schema"] == "mcp-checks-aggregate/v1"
     assert mcpchecks_main(
         ["aggregate", "--results", str(results), "--expected", str(expected), "--output", str(out)]
     ) == 2
