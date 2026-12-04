@@ -3,10 +3,13 @@
 
 from __future__ import annotations
 
+import importlib.util
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+import yaml
 
 HERE = Path(__file__).resolve().parent
 GATE = HERE / "workflow-concurrency-gate.py"
@@ -144,6 +147,37 @@ def main() -> int:
     bare = fan.replace(rows, rows + "        include: [skip]\n")
     r = fixture({**base(), "mac.yml": head + bare})
     assert r.returncode == 1 and "mac.yml: 6 macOS jobs in one run" in r.stdout, r.stdout
+    # An include chosen by an expression counts its worst branch. The merge-queue branch has no
+    # macOS leg and the other has six, so the run can ask for six: refused.
+    six = ",".join(f'{{"os":"macos-15","rows":"{r}"}}' for r in "abcdef")
+    chosen = (
+        "  m:\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n"
+        "        include: ${{ fromJSON(github.event_name == 'merge_group' && "
+        f"'[{{\"os\":\"ubuntu-24.04\"}}]' || '[{six}]') }}}}\n    steps: []\n"
+    )
+    r = fixture({**base(), "mac.yml": head + chosen})
+    assert r.returncode == 1 and "mac.yml: 6 macOS jobs in one run" in r.stdout, r.stdout
+    assert (
+        fixture(
+            {**base(), "mac.yml": head + chosen.replace(',{"os":"macos-15","rows":"f"}', "")}
+        ).returncode
+        == 0
+    )
+    # The real workflows, counted at their worst branch: the three macOS legs of ci.yml (the
+    # W3C appendix harness and rerun, and the W3C matrix) and those of the reusable workflows.
+    spec = importlib.util.spec_from_file_location("gate", GATE)
+    assert spec is not None and spec.loader is not None
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    for name, want in (
+        ("ci.yml", 3),
+        ("actions-admission.yml", 2),
+        ("jcs-admit-python-build.yml", 2),
+        ("jcs-admit-python-test.yml", 1),
+    ):
+        doc = yaml.safe_load((REPO_WORKFLOWS / name).read_text(encoding="utf-8"))
+        got = gate.macos_jobs(doc)
+        assert got == want, f"{name}: {got} macOS jobs counted, {want} expected"
     assert fixture({}).returncode == 2
     print("workflow-concurrency-gate-test: ok")
     return 0

@@ -5319,6 +5319,9 @@ jobs:
   #  digest does not come out. interop/w3c-v01-appendix/README.md has the table.
   #  The weekly run catches a pin that stops resolving upstream. Every job runs on
   #  Linux x86_64, Linux arm64 and macOS arm64, and the results name the platform.
+  #  A pull request, a merge group and a push to main leave out macOS: a hosted macOS
+  #  runner that is not acquired fails the required check with no fault in the code.
+  #  Every other event (a scheduled run, a tag push, a manual dispatch) runs every platform.
   #  A newer push to the same pull request or branch supersedes the older run.
   #  Main and tags never cancel: each main push keeps its own group by sha.
   w3c_v01_appendix__harness:
@@ -5327,7 +5330,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON((github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '[{"os":"ubuntu-24.04"},{"os":"ubuntu-24.04-arm"}]' || '[{"os":"ubuntu-24.04"},{"os":"ubuntu-24.04-arm"},{"os":"macos-15"}]') }}
+        include: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '[{"os":"ubuntu-24.04"},{"os":"ubuntu-24.04-arm"}]' || '[{"os":"ubuntu-24.04"},{"os":"ubuntu-24.04-arm"},{"os":"macos-15"}]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -5380,7 +5383,7 @@ jobs:
           - 'R13'
           - 'R1 R2 R3 R3-v01 R4 R5 R14'
           - 'R15'
-        include: ${{ fromJSON((github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '[]' || '[{"os":"macos-15","rows":"--all"}]') }}
+        include: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '[]' || '[{"os":"macos-15","rows":"--all"}]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -5448,7 +5451,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON((github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '[{"os":"ubuntu-24.04"},{"os":"ubuntu-24.04-arm"}]' || '[{"os":"ubuntu-24.04"},{"os":"ubuntu-24.04-arm"},{"os":"macos-15"}]') }}
+        include: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '[{"os":"ubuntu-24.04"},{"os":"ubuntu-24.04-arm"}]' || '[{"os":"ubuntu-24.04"},{"os":"ubuntu-24.04-arm"},{"os":"macos-15"}]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

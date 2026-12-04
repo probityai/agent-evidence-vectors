@@ -28,8 +28,9 @@ jobs:
         # A pull request, a merge group and a push to main build every wheel but the two macOS
         # ones: a pull request builds what the merge group will, and a hosted macOS runner that is
         # not acquired fails the required check with no fault in the code. The nightly run, tags
-        # and releases build all seven. The push gate reads only a condition with no top-level
-        # `||` and two literals, so this stays two choices.
+        # and releases build all seven. scripts/workflow-steps-gate.py expands this include in the
+        # pushed ref's context, and scripts/workflow-concurrency-gate.py counts its macOS legs at
+        # the larger of the two lists.
         include: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '[{"name":"manylinux-x86_64","runner":"ubuntu-latest","target":"x86_64","manylinux":"2_28"},{"name":"manylinux-aarch64","runner":"ubuntu-24.04-arm","target":"aarch64","manylinux":"2_28"},{"name":"musllinux-x86_64","runner":"ubuntu-latest","target":"x86_64","manylinux":"musllinux_1_2"},{"name":"musllinux-aarch64","runner":"ubuntu-24.04-arm","target":"aarch64","manylinux":"musllinux_1_2"},{"name":"windows-x86_64","runner":"windows-latest","target":"x64","manylinux":""}]' || '[{"name":"manylinux-x86_64","runner":"ubuntu-latest","target":"x86_64","manylinux":"2_28"},{"name":"manylinux-aarch64","runner":"ubuntu-24.04-arm","target":"aarch64","manylinux":"2_28"},{"name":"musllinux-x86_64","runner":"ubuntu-latest","target":"x86_64","manylinux":"musllinux_1_2"},{"name":"musllinux-aarch64","runner":"ubuntu-24.04-arm","target":"aarch64","manylinux":"musllinux_1_2"},{"name":"macos-x86_64","runner":"macos-latest","target":"x86_64-apple-darwin","manylinux":""},{"name":"macos-aarch64","runner":"macos-latest","target":"aarch64-apple-darwin","manylinux":""},{"name":"windows-x86_64","runner":"windows-latest","target":"x64","manylinux":""}]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
