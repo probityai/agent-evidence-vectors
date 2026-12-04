@@ -42,6 +42,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -1502,6 +1503,8 @@ ANSWERS = (*KINDS, "cannot-tell")
 #: would hand it the answer.
 GIVEN_FIELDS = ("id", "resolves", "subject")
 TIMEOUT_S = 60
+#: How many named rows a reason quotes before it counts the rest.
+SHOWN_ROWS = 80
 
 
 def outside_selection(entry: dict[str, Any], status: dict[str, str]) -> str | None:
@@ -1588,17 +1591,25 @@ def reason_mismatch(named: list[str], expected: list[str], known: set[str]) -> s
     named row: a reader naming every row would otherwise pass every reject. On
     an accept the expected list is empty, so an accept that names a row fails.
     """
-    doubled = sorted({row for row in named if named.count(row) > 1})
-    unknown = sorted({row for row in named if row not in known})
-    if not doubled and sorted(named) == sorted(expected):
+    counts = Counter(named)
+    doubled = sorted(row for row, n in counts.items() if n > 1)
+    unknown = sorted(row for row in counts if row not in known)
+    if not doubled and sorted(counts) == sorted(expected):
         return None
-    said = f"names {_list(named)}" if named else "names no requirement"
+    said = f"names {_list(_capped(named))}" if named else "names no requirement"
     parts = [f"{said}, where the corpus expects exactly {_list(expected)}"]
     if doubled:
-        parts.append(f"named more than once: {_list(doubled)}")
+        parts.append(f"named more than once: {_list(_capped(doubled))}")
     if unknown:
-        parts.append(f"not a requirement of MANIFEST.json: {_list(unknown)}")
+        parts.append(f"not a requirement of MANIFEST.json: {_list(_capped(unknown))}")
     return "; ".join(parts)
+
+
+def _capped(rows: list[str]) -> list[str]:
+    """``rows`` as a reason quotes them: the first ``SHOWN_ROWS``, then a count."""
+    if len(rows) <= SHOWN_ROWS:
+        return rows
+    return [*rows[:SHOWN_ROWS], f"... {len(rows)} in all"]
 
 
 def _scored(entry: dict[str, Any], reply: _Reply, known: set[str]) -> dict[str, Any]:

@@ -53,37 +53,50 @@ def run(
         if "stdin" in kwargs:
             raise ValueError("stdin and input may not both be used")
         kwargs["stdin"] = subprocess.PIPE
-    if _WINDOWS:
-        flags = kwargs.get("creationflags", 0) | subprocess.CREATE_NEW_PROCESS_GROUP
-        kwargs["creationflags"] = flags
-    else:
-        kwargs["start_new_session"] = True
-    with subprocess.Popen(args, **kwargs) as proc:  # noqa: S603 - the caller's verifier
+    with subprocess.Popen(args, **new_group(kwargs)) as proc:  # noqa: S603 - the caller's verifier
         try:
             stdout, stderr = proc.communicate(input, timeout=timeout)
         except subprocess.TimeoutExpired:
             # The leader is not reaped yet, so its process group id is still
             # held and cannot name another group.
-            _end_group(proc)
+            end_group(proc)
             proc.wait()
             raise
         except BaseException:
-            _end_group(proc)
+            end_group(proc)
             raise
         # The leader has exited and been reaped. Its group id stays reserved
         # while any member of the group lives, so the signal reaches exactly
         # the descendants that outlived it. With none left, the id is free and
         # would name another group only if the kernel handed the same pid out
         # again, and made it a group leader, in the microseconds since the reap.
-        _end_group(proc, reaped=True)
+        end_group(proc, reaped=True)
     code = proc.returncode
     if check and code:
         raise subprocess.CalledProcessError(code, proc.args, output=stdout, stderr=stderr)
     return subprocess.CompletedProcess(proc.args, code, stdout, stderr)
 
 
-def _end_group(proc: subprocess.Popen[Any], *, reaped: bool = False) -> None:
-    """Kill every process left in the verifier's group; a group already gone is fine."""
+def new_group(kwargs: dict[str, Any]) -> dict[str, Any]:
+    """``Popen`` keyword arguments that make the child the leader of a group of its own.
+
+    For a verifier that must stay up across several exchanges, where ``run``
+    does not fit: start it with these and end it with ``end_group``.
+    """
+    out = dict(kwargs)
+    if _WINDOWS:
+        out["creationflags"] = out.get("creationflags", 0) | subprocess.CREATE_NEW_PROCESS_GROUP
+    else:
+        out["start_new_session"] = True
+    return out
+
+
+def end_group(proc: subprocess.Popen[Any], *, reaped: bool = False) -> None:
+    """Kill every process left in the group ``proc`` leads; a group already gone is fine.
+
+    ``reaped`` says the leader has already been waited for, so on Windows,
+    where the tree is found through the leader, there is nothing left to walk.
+    """
     if _WINDOWS:
         if not reaped:
             subprocess.run(  # noqa: S603, S607 - a fixed system tool

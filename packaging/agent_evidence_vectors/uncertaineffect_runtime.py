@@ -297,12 +297,20 @@ def _reported_outcome(stdout: str) -> str | None:
 
 
 def _spawn(command: list[str], path: Path, env: dict[str, str]) -> subprocess.Popen[str]:
-    return subprocess.Popen([*command, str(path)], stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, text=True, env=env)
+    # The verifier leads a process group of its own, so ending it ends what it
+    # started too (boundedrun).
+    return subprocess.Popen([*command, str(path)], **boundedrun.new_group(
+        {"stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "text": True, "env": env}))
 
 
 def _finish(process: subprocess.Popen[str]) -> tuple[int, str | None]:
-    out, _ = process.communicate(timeout=TIMEOUT_SECONDS)
+    try:
+        out, _ = process.communicate(timeout=TIMEOUT_SECONDS)
+    except BaseException:
+        boundedrun.end_group(process)
+        process.wait()
+        raise
+    boundedrun.end_group(process, reaped=True)
     return process.returncode, _reported_outcome(out)
 
 
@@ -346,7 +354,7 @@ def _restart_runs(command: list[str], path: Path, url: str, state: OwnerState,
         deadline = time.monotonic() + 10
         while state.calls < 1 and first.poll() is None and time.monotonic() < deadline:
             time.sleep(0.01)
-        first.kill()
+        boundedrun.end_group(first)
         first.communicate()
     else:
         runs.append(_finish(first))

@@ -6,6 +6,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -76,7 +77,21 @@ sys.exit(1 if mode == "exit-1" else 0)
 '''
 
 
+_RUNS: dict[str, tuple[subprocess.CompletedProcess[str], Path, Path]] = {}
+
+
 def _run(tmp_path: Path, mode: str) -> tuple[subprocess.CompletedProcess[str], Path, Path]:
+    """One harness run per mode for the module: each costs one call per member.
+
+    The run's files stay in the directory of the first test that asked for it,
+    which pytest keeps for the session.
+    """
+    if mode not in _RUNS:
+        _RUNS[mode] = _harness(tmp_path, mode)
+    return _RUNS[mode]
+
+
+def _harness(tmp_path: Path, mode: str) -> tuple[subprocess.CompletedProcess[str], Path, Path]:
     script = tmp_path / "verifier.py"
     script.write_text(VERIFIER, encoding="utf-8")
     report = tmp_path / "report.json"
@@ -334,3 +349,12 @@ def test_without_a_named_verifier_the_corpus_is_judged_as_before(tmp_path: Path)
     )
     assert done.returncode == 0, done.stdout + done.stderr
     assert "verdict: every member behaves as MANIFEST.json declares" in done.stdout
+
+
+def test_a_huge_rejects_list_is_judged_at_once_and_quoted_in_part() -> None:
+    named = ["W3C-R-001"] * 100_000 + [f"made-up-{n}" for n in range(100_000)]
+    started = time.monotonic()
+    got = w3creport.reason_mismatch(named, ["W3C-R-001"], {"W3C-R-001"})
+    assert time.monotonic() - started < 5
+    assert got is not None and "named more than once: [W3C-R-001]" in got
+    assert f"... {len(named)} in all" in got and len(got) < 10_000

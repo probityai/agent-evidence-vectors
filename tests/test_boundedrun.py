@@ -98,3 +98,18 @@ def test_the_subprocess_run_arguments_keep_their_meaning(tmp_path: Path) -> None
 def test_a_missing_executable_raises_as_subprocess_run_does(tmp_path: Path) -> None:
     with pytest.raises(OSError):
         boundedrun.run([str(tmp_path / "absent")], timeout=5)
+
+
+def test_a_long_lived_verifier_started_in_a_group_is_ended_with_it(tmp_path: Path) -> None:
+    # The held-out adapter and the uncertain-effect runtime keep a verifier up
+    # across exchanges, so they start it with new_group and end it with end_group.
+    script, pid_file = _parent(tmp_path)
+    proc = subprocess.Popen(
+        [sys.executable, str(script), str(pid_file), "hang"],
+        **boundedrun.new_group({"stdout": subprocess.PIPE}),
+    )
+    assert proc.stdout is not None and proc.stdout.readline().strip() == b"answer"
+    boundedrun.end_group(proc)
+    proc.wait(timeout=10)
+    proc.stdout.close()
+    assert _gone_within(int(pid_file.read_text()), 5)
