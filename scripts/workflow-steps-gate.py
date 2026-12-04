@@ -674,16 +674,21 @@ def expression_equal(left: Any, right: Any) -> bool:
 
 
 def _split_top(expression: str, operator: str) -> list[str]:
-    """Split on an operator outside single-quoted strings."""
+    """Split on an operator outside single-quoted strings and outside parentheses."""
     parts: list[str] = []
-    depth_quote = False
+    in_quote = False
+    depth = 0
     current = ""
     i = 0
     while i < len(expression):
         ch = expression[i]
         if ch == "'":
-            depth_quote = not depth_quote
-        if not depth_quote and expression.startswith(operator, i):
+            in_quote = not in_quote
+        elif not in_quote and ch == "(":
+            depth += 1
+        elif not in_quote and ch == ")":
+            depth -= 1
+        if not in_quote and depth == 0 and expression.startswith(operator, i):
             parts.append(current)
             current = ""
             i += len(operator)
@@ -694,13 +699,55 @@ def _split_top(expression: str, operator: str) -> list[str]:
     return [part.strip() for part in parts]
 
 
+def _outside_quotes(expression: str) -> str:
+    """The expression with every single-quoted string blanked, so its brackets do not count."""
+    return re.sub(r"'(?:[^']|'')*'", lambda m: " " * len(m.group(0)), expression)
+
+
+def _unsupported_syntax(expression: str) -> str:
+    """Why the expression is outside the evaluated subset, or "" when it is inside it.
+
+    A parenthesis that groups is inside it. A function call (a name directly before
+    `(`), an index (`[`), an unbalanced parenthesis and an unterminated string are not.
+    """
+    if expression.count("'") % 2:
+        return "has an unterminated string"
+    bare = _outside_quotes(expression)
+    if "[" in bare:
+        return "calls a function or indexes a value"
+    depth = 0
+    for i, ch in enumerate(bare):
+        if ch == "(":
+            if re.search(r"[A-Za-z0-9_.\-]\s*$", bare[:i]):
+                return "calls a function or indexes a value"
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth < 0:
+                return "has an unbalanced parenthesis"
+    return "has an unbalanced parenthesis" if depth else ""
+
+
+def _grouped(text: str) -> str | None:
+    """The inside of `( ... )` when one pair of parentheses encloses the whole text."""
+    if not (text.startswith("(") and text.endswith(")")):
+        return None
+    bare = _outside_quotes(text)
+    depth = 0
+    for i, ch in enumerate(bare):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0 and i < len(bare) - 1:
+            return None
+    return text[1:-1].strip()
+
+
 class _Evaluator:
     """One expression body, evaluated the way Actions does for the subset used here.
 
     Supported: references, string, number and boolean literals, `==`, `!=`, `!`,
     `&&` and `||` with Actions' short-circuit values (`a || b` is a when a is
-    truthy, else b). A parenthesis or a function call is outside that and is
-    refused by name rather than approximated.
+    truthy, else b), and parentheses that group. A function call or an index is
+    outside that and is refused by name rather than approximated.
     """
 
     def __init__(
@@ -719,14 +766,18 @@ class _Evaluator:
         self.shown = f"${{{{ {expression.strip()} }}}}"
 
     def run(self) -> tuple[Any, str]:
-        if len(_split_top(self.expression, "(")) > 1 or len(_split_top(self.expression, "[")) > 1:
+        unsupported = _unsupported_syntax(self.expression)
+        if unsupported:
             return None, (
-                f"{self.where} {self.shown}, which calls a function or indexes a value; "
-                "this gate evaluates references, literals, ==, !=, !, && and || only "
-                "and will not approximate the rest"
+                f"{self.where} {self.shown}, which {unsupported}; "
+                "this gate evaluates references, literals, ==, !=, !, &&, || and grouping "
+                "parentheses only and will not approximate the rest"
             )
+        return self.disjunction(self.expression)
+
+    def disjunction(self, text: str) -> tuple[Any, str]:
         value: Any = None
-        for part in _split_top(self.expression, "||"):
+        for part in _split_top(text, "||"):
             value, missing = self.conjunction(part)
             if missing or value:
                 return value, missing
@@ -764,6 +815,9 @@ class _Evaluator:
         return (not value if negate else value), missing
 
     def atom(self, text: str) -> tuple[Any, str]:
+        inner = _grouped(text)
+        if inner is not None:
+            return self.disjunction(inner)
         is_literal, value = _literal(text)
         if is_literal:
             return value, ""
@@ -860,16 +914,35 @@ def trigger_excludes(doc: Any, tags: list[str]) -> str:
     )
 
 
-def matrix_combinations(job: Any) -> tuple[list[dict[str, str]], str]:
-    """Expand static axes, exclude first, and apply includes to original rows."""
+def matrix_combinations(
+    job: Any, context: Mapping[str, str] | None = None
+) -> tuple[list[dict[str, str]], str]:
+    """Expand static axes, exclude first, and apply includes to original rows.
+
+    An axis, `include` or `exclude` written as `${{ fromJSON(expr) }}` is expanded
+    when expr resolves in `context` (by default only the local event, so an
+    expression that reads `github.ref` is refused unless the caller passes it).
+    """
+    context = matrix_context(context)
     matrix = ((job or {}).get("strategy") or {}).get("matrix")
     if matrix is None:
         return [{}], ""
+    if isinstance(matrix, str):
+        resolved, reason = fromjson_value(matrix, context)
+        if reason:
+            return [], f"its matrix is the expression {matrix!r}, which is not evaluated: {reason}"
+        matrix = resolved
     if not isinstance(matrix, dict):
-        return [], f"its matrix is the expression {matrix!r}, which is not evaluated"
-    axes, reason = expand_axes(matrix)
+        return [], f"its matrix is {matrix!r}, which is not a mapping"
+    matrix, reason = resolve_matrix(matrix, context)
     if reason:
         return [], reason
+    return expand_matrix(matrix)
+
+
+def expand_matrix(matrix: dict[str, Any]) -> tuple[list[dict[str, str]], str]:
+    """The combinations of a matrix whose axes, include and exclude are all literal."""
+    axes = {k: v for k, v in matrix.items() if k not in ("include", "exclude")}
     if any(
         not isinstance(v, list) or any(isinstance(x, (dict, list)) for x in v)
         for v in axes.values()
@@ -891,29 +964,42 @@ def matrix_combinations(job: Any) -> tuple[list[dict[str, str]], str]:
     return (combos, "") if combos else ([], "its matrix expands to no combination")
 
 
-def expand_axes(matrix: dict[str, Any]) -> tuple[dict[str, Any], str]:
-    """The matrix axes, with any `${{ fromJSON(...) }}` axis expanded."""
-    axes = {k: v for k, v in matrix.items() if k not in ("include", "exclude")}
-    for name, value in list(axes.items()):
+def matrix_context(context: Mapping[str, str] | None) -> dict[str, str]:
+    """The context a matrix expression is read in: the declared local event, at least."""
+    return {"github.event_name": LOCAL_EVENT, **(context or {})}
+
+
+def resolve_matrix(
+    matrix: dict[str, Any], context: Mapping[str, str]
+) -> tuple[dict[str, Any], str]:
+    """The matrix with every `${{ fromJSON(...) }}` axis, include and exclude expanded.
+
+    One resolver for all three, so an include chosen by an expression is read the
+    same way as an axis chosen by one, and none of them is guessed.
+    """
+    resolved = dict(matrix)
+    for name, value in matrix.items():
         if isinstance(value, str):
-            expanded, reason = fromjson_axis(value)
+            expanded, reason = fromjson_value(value, context)
             if reason:
-                return {}, f"matrix axis {name}: {reason}"
-            axes[name] = expanded
-    return axes, ""
+                what = name if name in ("include", "exclude") else f"axis {name}"
+                return {}, f"matrix {what}: {reason}"
+            resolved[name] = expanded
+    return resolved, ""
 
 
-def fromjson_axis(value: str) -> tuple[Any, str]:
-    """Expand an axis `${{ fromJSON(expr) }}` whose expr resolves locally.
+def fromjson_value(value: str, context: Mapping[str, str]) -> tuple[Any, str]:
+    """Expand `${{ fromJSON(expr) }}` whose expr resolves in `context`.
 
-    Only an expression the evaluator can read without another job's outputs
-    is expanded (`inputs.x || '[...]'` on an event with no inputs). Anything
-    else is refused by name rather than guessed.
+    Only an expression the evaluator can read without another job's outputs is
+    expanded: `inputs.x || '[...]'` on an event with no inputs, or a condition on
+    the event and ref choosing between two literals. Anything else is refused by
+    name rather than guessed.
     """
     found = FROMJSON_AXIS.match(value.strip())
     if found is None:
         return None, f"the expression {value!r} is not evaluated"
-    raw, missing = evaluate(found.group(1), {}, None, {"github.event_name": LOCAL_EVENT})
+    raw, missing = evaluate(found.group(1), {}, None, context)
     if missing or not isinstance(raw, str):
         return None, f"fromJSON over {found.group(1)!r} does not resolve locally"
     try:
@@ -944,8 +1030,14 @@ def include_original(original: list[dict[str, str]], entry: dict[str, str], axes
 ONLY_JOBS: list[str] = []
 
 
-def steps_of(doc: Any, path: pathlib.Path) -> Iterator[Step]:
-    """Yield every step, in declaration order, once per matrix combination."""
+def steps_of(
+    doc: Any, path: pathlib.Path, context: Mapping[str, str] | None = None
+) -> Iterator[Step]:
+    """Yield every step, in declaration order, once per matrix combination.
+
+    `context` is what a matrix expression may read; it is the same github.ref the
+    steps are evaluated with, so the matrix and the steps describe one push.
+    """
     jobs = (doc or {}).get("jobs") or {}
     if not jobs:
         sys.exit(f"workflow-steps-gate: {path.name} declares no jobs. Refusing to call it covered.")
@@ -954,7 +1046,7 @@ def steps_of(doc: Any, path: pathlib.Path) -> Iterator[Step]:
         if ONLY_JOBS and not any(job_name == o or job_name.startswith(f"{o}__") for o in ONLY_JOBS):
             continue
         job_dir = default_directory(job) or workflow_dir
-        combos, unexpanded = matrix_combinations(job)
+        combos, unexpanded = matrix_combinations(job, context)
         seen: set[str] = set()
         for index, combo in enumerate(combos or [{}]):
             label = job_name
@@ -1434,12 +1526,22 @@ def main() -> int:
 
 
 def plan(files: list[pathlib.Path]) -> int:
-    planned = 0
+    """Print what a run would do. A job whose matrix does not expand is a fault here too,
+    as it is in a run, so the plan never shows a job the run would refuse as planned."""
+    planned = failed = 0
     not_run: list[str] = []
+    context = {"github.ref": optional_git(REPO, "symbolic-ref", "-q", "HEAD")}
     for path in files:
         doc = load_yaml(path)
         print(f"\n=== {path.name} ===")
-        for step in steps_of(doc, path):
+        blocked: set[str] = set()
+        for step in steps_of(doc, path, context):
+            if step.unexpanded:
+                if step.job not in blocked:
+                    blocked.add(step.job)
+                    failed += 1
+                    print(f"  FAULT  {step.job}  ({step.unexpanded})")
+                continue
             if step.run is not None:
                 planned += 1
                 print(f"  PLAN  {step.label}")
@@ -1451,7 +1553,7 @@ def plan(files: list[pathlib.Path]) -> int:
             else:
                 not_run.append(f"{step.label}  ({local.reason})")
                 print(f"  NOT RUN  {step.label}  ({local.reason})")
-    return summarise("planned", planned, 0, not_run)
+    return summarise("planned", planned, failed, not_run)
 
 
 def step_git_environment(env: Mapping[str, str]) -> dict[str, str]:
@@ -1978,7 +2080,7 @@ def execute_into(
                 selected_tags = git(source.root, "tag", "--points-at", source.head).decode().split()
                 excluded = trigger_excludes(doc, selected_tags)
                 grouped: dict[str, list[Step]] = {}
-                for step in steps_of(doc, path):
+                for step in steps_of(doc, path, {"github.ref": source.ref}):
                     skipped_because = excluded or control_job_reason(path.name, step.job)
                     if skipped_because:
                         reason = f"{step.label}  ({skipped_because})"

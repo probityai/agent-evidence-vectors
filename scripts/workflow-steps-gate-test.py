@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib.util
+import io
 import json
 import os
 import pathlib
@@ -1503,6 +1504,104 @@ def inputs_are_null_on_an_event_that_carries_none() -> None:
     assert combos == [] and reason, (combos, reason)
 
 
+def grouping_parentheses_are_evaluated_and_calls_still_refused() -> None:
+    """A parenthesis that groups is read as Actions reads it; a call or index is refused.
+
+    Every matrix that keeps macOS out of the merge queue is written
+    `fromJSON((a || b && c) && '[...]' || '[...]')`, and five workflows group a
+    concurrency key the same way. The evaluator refused every parenthesis, so those
+    matrices never expanded and the mirror failed the job without running a step.
+    """
+    push = {"github.event_name": "push", "github.ref": "refs/heads/main", "github.sha": "c0"}
+    cases = {
+        "(github.event_name == 'merge_group' || github.event_name == 'push' "
+        "&& github.ref == 'refs/heads/main') && 'small' || 'all'": "small",
+        "!(github.event_name == 'pull_request') && 'yes' || 'no'": "yes",
+        "((github.ref == 'refs/heads/x')) || 'fallback'": "fallback",
+        "github.ref == 'refs/heads/main' && ('(' || ')')": "(",
+        "'a (quoted) paren' == 'a (quoted) paren'": True,
+    }
+    for body, want in cases.items():
+        value, missing = GATE.evaluate(body, {}, None, push)  # type: ignore[attr-defined]
+        assert (value, missing) == (want, ""), (body, value, missing)
+    for body in (
+        "fromJSON('[]')",
+        "contains (github.ref, 'main')",
+        "github.event.commits[0]",
+        "(github.ref == 'x'",
+        "github.ref == 'x')",
+        "'unterminated",
+    ):
+        value, missing = GATE.evaluate(body, {}, None, push)  # type: ignore[attr-defined]
+        assert missing and value is None, (body, value, missing)
+
+
+def a_matrix_include_chosen_by_the_ref_expands_for_that_ref() -> None:
+    """`include: ${{ fromJSON(cond && '[..]' || '[..]') }}` expands in the push's context.
+
+    Without github.ref the expression is refused by name, never guessed; with it,
+    a push to main takes the first list and any other push the second.
+    """
+    job = {
+        "strategy": {
+            "matrix": {
+                "include": "${{ fromJSON((github.event_name == 'merge_group' || "
+                "github.event_name == 'push' && github.ref == 'refs/heads/main') "
+                '&& \'[{"os":"linux"}]\' || \'[{"os":"linux"},{"os":"macos-15"}]\') }}',
+                "exclude": "${{ fromJSON('[]') }}",
+            }
+        }
+    }
+    combinations = GATE.matrix_combinations  # type: ignore[attr-defined]
+    combos, reason = combinations(job)
+    assert combos == [] and "does not resolve locally" in reason, (combos, reason)
+    combos, reason = combinations(job, {"github.ref": "refs/heads/main"})
+    assert (combos, reason) == ([{"os": "linux"}], ""), (combos, reason)
+    combos, reason = combinations(job, {"github.ref": "refs/heads/lane/x"})
+    assert (combos, reason) == ([{"os": "linux"}, {"os": "macos-15"}], ""), (combos, reason)
+    combos, reason = combinations(
+        {"strategy": {"matrix": {"include": "${{ fromJSON(needs.a.outputs.m) }}"}}},
+        {"github.ref": "refs/heads/main"},
+    )
+    assert combos == [] and "include" in reason, (combos, reason)
+
+
+def every_matrix_of_this_repository_expands() -> None:
+    """No job of a real workflow is refused for its matrix, on main or on a branch.
+
+    The class test: a matrix the mirror cannot expand fails its job before a single
+    step runs, and `--list` used to print such a job as planned.
+    """
+    refused = []
+    for path in sorted((HERE.parent / ".github/workflows").glob("*.yml")):
+        doc = GATE.load_yaml(path)  # type: ignore[attr-defined]
+        for name, job in ((doc or {}).get("jobs") or {}).items():
+            for ref in ("refs/heads/main", "refs/heads/lane/x", ""):
+                combos, reason = GATE.matrix_combinations(  # type: ignore[attr-defined]
+                    job, {"github.ref": ref}
+                )
+                if reason or not combos:
+                    refused.append(f"{path.name}:{name} at {ref!r}: {reason}")
+    assert not refused, "\n".join(refused)
+
+
+def the_plan_names_a_job_whose_matrix_does_not_expand() -> None:
+    """`--list` prints a job whose matrix is refused as a fault and exits non-zero."""
+    workflow = (
+        "jobs:\n  j:\n    strategy:\n      matrix:\n"
+        "        include: ${{ fromJSON(needs.a.outputs.m) }}\n"
+        "    steps:\n      - run: echo hi\n"
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        path = pathlib.Path(tmp) / "w.yml"
+        path.write_text(workflow)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = GATE.plan([path])  # type: ignore[attr-defined]
+    assert rc == 1 and "FAULT  j" in out.getvalue(), out.getvalue()
+    assert "PLAN" not in out.getvalue(), out.getvalue()
+
+
 def a_run_block_expression_is_substituted() -> None:
     """`${{ }}` in a run block reaches bash as its value, as on the runner.
 
@@ -2182,6 +2281,19 @@ def main() -> int:
     check(
         "inputs are null on an event that carries none",
         inputs_are_null_on_an_event_that_carries_none,
+    )
+    check(
+        "grouping parentheses are evaluated and calls still refused",
+        grouping_parentheses_are_evaluated_and_calls_still_refused,
+    )
+    check(
+        "a matrix include chosen by the ref expands for that ref",
+        a_matrix_include_chosen_by_the_ref_expands_for_that_ref,
+    )
+    check("every matrix of this repository expands", every_matrix_of_this_repository_expands)
+    check(
+        "the plan names a job whose matrix does not expand",
+        the_plan_names_a_job_whose_matrix_does_not_expand,
     )
     check("a run block expression is substituted", a_run_block_expression_is_substituted)
     check("an unevaluable expression is not run", an_unevaluable_expression_is_not_run)
