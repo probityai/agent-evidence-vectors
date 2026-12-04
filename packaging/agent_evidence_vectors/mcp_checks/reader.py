@@ -429,7 +429,9 @@ def _judge_baseline(
         if _is_failure(c):
             out["expected" if c["id"] in per_check else "unexpected"].append(f"{name}:{c['id']}")
     for check_id in sorted(per_check):
-        emitted = next((c for c in collapsed if c["id"] == check_id and c["status"] != "INFO"), None)
+        emitted = next(
+            (c for c in collapsed if c["id"] == check_id and c["status"] != "INFO"), None
+        )
         if emitted is not None and emitted["status"] == "SUCCESS":
             out["stale"].append(f"{name}:{check_id}")
     return out
@@ -457,7 +459,9 @@ def _judge(
     population = {(r["side"], r["scenario"]) for r in records}
     for side, entries in lists.items():
         result["unmatched"].extend(
-            f"{side}:{s}" + (f":{c}" if c else "") for s, c in entries if (side, s) not in population
+            f"{side}:{s}" + (f":{c}" if c else "")
+            for s, c in entries
+            if (side, s) not in population
         )
     for record in records:
         if record["state"] != "judged":
@@ -486,8 +490,8 @@ def aggregate(
 ) -> dict[str, Any]:
     """Join the result directories to the consumer's population and judge the run."""
     expected = parse_expected(parse_strict(expected_bytes))
-    baseline = None if expected_failures_text is None else parse_expected_failures(
-        expected_failures_text
+    baseline = (
+        None if expected_failures_text is None else parse_expected_failures(expected_failures_text)
     )
     root = Path(results_dir)
     if not root.is_dir():
