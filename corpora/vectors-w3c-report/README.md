@@ -59,14 +59,16 @@ costs one member.
 | Exit status | `0` when the verifier answered. Any other status is `errored` |
 | Last nonempty stdout line | One JSON object on one line; other fields are ignored |
 | `verdict` | `accept`, `reject` or `cannot-tell` |
-| `rejects` | Optional array of the requirement identifiers the report is rejected under |
+| `rejects` | On a `reject`: the requirement identifiers the report is rejected under, as `MANIFEST.json` names them |
 
-Each member is `agree`, `differ`, `cannot-tell` or `errored`, and only `agree`
-passes. A `cannot-tell` is counted on its own: it is neither agreement nor a
-difference. When a reject agrees and names `rejects`, at least one identifier
-has to be one the member expects; a verifier that names none is scored on its
-verdict alone, and `totals.rejectsNamed` shows how many rejects were checked
-that far.
+Each member is `agree`, `differ`, `cannot-tell` or `errored` on its verdict. A
+`cannot-tell` is counted on its own: it is neither agreement nor a difference.
+An agreeing accept passes. An agreeing reject passes only when `rejects` holds
+an identifier the member expects, because section 10 asks for rejection under
+the row the member names. A reader that answers verdicts alone still gets its
+verdict figures in `totals.agree`, `totals.differ` and `totals.cannotTell`;
+its rejects count in `totals.reasonParityMismatch`, and `totals.rejectsNamed`
+shows how many named the row.
 
 The report lists, under `notAttempted`, the members the verifier was not asked
 about and why: the members resting on a proposed requirement, and the Run

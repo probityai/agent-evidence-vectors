@@ -13,6 +13,7 @@ constant, and a green run on it says less than it looks.
 
 Under the v0.1 per-check report contract (corpora/vectors-w3c-report/README.md)
 the argument is a directory, and the answer is the constant verdict with exit 0.
+It names no requirement, so an always-reject control passes no member there.
 
 Under the generic contract (docs/reference/verifier-contract.md) accept is exit
 0 with `{"verdict": "valid"}` and reject is exit 1 with `{"verdict":

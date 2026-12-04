@@ -1564,10 +1564,15 @@ def _ask(command: list[str], directory: str) -> _Reply:
 
 
 def _scored(entry: dict[str, Any], reply: _Reply) -> dict[str, Any]:
-    """The report row for one member: the verdict first, then the row it names."""
+    """The report row for one member: the verdict first, then the row it names.
+
+    Section 10 asks for a rejection under the row the member names, so a reject
+    that names no requirement is not a pass: an unnamed row is not read as the
+    right one.
+    """
     expected = entry["expected"]
     reasons: list[str] = []
-    parity = "not-given"
+    parity = "not-applicable"
     if reply.fault:
         outcome = "errored"
         reasons.append(reply.fault)
@@ -1579,12 +1584,13 @@ def _scored(entry: dict[str, Any], reply: _Reply) -> dict[str, Any]:
         reasons.append(f"{reply.verdict}, where the corpus expects {expected['verdict']}")
     else:
         outcome = "agree"
-        if reply.verdict == "reject" and reply.rejects is not None:
-            parity = "PASS" if set(reply.rejects) & set(expected["rejects"]) else "FAIL"
+        if reply.verdict == "reject":
+            named = reply.rejects or []
+            parity = "PASS" if set(named) & set(expected["rejects"]) else "FAIL"
             if parity == "FAIL":
                 reasons.append(
-                    f"rejects {_list(reply.rejects)}, where the corpus expects "
-                    f"{_list(expected['rejects'])}"
+                    f"rejects under {_list(named) if named else 'no named requirement'}, "
+                    f"where the corpus expects {_list(expected['rejects'])}"
                 )
     return {
         "id": entry["id"],

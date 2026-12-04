@@ -137,11 +137,14 @@ def test_a_reject_naming_the_wrong_requirement_fails_on_the_reason(tmp_path: Pat
     assert totals["agree"] == len(SELECTED)
 
 
-def test_a_verifier_that_names_no_requirement_is_scored_on_its_verdict(tmp_path: Path) -> None:
+def test_a_reject_that_names_no_requirement_is_not_a_pass(tmp_path: Path) -> None:
     done, report, _ = _run(tmp_path, "no-rows")
-    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.returncode == 1, done.stdout + done.stderr
     totals = _totals(report)
-    assert totals["pass"] == len(SELECTED)
+    rejects = sum(1 for e in SELECTED if e["kind"] == "reject")
+    assert totals["agree"] == len(SELECTED)
+    assert totals["fail"] == totals["reasonParityMismatch"] == rejects
+    assert totals["pass"] == len(SELECTED) - rejects
     assert totals["rejectsNamed"] == 0
 
 
