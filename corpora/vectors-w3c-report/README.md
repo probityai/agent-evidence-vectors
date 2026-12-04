@@ -40,11 +40,8 @@ binding, `W3C-R-029`) are in the v0.1 text and are agreed here. What remains:
 ## External-verifier contract
 
 `--verifier` runs your reader of v0.1 over the section 10 selection of this
-corpus:
-
-```sh
-uvx agent-evidence-vectors --corpus vectors-w3c-report --verifier "python3 -I reader.py"
-```
+corpus. With your reader in `reader.py`, run
+`uvx agent-evidence-vectors --corpus vectors-w3c-report --verifier "python3 -I reader.py"`.
 
 In CI, the Action takes the same two inputs as `corpus` and `verifier`.
 
