@@ -5306,8 +5306,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The registry check reads this repository's releases from the GitHub API. Without a
+      # token it is one of 60 anonymous reads an hour shared by every job on the runner's
+      # address, and on 4 December 2026 it was refused with HTTP 403 (run 47375963735).
       - name: manifests, tags, registries and the family lock agree
         uses: probityai/.github/actions/version-pins@bfaca9ac2695e0bb5c669adaf19c7caad19761d3 # main
+        env:
+          GH_TOKEN: ${{ github.token }}
         with:
           command: registry
     needs:
