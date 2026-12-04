@@ -3876,7 +3876,7 @@
         "revision": "draft-gilda-audit-agent-audit-record-05",
         "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
       },
-      "row": "R13 with the root a key set holding one P-256 key and no certificate: the key, its algorithm family and its thumbprint as recorded, and its binding to a party not established, never a pass",
+      "row": "R13 with the root a key set holding one P-256 key and no certificate: the key, its JWK curve P-256 as the algorithm and its thumbprint as recorded, and its binding to a party not established, never a pass",
       "slug": "r25-delegation-root-key-set-without-certificate"
     },
     {
