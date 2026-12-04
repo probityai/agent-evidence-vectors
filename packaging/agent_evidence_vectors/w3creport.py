@@ -1557,7 +1557,10 @@ def _ask(command: list[str], directory: str) -> _Reply:
     except OSError as exc:
         return _Reply(False, False, fault=f"the verifier could not be started: {exc}")
     except subprocess.TimeoutExpired:
-        fault = f"the verifier started and did not exit within {TIMEOUT_S} s"
+        fault = (
+            f"the verifier started and did not finish within {TIMEOUT_S} s: it did not exit, "
+            "or a process it started kept its output open"
+        )
         return _Reply(True, False, fault=fault)
     if proc.returncode != 0:
         return _Reply(True, True, fault=f"exit {proc.returncode}, where an answer exits 0")

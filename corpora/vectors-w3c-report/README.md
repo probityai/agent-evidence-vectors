@@ -51,8 +51,8 @@ The harness runs `<verifier> <directory>` once for each selected member. The
 directory holds that member alone, as `<id>.json`, cut down to `id`, `subject`
 and `resolves`. `expected`, `kind`, `family` and `requirements` are not given.
 A reader that reads a directory therefore runs with no adapter, and a crash
-costs one member. A call that has not exited after 60 seconds is `errored`,
-and its whole process group is ended.
+costs one member. A call that has not finished after 60 seconds, exited with
+its output closed, is `errored`, and its whole process group is ended.
 
 | Channel or field | Contract |
 | --- | --- |
@@ -84,7 +84,7 @@ compared with one made outside this harness.
 
 The exit status is `0` only when every selected member passes, `1` otherwise,
 and `2` when the verifier could not be started. A verifier that started and
-never exited is not reported as unstarted: each such member is `errored`.
+never finished is not reported as unstarted: each such member is `errored`.
 
 A pass says what the verifier answered, not how. The verifier runs in the
 harness's working directory with its environment, and a member's identifier

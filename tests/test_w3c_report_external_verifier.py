@@ -334,7 +334,7 @@ def test_a_timeout_is_reported_as_a_verifier_that_did_not_exit(
     script.write_text("import time\ntime.sleep(30)\n", encoding="utf-8")
     reply = w3creport._ask([sys.executable, str(script)], str(tmp_path))
     assert reply.started and not reply.exited
-    assert "did not exit within 1 s" in reply.fault
+    assert "did not finish within 1 s" in reply.fault
 
 
 def test_numbers_reach_the_verifier_as_the_tokens_they_were_written_as() -> None:
