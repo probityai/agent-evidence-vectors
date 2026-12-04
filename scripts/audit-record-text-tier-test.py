@@ -8,8 +8,13 @@ beside each member group. They are now derived from the published texts vendored
 under the corpus, and a member whose rule no published text states is
 ``proposed``. Revision 04 was published on 19 November 2026 and its Appendix B
 prints all 68 members that were proposed for it, so none is proposed for it now;
-the 25 members of the principal, evaluated-at, deadline-boundary and delegation-root
-binding proposals are proposed for revision 05. This test pins that:
+the 27 members of the principal, evaluated-at, deadline-boundary and delegation-root
+binding proposals are proposed for revision 05. Release v0.39.0 moved the expected
+verdicts of the published members FR2 and PS1b to the proposed freshness boundary
+while keeping their published labels; the published text prints FR2 valid and PS1b
+open, so the generator now holds every published member's verdict to the latest
+published text, and the proposed boundary is tested on bytes of its own (FR28,
+PS1c). This test pins that:
 
 - the row identifiers read from each vendored Appendix B are the ones it prints
   (revision 01 prints CS1 to CS9 and no CS10, revision 02 adds CS10 to CS17,
@@ -21,7 +26,11 @@ binding proposals are proposed for revision 05. This test pins that:
   section member whose revision has no such section, and a section entry that
   names no revision earlier than the Appendix B that first prints the row;
 - the harness refuses a manifest that labels a member with an unpublished
-  revision, or whose textCounts disagree with its members.
+  revision, or whose textCounts disagree with its members;
+- the generator refuses a published member whose declared verdict is not the one
+  the latest published text prints: FR2 declared malformed (the v0.39.0 defect),
+  PS1b settled to one verdict, a set verdict Appendix B prints otherwise, and an
+  open member the text does not name open; a proposed member is not held to it.
 
 Usage: uv run --extra generators python scripts/audit-record-text-tier-test.py
 """
@@ -66,12 +75,12 @@ REV04 = "draft-gilda-audit-agent-audit-record-04"
 # proposed for revision 05 by docs/proposals/audit-record-04-evaluated-at.md.
 REV05 = "draft-gilda-audit-agent-audit-record-05"
 PUBLISHED_TEXT_FINDINGS = 235
-PROPOSED_TEXT_FINDINGS = 25
+PROPOSED_TEXT_FINDINGS = 27
 #: Every proposed member is proposed for revision 05, by the proposal that states its rule.
 PROPOSED_BY_TEXT = collections.Counter(
     {
         (REV05, "docs/proposals/audit-record-04-principal.md"): 16,
-        (REV05, "docs/proposals/audit-record-04-evaluated-at.md"): 7,
+        (REV05, "docs/proposals/audit-record-04-evaluated-at.md"): 9,
         (REV05, "docs/proposals/audit-record-05-deadline-boundary.md"): 1,
         (REV05, "docs/proposals/audit-record-05-delegation-root-binding.md"): 1,
     }
@@ -179,6 +188,38 @@ def _check_generator(gen, failures: list[str]) -> None:
     gen.SECTION_REVISION["X4"] = "03"
     refused("the generator accepted X4 under a Section 4.8 that -03 lacks")
     del gen.SECTION_REVISION["X4"]
+    gen.text_fields(gen.MEMBERS)
+    _check_printed_verdicts(gen, refused, failures)
+
+
+def _check_printed_verdicts(gen, refused, failures: list[str]) -> None:  # type: ignore[no-untyped-def]
+    """Each way a published member's verdict can leave the one its text prints."""
+    by_id = {m["draftId"]: m for m in gen.MEMBERS}
+    mutants = [
+        ("FR2", {"verdict": "malformed", "codes": ["evaluation-inconsistent"]},
+         "FR2 declared malformed, which Appendix B of -04 prints valid (release v0.39.0)"),
+        ("PS1b", {"verdict": "valid", "readings": None},
+         "PS1b settled to valid, which -04 Section 5.4 leaves open"),
+        ("CS54", {"joint": {"verdict": "malformed", "codes": [], "withinLimit": [True, True]}},
+         "CS54's set declared malformed, which Appendix B of -04 prints valid"),
+        ("N2", {"verdict": "valid", "readings": None},
+         "N2 settled to valid, which Appendix B of -04 prints indeterminate"),
+        ("FR13b", {"verdict": None, "readings": [{"verdict": "valid"}, {"verdict": "malformed"}]},
+         "FR13b declared open, which no published text names open"),
+    ]
+    for draft_id, change, note in mutants:
+        saved = {key: by_id[draft_id][key] for key in change}
+        by_id[draft_id].update(change)
+        refused(f"the generator accepted {note}")
+        by_id[draft_id].update(saved)
+    # A proposed member is held to its proposed text by the reader, not to the published one.
+    saved_fr28 = by_id["FR28"]["verdict"]
+    by_id["FR28"]["verdict"] = "valid"
+    try:
+        gen.text_fields(gen.MEMBERS)
+    except SystemExit as exc:
+        failures.append(f"the generator held proposed FR28 to the published text: {exc}")
+    by_id["FR28"]["verdict"] = saved_fr28
     gen.text_fields(gen.MEMBERS)
 
 

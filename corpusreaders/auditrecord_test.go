@@ -118,7 +118,7 @@ func TestAuditRecordDatingRulesAreLoadBearing(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			report, dated := arVerifyRetained(body, manifest.typeFor(v), key, heads, name)
+			report, dated := arVerifyRetained(body, manifest.typeFor(v), key, manifest.textFor(v), heads, name)
 			want := "valid"
 			if v.Expected.Verdict != nil {
 				want = *v.Expected.Verdict
@@ -147,7 +147,7 @@ func TestAuditRecordRulesAreLoadBearing(t *testing.T) {
 	key := manifest.Keys.Observer.PublicKey
 	full := map[string]arReport{}
 	for _, v := range manifest.Vectors {
-		full[v.ID] = arVerify(bodies[v.ID], manifest.typeFor(v), key, "")
+		full[v.ID] = arVerify(bodies[v.ID], manifest.typeFor(v), key, manifest.textFor(v), "")
 	}
 	names := []string{"signature"}
 	for _, rule := range arRules(manifest.PredicateType) {
@@ -158,7 +158,7 @@ func TestAuditRecordRulesAreLoadBearing(t *testing.T) {
 	for _, name := range names {
 		moved := false
 		for _, v := range manifest.Vectors {
-			got := arVerify(bodies[v.ID], manifest.typeFor(v), key, name)
+			got := arVerify(bodies[v.ID], manifest.typeFor(v), key, manifest.textFor(v), name)
 			if v.Kind == "accept" && got.verdict != "valid" {
 				t.Errorf("disabling %s refuses accept member %s", name, v.DraftID)
 			}
@@ -195,17 +195,17 @@ func TestAuditRecordRefusesForeignShapes(t *testing.T) {
 		"garbage statement": []byte(`{"payload":"e30x","payloadType":"application/vnd.in-toto+json","signatures":[]}`),
 	}
 	for name, body := range cases {
-		if got := arVerify(body, manifest.PredicateType, key, ""); got.verdict != "malformed" {
+		if got := arVerify(body, manifest.PredicateType, key, arTextPublished, ""); got.verdict != "malformed" {
 			t.Errorf("%s: expected malformed, got %s", name, got.verdict)
 		}
 	}
-	if got := arVerify(accept, "urn:other", key, ""); got.code != "predicate-type-mismatch" {
+	if got := arVerify(accept, "urn:other", key, arTextPublished, ""); got.code != "predicate-type-mismatch" {
 		t.Errorf("wrong predicate type: got %q", got.code)
 	}
-	if got := arVerify(accept, manifest.PredicateType, "zz", ""); got.code != "signature-invalid" {
+	if got := arVerify(accept, manifest.PredicateType, "zz", arTextPublished, ""); got.code != "signature-invalid" {
 		t.Errorf("unreadable key: got %q", got.code)
 	}
-	if got := arVerify(accept, manifest.PredicateType, key, "signature"); got.verdict != "valid" {
+	if got := arVerify(accept, manifest.PredicateType, key, arTextPublished, "signature"); got.verdict != "valid" {
 		t.Errorf("A1 with the signature rule off: got %s", got.verdict)
 	}
 }
@@ -278,22 +278,15 @@ func TestAuditRecordIssuedAtRule(t *testing.T) {
 	}
 }
 
-// arFailingDraftIDs judges the corpus and returns the identifier of every
-// member with a finding, in manifest order.
+// arFailingDraftIDs judges the corpus, every member under its own text, and
+// returns the identifier of every member with a finding, in manifest order.
 func arFailingDraftIDs(t *testing.T) []string {
-	t.Helper()
-	return arFailingWith(t, func(arVector) bool { return false })
-}
-
-// arFailingWith is arFailingDraftIDs with the proposed members whose verdict is
-// scored named by scoreProposed.
-func arFailingWith(t *testing.T, scoreProposed func(arVector) bool) []string {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join(arCorpusDir, ManifestName))
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := arJudge(arCorpusDir, raw, scoreProposed)
+	result, err := arJudge(arCorpusDir, raw)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -344,7 +337,8 @@ func TestAuditRecordClosedSetsAreForced(t *testing.T) {
 }
 
 // TestAuditRecordFreshness pins the Section 5.4 sentences one at a time: an age
-// one second less than maxAge is fresh and an age equal to it is stale, an input
+// one second less than maxAge is fresh, an age equal to it is fresh under the
+// published text and stale under the proposed text (atBound), an input
 // never held is unavailable, a lastResult up to the skew tolerance after the
 // reference time is fresh and one second past it is malformed, and maxAge is a
 // non-negative integer.
@@ -357,26 +351,33 @@ func TestAuditRecordFreshness(t *testing.T) {
 		last        string
 		maxAge      int64
 		unavailable bool
+		atBound     bool
 		code        string
 	}{
-		{"2026-09-19T10:04:03Z", 3600, false, ""},
-		{"2026-09-19T10:04:02Z", 3600, true, ""},
-		{"2026-09-19T11:04:02Z", 0, true, ""},
-		{arNeverHeld, 3600, true, ""},
-		{"2026-09-19T11:09:02Z", 0, false, ""},
-		{"2026-09-19T11:09:03Z", 3600, false, "evaluation-result-after-decision"},
-		{"2026-09-19T10:00:00Z", math.MaxInt64, false, ""},
-		{"yesterday", 3600, false, "timestamp-malformed"},
+		{"2026-09-19T10:04:03Z", 3600, false, false, ""},
+		{"2026-09-19T10:04:02Z", 3600, true, true, ""},
+		{"2026-09-19T11:04:02Z", 0, true, true, ""},
+		{arNeverHeld, 3600, true, false, ""},
+		{"2026-09-19T11:09:02Z", 0, false, false, ""},
+		{"2026-09-19T11:09:03Z", 3600, false, false, "evaluation-result-after-decision"},
+		{"2026-09-19T10:00:00Z", math.MaxInt64, false, false, ""},
+		{"yesterday", 3600, false, false, "timestamp-malformed"},
 	}
-	for _, c := range cases {
-		got, err := arEntryUnavailable(map[string]any{"lastResult": c.last}, c.maxAge, reportedAt)
-		code := ""
-		if err != nil {
-			code = err.Error()
-		}
-		if got != c.unavailable || code != c.code {
-			t.Errorf("lastResult %s, maxAge %d: got (%v, %q), want (%v, %q)",
-				c.last, c.maxAge, got, code, c.unavailable, c.code)
+	for _, text := range []string{arTextProposed05, arTextPublished} {
+		for _, c := range cases {
+			want := c.unavailable
+			if c.atBound && text == arTextPublished {
+				want = false
+			}
+			got, err := arEntryUnavailable(map[string]any{"lastResult": c.last}, c.maxAge, reportedAt, text)
+			code := ""
+			if err != nil {
+				code = err.Error()
+			}
+			if got != want || code != c.code {
+				t.Errorf("%s: lastResult %s, maxAge %d: got (%v, %q), want (%v, %q)",
+					text, c.last, c.maxAge, got, code, want, c.code)
+			}
 		}
 	}
 	for _, c := range []struct {
@@ -392,53 +393,46 @@ func TestAuditRecordFreshness(t *testing.T) {
 	}
 }
 
-// arAgreeingProposed is the proposed members this reader, unweakened, already
-// reads as declared. A weakening that moves one of them shows the reading it
-// removed is load bearing; a proposed member the reader differs on from the
-// start cannot show a weakening, only the difference it was proposed to settle.
-func arAgreeingProposed(t *testing.T) func(arVector) bool {
-	t.Helper()
-	differs := map[string]bool{}
-	for _, id := range arFailingWith(t, arVector.proposed) {
-		differs[id] = true
-	}
-	return func(v arVector) bool { return v.proposed() && !differs[v.DraftID] }
-}
-
-// TestAuditRecordProposedMembersScoreOnTheirOwnBytes: Judge leaves a proposed
-// member's verdict unscored, and the weakening helper scores exactly the
-// proposed members this reader already agrees with.
-func TestAuditRecordProposedMembersScoreOnTheirOwnBytes(t *testing.T) {
+// TestAuditRecordMembersScoreUnderTheirOwnText: Judge scores every member,
+// published and proposed, under the text it is labelled with, and the corpus
+// judges clean; read under the published text alone, it is the proposed members
+// that differ, never a published one.
+func TestAuditRecordMembersScoreUnderTheirOwnText(t *testing.T) {
 	manifest, _ := arLoad(t)
-	var proposed []string
+	proposed := map[string]bool{}
 	for _, v := range manifest.Vectors {
 		if v.proposed() {
-			proposed = append(proposed, v.DraftID)
+			proposed[v.DraftID] = true
 		}
 	}
 	if len(proposed) == 0 {
 		t.Fatal("the corpus carries no proposed member, so this case proves nothing")
 	}
 	if got := arFailingDraftIDs(t); len(got) != 0 {
-		t.Fatalf("Judge scored a proposed member's verdict or a published member fails: %v", got)
+		t.Fatalf("a member fails under its own text: %v", got)
 	}
-	agree := arAgreeingProposed(t)
-	if got := arFailingWith(t, agree); len(got) != 0 {
-		t.Fatalf("a proposed member the reader agrees with fails when scored: %v", got)
-	}
-	differs := arFailingWith(t, arVector.proposed)
-	for _, id := range differs {
-		if !arContains(proposed, id) {
-			t.Errorf("%s fails with every proposed member scored, and it is not proposed", id)
+	key := manifest.Keys.Observer.PublicKey
+	for _, v := range manifest.Vectors {
+		if v.Expected.Set != nil || v.Expected.Dating != nil || v.Kind == "indeterminate" {
+			continue
+		}
+		body, err := readIn(arCorpusDir, v.File)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := arVerify(body, manifest.typeFor(v), key, arTextPublished, "")
+		if v.Expected.Verdict != nil && got.verdict != *v.Expected.Verdict && !proposed[v.DraftID] {
+			t.Errorf("%s is published and the published text gives %s", v.DraftID, got.verdict)
 		}
 	}
 }
 
-// TestAuditRecordReferenceTime pins the reference time of revision 04:
+// TestAuditRecordReferenceTime pins the reference time of the proposed text:
 // decision.reportedAt when no evaluatedAt is carried, decision.evaluatedAt when
 // one is, an evaluatedAt up to the skew tolerance after reportedAt accepted and
 // one second past it malformed, and an evaluatedAt that is not a date-time
-// malformed.
+// malformed. Under the published text it is decision.reportedAt whatever the
+// record carries.
 func TestAuditRecordReferenceTime(t *testing.T) {
 	const reportedAt = "2026-09-19T11:04:02Z"
 	cases := []struct {
@@ -458,7 +452,11 @@ func TestAuditRecordReferenceTime(t *testing.T) {
 		if c.evaluatedAt != nil {
 			decision["evaluatedAt"] = c.evaluatedAt
 		}
-		got, err := arReferenceTime(map[string]any{"decision": decision})
+		published, err := arReferenceTime(map[string]any{"decision": decision}, arTextPublished)
+		if err != nil || published.Format(time.RFC3339) != reportedAt {
+			t.Errorf("evaluatedAt %v under the published text: %v %v, want %s", c.evaluatedAt, published, err, reportedAt)
+		}
+		got, err := arReferenceTime(map[string]any{"decision": decision}, arTextProposed05)
 		code := ""
 		if err != nil {
 			code = err.Error()
