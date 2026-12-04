@@ -416,14 +416,14 @@ FRESHNESS_CODES = {
 
 
 def _text_options(member: dict) -> dict:
-    """The rule set's ``text`` option for one corpus member: the text it is labelled with."""
+    """The rule set's ``text`` option for one corpus member: the text it is labeled with."""
     if "proposed" in member:
         return {"text": "draft-gilda-audit-agent-audit-record-05-proposed"}
     return {"text": "draft-gilda-audit-agent-audit-record-04"}
 
 
 def test_audit_freshness_agrees_with_the_audit_record_corpus():
-    """Every FR member of the signed corpus, under the text it is labelled with: a valid one is
+    """Every FR member of the signed corpus, under the text it is labeled with: a valid one is
     admitted, and one refused for a code this rule set decides is refused for the same code."""
     manifest = json.loads((AUDIT_CORPUS / "MANIFEST.json").read_text())
     rule_set = rules.get("audit-freshness")
