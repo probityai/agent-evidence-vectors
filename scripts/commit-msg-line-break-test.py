@@ -145,7 +145,11 @@ class EveryRuleReadsTheWholeLine(unittest.TestCase):
                 self.assertTrue(has(errors, "forbidden audit identifier: 'CR-9'"), errors)
 
     def test_a_last_line_of_one_separator_is_not_blank(self) -> None:
+        # Not a lone CR: before the final newline it is a CRLF ending, which git's
+        # cleanup strips, so that line is blank. A CR inside a line is the body case.
         for sep, name, hook in self.each():
+            if sep == "\r":
+                continue
             with self.subTest(hook=hook.__name__, character=name):
                 errors = hook.lint(f"fix: tidy the runner\n\n{sep}\n")
                 self.assertTrue(has(errors, f"line 3: control or separator character {name}"),

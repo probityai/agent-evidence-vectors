@@ -4,13 +4,14 @@
 Each mutant undoes one part of the fix in one file, runs the suite that guards
 that part, and must see it fail, naming the test that went red. The `base`
 mode runs the same suites against the files as they were before the fix (a
-commit named on the command line) and must see them fail too. Files are
+directory holding them at their repository paths, written with `git show
+<rev>:<path>`, so the run needs no history) and must see them fail too. Files are
 mutated in place and restored in a `finally`, so run this in a clean checkout:
 it refuses to start when a file it would touch has uncommitted changes.
 
 Usage:
     python3 scripts/commit-msg-line-break-mutants.py            every mutant
-    python3 scripts/commit-msg-line-break-mutants.py --base REV  the pre-fix files
+    python3 scripts/commit-msg-line-break-mutants.py --base DIR  the pre-fix files
 
 Exit 0 when every mutant (or the base) is caught; 1 when any survives.
 """
@@ -163,8 +164,8 @@ def mutants() -> int:
     return 1 if survived else 0
 
 
-def base(revision: str) -> int:
-    """The suites against the pre-fix hook copies and scanners."""
+def base(directory: Path) -> int:
+    """The suites against the pre-fix copies held in `directory`."""
     hooks = [HOOK, f"packages/vocabulary/{HOOK}", f"packages/admission/{HOOK}"]
     caught = 0
     with tempfile.TemporaryDirectory() as raw:
@@ -172,18 +173,16 @@ def base(revision: str) -> int:
         for index, hook in enumerate(hooks):
             target = Path(raw) / str(index) / "commit-msg"
             target.parent.mkdir()
-            target.write_bytes(subprocess.run(["git", "show", f"{revision}:{hook}"], cwd=ROOT,
-                                              capture_output=True, check=True).stdout)
+            target.write_bytes((directory / hook).read_bytes())
             paths.append(str(target))
         env = {**os.environ, "COMMIT_MSG_HOOKS": os.pathsep.join(paths)}
         status, output = run(LINE_TEST, ".", env)
         caught += status != 0
-        print(f"base hooks at {revision}: exit {status}; red: {red_tests(output)}")
+        print(f"base hooks from {directory}: exit {status}; red: {red_tests(output)}")
     for prefix in ("", "packages/vocabulary/", "packages/admission/"):
         path = ROOT / f"{prefix}{SCAN}"
         original = path.read_bytes()
-        path.write_bytes(subprocess.run(["git", "show", f"{revision}:{prefix}{SCAN}"], cwd=ROOT,
-                                        capture_output=True, check=True).stdout)
+        path.write_bytes((directory / f"{prefix}{SCAN}").read_bytes())
         try:
             status, output = run(SCAN_TEST, prefix or ".", dict(os.environ))
         finally:
@@ -196,7 +195,8 @@ def base(revision: str) -> int:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
-    parser.add_argument("--base", metavar="REV", help="run the suites on the pre-fix files")
+    parser.add_argument("--base", metavar="DIR", type=Path,
+                        help="run the suites on the pre-fix files held in DIR")
     args = parser.parse_args(argv[1:])
     touched = [m.path for m in MUTANTS]
     dirty = subprocess.run(["git", "status", "--porcelain", "--", *touched], cwd=ROOT,
