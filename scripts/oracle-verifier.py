@@ -347,10 +347,15 @@ def main(argv: list[str]) -> int:
     if len(args) != 1:
         print("usage: oracle-verifier.py <member-file>", file=sys.stderr)
         return 2
-    suite_dir, manifest = find_manifest(args[0])
+    return one_member(args[0])
+
+
+def one_member(path: str) -> int:
+    """Answer the harness about one member file, by what the environment hands over."""
+    suite_dir, manifest = find_manifest(path)
     if os.environ.get("AEE_CONSUMER_POLICY"):
-        return admission(manifest, args[0], os.environ["AEE_CONSUMER_POLICY"])
-    row = member_for_file(manifest, args[0])
+        return admission(manifest, path, os.environ["AEE_CONSUMER_POLICY"])
+    row = member_for_file(manifest, path)
     if os.environ.get("AEV_RECEIPT_JWKS"):
         # Several receipt members share one receipt file and differ only in the
         # context the harness hands over, whose file is named for the member.
