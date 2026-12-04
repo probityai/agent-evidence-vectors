@@ -9,7 +9,7 @@
     "total": 262
   },
   "anchor": {
-    "kind": "digest-list-line",
+    "kind": "signed-digest-list",
     "manifest": "vectors-agent-audit-record/MANIFEST.json",
     "reference": {
       "path": "release/CORPUS-DIGESTS.txt",
@@ -19,6 +19,13 @@
     "routine-file": "corpora/vectors-agent-audit-record/digest.py",
     "serialization": "corpus-routine",
     "sha256": "e0c6dffd46a75da2b3798220705dfb09ffa9be7f0616c32e76173fa4d3555a88",
+    "signature": {
+      "key": "release/cosign.pub",
+      "key-sha256": "15fccb1635dd1d9333146cb389f26fa3c3b9213aeed1da945ea1f51a2dc1be84",
+      "path": "release/CORPUS-DIGESTS.txt.sig",
+      "scheme": "ed25519",
+      "serialization": "bytes"
+    },
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -92,7 +99,7 @@
       },
       "path": "corpora/vectors-agent-audit-record/README.md",
       "serialization": "bytes",
-      "sha256": "67e7dbf5c0b1b4e946d498ffd5bb4538f381e41ba2d8b2a1ea79f0f09abb35dd"
+      "sha256": "393e081c89497697cfdab076650839fcf2b454ab6c1ccc6a92443ce562594586"
     },
     {
       "consumed": "unconsumed",
@@ -2815,7 +2822,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "4e276b664ccdb93fef7550cee173abc52319b415e37ba9f55dad1e0f3e980ccc"
+    "sha256": "0fb07c63f7ba220060fd5689634cd301d7c363992f92d99af1fb40ffa95d525f"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -6670,7 +6677,6 @@
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
-      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
       "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
     ]
   },
