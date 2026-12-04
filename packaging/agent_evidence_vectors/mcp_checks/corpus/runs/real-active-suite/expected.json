@@ -1,0 +1,146 @@
+{
+  "schema": "mcp-conformance-expected/v1",
+  "suite": {
+    "package": "@modelcontextprotocol/conformance",
+    "revision": "49103de6ed70804e940637bf3e9e29e4a3f54e64"
+  },
+  "scenarios": [
+    {
+      "side": "server",
+      "scenario": "completion-complete"
+    },
+    {
+      "side": "server",
+      "scenario": "dns-rebinding-protection"
+    },
+    {
+      "side": "server",
+      "scenario": "elicitation-sep1034-defaults"
+    },
+    {
+      "side": "server",
+      "scenario": "elicitation-sep1330-enums"
+    },
+    {
+      "side": "server",
+      "scenario": "input-required-result-request-state",
+      "required_check_ids": [
+        "sep-2322-request-state-incomplete",
+        "sep-2322-request-state-complete",
+        "wire-schema-valid"
+      ]
+    },
+    {
+      "side": "server",
+      "scenario": "input-required-result-result-type",
+      "required_check_ids": [
+        "sep-2322-result-type-included",
+        "wire-schema-valid"
+      ]
+    },
+    {
+      "side": "server",
+      "scenario": "logging-set-level"
+    },
+    {
+      "side": "server",
+      "scenario": "ping"
+    },
+    {
+      "side": "server",
+      "scenario": "prompts-get-embedded-resource"
+    },
+    {
+      "side": "server",
+      "scenario": "prompts-get-simple"
+    },
+    {
+      "side": "server",
+      "scenario": "prompts-get-with-args"
+    },
+    {
+      "side": "server",
+      "scenario": "prompts-get-with-image"
+    },
+    {
+      "side": "server",
+      "scenario": "prompts-list"
+    },
+    {
+      "side": "server",
+      "scenario": "resources-list"
+    },
+    {
+      "side": "server",
+      "scenario": "resources-read-binary"
+    },
+    {
+      "side": "server",
+      "scenario": "resources-read-text"
+    },
+    {
+      "side": "server",
+      "scenario": "resources-subscribe"
+    },
+    {
+      "side": "server",
+      "scenario": "resources-templates-read"
+    },
+    {
+      "side": "server",
+      "scenario": "resources-unsubscribe"
+    },
+    {
+      "side": "server",
+      "scenario": "server-initialize"
+    },
+    {
+      "side": "server",
+      "scenario": "server-sse-multiple-streams"
+    },
+    {
+      "side": "server",
+      "scenario": "tools-call-audio"
+    },
+    {
+      "side": "server",
+      "scenario": "tools-call-elicitation"
+    },
+    {
+      "side": "server",
+      "scenario": "tools-call-embedded-resource"
+    },
+    {
+      "side": "server",
+      "scenario": "tools-call-error"
+    },
+    {
+      "side": "server",
+      "scenario": "tools-call-image"
+    },
+    {
+      "side": "server",
+      "scenario": "tools-call-mixed-content"
+    },
+    {
+      "side": "server",
+      "scenario": "tools-call-sampling"
+    },
+    {
+      "side": "server",
+      "scenario": "tools-call-simple-text"
+    },
+    {
+      "side": "server",
+      "scenario": "tools-call-with-logging"
+    },
+    {
+      "side": "server",
+      "scenario": "tools-call-with-progress"
+    },
+    {
+      "side": "server",
+      "scenario": "tools-list"
+    }
+  ]
+}

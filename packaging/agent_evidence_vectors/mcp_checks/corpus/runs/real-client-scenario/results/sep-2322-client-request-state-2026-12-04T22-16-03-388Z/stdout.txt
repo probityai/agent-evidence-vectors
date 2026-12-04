@@ -1,0 +1,11 @@
+Available tools: [
+  'test_mrtr_echo_state',
+  'test_mrtr_no_state',
+  'test_mrtr_unrelated',
+  'test_mrtr_no_result_type'
+]
+test_mrtr_unrelated: called without MRTR state (isolation check)
+test_mrtr_echo_state: MRTR flow completed
+test_mrtr_no_state: MRTR flow completed
+test_mrtr_no_result_type: result has no resultType, treating as complete
+MRTR client scenario completed

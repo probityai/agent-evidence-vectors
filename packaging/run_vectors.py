@@ -6064,6 +6064,11 @@ def main() -> int:
         from agent_evidence_vectors.eval_result.run import main as evalresult_main
 
         return evalresult_main(sys.argv[2:])
+    if len(sys.argv) > 1 and sys.argv[1] == "mcpchecks":
+        # The MCP conformance suite's raw checks.json files, aggregated into one run record.
+        from agent_evidence_vectors.mcp_checks.run import main as mcpchecks_main
+
+        return mcpchecks_main(sys.argv[2:])
     if len(sys.argv) > 1 and sys.argv[1] == "runtime":
         # Drive a runtime, rather than a verifier, through a corpus that defines
         # a runtime contract: today the uncertain-effect scenarios.

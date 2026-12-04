@@ -1,0 +1,43 @@
+[
+  {
+    "id": "tools-call-sampling",
+    "name": "ToolsCallSampling",
+    "description": "Tool requests LLM sampling from client",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.022Z",
+    "specReferences": [
+      {
+        "id": "MCP-Sampling",
+        "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/utilities/sampling"
+      }
+    ],
+    "details": {
+      "samplingRequested": true,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Sampling not supported or error: [\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"sampling/createMessage\"\n    ],\n    \"path\": [\n      \"method\"\n    ],\n    \"message\": \"Invalid input: expected \\\"sampling/createMessage\\\"\"\n  }\n]"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "wire-schema-valid",
+    "name": "WireSchemaValid",
+    "description": "Every JSON-RPC message the implementation sent is valid per the spec JSON schema for the negotiated spec version",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.022Z",
+    "specReferences": [
+      {
+        "id": "MCP-Schema",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-11-25/schema.json"
+      }
+    ],
+    "details": {
+      "messagesValidated": 7,
+      "violations": []
+    }
+  }
+]

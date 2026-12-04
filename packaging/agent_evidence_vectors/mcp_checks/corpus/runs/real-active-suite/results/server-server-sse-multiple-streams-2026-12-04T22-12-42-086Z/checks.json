@@ -1,0 +1,73 @@
+[
+  {
+    "id": "server-accepts-multiple-post-streams",
+    "name": "ServerAcceptsMultiplePostStreams",
+    "description": "Server allows multiple concurrent POST requests (each may return SSE or JSON)",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.098Z",
+    "specReferences": [
+      {
+        "id": "SEP-1699",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1699"
+      }
+    ],
+    "details": {
+      "numStreamsAttempted": 3,
+      "numStreamsAccepted": 3,
+      "numSseStreams": 3,
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "contentTypes": [
+        "text/event-stream",
+        "text/event-stream",
+        "text/event-stream"
+      ]
+    }
+  },
+  {
+    "id": "server-sse-streams-functional",
+    "name": "ServerSSEStreamsFunctional",
+    "description": "Multiple POST SSE streams should be functional",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T22:12:42.099Z",
+    "specReferences": [
+      {
+        "id": "SEP-1699",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1699"
+      }
+    ],
+    "details": {
+      "numSseStreams": 3,
+      "functionalSseStreams": 3,
+      "results": [
+        {
+          "index": 0,
+          "type": "sse",
+          "event": {
+            "id": "bc5f9df5-4646-4e33-82fe-93eb2d9f096e::1796422362094_48618e1e-1bf0-46db-a3cc-719fa1a843d0",
+            "data": ""
+          }
+        },
+        {
+          "index": 1,
+          "type": "sse",
+          "event": {
+            "id": "63f7c02a-697a-4cbd-8ec0-f0634e6641bc::1796422362096_75643642-1a17-4473-a1d6-814403c1afc6",
+            "data": ""
+          }
+        },
+        {
+          "index": 2,
+          "type": "sse",
+          "event": {
+            "id": "b1199f67-04e6-43bb-b9d0-37284cb30c16::1796422362097_aa9a7c57-5d76-41e2-830c-07b847a4249d",
+            "data": ""
+          }
+        }
+      ]
+    }
+  }
+]
