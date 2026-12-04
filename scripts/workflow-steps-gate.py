@@ -31,6 +31,7 @@ import hashlib
 import json
 import os
 import pathlib
+import platform
 import re
 import shlex
 import shutil
@@ -50,6 +51,7 @@ from _branch_authority import (  # noqa: E402
     capture_authority,
     frozen_refs,
     git_environment,
+    packet_authority,
     require_frozen_commit,
     require_packet,
 )
@@ -608,6 +610,10 @@ class Step(NamedTuple):
 
     matrix: dict[str, str] = {}
     unexpanded: str = ""
+    # The job's `runs-on` in this leg: the label with every `${{ matrix.k }}` read from
+    # the leg, or "" when it does not resolve to one label (`runner_problem` says why).
+    runner: str = ""
+    runner_problem: str = ""
 
     @property
     def label(self) -> str:
@@ -977,6 +983,83 @@ def fromjson_value(value: str, context: Mapping[str, str]) -> tuple[Any, str]:
     return parsed, ""
 
 
+def main_push_context(default_branch: str) -> dict[str, str]:
+    """The one context every matrix is expanded in: the push to the default branch.
+
+    A change lands as that push, and the merge queue runs the same legs. Reading a matrix
+    with the local checkout's ref instead planned legs neither of them runs: a lane branch
+    or a detached HEAD took the macOS branch of every `fromJSON(queue && '[..]' || '[..]')`.
+    Step expressions still read the local checkout (`Source.context`).
+    """
+    if not default_branch:
+        raise ValueError("the default branch is not read, so no matrix can be expanded")
+    return {"github.event_name": "push", "github.ref": f"refs/heads/{default_branch}"}
+
+
+MATRIX_REFERENCE = re.compile(r"\$\{\{\s*matrix\.([\w-]+)\s*\}\}")
+
+
+def resolve_runner(runs_on: Any, combo: Mapping[str, str]) -> tuple[str, str]:
+    """(the label one leg runs on, "") or ("", why it does not resolve to one label)."""
+    if runs_on is None:
+        return "", "the job names no runs-on"
+    if not isinstance(runs_on, str):
+        return "", f"runs-on {runs_on!r} is a list or a group, which no host here matches"
+    missing = [m.group(1) for m in MATRIX_REFERENCE.finditer(runs_on) if m.group(1) not in combo]
+    if missing:
+        return "", f"runs-on {runs_on!r} reads matrix.{missing[0]}, which this leg does not set"
+    label = MATRIX_REFERENCE.sub(lambda m: str(combo[m.group(1)]), runs_on).strip()
+    if "${{" in label or not label:
+        return "", f"runs-on {runs_on!r} is an expression the mirror does not resolve"
+    return label, ""
+
+
+def runner_class(label: str) -> tuple[str, str] | None:
+    """(OS, architecture) of a GitHub-hosted runner label, or None for any other label."""
+    name = label.strip().lower()
+    if name.startswith("ubuntu-"):
+        return ("Linux", "arm64" if name.endswith("-arm") else "x64")
+    if name.startswith("macos-"):
+        return ("macOS", "x64" if "-intel" in name else "arm64")
+    if name.startswith("windows-"):
+        return ("Windows", "arm64" if name.endswith("-arm") else "x64")
+    return None
+
+
+def host_class() -> tuple[str, str] | None:
+    """(OS, architecture) of this host, in runner_class's terms, or None when unknown."""
+    system = {"linux": "Linux", "darwin": "macOS", "win32": "Windows"}.get(sys.platform)
+    machine = {"x86_64": "x64", "amd64": "x64", "aarch64": "arm64", "arm64": "arm64"}.get(
+        platform.machine().lower()
+    )
+    return (system, machine) if system and machine else None
+
+
+def other_host_reason(step: Step) -> str:
+    """Why a leg is NOT RUN here because its runner is another OS or architecture, or "".
+
+    A run on this host proves nothing for a leg of another OS or architecture, and a leg
+    whose runner is not a known GitHub-hosted label is not matched to any host.
+    """
+    if step.runner_problem:
+        return f"{step.runner_problem}; a run here proves nothing for its runner"
+    wanted = runner_class(step.runner)
+    here = host_class()
+    if wanted is None:
+        return f"runs on {step.runner}, which is not a GitHub-hosted label this mirror classifies"
+    if here is None:
+        return (
+            f"runs on {step.runner} ({' '.join(wanted)}), and this host "
+            f"({sys.platform} {platform.machine()}) is not a runner class this mirror knows"
+        )
+    if wanted != here:
+        return (
+            f"runs on {step.runner} ({' '.join(wanted)}), and this host is {' '.join(here)}: "
+            "a run here proves nothing for that runner"
+        )
+    return ""
+
+
 # Set by --only when it names a job of ci.yml: steps_of yields only that job's steps.
 ONLY_JOBS: list[str] = []
 
@@ -986,8 +1069,9 @@ def steps_of(
 ) -> Iterator[Step]:
     """Yield every step, in declaration order, once per matrix combination.
 
-    `context` is what a matrix expression may read; it is the same github.ref the
-    steps are evaluated with, so the matrix and the steps describe one push.
+    `context` is what a matrix expression may read. The plan and the run pass
+    main_push_context, so the legs are the ones the push to the default branch runs,
+    whatever the local checkout's ref is. Each step carries its leg's resolved runner.
     """
     jobs = (doc or {}).get("jobs") or {}
     if not jobs:
@@ -1006,6 +1090,7 @@ def steps_of(
             if label in seen:
                 label += f" [combination {index}]"
             seen.add(label)
+            runner, runner_problem = resolve_runner(job.get("runs-on"), combo)
             for i, step in enumerate(job.get("steps") or []):
                 name = step.get("name") or f"step {i}"
                 yield Step(
@@ -1026,6 +1111,8 @@ def steps_of(
                     condition=str(step.get("if") or ""),
                     matrix=combo,
                     unexpanded=unexpanded,
+                    runner=runner,
+                    runner_problem=runner_problem,
                 )
 
 
@@ -1462,7 +1549,15 @@ def main() -> int:
         )
 
     if args.list:
-        return plan(files)
+        if args.branch_authority:
+            return plan(files, decode_json(args.branch_authority.read_bytes()))
+        with tempfile.TemporaryDirectory(prefix="aee-workflow-plan-") as scratch:
+            try:
+                packet = capture_authority(REPO, pathlib.Path(scratch) / "branch-authority")
+            except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+                print(f"FAULT: the branch authority was not read ({exc}); nothing was planned")
+                return 1
+            return plan(files, packet)
 
     # One mirror at a time. This runs the repository's real workflow steps, some
     # of which are heavyweight parallel campaigns, so two mirrors do not finish
@@ -1476,12 +1571,20 @@ def main() -> int:
         return execute(files, args.evidence_dir, authority)
 
 
-def plan(files: list[pathlib.Path]) -> int:
+def plan(files: list[pathlib.Path], branch_authority: dict[str, Any]) -> int:
     """Print what a run would do. A job whose matrix does not expand is a fault here too,
-    as it is in a run, so the plan never shows a job the run would refuse as planned."""
+    as it is in a run, so the plan never shows a job the run would refuse as planned.
+
+    Matrices are expanded as the push to the default branch the packet names, as in a run;
+    a packet that does not give the default branch is a FAULT, never a guess. A leg for
+    another OS or architecture than this host is NOT RUN, as in a run."""
     planned = failed = 0
     not_run: list[str] = []
-    context = {"github.ref": optional_git(REPO, "symbolic-ref", "-q", "HEAD")}
+    try:
+        context = main_push_context(packet_authority(branch_authority)["default_branch"])
+    except (KeyError, TypeError, ValueError) as exc:
+        print(f"FAULT: the default branch is not read from the branch authority ({exc})")
+        return summarise("planned", planned, 1, not_run)
     for path in files:
         doc = load_yaml(path)
         print(f"\n=== {path.name} ===")
@@ -1492,6 +1595,11 @@ def plan(files: list[pathlib.Path]) -> int:
                     blocked.add(step.job)
                     failed += 1
                     print(f"  FAULT  {step.job}  ({step.unexpanded})")
+                continue
+            elsewhere = other_host_reason(step)
+            if elsewhere:
+                not_run.append(f"{step.label}  ({elsewhere})")
+                print(f"  NOT RUN  {step.label}  ({elsewhere})")
                 continue
             if step.run is not None:
                 planned += 1
@@ -2031,8 +2139,12 @@ def execute_into(
                 selected_tags = git(source.root, "tag", "--points-at", source.head).decode().split()
                 excluded = trigger_excludes(doc, selected_tags)
                 grouped: dict[str, list[Step]] = {}
-                for step in steps_of(doc, path, {"github.ref": source.ref}):
-                    skipped_because = excluded or control_job_reason(path.name, step.job)
+                for step in steps_of(doc, path, main_push_context(source.default_branch)):
+                    skipped_because = (
+                        excluded
+                        or control_job_reason(path.name, step.job)
+                        or (not step.unexpanded and other_host_reason(step))
+                    )
                     if skipped_because:
                         reason = f"{step.label}  ({skipped_because})"
                         not_run.append(reason)
