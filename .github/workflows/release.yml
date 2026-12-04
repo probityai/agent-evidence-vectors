@@ -925,6 +925,13 @@ jobs:
     if: needs.resolve.outputs.registry != 'none' && (needs.resolve.outputs.prefix == 'jcs-admit-py')
     uses: ./.github/workflows/jcs-admit-python-build.yml
 
+  # Every wheel built above, installed alone on its own platform and run against the whole
+  # suite, before anything is published: the merge queue and main pushes build no macOS wheel.
+  test-jcs-admit-python:
+    needs: [resolve, build-jcs-admit-python]
+    if: needs.resolve.outputs.registry != 'none' && (needs.resolve.outputs.prefix == 'jcs-admit-py')
+    uses: ./.github/workflows/jcs-admit-python-test.yml
+
   family-pin-guard-jcs-admit:
     needs: [resolve, build-jcs-admit-python]
     if: needs.resolve.outputs.prefix == 'jcs-admit-py'
@@ -936,7 +943,7 @@ jobs:
       wheel-glob: "*.whl"
 
   publish-jcs-admit-python:
-    needs: [resolve, build-jcs-admit-python, family-pin-guard-jcs-admit]
+    needs: [resolve, build-jcs-admit-python, test-jcs-admit-python, family-pin-guard-jcs-admit]
     if: needs.resolve.outputs.registry != 'none' && (needs.resolve.outputs.prefix == 'jcs-admit-py')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
