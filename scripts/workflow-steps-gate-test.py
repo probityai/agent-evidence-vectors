@@ -1145,6 +1145,7 @@ def current_default_metadata_selects_the_actual_commit_lint_range() -> None:
         {
             "jobs": {
                 "lint": {
+                    "runs-on": host_label(),
                     "steps": [
                         {
                             "env": {
