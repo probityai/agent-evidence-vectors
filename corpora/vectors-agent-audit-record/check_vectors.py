@@ -1036,7 +1036,9 @@ def _binding_sweep(manifest: dict[str, object]) -> list[str]:
     reporting it established is a normative disagreement, never a note."""
     findings: list[str] = []
     swept = 0
-    for entry in manifest["vectors"]:  # type: ignore[union-attr]
+    entries = manifest["vectors"]
+    assert isinstance(entries, list)
+    for entry in entries:
         if not _retained(entry):
             continue
         member = strictjson.loads(_raw(entry))

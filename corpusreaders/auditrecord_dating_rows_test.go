@@ -98,14 +98,19 @@ func TestAuditRecordRevisionOneRejectsFailForOneReason(t *testing.T) {
 func TestAuditRecordKeySetBindsNoParty(t *testing.T) {
 	manifest, heads, bodies, expected := arRetainedMembers(t)
 	key := manifest.Keys.Observer.PublicKey
-	for row, family := range map[string]string{"R13": "Ed25519", "R25": "P-256"} {
+	// Each member is read under the text it is labelled with: R13 is published,
+	// R25 is proposed for revision 05.
+	for row, root := range map[string]struct{ family, text string }{
+		"R13": {"Ed25519", arTextPublished},
+		"R25": {"P-256", arTextProposed05},
+	} {
 		body, ok := bodies[row]
 		if !ok {
 			t.Fatalf("the corpus carries no %s", row)
 		}
 		want := expected[row].DelegationRoot
-		if want.Result != "established" || want.Algorithm != family || want.Binding != "not-established" {
-			t.Errorf("%s: want the root established under %s and the binding not established, got %+v", row, family, want)
+		if want.Result != "established" || want.Algorithm != root.family || want.Binding != "not-established" {
+			t.Errorf("%s: want the root established under %s and the binding not established, got %+v", row, root.family, want)
 		}
 		var member struct {
 			Retention struct {
@@ -147,7 +152,7 @@ func TestAuditRecordKeySetBindsNoParty(t *testing.T) {
 		if want.KeyThumbprint != base64.RawURLEncoding.EncodeToString(sum[:]) {
 			t.Errorf("%s: keyThumbprint %q is not the RFC 7638 thumbprint of the held key", row, want.KeyThumbprint)
 		}
-		report, dated := arVerifyRetained(body, manifest.PredicateType, key, heads, "")
+		report, dated := arVerifyRetained(body, manifest.PredicateType, key, root.text, heads, "")
 		if report.verdict != "valid" || !dated.equal(expected[row]) {
 			t.Errorf("%s: got %s and %+v, want valid and %+v", row, report.verdict, dated, expected[row])
 		}
