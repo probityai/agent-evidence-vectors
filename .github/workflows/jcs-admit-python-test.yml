@@ -1,0 +1,67 @@
+name: jcs-admit-python-test
+
+# Installs each runnable jcs-admit wheel that jcs-admit-python-build.yml built
+# in this run, alone and with nothing from the source tree, and runs the whole
+# binding suite against it. Two callers, one matrix: crate-jcs-admit.yml after
+# its build, and release.yml after the build it publishes, so a wheel reaches
+# PyPI only after the bytes uploaded were tested on their own platform. A pull
+# request tests the Linux x86_64 wheel; a merge group and a push to main test
+# every wheel they build, which leaves out macOS (scripts/workflow-concurrency-
+# gate.py, rule 6); the nightly run, tags and releases test them all.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  UV_VERSION: "0.12.8"
+
+jobs:
+  python-wheel-test:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"}]' || (github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.10"},{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"},{"wheel":"manylinux-aarch64","runner":"ubuntu-24.04-arm","python":"3.14"},{"wheel":"windows-x86_64","runner":"windows-latest","python":"3.14"}]' || '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.10"},{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"},{"wheel":"manylinux-aarch64","runner":"ubuntu-24.04-arm","python":"3.14"},{"wheel":"macos-aarch64","runner":"macos-latest","python":"3.14"},{"wheel":"windows-x86_64","runner":"windows-latest","python":"3.14"}]') }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: .
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-wheel-${{ matrix.wheel }}
+          path: built
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-sdist
+          path: built
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ matrix.python }}
+          enable-cache: false
+      - name: one abi3 wheel, tagged for CPython 3.10 and later
+        run: |
+          ls built
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('crates/jcs-admit/python/pyproject.toml','rb'))['project']['version'])")
+          echo "JCS_PY_VERSION=$version" >> "$GITHUB_ENV"
+          wheels=(built/jcs_admit-"$version"-cp310-abi3-*.whl)
+          test "${#wheels[@]}" -eq 1 && test -f "${wheels[0]}"
+      - name: install the built files only, with nothing from the source tree
+        run: |
+          uv venv --python "${{ matrix.python }}" "$RUNNER_TEMP/venv"
+          uv pip install --python "$RUNNER_TEMP/venv" --no-index --only-binary :all: --find-links built "jcs-admit==$JCS_PY_VERSION"
+          uv pip install --python "$RUNNER_TEMP/venv" pytest==9.1.1
+      - name: the whole suite against the installed wheel
+        run: |
+          py="$RUNNER_TEMP/venv/bin/python"
+          [ -x "$py" ] || py="$RUNNER_TEMP/venv/Scripts/python.exe"
+          "$py" -c "import jcs_admit, pathlib; p = pathlib.Path(jcs_admit.__file__).resolve(); assert 'site-packages' in p.parts, p; print(p)"
+          "$py" -m pytest crates/jcs-admit/python/tests -p no:cacheprovider
