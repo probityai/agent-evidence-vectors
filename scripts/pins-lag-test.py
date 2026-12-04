@@ -81,11 +81,57 @@ class PinsLagTest(unittest.TestCase):
 
         self.assertEqual(mod.judge(self.root, "o/r", GRACE, refuse, NOW)[0], 0)
 
+    def test_the_tagged_commit_does_not_excuse_a_release_published_past_the_grace(self) -> None:
+        git(self.root, "checkout", "-q", "v0.40.0")  # HEAD is the tagged commit; the citation lags
+        when = (NOW - timedelta(hours=30)).isoformat().replace("+00:00", "Z")
+        self.assertEqual(self.run_judge(mod.PUBLISHED, when)[0], 1)
+
+    def test_a_malformed_time_is_not_judged(self) -> None:
+        code, line = self.run_judge(mod.PUBLISHED, "yesterday")
+        self.assertEqual(code, 2)
+        self.assertIn("nothing was judged", line)
+
     def test_a_checkout_without_tags_is_not_judged(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             git(Path(raw), "init", "-q")
             (Path(raw) / "CITATION.cff").write_text(citation("0.1.0"))
             self.assertEqual(mod.judge(Path(raw), "o/r", GRACE, fetch_unused, NOW)[0], 2)
+
+
+class Done:
+    def __init__(self, code: int, out: str = "", err: str = "") -> None:
+        self.returncode, self.stdout, self.stderr = code, out, err
+
+
+class FetchReleaseTest(unittest.TestCase):
+    def fetch(self, done: Done | Exception) -> tuple[str, str]:
+        def run(*args: object, **kwargs: object) -> Done:
+            if isinstance(done, Exception):
+                raise done
+            return done
+
+        return mod.fetch_release("o/r", "v1.0.0", run)
+
+    def test_only_a_404_or_a_draft_is_unpublished(self) -> None:
+        self.assertEqual(self.fetch(Done(1, "", "gh: Not Found (HTTP 404)"))[0], mod.UNPUBLISHED)
+        self.assertEqual(self.fetch(Done(0, '{"draft": true}'))[0], mod.UNPUBLISHED)
+
+    def test_every_other_answer_is_unread(self) -> None:
+        for done in (
+            Done(1, "", "HTTP 403"),
+            Done(1, "", "HTTP 502"),
+            Done(0, "not json"),
+            Done(0, "[1]"),
+            Done(0, '{"published_at": null}'),
+            FileNotFoundError("gh"),
+        ):
+            self.assertEqual(self.fetch(done)[0], mod.UNREAD, done)
+
+    def test_a_release_with_a_time_is_published(self) -> None:
+        self.assertEqual(
+            self.fetch(Done(0, '{"published_at": "2026-12-04T14:56:47Z"}')),
+            (mod.PUBLISHED, "2026-12-04T14:56:47Z"),
+        )
 
 
 def fetch_unused(repo: str, tag: str) -> tuple[str, str]:

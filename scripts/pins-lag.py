@@ -25,6 +25,7 @@ import json
 import subprocess
 import sys
 from collections.abc import Callable
+from typing import Any
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -39,14 +40,21 @@ PUBLISHED, UNPUBLISHED, UNREAD = "published", "unpublished", "unread"
 Fetch = Callable[[str, str], tuple[str, str]]
 
 
-def fetch_release(repo: str, tag: str) -> tuple[str, str]:
-    """Ask the releases API for `tag`: published (with its time), unpublished (404) or unread."""
-    done = subprocess.run(
-        ["gh", "api", f"repos/{repo}/releases/tags/{tag}"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+def fetch_release(repo: str, tag: str, run: Callable[..., Any] = subprocess.run) -> tuple[str, str]:
+    """Ask the releases API for `tag`: published (with its time), unpublished or unread.
+
+    Unpublished is only an HTTP 404 or a draft; every other answer that is not a release
+    with a string `published_at` is unread, so nothing malformed reads as a pass.
+    """
+    try:
+        done = run(
+            ["gh", "api", f"repos/{repo}/releases/tags/{tag}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError as exc:
+        return UNREAD, f"gh did not run: {exc}"
     if done.returncode != 0:
         if "HTTP 404" in done.stderr:
             return UNPUBLISHED, ""
@@ -55,30 +63,53 @@ def fetch_release(repo: str, tag: str) -> tuple[str, str]:
         body = json.loads(done.stdout)
     except json.JSONDecodeError as exc:
         return UNREAD, f"the answer was not JSON: {exc}"
-    when = body.get("published_at")
-    if body.get("draft") or not isinstance(when, str):
+    if not isinstance(body, dict):
+        return UNREAD, "the answer was not a release object"
+    if body.get("draft") is True:
         return UNPUBLISHED, ""
+    when = body.get("published_at")
+    if not isinstance(when, str):
+        return UNREAD, "the release has no published_at"
     return PUBLISHED, when
 
 
+def _age(published_at: str, now: datetime) -> timedelta | None:
+    try:
+        when = datetime.fromisoformat(published_at.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return None if when.tzinfo is None else now - when
+
+
 def judge(
-    root: Path, repo: str, grace: timedelta, fetch: Fetch = fetch_release, now: datetime | None = None
+    root: Path,
+    repo: str,
+    grace: timedelta,
+    fetch: Fetch = fetch_release,
+    now: datetime | None = None,
 ) -> tuple[int, str]:
     """The exit status and the one line that says why."""
     newest = _release_source.newest_tag(root)
     if newest is None:
         return 2, "no vX.Y.Z tag in this checkout; fetch the tags; nothing was judged"
-    cited = _release_source.cited_version((root / CITATION).read_text())
+    try:
+        cited = _release_source.cited_version((root / CITATION).read_text())
+    except OSError as exc:
+        return 2, f"{CITATION} could not be read: {exc}; nothing was judged"
     if cited is None:
         return 2, f"{CITATION} names no published release; nothing was judged"
-    if _release_source.lagging(root, cited) is None:
+    # The tagged commit itself cannot name its own tag, but a release published for longer
+    # than the grace still has to be followed, so this compares the versions directly.
+    if cited == newest:
         return 0, f"the citation and the pins follow v{newest}"
     state, detail = fetch(repo, f"v{newest}")
     if state == UNREAD:
         return 2, f"could not read the release of v{newest}: {detail}; nothing was judged"
     if state == UNPUBLISHED:
         return 0, f"v{newest} has no published release yet; the pins may stay on v{cited}"
-    age = (now or datetime.now(timezone.utc)) - datetime.fromisoformat(detail.replace("Z", "+00:00"))
+    age = _age(detail, now or datetime.now(timezone.utc))
+    if age is None:
+        return 2, f"v{newest} has the publication time {detail!r}, which is not a time; nothing was judged"
     if age <= grace:
         return 0, f"v{newest} was published {age} ago, inside the {grace} grace; pins are on v{cited}"
     return 1, (

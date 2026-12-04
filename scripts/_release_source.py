@@ -63,7 +63,7 @@ def cited_version(citation: str) -> str | None:
     """The version CITATION.cff's `preferred-citation` names, or None when it has none."""
     block = re.search(r"(?m)^preferred-citation:\n((?:[ \t]+[^\n]*\n|\n)*)", citation)
     found = re.findall(r"(?m)^  version:\s*(\S+)\s*$", block.group(1)) if block else []
-    return found[0] if len(found) == 1 else None
+    return found[0].strip("'\"") if len(found) == 1 else None
 
 
 def lagging(root: Path, cited: str) -> str | None:
