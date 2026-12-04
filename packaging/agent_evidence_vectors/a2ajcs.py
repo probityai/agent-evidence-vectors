@@ -68,17 +68,22 @@ from pathlib import Path
 from typing import Any
 
 if __package__:
-    from . import strictjson
+    from . import boundedrun, strictjson
 else:  # run or loaded by file path, as the corpus lock tool does: no package to import from
     import importlib.util
 
-    _spec = importlib.util.spec_from_file_location(
-        "agent_evidence_vectors_strictjson", Path(__file__).with_name("strictjson.py")
-    )
-    assert _spec is not None and _spec.loader is not None
-    strictjson = importlib.util.module_from_spec(_spec)
-    sys.modules[_spec.name] = strictjson
-    _spec.loader.exec_module(strictjson)
+    def _sibling(name: str) -> Any:
+        spec = importlib.util.spec_from_file_location(
+            f"agent_evidence_vectors_{name}", Path(__file__).with_name(f"{name}.py")
+        )
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        return module
+
+    strictjson = _sibling("strictjson")
+    boundedrun = _sibling("boundedrun")
 
 SUITE = "a2a-agent-card-canonicalization-conformance"
 CORPUS_DIR = "vectors-a2a-jcs-v01"
@@ -530,7 +535,7 @@ def judge(root: str | Path = ROOT) -> int:
 
 def _ask(command: list[str], target: str, path: str) -> tuple[str, bytes | None, str]:
     try:
-        proc = subprocess.run(
+        proc = boundedrun.run(
             [*command, target, path], capture_output=True, text=True, timeout=TIMEOUT_S, check=False
         )
     except (OSError, subprocess.TimeoutExpired) as exc:

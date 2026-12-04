@@ -64,7 +64,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from . import evmsig, strictjson
+from . import boundedrun, evmsig, strictjson
 from .w3cintake import ed25519_verify
 
 SUITE = "agent-payment-mandate/v1"
@@ -741,7 +741,7 @@ def _external_answer(
     command: list[str], case_path: Path, policy_path: Path
 ) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, str(case_path), "--json", "--policy", str(policy_path)],
             capture_output=True,
             text=True,

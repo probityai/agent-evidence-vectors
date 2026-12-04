@@ -131,6 +131,7 @@ from typing import Any, NamedTuple, TypeGuard
 # receiptsignature is the third, and the first whose corpus defines an
 # external-verifier contract of its own: a named verifier runs over it through
 # that contract instead of being refused.
+from agent_evidence_vectors import boundedrun
 from agent_evidence_vectors import (
     a2ajcs,
     actormarker,
@@ -2991,7 +2992,7 @@ def run_external(
 ) -> dict[str, Any]:
     name = f"{os.path.basename(vector_path)} ({label})"
     try:
-        proc = subprocess.run(
+        proc = boundedrun.run(
             cmd + [vector_path],
             capture_output=True,
             timeout=120,
