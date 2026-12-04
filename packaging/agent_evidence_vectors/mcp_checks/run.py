@@ -168,7 +168,12 @@ def build_parser() -> argparse.ArgumentParser:
     agg.add_argument("--results", type=Path, required=True, help="the runner's -o directory")
     agg.add_argument("--expected", type=Path, required=True, help="the population, expected.json")
     agg.add_argument("--expected-failures", type=Path, default=None)
-    agg.add_argument("--output", type=Path, default=None, help="write record.json into this new directory, not stdout")
+    agg.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="write record.json into this new directory, not stdout",
+    )
     agg.set_defaults(func=_cmd_aggregate)
     return parser
 

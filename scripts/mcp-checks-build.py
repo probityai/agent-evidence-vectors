@@ -39,7 +39,10 @@ CAPTURED = CORPUS / "captured"
 STAMP = "2026-12-04T12-00-00-000Z"
 STAMP2 = "2026-12-04T12-05-00-000Z"
 TS = "2026-12-04T12:00:00.000Z"
-SUITE = {"package": "@modelcontextprotocol/conformance", "revision": "49103de6ed70804e940637bf3e9e29e4a3f54e64"}
+SUITE = {
+    "package": "@modelcontextprotocol/conformance",
+    "revision": "49103de6ed70804e940637bf3e9e29e4a3f54e64",
+}
 CAPTURE_COMMAND = (
     "npm ci, then `tsx src/index.ts server --url <everything-server> --suite active -o <dir>`; "
     "client, broken-server and skip runs as in captured.json"
@@ -118,11 +121,15 @@ def with_pop(tree: Tree, scenarios: list[dict[str, Any]]) -> Tree:
 
 
 def f1(tree: Tree) -> str:
-    return next(p for p in tree if p.startswith(f"results/server-{S1}-") and p.endswith("checks.json"))
+    return next(
+        p for p in tree if p.startswith(f"results/server-{S1}-") and p.endswith("checks.json")
+    )
 
 
 def f2(tree: Tree) -> str:
-    return next(p for p in tree if p.startswith(f"results/server-{S2}-") and p.endswith("checks.json"))
+    return next(
+        p for p in tree if p.startswith(f"results/server-{S2}-") and p.endswith("checks.json")
+    )
 
 
 def st(state: str, *codes: str) -> dict[str, Any]:
@@ -132,8 +139,9 @@ def st(state: str, *codes: str) -> dict[str, Any]:
 PASS = {K1: st("passing"), K2: st("passing"), KC: st("passing")}
 
 
-def want(verdict: str, reasons: list[str], extra_results: list[str] | None = None,
-         **scen: dict[str, Any]) -> dict[str, Any]:
+def want(
+    verdict: str, reasons: list[str], extra_results: list[str] | None = None, **scen: dict[str, Any]
+) -> dict[str, Any]:
     scenarios = {**PASS, **{k.replace("__", ":", 1): v for k, v in scen.items()}}
     return {
         "verdict": verdict,
@@ -153,7 +161,10 @@ def generated() -> list[dict[str, Any]]:
     p2 = f2(b)
     dup_required = d1() + [chk("wire-schema-valid")]
     keep = f"results/server-tools-list-{STAMP}/.keep"
-    excluded_pop = [*population(), {"side": "server", "scenario": "tools-list", "excluded": "not applicable at 2025-06-18"}]
+    excluded_pop = [
+        *population(),
+        {"side": "server", "scenario": "tools-list", "excluded": "not applicable at 2025-06-18"},
+    ]
     baselined = edit(b, **{p2: dump([chk(REQ2[0], "FAILURE"), chk(REQ2[1]), chk(REQ2[2])])})
     baselined["expected-failures.yaml"] = f"server:\n  - {S2}\n".encode()
     excl = {**with_pop(b, excluded_pop), keep: b""}
@@ -173,84 +184,290 @@ def generated() -> list[dict[str, Any]]:
     stale = {**b, "expected-failures.yaml": f"server:\n  - {S1}\n".encode()}
     crashed_baselined = {**edit(baselined, **{p2: None}), f"results/server-{S2}-{STAMP}/.keep": b""}
 
-    def case(case_id: str, about: str, files: Tree, answer: dict[str, Any],
-             twin: str | None = None) -> dict[str, Any]:
-        return {"id": case_id, "kind": "negative" if twin else "positive", "about": about,
-                "twin": twin, "files": files, "expected": answer}
+    def case(
+        case_id: str, about: str, files: Tree, answer: dict[str, Any], twin: str | None = None
+    ) -> dict[str, Any]:
+        return {
+            "id": case_id,
+            "kind": "negative" if twin else "positive",
+            "about": about,
+            "twin": twin,
+            "files": files,
+            "expected": answer,
+        }
 
     return [
-        case("complete-run", "Two server scenarios and one client scenario, every file well formed,"
-             " every required check present once and passing; a non-required id repeats, as the suite does.",
-             b, want("accept", [])),
-        case("excluded-not-applicable", "A scenario the consumer excluded with a reason leaves an"
-             " empty directory and no checks.json, and stays out of the denominator.", excl,
-             want("accept", [], **{"server__tools-list": st("excluded")})),
-        case("baselined-failure", "A required check fails in a scenario the consumer's"
-             " expected-failures file lists whole; the run is accepted.", baselined,
-             want("accept", [], **{"server__" + S2: st("passing", "check_failed", "required_check_not_passing")})),
-        case("extra-result-directory", "A result directory outside the population is recorded and"
-             " does not change the verdict.", {**b, f"results/server-tools-list-{STAMP}/checks.json": dump(d1())},
-             want("accept", [], [f"server-tools-list-{STAMP}"])),
-        case("missing-directory", "A scenario of the population has no directory at all.",
-             edit(b, **{p: None}), want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "directory_missing")}),
-             "complete-run"),
-        case("crashed-no-checks-json", "A scenario's directory exists with no checks.json, which"
-             " is what a thrown scenario leaves.", {**edit(b, **{p: None}), f"results/server-{S1}-{STAMP}/.keep": b""},
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "checks_json_missing")}),
-             "complete-run"),
-        case("malformed-json", "A checks.json cut short.", with_checks(b, p, bad_json),
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "checks_json_unreadable")}), "complete-run"),
-        case("duplicate-json-member", "A check object with two id members.", with_checks(b, p, dup_member),
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "checks_json_unreadable")}), "complete-run"),
-        case("not-an-array", "A checks.json holding an object, not the array the runner writes.",
-             with_checks(b, p, dump({"checks": d1()})),
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "checks_json_not_array")}), "complete-run"),
-        case("check-not-object", "An element of the array that is a string.", with_checks(b, p, dump(["ok"])),
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "check_not_object")}), "complete-run"),
-        case("missing-field", "A check with no status member.", with_checks(b, p, dump(missing_status)),
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "check_field_missing")}), "complete-run"),
-        case("wrong-type", "A check whose id is a number.", with_checks(b, p, dump(wrong_type)),
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "check_field_type")}), "complete-run"),
-        case("unknown-status", "A check whose status is not one of the suite's five.", with_checks(b, p, dump(unknown)),
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "check_status_unknown")}), "complete-run"),
-        case("duplicate-required-check", "A required check id appears twice in one scenario.",
-             with_checks(b, p, dump(dup_required)),
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "required_check_repeated")}), "complete-run"),
-        case("required-check-absent", "A required check id does not appear.", with_checks(b, p, dump(absent)),
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "required_check_absent")}), "complete-run"),
-        case("required-check-not-passing", "A required check is present once and skipped.",
-             with_checks(b, p, dump(not_passing)),
-             want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "required_check_not_passing")}), "complete-run"),
-        case("all-skipped", "Every check in a scenario is SKIPPED.", with_checks(b, p, dump(all_skipped)),
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "no_verdict_checks")}), "complete-run"),
-        case("zero-checks", "A checks.json that is an empty array.", with_checks(b, p, dump([])),
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "zero_checks")}), "complete-run"),
-        case("multiple-results", "Two directories for one scenario, as a rerun into the same output leaves.",
-             {**b, f"results/server-{S1}-{STAMP2}/checks.json": dump(d1())},
-             want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "multiple_results")}), "complete-run"),
-        case("failing-check", "A non-required check fails.", with_checks(b, p, dump(failing)),
-             want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_failed")}), "complete-run"),
-        case("warning-check", "A non-required check warns; the suite exits 1 on a warning.", with_checks(b, p, dump(warning)),
-             want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_warned")}), "complete-run"),
-        case("stale-baseline", "The expected-failures file lists a scenario that now passes.", stale,
-             want("reject", ["stale_baseline_entry"]), "complete-run"),
-        case("baseline-does-not-excuse-a-crash", "A scenario the baseline lists whole has no checks.json;"
-             " the baseline does not turn missing output into an expected failure.", crashed_baselined,
-             want("reject", ["incomplete_scenario"], **{"server__" + S2: st("incomplete", "checks_json_missing")}),
-             "baselined-failure"),
-        case("excluded-but-present", "A scenario the consumer excluded has a checks.json.",
-             {**excl, f"results/server-tools-list-{STAMP}/checks.json": dump(d1())},
-             want("reject", ["incomplete_scenario"], **{"server__tools-list": st("incomplete", "excluded_but_present")}),
-             "excluded-not-applicable"),
-        case("empty-population", "The consumer's population names no scenario.", with_pop(b, []),
-             {"verdict": "reject", "reasons": ["empty_population"], "scenarios": {},
-              "unexpected_results": [f"server-{S2}-{STAMP}", f"server-{S1}-{STAMP}", f"{C1}-{STAMP}"]},
-             "complete-run"),
+        case(
+            "complete-run",
+            "Two server scenarios and one client scenario, every file well formed,"
+            " every required check present once and passing; a non-required id repeats, as the suite does.",
+            b,
+            want("accept", []),
+        ),
+        case(
+            "excluded-not-applicable",
+            "A scenario the consumer excluded with a reason leaves an"
+            " empty directory and no checks.json, and stays out of the denominator.",
+            excl,
+            want("accept", [], **{"server__tools-list": st("excluded")}),
+        ),
+        case(
+            "baselined-failure",
+            "A required check fails in a scenario the consumer's"
+            " expected-failures file lists whole; the run is accepted.",
+            baselined,
+            want(
+                "accept",
+                [],
+                **{"server__" + S2: st("passing", "check_failed", "required_check_not_passing")},
+            ),
+        ),
+        case(
+            "extra-result-directory",
+            "A result directory outside the population is recorded and"
+            " does not change the verdict.",
+            {**b, f"results/server-tools-list-{STAMP}/checks.json": dump(d1())},
+            want("accept", [], [f"server-tools-list-{STAMP}"]),
+        ),
+        case(
+            "missing-directory",
+            "A scenario of the population has no directory at all.",
+            edit(b, **{p: None}),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "directory_missing")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "crashed-no-checks-json",
+            "A scenario's directory exists with no checks.json, which"
+            " is what a thrown scenario leaves.",
+            {**edit(b, **{p: None}), f"results/server-{S1}-{STAMP}/.keep": b""},
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "checks_json_missing")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "malformed-json",
+            "A checks.json cut short.",
+            with_checks(b, p, bad_json),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "checks_json_unreadable")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "duplicate-json-member",
+            "A check object with two id members.",
+            with_checks(b, p, dup_member),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "checks_json_unreadable")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "not-an-array",
+            "A checks.json holding an object, not the array the runner writes.",
+            with_checks(b, p, dump({"checks": d1()})),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "checks_json_not_array")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "check-not-object",
+            "An element of the array that is a string.",
+            with_checks(b, p, dump(["ok"])),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "check_not_object")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "missing-field",
+            "A check with no status member.",
+            with_checks(b, p, dump(missing_status)),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "check_field_missing")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "wrong-type",
+            "A check whose id is a number.",
+            with_checks(b, p, dump(wrong_type)),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "check_field_type")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "unknown-status",
+            "A check whose status is not one of the suite's five.",
+            with_checks(b, p, dump(unknown)),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "check_status_unknown")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "duplicate-required-check",
+            "A required check id appears twice in one scenario.",
+            with_checks(b, p, dump(dup_required)),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "required_check_repeated")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "required-check-absent",
+            "A required check id does not appear.",
+            with_checks(b, p, dump(absent)),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "required_check_absent")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "required-check-not-passing",
+            "A required check is present once and skipped.",
+            with_checks(b, p, dump(not_passing)),
+            want(
+                "reject",
+                ["unexpected_failure"],
+                **{"server__" + S1: st("failing", "required_check_not_passing")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "all-skipped",
+            "Every check in a scenario is SKIPPED.",
+            with_checks(b, p, dump(all_skipped)),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "no_verdict_checks")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "zero-checks",
+            "A checks.json that is an empty array.",
+            with_checks(b, p, dump([])),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "zero_checks")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "multiple-results",
+            "Two directories for one scenario, as a rerun into the same output leaves.",
+            {**b, f"results/server-{S1}-{STAMP2}/checks.json": dump(d1())},
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "multiple_results")},
+            ),
+            "complete-run",
+        ),
+        case(
+            "failing-check",
+            "A non-required check fails.",
+            with_checks(b, p, dump(failing)),
+            want(
+                "reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_failed")}
+            ),
+            "complete-run",
+        ),
+        case(
+            "warning-check",
+            "A non-required check warns; the suite exits 1 on a warning.",
+            with_checks(b, p, dump(warning)),
+            want(
+                "reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_warned")}
+            ),
+            "complete-run",
+        ),
+        case(
+            "stale-baseline",
+            "The expected-failures file lists a scenario that now passes.",
+            stale,
+            want("reject", ["stale_baseline_entry"]),
+            "complete-run",
+        ),
+        case(
+            "baseline-does-not-excuse-a-crash",
+            "A scenario the baseline lists whole has no checks.json;"
+            " the baseline does not turn missing output into an expected failure.",
+            crashed_baselined,
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S2: st("incomplete", "checks_json_missing")},
+            ),
+            "baselined-failure",
+        ),
+        case(
+            "excluded-but-present",
+            "A scenario the consumer excluded has a checks.json.",
+            {**excl, f"results/server-tools-list-{STAMP}/checks.json": dump(d1())},
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__tools-list": st("incomplete", "excluded_but_present")},
+            ),
+            "excluded-not-applicable",
+        ),
+        case(
+            "empty-population",
+            "The consumer's population names no scenario.",
+            with_pop(b, []),
+            {
+                "verdict": "reject",
+                "reasons": ["empty_population"],
+                "scenarios": {},
+                "unexpected_results": [
+                    f"server-{S2}-{STAMP}",
+                    f"server-{S1}-{STAMP}",
+                    f"{C1}-{STAMP}",
+                ],
+            },
+            "complete-run",
+        ),
     ]
 
 
 def tree_of(root: Path, prefix: str = "") -> Tree:
-    return {prefix + p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+    return {
+        prefix + p.relative_to(root).as_posix(): p.read_bytes()
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
 
 
 def captured_tree(*names: str) -> Tree:
@@ -269,59 +486,140 @@ def dir_scenarios(name: str, side: str) -> list[str]:
 def captured_cases() -> list[dict[str, Any]]:
     active = dir_scenarios("suite-active", "server")
     pop_active = [
-        {"side": "server", "scenario": s, **({"required_check_ids": REQ1} if s == S1 else
-                                              {"required_check_ids": REQ2} if s == S2 else {})}
+        {
+            "side": "server",
+            "scenario": s,
+            **(
+                {"required_check_ids": REQ1}
+                if s == S1
+                else {"required_check_ids": REQ2}
+                if s == S2
+                else {}
+            ),
+        }
         for s in active
     ]
     client_name = "sep-2322-client-request-state"
-    client_pop = {"side": "client", "scenario": client_name,
-                  "required_check_ids": ["sep-2322-client-request-state-echoed"]}
-    broken_pop = [{"side": "server", "scenario": s, "required_check_ids": ["wire-schema-valid"]} for s in (S1, S2)]
+    client_pop = {
+        "side": "client",
+        "scenario": client_name,
+        "required_check_ids": ["sep-2322-client-request-state-echoed"],
+    }
+    broken_pop = [
+        {"side": "server", "scenario": s, "required_check_ids": ["wire-schema-valid"]}
+        for s in (S1, S2)
+    ]
     skip_files = captured_tree("skip")
     skip_excl = {"side": "server", "scenario": S1, "excluded": "not applicable at 2025-06-18"}
     broken_expected = {
-        "verdict": "reject", "reasons": ["unexpected_failure"], "unexpected_results": [],
+        "verdict": "reject",
+        "reasons": ["unexpected_failure"],
+        "unexpected_results": [],
         "scenarios": {
             f"server:{S1}": st("failing", "check_failed", "required_check_not_passing"),
             f"server:{S2}": st("failing", "check_failed"),
         },
     }
-    baselined_expected = {**broken_expected, "verdict": "accept", "reasons": [],
-                          "scenarios": {k: {**v, "state": "passing"} for k, v in broken_expected["scenarios"].items()}}
+    baselined_expected = {
+        **broken_expected,
+        "verdict": "accept",
+        "reasons": [],
+        "scenarios": {
+            k: {**v, "state": "passing"} for k, v in broken_expected["scenarios"].items()
+        },
+    }
     baseline = f"server:\n  - {S1}\n  - {S2}\n".encode()
 
-    def case(case_id: str, about: str, files: Tree, answer: dict[str, Any], twin: str | None = None) -> dict[str, Any]:
-        return {"id": case_id, "kind": "negative" if twin else "positive", "about": about,
-                "twin": twin, "files": files, "expected": answer}
+    def case(
+        case_id: str, about: str, files: Tree, answer: dict[str, Any], twin: str | None = None
+    ) -> dict[str, Any]:
+        return {
+            "id": case_id,
+            "kind": "negative" if twin else "positive",
+            "about": about,
+            "twin": twin,
+            "files": files,
+            "expected": answer,
+        }
 
     skipped_client = {**skip_files, **captured_tree("client")}
     return [
-        case("real-active-suite", "A complete run of the active suite at the pinned revision against its"
-             " own example server, with the two input-required scenarios.", {**captured_tree("suite-active"), "expected.json": expected(pop_active)},
-             {"verdict": "accept", "reasons": [], "unexpected_results": [],
-              "scenarios": {f"server:{s}": st("passing") for s in active}}),
-        case("real-client-scenario", "One client scenario, as the client runner writes it, with its"
-             " stdout and stderr files beside checks.json.", {**captured_tree("client"), "expected.json": expected([client_pop])},
-             {"verdict": "accept", "reasons": [], "unexpected_results": [],
-              "scenarios": {f"client:{client_name}": st("passing")}}),
-        case("real-broken-server-baselined", "A deliberately broken server fails both input-required"
-             " scenarios; the consumer lists both whole in the expected-failures file.",
-             {**captured_tree("broken"), "expected.json": expected(broken_pop), "expected-failures.yaml": baseline},
-             baselined_expected),
-        case("real-broken-server", "The same two failing scenarios with no baseline.",
-             {**captured_tree("broken"), "expected.json": expected(broken_pop)}, broken_expected,
-             "real-broken-server-baselined"),
-        case("real-skip-excluded", "A scenario skipped as not applicable leaves an empty directory; the"
-             " consumer excludes it and the client scenario beside it carries the run.",
-             {**skipped_client, "expected.json": expected([skip_excl, client_pop])},
-             {"verdict": "accept", "reasons": [], "unexpected_results": [],
-              "scenarios": {f"server:{S1}": st("excluded"), f"client:{client_name}": st("passing")}}),
-        case("real-skip-not-excluded", "The same skipped scenario left in the population: no checks.json,"
-             " so the run is incomplete.",
-             {**skipped_client, "expected.json": expected([{"side": "server", "scenario": S1}, client_pop])},
-             {"verdict": "reject", "reasons": ["incomplete_scenario"], "unexpected_results": [],
-              "scenarios": {f"server:{S1}": st("incomplete", "checks_json_missing"), f"client:{client_name}": st("passing")}},
-             "real-skip-excluded"),
+        case(
+            "real-active-suite",
+            "A complete run of the active suite at the pinned revision against its"
+            " own example server, with the two input-required scenarios.",
+            {**captured_tree("suite-active"), "expected.json": expected(pop_active)},
+            {
+                "verdict": "accept",
+                "reasons": [],
+                "unexpected_results": [],
+                "scenarios": {f"server:{s}": st("passing") for s in active},
+            },
+        ),
+        case(
+            "real-client-scenario",
+            "One client scenario, as the client runner writes it, with its"
+            " stdout and stderr files beside checks.json.",
+            {**captured_tree("client"), "expected.json": expected([client_pop])},
+            {
+                "verdict": "accept",
+                "reasons": [],
+                "unexpected_results": [],
+                "scenarios": {f"client:{client_name}": st("passing")},
+            },
+        ),
+        case(
+            "real-broken-server-baselined",
+            "A deliberately broken server fails both input-required"
+            " scenarios; the consumer lists both whole in the expected-failures file.",
+            {
+                **captured_tree("broken"),
+                "expected.json": expected(broken_pop),
+                "expected-failures.yaml": baseline,
+            },
+            baselined_expected,
+        ),
+        case(
+            "real-broken-server",
+            "The same two failing scenarios with no baseline.",
+            {**captured_tree("broken"), "expected.json": expected(broken_pop)},
+            broken_expected,
+            "real-broken-server-baselined",
+        ),
+        case(
+            "real-skip-excluded",
+            "A scenario skipped as not applicable leaves an empty directory; the"
+            " consumer excludes it and the client scenario beside it carries the run.",
+            {**skipped_client, "expected.json": expected([skip_excl, client_pop])},
+            {
+                "verdict": "accept",
+                "reasons": [],
+                "unexpected_results": [],
+                "scenarios": {
+                    f"server:{S1}": st("excluded"),
+                    f"client:{client_name}": st("passing"),
+                },
+            },
+        ),
+        case(
+            "real-skip-not-excluded",
+            "The same skipped scenario left in the population: no checks.json,"
+            " so the run is incomplete.",
+            {
+                **skipped_client,
+                "expected.json": expected([{"side": "server", "scenario": S1}, client_pop]),
+            },
+            {
+                "verdict": "reject",
+                "reasons": ["incomplete_scenario"],
+                "unexpected_results": [],
+                "scenarios": {
+                    f"server:{S1}": st("incomplete", "checks_json_missing"),
+                    f"client:{client_name}": st("passing"),
+                },
+            },
+            "real-skip-excluded",
+        ),
     ]
 
 
@@ -337,12 +635,12 @@ def captured_pins() -> dict[str, Any]:
         "command": CAPTURE_COMMAND,
         "runs": {
             "suite-active": "server --suite active against examples/servers/typescript/everything-server.ts,"
-                            " then the two input-required scenarios with --spec-version draft",
+            " then the two input-required scenarios with --spec-version draft",
             "client": "client --command everything-client.ts --scenario sep-2322-client-request-state --spec-version draft",
             "broken": "server --scenario <each input-required scenario> --spec-version draft against"
-                      " examples/servers/typescript/sep-2322-mrtr-broken-server.ts",
+            " examples/servers/typescript/sep-2322-mrtr-broken-server.ts",
             "skip": "server --scenario input-required-result-result-type --spec-version 2025-06-18 against"
-                    " the everything-server; the runner skips and leaves the directory empty",
+            " the everything-server; the runner skips and leaves the directory empty",
         },
         "files": files,
     }
@@ -355,10 +653,13 @@ def build() -> dict[str, bytes]:
     for case in generated() + captured_cases():
         for path, data in case["files"].items():
             members[f"runs/{case['id']}/{path}"] = data
-        cases.append({k: v for k, v in case.items() if k != "files"} | {
-            "run": f"runs/{case['id']}",
-            "changed": changed(case, {c["id"]: c for c in generated() + captured_cases()}),
-        })
+        cases.append(
+            {k: v for k, v in case.items() if k != "files"}
+            | {
+                "run": f"runs/{case['id']}",
+                "changed": changed(case, {c["id"]: c for c in generated() + captured_cases()}),
+            }
+        )
     members["cases.json"] = dump({"schema": "mcp-checks-cases/v1", "suite": SUITE, "cases": cases})
     for path, data in tree_of(CAPTURED).items():
         members[f"captured/{path}"] = data
@@ -377,12 +678,17 @@ def changed(case: dict[str, Any], by_id: dict[str, dict[str, Any]]) -> list[str]
 def verify_captured() -> list[str]:
     pins = json.loads((CORPUS / "captured.json").read_text(encoding="utf-8"))["files"]
     on_disk = {p: sha(d) for p, d in tree_of(CAPTURED).items()}
-    return [f"captured file {p} differs from captured.json" for p in sorted(set(pins) | set(on_disk))
-            if pins.get(p) != on_disk.get(p)]
+    return [
+        f"captured file {p} differs from captured.json"
+        for p in sorted(set(pins) | set(on_disk))
+        if pins.get(p) != on_disk.get(p)
+    ]
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--pin-captured", action="store_true")
     args = parser.parse_args()
@@ -391,10 +697,12 @@ def main() -> int:
         return 0
     problems = verify_captured()
     members = build()
-    members["manifest.json"] = dump({
-        "schema": "mcp-checks-corpus-manifest/v1",
-        "members": {p: sha(d) for p, d in sorted(members.items())},
-    })
+    members["manifest.json"] = dump(
+        {
+            "schema": "mcp-checks-corpus-manifest/v1",
+            "members": {p: sha(d) for p, d in sorted(members.items())},
+        }
+    )
     for path, data in members.items():
         target = CORPUS / path
         if args.check:
@@ -405,8 +713,11 @@ def main() -> int:
             target.write_bytes(data)
     if args.check:
         wanted = set(members)
-        problems += [f"{p.relative_to(CORPUS).as_posix()} is not written by the builder"
-                     for p in sorted(CORPUS.rglob("*")) if p.is_file() and p.relative_to(CORPUS).as_posix() not in wanted]
+        problems += [
+            f"{p.relative_to(CORPUS).as_posix()} is not written by the builder"
+            for p in sorted(CORPUS.rglob("*"))
+            if p.is_file() and p.relative_to(CORPUS).as_posix() not in wanted
+        ]
     for problem in problems:
         print(problem, file=sys.stderr)
     return int(bool(problems))

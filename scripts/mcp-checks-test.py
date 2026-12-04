@@ -149,11 +149,22 @@ def test_collapse_keeps_the_most_severe_and_every_info() -> None:
         return {"id": i, "status": s}
 
     got = collapse_duplicate_checks(
-        [c("a", "SUCCESS"), c("a", "FAILURE"), c("a", "SUCCESS"), c("b", "INFO"), c("b", "INFO"),
-         c("d", "SKIPPED"), c("d", "SKIPPED")]
+        [
+            c("a", "SUCCESS"),
+            c("a", "FAILURE"),
+            c("a", "SUCCESS"),
+            c("b", "INFO"),
+            c("b", "INFO"),
+            c("d", "SKIPPED"),
+            c("d", "SKIPPED"),
+        ]
     )
-    assert [(x["id"], x["status"]) for x in got] == [("a", "FAILURE"), ("b", "INFO"), ("b", "INFO"),
-                                                     ("d", "SKIPPED")]
+    assert [(x["id"], x["status"]) for x in got] == [
+        ("a", "FAILURE"),
+        ("b", "INFO"),
+        ("b", "INFO"),
+        ("d", "SKIPPED"),
+    ]
 
 
 # ------------------------------------------------------------ the consumer's inputs
@@ -183,11 +194,19 @@ def _expected(**over: Any) -> dict[str, Any]:
         _expected(scenarios=[{"side": "server", "scenario": "/a"}]),
         _expected(scenarios=[{"side": "server", "scenario": "a/../b"}]),
         _expected(scenarios=[{"side": "server", "scenario": "a", "x": 1}]),
-        _expected(scenarios=[{"side": "server", "scenario": "a"}, {"side": "server", "scenario": "a"}]),
+        _expected(
+            scenarios=[{"side": "server", "scenario": "a"}, {"side": "server", "scenario": "a"}]
+        ),
         _expected(scenarios=[{"side": "server", "scenario": "a", "excluded": ""}]),
         _expected(scenarios=[{"side": "server", "scenario": "a", "required_check_ids": "x"}]),
-        _expected(scenarios=[{"side": "server", "scenario": "a", "required_check_ids": ["x", "x"]}]),
-        _expected(scenarios=[{"side": "server", "scenario": "a", "excluded": "r", "required_check_ids": ["x"]}]),
+        _expected(
+            scenarios=[{"side": "server", "scenario": "a", "required_check_ids": ["x", "x"]}]
+        ),
+        _expected(
+            scenarios=[
+                {"side": "server", "scenario": "a", "excluded": "r", "required_check_ids": ["x"]}
+            ]
+        ),
         _expected(policy=[]),
         _expected(policy={"required_statuses": []}),
         _expected(policy={"required_statuses": ["PASSED"]}),
@@ -207,7 +226,9 @@ def test_the_policy_names_the_statuses_a_required_check_may_hold() -> None:
 
 
 def test_the_expected_failures_file_takes_the_suite_grammar() -> None:
-    text = "# baseline\nserver:\n  - a  # whole scenario\n  - 'b:check-1'\n  - \"c:x\"\nclient: []\n"
+    text = (
+        "# baseline\nserver:\n  - a  # whole scenario\n  - 'b:check-1'\n  - \"c:x\"\nclient: []\n"
+    )
     assert parse_expected_failures(text) == {
         "server": [("a", None), ("b", "check-1"), ("c", "x")],
         "client": [],
@@ -237,8 +258,12 @@ def test_the_expected_failures_file_refuses_every_other_syntax(text: str) -> Non
 # ------------------------------------------------------------ the join, one input at a time
 
 
-def _run(tmp_path: Path, files: dict[str, str | bytes], scenarios: list[dict[str, Any]],
-         baseline: str | None = None) -> dict[str, Any]:
+def _run(
+    tmp_path: Path,
+    files: dict[str, str | bytes],
+    scenarios: list[dict[str, Any]],
+    baseline: str | None = None,
+) -> dict[str, Any]:
     results = tmp_path / "results"
     results.mkdir()
     for name, data in files.items():
@@ -248,7 +273,9 @@ def _run(tmp_path: Path, files: dict[str, str | bytes], scenarios: list[dict[str
     return aggregate(results, json.dumps(_expected(scenarios=scenarios)).encode(), baseline)
 
 
-GOOD = json.dumps([{"id": "i", "name": "n", "description": "d", "status": "SUCCESS", "timestamp": "t"}])
+GOOD = json.dumps(
+    [{"id": "i", "name": "n", "description": "d", "status": "SUCCESS", "timestamp": "t"}]
+)
 STAMP = "2026-12-04T12-00-00-000Z"
 
 
@@ -258,9 +285,7 @@ def test_a_symlinked_checks_json_is_not_read(tmp_path: Path) -> None:
     target = tmp_path / "elsewhere.json"
     target.write_text(GOOD)
     (results / "checks.json").symlink_to(target)
-    record = aggregate(
-        tmp_path / "results", json.dumps(_expected()).encode()
-    )
+    record = aggregate(tmp_path / "results", json.dumps(_expected()).encode())
     assert record["scenarios"][0]["reasons"] == [
         {"code": "checks_json_unreadable", "detail": "not a regular file"}
     ]
@@ -292,10 +317,12 @@ def test_a_baseline_entry_outside_the_population_is_reported(tmp_path: Path) -> 
 
 
 def test_a_per_check_baseline_excuses_that_check_only(tmp_path: Path) -> None:
-    bad = json.dumps([
-        {"id": "x", "name": "n", "description": "d", "status": "FAILURE", "timestamp": "t"},
-        {"id": "y", "name": "n", "description": "d", "status": "FAILURE", "timestamp": "t"},
-    ])
+    bad = json.dumps(
+        [
+            {"id": "x", "name": "n", "description": "d", "status": "FAILURE", "timestamp": "t"},
+            {"id": "y", "name": "n", "description": "d", "status": "FAILURE", "timestamp": "t"},
+        ]
+    )
     files = {f"server-a-{STAMP}/checks.json": bad}
     pop = [{"side": "server", "scenario": "a"}]
     (tmp_path / "a").mkdir()
@@ -331,25 +358,52 @@ def test_the_command_exits_0_for_accept_1_for_reject_2_for_unusable(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     results, expected = _tree(tmp_path, good=True)
-    assert mcpchecks_main(["aggregate", "--results", str(results), "--expected", str(expected)]) == 0
+    assert (
+        mcpchecks_main(["aggregate", "--results", str(results), "--expected", str(expected)]) == 0
+    )
     assert json.loads(capsys.readouterr().out)["verdict"] == "accept"
     out = tmp_path / "record"
     code = mcpchecks_main(
         ["aggregate", "--results", str(results), "--expected", str(expected), "--output", str(out)]
     )
-    assert code == 0 and json.loads((out / "record.json").read_text())["schema"] == "mcp-checks-aggregate/v1"
-    assert mcpchecks_main(
-        ["aggregate", "--results", str(results), "--expected", str(expected), "--output", str(out)]
-    ) == 2
+    assert (
+        code == 0
+        and json.loads((out / "record.json").read_text())["schema"] == "mcp-checks-aggregate/v1"
+    )
+    assert (
+        mcpchecks_main(
+            [
+                "aggregate",
+                "--results",
+                str(results),
+                "--expected",
+                str(expected),
+                "--output",
+                str(out),
+            ]
+        )
+        == 2
+    )
     bad = tmp_path / "bad"
     bad.mkdir()
     r2, e2 = _tree(bad, good=False)
     assert mcpchecks_main(["aggregate", "--results", str(r2), "--expected", str(e2)]) == 1
     baseline = bad / "baseline.yaml"
     baseline.write_text("server: [a]\n")
-    assert mcpchecks_main(
-        ["aggregate", "--results", str(r2), "--expected", str(e2), "--expected-failures", str(baseline)]
-    ) == 2
+    assert (
+        mcpchecks_main(
+            [
+                "aggregate",
+                "--results",
+                str(r2),
+                "--expected",
+                str(e2),
+                "--expected-failures",
+                str(baseline),
+            ]
+        )
+        == 2
+    )
     assert mcpchecks_main(["aggregate", "--results", str(r2), "--expected", str(bad / "none")]) == 2
     capsys.readouterr()
 
