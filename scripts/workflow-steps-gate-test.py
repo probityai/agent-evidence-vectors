@@ -1660,7 +1660,7 @@ W3C_STYLE = (
 )
 
 
-def _plan_on(workflow: str, checkout: Callable[[pathlib.Path], None]) -> tuple[int, str]:
+def _plan_on(workflow: str, checkout: Callable[[pathlib.Path], object]) -> tuple[int, str]:
     """Plan a fixture whose default branch is main, after `checkout` moved its HEAD."""
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp) / "source"
@@ -1681,7 +1681,7 @@ def the_plan_reads_every_matrix_as_the_main_push() -> None:
     (and on a detached HEAD, whose ref is empty) the plan listed the macOS leg of every
     W3C job, a leg the merge queue and the main push never run.
     """
-    checkouts: dict[str, Callable[[pathlib.Path], None]] = {
+    checkouts: dict[str, Callable[[pathlib.Path], object]] = {
         "main": lambda root: None,
         "refs/heads/lane/x": lambda root: fixture_git(root, "checkout", "-q", "-b", "lane/x"),
         "detached HEAD": lambda root: fixture_git(root, "checkout", "-q", "--detach"),
