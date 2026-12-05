@@ -1,6 +1,6 @@
 [package]
 name = "jcs-admit"
-version = "0.1.4"
+version = "0.1.5"
 edition = "2021"
 rust-version = "1.74"
 description = "Admission control for JSON about to be signed: refuses duplicate object members, nesting past a depth cap, non-scalar strings and unsafe integers on the raw bytes, then delegates RFC 8785 canonicalization to serde_json_canonicalizer"
