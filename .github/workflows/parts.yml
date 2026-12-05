@@ -109,6 +109,15 @@ jobs:
     if: fromJSON(needs.changes.outputs.areas)['crates/jcs-admit']
     uses: ./.github/workflows/crate-jcs-admit.yml
 
+  crate-catch-record:
+    needs: changes
+    # The crate reads through jcs-admit and dsse as path dependencies, so a change to
+    # either re-checks it too.
+    if: fromJSON(needs.changes.outputs.areas)['crates/catch-record'] || fromJSON(needs.changes.outputs.areas)['crates/jcs-admit'] || fromJSON(needs.changes.outputs.areas)['crates/dsse']
+    uses: ./.github/workflows/crate-catch-record.yml
+    secrets:
+      DSSE_FORBIDDEN_SHA256: ${{ secrets.DSSE_FORBIDDEN_SHA256 }}
+
   package-admission:
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['packages/admission']
@@ -127,7 +136,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [changes, repository, crate-dsse, crate-jcs-admit, package-admission, actions-admission, package-vocabulary]
+    needs: [changes, repository, crate-dsse, crate-jcs-admit, crate-catch-record, package-admission, actions-admission, package-vocabulary]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

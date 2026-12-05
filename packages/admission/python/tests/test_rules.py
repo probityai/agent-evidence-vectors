@@ -415,9 +415,16 @@ FRESHNESS_CODES = {
 }
 
 
+def _text_options(member: dict) -> dict:
+    """The rule set's ``text`` option for one corpus member: the text it is labeled with."""
+    if "proposed" in member:
+        return {"text": "draft-gilda-audit-agent-audit-record-05-proposed"}
+    return {"text": "draft-gilda-audit-agent-audit-record-04"}
+
+
 def test_audit_freshness_agrees_with_the_audit_record_corpus():
-    """Every FR member of the signed corpus: a valid one is admitted, and one refused for a code this
-    rule set decides is refused for the same code."""
+    """Every FR member of the signed corpus, under the text it is labeled with: a valid one is
+    admitted, and one refused for a code this rule set decides is refused for the same code."""
     manifest = json.loads((AUDIT_CORPUS / "MANIFEST.json").read_text())
     rule_set = rules.get("audit-freshness")
     compared = []
@@ -428,7 +435,7 @@ def test_audit_freshness_agrees_with_the_audit_record_corpus():
         codes = expected.get("codes", [])
         if expected["verdict"] != "valid" and (not codes or codes[0] not in FRESHNESS_CODES):
             continue
-        verdict = rules.run(rule_set, (AUDIT_CORPUS / member["file"]).read_bytes())
+        verdict = rules.run(rule_set, (AUDIT_CORPUS / member["file"]).read_bytes(), _text_options(member))
         got = (verdict.admitted, verdict.code)
         want = (True, None) if expected["verdict"] == "valid" else (False, codes[0])
         compared.append((member["draftId"], got == want, got, want))
@@ -450,7 +457,7 @@ def test_every_valid_single_record_of_the_corpus_is_admitted():
         if "envelope" in document or "records" in document:
             continue
         checked += 1
-        verdict = rules.run(rule_set, raw)
+        verdict = rules.run(rule_set, raw, _text_options(member))
         if not verdict.admitted:
             refused.append((member.get("draftId"), verdict.code))
     assert checked >= 50
