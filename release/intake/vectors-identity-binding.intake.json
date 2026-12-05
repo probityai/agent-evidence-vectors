@@ -1,14 +1,15 @@
 {
   "aggregate": {
     "counts": {
-      "rejected": 15,
-      "verified": 4
+      "not_established": 5,
+      "rejected": 30,
+      "verified": 10
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 19
+    "total": 45
   },
   "anchor": {
-    "kind": "signed-digest-list",
+    "kind": "digest-list-line",
     "manifest": "vectors-identity-binding/MANIFEST.json",
     "reference": {
       "path": "release/CORPUS-DIGESTS.txt",
@@ -17,14 +18,7 @@
     "routine": "corpus_digest in corpora/vectors-identity-binding/gen_vectors.py",
     "routine-file": "corpora/vectors-identity-binding/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "d67ecaaf4632db112588099c454a960098877654e89c793cd72faed116732be8",
-    "signature": {
-      "key": "release/cosign.pub",
-      "key-sha256": "15fccb1635dd1d9333146cb389f26fa3c3b9213aeed1da945ea1f51a2dc1be84",
-      "path": "release/CORPUS-DIGESTS.txt.sig",
-      "scheme": "ed25519",
-      "serialization": "bytes"
-    },
+    "sha256": "110cad9d8ea93413a5e6b670818079afbdcca8a2b9e31be2a1dc00f63e579441",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -36,7 +30,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "089ddb31984e1c3a40e4037da9b9f67fdea9b87387c8792a2dea86b09684e6de"
+          "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -45,21 +39,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "089ddb31984e1c3a40e4037da9b9f67fdea9b87387c8792a2dea86b09684e6de"
+          "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
         },
         "swapped-in": "1c48468473b3d9377eb0d166baeb7bd9f0354d587a2f5432a2a875155e186704",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-identity-binding/README.md",
       "serialization": "bytes",
-      "sha256": "6f1b7c17ba7662aa2005079e86ed9d449ca17c685345d27f5e52489debddee83"
+      "sha256": "4132306e0e45620580538424d8c3a1e37c548999b8254cd06cfa789cd87f80d2"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "089ddb31984e1c3a40e4037da9b9f67fdea9b87387c8792a2dea86b09684e6de"
+          "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -68,7 +62,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "089ddb31984e1c3a40e4037da9b9f67fdea9b87387c8792a2dea86b09684e6de"
+          "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
         },
         "swapped-in": "7eb157326a4e2720e35b05992c145adca8357f6c89441a59c84427c7ae7fc842",
         "test": "swap-and-re-pin"
@@ -82,7 +76,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "089ddb31984e1c3a40e4037da9b9f67fdea9b87387c8792a2dea86b09684e6de"
+          "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -91,21 +85,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "089ddb31984e1c3a40e4037da9b9f67fdea9b87387c8792a2dea86b09684e6de"
+          "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
         },
         "swapped-in": "7cfca09dca343e21c4e82576b4171d5865f3541a66027cfecbcabd61b236bc3c",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-identity-binding/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "4ff5f5eae15245a54dd2195a21235bfd6fc2c99a453b81d68a2a87d0f3b39a1c"
+      "sha256": "e7f62a23dc17163ea0e8463aec251dc4fd9b36e2e6e2b759fc29d08d38fb5ff5"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "089ddb31984e1c3a40e4037da9b9f67fdea9b87387c8792a2dea86b09684e6de"
+          "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -114,14 +108,37 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "089ddb31984e1c3a40e4037da9b9f67fdea9b87387c8792a2dea86b09684e6de"
+          "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
         },
         "swapped-in": "656ed885147e730824c3c9122930af96f17a6f57619ebc0ab02f5bd6b547fbad",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-identity-binding/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "8e08ed8d9dbbfebff641aa72dbda96bdc8e881c53ba5524a1fd9cfd5c23fe636"
+      "sha256": "0aae29cfbc0d1bda5d35cb8fb9cc261984c771f2e99041ce61b930e0279fea1b"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
+        },
+        "swapped-in": "397af909dfa4069fb88e50f49264bc50c288bc8c6e3db728065bba20ad78e7e1",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-identity-binding/tests/test_reader_mutants.py",
+      "serialization": "bytes",
+      "sha256": "4adee4d9238ac119651fc695f15206382c5b543c96a5e07b9606a58cfb5bd992"
     }
   ],
   "boundary": {
@@ -136,7 +153,7 @@
     "root": "corpora/vectors-identity-binding"
   },
   "byte-identity": {
-    "pins": 56,
+    "pins": 133,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -217,6 +234,7 @@
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
         "corpusreaders/cardreceipt.go",
+        "corpusreaders/caseverdict.go",
         "corpusreaders/catalogtrust.go",
         "corpusreaders/cborreceiptchain.go",
         "corpusreaders/changeadmission.go",
@@ -243,6 +261,7 @@
         "corpusreaders/donechecks.go",
         "corpusreaders/donerecords.go",
         "corpusreaders/donerun.go",
+        "corpusreaders/ed25519key.go",
         "corpusreaders/emptyinterval.go",
         "corpusreaders/evidencecell.go",
         "corpusreaders/evidencestate.go",
@@ -267,6 +286,7 @@
         "corpusreaders/ocsfrecord.go",
         "corpusreaders/ocsfstream.go",
         "corpusreaders/openweight.go",
+        "corpusreaders/ownerchecks.go",
         "corpusreaders/paymentmandate.go",
         "corpusreaders/physicalcompletion.go",
         "corpusreaders/principalaction.go",
@@ -274,6 +294,8 @@
         "corpusreaders/printwitness.go",
         "corpusreaders/propagationstep.go",
         "corpusreaders/pyjson.go",
+        "corpusreaders/readin_other.go",
+        "corpusreaders/readin_unix.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
         "corpusreaders/recorded.go",
@@ -313,7 +335,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "5f3ae1004e0f2be9c8c8de44884e9adc38f753d1784f5ed0c3e4a1be311c463e"
+      "sha256": "102bf85a2a3ce923701d0e6113737cb27f835d7b6c0481d4bb514a35468e2288"
     },
     "runtime": {
       "name": "go",
@@ -370,6 +392,7 @@
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
       "corpusreaders/cardreceipt.go",
+      "corpusreaders/caseverdict.go",
       "corpusreaders/catalogtrust.go",
       "corpusreaders/cborreceiptchain.go",
       "corpusreaders/changeadmission.go",
@@ -396,6 +419,7 @@
       "corpusreaders/donechecks.go",
       "corpusreaders/donerecords.go",
       "corpusreaders/donerun.go",
+      "corpusreaders/ed25519key.go",
       "corpusreaders/emptyinterval.go",
       "corpusreaders/evidencecell.go",
       "corpusreaders/evidencestate.go",
@@ -420,6 +444,7 @@
       "corpusreaders/ocsfrecord.go",
       "corpusreaders/ocsfstream.go",
       "corpusreaders/openweight.go",
+      "corpusreaders/ownerchecks.go",
       "corpusreaders/paymentmandate.go",
       "corpusreaders/physicalcompletion.go",
       "corpusreaders/principalaction.go",
@@ -427,6 +452,8 @@
       "corpusreaders/printwitness.go",
       "corpusreaders/propagationstep.go",
       "corpusreaders/pyjson.go",
+      "corpusreaders/readin_other.go",
+      "corpusreaders/readin_unix.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
       "corpusreaders/recorded.go",
@@ -511,7 +538,7 @@
       "check": "did-unresolvable",
       "native": {
         "reasons": [],
-        "verdict": "rejected"
+        "verdict": "not_established"
       },
       "state": "pass"
     },
@@ -583,7 +610,7 @@
       "check": "web-signing-time-unproven",
       "native": {
         "reasons": [],
-        "verdict": "rejected"
+        "verdict": "not_established"
       },
       "state": "pass"
     },
@@ -591,7 +618,7 @@
       "check": "web-history-observed-before-transfer",
       "native": {
         "reasons": [],
-        "verdict": "rejected"
+        "verdict": "not_established"
       },
       "state": "pass"
     },
@@ -599,12 +626,20 @@
       "check": "web-history-observed-unstated",
       "native": {
         "reasons": [],
-        "verdict": "rejected"
+        "verdict": "not_established"
       },
       "state": "pass"
     },
     {
       "check": "web-history-observed-at-proof",
+      "native": {
+        "reasons": [],
+        "verdict": "verified"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-proven-at-signing",
       "native": {
         "reasons": [],
         "verdict": "verified"
@@ -618,11 +653,211 @@
         "verdict": "rejected"
       },
       "state": "pass"
+    },
+    {
+      "check": "unresolvable-signer-not-subject",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "unresolvable-signed-after-proven",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "unobserved-key-rotated-out",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "unproven-time-key-not-authorized",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "unobserved-payload-altered",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-removed-after-proof",
+      "native": {
+        "reasons": [],
+        "verdict": "verified"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-malformed-after-proof",
+      "native": {
+        "reasons": [],
+        "verdict": "verified"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-replaced-after-proof",
+      "native": {
+        "reasons": [],
+        "verdict": "verified"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-removed-before-signing",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-replaced-before-proof",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-history-newest-first",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-removed-history-newest-first",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-replaced-signed-with-new-backdated",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-replaced-signed-with-new-after",
+      "native": {
+        "reasons": [],
+        "verdict": "verified"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-replaced-at-proof",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-reencoded-before-proof",
+      "native": {
+        "reasons": [],
+        "verdict": "verified"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "unproven-time-key-replaced-since",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "unproven-time-signed-with-later-key",
+      "native": {
+        "reasons": [],
+        "verdict": "not_established"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-identity-point",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-noncanonical-identity",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-negative-zero-identity",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-order-8",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "wba-key-identity-point",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "wba-key-integer-x",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "web-key-integer-x-undecodable-before-proof",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
     }
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "a933092d5360db7aac5e452f86a75658fe627aa328d1913e0bcb325a265bd9e8"
+    "sha256": "edfc16345cc01f9143de291efef0f6dfac7ad69bff0e50db38c30770660e8721"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -650,10 +885,36 @@
       "web-history-observed-before-transfer",
       "web-history-observed-unstated",
       "web-history-observed-at-proof",
-      "web-forward-dated"
+      "web-proven-at-signing",
+      "web-forward-dated",
+      "unresolvable-signer-not-subject",
+      "unresolvable-signed-after-proven",
+      "unobserved-key-rotated-out",
+      "unproven-time-key-not-authorized",
+      "unobserved-payload-altered",
+      "web-key-removed-after-proof",
+      "web-key-malformed-after-proof",
+      "web-key-replaced-after-proof",
+      "web-key-removed-before-signing",
+      "web-key-replaced-before-proof",
+      "web-key-history-newest-first",
+      "web-key-removed-history-newest-first",
+      "web-key-replaced-signed-with-new-backdated",
+      "web-key-replaced-signed-with-new-after",
+      "web-key-replaced-at-proof",
+      "web-key-reencoded-before-proof",
+      "unproven-time-key-replaced-since",
+      "unproven-time-signed-with-later-key",
+      "web-key-identity-point",
+      "web-key-noncanonical-identity",
+      "web-key-negative-zero-identity",
+      "web-key-order-8",
+      "wba-key-identity-point",
+      "wba-key-integer-x",
+      "web-key-integer-x-undecodable-before-proof"
     ],
     "path": "corpora/vectors-identity-binding/MANIFEST.json",
-    "sha256": "e4cdb8fc57f4453ee1cb3c44d1e1426ab412cb5cffe6a8a9b7f1f8fb9bc77ae8"
+    "sha256": "c4db3f03b4b38ed768388a0b6886f86f8df1ca0416b4af159079ba8a35f12117"
   },
   "members": [
     {
@@ -961,6 +1222,23 @@
     {
       "files": [
         {
+          "path": "corpora/vectors-identity-binding/cases/web-proven-at-signing/case.json",
+          "sha256": "237a77317c442f661913707cc7f4009d093e89accd26207dddb45af5e317d35c"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-proven-at-signing/did-alice.json",
+          "sha256": "b082928fae83b9734ddaa282fe8394b889e564e56922198a7da94aacb2ced337"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-proven-at-signing/envelope.json",
+          "sha256": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+        }
+      ],
+      "id": "web-proven-at-signing"
+    },
+    {
+      "files": [
+        {
           "path": "corpora/vectors-identity-binding/cases/web-forward-dated/case.json",
           "sha256": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee"
         },
@@ -974,6 +1252,427 @@
         }
       ],
       "id": "web-forward-dated"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/unresolvable-signer-not-subject/case.json",
+          "sha256": "e0c38c78170c1be2fb93cfcabd6d2348d8655d729017209fd20723659e860160"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unresolvable-signer-not-subject/did-bob.json",
+          "sha256": "bea9ca5504c1cdc695d35eabf45de718e1550faf000294e22b232d18f8e71a84"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unresolvable-signer-not-subject/envelope.json",
+          "sha256": "30a8d66ee708f13212909902b923b400934772a358c6b039da3bf2a6575764da"
+        }
+      ],
+      "id": "unresolvable-signer-not-subject"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/unresolvable-signed-after-proven/case.json",
+          "sha256": "3413b36ab92c8ffdb1efe615380145256438ddeac60aeb7fb08cc94e69f7d3ee"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unresolvable-signed-after-proven/envelope.json",
+          "sha256": "b4d105f8851a95530d7e77be5f1e6a87a7cdd410e0a3c259289667d1c6dbf1b0"
+        }
+      ],
+      "id": "unresolvable-signed-after-proven"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/unobserved-key-rotated-out/case.json",
+          "sha256": "2856550e0726102b26d93c1c3ec836bcf1fdd7ad4edfaac50c1cdb4ca921e8c2"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unobserved-key-rotated-out/did-alice.json",
+          "sha256": "138d263eb75a1a8203aa024d592e2309e85207465d6235d7c12d0d25dbc8514b"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unobserved-key-rotated-out/envelope.json",
+          "sha256": "64ac8c874900a6e0c825fc0c7193d7f038939abb531c8589eb40cd64433aaba3"
+        }
+      ],
+      "id": "unobserved-key-rotated-out"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/unproven-time-key-not-authorized/case.json",
+          "sha256": "385d0d5eaf4ea0f023f82abbf9048d767c97fcc2c013f87bb2de8e6f364adab3"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unproven-time-key-not-authorized/did-alice.json",
+          "sha256": "b082928fae83b9734ddaa282fe8394b889e564e56922198a7da94aacb2ced337"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unproven-time-key-not-authorized/envelope.json",
+          "sha256": "a855c7c59695f50d1d6b358a6945dd89699b718ae97f658cd42ca70d25ba2c93"
+        }
+      ],
+      "id": "unproven-time-key-not-authorized"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/unobserved-payload-altered/case.json",
+          "sha256": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unobserved-payload-altered/did-alice.json",
+          "sha256": "9c78bd825c5b9d276aa9472a98f8e4d1f2a4008d7fb021f774b2b92b9203be02"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unobserved-payload-altered/envelope.json",
+          "sha256": "02073615284bd3029da448b5921e7ae4e2229165d98ef2971f7f77f2f42e8057"
+        }
+      ],
+      "id": "unobserved-payload-altered"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-removed-after-proof/case.json",
+          "sha256": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-removed-after-proof/did-alice.json",
+          "sha256": "2af7c610cb7b478eccfd7a92231071aecd3b9376b3f3b770713a752902d33f43"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-removed-after-proof/envelope.json",
+          "sha256": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+        }
+      ],
+      "id": "web-key-removed-after-proof"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-malformed-after-proof/case.json",
+          "sha256": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-malformed-after-proof/did-alice.json",
+          "sha256": "560900fc9a2022fd3f5547c1aa16043e26711c71efe7a71d737f5225e8fd1ac4"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-malformed-after-proof/envelope.json",
+          "sha256": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+        }
+      ],
+      "id": "web-key-malformed-after-proof"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-after-proof/case.json",
+          "sha256": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-after-proof/did-alice.json",
+          "sha256": "b09cdcd4a0227969e52b237ac163bc07e8926501822b2b43571e9caea029b5a1"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-after-proof/envelope.json",
+          "sha256": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+        }
+      ],
+      "id": "web-key-replaced-after-proof"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-removed-before-signing/case.json",
+          "sha256": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-removed-before-signing/did-alice.json",
+          "sha256": "ef19605076fa8a509adb7c0c50dcad0f00346784c31fc69ceeac93ea61a9b363"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-removed-before-signing/envelope.json",
+          "sha256": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+        }
+      ],
+      "id": "web-key-removed-before-signing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-before-proof/case.json",
+          "sha256": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-before-proof/did-alice.json",
+          "sha256": "6318492b1b1ef5d1bc5ed6e3f8d2f2f1ca2be62a45f388d4ea8c55db7dcf2962"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-before-proof/envelope.json",
+          "sha256": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+        }
+      ],
+      "id": "web-key-replaced-before-proof"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-history-newest-first/case.json",
+          "sha256": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-history-newest-first/did-alice.json",
+          "sha256": "b997365aff82a0061a8782857778b0d4ad8d71201daf26e528c50625882ddca5"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-history-newest-first/envelope.json",
+          "sha256": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+        }
+      ],
+      "id": "web-key-history-newest-first"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-removed-history-newest-first/case.json",
+          "sha256": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-removed-history-newest-first/did-alice.json",
+          "sha256": "2f458d6fcaf46094d28fd0fe387c2f0b08f15db2b2b085d81c82c520ed543be3"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-removed-history-newest-first/envelope.json",
+          "sha256": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+        }
+      ],
+      "id": "web-key-removed-history-newest-first"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-signed-with-new-backdated/case.json",
+          "sha256": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-signed-with-new-backdated/did-alice.json",
+          "sha256": "6318492b1b1ef5d1bc5ed6e3f8d2f2f1ca2be62a45f388d4ea8c55db7dcf2962"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-signed-with-new-backdated/envelope.json",
+          "sha256": "d23935ef3147a1e9cb89052ca1617b88caa9db7d3d171d0b84b47522622210c4"
+        }
+      ],
+      "id": "web-key-replaced-signed-with-new-backdated"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-signed-with-new-after/case.json",
+          "sha256": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-signed-with-new-after/did-alice.json",
+          "sha256": "6318492b1b1ef5d1bc5ed6e3f8d2f2f1ca2be62a45f388d4ea8c55db7dcf2962"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-signed-with-new-after/envelope.json",
+          "sha256": "ad4cb17a3111085801f2cae6d5ec70e5f52ec984a217756dc2131c99bf3f1a00"
+        }
+      ],
+      "id": "web-key-replaced-signed-with-new-after"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-at-proof/case.json",
+          "sha256": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-at-proof/did-alice.json",
+          "sha256": "69f0b97f8cd78295cec78f879fd4fd5a777cea932f71d5919b710de8524c887c"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-replaced-at-proof/envelope.json",
+          "sha256": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+        }
+      ],
+      "id": "web-key-replaced-at-proof"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-reencoded-before-proof/case.json",
+          "sha256": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-reencoded-before-proof/did-alice.json",
+          "sha256": "55672448593523094c7a36ad18e23d5c46b8375b4e8f009024a666f779af416f"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-reencoded-before-proof/envelope.json",
+          "sha256": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+        }
+      ],
+      "id": "web-key-reencoded-before-proof"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/unproven-time-key-replaced-since/case.json",
+          "sha256": "385d0d5eaf4ea0f023f82abbf9048d767c97fcc2c013f87bb2de8e6f364adab3"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unproven-time-key-replaced-since/did-alice.json",
+          "sha256": "6318492b1b1ef5d1bc5ed6e3f8d2f2f1ca2be62a45f388d4ea8c55db7dcf2962"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unproven-time-key-replaced-since/envelope.json",
+          "sha256": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+        }
+      ],
+      "id": "unproven-time-key-replaced-since"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/unproven-time-signed-with-later-key/case.json",
+          "sha256": "385d0d5eaf4ea0f023f82abbf9048d767c97fcc2c013f87bb2de8e6f364adab3"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unproven-time-signed-with-later-key/did-alice.json",
+          "sha256": "6318492b1b1ef5d1bc5ed6e3f8d2f2f1ca2be62a45f388d4ea8c55db7dcf2962"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/unproven-time-signed-with-later-key/envelope.json",
+          "sha256": "d23935ef3147a1e9cb89052ca1617b88caa9db7d3d171d0b84b47522622210c4"
+        }
+      ],
+      "id": "unproven-time-signed-with-later-key"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-identity-point/case.json",
+          "sha256": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-identity-point/did-alice.json",
+          "sha256": "7dac2ce7794dbe59c40412ab899fe0e7379a4e1984cb57dd8c576d1b3b424c42"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-identity-point/envelope.json",
+          "sha256": "bf8283aed689c651639ec20f86b2caa2242d5f0ebeef4eacaf4038b996bc1ff9"
+        }
+      ],
+      "id": "web-key-identity-point"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-noncanonical-identity/case.json",
+          "sha256": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-noncanonical-identity/did-alice.json",
+          "sha256": "15aa7c964f0d45af27da27f782ee58a608d118ff5a77d5eb1e7be12646a6eeb6"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-noncanonical-identity/envelope.json",
+          "sha256": "bf8283aed689c651639ec20f86b2caa2242d5f0ebeef4eacaf4038b996bc1ff9"
+        }
+      ],
+      "id": "web-key-noncanonical-identity"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-negative-zero-identity/case.json",
+          "sha256": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-negative-zero-identity/did-alice.json",
+          "sha256": "06bbc867fc6fa86ddb51cd14123dcb1835db5001a7f1b77419a3a1893fd92536"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-negative-zero-identity/envelope.json",
+          "sha256": "bf8283aed689c651639ec20f86b2caa2242d5f0ebeef4eacaf4038b996bc1ff9"
+        }
+      ],
+      "id": "web-key-negative-zero-identity"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-order-8/case.json",
+          "sha256": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-order-8/did-alice.json",
+          "sha256": "8de3f23cc16790739316e8bdeacecf1135ca1bf891244d7f433d6bb04757e454"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-order-8/envelope.json",
+          "sha256": "bf8283aed689c651639ec20f86b2caa2242d5f0ebeef4eacaf4038b996bc1ff9"
+        }
+      ],
+      "id": "web-key-order-8"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/wba-key-identity-point/case.json",
+          "sha256": "e15e62b9d6e4a1b7f66667ceb5a761b2fe41aa6f991d407744b8a652de051a46"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/wba-key-identity-point/did-alice.json",
+          "sha256": "8529b4c5764c5da54d318ae0ee85f5686e031a64e1a8eb6a269fb680143052aa"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/wba-key-identity-point/envelope.json",
+          "sha256": "49c96f49ea25fadfdb6d065f8c84ec1cfec3074734a3c2fc4092bf59de33e4ce"
+        }
+      ],
+      "id": "wba-key-identity-point"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/wba-key-integer-x/case.json",
+          "sha256": "aa940548a3a7384c05ea33f29797912983dec5b131e4b73ac31d29badcffb84a"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/wba-key-integer-x/did-alice.json",
+          "sha256": "4c712a16698a71f3a3e029a3854f52644bec21a7bf2fc14599b97906f2468dbf"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/wba-key-integer-x/envelope.json",
+          "sha256": "d4b2facec09e22ff18d07798b3795f990cfd559bbc31eea7e98f36c59285d825"
+        }
+      ],
+      "id": "wba-key-integer-x"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-integer-x-undecodable-before-proof/case.json",
+          "sha256": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-integer-x-undecodable-before-proof/did-alice.json",
+          "sha256": "f9b95b4a7cc64298d4681a2a9d9d55eaafc75d0143d0f834a616b027890f5c85"
+        },
+        {
+          "path": "corpora/vectors-identity-binding/cases/web-key-integer-x-undecodable-before-proof/envelope.json",
+          "sha256": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+        }
+      ],
+      "id": "web-key-integer-x-undecodable-before-proof"
     }
   ],
   "native": {
@@ -992,7 +1691,7 @@
       "reference": {
         "path": "release/intake/native/vectors-identity-binding.json",
         "serialization": "bytes",
-        "sha256": "089ddb31984e1c3a40e4037da9b9f67fdea9b87387c8792a2dea86b09684e6de"
+        "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
       }
     },
     {
@@ -1001,7 +1700,7 @@
       "reference": {
         "path": "release/intake/native/vectors-identity-binding.txt",
         "serialization": "bytes",
-        "sha256": "37c9e7069f786246e8729f44b2f36c395b848b4f92a58f104163d880fcb39aae"
+        "sha256": "40ae4c18f46e1edb154ba3d717ea9b75da788a90c01339b6b3b4a45b98532d24"
       }
     },
     {
@@ -1034,14 +1733,6 @@
         "check:key-absent-from-document"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"key_not_authorized\"}}"
-    },
-    {
-      "check": "did-unresolvable",
-      "inputs": [
-        "member:did-unresolvable",
-        "check:did-unresolvable"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"did_unresolvable\"}}"
     },
     {
       "check": "web-key-rotated-out",
@@ -1108,36 +1799,164 @@
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"key_rotated_out\"}}"
     },
     {
-      "check": "web-signing-time-unproven",
-      "inputs": [
-        "member:web-signing-time-unproven",
-        "check:web-signing-time-unproven"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signing_time_unproven\"}}"
-    },
-    {
-      "check": "web-history-observed-before-transfer",
-      "inputs": [
-        "member:web-history-observed-before-transfer",
-        "check:web-history-observed-before-transfer"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"history_unobserved\"}}"
-    },
-    {
-      "check": "web-history-observed-unstated",
-      "inputs": [
-        "member:web-history-observed-unstated",
-        "check:web-history-observed-unstated"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"history_unobserved\"}}"
-    },
-    {
       "check": "web-forward-dated",
       "inputs": [
         "member:web-forward-dated",
         "check:web-forward-dated"
       ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signing_time_unproven\"}}"
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signed_after_proven\"}}"
+    },
+    {
+      "check": "unresolvable-signer-not-subject",
+      "inputs": [
+        "member:unresolvable-signer-not-subject",
+        "check:unresolvable-signer-not-subject"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signer_not_subject\"}}"
+    },
+    {
+      "check": "unresolvable-signed-after-proven",
+      "inputs": [
+        "member:unresolvable-signed-after-proven",
+        "check:unresolvable-signed-after-proven"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signed_after_proven\"}}"
+    },
+    {
+      "check": "unobserved-key-rotated-out",
+      "inputs": [
+        "member:unobserved-key-rotated-out",
+        "check:unobserved-key-rotated-out"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"key_rotated_out\"}}"
+    },
+    {
+      "check": "unproven-time-key-not-authorized",
+      "inputs": [
+        "member:unproven-time-key-not-authorized",
+        "check:unproven-time-key-not-authorized"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"key_not_authorized\"}}"
+    },
+    {
+      "check": "unobserved-payload-altered",
+      "inputs": [
+        "member:unobserved-payload-altered",
+        "check:unobserved-payload-altered"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signature_invalid\"}}"
+    },
+    {
+      "check": "web-key-removed-before-signing",
+      "inputs": [
+        "member:web-key-removed-before-signing",
+        "check:web-key-removed-before-signing"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signature_invalid\"}}"
+    },
+    {
+      "check": "web-key-replaced-before-proof",
+      "inputs": [
+        "member:web-key-replaced-before-proof",
+        "check:web-key-replaced-before-proof"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"key_rotated_out\"}}"
+    },
+    {
+      "check": "web-key-history-newest-first",
+      "inputs": [
+        "member:web-key-history-newest-first",
+        "check:web-key-history-newest-first"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"key_rotated_out\"}}"
+    },
+    {
+      "check": "web-key-removed-history-newest-first",
+      "inputs": [
+        "member:web-key-removed-history-newest-first",
+        "check:web-key-removed-history-newest-first"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signature_invalid\"}}"
+    },
+    {
+      "check": "web-key-replaced-signed-with-new-backdated",
+      "inputs": [
+        "member:web-key-replaced-signed-with-new-backdated",
+        "check:web-key-replaced-signed-with-new-backdated"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"key_rotated_out\"}}"
+    },
+    {
+      "check": "web-key-replaced-at-proof",
+      "inputs": [
+        "member:web-key-replaced-at-proof",
+        "check:web-key-replaced-at-proof"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"key_rotated_out\"}}"
+    },
+    {
+      "check": "unproven-time-key-replaced-since",
+      "inputs": [
+        "member:unproven-time-key-replaced-since",
+        "check:unproven-time-key-replaced-since"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signature_invalid\"}}"
+    },
+    {
+      "check": "web-key-identity-point",
+      "inputs": [
+        "member:web-key-identity-point",
+        "check:web-key-identity-point"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signature_invalid\"}}"
+    },
+    {
+      "check": "web-key-noncanonical-identity",
+      "inputs": [
+        "member:web-key-noncanonical-identity",
+        "check:web-key-noncanonical-identity"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signature_invalid\"}}"
+    },
+    {
+      "check": "web-key-negative-zero-identity",
+      "inputs": [
+        "member:web-key-negative-zero-identity",
+        "check:web-key-negative-zero-identity"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signature_invalid\"}}"
+    },
+    {
+      "check": "web-key-order-8",
+      "inputs": [
+        "member:web-key-order-8",
+        "check:web-key-order-8"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signature_invalid\"}}"
+    },
+    {
+      "check": "wba-key-identity-point",
+      "inputs": [
+        "member:wba-key-identity-point",
+        "check:wba-key-identity-point"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"binding_fingerprint_mismatch\"}}"
+    },
+    {
+      "check": "wba-key-integer-x",
+      "inputs": [
+        "member:wba-key-integer-x",
+        "check:wba-key-integer-x"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"binding_fingerprint_mismatch\"}}"
+    },
+    {
+      "check": "web-key-integer-x-undecodable-before-proof",
+      "inputs": [
+        "member:web-key-integer-x-undecodable-before-proof",
+        "check:web-key-integer-x-undecodable-before-proof"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signature_invalid\"}}"
     }
   ],
   "relaxed-controls": [],
@@ -1147,11 +1966,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "089ddb31984e1c3a40e4037da9b9f67fdea9b87387c8792a2dea86b09684e6de"
+        "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
       },
       {
         "process": "run-2",
-        "sha256": "089ddb31984e1c3a40e4037da9b9f67fdea9b87387c8792a2dea86b09684e6de"
+        "sha256": "25cb0b8628bcfd3db949a28cef81449d3cd6a54d46ba298a9a88f6e57844a58b"
       }
     ],
     "seed": null,
@@ -1165,17 +1984,18 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 19 pinned members of agent-did-identity-binding/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 45 pinned members of agent-did-identity-binding/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
       "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
     ]
   },
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 19,
+    "matched": 45,
     "require": "at-least-one",
     "selected": [
       "web-verified",
@@ -1196,7 +2016,33 @@
       "web-history-observed-before-transfer",
       "web-history-observed-unstated",
       "web-history-observed-at-proof",
-      "web-forward-dated"
+      "web-proven-at-signing",
+      "web-forward-dated",
+      "unresolvable-signer-not-subject",
+      "unresolvable-signed-after-proven",
+      "unobserved-key-rotated-out",
+      "unproven-time-key-not-authorized",
+      "unobserved-payload-altered",
+      "web-key-removed-after-proof",
+      "web-key-malformed-after-proof",
+      "web-key-replaced-after-proof",
+      "web-key-removed-before-signing",
+      "web-key-replaced-before-proof",
+      "web-key-history-newest-first",
+      "web-key-removed-history-newest-first",
+      "web-key-replaced-signed-with-new-backdated",
+      "web-key-replaced-signed-with-new-after",
+      "web-key-replaced-at-proof",
+      "web-key-reencoded-before-proof",
+      "unproven-time-key-replaced-since",
+      "unproven-time-signed-with-later-key",
+      "web-key-identity-point",
+      "web-key-noncanonical-identity",
+      "web-key-negative-zero-identity",
+      "web-key-order-8",
+      "wba-key-identity-point",
+      "wba-key-integer-x",
+      "web-key-integer-x-undecodable-before-proof"
     ]
   },
   "specification-readers": [],

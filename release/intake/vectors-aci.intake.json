@@ -9,7 +9,7 @@
     "total": 26
   },
   "anchor": {
-    "kind": "signed-digest-list",
+    "kind": "digest-list-line",
     "manifest": "vectors-aci/MANIFEST.json",
     "reference": {
       "path": "release/CORPUS-DIGESTS.txt",
@@ -19,13 +19,6 @@
     "routine-file": "corpora/vectors-aci/gen_vectors.py",
     "serialization": "corpus-routine",
     "sha256": "aa8deffa934df48d43f228e48e299be2a136aef32ff5a55d18a2ef99e0286740",
-    "signature": {
-      "key": "release/cosign.pub",
-      "key-sha256": "15fccb1635dd1d9333146cb389f26fa3c3b9213aeed1da945ea1f51a2dc1be84",
-      "path": "release/CORPUS-DIGESTS.txt.sig",
-      "scheme": "ed25519",
-      "serialization": "bytes"
-    },
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -3944,6 +3937,7 @@
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
         "corpusreaders/cardreceipt.go",
+        "corpusreaders/caseverdict.go",
         "corpusreaders/catalogtrust.go",
         "corpusreaders/cborreceiptchain.go",
         "corpusreaders/changeadmission.go",
@@ -3970,6 +3964,7 @@
         "corpusreaders/donechecks.go",
         "corpusreaders/donerecords.go",
         "corpusreaders/donerun.go",
+        "corpusreaders/ed25519key.go",
         "corpusreaders/emptyinterval.go",
         "corpusreaders/evidencecell.go",
         "corpusreaders/evidencestate.go",
@@ -3994,6 +3989,7 @@
         "corpusreaders/ocsfrecord.go",
         "corpusreaders/ocsfstream.go",
         "corpusreaders/openweight.go",
+        "corpusreaders/ownerchecks.go",
         "corpusreaders/paymentmandate.go",
         "corpusreaders/physicalcompletion.go",
         "corpusreaders/principalaction.go",
@@ -4001,6 +3997,8 @@
         "corpusreaders/printwitness.go",
         "corpusreaders/propagationstep.go",
         "corpusreaders/pyjson.go",
+        "corpusreaders/readin_other.go",
+        "corpusreaders/readin_unix.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
         "corpusreaders/recorded.go",
@@ -4040,7 +4038,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "5f3ae1004e0f2be9c8c8de44884e9adc38f753d1784f5ed0c3e4a1be311c463e"
+      "sha256": "102bf85a2a3ce923701d0e6113737cb27f835d7b6c0481d4bb514a35468e2288"
     },
     "runtime": {
       "name": "go",
@@ -4097,6 +4095,7 @@
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
       "corpusreaders/cardreceipt.go",
+      "corpusreaders/caseverdict.go",
       "corpusreaders/catalogtrust.go",
       "corpusreaders/cborreceiptchain.go",
       "corpusreaders/changeadmission.go",
@@ -4123,6 +4122,7 @@
       "corpusreaders/donechecks.go",
       "corpusreaders/donerecords.go",
       "corpusreaders/donerun.go",
+      "corpusreaders/ed25519key.go",
       "corpusreaders/emptyinterval.go",
       "corpusreaders/evidencecell.go",
       "corpusreaders/evidencestate.go",
@@ -4147,6 +4147,7 @@
       "corpusreaders/ocsfrecord.go",
       "corpusreaders/ocsfstream.go",
       "corpusreaders/openweight.go",
+      "corpusreaders/ownerchecks.go",
       "corpusreaders/paymentmandate.go",
       "corpusreaders/physicalcompletion.go",
       "corpusreaders/principalaction.go",
@@ -4154,6 +4155,8 @@
       "corpusreaders/printwitness.go",
       "corpusreaders/propagationstep.go",
       "corpusreaders/pyjson.go",
+      "corpusreaders/readin_other.go",
+      "corpusreaders/readin_unix.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
       "corpusreaders/recorded.go",
@@ -4939,7 +4942,8 @@
       "aee-verify, at the source listing named here, judges each of the 26 pinned members of aci as its manifest declares"
     ],
     "leaves-open": [
-      "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts"
+      "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one"
     ]
   },
   "selector": {
