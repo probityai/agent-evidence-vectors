@@ -5,6 +5,17 @@ All notable changes to this crate are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this crate
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.1.5
+
+0.1.4 was never published to crates.io; 0.1.5 is the first release that carries its changes,
+listed under 0.1.4 below.
+
+### Added
+
+- `admit_value_with` and `Value`: the admitted document's tree and its canonical bytes from one
+  parse, for a verifier that must read member names, nesting and value kinds without a second
+  JSON parser reading the same signed bytes.
+
 ## 0.1.4
 
 ### Added
