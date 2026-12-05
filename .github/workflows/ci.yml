@@ -2648,7 +2648,7 @@ jobs:
           test "$EXECUTED" = "$VECTORS"
       # The agent audit record corpus writes its report under `rows` with
       # lowercase statuses and no `pass` total. The v0.40.0 action read only
-      # `vectors`, so a verifier that answered all 262 members was counted as
+      # `vectors`, so a verifier that answered every member was counted as
       # having scored none and the job failed on a missing-cases gate.
       - name: the action replays the agent audit record corpus
         id: auditrecord

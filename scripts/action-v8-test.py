@@ -856,10 +856,12 @@ def case_a_runtime_replay_is_counted_by_scenario(work: Path) -> None:
 # FAIL; the agent audit record suite writes them under `rows` with pass and
 # fail and no `pass` total; most other suites write totals and failures and no
 # row at all. The action's v0.40.0 readers knew the first shape only, so the
-# audit record corpus, replayed by a verifier that answered all 262 members,
-# read as 262 members not scored and failed the job.
+# audit record corpus, replayed by a verifier that answered every member,
+# read as every member not scored and failed the job.
 
 AUDIT = ROOT / "corpora" / "vectors-agent-audit-record"
+#: Members the corpus lists, read from its manifest so the cases below hold a derived count.
+MEMBERS = len(json.loads((AUDIT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
 #: The report the audit record suite wrote in a hosted run of the v0.40.0 action
 #: (the mi-24 conformance workflow, artifact mi24-audit-record-report), with the
 #: `controls` and `reference` blocks the action adds afterwards taken out.
@@ -885,11 +887,12 @@ def _totals_only(report: dict[str, Any], answered: int | None) -> dict[str, Any]
 
 def case_a_rows_report_is_counted_by_its_rows(work: Path) -> None:
     report = _audit_report()
-    assert "vectors" not in report and len(report["rows"]) == 262
+    assert "vectors" not in report and len(report["rows"]) == MEMBERS
     got = summarize(work, report, "0", CORPUS_DIR=str(AUDIT))
     assert got["result"] == "pass" and got["missing-cases"] == "0", got
-    assert got["vectors-found"] == "262" and got["executed"] == "262", got
-    assert "| 262 | 262 | 0 | 262 |" in (work / "summary.md").read_text(), "the pass column"
+    assert got["vectors-found"] == str(MEMBERS) and got["executed"] == str(MEMBERS), got
+    row = f"| {MEMBERS} | {MEMBERS} | 0 | {MEMBERS} |"
+    assert row in (work / "summary.md").read_text(), "the pass column"
     # The bypass: a replay that scored one member fewer, with its totals
     # edited to agree, still names the member it dropped and fails.
     dropped = _audit_report()
@@ -924,15 +927,15 @@ def case_a_rows_report_keeps_its_failures_and_profile_split(work: Path) -> None:
 
 def case_the_pass_count_is_never_a_missing_number_read_as_zero(work: Path) -> None:
     rows = _audit_report()
-    assert action_checks.report_pass_count(rows) == 262
+    assert action_checks.report_pass_count(rows) == MEMBERS
     assert action_checks.report_pass_count({"totals": {"pass": 7}, "vectors": []}) == 7
-    assert action_checks.report_pass_count(_totals_only(rows, 262)) is None
+    assert action_checks.report_pass_count(_totals_only(rows, MEMBERS)) is None
     controls = work / "controls"
     controls.mkdir()
     (controls / "always-accept.json").write_text(json.dumps(_audit_report()))
-    (controls / "always-reject.json").write_text(json.dumps(_totals_only(rows, 262)))
+    (controls / "always-reject.json").write_text(json.dumps(_totals_only(rows, MEMBERS)))
     got = summarize(work, _audit_report(), "0", CORPUS_DIR=str(AUDIT), CONTROLS_DIR=str(controls))
-    assert got["control-always-accept"] == "262", got
+    assert got["control-always-accept"] == str(MEMBERS), got
     assert got["control-always-reject"] == "" and got["discriminates"] == "", got
 
 
@@ -981,7 +984,7 @@ def case_the_v0400_row_reader_goes_red_on_the_audit_record_report(work: Path) ->
         },
     )
     got = outputs(out)
-    assert got["result"] == "fail" and got["missing-cases"] == "262", (
+    assert got["result"] == "fail" and got["missing-cases"] == str(MEMBERS), (
         "the v0.40.0 reader no longer fails the audit record report; the cases above prove nothing"
     )
 
