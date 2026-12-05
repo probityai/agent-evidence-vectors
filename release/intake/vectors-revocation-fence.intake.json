@@ -59,7 +59,7 @@
       },
       "path": "corpora/vectors-revocation-fence/README.md",
       "serialization": "bytes",
-      "sha256": "bedeb90d677cd42085ae7400ae04ab684ba7b64258430a878705f2e7946eb0f2"
+      "sha256": "93085e9fc371b4e8d0aabd3c56e3ec242c7550f3df4fd76c2ab149802555abc7"
     },
     {
       "consumed": "unconsumed",
@@ -322,7 +322,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "f3b7acf525e79546676ecb884f8ef9d24580cd992fd766cc0f7876ba876bb936"
+      "sha256": "972a4b2cb41bd8b4f7e7a02029b68c41aeaf7669346d6b78684556b5e79d0ec8"
     },
     "runtime": {
       "name": "go",
@@ -1529,7 +1529,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "802da03315a2140a421eba317d84efbb19e20f4a0cd72c7664fc19d430847dd0"
+    "sha256": "38328f02937ad1860cd9ea0b928486efe107d9752c468b06d1105e39d1da4246"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
