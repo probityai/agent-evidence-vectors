@@ -33,7 +33,11 @@ are testing.
 
 from __future__ import annotations
 
+import functools
+import hashlib
 import io
+import json
+import os
 import re
 import subprocess
 import tokenize
@@ -435,6 +439,50 @@ def read_tracked(
     return {rel: tree.read_text(rel) for rel in chosen}
 
 
+#: Where a consumer may keep what two runs would compute from the same bytes twice. Unset, nothing
+#: is kept. The gate's own tests set it: each of their cases runs the whole census over a tree that
+#: differs from the last case's tree in one file, and masking and tokenizing the other 1700 files
+#: again was 20 of the 22 seconds of every case.
+CACHE_ENV = "COUNT_CENSUS_CACHE"
+
+
+def _cache_file(kind: str, *parts: str) -> Path | None:
+    """The file a pure function of ``parts`` is kept in, or None when no cache is asked for.
+
+    The name is a hash over every part, length-prefixed, so a result is found only for the exact
+    bytes and rules it was computed from: an edited file, or an edited mask, is a different name
+    and a fresh computation, never a stale reuse.
+    """
+    root = os.environ.get(CACHE_ENV)
+    if not root:
+        return None
+    digest = hashlib.sha256()
+    for part in (kind, *parts):
+        data = part.encode("utf-8", "surrogatepass")
+        digest.update(len(data).to_bytes(8, "big"))
+        digest.update(data)
+    return Path(root) / f"{kind}-{digest.hexdigest()}"
+
+
+def _cache_read(path: Path | None) -> str | None:
+    if path is None:
+        return None
+    try:
+        return path.read_text(encoding="utf-8", errors="surrogatepass")
+    except OSError:
+        return None
+
+
+def _cache_write(path: Path | None, body: str) -> None:
+    """Keep ``body`` under ``path``, written beside it and renamed, so no reader sees half."""
+    if path is None:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    scratch = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    scratch.write_text(body, encoding="utf-8", errors="surrogatepass")
+    os.replace(scratch, path)
+
+
 def prose_regions(rel: str, text: str) -> list[tuple[int, int]]:
     """The regions of a file that are prose a reader is offered.
 
@@ -444,7 +492,13 @@ def prose_regions(rel: str, text: str) -> list[tuple[int, int]]:
     """
     suffix = Path(rel).suffix
     if suffix == ".py":
-        return python_prose(text)
+        cache = _cache_file("regions", suffix, text)
+        kept = _cache_read(cache)
+        if kept is not None:
+            return [(int(low), int(high)) for low, high in json.loads(kept)]
+        regions = python_prose(text)
+        _cache_write(cache, json.dumps(regions))
+        return regions
     if suffix == ".go":
         return [m.span() for m in re.finditer(r"//[^\n]*|/\*[\s\S]*?\*/", text)]
     return [(0, len(text))]
@@ -589,11 +643,23 @@ def check_declarations(
 # --------------------------------------------------------------------------
 
 
+@functools.cache
+def _mask_rules(masks: tuple[re.Pattern[str], ...]) -> str:
+    """The masks as one string, so a cached result is tied to the rules that made it."""
+    return "\0".join(f"{pattern.flags}:{pattern.pattern}" for pattern in masks)
+
+
 def mask(census: Census, text: str) -> str:
     """Blank out the non-count forms, preserving every offset."""
+    cache = _cache_file("mask", _mask_rules(census.masks), text)
+    kept = _cache_read(cache)
+    if kept is not None and len(kept) == len(text):
+        return kept
+    masked = text
     for pattern in census.masks:
-        text = pattern.sub(lambda m: "░" * len(m.group(0)), text)
-    return text
+        masked = pattern.sub(lambda m: "░" * len(m.group(0)), masked)
+    _cache_write(cache, masked)
+    return masked
 
 
 def count_tokens(
