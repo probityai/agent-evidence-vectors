@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .. import strictjson
+from .. import boundedrun, strictjson
 from ..record_paths import portable_argv, write_records
 from .reader import EXIT_FOR, SUITE, SUPPORTED, sha256_hex, verify
 
@@ -74,7 +74,7 @@ def load_manifest(root: Path) -> dict[str, Any]:
 
 def _external(command: list[str], case_json: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run([*command, str(case_json), "--json"], capture_output=True,
+        result = boundedrun.run([*command, str(case_json), "--json"], capture_output=True,
                                 text=True, timeout=90, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         # The OS message names the verifier path, which would put a local path in the record.

@@ -36,7 +36,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from agent_evidence_vectors import strictjson
+from agent_evidence_vectors import boundedrun, strictjson
 from agent_evidence_vectors.anchoredchain import _rail
 from agent_evidence_vectors.monitorcoverage import (
     _fixture_error,
@@ -267,7 +267,7 @@ def external_answer(command: list[str], path: Path) -> tuple[bool, dict[str, Any
     The verifier's exit code must repeat the decision it prints.
     """
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, str(path), "--json"], capture_output=True, text=True, timeout=90, check=False
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
