@@ -64,19 +64,26 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-# A sibling module in this directory, resolved from this file and never from
-# the caller's path, so the hook still imports it when git runs it from a
-# detached worktree. The same insert-then-import is how scripts/forcing-gate.py
-# reaches scripts/_lockfile.py. The sidecar loader below is still copied rather
-# than imported, for the reason its own comment gives.
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from _decoding import GUARD_MATERIAL, GUARD_SPANS, views
+# THE DECODER IS THE REPOSITORY'S ONE COPY, scripts/_decoding.py, loaded by
+# its path from this file and never from the caller's path. A copy kept in this
+# directory drifted from it: the copy here still walked a parsed document by
+# recursion and still matched percent-encoding in quadratic time, so a vector
+# nested 100000 levels deep stopped the scan of a whole push range with a
+# RecursionError while the root copy read it. scripts/pre-push-identity-scan-test.py
+# refuses a second decoder anywhere in the tree.
+_DECODING_PATH = Path(__file__).resolve().parents[3] / "scripts" / "_decoding.py"
+_decoding_spec = importlib.util.spec_from_file_location("_decoding", _DECODING_PATH)
+if _decoding_spec is None or _decoding_spec.loader is None:
+    raise SystemExit(f"no decoder at {_DECODING_PATH}")
+decoding = importlib.util.module_from_spec(_decoding_spec)
+_decoding_spec.loader.exec_module(decoding)
+GUARD_MATERIAL, GUARD_SPANS, views = decoding.GUARD_MATERIAL, decoding.GUARD_SPANS, decoding.views
 
 HOOK_DIR = Path(__file__).resolve().parent.parent / ".githooks"
 SIDECAR = HOOK_DIR / "commit-msg.forbidden-words"
