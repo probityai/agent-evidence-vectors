@@ -1708,6 +1708,8 @@ jobs:
         run: |
           python3 scripts/distribution-gate.py
           python3 scripts/distribution-gate-test.py
+          python3 scripts/pins-lag.py
+          python3 scripts/pins-lag-test.py
           uv run --extra dev python -m pytest -q scripts/test_doc_gate_migration.py
       # A Verified by Probity grant is re-checked against the evidence rule on
       # every run, so a revoked workflow SHA shows up before the release.
@@ -5304,8 +5306,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The registry check reads this repository's releases from the GitHub API. Without a
+      # token it is one of 60 anonymous reads an hour shared by every job on the runner's
+      # address, and on 4 December 2026 it was refused with HTTP 403 (run 47375963735).
       - name: manifests, tags, registries and the family lock agree
         uses: probityai/.github/actions/version-pins@bfaca9ac2695e0bb5c669adaf19c7caad19761d3 # main
+        env:
+          GH_TOKEN: ${{ github.token }}
         with:
           command: registry
     needs:
@@ -5317,8 +5324,13 @@ jobs:
   #  Reruns every row of the results-to-inputs table for the W3C Agent Conformance
   #  CG's v0.1 reporting-format paper from its pins, and fails when a posted
   #  digest does not come out. interop/w3c-v01-appendix/README.md has the table.
-  #  The weekly run catches a pin that stops resolving upstream. Every job runs on
+  #  The weekly run catches a pin that stops resolving upstream. Every check runs on
   #  Linux x86_64, Linux arm64 and macOS arm64, and the results name the platform.
+  #  The Linux legs are the jobs below; macOS runs the same checks in the one job
+  #  w3c_v01_appendix__macos, after the W3C matrix jobs. A pull request, a merge group
+  #  and a push to main leave out macOS: a hosted macOS runner that is not acquired
+  #  fails the required check with no fault in the code. Every other event (a scheduled
+  #  run, a tag push, a manual dispatch) runs every platform.
   #  A newer push to the same pull request or branch supersedes the older run.
   #  Main and tags never cancel: each main push keeps its own group by sha.
   w3c_v01_appendix__harness:
@@ -5327,7 +5339,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -5348,8 +5360,8 @@ jobs:
   # The free plan runs five macOS jobs at a time, and on 24 Nov 2026 nine of the
   # twenty-two macOS jobs this workflow asked for in one batch run never got a
   # runner ("not acquired by Runner of type hosted even after multiple attempts",
-  # run 45429763085). So macOS takes every row in ONE job (`--all`, R14 last), and
-  # the whole workflow asks for three macOS jobs, which fit the five slots at once.
+  # run 45429763085). So macOS takes every row in ONE step (`--all`, R14 last) of
+  # w3c_v01_appendix__macos.
   w3c_v01_appendix__rerun:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -5380,9 +5392,6 @@ jobs:
           - 'R13'
           - 'R1 R2 R3 R3-v01 R4 R5 R14'
           - 'R15'
-        include:
-          - os: macos-15
-            rows: '--all'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -5395,7 +5404,7 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        if: matrix.rows == 'R9' || matrix.rows == 'R10' || matrix.rows == '--all'
+        if: matrix.rows == 'R9' || matrix.rows == 'R10'
         with:
           go-version: '1.26'
           cache: false
@@ -5422,7 +5431,8 @@ jobs:
   #  Reruns the appendix rows that write a v0.1 report, writes single-field
   #  mutants of each, and reads every report and mutant with every reader in
   #  interop/w3c-v01-appendix/matrix/matrix.py. Fails when a cell or an input
-  #  digest differs from the committed matrix.json, on any of three platforms.
+  #  digest differs from the committed matrix.json, on any of three platforms
+  #  (macOS in w3c_v01_appendix__macos, below).
   #  The weekly run catches a pin or a reader that stops behaving as committed.
   w3c_v01_matrix__tables:
     runs-on: ubuntu-24.04
@@ -5450,7 +5460,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -5488,6 +5498,77 @@ jobs:
     needs:
       - changes
     if: ${{ fromJSON(needs.changes.outputs.run)['w3c_v01_matrix'] }}
+    permissions:
+      contents: read
+
+  # macOS arm64 for both W3C areas in ONE job, so a run asks for one macOS runner here
+  # instead of three. One run of this workflow, with the reusable workflows parts.yml
+  # calls, then asks for five macOS jobs, the free plan's concurrent limit, which
+  # scripts/workflow-concurrency-gate.py enforces. Each area's steps run only when the
+  # area is selected, and each runs after an earlier one failed (!cancelled()), so a
+  # failed harness does not hide the rerun or the matrix. The artifact names are
+  # fixed: w3c-v01-appendix-macos-15 (the rows) and w3c-v01-matrix-macos-15.
+  w3c_v01_appendix__macos:
+    runs-on: macos-15
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26'
+          cache: false
+      - name: Refusal paths
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_appendix'] }}
+        working-directory: interop/w3c-v01-appendix
+        run: uv run --no-project --with pytest==9.1.1 python -m pytest -q tests second-producer
+      - name: Rerun every row from pins
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_appendix'] }}
+        run: uv run --no-project python interop/w3c-v01-appendix/rerun.py --all --work "$RUNNER_TEMP/w3c" --results results
+      - name: Show results
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_appendix'] }}
+        run: for f in results/*.json; do echo "== $f"; cat "$f"; done
+      - name: Retain results
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_appendix'] }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: w3c-v01-appendix-macos-15
+          path: results/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Install the Rust toolchain the Rust reader builds with
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_matrix'] }}
+        run: |
+          rustup toolchain install 1.90.0 --profile minimal
+          echo "RUSTUP_TOOLCHAIN=1.90.0" >> "$GITHUB_ENV"
+      - name: Rerun the reports, write the mutants, read them all
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_matrix'] }}
+        run: uv run --no-project python interop/w3c-v01-appendix/matrix/matrix.py run --work "$RUNNER_TEMP/m" --observed observed.json
+      - name: Every cell as committed
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_matrix'] }}
+        run: uv run --no-project python interop/w3c-v01-appendix/matrix/matrix.py check observed.json
+      - name: Retain the run
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_matrix'] }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: w3c-v01-matrix-macos-15
+          path: |
+            observed.json
+            ${{ runner.temp }}/m/matrix-log.txt
+            ${{ runner.temp }}/m/results/
+          if-no-files-found: error
+          retention-days: 90
+    needs:
+      - changes
+    if: ${{ (fromJSON(needs.changes.outputs.run)['w3c_v01_appendix'] || fromJSON(needs.changes.outputs.run)['w3c_v01_matrix']) && !(github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') }}
     permissions:
       contents: read
 
@@ -5962,6 +6043,7 @@ jobs:
       - version_pins__registry
       - w3c_v01_appendix__harness
       - w3c_v01_appendix__rerun
+      - w3c_v01_appendix__macos
       - w3c_v01_matrix__tables
       - w3c_v01_matrix__matrix
       - wimse_reader_reproduction
@@ -5972,14 +6054,16 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - env:
+      - name: every needed job passed or was not needed
+        shell: python3 -I {0}
+        env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
-          python3 - <<'PY'
           import json, os, sys
           needs = json.loads(os.environ["NEEDS"])
-          bad = {k: v["result"] for k, v in needs.items() if v["result"] in ("failure", "cancelled")}
-          for k, v in sorted(needs.items()): print(f"{k}: {v['result']}")
-          if bad: print("FAILED:", bad); sys.exit(1)
-          print("all selected jobs passed")
-          PY
+          for name, job in sorted(needs.items()):
+              print(f"{name}: {job['result']}")
+          bad = {n: j["result"] for n, j in needs.items() if j["result"] not in ("success", "skipped")}
+          if bad:
+              sys.exit(f"failed: {bad}")
+          print("every needed job passed or was not needed")
