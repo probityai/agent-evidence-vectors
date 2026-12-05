@@ -517,9 +517,7 @@ def case_a_profile_that_excuses_everything_goes_red(work: Path) -> None:
 
 
 def case_a_missing_case_tolerant_count_goes_red(work: Path) -> None:
-    mutant = _copy_with(
-        work, "action-conformance.py", "bool(missing) and fail_on_missing", "False"
-    )
+    mutant = _copy_with(work, "action-conformance.py", "bool(missing) and fail_on_missing", "False")
     fixture = FIXTURES / "conformance"
     done = run(
         [
@@ -851,6 +849,143 @@ def case_a_runtime_replay_is_counted_by_scenario(work: Path) -> None:
     assert action_checks.count_cases(copy)["missingOnDisk"] == [first["path"]]
 
 
+# ---------------------------------------------------------------- one case per report shape
+#
+# The package's readers do not write one report shape. The rail, the a2a suite
+# and the runtime replays write per-member rows under `vectors` with PASS and
+# FAIL; the agent audit record suite writes them under `rows` with pass and
+# fail and no `pass` total; most other suites write totals and failures and no
+# row at all. The action's v0.40.0 readers knew the first shape only, so the
+# audit record corpus, replayed by a verifier that answered all 262 members,
+# read as 262 members not scored and failed the job.
+
+AUDIT = ROOT / "corpora" / "vectors-agent-audit-record"
+#: The report the audit record suite wrote in a hosted run of the v0.40.0 action
+#: (the mi-24 conformance workflow, artifact mi24-audit-record-report), with the
+#: `controls` and `reference` blocks the action adds afterwards taken out.
+AUDIT_REPORT = FIXTURES / "audit-record-report.json"
+
+
+def _audit_report() -> dict[str, Any]:
+    return json.loads(AUDIT_REPORT.read_text(encoding="utf-8"))
+
+
+def _totals_only(report: dict[str, Any], answered: int | None) -> dict[str, Any]:
+    """The report a suite writes when it names no member: totals, a verifier block, failures."""
+    out = {k: v for k, v in report.items() if k not in ("rows", "vectors")}
+    out["totals"] = {**report["totals"]}
+    if answered is None:
+        out["totals"].pop("vectors")
+        out["verifier"] = {"command": "x"}
+    else:
+        out["totals"]["vectors"] = answered
+        out["verifier"] = {**report["verifier"], "vectorsExecuted": answered}
+    return out
+
+
+def case_a_rows_report_is_counted_by_its_rows(work: Path) -> None:
+    report = _audit_report()
+    assert "vectors" not in report and len(report["rows"]) == 262
+    got = summarize(work, report, "0", CORPUS_DIR=str(AUDIT))
+    assert got["result"] == "pass" and got["missing-cases"] == "0", got
+    assert got["vectors-found"] == "262" and got["executed"] == "262", got
+    assert "| 262 | 262 | 0 | 262 |" in (work / "summary.md").read_text(), "the pass column"
+    # The bypass: a replay that scored one member fewer, with its totals
+    # edited to agree, still names the member it dropped and fails.
+    dropped = _audit_report()
+    gone = dropped["rows"].pop()
+    dropped["totals"]["vectors"] -= 1
+    dropped["totals"]["conform"] -= 1
+    dropped["verifier"]["vectorsExecuted"] -= 1
+    got = summarize(work, dropped, "0", CORPUS_DIR=str(AUDIT))
+    assert got["result"] == "fail" and got["missing-cases"] == "1", got
+    assert f"`{gone['id']}`" in (work / "summary.md").read_text(), "the dropped member is named"
+
+
+def case_a_rows_report_keeps_its_failures_and_profile_split(work: Path) -> None:
+    report = _audit_report()
+    bad = report["rows"][0]
+    bad.update(status="fail", conformance="fail", conformanceReasons=["wrong verdict"])
+    report["totals"]["fail"], report["totals"]["conform"] = 1, 261
+    got = summarize(work, report, "1", CORPUS_DIR=str(AUDIT))
+    assert got["result"] == "fail", got
+    table = (work / "summary.md").read_text()
+    assert f"| `{bad['id']}` | {bad['kind']} | wrong verdict |" in table, "the failure table"
+    split = action_checks.split_by_profile(
+        report, {}, {"name": "x", "excludes": frozenset(), "ids": frozenset()}
+    )
+    assert split["inProfile"] == {"vectors": 262, "pass": 261, "fail": 1}, split
+    assert split["inProfileFailures"] == [bad["id"]], split
+    outside = action_checks.split_by_profile(
+        report, {}, {"name": "x", "excludes": frozenset(), "ids": frozenset({bad["id"]})}
+    )
+    assert outside["outOfProfile"] == {"vectors": 1, "pass": 0, "fail": 1}, outside
+
+
+def case_the_pass_count_is_never_a_missing_number_read_as_zero(work: Path) -> None:
+    rows = _audit_report()
+    assert action_checks.report_pass_count(rows) == 262
+    assert action_checks.report_pass_count({"totals": {"pass": 7}, "vectors": []}) == 7
+    assert action_checks.report_pass_count(_totals_only(rows, 262)) is None
+    controls = work / "controls"
+    controls.mkdir()
+    (controls / "always-accept.json").write_text(json.dumps(_audit_report()))
+    (controls / "always-reject.json").write_text(json.dumps(_totals_only(rows, 262)))
+    got = summarize(work, _audit_report(), "0", CORPUS_DIR=str(AUDIT), CONTROLS_DIR=str(controls))
+    assert got["control-always-accept"] == "262", got
+    assert got["control-always-reject"] == "" and got["discriminates"] == "", got
+
+
+def case_a_report_with_no_rows_is_counted_from_its_totals(work: Path) -> None:
+    whole = _totals_only(_audit_report(), 262)
+    got = summarize(work, whole, "0", CORPUS_DIR=str(AUDIT))
+    assert got["result"] == "pass" and got["missing-cases"] == "0", got
+    assert got["discriminates"] == "", "a report with no member kind showed it discriminates"
+    assert "counted from its totals" in (work / "summary.md").read_text()
+    short = _totals_only(_audit_report(), 261)
+    got = summarize(work, short, "0", CORPUS_DIR=str(AUDIT))
+    assert got["result"] == "fail" and got["missing-cases"] == "1", got
+    unsaid = action_checks.count_cases(AUDIT, {"totals": {}, "verifier": {"command": "x"}})
+    assert unsaid["reportGap"] == 262 and unsaid["missingFromReport"] == [], unsaid
+    # Two counts, and the smaller one decides.
+    split = _totals_only(_audit_report(), 262)
+    split["verifier"]["vectorsExecuted"] = 200
+    got = summarize(work, split, "0", CORPUS_DIR=str(AUDIT))
+    assert got["result"] == "fail" and got["missing-cases"] == "62", got
+
+
+def case_the_v0400_row_reader_goes_red_on_the_audit_record_report(work: Path) -> None:
+    """Putting the v0.40.0 reader back (rows read from `vectors` only) fails the real report."""
+    scripts = work / "scripts"
+    scripts.mkdir()
+    shutil.copy(SCRIPTS / "action-summary.py", scripts / "action-summary.py")
+    old_reader = (
+        "\n\ndef report_rows(report):\n"
+        '    return [row for row in report.get("vectors") or [] if isinstance(row, dict)]\n'
+    )
+    source = (SCRIPTS / "action_checks.py").read_text(encoding="utf-8")
+    (scripts / "action_checks.py").write_text(source + old_reader, encoding="utf-8")
+    report = work / "report.json"
+    report.write_text(AUDIT_REPORT.read_text(encoding="utf-8"))
+    out = work / "out"
+    out.write_text("")
+    run(
+        [sys.executable, str(scripts / "action-summary.py")],
+        {
+            **os.environ,
+            "REPORT": str(report),
+            "STATUS": "0",
+            "CORPUS_DIR": str(AUDIT),
+            "GITHUB_STEP_SUMMARY": str(work / "s.md"),
+            "GITHUB_OUTPUT": str(out),
+        },
+    )
+    got = outputs(out)
+    assert got["result"] == "fail" and got["missing-cases"] == "262", (
+        "the v0.40.0 reader no longer fails the audit record report; the cases above prove nothing"
+    )
+
+
 CASES: list[Case] = [
     case_inputs_exist_with_strict_defaults,
     case_conformance_mode_installs_nothing,
@@ -890,6 +1025,11 @@ CASES: list[Case] = [
     case_a_control_tolerant_stage_goes_red,
     case_a_profile_excuse_without_its_cause_goes_red,
     case_a_runtime_replay_is_counted_by_scenario,
+    case_a_rows_report_is_counted_by_its_rows,
+    case_a_rows_report_keeps_its_failures_and_profile_split,
+    case_the_pass_count_is_never_a_missing_number_read_as_zero,
+    case_a_report_with_no_rows_is_counted_from_its_totals,
+    case_the_v0400_row_reader_goes_red_on_the_audit_record_report,
 ]
 
 
