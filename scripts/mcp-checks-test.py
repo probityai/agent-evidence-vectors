@@ -112,7 +112,8 @@ def _naive(results: Path) -> bool:
     [
         "missing-directory",
         "crashed-no-checks-json",
-        "duplicate-required-check",
+        "required-check-id-case-differs",
+        "required-check-id-space-differs",
         "required-check-absent",
         "all-skipped",
         "zero-checks",
@@ -339,6 +340,54 @@ def test_a_per_check_baseline_goes_stale_when_the_check_passes(tmp_path: Path) -
     record = _run(tmp_path, files, [{"side": "server", "scenario": "a"}], "server:\n  - a:i\n")
     assert record["outcome"]["baseline"]["stale"] == ["server:a:i"]
     assert record["reasons"] == ["stale_baseline_entry"]
+
+
+def _checks(*pairs: tuple[str, str]) -> str:
+    return json.dumps(
+        [
+            {"id": i, "name": "n", "description": "d", "status": st, "timestamp": "t"}
+            for i, st in pairs
+        ]
+    )
+
+
+LOOPED = "sep-2575-http-server-meta-invalid-400"
+BOTH = ["check_failed", "required_check_not_passing"]
+
+
+@pytest.mark.parametrize(
+    ("occurrences", "verdict", "codes"),
+    [
+        (["SUCCESS"] * 3, "accept", []),
+        (["SUCCESS", "SUCCESS", "FAILURE"], "reject", BOTH),
+        (["FAILURE", "SUCCESS", "SUCCESS"], "reject", BOTH),
+        (["SKIPPED", "SUCCESS", "SKIPPED"], "accept", []),
+        (["SKIPPED", "SKIPPED"], "reject", ["required_check_not_passing"]),
+    ],
+)
+def test_a_required_id_the_suite_emits_in_a_loop_is_judged_on_the_collapse(
+    tmp_path: Path, occurrences: list[str], verdict: str, codes: list[str]
+) -> None:
+    """The suite emits `sep-2575-http-server-meta-invalid-400` once per `_meta` test case."""
+    checks = _checks(("other", "SUCCESS"), *[(LOOPED, status) for status in occurrences])
+    files = {f"server-server-stateless-{STAMP}/checks.json": checks}
+    pop = [{"side": "server", "scenario": "server-stateless", "required_check_ids": [LOOPED]}]
+    record = _run(tmp_path, files, pop)
+    assert record["verdict"] == verdict
+    assert sorted(r["code"] for r in record["scenarios"][0]["reasons"]) == codes
+    assert record["scenarios"][0]["repeated_ids"] == {LOOPED: len(occurrences)}
+
+
+def test_an_info_only_required_id_passes_only_when_the_policy_allows_info(tmp_path: Path) -> None:
+    checks = _checks(("r", "INFO"), ("r", "INFO"), ("s", "SUCCESS"))
+    pop = [{"side": "server", "scenario": "a", "required_check_ids": ["r"]}]
+    strict = _run(tmp_path, {f"server-a-{STAMP}/checks.json": checks}, pop)
+    assert [r["code"] for r in strict["scenarios"][0]["reasons"]] == ["required_check_not_passing"]
+    results = tmp_path / "lenient"
+    (results / f"server-a-{STAMP}").mkdir(parents=True)
+    (results / f"server-a-{STAMP}" / "checks.json").write_text(checks)
+    doc = _expected(scenarios=pop, policy={"required_statuses": ["SUCCESS", "INFO"]})
+    assert aggregate(results, json.dumps(doc).encode())["verdict"] == "accept"
 
 
 # ------------------------------------------------------------ the command line

@@ -421,20 +421,48 @@
       ]
     },
     {
-      "id": "duplicate-required-check",
+      "id": "repeated-required-check",
+      "kind": "positive",
+      "about": "A required check id, emitted three times as the suite does when a flow loops, every occurrence SUCCESS: one verdict, passing.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/repeated-required-check",
+      "changed": []
+    },
+    {
+      "id": "repeated-required-check-failure",
       "kind": "negative",
-      "about": "A required check id appears twice in one scenario.",
-      "twin": "complete-run",
+      "about": "One of the three occurrences of a required check id is FAILURE: the collapse keeps the failure, so the id fails.",
+      "twin": "repeated-required-check",
       "expected": {
         "verdict": "reject",
         "reasons": [
-          "incomplete_scenario"
+          "unexpected_failure"
         ],
         "scenarios": {
           "server:input-required-result-result-type": {
-            "state": "incomplete",
+            "state": "failing",
             "codes": [
-              "required_check_repeated"
+              "check_failed",
+              "required_check_not_passing"
             ]
           },
           "server:input-required-result-request-state": {
@@ -448,7 +476,320 @@
         },
         "unexpected_results": []
       },
-      "run": "runs/duplicate-required-check",
+      "run": "runs/repeated-required-check-failure",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "repeated-required-check-warning",
+      "kind": "negative",
+      "about": "One of the three occurrences of a required check id is WARNING: the collapse keeps the warning, which is not a required status.",
+      "twin": "repeated-required-check",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "unexpected_failure"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "failing",
+            "codes": [
+              "check_warned",
+              "required_check_not_passing"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/repeated-required-check-warning",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "repeated-required-check-skipped-first",
+      "kind": "positive",
+      "about": "A required id occurs as SKIPPED, SUCCESS, SKIPPED: SUCCESS outranks SKIPPED in the suite's collapse, so the id passes.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/repeated-required-check-skipped-first",
+      "changed": []
+    },
+    {
+      "id": "repeated-required-check-skipped-last",
+      "kind": "positive",
+      "about": "A required id occurs as SUCCESS, SKIPPED, SKIPPED: the order does not matter, SUCCESS outranks SKIPPED.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/repeated-required-check-skipped-last",
+      "changed": []
+    },
+    {
+      "id": "repeated-required-check-only-skipped",
+      "kind": "negative",
+      "about": "A required id occurs only as SKIPPED, twice, in a scenario that has other SUCCESS checks: one SKIPPED verdict, not a required status.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "unexpected_failure"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "failing",
+            "codes": [
+              "required_check_not_passing"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/repeated-required-check-only-skipped",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "repeated-required-check-only-info",
+      "kind": "negative",
+      "about": "A required id occurs only as INFO, twice: INFO is a log entry with no verdict of its own, so the id has no passing check.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "unexpected_failure"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "failing",
+            "codes": [
+              "required_check_not_passing"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/repeated-required-check-only-info",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "repeated-required-check-info-and-success",
+      "kind": "positive",
+      "about": "A required id occurs as INFO, SUCCESS, INFO: the INFO entries are log lines and the one SUCCESS is the verdict.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/repeated-required-check-info-and-success",
+      "changed": []
+    },
+    {
+      "id": "required-check-id-case-differs",
+      "kind": "negative",
+      "about": "The required id occurs only in another case, twice: ids are exact strings, so the required id is absent.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "required_check_absent"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/required-check-id-case-differs",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "required-check-id-space-differs",
+      "kind": "negative",
+      "about": "The required id occurs only with a trailing space, twice: ids are exact strings, so the required id is absent.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "incomplete_scenario"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "incomplete",
+            "codes": [
+              "required_check_absent"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/required-check-id-space-differs",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "required-check-case-variant-fails",
+      "kind": "negative",
+      "about": "The required id passes; an id differing only in case fails once: a different id, so the failure does not reach the required one.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "unexpected_failure"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "failing",
+            "codes": [
+              "check_failed"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/required-check-case-variant-fails",
+      "changed": [
+        "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
+      ]
+    },
+    {
+      "id": "required-check-space-variant-fails",
+      "kind": "negative",
+      "about": "The required id passes; an id differing only by a trailing space fails once: a different id, so the failure does not reach the required one.",
+      "twin": "complete-run",
+      "expected": {
+        "verdict": "reject",
+        "reasons": [
+          "unexpected_failure"
+        ],
+        "scenarios": {
+          "server:input-required-result-result-type": {
+            "state": "failing",
+            "codes": [
+              "check_failed"
+            ]
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "client:auth/basic-dcr": {
+            "state": "passing",
+            "codes": []
+          }
+        },
+        "unexpected_results": []
+      },
+      "run": "runs/required-check-space-variant-fails",
       "changed": [
         "results/server-input-required-result-result-type-2026-12-04T12-00-00-000Z/checks.json"
       ]
