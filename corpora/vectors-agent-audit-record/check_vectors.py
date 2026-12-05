@@ -40,7 +40,13 @@ Three checks, each able to fail on its own.
    rule; this one turns off one sentence of a rule, which the rule sweep cannot
    see.
 
-An indeterminate member (N2) is scored on its readings: any verdict it lists
+Every member is judged under the text it is labelled with: a member carrying
+draftRevision under the published text, one carrying proposed under the text
+proposed for revision 05 (``auditrecord.text_of``). The reader implements both,
+so every sweep scores every member, and a weakening of one text's rule is caught
+by that text's members.
+
+An indeterminate member (N2, PS1b) is scored on its readings: any verdict it lists
 conforms, and it carries no expected.verdict. scripts/indeterminate-readers-test.py
 deletes each listed reading in turn and requires the judge to refuse the result.
 """
@@ -205,10 +211,13 @@ Rule = Callable[[Any], None]
 class _Freshness:
     """The freshness sentences of Section 5.4 as a reader might take them."""
 
-    #: "reference" is decision.evaluatedAt when carried and decision.reportedAt
-    #: otherwise; "reportedAt" ignores evaluatedAt; "issuedAt" is the seal time.
+    #: "reference" is the text's reference time (decision.evaluatedAt when carried,
+    #: under the proposed text only, and decision.reportedAt otherwise);
+    #: "reportedAt" ignores evaluatedAt; "issuedAt" is the seal time.
     reference: str = "reference"
-    stale_at_bound: bool = True
+    #: Whether an age equal to maxAge is stale; None takes the text's own boundary
+    #: (auditrecord.STALE_AT_MAX_AGE).
+    stale_at_bound: bool | None = None
     skew: datetime.timedelta | None = auditrecord.SKEW_TOLERANCE
     #: The skew of a lastResult measured to the reference time, or to reportedAt.
     skew_to_reported: bool = False
@@ -232,7 +241,11 @@ class _Freshness:
         seen.add(entry["input"])
 
     def unavailable(
-        self, entry: dict[str, Any], moment: datetime.datetime, skew_from: datetime.datetime
+        self,
+        entry: dict[str, Any],
+        moment: datetime.datetime,
+        skew_from: datetime.datetime,
+        text: str,
     ) -> bool:
         if entry["lastResult"] == auditrecord.NEVER_HELD:
             return self.never_held_unavailable
@@ -240,22 +253,25 @@ class _Freshness:
         if self.skew is not None and produced - skew_from > self.skew:
             raise auditrecord.Malformed("evaluation-result-after-decision")
         age = (moment - produced).total_seconds()
-        return age > entry["maxAge"] or (self.stale_at_bound and age == entry["maxAge"])
+        at_bound = self.stale_at_bound
+        if at_bound is None:
+            at_bound = auditrecord.STALE_AT_MAX_AGE[text]
+        return age > entry["maxAge"] or (at_bound and age == entry["maxAge"])
 
-    def reference_time(self, pred: dict[str, Any]) -> datetime.datetime:
+    def reference_time(self, pred: dict[str, Any], text: str) -> datetime.datetime:
         decision = pred["decision"]
         reported_at = auditrecord._instant(decision["reportedAt"])
         if self.reference == "issuedAt":
             return auditrecord._instant(pred["issuedAt"])
-        if "evaluatedAt" not in decision:
+        if text != auditrecord.TEXT_PROPOSED_05 or "evaluatedAt" not in decision:
             return reported_at
         evaluated_at = auditrecord._instant(decision["evaluatedAt"])
         if self.evaluated_skew is not None and evaluated_at - reported_at > self.evaluated_skew:
             raise auditrecord.Malformed("evaluation-result-after-decision")
         return reported_at if self.reference == "reportedAt" else evaluated_at
 
-    def derive(self, pred: dict[str, Any], predicate_type: str) -> list[str]:
-        moment = self.reference_time(pred)
+    def derive(self, pred: dict[str, Any], predicate_type: str, text: str) -> list[str]:
+        moment = self.reference_time(pred, text)
         skew_from = (
             auditrecord._instant(pred["decision"]["reportedAt"])
             if self.skew_to_reported
@@ -265,7 +281,7 @@ class _Freshness:
         out: list[str] = []
         for entry in pred["evaluation"]["inputs"]:
             self.shape(entry, seen, predicate_type)
-            if self.unavailable(entry, moment, skew_from):
+            if self.unavailable(entry, moment, skew_from, text):
                 out.append(entry["input"])
         return out
 
@@ -279,7 +295,7 @@ def _evaluation_reading(
     evaluated_by_entries: bool = True,
     match_entries: bool = True,
     closed: bool = True,
-    derive: Callable[[dict[str, Any], str], list[str]] | None = None,
+    derive: Callable[[dict[str, Any], str, str], list[str]] | None = None,
 ) -> Rule:
     """Section 5.4 as a reader might take it, one sentence at a time."""
 
@@ -288,7 +304,9 @@ def _evaluation_reading(
         if closed and set(evaluation) - auditrecord.EVALUATION_MEMBERS:
             raise auditrecord.Malformed("evaluation-malformed")
         predicate_type = state.policy.predicate_type
-        derived = (derive or auditrecord.derive_unavailable)(state.predicate, predicate_type)
+        derived = (derive or auditrecord.derive_unavailable)(
+            state.predicate, predicate_type, state.policy.text
+        )
         if evaluation["status"] == "evaluated":
             carried = (
                 bool(evaluation.get("unavailableInput"))
@@ -496,17 +514,14 @@ def _set_checks(drop: str | None = None, by_request_digest: bool = False) -> Ite
     """The set checks with one dropped (or all of them), or the stale-revision
     check keyed on the request digest."""
     original = list(auditrecord.SET_RULES)
-    kept = []
+    stale_by_digest = auditrecord.text_free(_stale_by_digest)
+    kept: list[tuple[str, str, auditrecord.SetCheck]] = []
     for name, code, check in original:
         if name == drop or (drop is None and not by_request_digest):
             continue
-        kept.append(
-            (
-                name,
-                code,
-                _stale_by_digest if by_request_digest and name == "stale-revision" else check,
-            )
-        )
+        if by_request_digest and name == "stale-revision":
+            check = stale_by_digest
+        kept.append((name, code, check))
     auditrecord.SET_RULES[:] = kept
     claim = auditrecord.CLAIM_READING["check"]
     if drop is None and not by_request_digest:
@@ -520,7 +535,8 @@ def _set_checks(drop: str | None = None, by_request_digest: bool = False) -> Ite
 
 @contextlib.contextmanager
 def _reading(table: dict[str, Any], name: str, value: Any) -> Iterator[None]:
-    """One knob of a set reading (CLAIM_READING, ASSET_MATCH, SETTLED_READING) set to value."""
+    """One knob of a reading (CLAIM_READING, ASSET_MATCH, SETTLED_READING, or a text's
+    entry of STALE_AT_MAX_AGE or DEADLINE_INCLUSIVE) set to value."""
     original = table[name]
     table[name] = value
     try:
@@ -624,7 +640,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "the v2 URI read with the v1 input set",
         _v2_without_extension,
-        "PS1,PS1b,PS3,PS4,PS5",
+        "PS1,PS1c,PS3,PS4,PS5",
     ),
     (
         "agent.authentication without api-key",
@@ -682,12 +698,17 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "an age measured to issuedAt rather than the reference time",
         lambda: _freshness(reference="issuedAt"),
-        "FR9,FR21,FR22,FR23,FR25",
+        "FR2,FR9,FR21,FR22,FR23,FR25",
     ),
     (
-        "an age equal to maxAge read as fresh, the boundary of revisions 00 to 03",
-        lambda: _freshness(stale_at_bound=False),
-        "FR2,FR24,PS1b",
+        "the proposed text read with the published boundary: an age equal to maxAge fresh",
+        lambda: _reading(auditrecord.STALE_AT_MAX_AGE, auditrecord.TEXT_PROPOSED_05, False),
+        "FR24,FR28,PS1c",
+    ),
+    (
+        "the published text read with the proposed boundary: an age equal to maxAge stale",
+        lambda: _reading(auditrecord.STALE_AT_MAX_AGE, auditrecord.TEXT_PUBLISHED, True),
+        "FR2",
     ),
     (
         "decision.evaluatedAt ignored, every age measured to decision.reportedAt",
@@ -747,7 +768,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "evaluated not checked against the entries",
         lambda: _swapped_rule("evaluation", _evaluation_reading(evaluated_by_entries=False)),
-        "FR2,FR8,FR17c,FR15,FR24",
+        "FR8,FR17c,FR15,FR24,FR28",
     ),
     (
         "an evaluation member the draft does not define accepted",
@@ -829,7 +850,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "no check across the records of a set",
         lambda: _set_checks(),
-        "CS7,CS8,CS17,CS20,CS21,CS30,CS31,CS32,CS38,CS39,CS49,CS53",
+        "CS7,CS8,CS17,CS20,CS21,CS30,CS31,CS32,CS38,CS39,CS49,CS53,CS55",
     ),
     (
         "a record that read an older state and omits a held permit accepted",
@@ -919,7 +940,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "an empty transaction at a settlement of 0 refused",
         lambda: _without_check("zero-settled-transaction"),
-        "CS50,CS53,CS54",
+        "CS50,CS53,CS54,CS55",
     ),
     (
         "an empty transaction at a non-zero settled amount accepted",
@@ -934,7 +955,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "a zero settlement's hold released by a record before its deadline accepted",
         lambda: _set_checks("unexpired-hold"),
-        "CS53",
+        "CS53,CS55",
     ),
     (
         "a principal's token refused when issued within the skew tolerance after the decision",
@@ -947,9 +968,14 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
         "PR12",
     ),
     (
-        "a zero settlement's hold ended only by a record after its deadline, not at it",
-        lambda: _reading(auditrecord.DEADLINE_READING, "inclusive", False),
+        "the published text's zero-settlement hold ended only by a record after its deadline",
+        lambda: _reading(auditrecord.DEADLINE_INCLUSIVE, auditrecord.TEXT_PUBLISHED, False),
         "CS54",
+    ),
+    (
+        "the proposed text's zero-settlement hold ended by a record dated at its deadline",
+        lambda: _reading(auditrecord.DEADLINE_INCLUSIVE, auditrecord.TEXT_PROPOSED_05, True),
+        "CS55",
     ),
     (
         "consumed taking the held amount of an upto permit, not the settled amount",
@@ -983,7 +1009,9 @@ def _dating_sweep(manifest: dict[str, object]) -> list[str]:
     """Disabling one dating rule must move some retained member's dating result
     and no retained member's record verdict."""
     heads = auditrecord.tree_heads(manifest)
-    entries = [e for e in manifest["vectors"] if _retained(e)]  # type: ignore[union-attr]
+    members = manifest["vectors"]
+    assert isinstance(members, list)
+    entries = [e for e in members if _retained(e)]
     if not entries:
         return ["the corpus carries no retained member, so the dating check is untested"]
     findings: list[str] = []
@@ -1008,7 +1036,9 @@ def _binding_sweep(manifest: dict[str, object]) -> list[str]:
     reporting it established is a normative disagreement, never a note."""
     findings: list[str] = []
     swept = 0
-    for entry in manifest["vectors"]:  # type: ignore[union-attr]
+    entries = manifest["vectors"]
+    assert isinstance(entries, list)
+    for entry in entries:
         if not _retained(entry):
             continue
         member = strictjson.loads(_raw(entry))
@@ -1042,73 +1072,12 @@ def _binding_sweep(manifest: dict[str, object]) -> list[str]:
     return findings
 
 
-def _proposed(entry: dict[str, object]) -> bool:
-    """A member carrying ``proposed`` tests a rule only text proposed for the next
-    revision states. No published revision supports its verdict, so the published
-    reader is not scored on it: the generator's own rule, and the one
-    ``auditrecord.verify_external`` already applies to a named verifier."""
-    return auditrecord.text_status(entry) == "proposed"
-
-
-def _own_findings(entry: dict[str, object], raw: bytes) -> list[str]:
-    """What the corpus claims of a member whatever text it tests; the rest of what
-    ``auditrecord.judge`` reports is verdicts of the published reader."""
-    return auditrecord.own_findings(entry, raw)
-
-
-def _score_published_text(
-    judged: auditrecord.Judged, manifest: dict[str, object]
-) -> auditrecord.Judged:
-    """Each proposed member's published-reader verdict becomes a note, not a
-    failure, so the run still prints what the published reader says about the
-    proposed text. The member keeps what the corpus claims of it whatever its
-    text, so a proposed member still fails on its bytes or its aggregation."""
-    entries = manifest["vectors"]
-    assert isinstance(entries, list)
-    by_id = {str(entry["id"]): entry for entry in entries}
-    scored = auditrecord.Judged()
-    scored.findings = list(judged.findings)
-    scored.notes = list(judged.notes)
-    for identifier, kind, findings in judged.members:
-        entry = by_id.get(identifier)
-        if entry is None or not _proposed(entry):
-            scored.members.append((identifier, kind, findings))
-            continue
-        own = _own_findings(entry, _raw(entry))
-        verdicts = [finding for finding in findings if finding not in own]
-        scored.notes.extend(
-            f"{identifier} (proposed text, not scored): {finding}" for finding in verdicts
-        )
-        scored.members.append((identifier, kind, own))
-    return scored
-
-
-def _agreeing_proposed(manifest: dict[str, object]) -> frozenset[str]:
-    """The proposed members the reader, as it stands, already reads as declared.
-
-    A weakening that moves one of them shows the reading it removed is load
-    bearing, whatever revision the member's text belongs to, so the section
-    sweep counts them. A proposed member the reader disagrees with at the start
-    (the published reader's own verdict differs) stays out: it cannot show a
-    weakening, only the disagreement it was proposed to settle."""
-    entries = manifest["vectors"]
-    assert isinstance(entries, list)
-    return frozenset(
-        str(entry["draftId"])
-        for entry in entries
-        if _proposed(entry) and not _fails(entry, auditrecord.policy_for(manifest, entry))
-    )
-
-
-def _failing(manifest: dict[str, object], counted: frozenset[str] = frozenset()) -> str:
-    """The members a reader fails, published members always and a proposed
-    member only when ``counted`` names it."""
+def _failing(manifest: dict[str, object]) -> str:
+    """The members a reader fails, each judged under the text it is labelled with."""
     entries = manifest["vectors"]
     assert isinstance(entries, list)
     failing = []
     for entry in entries:
-        if _proposed(entry) and str(entry["draftId"]) not in counted:
-            continue  # not scored on the published text, see _score_published_text
         if _fails(entry, auditrecord.policy_for(manifest, entry)):
             failing.append(str(entry["draftId"]))
     return ",".join(failing)
@@ -1147,12 +1116,11 @@ def _fails(entry: dict[str, object], policy: auditrecord.Policy) -> bool:
 
 def _section_sweep(manifest: dict[str, object]) -> list[str]:
     findings = []
-    counted = _agreeing_proposed(manifest)
-    if _failing(manifest, counted):
+    if _failing(manifest):
         return ["the section sweep needs a clean corpus to start from"]
     for label, weaken, want in SECTION_READINGS:
         with weaken():
-            got = _failing(manifest, counted)
+            got = _failing(manifest)
         if got != want:
             findings.append(f"{label}: caught by [{got}], want [{want}]")
     return findings
@@ -1177,7 +1145,7 @@ def _set_bundle_profile() -> list[str]:
 
 def main() -> int:
     manifest = _manifest()
-    judged = _score_published_text(auditrecord.judge(HERE), manifest)
+    judged = auditrecord.judge(HERE)
     sys.stdout.write(auditrecord.render(judged, auditrecord.SUITE))
     swept, notes = _mutation_sweep(manifest)
     findings = (

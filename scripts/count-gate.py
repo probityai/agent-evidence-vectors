@@ -1026,11 +1026,13 @@ def declared_claims(src: Sources) -> tuple[Claim, ...]:
     )
     audit = json.loads(source("corpora/vectors-agent-audit-record/MANIFEST.json").read_text())
     published = str(audit["textCounts"]["published"])
+    proposed = str(audit["textCounts"]["proposed"])
     return (
         # The audit-record corpus splits its members by the text each tests:
-        # textCounts.published are rules a published revision states. The figure
-        # equals the corpus total while nothing is proposed, so each sentence that
-        # states it is claimed against the manifest field it restates.
+        # textCounts.published are rules a published revision states, and
+        # textCounts.proposed are rules proposed for a later one. Every sentence
+        # that states either figure is claimed against the manifest field it
+        # restates: an unclaimed half of a split goes stale unnoticed.
         Claim(
             "corpora/vectors-agent-audit-record/INDEX.md",
             "the audit-record published-text count the index states",
@@ -1044,6 +1046,13 @@ def declared_claims(src: Sources) -> tuple[Claim, ...]:
             "split: ",
             " published and ",
             published,
+        ),
+        Claim(
+            "corpora/vectors-agent-audit-record/README.md",
+            "the audit-record proposed-text count the README states",
+            " published and ",
+            " proposed at this commit",
+            proposed,
         ),
         Claim(
             "corpora/vectors-agent-audit-record/README.md",
