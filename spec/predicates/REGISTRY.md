@@ -327,6 +327,29 @@ tokens, git credential helpers and host keyrings. Each class is `reachable`,
 `not_reachable`. A key outside the agent's reach signs the result, bound to the
 environment's contract, a verifier's challenge and an audience, so a consumer refuses a
 record the agent could have signed or replayed. The record carries no credential value.
+### `predicate/v1/tool-descriptor-digest`
+
+- Document: `corpora/vectors-tool-descriptor-digest/README.md`
+- Corpus: `corpora/vectors-tool-descriptor-digest/`, suite `tool-descriptor-digest/v1`
+- Rails: `corpusreaders/descriptordigest.go`, `packaging/agent_evidence_vectors/descriptordigest.py`
+
+The predicate carries one pin and one observation of an MCP tool descriptor, each a
+descriptor, the digest computed from it and, when its producer named one, a profile. A
+side without a descriptor or a digest is refused, so no verdict is given over bytes the
+reader did not read. A pin and an observation are compared only when both carry a profile
+and the two profiles are equal; profiles that differ, or a missing profile, are a gap and
+never a contradiction. A stated digest must equal the one recomputed from its descriptor
+under its own profile. A string that is not I-JSON refuses the record, member names are
+read as spelled, and a covered number is admitted when its value is an integer below 2^53
+in any notation. Three
+profiles are closed: name, description and inputSchema; those plus outputSchema with an
+absent description written as the empty string; and every member but `_meta`. A digest is
+`sha256-` and the base64 of the SHA-256 of the RFC 8785 bytes of the covered members.
+
+- Envelope: a bare JSON record (`contractId`, `recordId`, `pin`, `observation`), not an in-toto Statement.
+- Field semantics: the comparability rule is OWASP Agentic-Evidence issue 4 and its triage; this
+  repository defines the three profile identifiers and the verdict words. A new profile is a new URI.
+- Example: `corpora/vectors-tool-descriptor-digest/cases/gap-same-descriptor-two-profiles/record.json`.
 
 ### `predicate/v1/evaluation-claim`
 

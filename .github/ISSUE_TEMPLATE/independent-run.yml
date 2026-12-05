@@ -86,6 +86,7 @@ body:
         - "corpora/vectors-principal-action/"
         - "corpora/vectors-actor-marker-survival/"
         - "corpora/vectors-cbor-receipt-chain/"
+        - "corpora/vectors-tool-descriptor-digest/"
         - "corpora/vectors-agent-card-receipt/"
         - "corpora/vectors-agent-identity-statement/"
         - "corpora/vectors-credential-reachability/"
