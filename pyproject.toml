@@ -205,6 +205,7 @@ only-include = [
     "corpora/vectors-observed-effect",
     "corpora/vectors-ocsf-decision",
     "corpora/vectors-open-weight-art53",
+    "corpora/vectors-owner-checks",
     "corpora/vectors-physical-completion",
     "corpora/vectors-principal-action",
     "corpora/vectors-principal-binding",
@@ -309,6 +310,7 @@ exclude = [
     "corpora/vectors-observed-effect/**/*.py",
     "corpora/vectors-ocsf-decision/**/*.py",
     "corpora/vectors-open-weight-art53/**/*.py",
+    "corpora/vectors-owner-checks/**/*.py",
     "corpora/vectors-physical-completion/**/*.py",
     "corpora/vectors-principal-action/**/*.py",
     "corpora/vectors-principal-binding/**/*.py",
@@ -412,6 +414,7 @@ exclude = [
 "corpora/vectors-observed-effect" = "agent_evidence_vectors/corpora/vectors-observed-effect"
 "corpora/vectors-ocsf-decision" = "agent_evidence_vectors/corpora/vectors-ocsf-decision"
 "corpora/vectors-open-weight-art53" = "agent_evidence_vectors/corpora/vectors-open-weight-art53"
+"corpora/vectors-owner-checks" = "agent_evidence_vectors/corpora/vectors-owner-checks"
 "corpora/vectors-physical-completion" = "agent_evidence_vectors/corpora/vectors-physical-completion"
 "corpora/vectors-principal-action" = "agent_evidence_vectors/corpora/vectors-principal-action"
 "corpora/vectors-principal-binding" = "agent_evidence_vectors/corpora/vectors-principal-binding"
@@ -590,6 +593,7 @@ only-include = [
     "corpora/vectors-observed-effect",
     "corpora/vectors-ocsf-decision",
     "corpora/vectors-open-weight-art53",
+    "corpora/vectors-owner-checks",
     "corpora/vectors-physical-completion",
     "corpora/vectors-principal-action",
     "corpora/vectors-principal-binding",

@@ -241,6 +241,7 @@ RECOMPUTERS: dict[str, Callable[[Path, dict[str, Any]], str]] = {
     "vectors-w3c-report": _recompute_from_generator,
     "vectors-ai-generation": _recompute_from_generator,
     "vectors-self-reported-record": _recompute_from_generator,
+    "vectors-owner-checks": _recompute_from_generator,
     "vectors-a2a-jcs-v01": _recompute_from_generator,
     "vectors-w3c-intake": _recompute_from_generator,
     "vectors-lifecycle-binding": _recompute_from_generator,
