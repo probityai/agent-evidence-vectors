@@ -347,22 +347,30 @@ def generated() -> list[dict[str, Any]]:
         ),
         case(
             "repeated-required-check",
-            'A required check id, emitted three times as the suite does when a flow loops, every occurrence SUCCESS: one verdict, passing.',
+            "A required check id, emitted three times as the suite does when a flow loops, every occurrence SUCCESS: one verdict, passing.",
             with_checks(b, p, dump(repeated_ok)),
             want("accept", []),
         ),
         case(
             "repeated-required-check-failure",
-            'One of the three occurrences of a required check id is FAILURE: the collapse keeps the failure, so the id fails.',
+            "One of the three occurrences of a required check id is FAILURE: the collapse keeps the failure, so the id fails.",
             with_checks(b, p, dump(repeated_failure)),
-            want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_failed", "required_check_not_passing")}),
+            want(
+                "reject",
+                ["unexpected_failure"],
+                **{"server__" + S1: st("failing", "check_failed", "required_check_not_passing")},
+            ),
             "repeated-required-check",
         ),
         case(
             "repeated-required-check-warning",
-            'One of the three occurrences of a required check id is WARNING: the collapse keeps the warning, which is not a required status.',
+            "One of the three occurrences of a required check id is WARNING: the collapse keeps the warning, which is not a required status.",
             with_checks(b, p, dump(repeated_warning)),
-            want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_warned", "required_check_not_passing")}),
+            want(
+                "reject",
+                ["unexpected_failure"],
+                **{"server__" + S1: st("failing", "check_warned", "required_check_not_passing")},
+            ),
             "repeated-required-check",
         ),
         case(
@@ -373,56 +381,76 @@ def generated() -> list[dict[str, Any]]:
         ),
         case(
             "repeated-required-check-skipped-last",
-            'A required id occurs as SUCCESS, SKIPPED, SKIPPED: the order does not matter, SUCCESS outranks SKIPPED.',
+            "A required id occurs as SUCCESS, SKIPPED, SKIPPED: the order does not matter, SUCCESS outranks SKIPPED.",
             with_checks(b, p, dump(success_then_skipped)),
             want("accept", []),
         ),
         case(
             "repeated-required-check-only-skipped",
-            'A required id occurs only as SKIPPED, twice, in a scenario that has other SUCCESS checks: one SKIPPED verdict, not a required status.',
+            "A required id occurs only as SKIPPED, twice, in a scenario that has other SUCCESS checks: one SKIPPED verdict, not a required status.",
             with_checks(b, p, dump(only_skipped)),
-            want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "required_check_not_passing")}),
+            want(
+                "reject",
+                ["unexpected_failure"],
+                **{"server__" + S1: st("failing", "required_check_not_passing")},
+            ),
             "complete-run",
         ),
         case(
             "repeated-required-check-only-info",
-            'A required id occurs only as INFO, twice: INFO is a log entry with no verdict of its own, so the id has no passing check.',
+            "A required id occurs only as INFO, twice: INFO is a log entry with no verdict of its own, so the id has no passing check.",
             with_checks(b, p, dump(only_info)),
-            want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "required_check_not_passing")}),
+            want(
+                "reject",
+                ["unexpected_failure"],
+                **{"server__" + S1: st("failing", "required_check_not_passing")},
+            ),
             "complete-run",
         ),
         case(
             "repeated-required-check-info-and-success",
-            'A required id occurs as INFO, SUCCESS, INFO: the INFO entries are log lines and the one SUCCESS is the verdict.',
+            "A required id occurs as INFO, SUCCESS, INFO: the INFO entries are log lines and the one SUCCESS is the verdict.",
             with_checks(b, p, dump(info_and_success)),
             want("accept", []),
         ),
         case(
             "required-check-id-case-differs",
-            'The required id occurs only in another case, twice: ids are exact strings, so the required id is absent.',
+            "The required id occurs only in another case, twice: ids are exact strings, so the required id is absent.",
             with_checks(b, p, dump(only_case_variant)),
-            want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "required_check_absent")}),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "required_check_absent")},
+            ),
             "complete-run",
         ),
         case(
             "required-check-id-space-differs",
-            'The required id occurs only with a trailing space, twice: ids are exact strings, so the required id is absent.',
+            "The required id occurs only with a trailing space, twice: ids are exact strings, so the required id is absent.",
             with_checks(b, p, dump(only_space_variant)),
-            want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "required_check_absent")}),
+            want(
+                "reject",
+                ["incomplete_scenario"],
+                **{"server__" + S1: st("incomplete", "required_check_absent")},
+            ),
             "complete-run",
         ),
         case(
             "required-check-case-variant-fails",
-            'The required id passes; an id differing only in case fails once: a different id, so the failure does not reach the required one.',
+            "The required id passes; an id differing only in case fails once: a different id, so the failure does not reach the required one.",
             with_checks(b, p, dump(case_variant_fails)),
-            want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_failed")}),
+            want(
+                "reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_failed")}
+            ),
             "complete-run",
         ),
         case(
             "required-check-space-variant-fails",
-            'The required id passes; an id differing only by a trailing space fails once: a different id, so the failure does not reach the required one.',
+            "The required id passes; an id differing only by a trailing space fails once: a different id, so the failure does not reach the required one.",
             with_checks(b, p, dump(space_variant_fails)),
-            want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_failed")}),
+            want(
+                "reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_failed")}
+            ),
             "complete-run",
         ),
         case(
@@ -770,6 +798,15 @@ def verify_captured() -> list[str]:
     ]
 
 
+def prune(wanted: set[str]) -> None:
+    """Remove every corpus file the builder no longer writes, then the directories it empties."""
+    for stale in sorted(CORPUS.rglob("*"), reverse=True):
+        if stale.is_file() and stale.relative_to(CORPUS).as_posix() not in wanted:
+            stale.unlink()
+        elif stale.is_dir() and not any(stale.iterdir()):
+            stale.rmdir()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -797,12 +834,7 @@ def main() -> int:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
     if not args.check:
-        for stale in sorted(CORPUS.rglob("*"), reverse=True):
-            rel = stale.relative_to(CORPUS).as_posix()
-            if stale.is_file() and rel not in members:
-                stale.unlink()
-            elif stale.is_dir() and not any(stale.iterdir()):
-                stale.rmdir()
+        prune(set(members))
     if args.check:
         wanted = set(members)
         problems += [
