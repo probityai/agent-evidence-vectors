@@ -8,6 +8,14 @@
       "length": 402,
       "sha256": "299ca88bbba87c7d12c21932050983f3b019af58f6cf591c7c0f292c9c3a287d"
     },
+    "inputs/checker/expected-pins/D1-01G-call-label-swap.json": {
+      "length": 402,
+      "sha256": "584154c1e0bacfdeaf21c05dc6400c2dc4e328966514557a1fde27815d38faea"
+    },
+    "inputs/checker/expected-pins/D1-01G0-call-label-fixed.json": {
+      "length": 402,
+      "sha256": "ef6bec2b24a82f3dda669d6897ba25ecd6be409eb7e58e53db645f59b1ad2b8b"
+    },
     "inputs/checker/expected-pins/D1-02-shared-failure-domain.json": {
       "length": 402,
       "sha256": "0c7fe6fa359ac22f1406c6194b5e4900eab22e5d68f4fe681c694dc39fde341e"
@@ -20,13 +28,29 @@
       "length": 402,
       "sha256": "0cf371b3ff7bc4d75aa129aefee5fc1fd9bfe73a567e28cf8c4176fa14328f1e"
     },
+    "inputs/checker/expected-pins/L1-01G-result-swap.json": {
+      "length": 402,
+      "sha256": "5a54ccf325696bf4a98e6035007f7735797e9f3af142a76beec5af1bb659874b"
+    },
     "inputs/checker/expected-pins/L1-02-binding-restored.json": {
       "length": 402,
       "sha256": "99b5ea43fc5c9d5797f0ca00ba3a0806c9cc41086434661a5767804997364869"
     },
+    "inputs/checker/expected-pins/L1-02G0-result-fixed.json": {
+      "length": 402,
+      "sha256": "78e6f009c8467cecc42477bf53005a083c7204f5eb963b8450cee174b269695f"
+    },
     "inputs/checker/models/D1-01-binding-uncertain.json": {
       "length": 811,
       "sha256": "232c09c69ff908296a643caf4e40834edd9ac124bc2325a496b14d0ae13d28d2"
+    },
+    "inputs/checker/models/D1-01G-call-label-swap.json": {
+      "length": 1074,
+      "sha256": "908dd612f181762bb3f869bef4c39c537314dd523847889ee395d03d8fae60b6"
+    },
+    "inputs/checker/models/D1-01G0-call-label-fixed.json": {
+      "length": 882,
+      "sha256": "4eb32c9f9dc942775a31124c7f2aa90f0f92f6fbdd800db325616af0bb24fffd"
     },
     "inputs/checker/models/D1-02-shared-failure-domain.json": {
       "length": 979,
@@ -40,13 +64,29 @@
       "length": 899,
       "sha256": "625ffd064951568a2943f8a26b4267e5677ce10a435f4142d3b446d388ba7d8e"
     },
+    "inputs/checker/models/L1-01G-result-swap.json": {
+      "length": 1036,
+      "sha256": "3ca64384e58728262be2340d3559b433fd9ac24e173bf7afef99a81529558222"
+    },
     "inputs/checker/models/L1-02-binding-restored.json": {
       "length": 891,
       "sha256": "a1c17a013f357b4b1dae65f593819b0bf61156c881594d1e4574f759b272939b"
     },
+    "inputs/checker/models/L1-02G0-result-fixed.json": {
+      "length": 906,
+      "sha256": "c6ccf3b00484c015f60dac63a2ac2df8e9532a76779c0031f5549dde9df93372"
+    },
     "inputs/checker/records/D1-01-binding-uncertain.json": {
       "length": 22,
       "sha256": "c5159af79f107c9afa8d7f3b1fed24ce543d386902ca7e5658542d9b4b07c334"
+    },
+    "inputs/checker/records/D1-01G-call-label-swap.json": {
+      "length": 29,
+      "sha256": "0d8e1a320d27918cf58235165bd8ba56db2e87fbd4de3406966b617a55fc43b1"
+    },
+    "inputs/checker/records/D1-01G0-call-label-fixed.json": {
+      "length": 29,
+      "sha256": "0d8e1a320d27918cf58235165bd8ba56db2e87fbd4de3406966b617a55fc43b1"
     },
     "inputs/checker/records/D1-02-shared-failure-domain.json": {
       "length": 41,
@@ -60,7 +100,15 @@
       "length": 35,
       "sha256": "a6dfb8b680232738bfb511a07c226dff2eec87453a19fe8b1a1bd594dbf13dc6"
     },
+    "inputs/checker/records/L1-01G-result-swap.json": {
+      "length": 29,
+      "sha256": "bab8fd646b1659c1517624f617d2685d7b96310fe528fe56b581fad360ed06ac"
+    },
     "inputs/checker/records/L1-02-binding-restored.json": {
+      "length": 29,
+      "sha256": "bab8fd646b1659c1517624f617d2685d7b96310fe528fe56b581fad360ed06ac"
+    },
+    "inputs/checker/records/L1-02G0-result-fixed.json": {
       "length": 29,
       "sha256": "bab8fd646b1659c1517624f617d2685d7b96310fe528fe56b581fad360ed06ac"
     },

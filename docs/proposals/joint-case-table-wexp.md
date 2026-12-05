@@ -57,6 +57,12 @@ The checker models for D1 and L1 were written on our side in the checker's own i
 1. Whether each model is the encoding the method intends. Run `run_checker.py` above and, for each case, compare `inputs/checker/models/<case>.json` with the assumption in the table.
 2. The uncertain-binding cases under the general binding method of the preprint, which the standalone checker at `719b243` does not implement (`experiments/endpoint-counter-001/docs/LIMITATIONS.md` there). For D1-01 and L1-01, the expected verdict under that method is left open until it is run.
 
+Status:
+
+- 2026-11-20: `run_checker.py` from the #669 branch, against the checker at `719b243b6c8b1bcd4429cab6347bb3e77ead6a5e`, returned the recorded outputs for all five cases. Under the declared finite-model assumptions the five encodings are correct (item 1). For item 2, an argument from the preprint's Remark on reduction to identity binding, not a run. probityai/agent-evidence-vectors at `6ba08cbe9d7f2819e3c47c84adee2fa65390e123` reproduces that run.
+- 2026-11-29: each of the five models compared with its assumption in the table; all are consistent with it (item 1).
+- 2026-11-29: `general_binding.py` runs item 2 at `63104985e1ba7885e0ab49bb9b273c9c87989dfa`, where the checker reads a declared binding group. D1-01, with a group that swaps the two call labels, is UNRESOLVED (W10, X10); L1-01, with a group that swaps the two results, is UNRESOLVED (EA, EB). The new control D1-01G0 fixes the binding and gives FALSE (W10): when the observed write is reliably bound to the target call, the absence claim is false. L1-02G0 gives TRUE (EA). For D1-01 and L1-01 the explicit binding model reproduces the compatible-history sets fixed in advance in the encodings above. `general_binding.py` also checks every reachable observation of these finite models: once the declared label-forgetting map is applied, the two encodings of each case agree on the verdict and the compatible histories.
+
 ## Proposed paper structure
 
 1. The question: when do records decide a claim, and what should aggregation do when they do not.
