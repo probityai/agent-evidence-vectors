@@ -1,7 +1,7 @@
 {
   "note": "Expected outputs written from each method's published rules before either method ran on these inputs. run.py and run_checker.py compare runs with them.",
   "verifier": "agent-evidence-verify==0.5.1",
-  "checker_commit": "719b243b6c8b1bcd4429cab6347bb3e77ead6a5e",
+  "checker_commit": "63104985e1ba7885e0ab49bb9b273c9c87989dfa",
   "cases": {
     "D1-01-binding-uncertain": {
       "shape": "uncertain binding",

@@ -173,39 +173,52 @@ def envelope(payload: bytes, signed: bool = True, payload_type: str = "applicati
     })
 
 
+#: The rule set's ``text`` option for the text proposed for revision 05; cases without it are
+#: judged under the published text, -04.
+PROPOSED = {"text": "draft-gilda-audit-agent-audit-record-05-proposed"}
+
+
 def audit_cases() -> list[dict[str, Any]]:
     stale = "2026-09-19T10:04:01Z"  # 3601 s before reportedAt
+    # FR21's record: standing-source 2042 s old at evaluatedAt and 3842 s old at reportedAt.
+    fr21 = dumps(audit_statement([{"input": "standing-source", "lastResult": "2026-09-19T10:00:00Z", "maxAge": 3600}],
+                                 evaluated="2026-09-19T10:34:02Z"))
     return [
         case("fr1-every-input-fresh", "admit", None, "three entries, each inside its maxAge",
              text=dumps(audit_statement(entries()))),
         case("fr1-in-dsse", "admit", None, "the same record as a DSSE payload", text=envelope(dumps(audit_statement(entries())).encode())),
-        case("fr2-age-equal-to-max-age", "refuse", "evaluation-inconsistent",
-             "an age equal to maxAge is stale, recorded as evaluated",
+        case("fr2-age-equal-to-max-age", "admit", None,
+             "an age equal to maxAge is fresh under the published text (-04 Section 5.4), recorded as evaluated",
              text=dumps(audit_statement(entries(standing="2026-09-19T10:04:02Z")))),
+        case("fr28-age-equal-to-max-age-proposed", "refuse", "evaluation-inconsistent",
+             "the same record under the text proposed for revision 05, where an age equal to maxAge is stale",
+             text=dumps(audit_statement(entries(standing="2026-09-19T10:04:02Z"))), options=PROPOSED),
+        case("fr21-published-reads-reported-at", "refuse", "evaluation-inconsistent",
+             "FR21's record under the published text: evaluatedAt is not read, and at reportedAt the input is 3842 s old",
+             text=fr21),
         case("age-max-age-minus-1ns", "admit", None, "one nanosecond under maxAge is still fresh",
              text=dumps(audit_statement(entries(standing="2026-09-19T10:04:02.000000001Z")))),
         case("fr21-fresh-at-evaluated-at", "admit", None,
-             "evaluatedAt 1800 s before reportedAt: fresh when the decision was made, stale by the time it was reported",
-             text=dumps(audit_statement([{"input": "standing-source", "lastResult": "2026-09-19T10:30:00Z", "maxAge": 3600}],
-                                        evaluated="2026-09-19T10:34:02Z"))),
+             "evaluatedAt 1800 s before reportedAt: 2042 s old when the decision was made, 3842 s old when it was reported",
+             text=fr21, options=PROPOSED),
         case("fr23-one-second-under-max-age-at-evaluated-at", "admit", None,
              "an age one second under maxAge at evaluatedAt, stale at reportedAt",
              text=dumps(audit_statement([{"input": "standing-source", "lastResult": "2026-09-19T10:00:01Z", "maxAge": 3600}],
-                                        evaluated="2026-09-19T11:00:00Z"))),
+                                        evaluated="2026-09-19T11:00:00Z")), options=PROPOSED),
         case("fr24-max-age-at-evaluated-at", "refuse", "evaluation-inconsistent",
              "an age equal to maxAge at evaluatedAt, recorded as evaluated",
              text=dumps(audit_statement([{"input": "standing-source", "lastResult": "2026-09-19T10:00:00Z", "maxAge": 3600}],
-                                        evaluated="2026-09-19T11:00:00Z"))),
+                                        evaluated="2026-09-19T11:00:00Z")), options=PROPOSED),
         case("fr25-evaluated-at-301-after-reported-at", "refuse", "evaluation-result-after-decision",
              "evaluatedAt 301 s after reportedAt: a decision is not reported before it is evaluated",
-             text=dumps(audit_statement(entries(), evaluated="2026-09-19T11:09:03Z"))),
+             text=dumps(audit_statement(entries(), evaluated="2026-09-19T11:09:03Z")), options=PROPOSED),
         case("fr26-evaluated-at-300-after-reported-at", "admit", None, "evaluatedAt exactly the skew tolerance after reportedAt",
              text=dumps(audit_statement([{"input": "policy-source", "lastResult": "2026-09-19T10:00:00Z", "maxAge": 86400}],
-                                        evaluated="2026-09-19T11:09:02Z"))),
+                                        evaluated="2026-09-19T11:09:02Z")), options=PROPOSED),
         case("fr27-result-301-after-evaluated-at", "refuse", "evaluation-result-after-decision",
              "a lastResult 301 s after evaluatedAt and before reportedAt",
              text=dumps(audit_statement([{"input": "standing-source", "lastResult": "2026-09-19T11:05:01Z", "maxAge": 3600}],
-                                        evaluated="2026-09-19T11:00:00Z"))),
+                                        evaluated="2026-09-19T11:00:00Z")), options=PROPOSED),
         case("fr8-evaluated-beside-stale", "refuse", "evaluation-inconsistent", "one second past maxAge, recorded as evaluated",
              text=dumps(audit_statement(entries(standing=stale)))),
         case("fr3-not-evaluated-names-stale", "admit", None, "the stale input named as unavailable",

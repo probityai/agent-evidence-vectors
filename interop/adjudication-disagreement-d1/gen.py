@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 CHECKER = {
     "repository": "Witnessability/witnessability-research",
-    "commit": "719b243b6c8b1bcd4429cab6347bb3e77ead6a5e",
+    "commit": "63104985e1ba7885e0ab49bb9b273c9c87989dfa",
     "files": {
         "standalone/src/witnessability_checker/__init__.py": (
             "29173d924f69319bceed4ae09511ffc467b38f92d3e288113ad727fc89d5044a"
@@ -38,28 +38,28 @@ CHECKER = {
             "bebc7340f1e13b2a3e8ea92dbe30ff425f63c6599bcc82177d28d3c795cba0d7"
         ),
         "standalone/src/witnessability_checker/capability_command.py": (
-            "72206f435e86d066cafe9c4c721dcb5ed78ec07f1bd4a2be8aa3e7cc078c3fb0"
+            "3f7c7e8256d7e6080230762b03658e080b6881845931bf4b26cf72cbbfa25075"
         ),
         "standalone/src/witnessability_checker/cli.py": (
-            "fa90888f5ae5dd2b3f770884c1a277c80edfc7fd6af1ab2eeee931c47c3ff3f9"
+            "f185917f432bf314245b7967596032582ab70e10213d1e2a62ea1f0fe4387294"
         ),
         "standalone/src/witnessability_checker/common.py": (
             "0754a2ec68284b4b8c2411356f79dec35887140c18888ad19c5d275da0f61a92"
         ),
         "standalone/src/witnessability_checker/context.py": (
-            "7f551fd06f8d123b4191924ab4676264e11b8ad0a0383fa6a9610a3d9469e668"
+            "5a16c6d1c77cc77ba7e7a446814bd18302ff5baf812f7fd6d62f7972de712a7b"
         ),
         "standalone/src/witnessability_checker/legacy.py": (
             "b749d73065d0373a7377ff4d1bac1a89f4d7c19aaef5f0da18454c5f8090db78"
         ),
         "standalone/src/witnessability_checker/model.py": (
-            "e4fc3704c13b6da816b43b5f5a445a79bd2a9c00ff2e0727ce3ba51e09fff4ad"
+            "73d1781acfeb1439ddf998c6de9fc838ccf1f261919f33b5af5b2b0529d3bbc6"
         ),
         "standalone/src/witnessability_checker/validation.py": (
             "caa71617c6a1ba9ef6859e6aae1808fb98e98e9a67a479595af20282d2bfc611"
         ),
         "standalone/src/witnessability_checker/verify.py": (
-            "f2fb2cfb8b34d050bfe3238b11e6a516afc46b4f5b2bcf603c6415569ec8bb0e"
+            "c4fa2267b73ba32547de9e5622359f9917502d76fef6b80617a03459e71d50e7"
         ),
     },
 }

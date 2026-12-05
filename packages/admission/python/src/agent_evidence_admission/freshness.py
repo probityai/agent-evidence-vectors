@@ -91,7 +91,8 @@ def judge(
     skew is refused (``result-after-reference``), whatever its window. The past bound is
     ``max_age`` plus ``uncertainty``, and an age equal to the bound is fresh. With
     ``inclusive=False`` a value is fresh only while its age is less than the bound, so an age equal
-    to it is stale (the audit record's rule since revision 05). ``uncertainty`` past
+    to it is stale (the audit record's rule in the text proposed for revision 05; every published
+    revision calls that age fresh). ``uncertainty`` past
     ``max_uncertainty`` is refused (``uncertainty-over-cap``).
     """
     max_age = seconds(max_age, where, "maxAge")
@@ -127,6 +128,26 @@ EVALUATION_MEMBERS = frozenset({"status", "inputs", "unavailableInput"})
 STATUSES = frozenset({"evaluated", "not-evaluated"})
 
 
+#: The texts an audit record is judged under, by agent-evidence-verify's names (0.11.0). The
+#: published text is the latest revision the IETF has published and the default: ages run to
+#: ``decision.reportedAt`` and an age equal to ``maxAge`` is fresh (Section 5.4 of -04, vector FR2).
+#: The text proposed for revision 05 measures to ``decision.evaluatedAt`` when the record carries it
+#: and calls an age equal to ``maxAge`` stale. Admission refuses only what a verifier of the text the
+#: caller names would, so the text is the caller's choice (option ``text``), never the record's.
+TEXT_PUBLISHED = "draft-gilda-audit-agent-audit-record-04"
+TEXT_PROPOSED_05 = "draft-gilda-audit-agent-audit-record-05-proposed"
+TEXTS = (TEXT_PUBLISHED, TEXT_PROPOSED_05)
+
+
+def _text(context: Context) -> str:
+    """The ``text`` option: one of ``TEXTS``, the published text when absent. Any other value is
+    the caller's error (``option-malformed``)."""
+    value = context.options.get("text", TEXT_PUBLISHED)
+    if not isinstance(value, str) or value not in TEXTS:
+        raise Refusal("option-malformed", "", f"the option text is one of {', '.join(TEXTS)}, not {value!r}")
+    return value
+
+
 def _predicate(context: Context) -> tuple[dict[str, Any], str]:
     statement, prefix = statement_of(context)
     predicate = statement.get("predicate")
@@ -136,16 +157,16 @@ def _predicate(context: Context) -> tuple[dict[str, Any], str]:
 
 
 def _reference(context: Context) -> int:
-    """The time every entry's age is measured to: ``decision.evaluatedAt`` when the record carries
-    it, ``decision.reportedAt`` otherwise (revision 05). A decision is not reported before it is
-    evaluated, so an ``evaluatedAt`` later than ``reportedAt`` by more than the skew tolerance is
-    refused, and one exactly at the tolerance is not."""
+    """The time every entry's age is measured to: ``decision.reportedAt`` under the published text;
+    under the proposed text, ``decision.evaluatedAt`` when the record carries it. A decision is not
+    reported before it is evaluated, so there an ``evaluatedAt`` later than ``reportedAt`` by more
+    than the skew tolerance is refused, and one exactly at the tolerance is not."""
     predicate, where = _predicate(context)
     decision = predicate.get("decision")
     if not isinstance(decision, dict) or "reportedAt" not in decision:
         raise Refusal("member-missing", f"{where}/decision/reportedAt", "no reference time to measure any age to")
     reported = instant(decision["reportedAt"], f"{where}/decision/reportedAt")
-    if "evaluatedAt" not in decision:
+    if "evaluatedAt" not in decision or _text(context) != TEXT_PROPOSED_05:
         return reported
     evaluated = instant(decision["evaluatedAt"], f"{where}/decision/evaluatedAt")
     if evaluated - reported > _skew(context) * NANOS:
@@ -212,6 +233,7 @@ def _derive(context: Context, future_bound: bool) -> list[str] | None:
     except Refusal:
         return None
     skew = _skew(context) if future_bound else MAX_SAFE_INTEGER
+    inclusive = _text(context) == TEXT_PUBLISHED
     out = []
     for path, entry in entries:
         moment = produced[path]
@@ -219,7 +241,7 @@ def _derive(context: Context, future_bound: bool) -> list[str] | None:
             out.append(entry["input"])
             continue
         try:
-            fresh = judge(moment, reference, entry["maxAge"], skew=skew, where=path, inclusive=False)
+            fresh = judge(moment, reference, entry["maxAge"], skew=skew, where=path, inclusive=inclusive)
         except Refusal as refusal:
             raise Refusal("evaluation-result-after-decision", f"{path}/lastResult", refusal.detail) from refusal
         if not fresh:
@@ -278,11 +300,14 @@ AUDIT_FRESHNESS = register(
         name="audit-freshness",
         summary="audit record: every evaluation entry range-checked, then fresh or stale under asymmetric bounds",
         checks=(
-            Check("reference-time", "decision.reportedAt is present, and decision.evaluatedAt when present is an RFC 3339 instant no later than it by more than the skew tolerance", _check_reference),
+            Check("reference-time", "decision.reportedAt is present, and under the proposed text decision.evaluatedAt when present is an RFC 3339 instant no later than it by more than the skew tolerance", _check_reference),
             Check("entry-shape", "each entry is input, lastResult and maxAge, maxAge in 0..2**53 - 1", _check_entry_shape),
             Check("future-bound", "no lastResult later than the reference time by more than the skew tolerance", _check_future_bound),
             Check("status", "status is evaluated or not-evaluated and, with unavailableInput, equals what the entries derive", _check_status),
         ),
-        option_help={"skew": "the skew tolerance in seconds (default 300)"},
+        option_help={
+            "skew": "the skew tolerance in seconds (default 300)",
+            "text": f"the text records are judged under: {TEXT_PUBLISHED} (default) or {TEXT_PROPOSED_05}",
+        },
     )
 )

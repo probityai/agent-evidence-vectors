@@ -12,8 +12,9 @@
 # login of a commit's author is not such a fact: GitHub derives it from the
 # author email, and git lets anyone write any email, including a maintainer's
 # or a bot's noreply address. So which exemptions apply depends first on where
-# the pull request's head branch lives, which GitHub reports from the account
-# that pushed it:
+# the pull request's head branch lives, which is the head repository GitHub
+# reports for the pull request (a branch in a fork stays a fork even when a
+# maintainer pushes to it through "allow edits"):
 #
 # A pull request from a branch of this repository (head repository id equal to
 # the base repository id; only someone with write access can push there) does
@@ -42,6 +43,15 @@
 # commits themselves; such a merge adds no change of its own. A merge that
 # carries anything else (a conflict resolution or an extra change) needs a
 # sign-off like any other commit.
+#
+# Base branch. The script judges only a pull request into the repository's
+# default branch, and refuses (exit 2, nothing fetched, nothing verified) a
+# pull request into any other branch. A verdict against another base says
+# nothing about the default branch, and the workflow that runs it then checks
+# out that other branch's copy of this script, which can be an older and more
+# lenient judge. dco.yml refuses such a pull request first, before it checks
+# anything out; this check is the second layer, which holds when an older copy
+# of the workflow runs this script.
 #
 # The commits are read with git from the pull request's head ref, which the
 # script fetches, so a pull request of any size is checked (the pulls API
@@ -108,6 +118,84 @@ selftest() {
   origin_selftest || failed=1
   exempt_selftest || failed=1
   merge_selftest || failed=1
+  base_selftest || failed=1
+  check_pr_base_selftest || failed=1
+  return "$failed"
+}
+
+# The base binding: only a pull request into the repository's default branch
+# is judged. Each field must be a JSON string of the git ref shape, two empty
+# values never match, and the bytes decide (no case folding, no trimming).
+base_selftest() {
+  local failed=0
+  bexpect() {
+    local want=$1 json=$2 env_default=$3 label=$4 got rc
+    DCO_DEFAULT_BRANCH=$env_default base_is_default "$json" 2>/dev/null
+    rc=$?
+    case "$rc" in 0) got=accepted ;; 2) got=refused ;; *) got="status $rc" ;; esac
+    if [ "$got" = "$want" ]; then echo "ok    $label"; else echo "FAIL  $label: expected $want, got $got"; failed=1; fi
+  }
+  local d='"repo":{"default_branch":"main"}'
+  bexpect accepted "{\"base\":{\"ref\":\"main\",$d}}" "" "a pull request into the default branch"
+  bexpect accepted '{"base":{"ref":"trunk","repo":{"default_branch":"trunk"}}}' trunk \
+    "the rule is the repository's default branch, not the name main"
+  bexpect refused "{\"base\":{\"ref\":\"release/1.x\",$d}}" "" "another branch is refused"
+  bexpect refused "{\"base\":{\"ref\":\"Main\",$d}}" "" "refs are case-sensitive"
+  bexpect refused "{\"base\":{\"ref\":\"refs/heads/main\",$d}}" "" "a branch named refs/heads/main is another branch"
+  bexpect refused "{\"base\":{\"ref\":\"\",$d}}" "" "an empty base ref is refused"
+  bexpect refused "{\"base\":{\"ref\":null,$d}}" "" "a null base ref is refused"
+  bexpect refused "{\"base\":{$d}}" "" "a missing base ref is refused"
+  bexpect refused '{"base":{"ref":"main","repo":{}}}' "" "a missing default branch is refused"
+  bexpect refused '{"base":{"ref":"main"}}' "" "a missing base repository is refused"
+  bexpect refused '{"base":{}}' "" "two missing values never count as equal"
+  bexpect refused '{"base":{"ref":"","repo":{"default_branch":""}}}' "" "two empty values never count as equal"
+  bexpect refused "{\"base\":{\"ref\":\"main \",$d}}" "" "a trailing space is refused"
+  bexpect refused "{\"base\":{\"ref\":\"main\\tx\",$d}}" "" "a tab does not shift fields"
+  bexpect refused "{\"base\":{\"ref\":\"main\\n\",$d}}" "" "a trailing newline is refused"
+  bexpect refused '{"base":{"ref":"main\n","repo":{"default_branch":"main\n"}}}' "" \
+    "a newline on both sides is refused, not stripped"
+  bexpect refused "{\"base\":{\"ref\":7,$d}}" "" "a number is refused"
+  bexpect refused "{\"base\":{\"ref\":[\"main\"],$d}}" "" "an array is refused"
+  bexpect refused "{\"base\":{\"ref\":{\"x\":1},$d}}" "" "an object is refused"
+  bexpect refused '{"base":{"ref":"main","repo":{"default_branch":["main"]}}}' "" "a default branch that is not a string is refused"
+  bexpect refused "{\"base\":{\"ref\":\"m\u0430in\",$d}}" "" "a Cyrillic a is another branch"
+  bexpect refused "{\"base\":{\"ref\":\"main\",$d}}" trunk "the event and the API disagree on the default branch"
+  bexpect accepted "{\"base\":{\"ref\":\"main\",$d}}" main "the event and the API agree"
+  bexpect refused 'not json' "" "an unreadable answer is refused"
+  bexpect refused '{"base":"main"}' "" "a base that is not an object is refused"
+  return "$failed"
+}
+
+# check_pr refuses a pull request into another branch before it fetches
+# anything, so a refused run reaches no verdict. gh and git are stubbed: gh
+# answers with a fixed pull request, git records every call and fails.
+check_pr_base_selftest() {
+  local failed=0 dir
+  dir=$(mktemp -d) || return 1
+  cexpect() {
+    local base=$1 want_rc=$2 want_fetch=$3 want_text=$4 label=$5 rc out fetched=no
+    : >"$dir/git.log"
+    out=$(
+      DCO_PR_FIXTURE="{\"base\":{\"ref\":\"$base\",\"sha\":\"0123456789abcdef0123456789abcdef01234567\",\"repo\":{\"id\":7,\"full_name\":\"owner/repo\",\"default_branch\":\"main\"}},\"head\":{\"sha\":\"89abcdef0123456789abcdef0123456789abcdef\",\"repo\":{\"id\":7,\"full_name\":\"owner/repo\"}},\"user\":{\"login\":\"a\"},\"author_association\":\"NONE\",\"commits\":1}"
+      gh() { printf '%s\n' "$DCO_PR_FIXTURE"; }
+      git() { printf '%s\n' "$*" >>"$dir/git.log"; return 1; }
+      sleep() { :; }
+      DCO_EXPECT_HEAD="" DCO_DEFAULT_BRANCH="" check_pr owner/repo 5 2>&1
+    )
+    rc=$?
+    grep -q '^fetch' "$dir/git.log" && fetched=yes
+    if [ "$rc" = "$want_rc" ] && [ "$fetched" = "$want_fetch" ] && [[ "$out" == *"$want_text"* ]]; then
+      echo "ok    $label"
+    else
+      echo "FAIL  $label: expected status $want_rc, fetch $want_fetch, '$want_text'; got status $rc, fetch $fetched, '$out'"
+      failed=1
+    fi
+  }
+  cexpect x 2 no "::error::the pull request's base 'x' is not the default branch 'main'; nothing was verified" \
+    "a pull request into another branch is refused before any fetch"
+  cexpect main 2 yes "could not fetch the commits" \
+    "a pull request into the default branch goes on to fetch (control)"
+  rm -rf "$dir"
   return "$failed"
 }
 
@@ -289,6 +377,29 @@ head_matches() {
   [[ "$1" =~ ^[0-9a-f]{40}$ ]] && [ "$1" = "$2" ]
 }
 
+# base_is_default PR_JSON: succeed when the pull request's base branch is the
+# repository's default branch. Both .base.ref and .base.repo.default_branch
+# must be JSON strings of the git ref shape [A-Za-z0-9._/-]+ (checked whole by
+# jq, so a trailing newline that command substitution would strip is refused,
+# not stripped) and byte-equal. When DCO_DEFAULT_BRANCH is set and non-empty
+# (the workflow passes the event's default branch), it must name the same
+# branch. Otherwise print an error and return 2: nothing is then verified.
+base_is_default() {
+  local json=$1 ref want
+  local shape='if type == "string" and test("\\A[A-Za-z0-9._/-]+\\z") then . else "" end'
+  ref=$(jq -r ".base.ref | $shape" <<<"$json" 2>/dev/null) || ref=""
+  want=$(jq -r ".base.repo.default_branch | $shape" <<<"$json" 2>/dev/null) || want=""
+  if [ -n "$ref" ] && [ -n "$want" ] && [ "$ref" = "$want" ] &&
+    { [ -z "${DCO_DEFAULT_BRANCH:-}" ] || [ "$DCO_DEFAULT_BRANCH" = "$want" ]; }; then
+    return 0
+  fi
+  if [ -n "${DCO_DEFAULT_BRANCH:-}" ] && [ "$DCO_DEFAULT_BRANCH" != "$want" ]; then
+    echo "::error::the event names '$DCO_DEFAULT_BRANCH' as the default branch and the API names '$want'; nothing was verified" >&2
+  fi
+  echo "::error::the pull request's base '$ref' is not the default branch '$want'; nothing was verified" >&2
+  return 2
+}
+
 # is_maintainer LOGIN: LOGIN is a well-formed GitHub login listed in
 # DCO_MAINTAINERS. A value with a space or any other character no login has
 # never matches, so it cannot span two listed names.
@@ -402,6 +513,9 @@ check_pr() {
     echo "::error::$repo#$pr is at $head, not at $DCO_EXPECT_HEAD, the head this run reports on; nothing was verified"
     return 2
   fi
+  # Only a pull request into the default branch is judged, and the refusal
+  # comes before anything is fetched.
+  base_is_default "$pr_json" || return 2
   if ! git fetch --quiet --no-tags origin "+refs/pull/$pr/head:refs/dco/head" "$base"; then
     echo "::error::could not fetch the commits of $repo#$pr; nothing was verified"
     return 2

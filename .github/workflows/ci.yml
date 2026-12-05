@@ -1742,10 +1742,15 @@ jobs:
           .venv/bin/python -B scripts/workflow-concurrency-gate-test.py
       # dco.yml runs the base commit's sign-off script, so a change to the script
       # or to the queue-ref parse is tested here, on the changed tree, before it lands.
-      - name: the sign-off rule and the merge-queue ref parse hold their cases
+      # The base refusal, the dco-judges sweep and the mutants that remove each of
+      # their guards are tested with them.
+      - name: the sign-off rule, its base refusal and the merge-queue ref parse hold their cases
         run: |
           bash .github/scripts/dco-check.sh --selftest
+          bash .github/scripts/dco-judges.sh --selftest
           .venv/bin/python -B scripts/dco-queue-ref-test.py
+          .venv/bin/python -B scripts/dco-workflow-test.py
+          .venv/bin/python -B scripts/dco-mutation-test.py
       # A step that runs a repository script must run it where the script's imports are
       # installed. The pages `resolve` job ran a gate under a bare python3 that launches a
       # build importing `markdown`, and was red on every main push from 24 Nov 2026.
@@ -2159,8 +2164,14 @@ jobs:
       # The agent audit record corpus is Appendix B of an Internet-Draft. Its
       # checker judges it with the packaged reader, verifies the signatures with a
       # second Ed25519 library, and sweeps every rule for load-bearing effect.
+      # The checker swaps readings into the reader's tables, so a reading of the
+      # wrong shape (a set check of the group alone where the reader passes the
+      # group and the text) is a type error before it is a crash mid-sweep.
       - name: the agent-audit-record corpus behaves as its manifest claims
-        run: uv run --extra generators python corpora/vectors-agent-audit-record/check_vectors.py
+        run: |
+          uv run mypy --strict corpora/vectors-agent-audit-record/check_vectors.py
+          uv run --extra dev --extra generators pytest corpora/vectors-agent-audit-record/tests -q
+          uv run --extra generators python corpora/vectors-agent-audit-record/check_vectors.py
       - name: producer aggregation preserves source pairs at representable boundaries
         run: |
           uv run mypy --strict scripts/auditrecord-aggregation-test.py

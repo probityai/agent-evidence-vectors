@@ -37,6 +37,7 @@ _TOP_AREAS = ("actions", "vectors", "pages")
 _WORKFLOW_AREAS = (
     (re.compile(r"\.github/workflows/crate-dsse(-npm)?\.yml\Z"), "crates/dsse"),
     (re.compile(r"\.github/workflows/(crate-jcs-admit(-npm)?|jcs-admit-python-build)\.yml\Z"), "crates/jcs-admit"),
+    (re.compile(r"\.github/workflows/crate-catch-record\.yml\Z"), "crates/catch-record"),
     (re.compile(r"\.github/workflows/package-admission\.yml\Z"), "packages/admission"),
     (re.compile(r"\.github/workflows/actions-admission\.yml\Z"), "actions"),
     (re.compile(r"\.github/workflows/package-vocabulary\.yml\Z"), "packages/vocabulary"),

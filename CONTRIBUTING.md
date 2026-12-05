@@ -311,7 +311,8 @@ nothing extra here.
 your branch, run `git rebase --signoff main` and force-push the branch.
 
 The `dco/sign-off` check verifies the line on every pull request and names each
-commit that lacks one. On a pull request from a fork every commit needs the line,
+commit that lacks one. Open your pull request against `main`; `dco/sign-off`
+fails on a pull request into any other branch. On a pull request from a fork every commit needs the line,
 whoever its author email names; the one exception is a merge commit that only
 merges its two parents (`git merge` with no conflict and no further change). A
 merge in which you resolved a conflict carries your sign-off too: run

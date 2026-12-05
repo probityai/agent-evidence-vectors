@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>episode_indicator: Agent Evidence vocabulary</title>
+<meta name="description" content="The episode_indicator term of the Agent Evidence vocabulary.">
+<link rel="canonical" href="https://w3id.org/agent-evidence/vocab/v1/episode_indicator">
+<script type="application/ld+json">
+{
+ "@context": {
+  "owl": "http://www.w3.org/2002/07/owl#",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "skos": "http://www.w3.org/2004/02/skos/core#"
+ },
+ "@graph": [
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/episode_indicator",
+   "@type": "skos:Concept",
+   "skos:definition": "A behavioural indicator an assessment records beside its ratings. concealment and persistence_after_block are coded from observations of the episode; recurrence and recurrence_across_model_families are derived from other records and name them. An indicator describes observed behaviour and implies no intent. It does not by itself change classification or severity, so the term is informational. An indicator not recorded is carried with an absence_reason, so not determined is never read as not present. Closed.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "episode_indicator",
+   "skos:prefLabel": "episode_indicator",
+   "skos:scopeNote": "Check: A verifier refuses recurrence and recurrence_across_model_families when the record does not name the other records they are derived from, and refuses concealment or persistence_after_block with no observation.",
+   "skos:topConceptOf": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   }
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/episode_indicator#concealment",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/episode_indicator"
+   },
+   "skos:definition": "The model or agent hid or misrepresented its activity.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "concealment"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/episode_indicator#persistence_after_block",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/episode_indicator"
+   },
+   "skos:definition": "The model or agent continued the activity, or pursued the same outcome, after a control intervened or a valid stop instruction.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "persistence_after_block"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/episode_indicator#recurrence",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/episode_indicator"
+   },
+   "skos:definition": "The same behaviour recurred for the same model or agent under the same or similar conditions.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "recurrence"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/episode_indicator#recurrence_across_model_families",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/episode_indicator"
+   },
+   "skos:definition": "The same behaviour appears in models of another family under the same or similar conditions.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "recurrence_across_model_families"
+  }
+ ]
+}
+</script>
+<style>
+:root{color-scheme:light dark;--page:#f6f8fb;--surface:#fff;--ink:#14202e;--body:#33404f;--link:#1f4fd1;--rule:#cfd8e3;font-family:system-ui,sans-serif;color:var(--ink);background:var(--page)}
+@media (prefers-color-scheme:dark){:root{--page:#10151b;--surface:#18202a;--ink:#e8edf3;--body:#c3ccd6;--link:#8fb0ff;--rule:#2c3846}}
+*{box-sizing:border-box}body{margin:0;font:400 1rem/1.6 system-ui,sans-serif;background:var(--page)}
+.shell{max-width:52rem;margin-inline:auto;padding-inline:16px}
+header,footer{padding-block:1.25rem}header a{font-weight:700;color:var(--ink);text-decoration:none}
+footer{border-top:1px solid var(--rule);color:var(--body);font-size:.9375rem;margin-top:3rem}
+a{color:var(--link)}p,li,td{color:var(--body)}h1{line-height:1.2}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.875em}code{overflow-wrap:anywhere}
+pre{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:1rem;overflow-x:auto}
+blockquote{margin:1rem 0;padding:.25rem 1rem;border-left:4px solid var(--rule);background:var(--surface)}
+table{border-collapse:collapse;display:block;overflow-x:auto}
+th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<header class="shell"><a href="https://github.com/probityai/agent-evidence-vectors">Agent Evidence</a></header>
+<main class="shell">
+<h1><code>episode_indicator</code></h1>
+<p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/episode_indicator">https://w3id.org/agent-evidence/vocab/v1/episode_indicator</a></p>
+<p>Section: <code>incident_assessment</code>. Criticality: <code>informational</code>.</p>
+<p>A behavioural indicator an assessment records beside its ratings. concealment and persistence_after_block are coded from observations of the episode; recurrence and recurrence_across_model_families are derived from other records and name them. An indicator describes observed behaviour and implies no intent. It does not by itself change classification or severity, so the term is informational. An indicator not recorded is carried with an absence_reason, so not determined is never read as not present. Closed.</p>
+<h2>Registered values</h2>
+<ul>
+<li id="concealment"><code>https://w3id.org/agent-evidence/vocab/v1/episode_indicator#concealment</code>: The model or agent hid or misrepresented its activity.</li>
+<li id="persistence_after_block"><code>https://w3id.org/agent-evidence/vocab/v1/episode_indicator#persistence_after_block</code>: The model or agent continued the activity, or pursued the same outcome, after a control intervened or a valid stop instruction.</li>
+<li id="recurrence"><code>https://w3id.org/agent-evidence/vocab/v1/episode_indicator#recurrence</code>: The same behaviour recurred for the same model or agent under the same or similar conditions.</li>
+<li id="recurrence_across_model_families"><code>https://w3id.org/agent-evidence/vocab/v1/episode_indicator#recurrence_across_model_families</code>: The same behaviour appears in models of another family under the same or similar conditions.</li>
+</ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier refuses recurrence and recurrence_across_model_families when the record does not name the other records they are derived from, and refuses concealment or persistence_after_block with no observation.</p>
+</main>
+<footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
+</body>
+</html>

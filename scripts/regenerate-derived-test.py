@@ -12,14 +12,17 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPT = REPO / "scripts" / "regenerate-derived.py"
@@ -410,6 +413,101 @@ class IntakeListing(unittest.TestCase):
         self.assertEqual(sorted(compiled - set(module.GO_PACKAGES)), [],
                          "compiled by cmd/aee-verify and absent from GO_PACKAGES, so a change "
                          "to it would leave every intake record claiming the code that ran")
+
+
+class IntakeRun(unittest.TestCase):
+    """The intake run shares what it reads and runs its corpora side by side."""
+
+    def test_jobs_follow_the_cores_given_and_the_corpora_there_are(self) -> None:
+        module = load_intake()
+        with mock.patch.dict(os.environ):
+            os.environ.pop("INTAKE_JOBS", None)
+            with mock.patch.object(module.os, "process_cpu_count", create=True, return_value=64):
+                self.assertEqual(module.workers(200), module.JOBS_MAX)
+                self.assertEqual(module.workers(3), 3)
+            with mock.patch.object(module.os, "process_cpu_count", create=True, return_value=2):
+                self.assertEqual(module.workers(200), 2)
+            with mock.patch.object(module.os, "process_cpu_count", create=True, return_value=None):
+                self.assertEqual(module.workers(200), 1)
+            os.environ["INTAKE_JOBS"] = "1"
+            self.assertEqual(module.workers(200), 1)
+            os.environ["INTAKE_JOBS"] = "0"
+            self.assertEqual(module.workers(200), 1)
+
+    def test_a_pin_moves_only_in_the_files_that_hold_it(self) -> None:
+        module = load_intake()
+        old, new = b"old artifact", b"swapped artifact"
+        pin, moved = module.sha(old).encode(), module.sha(new).encode()
+        files = {
+            "c/MANIFEST.json": json.dumps({"corpusDigest": "d", "pin": module.sha(old)}).encode(),
+            "c/holds.txt": b"sha256 " + pin + b"\n",
+            "c/holds-twice.txt": pin + b" " + pin,
+            "c/silent.txt": b"no pin here\n",
+            "c/artifact.bin": old,
+        }
+        written: dict[str, bytes] = {}
+
+        class Farm:
+            directory = "c"
+
+            def __init__(self, root: Path) -> None:
+                self.root = root
+
+            def write(self, rel: str, body: bytes) -> None:
+                written[rel] = body
+
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "c").mkdir()
+            (Path(tmp) / "c/MANIFEST.json").write_bytes(files["c/MANIFEST.json"])
+            with mock.patch.object(module, "tracked", return_value=sorted(files)), \
+                    mock.patch.object(module, "read", side_effect=files.__getitem__), \
+                    mock.patch.object(module, "where", return_value="c"), \
+                    mock.patch.object(module, "corpus_digest_of", return_value="d"):
+                changed, state = module.repin(Farm(Path(tmp)), "c/artifact.bin", old, new)
+        self.assertEqual(changed, ["c/MANIFEST.json", "c/holds-twice.txt", "c/holds.txt"])
+        self.assertEqual(state, "unchanged")
+        self.assertEqual(written["c/holds.txt"], b"sha256 " + moved + b"\n")
+        self.assertEqual(written["c/holds-twice.txt"], moved + b" " + moved)
+        self.assertNotIn("c/silent.txt", written)
+        self.assertNotIn("c/artifact.bin", written)
+
+    def run_build(self, jobs: str, failing: tuple[str, ...] = ()) -> dict[str, bytes]:
+        """build() over four stand-in corpora, the later ones finishing first."""
+        module = load_intake()
+        listed = [(name, "suite", "digest") for name in ("a", "b", "c", "d")]
+        delays = {"a": 0.4, "b": 0.3, "c": 0.2, "d": 0.0}
+
+        def files(binary: str, directory: str, suite: str, digest: str, paths: list[str]):
+            time.sleep(delays[directory])
+            if directory in failing:
+                raise SystemExit(f"FAIL: {directory}")
+            return {f"release/intake/{directory}.intake.json": directory.encode()}
+
+        done = subprocess.CompletedProcess([], 0, stdout="go version go1.26.1 linux/amd64",
+                                           stderr="")
+        with mock.patch.dict(os.environ, {"INTAKE_JOBS": jobs}), \
+                mock.patch.object(module, "PYTHON_RUNTIME", sys.version_info[:2]), \
+                mock.patch.object(module.subprocess, "run", return_value=done), \
+                mock.patch.object(module, "corpora", return_value=listed), \
+                mock.patch.object(module, "read", return_value=b'{"vectors": []}'), \
+                mock.patch.object(module, "where", side_effect=lambda d: d), \
+                mock.patch.object(module, "population", return_value={}), \
+                mock.patch.object(module, "artifact_paths", return_value=[]), \
+                mock.patch.object(module, "corpus_files", side_effect=files):
+            return module.build()
+
+    def test_records_come_back_in_corpus_order_however_the_corpora_finish(self) -> None:
+        serial = self.run_build("1")
+        side_by_side = self.run_build("4")
+        self.assertEqual(list(serial), [f"release/intake/{n}.intake.json" for n in "abcd"])
+        self.assertEqual(list(side_by_side), list(serial))
+        self.assertEqual(side_by_side, serial)
+
+    def test_the_first_refusal_in_corpus_order_is_the_one_reported(self) -> None:
+        for jobs in ("1", "4"):
+            with self.assertRaises(SystemExit) as caught:
+                self.run_build(jobs, failing=("b", "d"))
+            self.assertEqual(str(caught.exception), "FAIL: b")
 
 
 if __name__ == "__main__":

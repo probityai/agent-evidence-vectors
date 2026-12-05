@@ -1,6 +1,6 @@
 {
   "repository": "Witnessability/witnessability-research",
-  "commit": "719b243b6c8b1bcd4429cab6347bb3e77ead6a5e",
+  "commit": "63104985e1ba7885e0ab49bb9b273c9c87989dfa",
   "files": [
     {
       "path": "standalone/src/witnessability_checker/__init__.py",
@@ -16,11 +16,11 @@
     },
     {
       "path": "standalone/src/witnessability_checker/capability_command.py",
-      "sha256": "72206f435e86d066cafe9c4c721dcb5ed78ec07f1bd4a2be8aa3e7cc078c3fb0"
+      "sha256": "3f7c7e8256d7e6080230762b03658e080b6881845931bf4b26cf72cbbfa25075"
     },
     {
       "path": "standalone/src/witnessability_checker/cli.py",
-      "sha256": "fa90888f5ae5dd2b3f770884c1a277c80edfc7fd6af1ab2eeee931c47c3ff3f9"
+      "sha256": "f185917f432bf314245b7967596032582ab70e10213d1e2a62ea1f0fe4387294"
     },
     {
       "path": "standalone/src/witnessability_checker/common.py",
@@ -28,7 +28,7 @@
     },
     {
       "path": "standalone/src/witnessability_checker/context.py",
-      "sha256": "7f551fd06f8d123b4191924ab4676264e11b8ad0a0383fa6a9610a3d9469e668"
+      "sha256": "5a16c6d1c77cc77ba7e7a446814bd18302ff5baf812f7fd6d62f7972de712a7b"
     },
     {
       "path": "standalone/src/witnessability_checker/legacy.py",
@@ -36,7 +36,7 @@
     },
     {
       "path": "standalone/src/witnessability_checker/model.py",
-      "sha256": "e4fc3704c13b6da816b43b5f5a445a79bd2a9c00ff2e0727ce3ba51e09fff4ad"
+      "sha256": "73d1781acfeb1439ddf998c6de9fc838ccf1f261919f33b5af5b2b0529d3bbc6"
     },
     {
       "path": "standalone/src/witnessability_checker/validation.py",
@@ -44,7 +44,7 @@
     },
     {
       "path": "standalone/src/witnessability_checker/verify.py",
-      "sha256": "f2fb2cfb8b34d050bfe3238b11e6a516afc46b4f5b2bcf603c6415569ec8bb0e"
+      "sha256": "c4fa2267b73ba32547de9e5622359f9917502d76fef6b80617a03459e71d50e7"
     }
   ]
 }

@@ -1,0 +1,74 @@
+name: dco-judges
+
+# Names every branch whose copy of dco-check.sh could judge a pull request
+# more leniently than the default branch's copy does.
+#
+# dco.yml runs the base branch's dco-check.sh. The default branch's copy
+# refuses a pull request into any other branch, but a branch that still holds
+# an older copy can pass one: a pull request whose head carries an older
+# dco.yml runs that copy and posts a dco/sign-off verdict on the head commit.
+# Such branches were deleted when the refusal landed; this sweep names any
+# that come back (a restored branch, a lane pushing a parked branch, a push of
+# an old commit). dco-judges.sh says how the allowlist is computed.
+#
+# It runs on a schedule and by hand only. A push or create trigger would run
+# the pushed branch's own copy of this file, which is the very thing being
+# judged. It reads and fails; it never deletes, so its token is read-only.
+# A failed scheduled run emails the maintainer.
+
+on:
+  schedule:
+    # Daily, 06:17 UTC.
+    - cron: '17 6 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  judges:
+    name: every branch carries the default branch's judge or none
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The allowlist comes from the default branch's history, so a run
+      # dispatched from another branch is refused rather than trusted. A
+      # scheduled event carries no repository object, so the default branch
+      # is read through the API.
+      - name: Refuse a run from a branch other than the default branch
+        id: default
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if ! default=$(gh api "repos/$REPO" --jq '.default_branch'); then
+            echo "::error::could not read the default branch of $REPO; nothing was judged"
+            exit 2
+          fi
+          if [ -z "$default" ] || [ "$RUN_REF" != "refs/heads/$default" ]; then
+            echo "::error::dco-judges runs only from the default branch ('$default'); this run is on '$RUN_REF'. Nothing was judged."
+            exit 2
+          fi
+          echo "branch=$default" >>"$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.default.outputs.branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Self-test the allowlist rule
+        run: bash .github/scripts/dco-judges.sh --selftest
+
+      - name: Name every branch that carries another judge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DCO_DEFAULT_BRANCH: ${{ steps.default.outputs.branch }}
+        run: bash .github/scripts/dco-judges.sh "$REPO"

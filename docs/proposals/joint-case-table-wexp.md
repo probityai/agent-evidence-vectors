@@ -5,7 +5,7 @@ First joint result of Mikhail Sergeev and Sankalp Gilda, for a workshop paper on
 The two methods:
 
 - **Record check:** `event_absence/v2` in agent-evidence-verify 0.5.1. It reads one observation record and one capability record per claim and returns `supported`, `contradicted` or `not_established` with a reason. Binding and failure-domain assumptions are consumer premises outside the record; the record format has no field for either.
-- **Exact checker:** the standalone finite checker in Witnessability/witnessability-research at `719b243`. It reads a declared finite model (histories, truth, joint supports, allowed fault sets) and one record, and returns `TRUE`, `FALSE`, `UNRESOLVED` or `OUTSIDE_MODEL` with the compatible histories. Its binding is the identity; a binding error is written as an explicit capture variant, the method its own protocol uses for binding-error controls.
+- **Exact checker:** the standalone finite checker in Witnessability/witnessability-research, at `719b243` for the C1 rows and at `63104985e1ba` for the D1 and L1 rows. It reads a declared finite model (histories, truth, joint supports, allowed fault sets) and one record, and returns `TRUE`, `FALSE`, `UNRESOLVED` or `OUTSIDE_MODEL` with the compatible histories. The models in this table use identity binding; a binding error is written as an explicit capture variant, the method its own protocol uses for binding-error controls.
 
 Pairing, as agreed on 18 November: `TRUE` with `supported`, `FALSE` with `contradicted`, `UNRESOLVED` with `not_established`. `EXTERNAL` below is the record check's authority-policy requirement and is kept apart from `UNRESOLVED`.
 
@@ -42,7 +42,7 @@ Record check:
 uv run --no-project --python 3.13 --with agent-evidence-verify==0.5.1 python interop/adjudication-disagreement-d1/run.py
 ```
 
-Exact checker, from a clone of witnessability-research at `719b243b6c8b1bcd4429cab6347bb3e77ead6a5e`:
+Exact checker, from a clone of witnessability-research at `63104985e1ba7885e0ab49bb9b273c9c87989dfa`:
 
 ```sh
 python3 interop/adjudication-disagreement-d1/run_checker.py --checker-root ../witnessability-research

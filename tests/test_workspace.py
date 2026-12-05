@@ -184,3 +184,45 @@ def test_bumped_counts_one_directory_once_and_ignores_an_imported_unit(repo: Pat
     _git(repo, "commit", "-q", "-m", "bump and import")
     head = _git(repo, "rev-parse", "HEAD")
     assert workspace.bumped(base, head, repo) == ["dsse-v0.1.5"]
+
+
+def _parts_crate_jobs(text: str) -> dict[str, str]:
+    """Map each crate a parts.yml job calls (crate-<name>.yml) to the job's `if:` expression."""
+    jobs: dict[str, str] = {}
+    block: list[str] = []
+    for line in text.splitlines() + ["  end:"]:
+        if line.startswith("  ") and not line.startswith("   ") and line.rstrip().endswith(":"):
+            uses = [b for b in block if b.strip().startswith("uses: ./.github/workflows/crate-")]
+            cond = [b.strip().removeprefix("if:").strip() for b in block if b.strip().startswith("if:")]
+            for u in uses:
+                name = u.strip().removeprefix("uses: ./.github/workflows/crate-").removesuffix(".yml")
+                jobs[name] = cond[0] if cond else ""
+            block = []
+        block.append(line)
+    return jobs
+
+
+def test_a_crate_job_runs_when_a_crate_it_reads_through_a_path_dependency_changes() -> None:
+    root = Path(__file__).resolve().parents[1]
+    jobs = _parts_crate_jobs((root / ".github" / "workflows" / "parts.yml").read_text())
+    assert "catch-record" in jobs and "dsse" in jobs, jobs
+    checked = 0
+    for name, cond in jobs.items():
+        manifest = root / "crates" / name / "Cargo.toml"
+        if not manifest.is_file():
+            continue
+        data = tomllib.loads(manifest.read_text())
+        tables = [data.get("dependencies", {}), data.get("dev-dependencies", {}), data.get("build-dependencies", {})]
+        deps = {(manifest.parent / spec["path"]).resolve().relative_to(root).as_posix()
+                for table in tables for spec in table.values() if isinstance(spec, dict) and "path" in spec}
+        for area in {f"crates/{name}"} | deps:
+            assert f"['{area}']" in cond, f"crate-{name} does not run when {area} changes: if: {cond}"
+            checked += 1
+    assert checked >= 3
+
+
+def test_the_parts_reader_finds_each_job_condition() -> None:
+    text = (
+        "jobs:\n  a:\n    needs: changes\n    if: x['crates/a']\n    uses: ./.github/workflows/crate-a.yml\n\n"
+        "  b:\n    uses: ./.github/workflows/crate-b-npm.yml\n  c:\n    runs-on: ubuntu\n")
+    assert _parts_crate_jobs(text) == {"a": "x['crates/a']", "b-npm": ""}

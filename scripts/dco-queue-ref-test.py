@@ -1,37 +1,40 @@
 #!/usr/bin/env python3
-"""The queue-ref parse in dco.yml reads a pull request number only from a well-formed ref.
+"""dco.yml reads a queue entry's pull request number only from a ref into the default branch.
 
 dco.yml reads the pull request number of a merge-queue entry from its branch,
-gh-readonly-queue/<base>/pr-<n>-<40-hex base sha>, with one sed expression in
-its run step. The parse stays in the workflow, not in dco-check.sh, because the
-merge-queue run checks the script out from the base commit: a new script option
-would be absent there until it had landed. This test runs the exact expression
-the workflow holds against the refs GitHub writes and against near misses, so a
-malformed ref yields no number (the step then fails, nothing verified) and
-never another pull request's number.
+gh-readonly-queue/<default branch>/pr-<n>-<40-hex base sha>, in the run step
+that then hands over to dco-check.sh. The parse stays in the workflow, not in
+dco-check.sh, because the merge-queue run checks the script out from the base
+commit: a new script option would be absent there until it had landed. This
+test runs that step's whole script, as the workflow holds it, with `bash` on
+PATH replaced by a stub that prints the pull request number it is handed, so
+a malformed ref, or a queue for another branch, yields no number (the step
+fails, nothing verified) and never another pull request's number.
 
-Exit 0 when every case holds, 1 on a failed case, 2 when the expression cannot
-be read from the workflow.
+Exit 0 when every case holds, 1 on a failed case, 2 when the step cannot be
+read from the workflow.
 """
 
 from __future__ import annotations
 
-import re
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import yaml
 
 HERE = Path(__file__).resolve().parent
 WORKFLOW = HERE.parent / ".github" / "workflows" / "dco.yml"
-SED = re.compile(r"sed -n '([^']+)'")
+STEP = "Check the sign-off on every commit"
 
 SHA = "c3de9571354bcaa9c7c45c6184758cdd096e169b"
 CASES: list[tuple[str, str, str]] = [
     (f"refs/heads/gh-readonly-queue/main/pr-791-{SHA}", "791", "the ref GitHub writes"),
-    (f"refs/heads/gh-readonly-queue/release/pr-7-{SHA}", "7", "another base branch"),
+    (f"refs/heads/gh-readonly-queue/release/pr-7-{SHA}", "", "a queue for another branch"),
+    (f"refs/heads/gh-readonly-queue/Main/pr-7-{SHA}", "", "the default branch in another case"),
     (f"refs/heads/gh-readonly-queue/main/pr-0-{SHA}", "", "pull request zero"),
     (f"refs/heads/gh-readonly-queue/main/pr-0791-{SHA}", "", "a leading zero"),
     (f"refs/heads/gh-readonly-queue/main/pr-791-{SHA[:-1]}", "", "a 39-hex sha"),
@@ -50,43 +53,80 @@ CASES: list[tuple[str, str, str]] = [
 ]
 
 
-def expression() -> str:
+# (default branch, ref, expected number, label): the queue segment is compared
+# with the default branch as a literal string, never as a pattern.
+DEFAULT_CASES: list[tuple[str, str, str, str]] = [
+    (
+        "trunk",
+        f"refs/heads/gh-readonly-queue/trunk/pr-7-{SHA}",
+        "7",
+        "a default branch named trunk",
+    ),
+    (
+        "trunk",
+        f"refs/heads/gh-readonly-queue/main/pr-7-{SHA}",
+        "",
+        "main when the default is trunk",
+    ),
+    ("ma.n", f"refs/heads/gh-readonly-queue/main/pr-7-{SHA}", "", "a dot is not a wildcard"),
+    ("m*", f"refs/heads/gh-readonly-queue/main/pr-7-{SHA}", "", "a star is not a glob"),
+    ("", f"refs/heads/gh-readonly-queue/main/pr-7-{SHA}", "", "no default branch"),
+    ("", f"refs/heads/gh-readonly-queue//pr-7-{SHA}", "", "no default branch, empty segment"),
+]
+
+
+def step_script() -> str:
     doc = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
-    steps = doc["jobs"]["dco"]["steps"]
-    found = [m.group(1) for s in steps for m in SED.finditer(str(s.get("run", "")))]
-    if len(found) != 1:
-        raise ValueError(f"expected one sed expression in {WORKFLOW.name}, found {len(found)}")
+    found = [s["run"] for s in doc["jobs"]["dco"]["steps"] if s.get("name") == STEP]
+    if len(found) != 1 or not isinstance(found[0], str):
+        raise ValueError(f"expected one step named {STEP!r} in {WORKFLOW.name}, found {len(found)}")
     return found[0]
 
 
-def parse(expr: str, ref: str) -> str:
-    # The workflow pipes `printf '%s\n' "$QUEUE_REF"` into sed and keeps every printed line.
-    out = subprocess.run(
-        ["sed", "-n", expr], input=ref + "\n", capture_output=True, text=True, check=True
-    )
-    return out.stdout.strip("\n")
+def parse(script: str, stub_dir: str, ref: str, default: str) -> str | None:
+    """The number the step hands to dco-check.sh, or None when the step refuses."""
+    env = {
+        "PATH": stub_dir + os.pathsep + os.environ.get("PATH", ""),
+        "PR": "",
+        "QUEUE_REF": ref,
+        "DCO_DEFAULT_BRANCH": default,
+        "REPO": "owner/repo",
+        "DCO_EXPECT_HEAD": "",
+    }
+    bash = shutil.which("bash")
+    assert bash is not None
+    out = subprocess.run([bash, "-c", script], env=env, capture_output=True, text=True, check=False)
+    if out.returncode != 0:
+        return None
+    return out.stdout
 
 
 def main() -> int:
-    if shutil.which("sed") is None:
-        print("sed is not installed; nothing was verified", file=sys.stderr)
+    if shutil.which("sed") is None or shutil.which("bash") is None:
+        print("sed or bash is not installed; nothing was verified", file=sys.stderr)
         return 2
     try:
-        expr = expression()
+        script = step_script()
     except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as exc:
         print(f"could not read the queue-ref parse: {exc}", file=sys.stderr)
         return 2
     failed = 0
-    for ref, want, label in CASES:
-        got = parse(expr, ref)
-        # A multi-line ref prints one line per matching line; the workflow then
-        # holds a value with a newline, which gh api refuses. Only a single
-        # line equal to `want` passes.
-        if got == want:
-            print(f"ok    {label}")
-        else:
-            print(f"FAIL  {label}: expected {want!r}, got {got!r}")
-            failed = 1
+    with tempfile.TemporaryDirectory() as stub_dir:
+        stub = Path(stub_dir) / "bash"
+        # The step ends with `exec bash .github/scripts/dco-check.sh "$REPO" "$PR"`.
+        stub.write_text("#!/bin/sh\nprintf '%s' \"$3\"\n", encoding="utf-8")
+        stub.chmod(0o755)
+        cases = [("main", ref, want, label) for ref, want, label in CASES] + DEFAULT_CASES
+        for default, ref, want, label in cases:
+            got = parse(script, stub_dir, ref, default)
+            # A refusal (no number) must stop the step; a number must reach
+            # dco-check.sh exactly.
+            ok = got is None if want == "" else got == want
+            if ok:
+                print(f"ok    {label}")
+            else:
+                print(f"FAIL  {label}: expected {want!r}, got {got!r}")
+                failed = 1
     print("dco-queue-ref-test: " + ("FAILED" if failed else "ok"))
     return failed
 
