@@ -1,0 +1,19 @@
+suite: revocation-fence/v1
+members: 131
+  committed: 3
+  delivered: 1
+  done: 7
+  installed: 3
+  journalled: 3
+  no_outcome: 2
+  outcome_mismatch: 4
+  pending: 3
+  refused: 77
+  replayed: 5
+  revoked: 3
+  revoked_for_new_admissions: 4
+  rotated: 9
+  session_ended: 1
+  unchanged: 1
+  valid: 5
+verdict: every member behaves as MANIFEST.json declares
