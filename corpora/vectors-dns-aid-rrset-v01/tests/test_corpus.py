@@ -10,6 +10,7 @@ import json
 import sys
 from pathlib import Path
 from types import ModuleType
+from typing import Any, TypeGuard
 
 HERE = Path(__file__).resolve().parents[1]
 
@@ -63,16 +64,16 @@ def test_reading_raw_alpn_as_the_protocol_set_fails_the_controls() -> None:
     def old(case: dict) -> bool:
         return sorted(r["params"]["alpn"] for r in case["rrset"]) == sorted(case["published"])
 
-    def readable(case: object) -> bool:
+    def readable(case: object) -> TypeGuard[dict[str, Any]]:
         return isinstance(case, dict) and all(
             isinstance(r, dict) and isinstance(r["params"].get("alpn"), str) for r in case["rrset"]
         )
 
-    wrong = [
-        e["id"]
-        for e in MANIFEST["vectors"]
-        if readable(c := _case(e)) and old(c) != (e["kind"] == "accept")
-    ]
+    wrong: list[str] = []
+    for e in MANIFEST["vectors"]:
+        c = _case(e)
+        if readable(c) and old(c) != (e["kind"] == "accept"):
+            wrong.append(e["id"])
     assert {"draft-02-example-rrset", "draft-newer-00-example-rrset"} <= set(wrong)
 
 
