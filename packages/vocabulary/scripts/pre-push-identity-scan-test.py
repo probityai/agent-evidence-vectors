@@ -71,20 +71,16 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from unittest import mock
 
-# The scanner only imports `views`, `GUARD_SPANS` and `GUARD_MATERIAL` from
-# `_decoding`; `_descend` and `Budget` are reached here directly, for the
-# nested-document cases below that assert the cycle guard at the mechanism
-# and not only through the scanner's own surface. This resolves because
-# Python puts this file's own directory -- `scripts/` -- at the front of
-# `sys.path` when the file is run directly, which is the only way this suite
-# is ever invoked (see the module docstring's Usage line).
-import _decoding as decoding
-
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("scan", HERE / "pre-push-identity-scan.py")
 assert _spec is not None and _spec.loader is not None
 scan = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(scan)
+# The scanner loads the repository's one decoder, scripts/_decoding.py, by its
+# path; `_descend` and `Budget` are reached through it here directly, for the
+# nested-document cases below that assert the cycle guard at the mechanism
+# and not only through the scanner's own surface.
+decoding = scan.decoding
 
 
 def _hex(value: str) -> str:

@@ -1,7 +1,7 @@
 {
   "verifier": "https://probityai.github.io/probity/verifiers/agent-evidence-verify",
   "checked": 734,
-  "total": 4556,
+  "total": 4503,
   "corpora": [
     {
       "id": "vectors",
@@ -48,7 +48,7 @@
     {
       "id": "vectors-agent-audit-record",
       "checked": 0,
-      "total": 259,
+      "total": 262,
       "disagreements": 0
     },
     {
@@ -574,12 +574,6 @@
       "disagreements": 0
     },
     {
-      "id": "vectors-verification-fee",
-      "checked": 0,
-      "total": 54,
-      "disagreements": 0
-    },
-    {
       "id": "vectors-w3c-intake",
       "checked": 0,
       "total": 142,
@@ -600,7 +594,7 @@
     {
       "id": "vectors-x402-payment-binding",
       "checked": 0,
-      "total": 23,
+      "total": 21,
       "disagreements": 0
     }
   ]

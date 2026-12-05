@@ -165,6 +165,6 @@
   "verifier": "agent-evidence-verify==0.5.1",
   "checker": {
     "repository": "Witnessability/witnessability-research",
-    "commit": "719b243b6c8b1bcd4429cab6347bb3e77ead6a5e"
+    "commit": "63104985e1ba7885e0ab49bb9b273c9c87989dfa"
   }
 }

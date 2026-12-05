@@ -57,20 +57,16 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from unittest import mock
 
-# The scanner only imports `views`, `GUARD_SPANS` and `GUARD_MATERIAL` from
-# `_decoding`; `_descend` and `Budget` are reached here directly, for the
-# nested-document cases below that assert the cycle guard at the mechanism
-# and not only through the scanner's own surface. This resolves because
-# Python puts this file's own directory -- `scripts/` -- at the front of
-# `sys.path` when the file is run directly, which is the only way this suite
-# is ever invoked (see the module docstring's Usage line).
-import _decoding as decoding
-
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("scan", HERE / "pre-push-identity-scan.py")
 assert _spec is not None and _spec.loader is not None
 scan = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(scan)
+# The scanner loads the repository's one decoder, scripts/_decoding.py, by its
+# path; `_descend` and `Budget` are reached through it here directly, for the
+# nested-document cases below that assert the cycle guard at the mechanism
+# and not only through the scanner's own surface.
+decoding = scan.decoding
 
 
 def _hex(value: str) -> str:
@@ -399,22 +395,29 @@ def _fixture_git(repo: Path, env: dict[str, str], *arguments: str) -> str:
 
 
 def _push_hook_fixture(root: Path, env: dict[str, str]) -> tuple[Path, Path]:
-    """Create a tiny real linked worktree with a different common-clone guard."""
-    repo = root / "common clone"
-    repo.mkdir()
+    """Create a tiny real linked worktree with a different common-clone guard.
+
+    The scanner loads the repository's one decoder three directories above its
+    own file, as `packages/admission/scripts/` sits under the repository root,
+    so the fixture checkouts sit two levels under `root` and the decoder is
+    written to `root/scripts/`, where both checkouts' scanners resolve it.
+    """
+    (root / "scripts").mkdir()
+    (root / "scripts" / "_decoding.py").write_bytes(Path(decoding.__file__).read_bytes())
+    repo = root / "packages" / "common clone"
+    repo.mkdir(parents=True)
     _fixture_git(repo, env, "init", "-q", "--template=")
     _fixture_git(repo, env, "config", "user.email", "hook-test@invalid")
     _fixture_git(repo, env, "config", "user.name", "Hook Test")
     _fixture_git(repo, env, "config", "commit.gpgsign", "false")
     (repo / "scripts").mkdir()
     (repo / ".githooks").mkdir()
-    for name in ("pre-push-identity-scan.py", "_decoding.py"):
-        (repo / "scripts" / name).write_bytes((HERE / name).read_bytes())
+    (repo / "scripts" / "pre-push-identity-scan.py").write_bytes(SCANNER.read_bytes())
     (repo / ".githooks/commit-msg.forbidden-words").write_bytes(scan.SIDECAR.read_bytes())
     (repo / "base.txt").write_text("base\n", encoding="utf-8")
     _fixture_git(repo, env, "add", "-A")
     _fixture_git(repo, env, "commit", "-q", "-m", "add the selected guard fixture")
-    worktree = root / "active worktree"
+    worktree = root / "packages" / "active worktree"
     _fixture_git(repo, env, "worktree", "add", "-q", "--detach", str(worktree), "HEAD")
     # Only the common checkout gets the obsolete additional bare-name rule.
     # The active worktree retains the unmodified production scanner and sidecar.

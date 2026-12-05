@@ -1,7 +1,7 @@
 """Run the D1 and L1 cases through the standalone finite checker and compare.
 
     git clone https://github.com/Witnessability/witnessability-research wr
-    git -C wr checkout 719b243b6c8b1bcd4429cab6347bb3e77ead6a5e
+    git -C wr checkout 63104985e1ba7885e0ab49bb9b273c9c87989dfa
     python3 interop/adjudication-disagreement-d1/run_checker.py --checker-root wr [--out DIR]
 
 Python 3.12 or newer. The checker's modules are checked against CHECKER-PIN.json and
