@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sep-2322-request-state-incomplete",
+    "name": "sep-2322-request-state-incomplete",
+    "description": "check sep-2322-request-state-incomplete",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T12:00:00.000Z"
+  },
+  {
+    "id": "sep-2322-request-state-complete",
+    "name": "sep-2322-request-state-complete",
+    "description": "check sep-2322-request-state-complete",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T12:00:00.000Z"
+  },
+  {
+    "id": "wire-schema-valid",
+    "name": "wire-schema-valid",
+    "description": "check wire-schema-valid",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T12:00:00.000Z"
+  }
+]

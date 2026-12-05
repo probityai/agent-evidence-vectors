@@ -71,7 +71,6 @@ INCOMPLETE_CODES = (
     "zero_checks",
     "no_verdict_checks",
     "required_check_absent",
-    "required_check_repeated",
     "excluded_but_present",
 )
 #: Reasons of a complete scenario that does not pass.
@@ -390,15 +389,25 @@ def _read_scenario(
 def _required(
     ids: list[str], checks: list[Check], required_statuses: list[str], reasons: list[dict[str, Any]]
 ) -> None:
+    """Judge each required id on the suite's collapse: one verdict per id, the most severe.
+
+    A check id is not unique within a run (the suite re-emits one when a flow loops), so the
+    occurrences of a required id collapse as ``collapse_duplicate_checks`` collapses them: a
+    FAILURE on any occurrence fails the id, and SUCCESS beats SKIPPED. Ids are compared as exact
+    strings, as the suite compares them. An id present only as INFO has no verdict of its own and
+    is judged as INFO, once.
+    """
+    collapsed = collapse_duplicate_checks(checks)
     for check_id in ids:
-        seen = [c["status"] for c in checks if c["id"] == check_id]
-        if not seen:
+        occurrences = [c for c in collapsed if c["id"] == check_id]
+        verdicts = [c for c in occurrences if c["status"] != "INFO"]
+        if not occurrences:
             reasons.append({"code": "required_check_absent", "check_id": check_id})
-        elif len(seen) > 1:
-            reasons.append({"code": "required_check_repeated", "check_id": check_id})
-        elif seen[0] not in required_statuses:
+            continue
+        status = verdicts[0]["status"] if verdicts else "INFO"
+        if status not in required_statuses:
             reasons.append(
-                {"code": "required_check_not_passing", "check_id": check_id, "status": seen[0]}
+                {"code": "required_check_not_passing", "check_id": check_id, "status": status}
             )
 
 

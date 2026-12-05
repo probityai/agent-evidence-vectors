@@ -38,14 +38,15 @@ own baseline list (`server:` and `client:`, `- <scenario>` or `- <scenario>:<che
 | no directory for a scenario; a directory with no `checks.json` (a thrown scenario and a not-applicable skip leave the same); two directories for one scenario | incomplete |
 | `checks.json` not JSON, with a duplicate member, or not an array; a check that is not an object, lacks a field, has a field of the wrong type or an unknown status | incomplete |
 | an empty array; every check SKIPPED (no SUCCESS or FAILURE check) | incomplete |
-| a required id absent, or present more than once | incomplete |
-| a required id present once and not in `required_statuses`; a FAILURE or WARNING the baseline does not excuse | failing |
+| a required id absent (ids are compared as exact strings: another case or a trailing space is another id) | incomplete |
+| a required id whose collapsed verdict is not in `required_statuses` (a FAILURE or WARNING on any occurrence, or only SKIPPED or INFO); a FAILURE or WARNING the baseline does not excuse | failing |
 | a baseline entry for a scenario or check that now passes | stale |
 | an excluded scenario that has a `checks.json` | incomplete |
 
 A check id is not unique within a run: the suite re-emits an id when a flow repeats, and its own
-baseline logic collapses repeats most-severe-first. So every occurrence is recorded and an id is
-refused only where the consumer named it required. A baseline never excuses a scenario with no
+baseline logic collapses repeats most-severe-first. So every occurrence is recorded, and a required
+id is judged on that same collapse: one verdict per id, a FAILURE or WARNING on any occurrence
+fails it, SUCCESS outranks SKIPPED, and an id seen only as INFO has no verdict of its own. A baseline never excuses a scenario with no
 usable output: the suite's runner turns a thrown scenario into an in-memory failure that a baseline
 entry can excuse, and this reader does not. The verdict is `accept` only for a non-empty population
 that is complete, with no unexcused failure and no stale entry.

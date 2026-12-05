@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sep-2322-result-type-included",
+    "name": "sep-2322-result-type-included",
+    "description": "check sep-2322-result-type-included",
+    "status": "SKIPPED",
+    "timestamp": "2026-12-04T12:00:00.000Z"
+  },
+  {
+    "id": "sep-2322-result-type-included",
+    "name": "sep-2322-result-type-included",
+    "description": "check sep-2322-result-type-included",
+    "status": "SKIPPED",
+    "timestamp": "2026-12-04T12:00:00.000Z"
+  },
+  {
+    "id": "wire-schema-valid",
+    "name": "wire-schema-valid",
+    "description": "check wire-schema-valid",
+    "status": "SUCCESS",
+    "timestamp": "2026-12-04T12:00:00.000Z"
+  }
+]

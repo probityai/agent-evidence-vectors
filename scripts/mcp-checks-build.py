@@ -159,7 +159,23 @@ def generated() -> list[dict[str, Any]]:
     b = base()
     p = f1(b)
     p2 = f2(b)
-    dup_required = d1() + [chk("wire-schema-valid")]
+    w = "wire-schema-valid"
+    r0 = REQ1[0]
+    # the suite re-emits an id when a flow loops, as it does `sep-2575-http-server-meta-invalid-400`
+    # once per `_meta` test case; a required id is judged on the suite's collapse, one verdict per id
+    repeated_ok = d1() + [chk(w), chk(w)]
+    repeated_failure = d1() + [chk(w), chk(w, "FAILURE")]
+    repeated_warning = d1() + [chk(w), chk(w, "WARNING"), chk(w)]
+    skipped_then_success = [chk(r0, "SKIPPED"), chk(r0), chk(w), chk(r0, "SKIPPED")]
+    success_then_skipped = [chk(r0), chk(r0, "SKIPPED"), chk(w), chk(r0, "SKIPPED")]
+    only_skipped = [chk(r0, "SKIPPED"), chk(r0, "SKIPPED"), chk(w)]
+    only_info = [chk(r0, "INFO"), chk(r0, "INFO"), chk(w)]
+    info_and_success = [chk(r0, "INFO"), chk(r0), chk(r0, "INFO"), chk(w)]
+    # ids are exact strings, as in the suite's collapse: a variant is another id, never the same one
+    only_case_variant = [chk(r0), chk(w.upper()), chk(w.upper())]
+    only_space_variant = [chk(r0), chk(w + " "), chk(w + " ")]
+    case_variant_fails = d1() + [chk(w.upper(), "FAILURE"), chk(w.upper())]
+    space_variant_fails = d1() + [chk(w + " ", "FAILURE"), chk(w + " ")]
     keep = f"results/server-tools-list-{STAMP}/.keep"
     excluded_pop = [
         *population(),
@@ -330,14 +346,83 @@ def generated() -> list[dict[str, Any]]:
             "complete-run",
         ),
         case(
-            "duplicate-required-check",
-            "A required check id appears twice in one scenario.",
-            with_checks(b, p, dump(dup_required)),
-            want(
-                "reject",
-                ["incomplete_scenario"],
-                **{"server__" + S1: st("incomplete", "required_check_repeated")},
-            ),
+            "repeated-required-check",
+            'A required check id, emitted three times as the suite does when a flow loops, every occurrence SUCCESS: one verdict, passing.',
+            with_checks(b, p, dump(repeated_ok)),
+            want("accept", []),
+        ),
+        case(
+            "repeated-required-check-failure",
+            'One of the three occurrences of a required check id is FAILURE: the collapse keeps the failure, so the id fails.',
+            with_checks(b, p, dump(repeated_failure)),
+            want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_failed", "required_check_not_passing")}),
+            "repeated-required-check",
+        ),
+        case(
+            "repeated-required-check-warning",
+            'One of the three occurrences of a required check id is WARNING: the collapse keeps the warning, which is not a required status.',
+            with_checks(b, p, dump(repeated_warning)),
+            want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_warned", "required_check_not_passing")}),
+            "repeated-required-check",
+        ),
+        case(
+            "repeated-required-check-skipped-first",
+            "A required id occurs as SKIPPED, SUCCESS, SKIPPED: SUCCESS outranks SKIPPED in the suite's collapse, so the id passes.",
+            with_checks(b, p, dump(skipped_then_success)),
+            want("accept", []),
+        ),
+        case(
+            "repeated-required-check-skipped-last",
+            'A required id occurs as SUCCESS, SKIPPED, SKIPPED: the order does not matter, SUCCESS outranks SKIPPED.',
+            with_checks(b, p, dump(success_then_skipped)),
+            want("accept", []),
+        ),
+        case(
+            "repeated-required-check-only-skipped",
+            'A required id occurs only as SKIPPED, twice, in a scenario that has other SUCCESS checks: one SKIPPED verdict, not a required status.',
+            with_checks(b, p, dump(only_skipped)),
+            want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "required_check_not_passing")}),
+            "complete-run",
+        ),
+        case(
+            "repeated-required-check-only-info",
+            'A required id occurs only as INFO, twice: INFO is a log entry with no verdict of its own, so the id has no passing check.',
+            with_checks(b, p, dump(only_info)),
+            want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "required_check_not_passing")}),
+            "complete-run",
+        ),
+        case(
+            "repeated-required-check-info-and-success",
+            'A required id occurs as INFO, SUCCESS, INFO: the INFO entries are log lines and the one SUCCESS is the verdict.',
+            with_checks(b, p, dump(info_and_success)),
+            want("accept", []),
+        ),
+        case(
+            "required-check-id-case-differs",
+            'The required id occurs only in another case, twice: ids are exact strings, so the required id is absent.',
+            with_checks(b, p, dump(only_case_variant)),
+            want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "required_check_absent")}),
+            "complete-run",
+        ),
+        case(
+            "required-check-id-space-differs",
+            'The required id occurs only with a trailing space, twice: ids are exact strings, so the required id is absent.',
+            with_checks(b, p, dump(only_space_variant)),
+            want("reject", ["incomplete_scenario"], **{"server__" + S1: st("incomplete", "required_check_absent")}),
+            "complete-run",
+        ),
+        case(
+            "required-check-case-variant-fails",
+            'The required id passes; an id differing only in case fails once: a different id, so the failure does not reach the required one.',
+            with_checks(b, p, dump(case_variant_fails)),
+            want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_failed")}),
+            "complete-run",
+        ),
+        case(
+            "required-check-space-variant-fails",
+            'The required id passes; an id differing only by a trailing space fails once: a different id, so the failure does not reach the required one.',
+            with_checks(b, p, dump(space_variant_fails)),
+            want("reject", ["unexpected_failure"], **{"server__" + S1: st("failing", "check_failed")}),
             "complete-run",
         ),
         case(
@@ -711,6 +796,13 @@ def main() -> int:
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
+    if not args.check:
+        for stale in sorted(CORPUS.rglob("*"), reverse=True):
+            rel = stale.relative_to(CORPUS).as_posix()
+            if stale.is_file() and rel not in members:
+                stale.unlink()
+            elif stale.is_dir() and not any(stale.iterdir()):
+                stale.rmdir()
     if args.check:
         wanted = set(members)
         problems += [
