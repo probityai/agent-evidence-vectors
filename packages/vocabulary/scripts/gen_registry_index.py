@@ -35,6 +35,7 @@ TERM_SECTIONS = (
     "change_admission",
     "done_verification",
     "incident_response",
+    "incident_assessment",
     "multi_agent_run",
     "principal_identity",
     "decision_receipt",
