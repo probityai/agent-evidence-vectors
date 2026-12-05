@@ -1,0 +1,32 @@
+[
+  {
+    "body": {
+      "entries": [],
+      "issuedAt": "2026-12-01T09:00:00Z",
+      "issuerKey": "dBkXpe4e6fN6o3748rmbb4Cb0RvIzh+7Tv6IEsxzLpg=",
+      "listId": "example-revocations",
+      "previous": null,
+      "seq": 1,
+      "type": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/revocation-list"
+    },
+    "sig": "UbwrgK8IfxeY5vTvjlgp0K3XLFxFQGI7NPyGAbcJDlT/gZtx/dfdzdZ/fzx8XWzUhkxKEpmzivBtLuhh96uaCg=="
+  },
+  {
+    "body": {
+      "entries": [
+        {
+          "id": "a79967499a3c1eee78978cb63ae9ff002722515b30e84dc0717e590173b3e6f9",
+          "kind": "key",
+          "revokedAt": "2026-12-01T09:10:00Z"
+        }
+      ],
+      "issuedAt": "2026-12-01T09:10:00Z",
+      "issuerKey": "dBkXpe4e6fN6o3748rmbb4Cb0RvIzh+7Tv6IEsxzLpg=",
+      "listId": "example-revocations",
+      "previous": "sha256:08438c76926615701857cacaad6cdb7836c3d126790d040274a812d06272412f",
+      "seq": 2,
+      "type": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/revocation-list"
+    },
+    "sig": "d4y95w7FR0LM9KU4CO4snF9F/UDO4L+86kVoyPrfsgPzMEYiqqKs0nbTs9s3LsaitQMEjHk4RVEdNssGvRtsCw=="
+  }
+]

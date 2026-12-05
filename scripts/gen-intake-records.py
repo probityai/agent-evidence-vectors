@@ -18,9 +18,11 @@ repository as its root, and a record the checker refuses stops the script.
 What each record declares, and why it is true:
 
 - The checker is ``aee-verify`` for every corpus but SCITT/COSE, which no Go
-  reader here judges (it needs a CBOR decoder), so its record names
-  ``corpora/vectors-scitt-cose/check_vectors.py``. The revision is a source listing
-  over the checker's files, which any reader recomputes from the bytes; a
+  reader here judges (it needs a CBOR decoder), and the corpora in PYTHON_CHECKERS,
+  which only a Python reference reader judges; each such record names the corpus's
+  own ``check_vectors.py`` (``corpora/vectors-scitt-cose/check_vectors.py`` for
+  SCITT/COSE). The revision is a source listing over the checker's files, which any
+  reader recomputes from the bytes; a
   change to any of them makes ``--check`` fail until the records are
   regenerated, because a record names the code that ran.
 - The relationship to the reference implementation is ``same-implementation``:
@@ -129,8 +131,9 @@ GO_DEPENDENCIES = ["go.mod", "go.work"]
 SCITT = "vectors-scitt-cose"
 DELEGATION = "vectors-delegation-chain"
 REGISTRATION = "vectors-agent-registration-classification"
+GATEWAY = "vectors-gateway-revocation-replay"
 #: Corpora whose checker is a Python script in the corpus directory, not aee-verify.
-PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION)
+PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, GATEWAY)
 PYTHON_DEPENDENCIES = ["pyproject.toml", "uv.lock"]
 
 REFUSAL_VERDICTS = ["contradicted", "failed", "must-reject", "reject", "rejected"]
@@ -566,38 +569,54 @@ def refused_by(document: dict[str, Any], farm: Farm) -> None:
         item["evidence"]["refused-by"] = found
 
 
-DELEGATION_LINE = re.compile(r"^answered (\d+) of (\d+) cases$")
-REGISTRATION_LINE = re.compile(r"^CLASSIFICATION_PASS (\d+) generated cases; ")
-SCITT_LINE = re.compile(r"^OK (\d+) accept, (\d+) reject, (\d+) indeterminate, ")
+DELEGATION_LINE = re.compile(r"^answered (\d+) of (\d+) cases$", re.ASCII)
+GATEWAY_LINE = DELEGATION_LINE
+REGISTRATION_LINE = re.compile(r"^CLASSIFICATION_PASS (\d+) generated cases; ", re.ASCII)
+SCITT_LINE = re.compile(r"^OK (\d+) accept, (\d+) reject, (\d+) indeterminate, ", re.ASCII)
+
+
+#: Corpora whose checker prints one summary line and whose manifest declares the counts:
+#: the summary line and the verdict each manifest count names. The line's case total must
+#: equal the manifest's counts added up, and a line that names two numbers (answered N of
+#: M) must have answered every case.
+MANIFEST_COUNTED: dict[str, tuple[re.Pattern[str], dict[str, str]]] = {
+    DELEGATION: (DELEGATION_LINE, {"accept": "allow", "reject": "deny"}),
+    GATEWAY: (GATEWAY_LINE, {"accept": "allow", "reject": "deny",
+                             "indeterminate": "not_established"}),
+    REGISTRATION: (REGISTRATION_LINE, {"accept": "registration_credit",
+                                       "reject": "no_registration_credit"}),
+}
+
+
+def summary_line(
+    directory: str, pattern: re.Pattern[str], output: str
+) -> tuple[str, re.Match[str]]:
+    line = output.rstrip("\n")
+    match = pattern.match(line)
+    if match is None:
+        raise SystemExit(f"FAIL: {directory} printed no summary line: {output!r}")
+    return line, match
+
+
+def manifest_counted(directory: str, output: str) -> dict[str, Any]:
+    pattern, verdicts = MANIFEST_COUNTED[directory]
+    line, match = summary_line(directory, pattern, output)
+    declared = json.loads(read(f"{where(directory)}/MANIFEST.json"))["counts"]
+    counts = {verdict: declared[name] for verdict, name in verdicts.items()}
+    if int(match[1]) != sum(counts.values()):
+        raise SystemExit(f"FAIL: {directory} summary counts {match[1]} cases, "
+                         f"its manifest declares {sum(counts.values())}")
+    if pattern.groups > 1 and match[1] != match[2]:
+        raise SystemExit(f"FAIL: {directory} answered {match[1]} of {match[2]} cases")
+    return {"line": line, "total": int(match[1]), "counts": counts}
 
 
 def aggregate_of(directory: str, text: Run) -> dict[str, Any]:
     output = text.stdout.decode("utf-8")
-    if directory == DELEGATION:
-        line = output.rstrip("\n")
-        match = DELEGATION_LINE.match(line)
-        if match is None:
-            raise SystemExit(f"FAIL: {DELEGATION} printed no summary line: {output!r}")
-        declared = json.loads(read(f"{where(DELEGATION)}/MANIFEST.json"))["counts"]
-        counts = {"accept": declared["allow"], "reject": declared["deny"]}
-        return {"line": line, "total": int(match[1]), "counts": counts}
-    if directory == REGISTRATION:
-        line = output.rstrip("\n")
-        match = REGISTRATION_LINE.match(line)
-        if match is None:
-            raise SystemExit(f"FAIL: {REGISTRATION} printed no summary line: {output!r}")
-        declared = json.loads(read(f"{where(REGISTRATION)}/MANIFEST.json"))["counts"]
-        counts = {"accept": declared["registration_credit"],
-                  "reject": declared["no_registration_credit"]}
-        if int(match[1]) != sum(counts.values()):
-            raise SystemExit(f"FAIL: {REGISTRATION} summary counts {match[1]} cases, "
-                             f"its manifest declares {sum(counts.values())}")
-        return {"line": line, "total": int(match[1]), "counts": counts}
+    if directory in MANIFEST_COUNTED:
+        return manifest_counted(directory, output)
     if directory == SCITT:
-        line = output.rstrip("\n")
-        match = SCITT_LINE.match(line)
-        if match is None:
-            raise SystemExit(f"FAIL: {SCITT} printed no summary line: {output!r}")
+        line, match = summary_line(SCITT, SCITT_LINE, output)
         counts = {"accept": int(match[1]), "reject": int(match[2]),
                   "indeterminate": int(match[3])}
         return {"line": line, "total": sum(counts.values()), "counts": counts}
