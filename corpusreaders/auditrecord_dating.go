@@ -739,7 +739,7 @@ func arUnwrapRetained(raw []byte) ([]byte, map[string]any, error) {
 
 // arVerifyRetained judges a retained record: the envelope's verdict and the
 // dating result. disabled names one record rule or one dating rule to skip.
-func arVerifyRetained(raw []byte, predicateType, observerKey string, heads []arTreeHead, disabled string) (arReport, arDating) {
+func arVerifyRetained(raw []byte, predicateType, observerKey, text string, heads []arTreeHead, disabled string) (arReport, arDating) {
 	unreadable := arDating{Entry: "malformed", Codes: []string{"retained-unreadable"}, DelegationRoot: arNotEstablished}
 	envelope, bundle, err := arUnwrapRetained(raw)
 	if err != nil {
@@ -750,7 +750,7 @@ func arVerifyRetained(raw []byte, predicateType, observerKey string, heads []arT
 	if !hasEnvelope || !hasRetention {
 		return arReport{verdict: "malformed", code: "retained-unreadable"}, unreadable
 	}
-	report := arVerify(envelope, predicateType, observerKey, disabled)
+	report := arVerify(envelope, predicateType, observerKey, text, disabled)
 	var parsed struct {
 		Payload string `json:"payload"`
 	}

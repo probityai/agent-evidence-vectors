@@ -2168,8 +2168,14 @@ jobs:
       # The agent audit record corpus is Appendix B of an Internet-Draft. Its
       # checker judges it with the packaged reader, verifies the signatures with a
       # second Ed25519 library, and sweeps every rule for load-bearing effect.
+      # The checker swaps readings into the reader's tables, so a reading of the
+      # wrong shape (a set check of the group alone where the reader passes the
+      # group and the text) is a type error before it is a crash mid-sweep.
       - name: the agent-audit-record corpus behaves as its manifest claims
-        run: uv run --extra generators python corpora/vectors-agent-audit-record/check_vectors.py
+        run: |
+          uv run mypy --strict corpora/vectors-agent-audit-record/check_vectors.py
+          uv run --extra dev --extra generators pytest corpora/vectors-agent-audit-record/tests -q
+          uv run --extra generators python corpora/vectors-agent-audit-record/check_vectors.py
       - name: producer aggregation preserves source pairs at representable boundaries
         run: |
           uv run mypy --strict scripts/auditrecord-aggregation-test.py
