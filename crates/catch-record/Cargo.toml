@@ -1,0 +1,50 @@
+[package]
+name = "catch-record"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "The one reader of a signed catch-record DSSE envelope: strict envelope text, one base64 spelling, first-signature ed25519, and an integers-only RFC 8785 payload profile, each refusal naming its rule"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/probityai/agent-evidence-vectors"
+homepage = "https://github.com/probityai/agent-evidence-vectors/tree/main/crates/catch-record#readme"
+readme = "README.md"
+keywords = ["dsse", "rfc8785", "ed25519", "attestation", "verification"]
+categories = ["cryptography", "encoding", "parser-implementations"]
+# Unpublished until jcs-admit carries admit_value_with in a release; the path
+# dependencies below are the reason, and the version fields are what a publish
+# will require.
+publish = false
+exclude = ["/vectors/generate"]
+
+# Its own workspace root, like every crate under crates/ (see the root Cargo.toml).
+[workspace]
+
+[dependencies]
+# admit_value_with: one parse gives the tree this crate walks and the canonical
+# bytes it compares, so no second JSON parser reads the signed bytes.
+jcs-admit = { path = "../jcs-admit", version = "0.1.5" }
+# pae and strict ed25519 verification only; dsse::verify is not used, because it
+# accepts any entry and both base64 alphabets, and this rule set takes neither.
+dsse = { path = "../dsse", version = "0.1.7", default-features = false, features = ["ed25519"] }
+base64 = "0.23"
+
+[dev-dependencies]
+base64 = "0.23"
+serde_json = "1.0"
+sha2 = "0.11"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+missing_debug_implementations = "deny"
+unreachable_pub = "deny"
+rust_2018_idioms = { level = "deny", priority = -1 }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+todo = "deny"
+unimplemented = "deny"
