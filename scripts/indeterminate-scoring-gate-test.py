@@ -122,7 +122,7 @@ def pin_scitt_map_form(root: Path) -> None:
     edit(
         root,
         "vectors-scitt-cose",
-        lambda m: member(m, lambda e: e["id"] == "v3283077e1d1b5d8c")["expected"].update(
+        lambda m: member(m, lambda e: e["id"] == "v2882ed105002be6d")["expected"].update(
             verdict="invalid"
         ),
     )
@@ -191,7 +191,7 @@ CASES: list[Case] = [
         "map-form readings are read as verdicts",
         pin_scitt_map_form,
         1,
-        ("vectors-scitt-cose", "v3283077e1d1b5d8c", "['invalid', 'valid']"),
+        ("vectors-scitt-cose", "v2882ed105002be6d", "['invalid', 'valid']"),
     ),
     (
         "a condition-scoped member keeps a verdict, and it must be the one its readings imply",
