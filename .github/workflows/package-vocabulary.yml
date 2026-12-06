@@ -130,8 +130,9 @@ jobs:
           # Each incident_assessment term starts proposed with no issuer and
           # carries the check a verifier applies, the nine Table 9 questions
           # are each served by a term, every registered value is accepted and
-          # an unregistered one refused, and the guide names every term and
-          # value. Offline.
+          # an unregistered one refused, the guide names every term and
+          # value, and observer_failure_coupling never reads a substrate
+          # observation as independent. Offline.
           python3 scripts/test_incident_assessment.py
 
       - name: Hold the registry, the validator and the guide to multi_agent_run
