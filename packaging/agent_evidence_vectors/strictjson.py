@@ -6,7 +6,10 @@ Python's ``json`` module reads three things a JSON text may not carry and keeps 
   A reader that compares ``amount > cap`` gets ``False`` for ``NaN``, so a record whose amount
   is ``NaN`` passes every cap a policy states.
 * A finite literal too large for a double, such as ``1e999``, which ``float`` turns into
-  ``inf``: the same value as ``Infinity`` under a spelling no constant hook sees.
+  ``inf``: the same value as ``Infinity`` under a spelling no constant hook sees. An integer
+  literal no double holds (``1`` and 400 zeros) is the same value to ``JSON.parse`` and to every
+  double reader, while ``int`` keeps it exact, so it is refused too; its length is checked before
+  ``int`` runs, so the refusal does not depend on the interpreter's digit limit.
 * An object that repeats a member. ``json`` keeps the last one; a reader in another language
   may keep the first, and a signature covers the bytes, so the record one reader verified is
   not the record another reader judged.
@@ -27,7 +30,16 @@ import json
 import math
 from typing import IO, Any
 
-__all__ = ["NotStrictJson", "load", "loads", "refuse_constant", "refuse_repeated"]
+__all__ = [
+    "NotStrictJson",
+    "load",
+    "loads",
+    "not_scalar_text",
+    "refuse_constant",
+    "refuse_overflowing_int",
+    "refuse_repeated",
+    "scalar_text_throughout",
+]
 
 
 class NotStrictJson(json.JSONDecodeError):
@@ -64,6 +76,50 @@ def _finite_float(literal: str) -> float:
     return value
 
 
+#: The most decimal digits an integer literal below the largest double (about 1.8e308) has.
+DOUBLE_DIGITS = 309
+
+
+def refuse_overflowing_int(literal: str) -> int:
+    """A ``parse_int`` hook: an integer literal no double holds is refused. The digit count is
+    read before ``int`` runs, so a 5000-digit literal is this refusal and not the interpreter's
+    digit-limit ValueError, whatever PYTHONINTMAXSTRDIGITS says."""
+    if len(literal.lstrip("-")) > DOUBLE_DIGITS:
+        raise _refused(f"integer of {len(literal.lstrip('-'))} digits overflows a double")
+    value = int(literal)
+    try:
+        float(value)
+    except OverflowError:
+        raise _refused(f"integer {literal} overflows a double") from None
+    return value
+
+
+def not_scalar_text(text: str) -> bool:
+    """RFC 7493 section 2.1: a surrogate or a noncharacter code point is not I-JSON text."""
+    return any(
+        0xD800 <= (o := ord(ch)) <= 0xDFFF or 0xFDD0 <= o <= 0xFDEF or (o & 0xFFFE) == 0xFFFE
+        for ch in text
+    )
+
+
+def scalar_text_throughout(value: Any) -> bool:
+    """Every member name and every string in a parsed value is I-JSON text. ``json`` turns a lone
+    surrogate escape into a lone surrogate, which Go's encoding/json reads as U+FFFD, so two
+    names that differ only there are two names here and one name twice there."""
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            if any(not_scalar_text(k) for k in item):
+                return False
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+        elif isinstance(item, str) and not_scalar_text(item):
+            return False
+    return True
+
+
 def _text(data: str | bytes | bytearray) -> str:
     if isinstance(data, str):
         return data
@@ -74,7 +130,8 @@ def loads(data: str | bytes | bytearray, *, parse_float: Any = None, parse_int: 
     """Parse one JSON text, refusing what :mod:`json` lets through.
 
     ``parse_float`` and ``parse_int`` pass through for readers that keep numbers exact
-    (``decimal.Decimal``); the constant and repeated-member refusals cannot be turned off.
+    (``decimal.Decimal``); by default a float or an integer that overflows a double is refused.
+    The constant and repeated-member refusals cannot be turned off.
     """
     try:
         return json.loads(
@@ -82,7 +139,7 @@ def loads(data: str | bytes | bytearray, *, parse_float: Any = None, parse_int: 
             object_pairs_hook=refuse_repeated,
             parse_constant=refuse_constant,
             parse_float=parse_float or _finite_float,
-            parse_int=parse_int,
+            parse_int=parse_int or refuse_overflowing_int,
         )
     except NotStrictJson as exc:
         raise NotStrictJson(exc.msg, _text(data), 0) from None
