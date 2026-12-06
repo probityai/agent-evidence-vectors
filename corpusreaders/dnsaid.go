@@ -29,9 +29,10 @@ func init() {
 // case and keeps the last, while the Python reader reads the exact name, so a manifest
 // carrying "expected" and "Expected" would show each reader a different answer. A
 // file under cases/ that the manifest does not list, and a declared code listed twice,
-// are findings too. A member file is strict JSON except inside its judged member
-// (the record or the RRset): a repeat there is a defect the corpus's own reader names
-// as the member's verdict, and one member carries it on purpose.
+// are findings too. A member file is strict JSON, with no name repeated in one object
+// exactly or in another letter case, except inside its judged member (the record or the
+// RRset): a repeat there is a defect the corpus's own reader names as the member's
+// verdict, and members carry it on purpose.
 type dnsAidCorpus struct {
 	suite     string
 	decisions bool
@@ -184,6 +185,12 @@ func (d dnsAidCorpus) judgeMemberFile(dir string, e dnsAidEntry, out *Member) {
 	if err := strictUnmarshalExcept(body, &member, d.judged); err != nil {
 		out.Findings = append(out.Findings, "the member does not parse: "+err.Error())
 		return
+	}
+	// encoding/json gives a field the last member whose name folds onto it, while the
+	// Python reader reads the exact name: "Case" beside "case" shows each a different case.
+	if name := foldedRepeatExcept(body, d.judged); name != "" {
+		out.Findings = append(out.Findings,
+			fmt.Sprintf("the member names %q twice in one object (in another letter case)", name))
 	}
 	if member.Case != e.ID {
 		out.Findings = append(out.Findings, "the member names another case")

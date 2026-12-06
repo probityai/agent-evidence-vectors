@@ -129,6 +129,43 @@ func foldedRepeat(data []byte) string {
 	return name
 }
 
+// foldedRepeatExcept is foldedRepeat over a member file whose top-level member named
+// except, byte for byte, is not walked: a repeat inside the judged member is a defect
+// the corpus's own reader names as the member's verdict. A top-level name that folds
+// onto except ("Record" beside "record") is still a repeat. Bytes that are not one
+// JSON object give "": the caller's decode reports those.
+func foldedRepeatExcept(data []byte, except string) string {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
+		return ""
+	}
+	seen := map[string]bool{}
+	for dec.More() {
+		key, err := dec.Token()
+		if err != nil {
+			return ""
+		}
+		name, _ := key.(string)
+		folded := foldFieldName(name)
+		if seen[folded] {
+			return name
+		}
+		seen[folded] = true
+		if name == except {
+			var skip json.RawMessage
+			if dec.Decode(&skip) != nil {
+				return ""
+			}
+			continue
+		}
+		if inner, err := walkFolded(dec); inner != "" || err != nil {
+			return inner
+		}
+	}
+	return ""
+}
+
 func walkFolded(dec *json.Decoder) (string, error) {
 	tok, err := dec.Token()
 	if err != nil {
