@@ -11,6 +11,7 @@ import functools
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -254,25 +255,123 @@ def test_a_payload_name_repeated_in_another_letter_case_is_refused() -> None:
     assert _codes(_payload(b'"n":{"a":1,"A":2}')) == ["payload-duplicate-member"]
 
 
-#: Ruling 3: both readers fold names the way Go's strings.EqualFold does (simple folding).
-FOLD_PAIRS = {
-    "case and Case": ("case", "Case", True),
-    "case and the long s spelling": ("case", "ca\u017fe", True),
-    "k and the Kelvin sign": ("k", "\u212a", True),
-    "ss and the sharp s": ("ss", "\u00df", False),
-    "the sharp s and the capital sharp s": ("\u00df", "\u1e9e", True),
+#: Ruling 3: both readers fold names the way Go's strings.EqualFold does (simple folding,
+#: measured with go1.26.8). Each pair is (first, second): a repeat, or two names.
+FOLD_REPEATS = {
+    "case and Case": ("case", "Case"),
+    "case and the long s spelling": ("case", "ca\u017fe"),
+    "s and the long s": ("s", "\u017f"),
+    "k and the Kelvin sign": ("k", "\u212a"),
+    "kid and the Kelvin sign spelling": ("kid", "\u212aid"),
+    "the sharp s and the capital sharp s": ("\u00df", "\u1e9e"),
+    "sigma and final sigma": ("\u03c3", "\u03c2"),
+}
+FOLD_DISTINCT = {
+    "ss and the sharp s": ("ss", "\u00df"),
+    "ss and the capital sharp s": ("ss", "\u1e9e"),
+    "fi and the fi ligature": ("fi", "\ufb01"),
+    "i and the dotless i": ("i", "\u0131"),
+    "i and the I with dot": ("i", "\u0130"),
 }
 
 
-def test_names_fold_by_go_simple_folding_in_the_header_payload_and_member_file() -> None:
-    for name, (first, second, repeat) in FOLD_PAIRS.items():
-        fragment = f'"z{first}":1,"z{second}":2'.encode()
-        want = ["header-duplicate-member"] if repeat else []
-        assert _codes(_header(fragment)) == want, name
-        want = ["payload-duplicate-member"] if repeat else []
-        assert _codes(_payload(fragment)) == want, name
-        want = ["member-duplicate-member"] if repeat else []
-        assert _bytes_codes(_member_file(fragment)) == want, name
+def _pair(first: str, second: str) -> bytes:
+    """Two names in one object, every non-ASCII code point escaped as JSON text."""
+    return (json.dumps("z" + first) + ":1," + json.dumps("z" + second) + ":2").encode()
+
+
+def _fold_codes(first: str, second: str) -> tuple[list[str], list[str], list[str]]:
+    """The codes of the header, the payload and the member file that carry the pair."""
+    fragment = _pair(first, second)
+    return (
+        _codes(_header(fragment)),
+        _codes(_payload(fragment)),
+        _bytes_codes(_member_file(fragment)),
+    )
+
+
+REPEATED = (
+    ["header-duplicate-member"],
+    ["payload-duplicate-member"],
+    ["member-duplicate-member"],
+)
+
+
+def _same_as_without_the_pair(first: str, second: str) -> None:
+    """A pair that is two names changes nothing: the verdict and every code equal those of the
+    same member without it (the good member, whose report is agrees with no code)."""
+    without = {k: v for k, v in _report(_good()).items() if k != "detail"}
+    assert without == {"codes": [], "decision": "agrees", "verdict": "valid"}
+    fragment = _pair(first, second)
+    for built in (
+        _report(_header(fragment)),
+        _report(_payload(fragment)),
+        reader.report(reader.load_case(_member_file(fragment))),
+    ):
+        assert {k: v for k, v in built.items() if k != "detail"} == without, (first, second)
+
+
+def test_a_long_s_name_repeat_is_refused_in_the_header_the_payload_and_the_member_file() -> None:
+    for first, second in (("s", "\u017f"), ("case", "ca\u017fe"), ("sig", "\u017fig")):
+        assert _fold_codes(first, second) == REPEATED, (first, second)
+    # the real field case, named again with the long s, at the top of the member file
+    assert _bytes_codes(_member_file('"ca\u017fe": "x"'.encode())) == ["member-duplicate-member"]
+    assert _bytes_codes(_member_file(b'"ca\\u017fe": "x"')) == ["member-duplicate-member"]
+
+
+def test_a_kelvin_sign_name_repeat_is_refused_in_the_header_the_payload_and_the_member_file() -> (
+    None
+):
+    for first, second in (("k", "\u212a"), ("kid", "\u212aid")):
+        assert _fold_codes(first, second) == REPEATED, (first, second)
+    # the header's own kid, named again with the Kelvin sign
+    assert _codes(_header(b'"\\u212aid":"k0"')) == ["header-duplicate-member"]
+    # the key's own kid inside the member file's key set
+    key_kid = GOOD_FILE.replace(b'"kid": "k1",', b'"kid": "k1",\n    "\\u212aid": "k2",', 1)
+    assert key_kid != GOOD_FILE
+    assert _bytes_codes(key_kid) == ["member-duplicate-member"]
+
+
+def test_a_sharp_s_beside_ss_is_no_repeat_in_the_header_the_payload_and_the_member_file() -> None:
+    for first, second in FOLD_DISTINCT.values():
+        _same_as_without_the_pair(first, second)
+
+
+def test_a_capital_sharp_s_repeats_a_sharp_s_in_the_header_the_payload_and_the_member_file() -> (
+    None
+):
+    for first, second in (("\u00df", "\u1e9e"), ("\u03c3", "\u03c2"), ("\u03a3", "\u03c2")):
+        assert _fold_codes(first, second) == REPEATED, (first, second)
+    for name, (first, second) in FOLD_REPEATS.items():
+        assert _fold_codes(first, second) == REPEATED, name
+
+
+def _go_fold_table() -> tuple[dict[int, int], str]:
+    sys.path.insert(0, str(HERE.parents[1] / "packaging"))
+    from agent_evidence_vectors import simplefold_go  # noqa: PLC0415
+
+    return simplefold_go.LEAST, simplefold_go.UNICODE_VERSION
+
+
+def test_simple_fold_partitions_every_code_point_as_the_go_table_does() -> None:
+    """The reader folds every code point to the least of its Go simple fold orbit, whatever
+    Unicode version this interpreter carries: the table is written by Go (corpusreaders
+    TestSimpleFoldTableIsGoSimpleFold), so a Go reader and this one call the same names one."""
+    least, unicode_version = _go_fold_table()
+    assert unicode_version == "15.0.0"  # Go 1.26; a Go upgrade regenerates the table and this pin
+    wrong = [
+        c
+        for c in range(0x110000)
+        if not 0xD800 <= c <= 0xDFFF and reader.fold(chr(c)) != chr(least.get(c, c))
+    ]
+    assert wrong == [], [f"U+{c:04X}" for c in wrong[:20]]
+    # Unicode 16 joins these; Go 1.26 (Unicode 15.0.0) keeps them apart, so both readers do
+    for first, second in (("\u0264", "\ua7cb"), ("\u019b", "\ua7dc"), ("\U00010d50", "\U00010d70")):
+        _same_as_without_the_pair(first, second)
+    for first, second in FOLD_REPEATS.values():
+        assert reader.fold("z" + first) == reader.fold("z" + second), (first, second)
+    for first, second in FOLD_DISTINCT.values():
+        assert reader.fold("z" + first) != reader.fold("z" + second), (first, second)
 
 
 def test_a_member_file_name_repeated_in_another_letter_case_is_refused() -> None:
@@ -629,6 +728,100 @@ def test_an_overflow_1e309_inside_an_array_is_refused_in_the_header_and_the_payl
     _overflow_is_refused(b'"z":[1,2,1e309]')
 
 
+#: Integer literals no double holds: JSON.parse and every double reader read each as Infinity.
+INTEGER_OVERFLOWS = {
+    "1 and 400 zeros": b'"z":1' + b"0" * 400,
+    "-1 and 400 zeros": b'"z":-1' + b"0" * 400,
+    "2 and 308 zeros (2e308)": b'"z":2' + b"0" * 308,
+    "nested in an object": b'"z":{"z":1' + b"0" * 400 + b"}",
+    "in an array": b'"z":[1,2,1' + b"0" * 400 + b"]",
+}
+
+
+def test_an_integer_literal_that_overflows_a_double_is_refused_in_the_header_the_payload_and_the_member_file(  # noqa: E501
+    tmp_path: Path,
+) -> None:
+    for segment, codes in SEGMENT_CODES.items():
+        for name, fragment in INTEGER_OVERFLOWS.items():
+            assert _segment_codes(segment, fragment) == [codes["non-finite"]], (segment, name)
+        # 1e308 written as an integer is a double: admitted
+        assert _segment_codes(segment, b'"z":1' + b"0" * 308) == [], segment
+        assert _segment_codes(segment, b'"z":-1' + b"0" * 308) == [], segment
+    # past the interpreter's digit limit the code is the same, whatever PYTHONINTMAXSTRDIGITS says
+    raw = _member_file(b'"zz":1' + b"0" * 4400)
+    assert _bytes_codes(raw) == ["member-non-finite-number"]
+    member = tmp_path / "member-4401-digits.json"
+    member.write_bytes(raw)
+    for limit in (None, "0"):
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONINTMAXSTRDIGITS"}
+        if limit is not None:
+            env["PYTHONINTMAXSTRDIGITS"] = limit
+        done = subprocess.run(
+            [sys.executable, str(HERE / "check_vectors.py"), str(member)],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        line = json.loads(done.stdout.strip().splitlines()[-1])
+        assert line["codes"] == ["member-non-finite-number"], (limit, line)
+        assert done.returncode == 1, limit
+
+
+def test_b64_is_b64_refused_with_or_without_crit() -> None:
+    for header in (
+        b'{"alg":"ES256","b64":false,"kid":"k1","typ":"JWT"}',
+        b'{"alg":"ES256","b64":false,"crit":["b64"],"kid":"k1","typ":"JWT"}',
+        b'{"alg":"ES256","b64":true,"crit":["b64"],"kid":"k1","typ":"JWT"}',
+    ):
+        assert _codes(gen._raw_header(header)) == ["b64-refused"], header
+    # crit without b64 stays crit-refused
+    crit = b'{"alg":"ES256","crit":["exp"],"exp":1,"kid":"k1","typ":"JWT"}'
+    assert _codes(gen._raw_header(crit)) == ["crit-refused"]
+
+
+def test_a_null_key_authority_reads_as_the_profile_states() -> None:
+    """key_authority, when present, is an object: a present null is member-malformed; absent
+    is key-authority-absent."""
+    assert "key_authority, when present, is an object" in " ".join(
+        gen.SPECIFICATION["profile"]["member"].split()
+    )
+    wrongs: tuple[Any, ...] = (None, "pin", 5, [], True)
+    for wrong in wrongs:
+        assert _codes({**_good(), "key_authority": wrong}) == ["member-malformed"], wrong
+    absent = {k: v for k, v in _good().items() if k != "key_authority"}
+    assert _codes(absent) == ["key-authority-absent"]
+
+
+def test_an_empty_target_or_protocol_never_binds() -> None:
+    empty_target = gen.with_record(R, target="")
+    assert _codes(_signed(empty_target)) == ["endpoint-mismatch"]
+    assert _codes(gen._signed_as(empty_target, gen.with_record(R, target="."))) == [
+        "endpoint-mismatch"
+    ]
+    assert _codes(gen._signed_as(gen.with_record(R, target="."), empty_target)) == [
+        "endpoint-mismatch"
+    ]
+    # a served proto "" against a signed alpn "": an empty protocol names nothing
+    signed = gen.with_record(R, alpn="")
+    assert _codes(gen._signed_as(signed, gen.with_record(R, proto=""))) == ["endpoint-mismatch"]
+    assert _codes(_signed(signed)) == ["endpoint-mismatch"]
+    profile = " ".join(gen.SPECIFICATION["profile"]["protocol"].split())
+    assert "an empty fqdn, target or protocol never binds" in profile
+
+
+def test_the_cli_exits_2_on_an_unreadable_path(tmp_path: Path) -> None:
+    for path in (tmp_path / "absent.json", tmp_path):
+        done = subprocess.run(
+            [sys.executable, str(HERE / "check_vectors.py"), str(path)],
+            capture_output=True,
+            text=True,
+        )
+        assert done.returncode == 2, (path, done.stdout, done.stderr)
+        assert "Traceback" not in done.stderr
+        assert "cannot read" in done.stderr
+        assert done.stdout == ""
+
+
 def test_a_non_finite_number_and_a_non_i_json_string_get_codes_that_name_their_reason() -> None:
     by_reason = {
         "payload-nan-literal": "payload-non-finite-number",
@@ -935,6 +1128,78 @@ def test_jwk_x_33_bytes_carries_exactly_one_defect_with_the_pin_of_the_set_it_ca
     assert case["key_authority"]["jwks_fingerprint"] == gen.jwks_fingerprint(case["jwks"])
     assert _all_codes(raw) == ["key-unusable"]
     assert reader.report(reader.load_case(raw))["codes"] == ["key-unusable"]
+
+
+def _good_header_segment() -> str:
+    return gen._good().split(".")[0]
+
+
+#: Ruling 2: the triples of 0a3889e5, as literals, and each member with its one defect removed.
+OLDER_REJECTS: dict[str, tuple[dict[str, Any], Callable[[Case], Case]]] = {
+    "foreign-key-wrong-host": (
+        {"codes": ["jwks-host-not-zone"], "decision": "contradicted", "verdict": "invalid"},
+        lambda c: {**c, "jwks_url": gen.JWKS_URL},
+    ),
+    "malformed-header-base64url": (
+        {"codes": ["jws-malformed"], "decision": "contradicted", "verdict": "invalid"},
+        lambda c: {**c, "sig": ".".join([_good_header_segment(), *c["sig"].split(".")[1:]])},
+    ),
+    "key-set-without-ec-key": (
+        {"codes": ["key-unusable"], "decision": "cannot-tell", "verdict": "invalid"},
+        lambda c: _repin({**c, "jwks": gen.jwks("owner")}),
+    ),
+}
+
+
+def test_the_older_rejects_cut_to_one_defect_keep_their_id_verdict_and_code() -> None:
+    for member, (expected, remove) in OLDER_REJECTS.items():
+        entry = ENTRIES[member]
+        assert entry["kind"] == "reject", member
+        assert entry["expected"] == expected, member
+        raw = (HERE / entry["file"]).read_bytes()
+        assert _all_codes(raw) == expected["codes"], member
+        rep = reader.report(reader.load_case(raw))
+        assert {k: rep[k] for k in expected} == expected, member
+        case = json.loads(raw)
+        fixed = remove(copy.deepcopy(case))
+        assert fixed != case, member
+        changed = {k for k in fixed.keys() | case.keys() if fixed.get(k) != case.get(k)}
+        assert len(changed - {"key_authority"}) == 1, (member, changed)
+        assert _report(fixed)["decision"] == "agrees", (member, _report(fixed))
+        assert _all_codes(gen._json(fixed)) == [], member
+
+
+def _text(value: Any) -> str:
+    """Every string of a JSON value, joined, with its whitespace collapsed."""
+    if isinstance(value, dict):
+        return " ".join(_text(v) for v in value.values())
+    if isinstance(value, list):
+        return " ".join(_text(v) for v in value)
+    return " ".join(str(value).split())
+
+
+def test_the_profile_text_and_the_readme_name_every_code_and_state_the_folding_rule() -> None:
+    profile = _text(MANIFEST["specification"])
+    assert profile == _text(gen.SPECIFICATION)
+    readme = (HERE / "README.md").read_text(encoding="utf-8")
+    source = (HERE / "check_vectors.py").read_text(encoding="utf-8")
+    emitted = set(re.findall(r'Finding\(\s*"([a-z0-9-]+)"', source))
+    emitted |= {code for codes in reader.SEGMENTS.values() for code in codes}
+    declared = {c for e in MANIFEST["vectors"] for c in e["expected"]["codes"]}
+    assert emitted == set(gen.CODES) == declared
+    for code in gen.CODES:
+        assert re.search(rf"(?<![a-z0-9-]){re.escape(code)}(?![a-z0-9-])", profile), code
+        assert f"`{code}`" in readme, code
+    for phrase in (
+        "simple case folding",
+        "strings.EqualFold",
+        "the long s U+017F",
+        "the Kelvin sign U+212A",
+        "ss beside the sharp s is not",
+        "the sharp s beside the capital sharp s U+1E9E",
+        "Go's unicode.SimpleFold",
+    ):
+        assert phrase in profile, phrase
 
 
 # ---------------------------------------------------------------------------------------

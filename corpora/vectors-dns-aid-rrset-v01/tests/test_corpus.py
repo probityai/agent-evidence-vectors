@@ -317,21 +317,181 @@ def test_a_malformed_alpn_beside_a_proto_is_rrset_malformed() -> None:
     assert entry["expected"]["codes"] == ["rrset-malformed"]
 
 
-#: Ruling 3: both readers fold names the way Go's strings.EqualFold does (simple folding).
-FOLD_PAIRS = {
-    "case and Case": ("case", "Case", True),
-    "case and the long s spelling": ("case", "ca\u017fe", True),
-    "k and the Kelvin sign": ("k", "\u212a", True),
-    "ss and the sharp s": ("ss", "\u00df", False),
-    "the sharp s and the capital sharp s": ("\u00df", "\u1e9e", True),
+#: Ruling 3: both readers fold names the way Go's strings.EqualFold does (simple folding,
+#: measured with go1.26.8). Each pair is (first, second): a repeat, or two names.
+FOLD_REPEATS = {
+    "case and Case": ("case", "Case"),
+    "case and the long s spelling": ("case", "ca\u017fe"),
+    "s and the long s": ("s", "\u017f"),
+    "k and the Kelvin sign": ("k", "\u212a"),
+    "the sharp s and the capital sharp s": ("\u00df", "\u1e9e"),
+    "sigma and final sigma": ("\u03c3", "\u03c2"),
+}
+FOLD_DISTINCT = {
+    "ss and the sharp s": ("ss", "\u00df"),
+    "ss and the capital sharp s": ("ss", "\u1e9e"),
+    "fi and the fi ligature": ("fi", "\ufb01"),
+    "i and the dotless i": ("i", "\u0131"),
+    "i and the I with dot": ("i", "\u0130"),
+}
+GOOD_MEMBER = (HERE / "cases" / "two-records-bare-alpn.json").read_bytes()
+
+
+def _with_pair(first: str, second: str, raw: bytes = GOOD_MEMBER) -> bytes:
+    """The good member file with two names added at its top, every non-ASCII code point
+    escaped as JSON text."""
+    pair = json.dumps("z" + first) + ": 1, " + json.dumps("z" + second) + ": 2,"
+    edited = raw.replace(b"{\n", b"{\n " + pair.encode() + b"\n", 1)
+    assert edited != raw
+    return edited
+
+
+def _read(raw: bytes) -> dict[str, Any]:
+    return dict(oracle.report(oracle.load_case(raw)))
+
+
+def test_a_long_s_name_repeat_is_refused_in_the_member_file() -> None:
+    for first, second in (("s", "\u017f"), ("case", "ca\u017fe"), ("published", "publi\u017fhed")):
+        assert _read(_with_pair(first, second)) == MALFORMED, (first, second)
+    # the real field published, named again with the long s
+    long_s = GOOD_MEMBER.replace(b'"published": [', b'"publi\\u017fhed": [],\n "published": [', 1)
+    assert long_s != GOOD_MEMBER
+    assert _read(long_s) == MALFORMED
+
+
+def test_a_kelvin_sign_name_repeat_is_refused_in_the_member_file() -> None:
+    assert _read(_with_pair("k", "\u212a")) == MALFORMED
+    assert _read(_with_pair("kid", "\u212aid")) == MALFORMED
+
+
+def test_a_sharp_s_beside_ss_is_no_repeat_in_the_member_file() -> None:
+    without = _read(GOOD_MEMBER)
+    assert without == VALID
+    for name, (first, second) in FOLD_DISTINCT.items():
+        assert _read(_with_pair(first, second)) == without, name
+
+
+def test_a_capital_sharp_s_repeats_a_sharp_s_in_the_member_file() -> None:
+    assert _read(_with_pair("\u00df", "\u1e9e")) == MALFORMED
+    assert _read(_with_pair("\u03c3", "\u03c2")) == MALFORMED
+    for name, (first, second) in FOLD_REPEATS.items():
+        assert _read(_with_pair(first, second)) == MALFORMED, name
+
+
+def test_simple_fold_partitions_every_code_point_as_the_go_table_does() -> None:
+    """The reader folds every code point to the least of its Go simple fold orbit, whatever
+    Unicode version this interpreter carries (the table is written by Go)."""
+    sys.path.insert(0, str(HERE.parents[1] / "packaging"))
+    from agent_evidence_vectors import simplefold_go  # noqa: PLC0415
+
+    least = simplefold_go.LEAST
+    assert simplefold_go.UNICODE_VERSION == "15.0.0"  # Go 1.26; a Go upgrade moves this pin
+    wrong = [
+        c
+        for c in range(0x110000)
+        if not 0xD800 <= c <= 0xDFFF and oracle.simple_fold(chr(c)) != chr(least.get(c, c))
+    ]
+    assert wrong == [], [f"U+{c:04X}" for c in wrong[:20]]
+    # Unicode 16 joins these; Go 1.26 (Unicode 15.0.0) keeps them apart, so both readers do
+    for first, second in (("\u0264", "\ua7cb"), ("\u019b", "\ua7dc"), ("\U00010d50", "\U00010d70")):
+        assert _read(_with_pair(first, second)) == VALID, (first, second)
+
+
+def test_the_scope_text_states_the_simple_folding_rule_for_repeated_names() -> None:
+    scope = " ".join(MANIFEST["specification"]["scope"].split())
+    doc = " ".join((oracle.__doc__ or "").split())
+    for phrase in (
+        "Unicode simple case folding",
+        "strings.EqualFold",
+        "Go's unicode.SimpleFold",
+        "the long s and the Kelvin sign fold",
+        "the sharp s is never ss",
+        "a lone surrogate or a noncharacter",
+        "rrset-malformed",
+    ):
+        assert phrase in scope, phrase
+        assert phrase in doc, phrase
+    assert _read(_with_pair("s", "\u017f")) == MALFORMED
+    assert _read(_with_pair("ss", "\u00df")) == VALID
+
+
+#: Ruling 2: the triples of 0e44121d, as literals, and each member with its one defect removed.
+OLDER_REJECTS: dict[str, tuple[dict[str, Any], Any]] = {
+    "record-not-object": (
+        {"codes": ["rrset-malformed"], "verdict": "invalid"},
+        lambda c: {**c, "rrset": [rec("mcp")]},
+    ),
+    "alpn-not-a-string": (
+        {"codes": ["rrset-malformed"], "verdict": "invalid"},
+        lambda c: {**c, "rrset": [rec(["mcp"])]},
+    ),
 }
 
 
-def test_names_fold_by_go_simple_folding_in_the_member_file() -> None:
-    for name, (first, second, repeat) in FOLD_PAIRS.items():
-        raw = f'{{"case":"x","published":["mcp"],"rrset":[],"z{first}":1,"z{second}":2}}'.encode()
-        want = MALFORMED if repeat else {"codes": ["protocol-record-missing"], "verdict": "invalid"}
-        assert oracle.report(oracle.load_case(raw)) == want, name
+def test_the_older_rejects_cut_to_one_defect_keep_their_id_verdict_and_code() -> None:
+    entries = {e["id"]: e for e in MANIFEST["vectors"]}
+    for member, (expected, remove) in OLDER_REJECTS.items():
+        entry = entries[member]
+        assert entry["kind"] == "reject", member
+        assert entry["expected"] == expected, member
+        case = _case(entry)
+        assert isinstance(case, dict)
+        assert oracle.report(case) == expected, member
+        fixed = remove(case)
+        assert oracle.report(fixed) == VALID, member
+        # no second defect: the published set matches the one record, the record is an object
+        # and its alpn one string or a list of strings, apart from the one defect
+        assert fixed["published"] == ["mcp"] and len(case["rrset"]) == 1, member
+        assert {k for k in fixed if fixed[k] != case[k]} == {"rrset"}, member
+    bad = entries["alpn-not-a-string"]
+    record = _case(bad)["rrset"][0]  # type: ignore[index]
+    assert record == rec(["mcp", 5]), record
+
+
+def test_a_lone_surrogate_in_a_name_or_value_is_rrset_malformed() -> None:
+    # Go's encoding/json reads each lone surrogate escape as U+FFFD, so these two names are one
+    # name twice there; the reader refuses the text, as the sig reader does (RFC 7493 2.1)
+    for first, second in (("\ud800", "\udc00"), ("\ufffd", "\ud800")):
+        assert _read(_with_pair(first, second)) == MALFORMED, (first, second)
+    for fragment in (b'"z": "\\ud800",', b'"z": "\\udc00\\ud800",', b'"\\ud800": 1,'):
+        raw = GOOD_MEMBER.replace(b"{\n", b"{\n " + fragment + b"\n", 1)
+        assert _read(raw) == MALFORMED, fragment
+    for text in ("\ufdd0", "\ufffe", "\U0010ffff"):
+        assert _read(_with_pair("a", "b" + text)) == MALFORMED, text
+    published = GOOD_MEMBER.replace(b'"mcp"\n ],', b'"mcp\\ud800"\n ],', 1)
+    assert published != GOOD_MEMBER
+    assert _read(published) == MALFORMED
+    # a valid pair and U+FFFD are text
+    assert _read(_with_pair("\U0001f600", "\ufffd")) == VALID
+
+
+def test_an_integer_literal_that_overflows_a_double_is_rrset_malformed() -> None:
+    for number in (b"1" + b"0" * 400, b"-1" + b"0" * 400, b"2" + b"0" * 308, b"1" + b"0" * 4400):
+        raw = GOOD_MEMBER.replace(b"{\n", b'{\n "z": ' + number + b",\n", 1)
+        assert _read(raw) == MALFORMED, number[:5]
+    raw = GOOD_MEMBER.replace(b"{\n", b'{\n "z": 1' + b"0" * 308 + b",\n", 1)
+    assert _read(raw) == VALID
+
+
+def test_an_empty_published_name_is_rrset_malformed() -> None:
+    for published in ([""], ["mcp", ""], ["", "a2a", "mcp"]):
+        case = {"published": published, "rrset": [rec("mcp")]}
+        assert oracle.report(case) == MALFORMED, published
+    scope = " ".join(MANIFEST["specification"]["scope"].split())
+    assert "a published name that is empty" in scope
+
+
+def test_the_cli_exits_2_on_an_unreadable_path(tmp_path: Path) -> None:
+    for path in (tmp_path / "absent.json", tmp_path):
+        done = subprocess.run(
+            [sys.executable, str(HERE / "check_vectors.py"), str(path)],
+            capture_output=True,
+            text=True,
+        )
+        assert done.returncode == 2, (path, done.stdout, done.stderr)
+        assert "Traceback" not in done.stderr
+        assert "cannot read" in done.stderr
+        assert done.stdout == ""
 
 
 SCOPE_PHRASES = (

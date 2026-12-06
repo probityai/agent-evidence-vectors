@@ -298,28 +298,102 @@ func TestDNSAidMemberFileKeyRepeatedInAnotherLetterCaseIsAFinding(t *testing.T) 
 	}
 }
 
-// Ruling 3: the Python readers fold as Go's strings.EqualFold does, so the pairs their
-// tests hold (FOLD_PAIRS) read the same here: a repeat, or for ss and the sharp s, none.
-func TestDNSAidMemberFileFoldsNamesAsThePythonReadersDo(t *testing.T) {
-	for name, c := range map[string]struct {
-		first, second string
-		repeat        bool
-	}{
-		"case and Case":                       {"zcase", "zCase", true},
-		"case and the long s spelling":        {"zcase", "zca\u017fe", true},
-		"k and the Kelvin sign":               {"zk", "z\u212a", true},
-		"ss and the sharp s":                  {"zss", "z\u00df", false},
-		"the sharp s and the capital sharp s": {"z\u00df", "z\u1e9e", true},
+// dnsAidPair is a member-file edit that adds two names, at the top of the file and inside
+// the key set (both outside the judged record).
+func dnsAidPair(first, second string) map[string]func(string) string {
+	pair := "\"z" + first + "\": 1, \"z" + second + "\": 2, "
+	return map[string]func(string) string{
+		"top": func(s string) string { return strings.Replace(s, "{\n", "{\n "+pair, 1) },
+		"jwks": func(s string) string {
+			return strings.Replace(s, "\"jwks\": {", "\"jwks\": {"+pair, 1)
+		},
+	}
+}
+
+// Ruling 3: the Python readers fold through the table this package writes (simplefold_test.go),
+// so a k name written again with the Kelvin sign U+212A is a repeat in both readers.
+func TestDNSAidMemberFileKeyRepeatedAsKelvinSignIsAFinding(t *testing.T) {
+	edits := map[string]func(string) string{
+		"keys and the Kelvin sign spelling": func(s string) string {
+			return strings.Replace(s, "\"keys\": [", "\"\u212aeys\": [],\n  \"keys\": [", 1)
+		},
+		"kid and the Kelvin sign spelling in a key": func(s string) string {
+			return strings.Replace(s, "\"kid\": \"k1\",", "\"kid\": \"k1\",\n    \"\u212aid\": \"k2\",", 1)
+		},
+	}
+	for where, edit := range dnsAidPair("k", "\u212a") {
+		edits["zk and the Kelvin sign at "+where] = edit
+	}
+	for name, edit := range edits {
+		t.Run(name, func(t *testing.T) {
+			dnsAidWantFinding(t, dnsAidMemberEdit(t, edit), "in another letter case")
+		})
+	}
+}
+
+// Ruling 3: pairs strings.EqualFold keeps apart give no finding the same file without them does
+// not give: ss and the sharp s U+00DF or the capital sharp s U+1E9E, fi and the ligature U+FB01,
+// i and the dotless i U+0131 or the I with dot U+0130.
+func TestDNSAidMemberFileSharpSBesideSSIsNotAFinding(t *testing.T) {
+	without := allFindings(t, stage(t, dnsSigDir))
+	if len(without) != 0 {
+		t.Fatalf("the committed sig corpus has findings: %v", without)
+	}
+	for name, c := range map[string][2]string{
+		"ss and the sharp s":         {"ss", "\u00df"},
+		"ss and the capital sharp s": {"ss", "\u1e9e"},
+		"fi and the fi ligature":     {"fi", "\ufb01"},
+		"i and the dotless i":        {"i", "\u0131"},
+		"i and the I with dot":       {"i", "\u0130"},
+	} {
+		for where, edit := range dnsAidPair(c[0], c[1]) {
+			t.Run(name+" at "+where, func(t *testing.T) {
+				if got := dnsAidMemberEdit(t, edit); len(got) != len(without) {
+					t.Fatalf("want the findings of the file without the pair (%v), got %v", without, got)
+				}
+			})
+		}
+	}
+}
+
+// Ruling 3: the sharp s U+00DF and the capital sharp s U+1E9E are one name under simple
+// folding, and so are sigma U+03C3 and final sigma U+03C2.
+func TestDNSAidMemberFileCapitalSharpSRepeatingSharpSIsAFinding(t *testing.T) {
+	for name, c := range map[string][2]string{
+		"the sharp s and the capital sharp s": {"\u00df", "\u1e9e"},
+		"sigma and final sigma":               {"\u03c3", "\u03c2"},
+		"capital sigma and final sigma":       {"\u03a3", "\u03c2"},
+	} {
+		for where, edit := range dnsAidPair(c[0], c[1]) {
+			t.Run(name+" at "+where, func(t *testing.T) {
+				dnsAidWantFinding(t, dnsAidMemberEdit(t, edit), "in another letter case")
+			})
+		}
+	}
+}
+
+// encoding/json reads each lone surrogate escape as U+FFFD, so "z\ud800" and "z\udc00" are one
+// name twice here; the RRset reader refuses the same bytes as rrset-malformed (a lone surrogate
+// is not I-JSON text), so the two readers do not read two names where this one reads one.
+func TestDNSAidRRsetMemberFileLoneSurrogateNamesAreAFinding(t *testing.T) {
+	const id = "two-records-bare-alpn"
+	for name, pair := range map[string]string{
+		"high and low":     `"z\ud800": 1, "z\udc00": 2, `,
+		"U+FFFD and high":  `"z\ufffd": 1, "z\ud800": 2, `,
+		"raw bytes ff, fe": "\"z\xff\": 1, \"z\xfe\": 2, ",
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := dnsAidMemberEdit(t, func(s string) string {
-				return strings.Replace(s, "{\n", "{\n \""+c.first+"\": 1,\n \""+c.second+"\": 2,\n", 1)
-			})
-			if c.repeat {
-				dnsAidWantFinding(t, got, "in another letter case")
-			} else if len(got) > 0 {
-				t.Fatalf("want no finding, got %v", got)
+			dir := stage(t, dnsRRsetDir)
+			raw, err := os.ReadFile(filepath.Join(dir, "cases", id+".json")) // #nosec G304 -- a test editing its own copy
+			if err != nil {
+				t.Fatal(err)
 			}
+			body := strings.Replace(string(raw), "{\n", "{\n "+pair, 1)
+			if body == string(raw) {
+				t.Fatal("the edit changed nothing")
+			}
+			dnsAidRewriteMember(t, dir, id, body)
+			dnsAidWantFinding(t, allFindings(t, dir), "does not parse")
 		})
 	}
 }
