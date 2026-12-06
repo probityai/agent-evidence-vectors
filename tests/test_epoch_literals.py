@@ -28,7 +28,7 @@ import ast
 import io
 import re
 import tokenize
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -38,7 +38,9 @@ REPO = Path(__file__).resolve().parents[1]
 #: narrow enough that counts and sizes do not read as instants.
 LOW, HIGH = 1_000_000_000, 4_102_444_800
 STAMP = re.compile(
-    r"(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})(?:[Tt ](?P<time>[0-9]{2}:[0-9]{2}(?::[0-9]{2})?)Z?)?"
+    r"(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})"
+    r"(?:[Tt ](?P<time>[0-9]{2}:[0-9]{2}(?::[0-9]{2})?)"
+    r"(?P<zone>[Zz]|[+-][0-9]{2}:?[0-9]{2})?)?"
 )
 
 
@@ -63,18 +65,34 @@ def checker_clocks(source: str) -> list[tuple[int, str, int]]:
     return found
 
 
-def _named_instant(comment: str) -> tuple[str, datetime] | None:
+def _named_instant(comment: str) -> tuple[str, datetime, bool] | None:
+    """The instant a comment names, and whether it names a time of day.
+
+    Whether a time was named is read from the time group the pattern captured,
+    never from the separator: RFC 3339 Section 5.6 allows a lowercase `t`, and a
+    test for an uppercase `T` in the matched text sent `2026-11-22t16:00:00Z`
+    to the date-only comparison, so a literal off by hours on the right day
+    passed. A numeric offset is applied rather than dropped, so a comment that
+    names its instant in another zone is compared at the instant it names.
+    """
     match = STAMP.search(comment)
     if match is None:
         return None
-    clock = match.group("time") or "00:00:00"
-    if len(clock) == 5:
-        clock += ":00"
+    clock = match.group("time")
+    hms = clock or "00:00:00"
+    if len(hms) == 5:
+        hms += ":00"
     try:
-        named = datetime.strptime(f"{match.group('date')}T{clock}", "%Y-%m-%dT%H:%M:%S")
+        named = datetime.strptime(f"{match.group('date')}T{hms}", "%Y-%m-%dT%H:%M:%S")
     except ValueError:
         return None
-    return match.group(0), named.replace(tzinfo=UTC)
+    named = named.replace(tzinfo=UTC)
+    zone = match.group("zone") or ""
+    if zone[:1] in ("+", "-"):
+        digits = zone[1:].replace(":", "")
+        offset = timedelta(hours=int(digits[:2]), minutes=int(digits[2:]))
+        named = named - offset if zone[0] == "+" else named + offset
+    return match.group(0), named, clock is not None
 
 
 def comment_mismatches(source: str) -> list[tuple[int, int, str, str]]:
@@ -97,9 +115,9 @@ def comment_mismatches(source: str) -> list[tuple[int, int, str, str]]:
         named = _named_instant(comments.get(line, ""))
         if named is None or len(values) != 1:
             continue
-        text, instant = named
+        text, instant, timed = named
         actual = datetime.fromtimestamp(values[0], UTC)
-        same = actual == instant if "T" in text or " " in text else actual.date() == instant.date()
+        same = actual == instant if timed else actual.date() == instant.date()
         if not same:
             bad.append((line, values[0], text, actual.strftime("%Y-%m-%dT%H:%M:%SZ")))
     return bad
@@ -142,6 +160,9 @@ def test_the_v0400_actor_marker_comment_is_caught() -> None:
         "T0 = 1_795_359_600  # 2026-11-22T15:00Z\n",
         "N = 1795359600  # a count, no instant named\n",
         "N = 42  # 2026-11-21T15:00:00Z\n",
+        "T0 = 1795359600  # 2026-11-22t15:00:00z\n",
+        "T0 = 1795359600  # 2026-11-22T16:00:00+01:00\n",
+        "T0 = 1795359600  # 2026-11-22T10:00:00-0500\n",
     ],
 )
 def test_an_agreeing_or_unnamed_literal_passes(source: str) -> None:
@@ -154,6 +175,12 @@ def test_an_agreeing_or_unnamed_literal_passes(source: str) -> None:
         "T0 = 1795305600  # 2026-11-21\n",
         "T0: int = 1789041600  # 2026-09-09T12:00:00Z\n",
         "f(1789041600)  # 2026-09-09 12:00:00\n",
+        # A lowercase separator once sent a timed comment to the date-only
+        # comparison, so a literal an hour or a minute off on the right day passed.
+        "T0 = 1795359600  # 2026-11-22t16:00:00Z\n",
+        "T0 = 1795359600  # 2026-11-22t15:01Z\n",
+        # An offset was once dropped: 15:00+01:00 is 14:00Z, not the 15:00Z typed.
+        "T0 = 1795359600  # 2026-11-22T15:00:00+01:00\n",
     ],
 )
 def test_a_disagreeing_literal_is_caught(source: str) -> None:
