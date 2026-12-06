@@ -1179,8 +1179,8 @@ def _text(value: Any) -> str:
 
 
 def test_the_profile_text_and_the_readme_name_every_code_and_state_the_folding_rule() -> None:
+    assert MANIFEST["specification"] == json.loads(json.dumps(gen.SPECIFICATION))
     profile = _text(MANIFEST["specification"])
-    assert profile == _text(gen.SPECIFICATION)
     readme = (HERE / "README.md").read_text(encoding="utf-8")
     source = (HERE / "check_vectors.py").read_text(encoding="utf-8")
     emitted = set(re.findall(r'Finding\(\s*"([a-z0-9-]+)"', source))
