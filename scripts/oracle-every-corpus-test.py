@@ -59,6 +59,7 @@ RUNS_A_VERIFIER = (
     "vectors-catalog-trust-manifest",
     "vectors-completion-confirmation",
     "vectors-authority-at-dispatch",
+    "vectors-card-mandate",
     "vectors-aggregate-accounting",
     "vectors-budget-lineage",
     "vectors-principal-binding",
