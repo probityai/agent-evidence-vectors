@@ -353,7 +353,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "f72010547eb7ee37946f80d73ee21209c18df1634e5fbf9e0cb133540bdc4b04"
+      "sha256": "a50ebb5a3477d4bcc1af74e2f6e6d1dc1f0c7b01df076761c0e5918a9869b1cb"
     },
     "runtime": {
       "name": "go",
