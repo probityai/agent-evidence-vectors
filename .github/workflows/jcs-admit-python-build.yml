@@ -2,7 +2,8 @@ name: jcs-admit-python-build
 
 # Builds the jcs-admit Python binding in crates/jcs-admit/python: one abi3
 # wheel per platform (manylinux 2_28 and musllinux 1_2 on x86_64 and aarch64,
-# macOS on both, Windows x64), seven in all, plus the source distribution. The
+# macOS on both, Windows x64), seven in all, plus the source distribution. One
+# macOS runner builds both macOS wheels, so a run asks for one macOS job here. The
 # matrix is the one probityai-archive/jcs-admit used before its import. release.yml
 # calls this on a jcs-admit-py-v<version> release, checks the eight files with
 # scripts/check-jcs-admit-python-release.py and publishes them. Nothing here
@@ -25,8 +26,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # A pull request builds the Linux x86_64 wheel; main, tags and releases build all seven.
-        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"name":"manylinux-x86_64","runner":"ubuntu-latest","target":"x86_64","manylinux":"2_28"}]' || '[{"name":"manylinux-x86_64","runner":"ubuntu-latest","target":"x86_64","manylinux":"2_28"},{"name":"manylinux-aarch64","runner":"ubuntu-24.04-arm","target":"aarch64","manylinux":"2_28"},{"name":"musllinux-x86_64","runner":"ubuntu-latest","target":"x86_64","manylinux":"musllinux_1_2"},{"name":"musllinux-aarch64","runner":"ubuntu-24.04-arm","target":"aarch64","manylinux":"musllinux_1_2"},{"name":"macos-x86_64","runner":"macos-latest","target":"x86_64-apple-darwin","manylinux":""},{"name":"macos-aarch64","runner":"macos-latest","target":"aarch64-apple-darwin","manylinux":""},{"name":"windows-x86_64","runner":"windows-latest","target":"x64","manylinux":""}]') }}
+        # The five wheels that build on Linux and Windows. The two macOS wheels build in
+        # python-wheels-macos, below.
+        include:
+          - {name: manylinux-x86_64, runner: ubuntu-latest, target: x86_64, manylinux: "2_28"}
+          - {name: manylinux-aarch64, runner: ubuntu-24.04-arm, target: aarch64, manylinux: "2_28"}
+          - {name: musllinux-x86_64, runner: ubuntu-latest, target: x86_64, manylinux: musllinux_1_2}
+          - {name: musllinux-aarch64, runner: ubuntu-24.04-arm, target: aarch64, manylinux: musllinux_1_2}
+          - {name: windows-x86_64, runner: windows-latest, target: x64, manylinux: ""}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,6 +49,48 @@ jobs:
         with:
           name: python-wheel-${{ matrix.name }}
           path: crates/jcs-admit/python/dist/*.whl
+          if-no-files-found: error
+          retention-days: 30
+
+  # Both macOS wheels on ONE macOS runner: the free plan runs five macOS jobs at a time per
+  # account, and ci.yml calls this workflow through parts.yml in the same run as its own
+  # macOS jobs (scripts/workflow-concurrency-gate.py counts them). A pull request, a merge
+  # group and a push to main leave macOS out: a hosted macOS runner that is not acquired
+  # fails the required check with no fault in the code. The nightly run, tags and releases
+  # build both. In a called workflow the github context is the caller's, so the condition
+  # reads the event that started the run.
+  python-wheels-macos:
+    if: ${{ !(github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: macOS x86_64 wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          maturin-version: ${{ env.MATURIN_VERSION }}
+          working-directory: crates/jcs-admit/python
+          target: x86_64-apple-darwin
+          args: --release --locked --out dist-x86_64
+      - name: macOS aarch64 wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          maturin-version: ${{ env.MATURIN_VERSION }}
+          working-directory: crates/jcs-admit/python
+          target: aarch64-apple-darwin
+          args: --release --locked --out dist-aarch64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: python-wheel-macos-x86_64
+          path: crates/jcs-admit/python/dist-x86_64/*.whl
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: python-wheel-macos-aarch64
+          path: crates/jcs-admit/python/dist-aarch64/*.whl
           if-no-files-found: error
           retention-days: 30
 

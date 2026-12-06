@@ -925,6 +925,14 @@ jobs:
     if: needs.resolve.outputs.registry != 'none' && (needs.resolve.outputs.prefix == 'jcs-admit-py')
     uses: ./.github/workflows/jcs-admit-python-build.yml
 
+  # Runs the whole binding suite against four of the wheels built above, each installed alone
+  # on its own platform (jcs-admit-python-test.yml names them), and publishing waits for it.
+  # The musllinux x86_64, musllinux aarch64 and macOS x86_64 wheels have no such run.
+  test-jcs-admit-python:
+    needs: [resolve, build-jcs-admit-python]
+    if: needs.resolve.outputs.registry != 'none' && (needs.resolve.outputs.prefix == 'jcs-admit-py')
+    uses: ./.github/workflows/jcs-admit-python-test.yml
+
   family-pin-guard-jcs-admit:
     needs: [resolve, build-jcs-admit-python]
     if: needs.resolve.outputs.prefix == 'jcs-admit-py'
@@ -936,7 +944,7 @@ jobs:
       wheel-glob: "*.whl"
 
   publish-jcs-admit-python:
-    needs: [resolve, build-jcs-admit-python, family-pin-guard-jcs-admit]
+    needs: [resolve, build-jcs-admit-python, test-jcs-admit-python, family-pin-guard-jcs-admit]
     if: needs.resolve.outputs.registry != 'none' && (needs.resolve.outputs.prefix == 'jcs-admit-py')
     runs-on: ubuntu-24.04
     timeout-minutes: 15

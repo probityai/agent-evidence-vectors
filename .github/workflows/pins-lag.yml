@@ -1,0 +1,34 @@
+name: pins-lag
+
+# Judges CITATION.cff and the install pins against the releases PyPI lists
+# (scripts/pins-lag.py): the citation names a published release, and is no more than one
+# release and 24 hours behind the newest. ci__python runs the same check on every batch;
+# this run catches a release whose pins nobody moved while no pull request ran. It reads
+# PyPI without a token and never writes.
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  lag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Every tag: the cited release and HEAD's own release tag are read from them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: the check judges what it says it judges
+        run: python3 scripts/pins-lag-test.py
+      - name: a published release has its citation and pins moved within 24 hours
+        run: python3 scripts/pins-lag.py
