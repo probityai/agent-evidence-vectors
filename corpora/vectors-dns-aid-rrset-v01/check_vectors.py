@@ -61,15 +61,29 @@ def agent_protocols(record: Any) -> list[str]:
     return [p for p in alpn if p not in TRANSPORTS]
 
 
+def simple_fold(name: str) -> str:
+    """A name as encoding/json matches it to a struct field: Unicode SIMPLE case folding,
+    one character for one (Go's strings.EqualFold). "ALG" is alg, the long s U+017F is s
+    and the Kelvin sign U+212A is k, but the sharp s is never "ss": full folding, which
+    str.casefold() applies, expands it, and Go does not."""
+    out = []
+    for ch in name:
+        folded = ch.casefold()
+        if len(folded) != 1:
+            folded = ch.lower() if len(ch.lower()) == 1 else ch
+        out.append(folded)
+    return "".join(out)
+
+
 def _no_folded_repeat(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     """A name given twice in one object under Unicode case folding ("alpn" and "ALPN", the
     long s U+017F beside s): a case-folding last-wins reader (a Go struct decode) reads
     the second, this reader the exact name, so the two would judge two RRsets."""
     seen: dict[str, str] = {}
     for name, _ in pairs:
-        if name.casefold() in seen:
-            raise Malformed(f"names {seen[name.casefold()]!r} and then {name!r}")
-        seen[name.casefold()] = name
+        if simple_fold(name) in seen:
+            raise Malformed(f"names {seen[simple_fold(name)]!r} and then {name!r}")
+        seen[simple_fold(name)] = name
     return dict(pairs)
 
 

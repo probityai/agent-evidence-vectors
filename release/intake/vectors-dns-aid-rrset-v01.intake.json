@@ -2,10 +2,10 @@
   "aggregate": {
     "counts": {
       "accept": 5,
-      "reject": 12
+      "reject": 13
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 17
+    "total": 18
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -17,7 +17,7 @@
     "routine": "corpus_digest in corpora/vectors-dns-aid-rrset-v01/gen_vectors.py",
     "routine-file": "corpora/vectors-dns-aid-rrset-v01/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "54730baf0fa72cb90966756cdcd076897253fa505113efe931a4f294b2970789",
+    "sha256": "8d5d633e447a703f7b958f9b170b6a07fe85cb5b5d7def6d25d3d0d184e6a711",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -29,7 +29,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "7de68e85557efd03a4b74c171a2d0511816d9fb16cdf963b77597eb195832542"
+          "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -38,21 +38,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "7de68e85557efd03a4b74c171a2d0511816d9fb16cdf963b77597eb195832542"
+          "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
         },
         "swapped-in": "c2ef70a06e1a27b17d987e1c0b57567486b12df91ff5356c6326b34576a7a01d",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-dns-aid-rrset-v01/INDEX.md",
       "serialization": "bytes",
-      "sha256": "126a4eece312c55b0edf94f5d726fdf1e83fd9b80b56af0a67ba7b1d686a0d52"
+      "sha256": "f17cbf1f6e180783485ed7d4b7fa618a9e3d187944d99c21425b6c058882d2e2"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "7de68e85557efd03a4b74c171a2d0511816d9fb16cdf963b77597eb195832542"
+          "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -61,21 +61,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "7de68e85557efd03a4b74c171a2d0511816d9fb16cdf963b77597eb195832542"
+          "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
         },
         "swapped-in": "a6c70a84f969be566e1845dfe725de1722d55d2f5e28fcccf9276476f30fddbb",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-dns-aid-rrset-v01/check_vectors.py",
       "serialization": "bytes",
-      "sha256": "bec9d67360fbff9a8d1d73d70c77713a7d00ee2ab24cda3d0b4ddb0305d9e99e"
+      "sha256": "cb848a33e5acd80a0741a84a1b829ec87336d2cc999b1768401744710d6b66c5"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "7de68e85557efd03a4b74c171a2d0511816d9fb16cdf963b77597eb195832542"
+          "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -84,21 +84,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "7de68e85557efd03a4b74c171a2d0511816d9fb16cdf963b77597eb195832542"
+          "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
         },
         "swapped-in": "5087812ca90dd7c57e77ba44b3c989f201d520fa744873a113852fe4db1b0095",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-dns-aid-rrset-v01/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "1378a2af3cca9b9c9dec97c717c48fd4b4c357cb032133144bab57178815af5e"
+      "sha256": "eb298e0fa87f01f3c1587fe2f258a514372167aae57227e9a6aca88c8feaa671"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "7de68e85557efd03a4b74c171a2d0511816d9fb16cdf963b77597eb195832542"
+          "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -107,14 +107,37 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "7de68e85557efd03a4b74c171a2d0511816d9fb16cdf963b77597eb195832542"
+          "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
+        },
+        "swapped-in": "dc4a566cff4d2a13940c649317a7ae69d57683a1891bb6942c7060ac541529a3",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-dns-aid-rrset-v01/tests/base_reader_0a3889e5.py",
+      "serialization": "bytes",
+      "sha256": "0e1388c4c1e657f3df7c6f6be3b801493905b6ff46d0b49d0e298bb3bdb7c2e7"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
         },
         "swapped-in": "b634c317cd256e6381d11fbd5d9c9f7b702e490fa3c820d8ea84dd86e29ce6a5",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-dns-aid-rrset-v01/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "397142c560463b022de3545391fee11b5d361d8c25fd2c0b9794269df64396c7"
+      "sha256": "f8d49052960b6451a55ff605948fd09fac3ca2c3cbe15ea1e3580b993a074f44"
     }
   ],
   "boundary": {
@@ -129,7 +152,7 @@
     "root": "corpora/vectors-dns-aid-rrset-v01"
   },
   "byte-identity": {
-    "pins": 17,
+    "pins": 18,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -306,7 +329,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "ef77c683aa9dfc387ddbcd9ca08d0fb2c1ec6ce8bdc3189a7e27a730275403ea"
+      "sha256": "2c2cd0ec3585c288734a5c7b51cd9dfb61c4410cc8013d5a7c5fd4d79542b53c"
     },
     "runtime": {
       "name": "go",
@@ -485,6 +508,14 @@
       "state": "pass"
     },
     {
+      "check": "alpn-malformed-beside-proto",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
       "check": "alpn-not-a-string",
       "native": {
         "reasons": [],
@@ -599,7 +630,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "d1d6f6b8074f0de37ff4fb952a920dd8d67b245b2989fee846b93fd1b640abe0"
+    "sha256": "b11bb525ec40ae59bc56aabb2ad23371b69ef58072b9824f390e4841c80a5b0f"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -625,10 +656,11 @@
       "record-not-object",
       "published-as-string",
       "alpn-not-a-string",
+      "alpn-malformed-beside-proto",
       "member-duplicate-alpn"
     ],
     "path": "corpora/vectors-dns-aid-rrset-v01/MANIFEST.json",
-    "sha256": "8f4751f58470efe65f68f0503e82e786565e8f6f8ec55c01f0446acb1bdd2a9d"
+    "sha256": "3372f8b7740bb6cfeddbcf4f6d2e96163dbea206d88b34f58e10d9701530bb36"
   },
   "members": [
     {
@@ -752,7 +784,7 @@
       "files": [
         {
           "path": "corpora/vectors-dns-aid-rrset-v01/cases/record-not-object.json",
-          "sha256": "08038e7df32774f8cb15e3612e23aecde32744e42a510017f0923d215df0adbf"
+          "sha256": "e9c430bab9cba873c0f2c5c52bfe1ad48971329851a3536f4efca4e8533d3922"
         }
       ],
       "id": "record-not-object"
@@ -770,10 +802,19 @@
       "files": [
         {
           "path": "corpora/vectors-dns-aid-rrset-v01/cases/alpn-not-a-string.json",
-          "sha256": "c33fd4a7066e637dd62203a413b571218a90b59f43ab34254f34e2c84b949c49"
+          "sha256": "de34c4130c0e85461799d964c92fd675b334e9e12f8dc05ca4eb43ae9881f1b7"
         }
       ],
       "id": "alpn-not-a-string"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-dns-aid-rrset-v01/cases/alpn-malformed-beside-proto.json",
+          "sha256": "c36912a67a5055cad6b9ebbd779e24a2ee075860a686f9155b510ee82eb5c8ef"
+        }
+      ],
+      "id": "alpn-malformed-beside-proto"
     },
     {
       "files": [
@@ -801,7 +842,7 @@
       "reference": {
         "path": "release/intake/native/vectors-dns-aid-rrset-v01.json",
         "serialization": "bytes",
-        "sha256": "7de68e85557efd03a4b74c171a2d0511816d9fb16cdf963b77597eb195832542"
+        "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
       }
     },
     {
@@ -810,7 +851,7 @@
       "reference": {
         "path": "release/intake/native/vectors-dns-aid-rrset-v01.txt",
         "serialization": "bytes",
-        "sha256": "45c3cf90871c4905fb41893fcf5dbf58f710e7fb7bbb2ecd7add9c6b165cf363"
+        "sha256": "06751995572569d3e0fdcc387833f89d68cc8608c28251ac9f2f1dfb2937515d"
       }
     },
     {
@@ -835,6 +876,14 @@
         "check:after-delete-sibling-lost"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"protocol-record-missing\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "alpn-malformed-beside-proto",
+      "inputs": [
+        "member:alpn-malformed-beside-proto",
+        "check:alpn-malformed-beside-proto"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"rrset-malformed\"],\"verdict\":\"invalid\"}}"
     },
     {
       "check": "alpn-not-a-string",
@@ -932,11 +981,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "7de68e85557efd03a4b74c171a2d0511816d9fb16cdf963b77597eb195832542"
+        "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
       },
       {
         "process": "run-2",
-        "sha256": "7de68e85557efd03a4b74c171a2d0511816d9fb16cdf963b77597eb195832542"
+        "sha256": "f1dd6126f1ca892977b4f681a0651be2e5707d2857d525a66ef0b7292168b465"
       }
     ],
     "seed": null,
@@ -950,7 +999,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 17 pinned members of dns-aid-rrset/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 18 pinned members of dns-aid-rrset/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -961,7 +1010,7 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 17,
+    "matched": 18,
     "require": "at-least-one",
     "selected": [
       "two-records-bare-alpn",
@@ -980,6 +1029,7 @@
       "record-not-object",
       "published-as-string",
       "alpn-not-a-string",
+      "alpn-malformed-beside-proto",
       "member-duplicate-alpn"
     ]
   },

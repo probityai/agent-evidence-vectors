@@ -317,6 +317,23 @@ def test_a_malformed_alpn_beside_a_proto_is_rrset_malformed() -> None:
     assert entry["expected"]["codes"] == ["rrset-malformed"]
 
 
+#: Ruling 3: both readers fold names the way Go's strings.EqualFold does (simple folding).
+FOLD_PAIRS = {
+    "case and Case": ("case", "Case", True),
+    "case and the long s spelling": ("case", "ca\u017fe", True),
+    "k and the Kelvin sign": ("k", "\u212a", True),
+    "ss and the sharp s": ("ss", "\u00df", False),
+    "the sharp s and the capital sharp s": ("\u00df", "\u1e9e", True),
+}
+
+
+def test_names_fold_by_go_simple_folding_in_the_member_file() -> None:
+    for name, (first, second, repeat) in FOLD_PAIRS.items():
+        raw = f'{{"case":"x","published":["mcp"],"rrset":[],"z{first}":1,"z{second}":2}}'.encode()
+        want = MALFORMED if repeat else {"codes": ["protocol-record-missing"], "verdict": "invalid"}
+        assert oracle.report(oracle.load_case(raw)) == want, name
+
+
 SCOPE_PHRASES = (
     "split on commas only",
     'so "mcp, h2" names mcp and " h2", two protocols',

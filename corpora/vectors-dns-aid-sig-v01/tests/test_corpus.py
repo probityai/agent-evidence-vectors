@@ -254,6 +254,27 @@ def test_a_payload_name_repeated_in_another_letter_case_is_refused() -> None:
     assert _codes(_payload(b'"n":{"a":1,"A":2}')) == ["payload-duplicate-member"]
 
 
+#: Ruling 3: both readers fold names the way Go's strings.EqualFold does (simple folding).
+FOLD_PAIRS = {
+    "case and Case": ("case", "Case", True),
+    "case and the long s spelling": ("case", "ca\u017fe", True),
+    "k and the Kelvin sign": ("k", "\u212a", True),
+    "ss and the sharp s": ("ss", "\u00df", False),
+    "the sharp s and the capital sharp s": ("\u00df", "\u1e9e", True),
+}
+
+
+def test_names_fold_by_go_simple_folding_in_the_header_payload_and_member_file() -> None:
+    for name, (first, second, repeat) in FOLD_PAIRS.items():
+        fragment = f'"z{first}":1,"z{second}":2'.encode()
+        want = ["header-duplicate-member"] if repeat else []
+        assert _codes(_header(fragment)) == want, name
+        want = ["payload-duplicate-member"] if repeat else []
+        assert _codes(_payload(fragment)) == want, name
+        want = ["member-duplicate-member"] if repeat else []
+        assert _bytes_codes(_member_file(fragment)) == want, name
+
+
 def test_a_member_file_name_repeated_in_another_letter_case_is_refused() -> None:
     record = GOOD_FILE.replace(
         b'\n "sig":', b'\n "Record": {"target": "evil.example.net"},\n "sig":'

@@ -145,11 +145,25 @@ class _Refused(Exception):
         self.kind = kind
 
 
+def simple_fold(name: str) -> str:
+    """A name as encoding/json matches it to a struct field: Unicode SIMPLE case folding,
+    one character for one (Go's strings.EqualFold). "ALG" is alg, the long s U+017F is s
+    and the Kelvin sign U+212A is k, but the sharp s is never "ss": full folding, which
+    str.casefold() applies, expands it, and Go does not."""
+    out = []
+    for ch in name:
+        folded = ch.casefold()
+        if len(folded) != 1:
+            folded = ch.lower() if len(ch.lower()) == 1 else ch
+        out.append(folded)
+    return "".join(out)
+
+
 def fold(name: str) -> str:
     """A name as a case-folding reader matches it: encoding/json gives a struct field the
-    last member whose name equals it under Unicode case folding ("ALG" is alg, the long s
-    U+017F is s), so two such names in one object are two answers to one question."""
-    return name.casefold()
+    last member whose name equals it under simple case folding, so two such names in one
+    object are two answers to one question."""
+    return simple_fold(name)
 
 
 def _object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:

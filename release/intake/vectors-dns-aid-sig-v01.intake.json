@@ -2,10 +2,10 @@
   "aggregate": {
     "counts": {
       "accept": 7,
-      "reject": 52
+      "reject": 62
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 59
+    "total": 69
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -17,7 +17,7 @@
     "routine": "corpus_digest in corpora/vectors-dns-aid-sig-v01/digest.py",
     "routine-file": "corpora/vectors-dns-aid-sig-v01/digest.py",
     "serialization": "corpus-routine",
-    "sha256": "fdd158819eb58680f7a89cc4a2441b9760e4545fdb252a8907cea6193a5c1e71",
+    "sha256": "231bb66667c0aef364649b655b176021ad56dcb2fc49e4cf7b20320cec03a89f",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -29,7 +29,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -38,21 +38,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
         },
         "swapped-in": "784dfdc8da2c0f07d260027cb943d9670427d81dbd76e0533f3c3a3c77f8f449",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-dns-aid-sig-v01/INDEX.md",
       "serialization": "bytes",
-      "sha256": "ca262e55582aabed4a0ee0a5fbea948a4a69bed52c12e68be22a26daea0356ee"
+      "sha256": "29192715e6788f5ec6cf99d86e98c0bfdb286d654dfd97881af9de2b196fcfd0"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -61,21 +61,44 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
+        },
+        "swapped-in": "d6f4164cb0397f0219a2207dc4f782001e5d84bc58dea3c0c046307ef75a7f09",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-dns-aid-sig-v01/README.md",
+      "serialization": "bytes",
+      "sha256": "03f6cdda2e09216ca85609e361627f36b5c76723f1ab22e55ae06c91af92fbbd"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
         },
         "swapped-in": "e67f92092c03ce4f4d8c89f407c056efc5b94f98a9fd088f208b1b6eac4163b2",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-dns-aid-sig-v01/check_vectors.py",
       "serialization": "bytes",
-      "sha256": "32b27917031432dc71b8c40c419abf4df019e55a0452b9492582aa5e91a51fe4"
+      "sha256": "2b119ad60467ec50e32bafe6b97a76c961e5a26b31304d5916914d01d8483cab"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -84,7 +107,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
         },
         "swapped-in": "89a124961eb2f4c615f89247d6cae4a55f3071cc482ae5f5f10bed4dd5ed6010",
         "test": "swap-and-re-pin"
@@ -98,7 +121,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -107,21 +130,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
         },
         "swapped-in": "4df9495fde82283cd17fb033cf363c1a3bdc558a0450ed1a26e0a342beff948d",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-dns-aid-sig-v01/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "bd16e3e960cb88dddefbb6665b5c234602961802e2b7288c47e99a3300ffb628"
+      "sha256": "4f09e5ffb6c9be39cdc190f9fb7cd433fc7043573f8cbc2ecbdca53f180110e5"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -130,21 +153,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
         },
         "swapped-in": "889fd0887a8764f46ed26b8f7c93d4795adf57a1c5bbe0d652ccfafc4b5d4fa6",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-dns-aid-sig-v01/gen_vectors_independent.py",
       "serialization": "bytes",
-      "sha256": "72311119866dbb344a08c80d7bc6e51ce3a901254b5435de4826ba8ca9b41770"
+      "sha256": "c825bc1de3ad4b9535db6bb64ff18f9cbff94ff336d9f355d0df025b2ec7a8d5"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -153,14 +176,37 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
+        },
+        "swapped-in": "4e9932c2ba9491ba3e427039a6519a61fb34b2351860bc5c20507da706ebc9e0",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-dns-aid-sig-v01/tests/base_reader_0a3889e5.py",
+      "serialization": "bytes",
+      "sha256": "099290eee5dbce8944358a0dcd330aa79867bdca37563880f0455e545b883ff2"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
         },
         "swapped-in": "082bef0d7134aea898b9455aad7e82b20d147b5ef2887aedc7ec5abef4e9e958",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-dns-aid-sig-v01/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "b59162672aef6b42d97433be4b56c3820cc541917ec8b1fa0d44deb15abfba65"
+      "sha256": "c9c67c20a81a740c422b3b47a69ea650cf4dfb3bffc3f680fd4bb3fb00d2a257"
     }
   ],
   "boundary": {
@@ -175,7 +221,7 @@
     "root": "corpora/vectors-dns-aid-sig-v01"
   },
   "byte-identity": {
-    "pins": 59,
+    "pins": 69,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -352,7 +398,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "ef77c683aa9dfc387ddbcd9ca08d0fb2c1ec6ce8bdc3189a7e27a730275403ea"
+      "sha256": "2c2cd0ec3585c288734a5c7b51cd9dfb61c4410cc8013d5a7c5fd4d79542b53c"
     },
     "runtime": {
       "name": "go",
@@ -627,6 +673,14 @@
       "state": "pass"
     },
     {
+      "check": "header-alg-repeated-in-capitals",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
       "check": "header-b64-false",
       "native": {
         "reasons": [],
@@ -644,6 +698,22 @@
     },
     {
       "check": "header-infinity-literal",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "header-lone-surrogate",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "header-overflow-1e999",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -707,6 +777,14 @@
       "state": "pass"
     },
     {
+      "check": "jwks-url-host-ends-in-a-number",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
       "check": "jwks-url-port-out-of-range",
       "native": {
         "reasons": [],
@@ -755,6 +833,38 @@
       "state": "pass"
     },
     {
+      "check": "member-lone-surrogate",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "member-now-float",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "member-overflow-1e999",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "member-target-repeated-in-capitals",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
       "check": "owner-key-pinned-control",
       "native": {
         "reasons": [],
@@ -796,6 +906,22 @@
     },
     {
       "check": "payload-noncharacter",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "payload-overflow-1e999",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "payload-target-repeated-in-capitals",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -981,7 +1107,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "433a6e07e26fb8e5c9eb8b9767819b9a3e17bf5cb9db6387ced28d480908a214"
+    "sha256": "cd37f48e21046b772473add51a665f91cf9c9fa283bead499dfd571473e27b6d"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -1026,6 +1152,15 @@
       "signature-base64url-non-canonical",
       "payload-nan-literal",
       "header-infinity-literal",
+      "header-overflow-1e999",
+      "payload-overflow-1e999",
+      "header-lone-surrogate",
+      "header-alg-repeated-in-capitals",
+      "payload-target-repeated-in-capitals",
+      "member-target-repeated-in-capitals",
+      "member-overflow-1e999",
+      "member-lone-surrogate",
+      "member-now-float",
       "payload-lone-surrogate",
       "payload-noncharacter",
       "exp-beyond-safe-integer",
@@ -1045,6 +1180,7 @@
       "target-absent-both-sides",
       "validity-window-inverted",
       "jwks-url-port-out-of-range",
+      "jwks-url-host-ends-in-a-number",
       "svcb1-covers-ipv4hint",
       "header-b64-false",
       "signature-high-s",
@@ -1052,7 +1188,7 @@
       "member-duplicate-target"
     ],
     "path": "corpora/vectors-dns-aid-sig-v01/MANIFEST.json",
-    "sha256": "4b7406795cfb0593093ca5182b037cc4a8198bfd7f4fc0f28c9791cfdcb45580"
+    "sha256": "4b845995a8a9e37ace6f5ccad1c6dac018427b115c8b81d9245fadbd6c6ac076"
   },
   "members": [
     {
@@ -1176,7 +1312,7 @@
       "files": [
         {
           "path": "corpora/vectors-dns-aid-sig-v01/cases/foreign-key-wrong-host.json",
-          "sha256": "bced1ccbdb8f14697db727fd05979ea7bd3191cf3034f11ff4eb2c98736d954b"
+          "sha256": "c32c089cd3030e2f12164d6772829c15139f0aa71d0e5fb89c4692f2460bf89f"
         }
       ],
       "id": "foreign-key-wrong-host"
@@ -1239,7 +1375,7 @@
       "files": [
         {
           "path": "corpora/vectors-dns-aid-sig-v01/cases/malformed-header-base64url.json",
-          "sha256": "67f97cbd945acecc29c50470eee43181ee067df5027ba534dfdcc866d7e493ce"
+          "sha256": "f7136cdfbed09911d91810d1ece51bbbe8598959dc96fdf15540c57fd77e8e39"
         }
       ],
       "id": "malformed-header-base64url"
@@ -1311,7 +1447,7 @@
       "files": [
         {
           "path": "corpora/vectors-dns-aid-sig-v01/cases/key-set-without-ec-key.json",
-          "sha256": "caf8bc0911d7f86344b99fbfb3cd9d703c620b0723b58946860b54847b3a0cbb"
+          "sha256": "3f343b943e5cc21981ffc19f8a5cee82cd5f64ff92222b863a594473f770355c"
         }
       ],
       "id": "key-set-without-ec-key"
@@ -1329,7 +1465,7 @@
       "files": [
         {
           "path": "corpora/vectors-dns-aid-sig-v01/cases/record-without-zone.json",
-          "sha256": "eed7cb2ee2cb1a98de434db9a4120afe7dd04421c54ada58d3c563c61693136c"
+          "sha256": "812c5484768cb4e23ef5b6aca27dced11a5e84f75882f5474b214d6535a84ee1"
         }
       ],
       "id": "record-without-zone"
@@ -1369,6 +1505,87 @@
         }
       ],
       "id": "header-infinity-literal"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-dns-aid-sig-v01/cases/header-overflow-1e999.json",
+          "sha256": "98953e478db5966f2dd9085d64df3a05121f94008944e0265b8420299a89f41c"
+        }
+      ],
+      "id": "header-overflow-1e999"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-dns-aid-sig-v01/cases/payload-overflow-1e999.json",
+          "sha256": "7ad6e4d364bd698459ac5801818a4ce16b2700b221c7ef5e43c6b35b213fc465"
+        }
+      ],
+      "id": "payload-overflow-1e999"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-dns-aid-sig-v01/cases/header-lone-surrogate.json",
+          "sha256": "68b03e50eb66f0616102aa2eb5538059f3f9296b3707314782999b18b61d80aa"
+        }
+      ],
+      "id": "header-lone-surrogate"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-dns-aid-sig-v01/cases/header-alg-repeated-in-capitals.json",
+          "sha256": "6657cdfbe051b6e04e875ea997b8124f8bb03a9a82c46da99814408de3404759"
+        }
+      ],
+      "id": "header-alg-repeated-in-capitals"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-dns-aid-sig-v01/cases/payload-target-repeated-in-capitals.json",
+          "sha256": "efe321779c1f4efa353fd4a386e5c9fc135f39681b694d4709ad93bb69ea758c"
+        }
+      ],
+      "id": "payload-target-repeated-in-capitals"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-dns-aid-sig-v01/cases/member-target-repeated-in-capitals.json",
+          "sha256": "33d0b67fa2746b6e0f7015015b184dad5da0149399ac1bc0f5e508223a6c2438"
+        }
+      ],
+      "id": "member-target-repeated-in-capitals"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-dns-aid-sig-v01/cases/member-overflow-1e999.json",
+          "sha256": "ece926fcc08339d026cbe2c26c24fade98c584ddefc738ff76ee5e0bb6d80a31"
+        }
+      ],
+      "id": "member-overflow-1e999"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-dns-aid-sig-v01/cases/member-lone-surrogate.json",
+          "sha256": "ab8983cee1876bd94c593d29fc0e48e88ab783f769693eadc476949bd4ba9058"
+        }
+      ],
+      "id": "member-lone-surrogate"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-dns-aid-sig-v01/cases/member-now-float.json",
+          "sha256": "bd1e14f4e816d10dd343e879ca91831b94ea1eb01e3ae09b3a8ad4f1d261b5c3"
+        }
+      ],
+      "id": "member-now-float"
     },
     {
       "files": [
@@ -1491,7 +1708,7 @@
       "files": [
         {
           "path": "corpora/vectors-dns-aid-sig-v01/cases/jwk-x-33-bytes.json",
-          "sha256": "e2ab18bbfa2ed38cf882f845b4dd5415f1712833eb1aa400838fd616f632fa78"
+          "sha256": "3b2b2ccb5e546543e7ff00dae2bb56d4d9044b644de51ea831a06265d89362f9"
         }
       ],
       "id": "jwk-x-33-bytes"
@@ -1540,6 +1757,15 @@
         }
       ],
       "id": "jwks-url-port-out-of-range"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-dns-aid-sig-v01/cases/jwks-url-host-ends-in-a-number.json",
+          "sha256": "5a557343174d14bae7fc1a46c28b4e43cd540d832b3dd4889f341a76fcc51687"
+        }
+      ],
+      "id": "jwks-url-host-ends-in-a-number"
     },
     {
       "files": [
@@ -1603,7 +1829,7 @@
       "reference": {
         "path": "release/intake/native/vectors-dns-aid-sig-v01.json",
         "serialization": "bytes",
-        "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+        "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
       }
     },
     {
@@ -1612,7 +1838,7 @@
       "reference": {
         "path": "release/intake/native/vectors-dns-aid-sig-v01.txt",
         "serialization": "bytes",
-        "sha256": "0257507077d2b1728d277e6f6887229c760f483c1befb69ee27cd44fb3957206"
+        "sha256": "6435d060b357d3716163bf479e964c41337a6291007fd336abd4e9e397016bab"
       }
     },
     {
@@ -1735,12 +1961,20 @@
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"jwks-host-not-zone\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
     },
     {
+      "check": "header-alg-repeated-in-capitals",
+      "inputs": [
+        "member:header-alg-repeated-in-capitals",
+        "check:header-alg-repeated-in-capitals"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"header-duplicate-member\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+    },
+    {
       "check": "header-b64-false",
       "inputs": [
         "member:header-b64-false",
         "check:header-b64-false"
       ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"jws-malformed\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"b64-refused\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
     },
     {
       "check": "header-duplicate-alg",
@@ -1756,7 +1990,23 @@
         "member:header-infinity-literal",
         "check:header-infinity-literal"
       ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"jws-malformed\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"header-non-finite-number\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "header-lone-surrogate",
+      "inputs": [
+        "member:header-lone-surrogate",
+        "check:header-lone-surrogate"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"header-not-i-json\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "header-overflow-1e999",
+      "inputs": [
+        "member:header-overflow-1e999",
+        "check:header-overflow-1e999"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"header-non-finite-number\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
     },
     {
       "check": "iat-future",
@@ -1807,6 +2057,14 @@
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"jwks-host-not-zone\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
     },
     {
+      "check": "jwks-url-host-ends-in-a-number",
+      "inputs": [
+        "member:jwks-url-host-ends-in-a-number",
+        "check:jwks-url-host-ends-in-a-number"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"jwks-host-not-zone\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+    },
+    {
       "check": "jwks-url-port-out-of-range",
       "inputs": [
         "member:jwks-url-port-out-of-range",
@@ -1852,7 +2110,39 @@
         "member:member-duplicate-target",
         "check:member-duplicate-target"
       ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"jws-malformed\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"member-duplicate-member\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "member-lone-surrogate",
+      "inputs": [
+        "member:member-lone-surrogate",
+        "check:member-lone-surrogate"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"member-not-i-json\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "member-now-float",
+      "inputs": [
+        "member:member-now-float",
+        "check:member-now-float"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"member-malformed\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "member-overflow-1e999",
+      "inputs": [
+        "member:member-overflow-1e999",
+        "check:member-overflow-1e999"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"member-non-finite-number\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "member-target-repeated-in-capitals",
+      "inputs": [
+        "member:member-target-repeated-in-capitals",
+        "check:member-target-repeated-in-capitals"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"member-duplicate-member\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
     },
     {
       "check": "param-tamper-cap-sha256",
@@ -1884,7 +2174,7 @@
         "member:payload-nan-literal",
         "check:payload-nan-literal"
       ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"payload-not-object\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"payload-non-finite-number\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
     },
     {
       "check": "payload-noncharacter",
@@ -1893,6 +2183,22 @@
         "check:payload-noncharacter"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"payload-not-i-json\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "payload-overflow-1e999",
+      "inputs": [
+        "member:payload-overflow-1e999",
+        "check:payload-overflow-1e999"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"payload-non-finite-number\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "payload-target-repeated-in-capitals",
+      "inputs": [
+        "member:payload-target-repeated-in-capitals",
+        "check:payload-target-repeated-in-capitals"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"payload-duplicate-member\"],\"decision\":\"contradicted\",\"verdict\":\"invalid\"}}"
     },
     {
       "check": "port-float",
@@ -2054,11 +2360,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+        "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
       },
       {
         "process": "run-2",
-        "sha256": "f0011e9dbe48baba37ad0e29c654241ecda7cecb798ed8f5d3d0aa49a38db52c"
+        "sha256": "0ec41492f73b5013e5612e84aef7a50b8a23237f38ebd8d35207334c103e5434"
       }
     ],
     "seed": null,
@@ -2072,7 +2378,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 59 pinned members of dns-aid-sig-binding/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 69 pinned members of dns-aid-sig-binding/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -2083,7 +2389,7 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 59,
+    "matched": 69,
     "require": "at-least-one",
     "selected": [
       "full-coverage-valid",
@@ -2121,6 +2427,15 @@
       "signature-base64url-non-canonical",
       "payload-nan-literal",
       "header-infinity-literal",
+      "header-overflow-1e999",
+      "payload-overflow-1e999",
+      "header-lone-surrogate",
+      "header-alg-repeated-in-capitals",
+      "payload-target-repeated-in-capitals",
+      "member-target-repeated-in-capitals",
+      "member-overflow-1e999",
+      "member-lone-surrogate",
+      "member-now-float",
       "payload-lone-surrogate",
       "payload-noncharacter",
       "exp-beyond-safe-integer",
@@ -2140,6 +2455,7 @@
       "target-absent-both-sides",
       "validity-window-inverted",
       "jwks-url-port-out-of-range",
+      "jwks-url-host-ends-in-a-number",
       "svcb1-covers-ipv4hint",
       "header-b64-false",
       "signature-high-s",

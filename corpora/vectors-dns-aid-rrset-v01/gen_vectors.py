@@ -37,7 +37,9 @@ SPECIFICATION = {
         "one protocol mcp. A conforming RRset has exactly one record per agent protocol the "
         "publisher published, and no record names no protocol or two. Any other shape, a "
         "published list that is not strings, or a member file that is not strict JSON (a name "
-        "repeated exactly or in another letter case, a NaN literal) is rrset-malformed. All "
+        "repeated exactly or under Unicode simple case folding, as Go's strings.EqualFold "
+        "compares, so the long s and the Kelvin sign fold but the sharp s is never ss; a NaN "
+        "literal) is rrset-malformed. All "
         "fixtures are synthetic."
     ),
     "sources": [

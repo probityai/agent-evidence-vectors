@@ -12,6 +12,7 @@ import (
 	"encoding/hex"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
@@ -33,7 +34,35 @@ func dnsAidRewriteMember(t *testing.T, dir, id, body string) {
 	editManifest(t, dir, func(m map[string]any) {
 		row := firstRowWhere(t, m, func(r map[string]any) bool { return r["id"] == id })
 		row["sha256"] = hex.EncodeToString(sum[:])
+		m["corpusDigest"] = dnsAidDigest(t, dir, m)
 	})
+}
+
+// dnsAidDigest recomputes a staged corpus's digest as the reader does: SHA-256 over the
+// member files' bytes, ordered by id. A rewritten member then differs from the committed
+// tree only where the test means it to.
+func dnsAidDigest(t *testing.T, dir string, m map[string]any) string {
+	t.Helper()
+	rows := vectorsOf(m)
+	files := map[string]string{}
+	ids := make([]string, 0, len(rows))
+	for _, r := range rows {
+		row, _ := r.(map[string]any)
+		id, _ := row["id"].(string)
+		file, _ := row["file"].(string)
+		files[id] = file
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	h := sha256.New()
+	for _, id := range ids {
+		body, err := os.ReadFile(filepath.Join(dir, files[id])) // #nosec G304 -- a test reading its own copy
+		if err != nil {
+			t.Fatal(err)
+		}
+		h.Write(body)
+	}
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 // dnsAidEditText replaces one span of a staged file's text: a repeated or
@@ -265,6 +294,32 @@ func TestDNSAidMemberFileKeyRepeatedInAnotherLetterCaseIsAFinding(t *testing.T) 
 	} {
 		t.Run(name, func(t *testing.T) {
 			dnsAidWantFinding(t, dnsAidMemberEdit(t, edit), "in another letter case")
+		})
+	}
+}
+
+// Ruling 3: the Python readers fold as Go's strings.EqualFold does, so the pairs their
+// tests hold (FOLD_PAIRS) read the same here: a repeat, or for ss and the sharp s, none.
+func TestDNSAidMemberFileFoldsNamesAsThePythonReadersDo(t *testing.T) {
+	for name, c := range map[string]struct {
+		first, second string
+		repeat        bool
+	}{
+		"case and Case":                       {"zcase", "zCase", true},
+		"case and the long s spelling":        {"zcase", "zca\u017fe", true},
+		"k and the Kelvin sign":               {"zk", "z\u212a", true},
+		"ss and the sharp s":                  {"zss", "z\u00df", false},
+		"the sharp s and the capital sharp s": {"z\u00df", "z\u1e9e", true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := dnsAidMemberEdit(t, func(s string) string {
+				return strings.Replace(s, "{\n", "{\n \""+c.first+"\": 1,\n \""+c.second+"\": 2,\n", 1)
+			})
+			if c.repeat {
+				dnsAidWantFinding(t, got, "in another letter case")
+			} else if len(got) > 0 {
+				t.Fatalf("want no finding, got %v", got)
+			}
 		})
 	}
 }

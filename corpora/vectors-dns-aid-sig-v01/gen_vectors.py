@@ -63,7 +63,9 @@ SPECIFICATION = {
         "beside s), a NaN or Infinity literal, a number that overflows a double (1e999, -1e999, "
         "1e400 at any depth), and a surrogate or noncharacter code point in a name or string are "
         "each refused, since a case-folding last-wins reader (a Go struct decode) and an exact "
-        "first-wins one would read two values",
+        "first-wins one would read two values. Names fold by Unicode simple case folding, one "
+        "character for one, as Go's strings.EqualFold does: case beside Case or the long s "
+        "spelling, and k beside the Kelvin sign U+212A, are repeats; ss beside the sharp s is not",
         "jsonCodes": "each text names its own reason: header-duplicate-member, "
         "header-non-finite-number and header-not-i-json for the protected header; "
         "payload-duplicate-member, payload-non-finite-number and payload-not-i-json for the "

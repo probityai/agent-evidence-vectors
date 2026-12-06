@@ -1,5 +1,5 @@
 suite: dns-aid-rrset/v1
-members: 17
+members: 18
   accept: 5
-  reject: 12
+  reject: 13
 verdict: every member behaves as MANIFEST.json declares
