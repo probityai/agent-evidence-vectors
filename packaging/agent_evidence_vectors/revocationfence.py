@@ -405,7 +405,7 @@ def _update_inputs(case: dict[str, Any], skip: Skip) -> tuple[dict[str, int], li
     """The held epochs (JSON integers, never negative) and at least one update file name."""
     held, names = case.get("held"), case.get("updates")
     if "update_inputs" in skip:
-        return dict(held), list(names)
+        return dict(case["held"]), list(case["updates"])
     if not isinstance(held, dict) or not isinstance(names, list) or not names:
         return None
     if not all(_text(s) and _count(e) for s, e in held.items()) or not all(map(_text, names)):
@@ -748,7 +748,7 @@ def _ledger_step(
 def _ledger_kind(case: dict[str, Any], skip: Skip) -> dict[str, Any]:
     requests: dict[str, list[Any]] = {}
     revoked: set[str] = set()
-    listed = case["steps"] if "ledger_inputs" in skip else case.get("steps")
+    listed: Any = case["steps"] if "ledger_inputs" in skip else case.get("steps")
     if "ledger_inputs" not in skip and (not isinstance(listed, list) or not listed):
         return dict(MALFORMED_CASE)
     try:
