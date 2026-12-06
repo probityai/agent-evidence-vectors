@@ -60,7 +60,7 @@ import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from . import a2ajcs, strictb64, strictjson
 from .delegationlifecycle import parse_time
@@ -253,6 +253,10 @@ def verified_record(evidence: Any, issuer_keys: dict[str, str]) -> dict[str, Any
 # ---------------------------------------------------------------------------
 
 
+# The terms a verified record yields: limit, currency, expiry, merchants.
+_Terms = tuple[int, str, int, list[tuple[str, str]]]
+
+
 def _mandate_failure(case: Case, skip: frozenset[str]) -> str | None:
     mandate = case.mandate
     if mandate is None:
@@ -264,15 +268,17 @@ def _mandate_failure(case: Case, skip: frozenset[str]) -> str | None:
         evidence = entry.get("evidence") if resolved and isinstance(entry, dict) else None
     record = verified_record(evidence, case.issuer_keys) if evidence is not None else None
     terms = _terms(record) if record is not None else None
+    # A check below runs only after the loop has seen that its input exists.
+    known, held = cast("dict[str, Any]", record), cast(_Terms, terms)
     failures: dict[str, Callable[[], bool]] = {
         "card_mandate_unsupported": lambda: mandate["type"] not in case.mandate_types,
         UNAVAILABLE: lambda: evidence is None,
         "card_mandate_invalid": lambda: record is None,
-        "card_mandate_digest_mismatch": lambda: record_digest(record) != mandate["digest"],
-        "card_mandate_merchant_mismatch": lambda: (case.psp, case.pay_to) not in terms[3],
-        "card_mandate_exceeded": lambda: (terms[1] != case.asset
-                                          or over_limit(case.amount, terms[0])),
-        "card_mandate_expired": lambda: at_or_after(case.authorize_at, terms[2]),
+        "card_mandate_digest_mismatch": lambda: record_digest(known) != mandate["digest"],
+        "card_mandate_merchant_mismatch": lambda: (case.psp, case.pay_to) not in held[3],
+        "card_mandate_exceeded": lambda: (held[1] != case.asset
+                                          or over_limit(case.amount, held[0])),
+        "card_mandate_expired": lambda: at_or_after(case.authorize_at, held[2]),
     }
     for name in MANDATE_CHECKS:
         if name in skip:
