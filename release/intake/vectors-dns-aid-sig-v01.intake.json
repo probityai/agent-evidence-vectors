@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-dns-aid-sig-v01/check_vectors.py",
       "serialization": "bytes",
-      "sha256": "0de73a7a50b5b35550024a901b4c2d0e8cbfef994885981d0cada4a5198de82b"
+      "sha256": "a14c70790c9bf6972fade2836d66bfdc014dd45d662492740e89b1bde3c80b4a"
     },
     {
       "consumed": "unconsumed",
@@ -206,7 +206,7 @@
       },
       "path": "corpora/vectors-dns-aid-sig-v01/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "c10b028b7d05be13b892a989337e5719e29eec21d4d0bddc6f5b3ba0b97992e5"
+      "sha256": "535ac49dcbdec4091689a054ad01a81db05ed875cb3205d35e9fd44027556e27"
     }
   ],
   "boundary": {
@@ -1107,7 +1107,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "ca9c867a2180070f903a643377eee3613a1b1a5843ee45052b9a72768ec12998"
+    "sha256": "8c71e0123ea79b7bde46fadf36aefc97d49ef01cd6ba4c3e0a72d2bcdf05ba36"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

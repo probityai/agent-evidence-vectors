@@ -68,7 +68,7 @@
       },
       "path": "corpora/vectors-dns-aid-rrset-v01/check_vectors.py",
       "serialization": "bytes",
-      "sha256": "9a3d31a2067aafafcb98072218df0493251d19c3f34e338e4bb8f3a492b3a9c9"
+      "sha256": "77ad3cf37af0b024e8548c8cd4e3e830a3066049fd9d195450640e73a83f92c0"
     },
     {
       "consumed": "unconsumed",
@@ -630,7 +630,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "dc72bbf4d8d52fe2d7e6b1a91539a3edf0356f7fb0ff2e70ea7d50816f7970cc"
+    "sha256": "047cd6e76ec436684cacf632405dcd159ebcaa439c5bae19d4cc9931219390e4"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
