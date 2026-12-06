@@ -174,7 +174,11 @@
       {
         "path": "pyproject.toml",
         "serialization": "bytes",
+<<<<<<< HEAD
         "sha256": "15ec537160e56d2cfbb7398195d1d2929dea5702d67533649e2515355fe0d455"
+=======
+        "sha256": "d4c8d0951f9ee729be4869e47f306b6ab1ef94a5415454349ccfa6dfc0fc2377"
+>>>>>>> refs/pr-batch/762
       },
       {
         "path": "uv.lock",

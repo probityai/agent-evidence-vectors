@@ -49,6 +49,7 @@ body:
         - "corpora/vectors-key-revocation-list/"
         - "corpora/vectors-revocation-fence/"
         - "corpora/vectors-authority-epoch-fence/"
+        - "corpora/vectors-model-preservation/"
         - "corpora/vectors-open-weight-art53/"
         - "corpora/vectors-receipt-chain-end/"
         - "corpora/vectors-identity-binding/"
