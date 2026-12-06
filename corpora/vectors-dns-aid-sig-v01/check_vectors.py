@@ -334,9 +334,9 @@ def check_zone(case: dict[str, Any], record: dict[str, Any]) -> None:
 
 
 def check_jwks_url(case: dict[str, Any], record: dict[str, Any]) -> None:
-    url, zone = case.get("jwks_url"), record.get("zone")
-    if url is None:
+    if "jwks_url" not in case:  # absent: the key set came by another route; null is no URL
         return
+    url, zone = case["jwks_url"], record.get("zone")
     shape = JWKS_URL.match(url) if isinstance(url, str) else None
     host = None
     if shape and int(shape.group(2) or 443) <= 65535 and not ends_in_a_number(shape.group(1)):
@@ -490,14 +490,21 @@ def check_coverage(body: dict[str, Any]) -> None:
 
 
 def check_member(case: Any) -> None:
-    """The member's own shape: a record, a key set, a check time that is a JSON integer
-    (True is not 1, 1790000000.5 is no instant) and a key authority that is an object."""
+    """The member's own shape: a record object naming its owner name (fqdn) as a string, a
+    key set object with its required keys member (RFC 7517 section 5), a check time that is
+    a JSON integer (True is not 1, 1790000000.5 is no instant) and a key authority that is
+    an object. A keys member of the wrong type is a key set with no usable key."""
+    record = case.get("record") if isinstance(case, dict) else None
+    key_set = case.get("jwks") if isinstance(case, dict) else None
     if not (
-        isinstance(case, dict)
-        and isinstance(case.get("record"), dict)
-        and isinstance(case.get("jwks"), dict)
+        isinstance(record, dict)
+        and isinstance(record.get("fqdn"), str)
+        and isinstance(key_set, dict)
+        and "keys" in key_set
     ):
-        raise Finding("member-malformed", "the member is not a record, a JWS and a key set")
+        raise Finding(
+            "member-malformed", "the member is not a record naming its fqdn and a key set with keys"
+        )
     if not is_int(case.get("now")):
         raise Finding("member-malformed", f"now {case.get('now')!r} is not a JSON integer")
     if not isinstance(case.get("key_authority", {}), dict | None):

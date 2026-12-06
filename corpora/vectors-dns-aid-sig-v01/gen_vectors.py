@@ -57,9 +57,24 @@ SPECIFICATION = {
         "fingerprint) ties the key set to the owner of the zone. All fixtures are synthetic."
     ),
     "profile": {
-        "payload": "I-JSON (RFC 7493): a duplicate member name, a NaN or Infinity literal, and a "
-        "surrogate or noncharacter code point in a name or string are refused; the member file "
-        "itself is I-JSON too",
+        "payload": "I-JSON (RFC 7493), and so are the protected header and the member file "
+        "itself: one reader reads all three. A member name given twice in one object, exactly or "
+        "under Unicode case folding (ALG beside alg, Target beside target, the long s U+017F "
+        "beside s), a NaN or Infinity literal, a number that overflows a double (1e999, -1e999, "
+        "1e400 at any depth), and a surrogate or noncharacter code point in a name or string are "
+        "each refused, since a case-folding last-wins reader (a Go struct decode) and an exact "
+        "first-wins one would read two values",
+        "jsonCodes": "each text names its own reason: header-duplicate-member, "
+        "header-non-finite-number and header-not-i-json for the protected header; "
+        "payload-duplicate-member, payload-non-finite-number and payload-not-i-json for the "
+        "payload; member-duplicate-member, member-non-finite-number and member-not-i-json for the "
+        "member file. A header that is not base64url, JSON or an object is jws-malformed, a "
+        "payload that is not a JSON object payload-not-object, and a member file that is not "
+        "JSON, or lacks a record and key set object, member-malformed",
+        "member": "now, the check time, is a JSON integer within I-JSON's exact range (true, "
+        "1790000000.5 and 2^53 are not), record is an object naming its fqdn as a string, jwks "
+        "is an object with a keys member (RFC 7517 section 5) and key_authority, when present, "
+        "is an object; any other shape is member-malformed",
         "integers": "port, iat and exp are JSON integers from -(2^53-1) to 2^53-1 (RFC 7493 "
         "section 2.2); 443.0 is not 443; port is 0 to 65535",
         "names": "fqdn, target and zone compare by ASCII case only (RFC 4343) with one optional "
@@ -71,8 +86,10 @@ SPECIFICATION = {
         "window": "exp after iat; a window whose exp is at or before its iat is refused",
         "crit": "a crit header is refused (RFC 7515 section 4.1.11): this profile defines no "
         "extension",
-        "b64": "a b64 header is refused, with or without crit (RFC 7797): the payload is always "
-        "base64url",
+        "kid": "a kid header, when present, is a string (RFC 7515 section 4.1.4), else "
+        "jws-malformed; it is a hint, so a kid naming no usable key falls back to every usable key",
+        "b64": "a b64 header is refused as b64-refused, with or without crit (RFC 7797): the "
+        "payload is always base64url",
         "signature": "r and s as 32 octets each; a high-s signature verifies (RFC 7518 does not "
         "require low s)",
         "base64url": "the strict alphabet without padding, and the canonical encoding only",
@@ -80,7 +97,10 @@ SPECIFICATION = {
         "the record's proto when that member is present (an empty proto names nothing), else with "
         "its alpn",
         "jwksHost": "https://dns-aid.<zone> or https://<zone>, with an optional port from 0 to "
-        "65535, path and query and no userinfo, backslash, percent-encoded host or fragment",
+        "65535, path and query and no userinfo, backslash, percent-encoded host or fragment; a "
+        "host whose last label is all digits or 0x and hex digits (0x7f.0.0.1, example.1) is "
+        "refused, since a WHATWG URL parser reads it as an IPv4 address; a jwks_url that is "
+        "present is read, so null or any other non-string is refused",
     },
     "sources": [
         "RFC 7515 JSON Web Signature, sections 2, 4.1.11 and 7.1",
@@ -103,16 +123,24 @@ SPECIFICATION = {
 #: The reason code a reader reports for each way a member fails, and the decision it
 #: implies. cannot-tell is never agrees: it is invalid on the rail.
 CODES: dict[str, str] = {
+    "member-malformed": "contradicted",
+    "member-duplicate-member": "contradicted",
+    "member-non-finite-number": "contradicted",
+    "member-not-i-json": "contradicted",
     "jws-malformed": "contradicted",
     "base64url-non-canonical": "contradicted",
     "header-duplicate-member": "contradicted",
+    "header-non-finite-number": "contradicted",
+    "header-not-i-json": "contradicted",
     "crit-refused": "contradicted",
+    "b64-refused": "contradicted",
     "alg-not-es256": "contradicted",
     "signature-length": "contradicted",
     "signature-invalid": "contradicted",
     "key-unusable": "cannot-tell",
     "payload-not-object": "contradicted",
     "payload-duplicate-member": "contradicted",
+    "payload-non-finite-number": "contradicted",
     "payload-integer-required": "contradicted",
     "payload-not-i-json": "contradicted",
     "validity-window-inverted": "contradicted",
@@ -126,6 +154,49 @@ CODES: dict[str, str] = {
     "key-set-not-pinned": "contradicted",
     "iat-in-future": "cannot-tell",
     "svcb-claim-absent": "cannot-tell",
+}
+
+#: What each code says, for the corpus README (the code table a reader implements).
+MEANING: dict[str, str] = {
+    "member-malformed": "the member file is not JSON, or its record, key set, check time or key "
+    "authority has the wrong shape (now is a JSON integer)",
+    "member-duplicate-member": "the member file names one member twice in an object, exactly or "
+    "under Unicode case folding",
+    "member-non-finite-number": "the member file holds NaN, Infinity or a number that overflows "
+    "a double",
+    "member-not-i-json": "the member file holds a surrogate or noncharacter code point",
+    "jws-malformed": "not a compact JWS of three parts, a header that is not base64url JSON "
+    "object, or a kid that is not a string",
+    "base64url-non-canonical": "a segment sets the unused low bits of its last character",
+    "header-duplicate-member": "the protected header names one member twice, exactly or under "
+    "case folding",
+    "header-non-finite-number": "the protected header holds NaN, Infinity or an overflowing number",
+    "header-not-i-json": "the protected header holds a surrogate or noncharacter code point",
+    "crit-refused": "the header carries crit (RFC 7515 section 4.1.11)",
+    "b64-refused": "the header carries b64 (RFC 7797)",
+    "alg-not-es256": "alg is not ES256",
+    "signature-length": "the signature is not 64 octets",
+    "signature-invalid": "the signature verifies under no usable key",
+    "key-unusable": "the key set holds no usable EC P-256 key for ES256",
+    "payload-not-object": "the signed payload is not a JSON object",
+    "payload-duplicate-member": "the signed payload names one member twice, exactly or under "
+    "case folding",
+    "payload-non-finite-number": "the signed payload holds NaN, Infinity or an overflowing number",
+    "payload-integer-required": "port, iat or exp is not an exact JSON integer, or port is past "
+    "65535",
+    "payload-not-i-json": "the signed payload holds a surrogate or noncharacter code point",
+    "validity-window-inverted": "exp is at or before iat",
+    "expired": "exp is at or before the check time",
+    "endpoint-mismatch": "the signed fqdn, target, port or protocol differs from the served record",
+    "svcb1-digest-mismatch": "the signed svcb1 digest differs from the served params",
+    "zone-absent": "the record names no publishing zone that contains its fqdn",
+    "jwks-host-not-zone": "the JWKS URL is not https on dns-aid.<zone> or <zone> in the admitted "
+    "shape",
+    "key-authority-absent": "no key authority ties the key set to the zone owner",
+    "key-authority-kind-unread": "the key authority is of a kind this profile does not read",
+    "key-set-not-pinned": "the key set's fingerprint differs from the pin",
+    "iat-in-future": "iat is past the check time plus 300 seconds",
+    "svcb-claim-absent": "the payload carries no svcb digest, so the params are not attested",
 }
 
 
@@ -390,13 +461,13 @@ def _rsa_only() -> dict[str, Any]:
             }
         ]
     }
-    return case
+    return _pinned(case)
 
 
 def _no_zone() -> dict[str, Any]:
     rec = copy.deepcopy(RECORD)
     del rec["zone"]
-    return member(rec, _good())
+    return member(rec, _good(), url=None)  # no URL either: a URL is read against the zone
 
 
 def _payload_tail(extra: bytes) -> dict[str, Any]:
@@ -421,6 +492,13 @@ def _x_33_bytes() -> dict[str, Any]:
     case = member(RECORD, _good())
     key = case["jwks"]["keys"][0]
     key["x"] = b64u(b"\x00" + base64.urlsafe_b64decode(key["x"] + "="))
+    return _pinned(case)
+
+
+def _pinned(case: dict[str, Any]) -> dict[str, Any]:
+    """The case with its pin recomputed over the key set it carries: its one defect stays the
+    key, never the pin."""
+    case["key_authority"] = {"jwks_fingerprint": jwks_fingerprint(case["jwks"]), "kind": "pin"}
     return case
 
 
@@ -454,7 +532,21 @@ TEXT_EDITS = {
         '  "target": "chat.example.com",\n',
         '  "target": "evil.example.net",\n',
     ),
+    "member-target-repeated-in-capitals": (
+        '  "zone": "example.com"\n',
+        '  "Target": "evil.example.net",\n',
+    ),
+    "member-overflow-1e999": ('  "target": "chat.example.com",\n', '  "z": 1e999,\n'),
+    "member-lone-surrogate": ('  "target": "chat.example.com",\n', '  "z": "\\ud800",\n'),
 }
+
+
+def _numeric_zone() -> dict[str, Any]:
+    rec = with_record(
+        RECORD_NO_REALM, fqdn="chat.0x7f.0.0.1", target="chat.0x7f.0.0.1", zone="0x7f.0.0.1"
+    )
+    url = "https://0x7f.0.0.1/.well-known/dns-aid-jwks.json"
+    return member(rec, compact("owner", cjson(payload(rec))), url=url)
 
 
 def _dawn_shape() -> dict[str, Any]:
@@ -479,7 +571,7 @@ MEMBERS: tuple[tuple[str, Build, list[str], str], ...] = (
     (
         "param-tamper-cap-sha256",
         lambda: member(
-            with_record(RECORD, params={"cap-sha256": "AAAA" + PARAMS_FULL["cap-sha256"][4:]}),
+            with_record(RECORD, params={"cap-sha256": "AAAA" + str(PARAMS_FULL["cap-sha256"])[4:]}),
             _good(),
         ),
         ["svcb1-digest-mismatch"],
@@ -556,13 +648,12 @@ MEMBERS: tuple[tuple[str, Build, list[str], str], ...] = (
         "foreign-key-wrong-host",
         lambda: member(
             RECORD_NO_REALM,
-            compact("attacker", cjson(payload(RECORD_NO_REALM))),
-            "attacker",
+            compact("owner", cjson(payload(RECORD_NO_REALM))),
             url="https://dns-aid.attacker.example/.well-known/dns-aid-jwks.json",
-            authority=None,
         ),
         ["jwks-host-not-zone"],
-        "the key set was fetched from a host that is neither dns-aid.<zone> nor the zone",
+        "the pinned owner key set, said to be fetched from a host that is neither dns-aid.<zone> "
+        "nor the zone",
     ),
     (
         "foreign-key-pinned-owner",
@@ -605,7 +696,7 @@ MEMBERS: tuple[tuple[str, Build, list[str], str], ...] = (
     ),
     (
         "malformed-header-base64url",
-        lambda: member(RECORD_NO_REALM, "a." + _split(_good())[1] + ".AAAA"),
+        lambda: member(RECORD, "a." + ".".join(_split(_good())[1:])),
         ["jws-malformed"],
         "the header segment is not decodable base64url: contradicted, never a crash",
     ),
@@ -669,7 +760,8 @@ MEMBERS: tuple[tuple[str, Build, list[str], str], ...] = (
         "record-without-zone",
         _no_zone,
         ["zone-absent"],
-        "the served record names no publishing zone, so no key authority can be looked up for it",
+        "the served record names no publishing zone (and carries no JWKS URL to read against "
+        "one), so no key authority can be looked up for it",
     ),
     (
         "key-authority-dnssec-chain",
@@ -687,15 +779,73 @@ MEMBERS: tuple[tuple[str, Build, list[str], str], ...] = (
     (
         "payload-nan-literal",
         lambda: _payload_tail(b',"z":NaN'),
-        ["payload-not-object"],
+        ["payload-non-finite-number"],
         "the signed payload holds a NaN literal, which is not JSON though a lenient parser "
         "reads it",
     ),
     (
         "header-infinity-literal",
         lambda: _raw_header(b'{"alg":"ES256","kid":"k1","typ":"JWT","x":-Infinity}'),
-        ["jws-malformed"],
+        ["header-non-finite-number"],
         "the protected header holds a -Infinity literal, which is not JSON",
+    ),
+    (
+        "header-overflow-1e999",
+        lambda: _raw_header(b'{"alg":"ES256","kid":"k1","typ":"JWT","z":1e999}'),
+        ["header-non-finite-number"],
+        "the protected header holds 1e999, which overflows a double to Infinity",
+    ),
+    (
+        "payload-overflow-1e999",
+        lambda: _payload_tail(b',"z":1e999'),
+        ["payload-non-finite-number"],
+        "the signed payload holds 1e999, which overflows a double to Infinity",
+    ),
+    (
+        "header-lone-surrogate",
+        lambda: _raw_header(b'{"alg":"ES256","kid":"k1","typ":"JWT","z":"\\ud800"}'),
+        ["header-not-i-json"],
+        "the protected header holds a lone surrogate escape, which RFC 7493 section 2.1 forbids",
+    ),
+    (
+        "header-alg-repeated-in-capitals",
+        lambda: _raw_header(b'{"alg":"ES256","ALG":"none","kid":"k1","typ":"JWT"}'),
+        ["header-duplicate-member"],
+        "the header names alg and ALG; a case-folding last-wins reader reads alg none",
+    ),
+    (
+        "payload-target-repeated-in-capitals",
+        lambda: _payload_tail(b',"Target":"evil.example.net"'),
+        ["payload-duplicate-member"],
+        "the signed payload names target and Target; a case-folding last-wins reader binds "
+        "evil.example.net",
+    ),
+    (
+        "member-target-repeated-in-capitals",
+        lambda: member(RECORD, _good()),
+        ["member-duplicate-member"],
+        "the member file's record names target and Target; a case-folding last-wins reader "
+        "serves evil.example.net",
+    ),
+    (
+        "member-overflow-1e999",
+        lambda: member(RECORD, _good()),
+        ["member-non-finite-number"],
+        "the member file's record holds 1e999, which overflows a double to Infinity",
+    ),
+    (
+        "member-lone-surrogate",
+        lambda: member(RECORD, _good()),
+        ["member-not-i-json"],
+        "the member file's record holds a lone surrogate escape, which RFC 7493 section 2.1 "
+        "forbids",
+    ),
+    (
+        "member-now-float",
+        lambda: {**member(RECORD, _good()), "now": NOW + 0.5},
+        ["member-malformed"],
+        "the check time is 1790000000.5, which is no JSON integer and so no instant this "
+        "profile reads",
     ),
     (
         "payload-lone-surrogate",
@@ -837,6 +987,12 @@ MEMBERS: tuple[tuple[str, Build, list[str], str], ...] = (
         "the JWKS URL names port 99999, which no client can connect to",
     ),
     (
+        "jwks-url-host-ends-in-a-number",
+        _numeric_zone,
+        ["jwks-host-not-zone"],
+        "zone 0x7f.0.0.1 with its JWKS URL on that host: a WHATWG parser fetches it from 127.0.0.1",
+    ),
+    (
         "svcb1-covers-ipv4hint",
         lambda: member(with_record(RECORD, params={"ipv4hint": "192.0.2.66"}), _good()),
         ["svcb1-digest-mismatch"],
@@ -846,7 +1002,7 @@ MEMBERS: tuple[tuple[str, Build, list[str], str], ...] = (
     (
         "header-b64-false",
         lambda: _raw_header(b'{"alg":"ES256","b64":false,"kid":"k1","typ":"JWT"}'),
-        ["jws-malformed"],
+        ["b64-refused"],
         "b64 false without crit: an RFC 7797 reader signs the raw payload, a base64url reader "
         "the encoded one",
     ),
@@ -867,7 +1023,7 @@ MEMBERS: tuple[tuple[str, Build, list[str], str], ...] = (
     (
         "member-duplicate-target",
         lambda: member(RECORD, _good()),
-        ["jws-malformed"],
+        ["member-duplicate-member"],
         "the member file names the record's target twice; a first-wins reader serves "
         "evil.example.net",
     ),
@@ -940,8 +1096,50 @@ def _index(entries: list[dict[str, Any]], digest: str) -> bytes:
     return ("\n".join(lines) + "\n").encode()
 
 
+BADGE = (
+    "[![Checked with Probity](https://img.shields.io/badge/checked-with_Probity-blue?style=fl"
+    "at-square&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAkFB"
+    "MVEX8%2B%2Bzr5NPgyrfKyLnSq5Wzo4tWltqRkZI2kPU1kvk1j%2FMwkPgzjfI2jO80jO40jO3MdWOZc1SLblN1a"
+    "FxxXFJzVDY2i%2B40i%2B00i%2Bw0i%2Bs0ius1iOZAapwugNYtdbUqaq0qV4tkRzJXOB47Oz43JRkjNEYiHBwlF"
+    "xIfFxMcEg0XEQ0WEAwXDAUWCAEOCQcJAgCa503RAAAB3klEQVR42rWT2ZacIBCGceHYoN240SK2Crig4vL%2Bbxf"
+    "szJyZTmaSm6S4rI9a%2FwK3vxj41wDj5E9AwS%2Foxjn7DmARqgVHCBHyJcBxJeZtEG2Nv4hAGEPXYVumddvWAbF"
+    "fgJJECDfDukxa63ldmw%2FiCTCEK%2BteFzNbQI%2BbQPwzwKJGjNO2LMacxNqK1wgcNfO2mqfbHMs8NEkeXT8Aj"
+    "urRTKfbMlqOa5vFyc8cZclu4PSvWptlPlOMeb4PsQu78MoYQWFIwKUet0nPZl%2FMki1H3x%2FKd1PVhhdkS2tDg"
+    "M7m9bR3XX8EXtYde59SSVVXNx2NMwuIbbGl74HUu%2BcFXrArSpXqlVSpGz8sUG%2FjoCej1RHA6ZAgl1SmUvVUQ"
+    "jduEGDIdt0MxuwjCHYNAZSwT1IbhaZ%2BFt7BrUAXbguxnx3gZ9AJVJLal0hKaYv4OShGbu249Z4F4jhQ1PcpTUY"
+    "LDBF5WxZB9dBB14O%2Bm6eu48QQpjBXIizf113iS9sF0LYxZMD1PODbVvtznu96sGOrWyFEiwQEwHNcC8gaF58Ux"
+    "fG1qiqMqzx2AACJ0i0qXyRXEIwjwnD1SBOYdKJ%2B7vxF1eRUaxGF9ePRVgiX3xxOccdhiK5v6v%2Fysgp2Z%2BR"
+    "%2F3ebv9gP5RU8tSdZhDwAAAABJRU5ErkJggg%3D%3D)](https://github.com/probityai/probity)"
+)
+
+
+def _readme() -> bytes:
+    if set(MEANING) != set(CODES):
+        raise ValueError(f"MEANING and CODES differ: {set(MEANING) ^ set(CODES)}")
+    lines = [
+        "# DNS-AID sig binding vectors",
+        "",
+        BADGE,
+        "",
+        "Generated by `gen_vectors.py`. Do not edit: every regeneration rewrites it.",
+        "",
+        f"Suite: `{SUITE}`. The profile, its scope and its sources are in MANIFEST.json under "
+        "`specification`; [INDEX.md](INDEX.md) lists every member. `check_vectors.py` is the "
+        "reader that judges each member, and `gen_vectors_independent.py` writes the same member "
+        "files with code of its own.",
+        "",
+        "A reader reports one code per member. Each code, the decision it implies (agrees is "
+        "valid on the rail; contradicted and cannot-tell are invalid) and what it says:",
+        "",
+        "| code | decision | meaning |",
+        "| --- | --- | --- |",
+    ]
+    lines += [f"| `{code}` | {CODES[code]} | {MEANING[code]} |" for code in CODES]
+    return ("\n".join(lines) + "\n").encode()
+
+
 def generate(root: Path = ROOT) -> dict[str, Any]:
-    """Write every member, the manifest and the index."""
+    """Write every member, the manifest, the index and the README."""
     files = members()
     (root / "cases").mkdir(parents=True, exist_ok=True)
     for stale in (root / "cases").glob("*.json"):
@@ -979,6 +1177,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
     }
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     (root / "INDEX.md").write_bytes(_index(entries, digest))
+    (root / "README.md").write_bytes(_readme())
     return manifest
 
 

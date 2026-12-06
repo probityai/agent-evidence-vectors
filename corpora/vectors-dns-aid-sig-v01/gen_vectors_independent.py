@@ -106,6 +106,8 @@ def scalar(v: Any) -> str:
         return "false"
     if isinstance(v, int):
         return str(v)
+    if isinstance(v, float):
+        return repr(v)  # the shortest text that reads back as the same double
     raise TypeError(type(v))
 
 
@@ -299,6 +301,12 @@ def jwk_case(sig: str, **changes: Any) -> dict[str, Any]:
     return out
 
 
+def pinned(out: dict[str, Any]) -> dict[str, Any]:
+    """The pin recomputed over the key set the member carries."""
+    out["key_authority"] = {"jwks_fingerprint": fingerprint(out["jwks"]), "kind": "pin"}
+    return out
+
+
 def with_malformed_first_key() -> dict[str, Any]:
     out = case(REC, jws("owner", compact(body(REC)), {"alg": "ES256", "typ": "JWT"}))
     out["jwks"]["keys"].insert(
@@ -313,7 +321,13 @@ EDITS = {
     "member-duplicate-target": (
         '  "target": "chat.example.com",\n',
         '  "target": "evil.example.net",\n',
-    )
+    ),
+    "member-target-repeated-in-capitals": (
+        '  "zone": "example.com"\n',
+        '  "Target": "evil.example.net",\n',
+    ),
+    "member-overflow-1e999": ('  "target": "chat.example.com",\n', '  "z": 1e999,\n'),
+    "member-lone-surrogate": ('  "target": "chat.example.com",\n', '  "z": "\\ud800",\n'),
 }
 
 
@@ -327,6 +341,7 @@ def table() -> dict[str, dict[str, Any]]:
     floated = compact(body(REC)).replace('"port":443', '"port":443.0')
     nopre = dict(body(REC), svcb=digest(FULL, prefix=""))
     high_s = (N - int.from_bytes(dec(s)[32:], "big")).to_bytes(32, "big")
+    numeric = dict(REC2, fqdn="chat.0x7f.0.0.1", target="chat.0x7f.0.0.1", zone="0x7f.0.0.1")
     return {
         "full-coverage-valid": case(REC, good),
         "endpoint-only": case(REC, jws("owner", compact(body(REC, svcb=False)))),
@@ -352,10 +367,8 @@ def table() -> dict[str, dict[str, Any]]:
         ),
         "foreign-key-wrong-host": case(
             REC2,
-            jws("attacker", compact(body(REC2))),
-            "attacker",
-            "https://dns-aid.attacker.example/.well-known/dns-aid-jwks.json",
-            None,
+            jws("owner", compact(body(REC2))),
+            url="https://dns-aid.attacker.example/.well-known/dns-aid-jwks.json",
         ),
         "foreign-key-pinned-owner": case(REC2, jws("attacker", compact(body(REC2))), "attacker"),
         "owner-key-pinned-control": case(REC2, jws("owner", compact(body(REC2)))),
@@ -372,7 +385,7 @@ def table() -> dict[str, dict[str, Any]]:
         "proto-field-agent-protocol": case(
             served(REC2, alpn="h2,h3", proto="a2a"), jws("owner", compact(body(REC2, alpn="a2a")))
         ),
-        "malformed-header-base64url": case(REC2, "a." + p + ".AAAA"),
+        "malformed-header-base64url": case(REC, f"a.{p}.{s}"),
         "realm-empty-injected": case(
             served(REC2, params={"realm": ""}), jws("owner", compact(body(REC2)))
         ),
@@ -391,7 +404,7 @@ def table() -> dict[str, dict[str, Any]]:
             REC, raw_header('{"alg":"none","alg":"ES256","kid":"k1","typ":"JWT"}')
         ),
         "signature-truncated": case(REC, f"{h}.{p}.{enc(dec(s)[:63])}"),
-        "key-set-without-ec-key": dict(
+        "key-set-without-ec-key": pinned(dict(
             case(REC, good),
             jwks={
                 "keys": [
@@ -403,9 +416,11 @@ def table() -> dict[str, dict[str, Any]]:
                     }
                 ]
             },
-        ),
+        )),
         "payload-array": case(REC, jws("owner", '["_chat._a2a._agents.example.com"]')),
-        "record-without-zone": case({k: v for k, v in REC.items() if k != "zone"}, good),
+        "record-without-zone": case(
+            {k: v for k, v in REC.items() if k != "zone"}, good, url=None
+        ),
         "key-authority-dnssec-chain": dict(
             case(REC, good, authority=None), key_authority={"kind": "dnssec-chain"}
         ),
@@ -442,7 +457,9 @@ def table() -> dict[str, dict[str, Any]]:
         "jwk-use-enc": jwk_case(good, use="enc"),
         "jwk-key-ops-derive": jwk_case(good, key_ops=["deriveBits"]),
         "jwk-alg-es384": jwk_case(good, alg="ES384"),
-        "jwk-x-33-bytes": jwk_case(good, x=enc(b"\x00" + dec(key_set("owner")["keys"][0]["x"]))),
+        "jwk-x-33-bytes": pinned(
+            jwk_case(good, x=enc(b"\x00" + dec(key_set("owner")["keys"][0]["x"])))
+        ),
         "jwk-set-skips-malformed-key": with_malformed_first_key(),
         "record-proto-empty": case(served(REC, proto=""), good),
         "target-absent-both-sides": case(
@@ -466,6 +483,26 @@ def table() -> dict[str, dict[str, Any]]:
             served(REC, port=True), jws("owner", compact(body(dict(REC, port=1))))
         ),
         "member-duplicate-target": case(REC, good),
+        "header-overflow-1e999": case(
+            REC, raw_header('{"alg":"ES256","kid":"k1","typ":"JWT","z":1e999}')
+        ),
+        "payload-overflow-1e999": case(REC, tail(',"z":1e999')),
+        "header-lone-surrogate": case(
+            REC, raw_header('{"alg":"ES256","kid":"k1","typ":"JWT","z":"\\ud800"}')
+        ),
+        "header-alg-repeated-in-capitals": case(
+            REC, raw_header('{"alg":"ES256","ALG":"none","kid":"k1","typ":"JWT"}')
+        ),
+        "payload-target-repeated-in-capitals": case(REC, tail(',"Target":"evil.example.net"')),
+        "member-target-repeated-in-capitals": case(REC, good),
+        "member-overflow-1e999": case(REC, good),
+        "member-lone-surrogate": case(REC, good),
+        "member-now-float": dict(case(REC, good), now=NOW + 0.5),
+        "jwks-url-host-ends-in-a-number": case(
+            numeric,
+            jws("owner", compact(body(numeric))),
+            url="https://0x7f.0.0.1/.well-known/dns-aid-jwks.json",
+        ),
     }
 
 
