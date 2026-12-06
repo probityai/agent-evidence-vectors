@@ -61,11 +61,15 @@ SPECIFICATION = {
         "itself: one reader reads all three. A member name given twice in one object, exactly or "
         "under Unicode case folding (ALG beside alg, Target beside target, the long s U+017F "
         "beside s), a NaN or Infinity literal, a number that overflows a double (1e999, -1e999, "
-        "1e400 at any depth), and a surrogate or noncharacter code point in a name or string are "
+        "1e400 at any depth, and an integer literal no double holds, such as 1 and 400 zeros), "
+        "and a surrogate or noncharacter code point in a name or string are "
         "each refused, since a case-folding last-wins reader (a Go struct decode) and an exact "
         "first-wins one would read two values. Names fold by Unicode simple case folding, one "
         "character for one, as Go's strings.EqualFold does: case beside Case or the long s "
-        "spelling, and k beside the Kelvin sign U+212A, are repeats; ss beside the sharp s is not",
+        "spelling, k beside the Kelvin sign U+212A, the sharp s beside the capital sharp s U+1E9E "
+        "and sigma beside final sigma, are repeats; ss beside the sharp s is not, nor fi beside "
+        "U+FB01 or i beside U+0130 or U+0131. The fold is read from one table written from "
+        "Go's unicode.SimpleFold (Unicode 15.0.0), never from a reader's own Unicode tables",
         "jsonCodes": "each text names its own reason: header-duplicate-member, "
         "header-non-finite-number and header-not-i-json for the protected header; "
         "payload-duplicate-member, payload-non-finite-number and payload-not-i-json for the "
@@ -76,7 +80,7 @@ SPECIFICATION = {
         "member": "now, the check time, is a JSON integer within I-JSON's exact range (true, "
         "1790000000.5 and 2^53 are not), record is an object naming its fqdn as a string, jwks "
         "is an object with a keys member (RFC 7517 section 5) and key_authority, when present, "
-        "is an object; any other shape is member-malformed",
+        "is an object (a present null is not); any other shape is member-malformed",
         "integers": "port, iat and exp are JSON integers from -(2^53-1) to 2^53-1 (RFC 7493 "
         "section 2.2); 443.0 is not 443; port is 0 to 65535",
         "names": "fqdn, target and zone compare by ASCII case only (RFC 4343) with one optional "
@@ -97,7 +101,7 @@ SPECIFICATION = {
         "base64url": "the strict alphabet without padding, and the canonical encoding only",
         "protocol": "the payload's fqdn, target and alpn are strings; its alpn is compared with "
         "the record's proto when that member is present (an empty proto names nothing), else with "
-        "its alpn",
+        "its alpn; an empty fqdn, target or protocol never binds, on either side",
         "jwksHost": "https://dns-aid.<zone> or https://<zone>, with an optional port from 0 to "
         "65535, path and query and no userinfo, backslash, percent-encoded host or fragment; a "
         "host whose last label is all digits or 0x and hex digits (0x7f.0.0.1, example.1) is "
@@ -157,6 +161,8 @@ CODES: dict[str, str] = {
     "iat-in-future": "cannot-tell",
     "svcb-claim-absent": "cannot-tell",
 }
+
+SPECIFICATION["profile"]["codes"] = "a reader returns one of these codes: " + ", ".join(CODES)
 
 #: What each code says, for the corpus README (the code table a reader implements).
 MEANING: dict[str, str] = {

@@ -30,7 +30,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "packaging"))
-from agent_evidence_vectors import strictjson  # noqa: E402
+from agent_evidence_vectors import simplefold, strictjson  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 SKEW = 300
@@ -85,28 +85,10 @@ def ub64(text: Any, what: str) -> bytes:
     return raw
 
 
-def not_scalar_text(text: str) -> bool:
-    """RFC 7493 section 2.1: a surrogate or a noncharacter code point is not I-JSON text."""
-    return any(
-        0xD800 <= (o := ord(ch)) <= 0xDFFF or 0xFDD0 <= o <= 0xFDEF or (o & 0xFFFE) == 0xFFFE
-        for ch in text
-    )
-
-
-def scalar_text_throughout(value: Any) -> bool:
-    """Every member name and every string in value is I-JSON text."""
-    stack = [value]
-    while stack:
-        item = stack.pop()
-        if isinstance(item, dict):
-            if any(not_scalar_text(k) for k in item):
-                return False
-            stack.extend(item.values())
-        elif isinstance(item, list):
-            stack.extend(item)
-        elif isinstance(item, str) and not_scalar_text(item):
-            return False
-    return True
+#: RFC 7493 section 2.1, the shared loader's rule: a surrogate or a noncharacter code point
+#: in a name or a string is not I-JSON text.
+not_scalar_text = strictjson.not_scalar_text
+scalar_text_throughout = strictjson.scalar_text_throughout
 
 
 class Codes(NamedTuple):
@@ -145,18 +127,11 @@ class _Refused(Exception):
         self.kind = kind
 
 
-def simple_fold(name: str) -> str:
-    """A name as encoding/json matches it to a struct field: Unicode SIMPLE case folding,
-    one character for one (Go's strings.EqualFold). "ALG" is alg, the long s U+017F is s
-    and the Kelvin sign U+212A is k, but the sharp s is never "ss": full folding, which
-    str.casefold() applies, expands it, and Go does not."""
-    out = []
-    for ch in name:
-        folded = ch.casefold()
-        if len(folded) != 1:
-            folded = ch.lower() if len(ch.lower()) == 1 else ch
-        out.append(folded)
-    return "".join(out)
+#: A name as encoding/json matches it to a struct field: Unicode SIMPLE case folding, one
+#: character for one (Go's strings.EqualFold), read from the table Go writes from
+#: unicode.SimpleFold, never from this interpreter's Unicode database. "ALG" is alg, the
+#: long s U+017F is s and the Kelvin sign U+212A is k, but the sharp s is never "ss".
+simple_fold = simplefold.simple_fold
 
 
 def fold(name: str) -> str:
@@ -189,9 +164,20 @@ def _number(literal: str) -> float:
     return value
 
 
+def _integer(literal: str) -> int:
+    """An integer literal no double holds (1 and 400 zeros, 2 and 308 zeros) is Infinity to
+    JSON.parse and every double reader. The digits are counted before int() runs, so the
+    refusal does not wait on the interpreter's digit limit."""
+    try:
+        return strictjson.refuse_overflowing_int(literal)
+    except strictjson.NotStrictJson as exc:
+        raise _Refused("non_finite", exc.msg) from None
+
+
 def i_json(raw: bytes, segment: str) -> Any:
     """The one reader of every JSON text a member carries (RFC 7493 I-JSON): a repeated
-    name, a NaN or Infinity literal, a number that overflows a double, and a surrogate or
+    name, a NaN or Infinity literal, a number (an integer too) that overflows a double, and a
+    surrogate or
     noncharacter in a name or string each refuse the text, with the code of its segment.
     It refuses everything strictjson.loads refuses, by the same rules."""
     codes = SEGMENTS[segment]
@@ -201,6 +187,7 @@ def i_json(raw: bytes, segment: str) -> Any:
             object_pairs_hook=_object,
             parse_constant=_constant,
             parse_float=_number,
+            parse_int=_integer,
         )
     except _Refused as refused:
         raise Finding(getattr(codes, refused.kind), f"{segment}: {refused}") from None
@@ -431,7 +418,7 @@ def verified_parts(case: dict[str, Any]) -> list[str]:
     """The three JWS parts, once the header is read and the signature verifies."""
     parts = jws_parts(case)
     header = read_header(parts)
-    for check in (check_crit, check_b64, check_alg):
+    for check in (check_b64, check_crit, check_alg):  # b64 is b64-refused, crit or no crit
         check(header)
     signature = signature_bytes(parts)
     check_signature(parts, usable_keys(case, header), signature)
@@ -474,11 +461,15 @@ def check_validity(body: dict[str, Any], now: int) -> None:
 
 def check_endpoint(body: dict[str, Any], record: dict[str, Any]) -> None:
     """The endpoint the payload signs against the served record. A present proto names
-    the agent protocol even when it is empty; only an absent one falls back to alpn."""
+    the agent protocol even when it is empty; only an absent one falls back to alpn. An empty
+    fqdn, target or protocol names nothing (the root is no endpoint), so it never binds."""
     protocol = record["proto"] if "proto" in record else record.get("alpn")
     named = all(isinstance(body.get(f), str) for f in ("fqdn", "target", "alpn"))
     if not (
         named
+        and norm(body["fqdn"])
+        and norm(body["target"])
+        and body["alpn"]
         and norm(body["fqdn"]) == norm(record.get("fqdn"))
         and norm(body["target"]) == norm(record.get("target"))
         and is_int(record.get("port"))  # True == 1 in Python, so a bool port would match 1
@@ -506,8 +497,9 @@ def check_coverage(body: dict[str, Any]) -> None:
 def check_member(case: Any) -> None:
     """The member's own shape: a record object naming its owner name (fqdn) as a string, a
     key set object with its required keys member (RFC 7517 section 5), a check time that is
-    a JSON integer (True is not 1, 1790000000.5 is no instant) and a key authority that is
-    an object. A keys member of the wrong type is a key set with no usable key."""
+    a JSON integer (True is not 1, 1790000000.5 is no instant) and a key authority that,
+    when present, is an object (null is not). A keys member of the wrong type is a key set
+    with no usable key."""
     record = case.get("record") if isinstance(case, dict) else None
     key_set = case.get("jwks") if isinstance(case, dict) else None
     if not (
@@ -521,8 +513,8 @@ def check_member(case: Any) -> None:
         )
     if not is_int(case.get("now")):
         raise Finding("member-malformed", f"now {case.get('now')!r} is not a JSON integer")
-    if not isinstance(case.get("key_authority", {}), dict | None):
-        raise Finding("member-malformed", "key_authority is not an object")
+    if "key_authority" in case and not isinstance(case["key_authority"], dict):
+        raise Finding("member-malformed", "key_authority is present and not an object")
 
 
 def judge(case: dict[str, Any]) -> tuple[str, str]:
@@ -585,7 +577,12 @@ def self_check(root: Path = ROOT) -> list[str]:
 
 def main(argv: list[str]) -> int:
     if argv:
-        rep = report(load_case(Path(argv[0]).read_bytes()))
+        try:
+            raw = Path(argv[0]).read_bytes()
+        except OSError as exc:  # no member to judge: neither valid nor invalid
+            print(f"cannot read {argv[0]}: {exc.strerror or exc}", file=sys.stderr)
+            return 2
+        rep = report(load_case(raw))
         print(json.dumps(rep, sort_keys=True))
         return 0 if rep["verdict"] == "valid" else 1
     problems = self_check()
