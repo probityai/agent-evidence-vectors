@@ -9,7 +9,7 @@
     "total": 47
   },
   "anchor": {
-    "kind": "signed-digest-list",
+    "kind": "digest-list-line",
     "manifest": "vectors-spoofed-tool-output/MANIFEST.json",
     "reference": {
       "path": "release/CORPUS-DIGESTS.txt",
@@ -19,13 +19,6 @@
     "routine-file": "corpora/vectors-spoofed-tool-output/gen_vectors.py",
     "serialization": "corpus-routine",
     "sha256": "b3c47a5974eefa98dace6fe23957eb286d4ba5f57eed46c3c22cc8cc49c754e9",
-    "signature": {
-      "key": "release/cosign.pub",
-      "key-sha256": "15fccb1635dd1d9333146cb389f26fa3c3b9213aeed1da945ea1f51a2dc1be84",
-      "path": "release/CORPUS-DIGESTS.txt.sig",
-      "scheme": "ed25519",
-      "serialization": "bytes"
-    },
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -194,6 +187,7 @@
         "corpusreaders/budgetlineage.go",
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardmandate.go",
         "corpusreaders/cardreceipt.go",
         "corpusreaders/catalogtrust.go",
         "corpusreaders/cborreceiptchain.go",
@@ -291,7 +285,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "5f3ae1004e0f2be9c8c8de44884e9adc38f753d1784f5ed0c3e4a1be311c463e"
+      "sha256": "53ec8efb9a34420bf6e087f38cd0639578ea4e73c917718aa09f10a4789e6448"
     },
     "runtime": {
       "name": "go",
@@ -347,6 +341,7 @@
       "corpusreaders/budgetlineage.go",
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardmandate.go",
       "corpusreaders/cardreceipt.go",
       "corpusreaders/catalogtrust.go",
       "corpusreaders/cborreceiptchain.go",
@@ -2867,6 +2862,7 @@
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
       "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
     ]
   },
