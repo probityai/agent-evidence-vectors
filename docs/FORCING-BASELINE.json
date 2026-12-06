@@ -2,9 +2,9 @@
   "$comment": "What the conformance corpus FORCES, measured by mutation rather than counted. Each row is one single-site weakening of the Go rail in aee/, replayed over the whole corpus: KILLED means some vector goes PASS->FAIL and the corpus forces the rule; SILENT means the corpus sees the rail change and stays green; DEAD means nothing in the corpus depends on the rule; INCONCLUSIVE means the mutant did not build, crash-free, terminate, and nothing is asserted about it. `annotations` records the sites where 'unforced' would be the wrong word -- `unkillable` for a true equivalent mutant no vector can ever kill, `masked` for a real rule an earlier check reaches first, which is unmintable rather than unminted. Both are claims this gate falsifies: an annotated site that is ever KILLED fails it. scripts/forcing-gate.py holds every KILLED row as a tighten-only ratchet and rewrites this file with --scope all --sync.",
   "suite": "adversarial-execution-evidence-conformance",
   "counts": {
-    "KILLED": 626,
+    "KILLED": 627,
     "SILENT": 36,
-    "DEAD": 451,
+    "DEAD": 455,
     "INCONCLUSIVE": 5
   },
   "annotations": {
@@ -8965,6 +8965,11 @@
         "vectors-revocation-list/rl39-successor-revoked-sorting-after"
       ]
     },
+    "revocationlist.go::(recv).Revoked::IF_OFF::34d400ee4eae": {
+      "class": "DEAD",
+      "snippet": "if !s.built() { return true }",
+      "branch": "never-taken"
+    },
     "revocationlist.go::(recv).Revoked::RET_FALSE::35f1da5ed784": {
       "class": "KILLED",
       "snippet": "return ok",
@@ -8987,6 +8992,11 @@
         "vectors-revocation-list/rl38-successor-revoked-sorting-before",
         "vectors-revocation-list/rl39-successor-revoked-sorting-after"
       ]
+    },
+    "revocationlist.go::(recv).Revoked::RET_FALSE::7e4fe8351c22": {
+      "class": "DEAD",
+      "snippet": "return true",
+      "branch": "never-taken"
     },
     "revocationlist.go::(recv).Revoked::RET_TRUE::35f1da5ed784": {
       "class": "KILLED",
@@ -9266,6 +9276,104 @@
         "vectors-revocation-list/rl39-successor-revoked-sorting-after"
       ]
     },
+    "revocationlist.go::(recv).built::RET_FALSE::b6e0dee19faf": {
+      "class": "KILLED",
+      "snippet": "return s.Seq == s.applied",
+      "corpusKillers": [
+        "vectors-revocation-list/m-body-array",
+        "vectors-revocation-list/m-body-member-misnamed",
+        "vectors-revocation-list/m-drops-second-held-entry",
+        "vectors-revocation-list/m-entries-object",
+        "vectors-revocation-list/m-entry-number",
+        "vectors-revocation-list/m-entry-reason-number",
+        "vectors-revocation-list/m-entry-unknown-member",
+        "vectors-revocation-list/m-entry-without-id",
+        "vectors-revocation-list/m-entry-without-kind",
+        "vectors-revocation-list/m-entry-without-revoked-at",
+        "vectors-revocation-list/m-every-kind",
+        "vectors-revocation-list/m-first-list-with-previous",
+        "vectors-revocation-list/m-grant-id-equals-root",
+        "vectors-revocation-list/m-issuer-key-31-bytes",
+        "vectors-revocation-list/m-issuer-key-line-break",
+        "vectors-revocation-list/m-issuer-key-number",
+        "vectors-revocation-list/m-key-id-not-a-digest",
+        "vectors-revocation-list/m-list-id-empty",
+        "vectors-revocation-list/m-list-id-with-space",
+        "vectors-revocation-list/m-permit-id-upper-case",
+        "vectors-revocation-list/m-previous-not-a-digest",
+        "vectors-revocation-list/m-revoked-at-not-a-time",
+        "vectors-revocation-list/m-root-pinned-twice",
+        "vectors-revocation-list/m-second-entry-from-future",
+        "vectors-revocation-list/m-second-entry-unknown-kind",
+        "vectors-revocation-list/m-second-list-null-previous",
+        "vectors-revocation-list/m-seq-zero",
+        "vectors-revocation-list/m-signature-line-break",
+        "vectors-revocation-list/m-signed-list-array",
+        "vectors-revocation-list/m-signed-list-without-body",
+        "vectors-revocation-list/m-signed-list-without-sig",
+        "vectors-revocation-list/m-successor-not-base64",
+        "vectors-revocation-list/m-successor-of-non-root",
+        "vectors-revocation-list/m-time-colon-13",
+        "vectors-revocation-list/m-time-colon-16",
+        "vectors-revocation-list/m-time-dash-4",
+        "vectors-revocation-list/m-time-dash-7",
+        "vectors-revocation-list/m-time-day-letter",
+        "vectors-revocation-list/m-time-hour-letter",
+        "vectors-revocation-list/m-time-len-21",
+        "vectors-revocation-list/m-time-minute-letter",
+        "vectors-revocation-list/m-time-month-letter",
+        "vectors-revocation-list/m-time-second-slash",
+        "vectors-revocation-list/m-time-t-lower-case",
+        "vectors-revocation-list/m-time-year-letter",
+        "vectors-revocation-list/m-time-year-zero",
+        "vectors-revocation-list/m-time-z-lower-case",
+        "vectors-revocation-list/m-two-lists-in-force",
+        "vectors-revocation-list/rl01-empty-first-list",
+        "vectors-revocation-list/rl02-three-lists-in-force",
+        "vectors-revocation-list/rl03-root-rotation-in-force",
+        "vectors-revocation-list/rl04-single-list-in-force",
+        "vectors-revocation-list/rl05-unknown-kind",
+        "vectors-revocation-list/rl06-entries-out-of-order",
+        "vectors-revocation-list/rl07-duplicate-entry",
+        "vectors-revocation-list/rl08-identifier-not-ascii",
+        "vectors-revocation-list/rl09-identifier-with-space",
+        "vectors-revocation-list/rl10-identifier-513-characters",
+        "vectors-revocation-list/rl11-extra-body-member",
+        "vectors-revocation-list/rl12-seq-boolean",
+        "vectors-revocation-list/rl13-seq-beyond-exact-integers",
+        "vectors-revocation-list/rl14-time-with-offset",
+        "vectors-revocation-list/rl15-time-not-a-calendar-day",
+        "vectors-revocation-list/rl16-issuer-key-noncanonical-base64",
+        "vectors-revocation-list/rl17-grant-digest-upper-case",
+        "vectors-revocation-list/rl18-successor-on-agent-entry",
+        "vectors-revocation-list/rl19-extra-top-level-member",
+        "vectors-revocation-list/rl20-another-type",
+        "vectors-revocation-list/rl21-signer-not-a-root",
+        "vectors-revocation-list/rl22-entries-edited-after-signing",
+        "vectors-revocation-list/rl23-root-key-over-another-signature",
+        "vectors-revocation-list/rl24-signature-bit-flipped",
+        "vectors-revocation-list/rl25-signature-noncanonical-base64",
+        "vectors-revocation-list/rl26-another-chain",
+        "vectors-revocation-list/rl27-list-in-force-replayed",
+        "vectors-revocation-list/rl28-rollback",
+        "vectors-revocation-list/rl29-seq-gap",
+        "vectors-revocation-list/rl30-fresh-reader-past-seq-1",
+        "vectors-revocation-list/rl31-fork",
+        "vectors-revocation-list/rl32-issued-before-list-in-force",
+        "vectors-revocation-list/rl33-entry-from-future",
+        "vectors-revocation-list/rl34-list-drops-entry",
+        "vectors-revocation-list/rl35-list-edits-entry",
+        "vectors-revocation-list/rl36-old-root-after-rotation",
+        "vectors-revocation-list/rl37-root-revoked-without-successor",
+        "vectors-revocation-list/rl38-successor-revoked-sorting-before",
+        "vectors-revocation-list/rl39-successor-revoked-sorting-after"
+      ]
+    },
+    "revocationlist.go::(recv).built::RET_TRUE::b6e0dee19faf": {
+      "class": "DEAD",
+      "snippet": "return s.Seq == s.applied",
+      "branch": "taken"
+    },
     "revocationlist.go::(recv).chainChecks::IF_CONJ::1f4516c7ccf7": {
       "class": "KILLED",
       "snippet": "b.issuedAt < s.IssuedAt",
@@ -9372,6 +9480,11 @@
         "vectors-revocation-list/rl27-list-in-force-replayed",
         "vectors-revocation-list/rl28-rollback"
       ]
+    },
+    "revocationlist.go::(recv).chainChecks::IF_OFF::341a101a9f29": {
+      "class": "DEAD",
+      "snippet": "if !s.built() { return &RevocationError{Code: CodeOtherChain, Detail: \"state_not_built_by_apply\"} }",
+      "branch": "never-taken"
     },
     "revocationlist.go::(recv).chainChecks::IF_OFF::50a993739d85": {
       "class": "KILLED",
