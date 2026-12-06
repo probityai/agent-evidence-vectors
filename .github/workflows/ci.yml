@@ -977,6 +977,12 @@ jobs:
       # every mutated copy of every case.
       - name: the two delegation-lifecycle readers derive the same outcomes
         run: uv run --locked --extra generators python scripts/delegation-lifecycle-rails-test.py
+      # The card mandate corpus is judged by corpusreaders/cardmandate.go in
+      # aee-verify and by packaging/agent_evidence_vectors/cardmandate.py. This
+      # holds the two to the same decision and reason for every case and for
+      # every mutated copy of every case.
+      - name: the two card mandate readers derive the same outcomes
+        run: uv run --locked --extra generators python scripts/card-mandate-rails-test.py
       # The W3C intake-criteria corpus is judged by corpusreaders/w3cintake.go in
       # aee-verify and by packaging/agent_evidence_vectors/w3cintake.py. This
       # holds the two to identical output on the corpus and on copies in which
@@ -1962,6 +1968,8 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-revocation-list/tests -q
       - name: authority-at-dispatch cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-authority-at-dispatch/tests -q
+      - name: card mandate cases regenerate, force every check at its boundary and never accept an open case
+        run: uv run --extra dev pytest corpora/vectors-card-mandate/tests -q
       - name: approval-binding cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-approval-binding/tests -q
       - name: dispatch-fence cases regenerate and force every check

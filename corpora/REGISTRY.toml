@@ -469,6 +469,18 @@ standards = ["eu-ai-act", "rfc8785"]
 shapes = ["uncertainty", "missing-binding", "tampering"]
 
 [[corpus]]
+id = "vectors-card-mandate"
+path = "corpora/vectors-card-mandate"
+wheel = true
+sdist = true
+title = "Cardholder mandate at a card hold"
+summary = "A facilitator must refuse a card authorization outside the cardholder's mandate in a fixed order of codes, answer retry and never accept while the mandate cannot be read, and judge the capture against the hold."
+record_class = "record"
+domains = ["payments", "authority", "delegation"]
+standards = ["x402", "rfc8785"]
+shapes = ["scope-overreach", "stale-authority", "forged-signature", "uncertainty", "malformed-input", "ordering"]
+
+[[corpus]]
 id = "vectors-catalog-trust-manifest"
 path = "corpora/vectors-catalog-trust-manifest"
 wheel = true
