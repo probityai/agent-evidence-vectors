@@ -1,0 +1,155 @@
+# The contract of item X402-BINDING-PROFILE-AND-CASES-1128 (schema lane-spec/1).
+#
+# Prose companion with every decision and its reason: docs/specs/X402-BINDING-PROFILE-AND-CASES-1128.md.
+# In short, read from main at 4fa0dc3de:
+#   D1 the lagging read: optional binding.settlement.block_number (JSON integer 0..2^63-1); new settlement rule
+#      chain_read_behind_settlement (indeterminate), placed after authorization_expired_unused and before
+#      authorization_not_yet_used; it fires only when no AuthorizationUsed of the bound asset was read, the state
+#      read does not say used, and the head is not shown at or past the claimed block. The suite stays
+#      x402-payment-binding/v1 (optional field, no 0.40.0 member changes its verdict; CHANGES.md records it).
+#   D2 Transfer pairing: both readers already scope every log to the bound asset (x402binding.py _asset_logs,
+#      x402binding.go xbAssetLogs), so the second-token Transfer is a case and a profile.json sentence.
+#   D3 verdict-line/v2 (spec/schemas/verdict-line-v2.schema.json): outcome answered | not-applicable | error and a
+#      findings object of {state, reason} in the four states; the manifest declares it in a verdictLine member and
+#      verdictlines.py reads the expected object exactly. not-applicable and error lines are valid in either schema.
+#   D4 the two v1 files under one $id disagree; one content per $id, held by a test.
+#   D5 README "Run it" uses python -m agent_evidence_vectors.x402binding.
+# Every path the build may change is in `touches`; a path it needs beyond them is added by a commit that grows this
+# spec on the default branch first.
+
+schema = "lane-spec/1"
+item = "X402-BINDING-PROFILE-AND-CASES-1128"
+class = "gate"
+prose = "docs/specs/X402-BINDING-PROFILE-AND-CASES-1128.md"
+touches = [
+  "docs/specs/X402-BINDING-PROFILE-AND-CASES-1128.*",
+  "packaging/agent_evidence_vectors/x402binding.py",
+  "packaging/agent_evidence_vectors/verdictlines.py",
+  "packaging/run_vectors.py",
+  "corpusreaders/x402binding.go",
+  "corpusreaders/x402binding_test.go",
+  "corpusreaders/verdictlines.go",
+  "corpusreaders/verdictlines_test.go",
+  "cmd/aee-verify/*.go",
+  "corpora/vectors-x402-payment-binding/**",
+  "tests/test_verdict_lines.py",
+  "tests/fixtures/verdict_lines/**",
+  "vectors/verdict-line.schema.json",
+  "spec/schemas/verdict-line-v1.schema.json",
+  "spec/schemas/verdict-line-v2.schema.json",
+  "spec/schemas/samples/verdict-line-v1/*.json",
+  "spec/schemas/samples/verdict-line-v2/*.json",
+  "spec/schemas/COUNTS.toml",
+  "release/intake/vectors.intake.json",
+  "assets/status/reference/vectors-x402-payment-binding.svg",
+  "scripts/test_site_navigation.py",
+  "scripts/test_schema_ids_single_content.py",
+]
+
+# The question asked before any parser is written: every input is a parsed JSON document with a fixed field path
+# (the record, the corpus manifest, a verdict line). No rule reads free text.
+[input]
+source = "structured"
+event = "the x402-payment-binding-record/v1 JSON fields (binding.settlement.block_number, chain_read.head.number, chain_read.authorization_state, chain_read.logs), the corpus MANIFEST.json (expected findings and its verdictLine member) and verdict-line v1 and v2 JSON objects"
+why_text = ""
+grammar_test = ""
+
+# Base families. Test ids are plain names (no parametrize brackets); the build writes them red on the base tree.
+
+[[attack]]
+family = "encoding-case"
+test = "corpora/vectors-x402-payment-binding/tests/test_corpus.py::test_a_claimed_block_that_is_not_a_json_integer_is_not_reached"
+
+[[attack]]
+family = "whitespace-separators"
+test = "tests/test_verdict_lines.py::test_a_v2_line_with_a_padded_state_or_finding_name_is_refused"
+
+[[attack]]
+family = "order-duplicates"
+test = "corpora/vectors-x402-payment-binding/tests/test_corpus.py::test_a_second_token_transfer_listed_first_is_not_paired"
+
+[[attack]]
+family = "order-duplicates"
+test = "tests/test_verdict_lines.py::test_a_v2_member_answered_twice_is_refused"
+
+[[attack]]
+family = "limits-integer-time"
+test = "corpora/vectors-x402-payment-binding/tests/test_corpus.py::test_claimed_block_at_behind_and_past_the_int64_bound"
+
+[[attack]]
+family = "concurrency-crash"
+test = "tests/test_verdict_lines.py::test_a_truncated_last_v2_line_leaves_its_member_unanswered"
+
+[[attack]]
+family = "concurrency-crash"
+test = "corpora/vectors-x402-payment-binding/tests/test_corpus.py::test_an_external_verifier_that_dies_mid_answer_is_caught"
+
+[[attack]]
+family = "second-reader"
+test = "corpusreaders/x402binding_test.go::TestX402PaymentBindingGoDerivesTheLagAndPairingMembers"
+
+[[attack]]
+family = "second-reader"
+test = "cmd/aee-verify/verdictlines_test.go::TestVerdictLinesAnswerTheBindingSuitePerFinding"
+
+[[attack]]
+family = "second-reader"
+test = "tests/test_verdict_lines.py::test_go_and_python_v2_lines_agree_on_every_binding_member"
+
+[[attack]]
+family = "second-reader"
+test = "tests/test_verdict_lines.py::test_v2_validator_and_jsonschema_agree_on_every_sample_and_mutant"
+
+[[attack]]
+family = "dependency-failure"
+test = "corpora/vectors-x402-payment-binding/tests/test_corpus.py::test_an_ok_read_without_a_head_number_is_not_reached"
+
+[[attack]]
+family = "real-corpus-census"
+test = "corpora/vectors-x402-payment-binding/tests/test_corpus.py::test_every_0_40_0_member_keeps_its_verdict"
+
+[[attack]]
+family = "real-corpus-census"
+test = "tests/test_verdict_lines.py::test_load_corpus_census_over_every_corpus"
+
+# The item's own families.
+
+[[attack]]
+family = "x-lagging-read"
+test = "corpora/vectors-x402-payment-binding/tests/test_corpus.py::test_the_lagging_read_pair_and_its_rule_order"
+
+[[attack]]
+family = "x-second-token-transfer"
+test = "corpora/vectors-x402-payment-binding/tests/test_corpus.py::test_only_the_bound_asset_logs_pair_with_the_authorization"
+
+[[attack]]
+family = "x-verdict-line-v2"
+test = "tests/test_verdict_lines.py::test_v2_lines_state_both_findings_and_are_scored_against_the_manifest"
+
+[[attack]]
+family = "x-verdict-line-shape-per-suite"
+test = "tests/test_verdict_lines.py::test_an_answered_line_must_use_the_shape_its_suite_declares"
+
+[[attack]]
+family = "x-schema-id-single-content"
+test = "scripts/test_schema_ids_single_content.py::test_every_schema_id_has_one_content"
+
+[[attack]]
+family = "x-profile-note"
+test = "corpora/vectors-x402-payment-binding/tests/test_corpus.py::test_the_profile_states_the_pairing_and_lag_rules"
+
+[[attack]]
+family = "x-readme-run-it"
+test = "corpora/vectors-x402-payment-binding/tests/test_corpus.py::test_the_readme_run_block_uses_the_installed_module"
+
+[proof]
+tests = [
+  "corpora/vectors-x402-payment-binding/tests/test_corpus.py",
+  "corpora/vectors-x402-payment-binding/mutation_check.py",
+  "corpusreaders/x402binding_test.go",
+  "corpusreaders/verdictlines_test.go",
+  "cmd/aee-verify/verdictlines_test.go",
+  "tests/test_verdict_lines.py",
+  "scripts/test_schema_ids_single_content.py",
+  "scripts/test_site_navigation.py",
+]
