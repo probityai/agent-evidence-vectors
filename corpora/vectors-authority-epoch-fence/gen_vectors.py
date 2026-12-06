@@ -292,7 +292,17 @@ def _delegation_cases() -> list[Case]:
     child_after = granted().revoke("g1", A).grant("g2", B, "g1")
     siblings = granted().grant("g2", B, "g1").grant("g3", C, "g1").revoke("g2", B)
     grandchild = granted().grant("g2", B, "g1").grant("g3", C, "g2").revoke("g1", A)
+    killed_after = Log().grant("g1", C).grant("g2", A, "g1").revoke("", C)
+    killed_before = Log().grant("g1", C).revoke("", C).grant("g2", A, "g1")
     return [
+        ("delegation-delegator-killed-reaches-delegate", bundle(killed_after, request(A, "g2")),
+         "refuse", "revoked", "closed",
+         "every grant of the delegator agent-c was revoked; the kill reaches the grant agent-c "
+         "delegated to agent-a"),
+        ("delegation-delegate-granted-after-delegator-killed",
+         bundle(killed_before, request(A, "g2")), "refuse", "parent_revoked", "closed",
+         "the grant to agent-a was issued below agent-c's grant after every grant of agent-c "
+         "was revoked: the delegator no longer held what it granted"),
         ("delegation-parent-revoked-child-presented", bundle(child_before, request(B, "g2")),
          "refuse", "revoked", "closed",
          "the child grant was issued before its parent was revoked; the revocation reaches it"),

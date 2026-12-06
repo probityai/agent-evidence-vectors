@@ -147,7 +147,7 @@ class TestRevocationFenceCorpus:
                 "permit": ("permit-",),
                 "epoch-update": ("update-",),
                 "outcome": ("outcome-",),
-                "commit": ("commit-a-", "commit-b-", "commit-c-"),
+                "commit": ("commit-a-", "commit-b-", "commit-c-", "commit-shape-"),
                 "propagation": ("propagation-",),
                 "ledger": ("ledger-",),
                 "feed": ("feed-",),

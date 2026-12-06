@@ -1,5 +1,5 @@
 {
-  "corpusDigest": "1070886b863292c0504da4103648fab6cd383eee61322f43bc524d168f310010",
+  "corpusDigest": "35e0062eb881fd87f10807e4dd1077986300a3ce1e059595d13fc8329437a44f",
   "counts": {
     "committed": 3,
     "delivered": 1,
@@ -9,7 +9,7 @@
     "no_outcome": 2,
     "outcome_mismatch": 4,
     "pending": 3,
-    "refused": 77,
+    "refused": 86,
     "replayed": 5,
     "revoked": 3,
     "revoked_for_new_admissions": 4,
@@ -19,13 +19,13 @@
     "valid": 5
   },
   "kinds": {
-    "commit": 28,
-    "epoch-update": 14,
+    "commit": 30,
+    "epoch-update": 16,
     "feed": 38,
-    "ledger": 9,
+    "ledger": 11,
     "outcome": 10,
-    "permit": 24,
-    "propagation": 8
+    "permit": 25,
+    "propagation": 10
   },
   "provenance": {
     "note": "Synthetic records and keys. The check order and refusal codes restate a target-side revocation fence; the feed kind reads Security Event Tokens of the OpenID CAEP 1.0 and RISC 1.0 event types.",
@@ -348,6 +348,19 @@
       "path": "cases/permit-malformed-repeated-member"
     },
     {
+      "edit": "the case's clock is a JSON number, not a canonical decimal string",
+      "expected": {
+        "decision": "refused",
+        "reason": "malformed"
+      },
+      "files": {
+        "case.json": "433ff6a3bec070a55c56ad1041e005d11b7f3cc5143d7fe9a1f3a58428df1ec3",
+        "permit.json": "0db5dc504ad40c66ee4f91fc83c366fafb8aafab3180323944c71fe054efe66e"
+      },
+      "id": "permit-malformed-clock-json-number",
+      "path": "cases/permit-malformed-clock-json-number"
+    },
+    {
       "edit": "revoking a subject is installing its next epoch",
       "expected": {
         "decision": "installed",
@@ -668,6 +681,33 @@
       },
       "id": "update-malformed-version-2",
       "path": "cases/update-malformed-version-2"
+    },
+    {
+      "edit": "the case lists no update, so there is no last update to answer with",
+      "expected": {
+        "decision": "refused",
+        "reason": "malformed",
+        "revocation_status": "unknown"
+      },
+      "files": {
+        "case.json": "4a9649b44c7557dddb0c8c491e8274be854b5f099e565a2c7fe5effe47384090"
+      },
+      "id": "update-malformed-no-updates",
+      "path": "cases/update-malformed-no-updates"
+    },
+    {
+      "edit": "the held epoch is the string 3, not an integer; read as 0 it would install 2",
+      "expected": {
+        "decision": "refused",
+        "reason": "malformed",
+        "revocation_status": "unknown"
+      },
+      "files": {
+        "case.json": "ed0e911d4a4f60fc6fa83fd4fc123958c65458662f55abaaa29a0fc0daf99b20",
+        "update-1.json": "b2338a8839d5250ca74fb6bc5c96a104afad74b668bdbce650675c48e475451d"
+      },
+      "id": "update-malformed-held-epoch-string",
+      "path": "cases/update-malformed-held-epoch-string"
     },
     {
       "edit": "the target's signed statement that it committed",
@@ -1126,6 +1166,36 @@
       "path": "cases/commit-b-key-reused"
     },
     {
+      "edit": "the case's clock is negative, not a canonical decimal string",
+      "expected": {
+        "decision": "refused",
+        "reason": "malformed",
+        "revocation_status": "unknown"
+      },
+      "files": {
+        "case.json": "4bdf3b5c16630736c0ab852eda5d0e81034ae5c6e33c6767a0d4a852dbe53ef7",
+        "outcome.json": "b5539d84a7cc335e715171c73df887148f242b04a5a0080fddf718bbac7c2fdf",
+        "permit.json": "0db5dc504ad40c66ee4f91fc83c366fafb8aafab3180323944c71fe054efe66e"
+      },
+      "id": "commit-a-malformed-clock-negative",
+      "path": "cases/commit-a-malformed-clock-negative"
+    },
+    {
+      "edit": "the format defines shapes a, b and c; a commit under shape d skips every shape's revocation check, whatever its target signed",
+      "expected": {
+        "decision": "refused",
+        "reason": "malformed",
+        "revocation_status": "unknown"
+      },
+      "files": {
+        "case.json": "6a5d09d374401a3c401227126e0f83b6672f2eb8524be17c079ed2cbdf39b074",
+        "outcome.json": "9473328a0a0d7be00235deea5db65f306197b386aedf5b36b8ca25d54e7a8a40",
+        "permit.json": "0db5dc504ad40c66ee4f91fc83c366fafb8aafab3180323944c71fe054efe66e"
+      },
+      "id": "commit-shape-undefined-refused",
+      "path": "cases/commit-shape-undefined-refused"
+    },
+    {
       "edit": "the coordinator's prepared hold commits",
       "expected": {
         "decision": "committed",
@@ -1214,6 +1284,32 @@
       },
       "id": "commit-c-replayed-after-void",
       "path": "cases/commit-c-replayed-after-void"
+    },
+    {
+      "edit": "a negative skew would end a lease still live at the commit before now, and read closed while the gateway admits on the old list",
+      "expected": {
+        "decision": "refused",
+        "reason": "malformed",
+        "revocation_status": "unknown"
+      },
+      "files": {
+        "case.json": "931b83aaed01c7ce8eec4fa0f9aa121d3a38b60c0d35563c948112a28e40ea56"
+      },
+      "id": "propagation-malformed-negative-skew",
+      "path": "cases/propagation-malformed-negative-skew"
+    },
+    {
+      "edit": "a lease's granted time is a JSON number, which RFC 8785 cannot carry past 2^53",
+      "expected": {
+        "decision": "refused",
+        "reason": "malformed",
+        "revocation_status": "unknown"
+      },
+      "files": {
+        "case.json": "1d7963f2e5deaec80969d0a36f25f104ddc04bc32bda1c66107548277225b3ca"
+      },
+      "id": "propagation-malformed-time-as-number",
+      "path": "cases/propagation-malformed-time-as-number"
     },
     {
       "edit": "every gateway that held a live lease at the commit acknowledged",
@@ -1346,6 +1442,56 @@
       },
       "id": "propagation-ack-without-live-lease",
       "path": "cases/propagation-ack-without-live-lease"
+    },
+    {
+      "edit": "a retry of a request still in flight when its subject is revoked is a new admission",
+      "expected": {
+        "decision": "refused",
+        "reason": "retry_after_revoke",
+        "reserved": 100,
+        "revocation_status": "unknown",
+        "states": {
+          "p1": "in flight"
+        },
+        "steps": [
+          {
+            "decision": "done",
+            "reason": "submitted",
+            "state": "in flight"
+          },
+          {
+            "decision": "done",
+            "reason": "revoked",
+            "state": null
+          },
+          {
+            "decision": "refused",
+            "reason": "retry_after_revoke",
+            "state": "in flight"
+          }
+        ],
+        "subjects": {
+          "agent:alpha": "unknown"
+        }
+      },
+      "files": {
+        "case.json": "27c0820b85722492b47670fd15de729809753a224ad84993a2fbea3734b96ff8"
+      },
+      "id": "ledger-in-flight-retry-after-revoke-refused",
+      "path": "cases/ledger-in-flight-retry-after-revoke-refused"
+    },
+    {
+      "edit": "a retry names a request the ledger never admitted",
+      "expected": {
+        "decision": "refused",
+        "reason": "malformed",
+        "revocation_status": "unknown"
+      },
+      "files": {
+        "case.json": "c50dfabbce700ef6f31cb1754ba855440d518782cc065d7f367250916bb6ff62"
+      },
+      "id": "ledger-malformed-unknown-request",
+      "path": "cases/ledger-malformed-unknown-request"
     },
     {
       "edit": "a request in flight resolves committed with no revocation",

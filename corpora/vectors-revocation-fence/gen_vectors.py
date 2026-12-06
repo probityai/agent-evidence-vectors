@@ -191,6 +191,12 @@ Files = dict[str, bytes]
 Case = tuple[str, dict[str, Any], Files, str, str, str | None, str]
 
 
+def edited_case(case: Case, **members: Any) -> Case:
+    """The same case with members of its ``case.json`` replaced (an input the reader refuses)."""
+    name, body, files, decision, reason, status, shows = case
+    return (name, {**body, **members}, files, decision, reason, status, shows)
+
+
 def _base(kind: str) -> dict[str, Any]:
     return {"audience": TARGET, "keys": copy.deepcopy(KEYS), "kind": kind, "v": 1}
 
@@ -602,6 +608,47 @@ def permit_cases() -> list[Case]:
             m,
             "the claims name v twice; two readers could read two records",
             raw=repeated,
+        ),
+    ]
+
+
+def permit_input_cases() -> list[Case]:
+    return [
+        edited_case(
+            permit_case(
+                "permit-malformed-clock-json-number",
+                permit(),
+                "refused",
+                "malformed",
+                "the case's clock is a JSON number, not a canonical decimal string",
+            ),
+            now_ns=NOW,
+        ),
+    ]
+
+
+def update_input_cases() -> list[Case]:
+    return [
+        update_case(
+            "update-malformed-no-updates",
+            {SUBJECT: 3},
+            [],
+            "refused",
+            "malformed",
+            "unknown",
+            "the case lists no update, so there is no last update to answer with",
+        ),
+        edited_case(
+            update_case(
+                "update-malformed-held-epoch-string",
+                {SUBJECT: 3},
+                [update(epoch=2)],
+                "refused",
+                "malformed",
+                "unknown",
+                "the held epoch is the string 3, not an integer; read as 0 it would install 2",
+            ),
+            held={SUBJECT: "3"},
         ),
     ]
 
@@ -1025,6 +1072,27 @@ def commit_cases() -> list[Case]:
             "the idempotency key already names another permit's effect",
         ),
         commit_case(
+            "commit-a-malformed-clock-negative",
+            a,
+            state(a),
+            "refused",
+            "malformed",
+            "unknown",
+            "the case's clock is negative, not a canonical decimal string",
+            now=-1,
+        ),
+        commit_case(
+            "commit-shape-undefined-refused",
+            "d",
+            state("d", hold="voided"),
+            "refused",
+            "malformed",
+            "unknown",
+            "the format defines shapes a, b and c; a commit under shape d skips every "
+            "shape's revocation check, whatever its target signed",
+            said={"outcome": "committed", "reason": ""},
+        ),
+        commit_case(
             "commit-c-committed",
             c,
             state(c),
@@ -1084,7 +1152,30 @@ def commit_cases() -> list[Case]:
 
 def propagation_cases() -> list[Case]:
     ended = {**LEASES, "gw-north": lease(-40), "gw-south": lease(-30)}
+    negative = {"gw-west": {**lease(-5), "skew_ns": str(-30 * SECOND)}}
+    number = {"gw-west": {**lease(-5), "granted_ns": COMMIT - 5 * SECOND}}
     return [
+        propagation_case(
+            "propagation-malformed-negative-skew",
+            negative,
+            [],
+            1,
+            "refused",
+            "malformed",
+            "unknown",
+            "a negative skew would end a lease still live at the commit before now, and read "
+            "closed while the gateway admits on the old list",
+        ),
+        propagation_case(
+            "propagation-malformed-time-as-number",
+            number,
+            [],
+            1,
+            "refused",
+            "malformed",
+            "unknown",
+            "a lease's granted time is a JSON number, which RFC 8785 cannot carry past 2^53",
+        ),
         propagation_case(
             "propagation-all-acknowledged",
             LEASES,
@@ -1171,6 +1262,22 @@ def propagation_cases() -> list[Case]:
 def ledger_cases() -> list[Case]:
     beta = "agent:beta"
     return [
+        ledger_case(
+            "ledger-in-flight-retry-after-revoke-refused",
+            [submit("p1"), revoke(), retry("p1")],
+            "refused",
+            "retry_after_revoke",
+            "unknown",
+            "a retry of a request still in flight when its subject is revoked is a new admission",
+        ),
+        ledger_case(
+            "ledger-malformed-unknown-request",
+            [submit("p1"), retry("p2")],
+            "refused",
+            "malformed",
+            "unknown",
+            "a retry names a request the ledger never admitted",
+        ),
         ledger_case(
             "ledger-no-revocation",
             [submit("p1"), resolve("p1", True)],
@@ -1572,7 +1679,9 @@ def cases() -> list[Case]:
     """Every case: id, case file, record files, decision, reason, status and what it shows."""
     return [
         *permit_cases(),
+        *permit_input_cases(),
         *update_cases(),
+        *update_input_cases(),
         *outcome_cases(),
         *commit_cases(),
         *propagation_cases(),

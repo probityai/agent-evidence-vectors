@@ -1,16 +1,16 @@
 {
-  "corpusDigest": "9b17c002cf3287a9caeaf97f2e808dce328362dea03a9a0e03553b983d2acf87",
+  "corpusDigest": "fd3eda3644ca6f3d5bc4980a4f42f379ab2f9cff16cb7aa2f6430011fe98f5d0",
   "counts": {
     "admit": 10,
     "no_verdict": 8,
-    "refuse": 29
+    "refuse": 31
   },
   "provenance": {
     "note": "Synthetic logs, heads, requests and keys. The decision, reason and status tokens are this corpus's own. Cases marked proposed state rules offered for adoption.",
     "source": "authority epochs over a signed, hash-chained log closed by a signed head"
   },
   "revocationStatusCounts": {
-    "closed": 10,
+    "closed": 12,
     "live": 18,
     "partial": 1,
     "suspended": 1,
@@ -230,6 +230,46 @@
       },
       "id": "suspend-resume-after-revoke-does-nothing",
       "path": "cases/suspend-resume-after-revoke-does-nothing",
+      "status": "normative"
+    },
+    {
+      "edit": "every grant of the delegator agent-c was revoked; the kill reaches the grant agent-c delegated to agent-a",
+      "expected": {
+        "decision": "refuse",
+        "reason": "revoked",
+        "revocation_status": "closed"
+      },
+      "files": {
+        "case.json": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d",
+        "event-000.json": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24",
+        "event-001.json": "95228e3c2f5d831024b59b87880134dde2500bdfda5007125c746bb6fff7ab67",
+        "event-002.json": "f46db714081aed344cb5f91eb7371883c4f811425332e071c090d3901a6905c7",
+        "event-003.json": "4b3642f8409ee78024219162ed8bc024b10142fd06d6d125f582b2bdaaa1c0ef",
+        "head.json": "3310cf8876014ab0d021538c18bb91fddafbfc3d6176e0a3741e2e30f7f484be",
+        "request.json": "27c6dc5c5144944e0975d2b448e24d5d1aad10b184df79cfec7a7a35462f6ab1"
+      },
+      "id": "delegation-delegator-killed-reaches-delegate",
+      "path": "cases/delegation-delegator-killed-reaches-delegate",
+      "status": "normative"
+    },
+    {
+      "edit": "the grant to agent-a was issued below agent-c's grant after every grant of agent-c was revoked: the delegator no longer held what it granted",
+      "expected": {
+        "decision": "refuse",
+        "reason": "parent_revoked",
+        "revocation_status": "closed"
+      },
+      "files": {
+        "case.json": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d",
+        "event-000.json": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24",
+        "event-001.json": "95228e3c2f5d831024b59b87880134dde2500bdfda5007125c746bb6fff7ab67",
+        "event-002.json": "73b5f317052b5f2b76dc1d7f7c4c9c5e036a2b5a469fb07c885653fff4b96dab",
+        "event-003.json": "918053071f5a3cd016263fa194f99cb56024543bb4252c5fd2a1d5f79df1e9d3",
+        "head.json": "d8ebe5b4360394bb3f7e9435a9469abd511d8bb1815f8aa1c1b34f750b347f7a",
+        "request.json": "27c6dc5c5144944e0975d2b448e24d5d1aad10b184df79cfec7a7a35462f6ab1"
+      },
+      "id": "delegation-delegate-granted-after-delegator-killed",
+      "path": "cases/delegation-delegate-granted-after-delegator-killed",
       "status": "normative"
     },
     {

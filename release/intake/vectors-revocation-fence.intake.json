@@ -9,7 +9,7 @@
       "no_outcome": 2,
       "outcome_mismatch": 4,
       "pending": 3,
-      "refused": 77,
+      "refused": 86,
       "replayed": 5,
       "revoked": 3,
       "revoked_for_new_admissions": 4,
@@ -19,7 +19,7 @@
       "valid": 5
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 131
+    "total": 140
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -31,7 +31,7 @@
     "routine": "corpus_digest in corpora/vectors-revocation-fence/gen_vectors.py",
     "routine-file": "corpora/vectors-revocation-fence/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "1070886b863292c0504da4103648fab6cd383eee61322f43bc524d168f310010",
+    "sha256": "35e0062eb881fd87f10807e4dd1077986300a3ce1e059595d13fc8329437a44f",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -43,7 +43,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "2743d26c295d41305213e9cbba9465d7415cee1fd1359f13822149b8af3cf18e"
+          "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -52,21 +52,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "2743d26c295d41305213e9cbba9465d7415cee1fd1359f13822149b8af3cf18e"
+          "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
         },
         "swapped-in": "c5292336da93e41bee95ce690b2bffd4d13baeb0a15135f1a21cd106094f228c",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-revocation-fence/README.md",
       "serialization": "bytes",
-      "sha256": "93085e9fc371b4e8d0aabd3c56e3ec242c7550f3df4fd76c2ab149802555abc7"
+      "sha256": "8198547999d745093397355b832542b8aebaa24dd73064ffedbf34012bcc1d85"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "2743d26c295d41305213e9cbba9465d7415cee1fd1359f13822149b8af3cf18e"
+          "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -75,7 +75,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "2743d26c295d41305213e9cbba9465d7415cee1fd1359f13822149b8af3cf18e"
+          "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
         },
         "swapped-in": "03a356edd78101eb9951ea17a2519eaab79b106713101cc7a6e16af7624f0ce9",
         "test": "swap-and-re-pin"
@@ -89,7 +89,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "2743d26c295d41305213e9cbba9465d7415cee1fd1359f13822149b8af3cf18e"
+          "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -98,21 +98,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "2743d26c295d41305213e9cbba9465d7415cee1fd1359f13822149b8af3cf18e"
+          "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
         },
         "swapped-in": "67e82eafe8919c481daa08d6f4aa0b7b2f31bd4776b185af077e811870d05578",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-revocation-fence/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "146c79e97ca78263cf9a24168505c43780ef348decf67ab893902496f080e6c5"
+      "sha256": "3f92483105926577907f2b117568f48145af38ae629e1d443aecbee2956d0103"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "2743d26c295d41305213e9cbba9465d7415cee1fd1359f13822149b8af3cf18e"
+          "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -121,14 +121,37 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "2743d26c295d41305213e9cbba9465d7415cee1fd1359f13822149b8af3cf18e"
+          "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
+        },
+        "swapped-in": "dabc5f734df0f309e52f22abef8a9586e3a2946ccebf43f222f8c6c199205a22",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-revocation-fence/tests/test_case_inputs.py",
+      "serialization": "bytes",
+      "sha256": "bed0ba451441d54ced0af9054ec490cf927c0ceaf0c68c9581d3a40c3078b60b"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
         },
         "swapped-in": "434d38acc57583f1e68b4964889ce7f8074a93715c27ae27ebb2be75fd1280c7",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-revocation-fence/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "c1453b79ce59d8bd25804494fe2ebeec15e3a1f0a54ba66c83684558e770a7dc"
+      "sha256": "4a4aefd3fa082e8e935bdde743ca45087523658f277c2f1bac5a7c4e9d58a062"
     }
   ],
   "boundary": {
@@ -143,7 +166,7 @@
     "root": "corpora/vectors-revocation-fence"
   },
   "byte-identity": {
-    "pins": 273,
+    "pins": 288,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -322,7 +345,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "972a4b2cb41bd8b4f7e7a02029b68c41aeaf7669346d6b78684556b5e79d0ec8"
+      "sha256": "2db5ca51a5645c90f961c2067b7a9569d705570807ab6ba0c71365a8774fc33b"
     },
     "runtime": {
       "name": "go",
@@ -671,6 +694,14 @@
       "state": "pass"
     },
     {
+      "check": "permit-malformed-clock-json-number",
+      "native": {
+        "reasons": [],
+        "verdict": "refused"
+      },
+      "state": "pass"
+    },
+    {
       "check": "update-installs-next-epoch",
       "native": {
         "reasons": [],
@@ -776,6 +807,22 @@
     },
     {
       "check": "update-malformed-version-2",
+      "native": {
+        "reasons": [],
+        "verdict": "refused"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "update-malformed-no-updates",
+      "native": {
+        "reasons": [],
+        "verdict": "refused"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "update-malformed-held-epoch-string",
       "native": {
         "reasons": [],
         "verdict": "refused"
@@ -1039,6 +1086,22 @@
       "state": "pass"
     },
     {
+      "check": "commit-a-malformed-clock-negative",
+      "native": {
+        "reasons": [],
+        "verdict": "refused"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "commit-shape-undefined-refused",
+      "native": {
+        "reasons": [],
+        "verdict": "refused"
+      },
+      "state": "pass"
+    },
+    {
       "check": "commit-c-committed",
       "native": {
         "reasons": [],
@@ -1083,6 +1146,22 @@
       "native": {
         "reasons": [],
         "verdict": "replayed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "propagation-malformed-negative-skew",
+      "native": {
+        "reasons": [],
+        "verdict": "refused"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "propagation-malformed-time-as-number",
+      "native": {
+        "reasons": [],
+        "verdict": "refused"
       },
       "state": "pass"
     },
@@ -1144,6 +1223,22 @@
     },
     {
       "check": "propagation-ack-without-live-lease",
+      "native": {
+        "reasons": [],
+        "verdict": "refused"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "ledger-in-flight-retry-after-revoke-refused",
+      "native": {
+        "reasons": [],
+        "verdict": "refused"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "ledger-malformed-unknown-request",
       "native": {
         "reasons": [],
         "verdict": "refused"
@@ -1529,7 +1624,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "38328f02937ad1860cd9ea0b928486efe107d9752c468b06d1105e39d1da4246"
+    "sha256": "edb1fb5590ce77b4771edac7a2382d3212f0a6bc6df5505bae7110bbd6a0bf85"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -1563,6 +1658,7 @@
       "permit-malformed-empty-subject",
       "permit-malformed-envelope-extra-member",
       "permit-malformed-repeated-member",
+      "permit-malformed-clock-json-number",
       "update-installs-next-epoch",
       "update-installs-first-epoch",
       "update-unchanged-at-equal-epoch",
@@ -1577,6 +1673,8 @@
       "update-malformed-extra-member",
       "update-malformed-empty-subject",
       "update-malformed-version-2",
+      "update-malformed-no-updates",
+      "update-malformed-held-epoch-string",
       "outcome-valid-committed",
       "outcome-valid-refused",
       "outcome-malformed-stage-before-key",
@@ -1609,12 +1707,16 @@
       "commit-b-lease-expired",
       "commit-b-revoked",
       "commit-b-key-reused",
+      "commit-a-malformed-clock-negative",
+      "commit-shape-undefined-refused",
       "commit-c-committed",
       "commit-c-revoked-before-commit-voided",
       "commit-c-revoked-before-commit-void-pending",
       "commit-c-revoked",
       "commit-c-epoch-unknown",
       "commit-c-replayed-after-void",
+      "propagation-malformed-negative-skew",
+      "propagation-malformed-time-as-number",
       "propagation-all-acknowledged",
       "propagation-pending-on-both",
       "propagation-pending-on-one",
@@ -1623,6 +1725,8 @@
       "propagation-unacknowledged-leases-end",
       "propagation-ended-leases-not-waited-on",
       "propagation-ack-without-live-lease",
+      "ledger-in-flight-retry-after-revoke-refused",
+      "ledger-malformed-unknown-request",
       "ledger-no-revocation",
       "ledger-resolved-after-revoke",
       "ledger-retry-after-revoke-refused",
@@ -1672,7 +1776,7 @@
       "feed-subject-issuer-mismatch-complex"
     ],
     "path": "corpora/vectors-revocation-fence/MANIFEST.json",
-    "sha256": "f7d5aef7ba2daf2e0faa2170b8a8eb29289b8f8a23c0ca543fd26ec5c41f0f09"
+    "sha256": "3259c367bdc0da8896b348c1109f18ed1ab27d3fde4b12ad0cfdb93f72d85093"
   },
   "members": [
     {
@@ -1990,6 +2094,19 @@
     {
       "files": [
         {
+          "path": "corpora/vectors-revocation-fence/cases/permit-malformed-clock-json-number/case.json",
+          "sha256": "433ff6a3bec070a55c56ad1041e005d11b7f3cc5143d7fe9a1f3a58428df1ec3"
+        },
+        {
+          "path": "corpora/vectors-revocation-fence/cases/permit-malformed-clock-json-number/permit.json",
+          "sha256": "0db5dc504ad40c66ee4f91fc83c366fafb8aafab3180323944c71fe054efe66e"
+        }
+      ],
+      "id": "permit-malformed-clock-json-number"
+    },
+    {
+      "files": [
+        {
           "path": "corpora/vectors-revocation-fence/cases/update-installs-next-epoch/case.json",
           "sha256": "dfe867b2936296cc443100ca14f837dbc770ba300e79726ae8709cd07e67f6a3"
         },
@@ -2176,6 +2293,28 @@
         }
       ],
       "id": "update-malformed-version-2"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-revocation-fence/cases/update-malformed-no-updates/case.json",
+          "sha256": "4a9649b44c7557dddb0c8c491e8274be854b5f099e565a2c7fe5effe47384090"
+        }
+      ],
+      "id": "update-malformed-no-updates"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-revocation-fence/cases/update-malformed-held-epoch-string/case.json",
+          "sha256": "ed0e911d4a4f60fc6fa83fd4fc123958c65458662f55abaaa29a0fc0daf99b20"
+        },
+        {
+          "path": "corpora/vectors-revocation-fence/cases/update-malformed-held-epoch-string/update-1.json",
+          "sha256": "b2338a8839d5250ca74fb6bc5c96a104afad74b668bdbce650675c48e475451d"
+        }
+      ],
+      "id": "update-malformed-held-epoch-string"
     },
     {
       "files": [
@@ -2676,6 +2815,40 @@
     {
       "files": [
         {
+          "path": "corpora/vectors-revocation-fence/cases/commit-a-malformed-clock-negative/case.json",
+          "sha256": "4bdf3b5c16630736c0ab852eda5d0e81034ae5c6e33c6767a0d4a852dbe53ef7"
+        },
+        {
+          "path": "corpora/vectors-revocation-fence/cases/commit-a-malformed-clock-negative/outcome.json",
+          "sha256": "b5539d84a7cc335e715171c73df887148f242b04a5a0080fddf718bbac7c2fdf"
+        },
+        {
+          "path": "corpora/vectors-revocation-fence/cases/commit-a-malformed-clock-negative/permit.json",
+          "sha256": "0db5dc504ad40c66ee4f91fc83c366fafb8aafab3180323944c71fe054efe66e"
+        }
+      ],
+      "id": "commit-a-malformed-clock-negative"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-revocation-fence/cases/commit-shape-undefined-refused/case.json",
+          "sha256": "6a5d09d374401a3c401227126e0f83b6672f2eb8524be17c079ed2cbdf39b074"
+        },
+        {
+          "path": "corpora/vectors-revocation-fence/cases/commit-shape-undefined-refused/outcome.json",
+          "sha256": "9473328a0a0d7be00235deea5db65f306197b386aedf5b36b8ca25d54e7a8a40"
+        },
+        {
+          "path": "corpora/vectors-revocation-fence/cases/commit-shape-undefined-refused/permit.json",
+          "sha256": "0db5dc504ad40c66ee4f91fc83c366fafb8aafab3180323944c71fe054efe66e"
+        }
+      ],
+      "id": "commit-shape-undefined-refused"
+    },
+    {
+      "files": [
+        {
           "path": "corpora/vectors-revocation-fence/cases/commit-c-committed/case.json",
           "sha256": "683cda262c4f806edfb257214f443f0b0998d873c12b574a4b1400b425e110e6"
         },
@@ -2778,6 +2951,24 @@
     {
       "files": [
         {
+          "path": "corpora/vectors-revocation-fence/cases/propagation-malformed-negative-skew/case.json",
+          "sha256": "931b83aaed01c7ce8eec4fa0f9aa121d3a38b60c0d35563c948112a28e40ea56"
+        }
+      ],
+      "id": "propagation-malformed-negative-skew"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-revocation-fence/cases/propagation-malformed-time-as-number/case.json",
+          "sha256": "1d7963f2e5deaec80969d0a36f25f104ddc04bc32bda1c66107548277225b3ca"
+        }
+      ],
+      "id": "propagation-malformed-time-as-number"
+    },
+    {
+      "files": [
+        {
           "path": "corpora/vectors-revocation-fence/cases/propagation-all-acknowledged/case.json",
           "sha256": "131b403c349220bbf1e7c752505aa08362e3ae6a6303f15a52fdb044946a443c"
         }
@@ -2846,6 +3037,24 @@
         }
       ],
       "id": "propagation-ack-without-live-lease"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-revocation-fence/cases/ledger-in-flight-retry-after-revoke-refused/case.json",
+          "sha256": "27c0820b85722492b47670fd15de729809753a224ad84993a2fbea3734b96ff8"
+        }
+      ],
+      "id": "ledger-in-flight-retry-after-revoke-refused"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-revocation-fence/cases/ledger-malformed-unknown-request/case.json",
+          "sha256": "c50dfabbce700ef6f31cb1754ba855440d518782cc065d7f367250916bb6ff62"
+        }
+      ],
+      "id": "ledger-malformed-unknown-request"
     },
     {
       "files": [
@@ -3439,7 +3648,7 @@
       "reference": {
         "path": "release/intake/native/vectors-revocation-fence.json",
         "serialization": "bytes",
-        "sha256": "2743d26c295d41305213e9cbba9465d7415cee1fd1359f13822149b8af3cf18e"
+        "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
       }
     },
     {
@@ -3448,7 +3657,7 @@
       "reference": {
         "path": "release/intake/native/vectors-revocation-fence.txt",
         "serialization": "bytes",
-        "sha256": "869c30c89bbf3f603a217f24369607fd13eb333f23b51a26d424e8fafcfd86a9"
+        "sha256": "ab676e977f58f805f7000cb6f6cbc8360a321a6ece50923d9d6edddd295cfdda"
       }
     },
     {
@@ -3473,11 +3682,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "2743d26c295d41305213e9cbba9465d7415cee1fd1359f13822149b8af3cf18e"
+        "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
       },
       {
         "process": "run-2",
-        "sha256": "2743d26c295d41305213e9cbba9465d7415cee1fd1359f13822149b8af3cf18e"
+        "sha256": "50203da703ac6411a37fa7b16b95177578c5116a7c9cf5946ab11f8104464e8d"
       }
     ],
     "seed": null,
@@ -3491,7 +3700,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 131 pinned members of revocation-fence/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 140 pinned members of revocation-fence/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -3502,7 +3711,7 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 131,
+    "matched": 140,
     "require": "at-least-one",
     "selected": [
       "permit-valid",
@@ -3529,6 +3738,7 @@
       "permit-malformed-empty-subject",
       "permit-malformed-envelope-extra-member",
       "permit-malformed-repeated-member",
+      "permit-malformed-clock-json-number",
       "update-installs-next-epoch",
       "update-installs-first-epoch",
       "update-unchanged-at-equal-epoch",
@@ -3543,6 +3753,8 @@
       "update-malformed-extra-member",
       "update-malformed-empty-subject",
       "update-malformed-version-2",
+      "update-malformed-no-updates",
+      "update-malformed-held-epoch-string",
       "outcome-valid-committed",
       "outcome-valid-refused",
       "outcome-malformed-stage-before-key",
@@ -3575,12 +3787,16 @@
       "commit-b-lease-expired",
       "commit-b-revoked",
       "commit-b-key-reused",
+      "commit-a-malformed-clock-negative",
+      "commit-shape-undefined-refused",
       "commit-c-committed",
       "commit-c-revoked-before-commit-voided",
       "commit-c-revoked-before-commit-void-pending",
       "commit-c-revoked",
       "commit-c-epoch-unknown",
       "commit-c-replayed-after-void",
+      "propagation-malformed-negative-skew",
+      "propagation-malformed-time-as-number",
       "propagation-all-acknowledged",
       "propagation-pending-on-both",
       "propagation-pending-on-one",
@@ -3589,6 +3805,8 @@
       "propagation-unacknowledged-leases-end",
       "propagation-ended-leases-not-waited-on",
       "propagation-ack-without-live-lease",
+      "ledger-in-flight-retry-after-revoke-refused",
+      "ledger-malformed-unknown-request",
       "ledger-no-revocation",
       "ledger-resolved-after-revoke",
       "ledger-retry-after-revoke-refused",

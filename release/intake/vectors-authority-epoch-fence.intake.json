@@ -3,10 +3,10 @@
     "counts": {
       "admit": 10,
       "no_verdict": 8,
-      "refuse": 29
+      "refuse": 31
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 47
+    "total": 49
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -18,7 +18,7 @@
     "routine": "corpus_digest in corpora/vectors-authority-epoch-fence/gen_vectors.py",
     "routine-file": "corpora/vectors-authority-epoch-fence/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "9b17c002cf3287a9caeaf97f2e808dce328362dea03a9a0e03553b983d2acf87",
+    "sha256": "fd3eda3644ca6f3d5bc4980a4f42f379ab2f9cff16cb7aa2f6430011fe98f5d0",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -30,7 +30,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "1a58052e560b80b435c49ae55b966594f31936a30a5744c93632a44c7c113a8c"
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -39,21 +39,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "1a58052e560b80b435c49ae55b966594f31936a30a5744c93632a44c7c113a8c"
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
         },
         "swapped-in": "762e72dcabb5e1df9524d9ca0e1eb4542379de7a35e2cbe0971bfe194537cb65",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-authority-epoch-fence/README.md",
       "serialization": "bytes",
-      "sha256": "a4f0aef497cdae2c103e6ded082d4ae7487254635768a34339545665204bd07e"
+      "sha256": "9de38d75b7184c5b4f02641330750af2ed58d21550ea0628480e75f8e5539489"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "1a58052e560b80b435c49ae55b966594f31936a30a5744c93632a44c7c113a8c"
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -62,7 +62,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "1a58052e560b80b435c49ae55b966594f31936a30a5744c93632a44c7c113a8c"
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
         },
         "swapped-in": "0c12b9cadbca2f776f260d7418f249882e78f3d59ea123225365ba3d25f7c7b8",
         "test": "swap-and-re-pin"
@@ -76,7 +76,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "1a58052e560b80b435c49ae55b966594f31936a30a5744c93632a44c7c113a8c"
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -85,21 +85,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "1a58052e560b80b435c49ae55b966594f31936a30a5744c93632a44c7c113a8c"
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
         },
         "swapped-in": "07fb46b934f81e7ba8f6923a20bda4841f152be725110796f153128ab2ef0a05",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-authority-epoch-fence/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "b544a7b0fe7782e6bb32079e1b2d5e9b2d856ef133d67927058c954585b3f0b4"
+      "sha256": "91fbce0c22116a38d81cab6765caf16be672397d5f0fd656be2574b63598466d"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "1a58052e560b80b435c49ae55b966594f31936a30a5744c93632a44c7c113a8c"
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -108,7 +108,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "1a58052e560b80b435c49ae55b966594f31936a30a5744c93632a44c7c113a8c"
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
         },
         "swapped-in": "7c7da30288753fe33f2630b1bcff61a761ffb07cc08c9618bdb69016ca66f8a9",
         "test": "swap-and-re-pin"
@@ -116,6 +116,29 @@
       "path": "corpora/vectors-authority-epoch-fence/tests/test_corpus.py",
       "serialization": "bytes",
       "sha256": "5a6a38de8fb418afe9267fad174b87080d797f4e8535af799a76660bdc824be9"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+        },
+        "swapped-in": "c9245b2d76496149128ef9f360d4f754b342fb8ad58455b42f3e828c635378f9",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-authority-epoch-fence/tests/test_kill_cascade.py",
+      "serialization": "bytes",
+      "sha256": "aff3a731d9bfa8bdb7968935340cbfdcb7c73ab776f4f968911655841c09dc16"
     }
   ],
   "boundary": {
@@ -130,7 +153,7 @@
     "root": "corpora/vectors-authority-epoch-fence"
   },
   "byte-identity": {
-    "pins": 297,
+    "pins": 311,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -309,7 +332,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "972a4b2cb41bd8b4f7e7a02029b68c41aeaf7669346d6b78684556b5e79d0ec8"
+      "sha256": "2db5ca51a5645c90f961c2067b7a9569d705570807ab6ba0c71365a8774fc33b"
     },
     "runtime": {
       "name": "go",
@@ -547,6 +570,22 @@
     },
     {
       "check": "suspend-resume-after-revoke-does-nothing",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegation-delegator-killed-reaches-delegate",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegation-delegate-granted-after-delegator-killed",
       "native": {
         "reasons": [],
         "verdict": "refuse"
@@ -844,7 +883,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "bd8cd48355e8b2ce7b87acbfc467c68523d8c4cf49fd2f4acb660ebfd448547a"
+    "sha256": "b2ae2ae1c105ec4c7f3b73284175b6fa7bc5a26f0da61071b08dde8dbcef561a"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -865,6 +904,8 @@
       "suspend-subject-suspended",
       "suspend-resumed-admitted",
       "suspend-resume-after-revoke-does-nothing",
+      "delegation-delegator-killed-reaches-delegate",
+      "delegation-delegate-granted-after-delegator-killed",
       "delegation-parent-revoked-child-presented",
       "delegation-child-issued-after-parent-revoked",
       "delegation-sibling-unaffected",
@@ -903,7 +944,7 @@
       "status-malformed-request-signature-not-canonical"
     ],
     "path": "corpora/vectors-authority-epoch-fence/MANIFEST.json",
-    "sha256": "a5f7e61325ea7843d1ac049f995ff5e0f0f964ee109c06c865ac889ec3c7e1ef"
+    "sha256": "067deab717800a49fac0257d08a5792d1c922945491a5c8f4ae84346fd25519a"
   },
   "members": [
     {
@@ -1236,6 +1277,72 @@
         }
       ],
       "id": "suspend-resume-after-revoke-does-nothing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/case.json",
+          "sha256": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/event-001.json",
+          "sha256": "95228e3c2f5d831024b59b87880134dde2500bdfda5007125c746bb6fff7ab67"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/event-002.json",
+          "sha256": "f46db714081aed344cb5f91eb7371883c4f811425332e071c090d3901a6905c7"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/event-003.json",
+          "sha256": "4b3642f8409ee78024219162ed8bc024b10142fd06d6d125f582b2bdaaa1c0ef"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/head.json",
+          "sha256": "3310cf8876014ab0d021538c18bb91fddafbfc3d6176e0a3741e2e30f7f484be"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/request.json",
+          "sha256": "27c6dc5c5144944e0975d2b448e24d5d1aad10b184df79cfec7a7a35462f6ab1"
+        }
+      ],
+      "id": "delegation-delegator-killed-reaches-delegate"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/case.json",
+          "sha256": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/event-001.json",
+          "sha256": "95228e3c2f5d831024b59b87880134dde2500bdfda5007125c746bb6fff7ab67"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/event-002.json",
+          "sha256": "73b5f317052b5f2b76dc1d7f7c4c9c5e036a2b5a469fb07c885653fff4b96dab"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/event-003.json",
+          "sha256": "918053071f5a3cd016263fa194f99cb56024543bb4252c5fd2a1d5f79df1e9d3"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/head.json",
+          "sha256": "d8ebe5b4360394bb3f7e9435a9469abd511d8bb1815f8aa1c1b34f750b347f7a"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/request.json",
+          "sha256": "27c6dc5c5144944e0975d2b448e24d5d1aad10b184df79cfec7a7a35462f6ab1"
+        }
+      ],
+      "id": "delegation-delegate-granted-after-delegator-killed"
     },
     {
       "files": [
@@ -2346,7 +2453,7 @@
       "reference": {
         "path": "release/intake/native/vectors-authority-epoch-fence.json",
         "serialization": "bytes",
-        "sha256": "1a58052e560b80b435c49ae55b966594f31936a30a5744c93632a44c7c113a8c"
+        "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
       }
     },
     {
@@ -2355,7 +2462,7 @@
       "reference": {
         "path": "release/intake/native/vectors-authority-epoch-fence.txt",
         "serialization": "bytes",
-        "sha256": "5f8168f03af173c60b05d01f53d83ab793805c9b5dc9e3066a7117352273ff72"
+        "sha256": "009f85d30cdad18053d409dd7a90e2e5e240ec23648d03818d80c0affd403358"
       }
     },
     {
@@ -2380,11 +2487,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "1a58052e560b80b435c49ae55b966594f31936a30a5744c93632a44c7c113a8c"
+        "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
       },
       {
         "process": "run-2",
-        "sha256": "1a58052e560b80b435c49ae55b966594f31936a30a5744c93632a44c7c113a8c"
+        "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
       }
     ],
     "seed": null,
@@ -2398,7 +2505,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 47 pinned members of authority-epoch-fence/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 49 pinned members of authority-epoch-fence/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -2409,7 +2516,7 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 47,
+    "matched": 49,
     "require": "at-least-one",
     "selected": [
       "epoch-current-epoch-admitted",
@@ -2423,6 +2530,8 @@
       "suspend-subject-suspended",
       "suspend-resumed-admitted",
       "suspend-resume-after-revoke-does-nothing",
+      "delegation-delegator-killed-reaches-delegate",
+      "delegation-delegate-granted-after-delegator-killed",
       "delegation-parent-revoked-child-presented",
       "delegation-child-issued-after-parent-revoked",
       "delegation-sibling-unaffected",
