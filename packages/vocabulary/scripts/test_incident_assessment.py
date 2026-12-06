@@ -116,10 +116,11 @@ _REFUSED_VARIANTS = (
     "A substrate-vantage observation is independent.",
     "An observation at the substrate vantage means shares_failure.",
     "Observations at the substrate vantage are independent.",
+    "An observation at the artifact vantage shares the failure, and one at the substrate is independent.",
 )
 #: A sentence that gives the substrate vantage a value of this term.
 _SUBSTRATE_MAPPED = re.compile(
-    r"substrate[- ]vantage(?: observations?)?(?: here)?,? (?:is|are|means|implies|counts as) "
+    r"substrate(?:[- ]vantage)?(?: observations?)?(?: here)?,? (?:is|are|means|implies|counts as) "
     r"(?:always |therefore )?(?:independent|shares_failure)")
 
 
