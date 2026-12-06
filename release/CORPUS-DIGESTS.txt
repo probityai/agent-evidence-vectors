@@ -89,7 +89,7 @@ d8372db7e2425d6d86a33a175e894afb4c63f344ab70828c89bdcf9826f90686  vectors-respon
 35e0062eb881fd87f10807e4dd1077986300a3ce1e059595d13fc8329437a44f  vectors-revocation-fence/MANIFEST.json  revocation-fence/v1  vectors=140  no-suiteRevision
 87dfad7dbf20b990cad89a83c05a0d76cd1c8d31cfa613b71c739e436d89be95  vectors-revocation-list/MANIFEST.json  revocation-list/v1  vectors=87  no-suiteRevision
 74ece9efabfaee28f046dc0cdc615195548df3eaaffc4e2e0fa2d1462c482bee  vectors-rsa-digestinfo/MANIFEST.json  rsa-digestinfo/v1  vectors=8  no-suiteRevision
-60b394b6d6202ef6e734d4e00ca82e85437877c35cc62214f2f9560d1f5ecfd4  vectors-scitt-cose/MANIFEST.json  scitt-cose-carriage-conformance  vectors=28  no-suiteRevision
+2930066c05045601b7a3702d3bd8c058ca798f7a82ecdae7dc99b04ae98f81dd  vectors-scitt-cose/MANIFEST.json  scitt-cose-carriage-conformance  vectors=28  no-suiteRevision
 75393685568336f1ca2a5b1836f42d7e498b4927930234e7cc11d8f4aa81a064  vectors-self-reported-record/MANIFEST.json  self-reported-record-conformance  vectors=11  no-suiteRevision
 9675d858355f9ceaf071380551de090ddec20ea5cbf6605241601712e882523d  vectors-signature-coverage/MANIFEST.json  signature-coverage/v1  vectors=37  no-suiteRevision
 ca7f06472d102f88983ab14f93e4856b1d62b9a05dad21f9f2fcdbc1b2df28e1  vectors-source-coverage/MANIFEST.json  source-text-coverage/v1  vectors=8  no-suiteRevision

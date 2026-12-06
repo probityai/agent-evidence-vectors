@@ -143,7 +143,7 @@
       },
       "path": "corpora/vectors-actor-marker-survival/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "4312ad5ae06258205379dc0ab90becc2e22552780aa91e845f1e9ac088c4e33f"
+      "sha256": "970278977dad2d1569f1ccc751d95f1dcf7f24a6af9287e781e9643582b7e572"
     },
     {
       "consumed": "unconsumed",
@@ -761,7 +761,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "18329d4b53771f9ec994e9a35896462e28abb04a999cbb0647105dbc338dc01c"
+    "sha256": "d8d413143997712546532893e9f55b331eefb08113107da86754b9e2a1d88723"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
