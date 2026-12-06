@@ -60,7 +60,7 @@ The sentence for `profile.json`'s note (through `gen_vectors.py`):
 
 **Why v1 cannot carry this suite.** `vectors/verdict-line.schema.json` (v1) allows one `verdict` (`accept`, `reject`, `not-applicable` or `error`) with one `reason` and `additionalProperties: false`. A member of this suite has two findings, and each finding is one of four states with its own reason. `verdictlines.load_corpus` at 4fa0dc3de refuses the binding corpus ("the member states no expected verdict or decision"). No verifier's corpus mode can state its answers, and no agreement check can score them.
 
-**The shape.** `https://probityai.github.io/agent-evidence-vectors/schema/verdict-line/v2`. Its one source is `spec/schemas/verdict-line-v2.schema.json`, which the site build publishes from `spec/schemas/`. It is a JSON Schema 2020-12 object with `additionalProperties: false` at every level:
+**The shape.** The identifier is the corpus site address `https://probityai.github.io/agent-evidence-vectors` followed by `/schema/verdict-line/v2` (written here in two parts because the page exists only once the build item below adds the schema file). Its one source is `spec/schemas/verdict-line-v2.schema.json`, which the site build publishes from `spec/schemas/`. It is a JSON Schema 2020-12 object with `additionalProperties: false` at every level:
 
 - `schema`: the v2 identifier (const).
 - `suite`, `corpusDigest`, `vector`, `verifier {name, version}`: as in v1.
@@ -68,16 +68,16 @@ The sentence for `profile.json`'s note (through `gen_vectors.py`):
 - `reason`: a non-empty string, required when `outcome` is `not-applicable` or `error`, and absent when it is `answered` (the reasons live in the findings).
 - `findings`: required when `outcome` is `answered`, absent otherwise. It is an object with at least one property. Each property name matches `^[a-z][a-z0-9_]*$`, and each value is exactly `{state, reason}`: `state` is one of `verified`, `contradicted`, `indeterminate`, `not_evaluated`, and `reason` is a non-empty string matching `^[a-z][a-z0-9_]*$`.
 
-A binding line looks like this:
+A binding line looks like this (`<site>` stands for the site address above):
 
 ```json
-{"corpusDigest":"<64 hex>","findings":{"authorization":{"reason":"authorization_identified","state":"verified"},"settlement":{"reason":"authorization_not_yet_used","state":"indeterminate"}},"outcome":"answered","schema":"https://probityai.github.io/agent-evidence-vectors/schema/verdict-line/v2","suite":"x402-payment-binding/v1","vector":"c-authorization-not-yet-used","verifier":{"name":"...","version":"..."}}
+{"corpusDigest":"<64 hex>","findings":{"authorization":{"reason":"authorization_identified","state":"verified"},"settlement":{"reason":"authorization_not_yet_used","state":"indeterminate"}},"outcome":"answered","schema":"<site>/schema/verdict-line/v2","suite":"x402-payment-binding/v1","vector":"c-authorization-not-yet-used","verifier":{"name":"...","version":"..."}}
 ```
 
 **How a manifest declares it.** The binding `MANIFEST.json` gains a top-level member, written by `gen_vectors.py`:
 
 ```json
-"verdictLine": {"schema": "https://probityai.github.io/agent-evidence-vectors/schema/verdict-line/v2", "findings": ["authorization", "settlement"], "states": ["verified", "contradicted", "indeterminate", "not_evaluated"]}
+"verdictLine": {"schema": "<site>/schema/verdict-line/v2", "findings": ["authorization", "settlement"], "states": ["verified", "contradicted", "indeterminate", "not_evaluated"]}
 ```
 
 `corpusDigest` covers `vectors` only, so this member does not change the digest. The shape is declared, never inferred from the `expected` keys, so a misspelt finding in one member is refused instead of read as a new finding.
