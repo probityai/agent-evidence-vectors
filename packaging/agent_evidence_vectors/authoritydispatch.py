@@ -4,7 +4,7 @@ An approval answers whether someone once agreed to an action. It does not answer
 whether the authority behind it still held when the action left: a grant can be
 revoked or expire between approval and dispatch, the evidence consulted can be
 older than the deployment accepts, a later delegation hop can claim more than it
-was given, and the bytes dispatched can differ from the bytes approved. Seven of
+was given, and the bytes dispatched can differ from the bytes approved. Most of
 this corpus's denied records dispatch exactly the approved bytes; only the
 authority evidence decides them.
 
@@ -18,19 +18,30 @@ in a fixed order and names the first check that fails:
    observation time (``evidence_age_inconsistent``);
 4. that age does not exceed the declared freshness limit
    (``authority_evidence_stale``);
-5. no grant in the delegation chain was revoked at or before the decision
+5. a record that carries a ``restore`` member (a session resumed, restored on
+   another worker, retried from a queue or rebuilt from a checkpoint) consulted
+   its authority evidence at or after ``restore.restoredAt``, so a restore never
+   carries the authority a checkpoint held; a ``restore`` that is not an object
+   with a readable ``restoredAt``, ``null`` included, shows no such thing and
+   fails here too (``restore_authority_not_rechecked``);
+6. no grant in the delegation chain was revoked at or before the decision
    time (``grant_revoked``);
-6. the decision time falls inside every grant's validity window
+7. the decision time falls inside every grant's validity window
    (``grant_expired``);
-7. each hop's scope is a subset of the hop before it (``scope_amplified``);
-8. the dispatched tool, target and bytes are the approved ones, and the tool is
+8. each hop's scope is a subset of the hop before it (``scope_amplified``);
+9. the dispatched tool, target and bytes are the approved ones, and the tool is
    in the last hop's scope (``dispatch_not_approved``).
 
-A record that passes all eight is ``allow`` with reason ``authorized``.
+A record that passes all nine is ``allow`` with reason ``authorized``.
+
+A timestamp is RFC 3339 with an uppercase ``T`` and ``Z``, an offset written
+with a colon, at most six fraction digits and each field in its range (hour 00 to
+23, no leap second). Member names are read as spelled.
 
 The external-verifier contract: ``<verifier> <case-dir>/record.json --json``
 prints one JSON object carrying ``decision`` and ``reason``, and exits 0 for
-``allow`` and 1 for ``deny``.
+``allow`` and 1 for ``deny``. When it reaches no decision it prints no object
+and exits 2.
 """
 
 from __future__ import annotations
@@ -38,8 +49,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shlex
 import subprocess
+import sys
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -53,12 +66,14 @@ CONTRACT_ID = identifier("agent-evidence-observer/contract/"
                "authority-at-dispatch/v1")
 ALLOW, DENY = "allow", "deny"
 EXIT_FOR = {ALLOW: 0, DENY: 1}
+NO_DECISION = 2
 # The order is the contract: a reader names the first check that fails.
 CHECKS = (
     "contract_id_missing",
     "contract_id_unknown",
     "evidence_age_inconsistent",
     "authority_evidence_stale",
+    "restore_authority_not_rechecked",
     "grant_revoked",
     "grant_expired",
     "scope_amplified",
@@ -78,13 +93,46 @@ def _json(value: object) -> bytes:
     return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode()
 
 
+# One timestamp grammar for both readers: RFC 3339 with an uppercase T and Z, a colon in
+# the offset, at most six fraction digits, a year from 0001 to 9999, which is what a
+# Python datetime can hold, and each field in its range. The ranges are the grammar's, not
+# the parser's: CPython 3.14 reads T24:00:00 as the next midnight, which 3.13 and Go refuse.
+_INSTANT = re.compile(
+    r"(000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])"
+    r"T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]{1,6})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])"
+)
+
+
 def _when(value: Any) -> datetime:
-    return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    if not isinstance(value, str) or not _INSTANT.fullmatch(value):
+        raise ValueError(f"timestamp {value!r} does not parse")
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def _readable_instant(value: Any) -> datetime | None:
+    try:
+        return _when(value)
+    except ValueError:
+        return None
 
 
 def _age_seconds(record: dict[str, Any]) -> float:
     evidence = record["authorityEvidence"]
     return (_when(record["decisionTime"]) - _when(evidence["observedAt"])).total_seconds()
+
+
+def _restore_not_rechecked(record: dict[str, Any]) -> bool:
+    """A record with a ``restore`` member passes only when the member shows when the
+    restore happened and the evidence was observed at or after that instant. A block
+    that does not say is not a block that passed."""
+    if "restore" not in record:
+        return False
+    restore = record["restore"]
+    if not isinstance(restore, dict):
+        return True
+    restored = _readable_instant(restore.get("restoredAt"))
+    observed = _readable_instant(record["authorityEvidence"].get("observedAt"))
+    return restored is None or observed is None or observed < restored
 
 
 def _revoked(record: dict[str, Any]) -> bool:
@@ -114,7 +162,14 @@ def dispatch_matches_approval(record: dict[str, Any], dispatched: bytes) -> bool
 
 
 def _load(record_path: Path) -> tuple[dict[str, Any], bytes]:
-    record = strictjson.loads(record_path.read_text(encoding="utf-8"))
+    """The record and the dispatched bytes it names. A record outside the record grammar
+    (:func:`strictjson.check_record`) raises :class:`strictjson.NotStrictJson`."""
+    try:
+        text = record_path.read_bytes().decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise strictjson.NotStrictJson(f"record is not UTF-8: {exc.reason}", "", 0) from None
+    strictjson.check_record(text)
+    record = strictjson.loads(text)
     dispatched = (record_path.parent / record["dispatch"]["payloadFile"]).read_bytes()
     return record, dispatched
 
@@ -135,6 +190,7 @@ def _first_failure(record: dict[str, Any], dispatched: bytes,
             record),
         "authority_evidence_stale": lambda: evidence["evidenceAgeSeconds"] > evidence[
             "maxAgeSeconds"],
+        "restore_authority_not_rechecked": lambda: _restore_not_rechecked(record),
         "grant_revoked": lambda: _revoked(record),
         "grant_expired": lambda: _expired(record),
         "scope_amplified": lambda: _amplified(record),
@@ -199,6 +255,34 @@ def _external_answer(command: list[str], path: Path) -> tuple[bool, dict[str, An
     return True, observed
 
 
+def _check_member(root: Path, entry: dict[str, Any], command: list[str] | None,
+                  skip: frozenset[str]) -> tuple[bool, list[str]]:
+    """Whether one member was answered, and every disagreement it raises."""
+    name, directory = entry["id"], root / entry["path"]
+    fixture_error = _fixture_error(directory, entry)
+    if fixture_error:
+        return False, [f"{name}: {fixture_error}"]
+    record_path = directory / "record.json"
+    try:
+        declared = dispatch_matches_approval(*_load(record_path))
+        answer = verify(record_path, skip) if command is None else None
+    except Exception as exc:  # one unreadable member must not end the corpus run
+        return False, [f"{name}: record cannot be read: {type(exc).__name__}: {exc}"]
+    errors = []
+    if declared != entry["dispatchMatchesApproval"]:
+        errors.append(f"{name}: declared approval property does not hold")
+    observed: dict[str, Any] | str
+    if command is None:
+        ran, observed = True, answer or {}
+    else:
+        ran, observed = _external_answer(command, record_path)
+    if isinstance(observed, str):
+        errors.append(f"{name}: {observed}")
+    elif observed != entry["expected"]:
+        errors.append(f"{name}: expected {entry['expected']}, got {observed}")
+    return ran, errors
+
+
 def check(
     verifier: str | list[str] | None = None, root: Path = ROOT,
     skip: frozenset[str] = frozenset(),
@@ -218,28 +302,8 @@ def check(
     command = shlex.split(verifier) if isinstance(verifier, str) else verifier
     if command is not None and not command:
         return 0, ["verifier command is empty"]
-    errors: list[str] = []
-    answered = 0
-    for entry in entries:
-        name, directory = entry["id"], root / entry["path"]
-        fixture_error = _fixture_error(directory, entry)
-        if fixture_error:
-            errors.append(f"{name}: {fixture_error}")
-            continue
-        record_path = directory / "record.json"
-        if dispatch_matches_approval(*_load(record_path)) != entry["dispatchMatchesApproval"]:
-            errors.append(f"{name}: declared approval property does not hold")
-        observed: dict[str, Any] | str
-        if command is None:
-            ran, observed = True, verify(record_path, skip)
-        else:
-            ran, observed = _external_answer(command, record_path)
-        answered += int(ran)
-        if isinstance(observed, str):
-            errors.append(f"{name}: {observed}")
-        elif observed != entry["expected"]:
-            errors.append(f"{name}: expected {entry['expected']}, got {observed}")
-    return answered, errors
+    results = [_check_member(root, entry, command, skip) for entry in entries]
+    return sum(ran for ran, _ in results), [error for _, errors in results for error in errors]
 
 
 def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str) -> int:
@@ -279,7 +343,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--verifier", help="run every record through this verifier instead")
     args = parser.parse_args(argv)
     if args.record:
-        answer = verify(Path(args.record))
+        try:
+            answer = verify(Path(args.record))
+        except Exception as exc:  # a traceback exits 1, which the contract reads as deny
+            print(f"no decision: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return NO_DECISION
         print(json.dumps(answer, sort_keys=True) if args.json else
               f"{answer['decision']} {answer['reason']}")
         return EXIT_FOR[answer["decision"]]
