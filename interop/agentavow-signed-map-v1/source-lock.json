@@ -21,11 +21,7 @@
     },
     {
       "file": "../../packaging/run_vectors.py",
-<<<<<<< HEAD
       "sha256": "ae0471b28b3a01ee520d5ff42451ba993abc6c701fb180293d52702316b0da7f"
-=======
-      "sha256": "8445ae5c3bcab480b8af2e6b50723b56e6fce4cb62c04e75b2cb3ce41684a2b0"
->>>>>>> refs/pr-batch/762
     },
     {
       "file": "selection.json",

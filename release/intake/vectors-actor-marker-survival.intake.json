@@ -143,7 +143,7 @@
       },
       "path": "corpora/vectors-actor-marker-survival/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "970278977dad2d1569f1ccc751d95f1dcf7f24a6af9287e781e9643582b7e572"
+      "sha256": "4312ad5ae06258205379dc0ab90becc2e22552780aa91e845f1e9ac088c4e33f"
     },
     {
       "consumed": "unconsumed",
@@ -304,7 +304,6 @@
         "corpusreaders/mcpowasp.go",
         "corpusreaders/mcprecord.go",
         "corpusreaders/mcpresponsephase.go",
-        "corpusreaders/modelpreservation.go",
         "corpusreaders/monitorcoverage.go",
         "corpusreaders/oasfrecord.go",
         "corpusreaders/observedeffect.go",
@@ -359,11 +358,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-<<<<<<< HEAD
-      "sha256": "a50ebb5a3477d4bcc1af74e2f6e6d1dc1f0c7b01df076761c0e5918a9869b1cb"
-=======
-      "sha256": "d416dd4d44c4bb11ca80d9f5e2e96a9d85ce6b7a02243a41e5430c0152914662"
->>>>>>> refs/pr-batch/762
+      "sha256": "f72010547eb7ee37946f80d73ee21209c18df1634e5fbf9e0cb133540bdc4b04"
     },
     "runtime": {
       "name": "go",
@@ -462,7 +457,6 @@
       "corpusreaders/mcpowasp.go",
       "corpusreaders/mcprecord.go",
       "corpusreaders/mcpresponsephase.go",
-      "corpusreaders/modelpreservation.go",
       "corpusreaders/monitorcoverage.go",
       "corpusreaders/oasfrecord.go",
       "corpusreaders/observedeffect.go",
@@ -761,7 +755,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "d8d413143997712546532893e9f55b331eefb08113107da86754b9e2a1d88723"
+    "sha256": "18329d4b53771f9ec994e9a35896462e28abb04a999cbb0647105dbc338dc01c"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
