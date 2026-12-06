@@ -1,6 +1,6 @@
-# X402-BINDING-PROFILE-AND-CASES-1128: the lagging read, Transfer pairing and the per-finding verdict line
+# The x402 binding profile and cases: the lagging read, Transfer pairing and the per-finding verdict line
 
-Contract file: `docs/specs/X402-BINDING-PROFILE-AND-CASES-1128.toml` (schema lane-spec/1). This page holds the decisions and their reasons; the TOML holds the paths the build may change, the attack rows and the proof tests. Every statement about today's code is read from `main` at 4fa0dc3de.
+Contract file: `docs/specs/X402-BINDING-PROFILE-AND-CASES-1128.toml`. This page holds the decisions and their reasons; the TOML holds the paths the build may change, the attack rows and the proof tests. Every statement about today's code is read from `main` at 4fa0dc3de.
 
 Sources: x402-foundation/tsc#21 comment 7167500525 (the lagging-read pair) and comment 7196828031 (an independent run that stated the pairing reading it had to infer); EIP-3009 at the commit `MANIFEST.json` pins (ethereum/ERCs 542e050, `ERCS/erc-3009.md`).
 
@@ -93,7 +93,7 @@ A binding line looks like this:
 
 **Producers in this repository.** They answer the binding suite with v2 lines from their own readers: the Python rail (`packaging/run_vectors.py corpus_verdict_lines`) through `x402binding.decide`, and Go `aee-verify -verdict-lines` (`corpusreaders/verdictlines.go`) through `xbDecide`. Two readers then answer every member, and `agree` compares them: the second-reader proof of the new rule.
 
-**The join suite stays refused.** `vectors-x402-evidence-join` (three outcomes, `decision: accepted`) keeps its named `CorpusError`. Its line shape is decided with its evaluated-requirements contract (row X402-TSC21-EVALUATED-LIST-1204), which will declare its own `verdictLine` against v2. This item builds no join reading.
+**The join suite stays refused.** `vectors-x402-evidence-join` (three outcomes, `decision: accepted`) keeps its named `CorpusError`. Its line shape is decided with its evaluated-requirements contract (the evaluated-list requirement list of the x402 working group's issue 21), which will declare its own `verdictLine` against v2. This item builds no join reading.
 
 **Publishing.** v2 is added to `release/intake/vectors.intake.json` with that file's own tool, as v1 is. It gets a `spec/schemas/COUNTS.toml` row and samples under `spec/schemas/samples/verdict-line-v2/`: at least two positive lines (answered, not-applicable) and the negatives `answered-without-findings`, `findings-on-not-applicable`, `unknown-state`, `padded-state`, `finding-with-extra-member` and `reason-on-answered`. The site build publishes the page from `spec/schemas/` with no other change (`docs/site/build.py` `schema_documents`), and `scripts/test_site_navigation.py` counts it.
 
@@ -132,4 +132,4 @@ The first two are XFuel-Lab's pair: one record, read behind the claimed block an
 
 ## Out of scope
 
-The x402-evidence-join requirement list (row X402-TSC21-EVALUATED-LIST-1204), agent-evidence-verify's reader port and corpus mode (its own spec in that repository), and the tsc#21 reply. The vectors release (0.41.0) is cut by the release workflow after the build lands.
+The x402-evidence-join requirement list (the evaluated list that the x402 working group tracks in its issue 21), agent-evidence-verify's reader port and corpus mode (its own spec in that repository), and the tsc#21 reply. The vectors release (0.41.0) is cut by the release workflow after the build lands.
