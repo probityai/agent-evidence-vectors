@@ -18,10 +18,11 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import math
 import re
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
@@ -108,33 +109,86 @@ def scalar_text_throughout(value: Any) -> bool:
     return True
 
 
-def strict_object(raw: bytes, what: str, dup_code: str) -> dict[str, Any]:
-    """An I-JSON object (RFC 7493): a repeated name, a NaN or Infinity literal, and a
-    surrogate or noncharacter in a name or string each refuse the segment."""
-    header = what == "header"
-    parse_code = "jws-malformed" if header else "payload-not-object"
+class Codes(NamedTuple):
+    """The code each JSON text a member carries gives each way it is not I-JSON."""
 
-    def pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        for k, v in items:
-            if k in out:
-                raise Finding(dup_code, f"{what} names {k!r} twice (not I-JSON)")
-            out[k] = v
-        return out
+    malformed: str
+    duplicate: str
+    non_finite: str
+    not_i_json: str
 
+
+#: One reader of JSON text, three texts: the protected header, the signed payload and the
+#: member file itself.
+SEGMENTS = {
+    "header": Codes("jws-malformed", "header-duplicate-member", "jws-malformed", "jws-malformed"),
+    "payload": Codes(
+        "payload-not-object",
+        "payload-duplicate-member",
+        "payload-not-object",
+        "payload-not-i-json",
+    ),
+    "member": Codes("jws-malformed", "jws-malformed", "jws-malformed", "jws-malformed"),
+}
+
+
+class _Refused(Exception):
+    def __init__(self, kind: str, detail: str) -> None:
+        super().__init__(detail)
+        self.kind = kind
+
+
+def _object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for name, value in pairs:
+        if name in out:
+            raise _Refused("duplicate", f"names {name!r} twice")
+        out[name] = value
+    return out
+
+
+def _constant(name: str) -> Any:
+    raise _Refused("non_finite", f"{name} is not a JSON number")
+
+
+def _number(literal: str) -> float:
+    """strictjson's finite-float rule: 1e999 is the Infinity literal under another spelling."""
+    value = float(literal)
+    if not math.isfinite(value):
+        raise _Refused("non_finite", f"{literal} overflows to a non-finite value")
+    return value
+
+
+def i_json(raw: bytes, segment: str) -> Any:
+    """The one reader of every JSON text a member carries (RFC 7493 I-JSON): a repeated
+    name, a NaN or Infinity literal, a number that overflows a double, and a surrogate or
+    noncharacter in a name or string each refuse the text, with the code of its segment.
+    It refuses everything strictjson.loads refuses, by the same rules."""
+    codes = SEGMENTS[segment]
     try:
         value = json.loads(
-            raw.decode("utf-8"), object_pairs_hook=pairs, parse_constant=strictjson.refuse_constant
+            raw.decode("utf-8"),
+            object_pairs_hook=_object,
+            parse_constant=_constant,
+            parse_float=_number,
         )
-    except (UnicodeDecodeError, ValueError, RecursionError) as exc:  # too deep is not a crash
-        raise Finding(parse_code, f"{what}: {exc}") from None
-    if not isinstance(value, dict):
-        raise Finding(parse_code, f"{what} is not an object")
+    except _Refused as refused:
+        raise Finding(getattr(codes, refused.kind), f"{segment}: {refused}") from None
+    except (ValueError, RecursionError) as exc:  # not UTF-8, not JSON, too deep: never a crash
+        raise Finding(codes.malformed, f"{segment}: {type(exc).__name__}: {exc}") from None
     if not scalar_text_throughout(value):
         raise Finding(
-            "jws-malformed" if header else "payload-not-i-json",
-            f"{what}: a name or string holds a surrogate or noncharacter (RFC 7493 2.1)",
+            codes.not_i_json,
+            f"{segment}: a name or string holds a surrogate or noncharacter (RFC 7493 2.1)",
         )
+    return value
+
+
+def strict_object(raw: bytes, what: str) -> dict[str, Any]:
+    """The header or the payload: an I-JSON object."""
+    value = i_json(raw, what)
+    if not isinstance(value, dict):
+        raise Finding(SEGMENTS[what].malformed, f"{what} is not an object")
     return value
 
 
@@ -282,7 +336,7 @@ def verified_parts(case: dict[str, Any]) -> list[str]:
     parts = case["sig"].split(".") if isinstance(case.get("sig"), str) else []
     if len(parts) != 3:
         raise Finding("jws-malformed", "not a compact JWS")
-    header = strict_object(ub64(parts[0], "header"), "header", "header-duplicate-member")
+    header = strict_object(ub64(parts[0], "header"), "header")
     check_crit(header)
     if "b64" in header:
         raise Finding(
@@ -348,7 +402,7 @@ def judge(case: dict[str, Any]) -> tuple[str, str]:
     """(code, detail); code is the empty string for agrees."""
     record, now = case["record"], case["now"]
     parts = verified_parts(case)
-    body = strict_object(ub64(parts[1], "payload"), "payload", "payload-duplicate-member")
+    body = strict_object(ub64(parts[1], "payload"), "payload")
     check_validity(body, now)
     check_endpoint(body, record)
     if "svcb" in body and body["svcb"] != svcb1(record.get("params") or {}):
@@ -366,12 +420,9 @@ def load_case(raw: bytes) -> Any:
     value in a first-wins reader and another in a last-wins one. A refused file comes
     back as its Finding, so it is judged like any other malformed member."""
     try:
-        case = strictjson.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, strictjson.NotStrictJson) as exc:
-        return Finding("jws-malformed", f"the member file is not I-JSON: {exc}")
-    if not scalar_text_throughout(case):
-        return Finding("jws-malformed", "the member file holds a surrogate or noncharacter")
-    return case
+        return i_json(raw, "member")
+    except Finding as finding:
+        return finding
 
 
 def report(case: Any) -> dict[str, Any]:
