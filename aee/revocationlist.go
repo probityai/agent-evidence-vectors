@@ -157,6 +157,13 @@ func shape(why string) error { return &RevocationError{Code: CodeShape, Detail: 
 // Roots. States are safe to read and to apply lists to from any number of
 // goroutines: an older state never sees a later list's entries, and two lists
 // applied to one state give two independent states.
+//
+// Only NewRevocationState, NewRevocationStateV1 and Apply build a state. The
+// entries in force are not exported, so a state assembled from the exported
+// fields, or one whose Seq was edited, holds no entries for the list it names:
+// Apply refuses every list on it (revocation_list_other_chain, detail
+// state_not_built_by_apply) and Revoked answers true for every subject, since
+// such a state can clear none. To restore a state, apply its chain again.
 type RevocationState struct {
 	// Roots are the pinned root key ids, sorted ascending.
 	Roots []string
@@ -167,9 +174,14 @@ type RevocationState struct {
 	Head     string
 	IssuedAt string
 	v1       bool      // reads the cumulative format
+	applied  int64     // the Seq Apply gave this state; 0 while no list is held
 	entries  *revStore // nil while no list is held
 	count    int       // how many of the store's keys this state sees
 }
+
+// built reports whether the state holds the entries of the list its Seq names:
+// Seq is the one NewRevocationState, NewRevocationStateV1 or Apply gave it.
+func (s RevocationState) built() bool { return s.Seq == s.applied }
 
 // NewRevocationState pins the given key ids, reads v2 (delta) lists and holds no list.
 func NewRevocationState(rootKeyIDs []string) RevocationState {
@@ -272,8 +284,13 @@ func (s RevocationState) isRoot(id string) bool {
 	return i < len(s.Roots) && s.Roots[i] == id
 }
 
-// Revoked reports whether the list in force names id under kind.
+// Revoked reports whether the list in force names id under kind. A state Apply
+// did not build holds no entries for its list, so it answers true: it clears no
+// subject.
 func (s RevocationState) Revoked(kind RevocationKind, id string) bool {
+	if !s.built() {
+		return true
+	}
 	_, ok := s.held([2]string{string(kind), id})
 	return ok
 }
@@ -288,7 +305,9 @@ func (s RevocationState) Revokes(subjects ...RevocationSubject) bool {
 	return false
 }
 
-// RevokedIDs returns the ids the list in force names under kind, sorted.
+// RevokedIDs returns the ids the list in force names under kind, sorted. A state
+// Apply did not build holds no entries, so it returns none; ask Revoked, which
+// answers true for such a state, before treating a subject as clear.
 func (s RevocationState) RevokedIDs(kind RevocationKind) []string {
 	out := []string{}
 	for _, k := range s.heldKeys() {
@@ -411,6 +430,12 @@ func hasMember(o *jsonObject, name string) bool {
 // chainChecks runs the checks both formats share (4 to 9) on a list whose shape
 // and signature are already proved.
 func (s RevocationState) chainChecks(b revBody) error {
+	// Check 4 first asks whether the state holds the chain it names. A state Apply did not
+	// build holds no entries for its list, so a delta folded into it would forget every
+	// earlier revocation and a cumulative list could drop one unseen.
+	if !s.built() {
+		return &RevocationError{Code: CodeOtherChain, Detail: "state_not_built_by_apply"}
+	}
 	if s.ListID != "" && b.listID != s.ListID {
 		return &RevocationError{Code: CodeOtherChain}
 	}
@@ -480,6 +505,7 @@ func (s RevocationState) install(b revBody) (RevocationState, error) {
 		Head:     digestOfCanonical(b.canon),
 		IssuedAt: b.issuedAt,
 		v1:       true,
+		applied:  b.seq,
 		entries:  store,
 		count:    len(store.order),
 	}, nil
@@ -523,6 +549,7 @@ func (s RevocationState) installDelta(b revBody) (RevocationState, error) {
 		Seq:      b.seq,
 		Head:     digestOfCanonical(b.canon),
 		IssuedAt: b.issuedAt,
+		applied:  b.seq,
 		entries:  store,
 		count:    count,
 	}, nil

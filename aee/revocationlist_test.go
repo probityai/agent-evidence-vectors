@@ -237,15 +237,114 @@ func revocationQueries(t *testing.T, set revocationVectorSet) {
 	}
 }
 
+// Each case is refused for the one property it names, with the full refusal text. A
+// malformed seq sits in an otherwise complete seven-member body, and the control case
+// (the same body with a good seq) passes every shape check and reaches the signer
+// check, so a parser that kept a duplicate member or read an out-of-range number
+// would turn its case red rather than be refused for a missing member.
 func TestRevocationApplyRefusesNonLists(t *testing.T) {
+	issuerKey := base64.StdEncoding.EncodeToString(newRevocationSigner("non-lists").key.Public().(ed25519.PublicKey))
 	for _, state := range []RevocationState{NewRevocationState(nil), NewRevocationStateV1(nil)} {
-		for _, raw := range []string{"", "null", "[]", `{"body":{},"sig":""}`, `{"body":{"seq":1,"seq":2},"sig":""}`,
-			`{"body":1,"sig":""}`, `{"body":{"seq":1e400},"sig":""}`} {
-			_, err := state.Apply([]byte(raw))
-			if err == nil || refusalCode(err) != CodeShape {
-				t.Fatalf("%q: want %s, got %v", raw, CodeShape, err)
+		listType := RevocationListType
+		if state.v1 {
+			listType = RevocationListTypeV1
+		}
+		full := func(seq string) string {
+			return `{"body":{"entries":[],"issuedAt":"2026-06-01T00:00:00Z","issuerKey":"` + issuerKey +
+				`","listId":"test-revocations","previous":null,` + seq + `,"type":"` + listType + `"},"sig":""}`
+		}
+		for _, c := range []struct{ raw, want string }{
+			{"", "revocation_list_shape:signed_list_unreadable"},
+			{"null", "revocation_list_shape:signed_list_members"},
+			{"[]", "revocation_list_shape:signed_list_members"},
+			{`{"body":{},"sig":""}`, "revocation_list_shape:body_members"},
+			{`{"body":1,"sig":""}`, "revocation_list_shape:body_members"},
+			{full(`"seq":1,"seq":2`), "revocation_list_shape:signed_list_unreadable"},
+			{full(`"seq":1e400`), "revocation_list_shape:signed_list_unreadable"},
+			{full(`"seq":"1"`), "revocation_list_shape:seq_not_a_positive_exact_integer"},
+			{full(`"seq":0`), "revocation_list_shape:seq_not_a_positive_exact_integer"},
+			{full(`"seq":1`), "revocation_list_signer_not_a_root"},
+		} {
+			_, err := state.Apply([]byte(c.raw))
+			if err == nil || err.Error() != c.want {
+				t.Fatalf("%q: want %s, got %v", c.raw, c.want, err)
 			}
 		}
+	}
+}
+
+// Only Apply builds a state. A state assembled from the exported fields of one Apply built
+// holds no entries for its list: a delta folded into it would forget every earlier
+// revocation and accept a repeated entry, and a cumulative list could drop an entry unseen.
+// Apply refuses every list on it and Revoked clears no subject.
+func TestRevocationStateNotBuiltByApply(t *testing.T) {
+	const notBuilt = "revocation_list_other_chain:state_not_built_by_apply"
+	rebuild := func(s RevocationState, fresh func([]string) RevocationState) RevocationState {
+		r := fresh(s.Roots)
+		r.ListID, r.Seq, r.Head, r.IssuedAt = s.ListID, s.Seq, s.Head, s.IssuedAt
+		return r
+	}
+	// v2: the shared vector RL34. Lists 0 and 1 revoke agent:alpha; list 2 names it again.
+	var rl34 revocationVector
+	for _, v := range loadRevocationVectors(t, revocationVectorSets[0]) {
+		if v.ID == "RL34" {
+			rl34 = v
+		}
+	}
+	if len(rl34.Lists) != 3 {
+		t.Fatalf("RL34 has %d lists, want 3", len(rl34.Lists))
+	}
+	s := NewRevocationState(rl34.Roots)
+	for _, list := range rl34.Lists[:2] {
+		next, err := s.Apply(list)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s = next
+	}
+	if _, err := s.Apply(rl34.Lists[2]); err == nil || err.Error() != "revocation_entry_repeated:agent:agent:alpha" {
+		t.Fatalf("the state Apply built: want revocation_entry_repeated:agent:agent:alpha, got %v", err)
+	}
+	for name, r := range map[string]RevocationState{
+		"rebuilt":          rebuild(s, NewRevocationState),
+		"literal":          {Roots: s.Roots, ListID: s.ListID, Seq: s.Seq, Head: s.Head, IssuedAt: s.IssuedAt},
+		"Seq edited lower": func() RevocationState { e := s; e.Seq--; return e }(),
+	} {
+		if next, err := r.Apply(rl34.Lists[2]); err == nil || err.Error() != notBuilt {
+			t.Fatalf("%s: want %s, got %v (agent:alpha revoked after: %v)", name, notBuilt, err, next.Revoked(KindAgent, "agent:alpha"))
+		}
+		if !r.Revoked(KindAgent, "agent:alpha") || !r.Revoked(KindAgent, "agent:never-listed") ||
+			!r.Revokes(RevocationSubject{KindStream, "stream-7"}) {
+			t.Fatalf("%s: a state Apply did not build cleared a subject", name)
+		}
+	}
+
+	// v1: a cumulative list that drops agent:alpha is refused by the state Apply built and
+	// must be refused by its rebuilt copy too, not accepted as an un-revocation.
+	signer := newRevocationSigner("not-built")
+	first := signer.list(t, RevocationListTypeV1, 1, "", "2026-06-01T00:00:00Z",
+		revocationTestEntry{"agent", "agent:alpha", "2026-06-01T00:00:00Z"})
+	drop := signer.list(t, RevocationListTypeV1, 2, headOf(t, first), "2026-06-02T00:00:00Z")
+	v1, err := NewRevocationStateV1([]string{signer.root}).Apply(first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := v1.Apply(drop); err == nil || err.Error() != "revocation_list_drops_entry:agent:agent:alpha" {
+		t.Fatalf("the v1 state Apply built: want revocation_list_drops_entry:agent:agent:alpha, got %v", err)
+	}
+	if next, err := rebuild(v1, NewRevocationStateV1).Apply(drop); err == nil || err.Error() != notBuilt {
+		t.Fatalf("rebuilt v1: want %s, got %v (agent:alpha revoked after: %v)", notBuilt, err, next.Revoked(KindAgent, "agent:alpha"))
+	}
+
+	// A zero state and a fresh one hold no list and are built: they clear every subject
+	// and take a first list.
+	for _, r := range []RevocationState{{}, NewRevocationState(nil), NewRevocationStateV1(nil)} {
+		if r.Revoked(KindAgent, "agent:alpha") || r.Revokes(RevocationSubject{KindAgent, "agent:alpha"}) || r.Revokes() {
+			t.Fatalf("%+v: a state holding no list revoked a subject", r)
+		}
+	}
+	if _, err := NewRevocationState(rl34.Roots).Apply(rl34.Lists[0]); err != nil {
+		t.Fatalf("a fresh state refused a first list: %v", err)
 	}
 }
 
