@@ -222,6 +222,27 @@ def cases() -> list[Case]:
     ]
 
 
+def corpus_digest(manifest: dict[str, Any], root: str) -> str:
+    """Recompute the digest from the files on disk, not their declared hashes.
+
+    ``scripts/release-digests.py`` calls this for every corpus, so the digest it
+    lists is the one the files hash to; a case edited by hand, added or removed
+    makes it raise instead of listing the number the manifest claims.
+    """
+    base = Path(root)
+    entries = []
+    for entry in manifest["vectors"]:
+        directory = base / entry["path"]
+        declared = entry["files"]
+        if {p.name for p in directory.iterdir() if p.is_file()} != set(declared):
+            raise ValueError(f"{entry['id']}: file set changed")
+        files = {name: _sha((directory / name).read_bytes()) for name in declared}
+        if files != declared:
+            raise ValueError(f"{entry['id']}: file digest mismatch")
+        entries.append({**entry, "files": files})
+    return _sha(_json(entries))
+
+
 def generate(root: Path = ROOT) -> dict[str, Any]:
     """Write every case and the manifest, and return the manifest."""
     entries = []

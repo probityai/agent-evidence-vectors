@@ -76,6 +76,24 @@ class TestCardMandateCorpus:
             assert errors == []
             assert answered == len(generator.cases())
 
+        def test_corpus_digest_recomputes_from_the_files(self) -> None:
+            manifest = _manifest()
+            assert generator.corpus_digest(manifest, str(ROOT)) == manifest["corpusDigest"]
+
+        def test_corpus_digest_refuses_a_changed_case(self, tmp_path: Path) -> None:
+            copied = tmp_path / "corpus"
+            shutil.copytree(ROOT, copied, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+            (copied / "cases" / ACCEPTED / "case.json").write_bytes(b"{}")
+            with pytest.raises(ValueError, match="file digest mismatch"):
+                generator.corpus_digest(_manifest(), str(copied))
+
+        def test_corpus_digest_refuses_an_added_file(self, tmp_path: Path) -> None:
+            copied = tmp_path / "corpus"
+            shutil.copytree(ROOT, copied, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+            (copied / "cases" / ACCEPTED / "extra.json").write_bytes(b"{}")
+            with pytest.raises(ValueError, match="file set changed"):
+                generator.corpus_digest(_manifest(), str(copied))
+
         def test_reference_reader_through_the_external_contract(self, tmp_path: Path) -> None:
             answered, errors = corpus.check(_reference_stub(tmp_path))
             assert errors == []
