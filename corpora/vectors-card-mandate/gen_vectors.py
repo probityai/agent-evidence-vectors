@@ -270,7 +270,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         "source": SOURCE,
         "suite": SUITE,
         "vectors": entries,
-        "verifierContract": ("verifier <case-dir>/case.json --json; exit 0 accept, 1 refuse, "
+        "verifierContract": ("verifier case.json --json; exit 0 accept, 1 refuse, "
                              "75 retry, 65 unreadable"),
     }
     (root / "MANIFEST.json").write_bytes(_json(manifest))

@@ -76,6 +76,12 @@ class TestCardMandateCorpus:
             assert errors == []
             assert answered == len(generator.cases())
 
+        def test_contract_names_the_member_file_a_verifier_is_handed(self) -> None:
+            """The oracle verifier reads the member file's name from the second word."""
+            words = _manifest()["verifierContract"].split()
+            assert words[:2] == ["verifier", "case.json"]
+            assert words[2] == "--json;"
+
         def test_corpus_digest_recomputes_from_the_files(self) -> None:
             manifest = _manifest()
             assert generator.corpus_digest(manifest, str(ROOT)) == manifest["corpusDigest"]
