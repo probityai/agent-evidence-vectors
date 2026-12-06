@@ -16,12 +16,18 @@ part of a token, so "mcp, h2" names mcp and " h2", two protocols. Tokens compare
 exactly: "MCP" is not mcp, and "H2" is no transport. A repeat is a second name:
 "mcp,mcp" and ["mcp", "mcp"] name two protocols, while the published list is a
 set, so a published ["mcp", "mcp"] is the one protocol mcp. Any other shape, a
-member file that is not strict JSON (a name repeated exactly or in another
-letter case, NaN, Infinity), or a published list that is not strings is
-rrset-malformed: a verdict, never an exception. A conforming RRset has exactly
-one record per published protocol and no record that names none or two. Reading
-the raw alpn string as the protocol set, which an earlier oracle did, fails both
-drafts' own example RRsets; the controls here hold them.
+published list that is not strings, a published name that is empty, or a member
+file that is not strict I-JSON is rrset-malformed: a verdict, never an exception.
+Strict I-JSON refuses a name repeated exactly or under Unicode simple case
+folding, as Go's strings.EqualFold compares, read from one table written from
+Go's unicode.SimpleFold (so the long s and the Kelvin sign fold but the sharp s
+is never ss), NaN, Infinity, a number that overflows a double, and a lone
+surrogate or a noncharacter in a name or a string: Go reads a lone surrogate
+escape as U+FFFD, so "z\\ud800" and "z\\udc00" are one name twice there. A
+conforming RRset has exactly one record per published protocol and no record
+that names none or two. Reading the raw alpn string as the protocol set, which
+an earlier oracle did, fails both drafts' own example RRsets; the controls here
+hold them.
 """
 
 from __future__ import annotations
@@ -33,7 +39,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "packaging"))
-from agent_evidence_vectors import strictjson  # noqa: E402
+from agent_evidence_vectors import simplefold, strictjson  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 TRANSPORTS = {"h2", "h3", "http/1.1", "h2c"}
@@ -61,18 +67,10 @@ def agent_protocols(record: Any) -> list[str]:
     return [p for p in alpn if p not in TRANSPORTS]
 
 
-def simple_fold(name: str) -> str:
-    """A name as encoding/json matches it to a struct field: Unicode SIMPLE case folding,
-    one character for one (Go's strings.EqualFold). "ALG" is alg, the long s U+017F is s
-    and the Kelvin sign U+212A is k, but the sharp s is never "ss": full folding, which
-    str.casefold() applies, expands it, and Go does not."""
-    out = []
-    for ch in name:
-        folded = ch.casefold()
-        if len(folded) != 1:
-            folded = ch.lower() if len(ch.lower()) == 1 else ch
-        out.append(folded)
-    return "".join(out)
+#: A name as encoding/json matches it to a struct field: Unicode SIMPLE case folding, one
+#: character for one (Go's strings.EqualFold), from the table Go writes from
+#: unicode.SimpleFold, never from this interpreter's Unicode database.
+simple_fold = simplefold.simple_fold
 
 
 def _no_folded_repeat(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -89,16 +87,24 @@ def _no_folded_repeat(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def load_case(raw: bytes) -> Any:
     """The member file read strictly: a name repeated exactly or in another letter case,
-    NaN, Infinity, bytes that are not UTF-8 or nesting too deep for the parser come back as
-    Malformed, never a crash."""
+    NaN, Infinity, a number that overflows a double, a lone surrogate or a noncharacter, bytes
+    that are not UTF-8 or nesting too deep for the parser come back as Malformed, never a
+    crash."""
     try:
         text = raw.decode("utf-8")
         case = strictjson.loads(text)
-        json.loads(text, object_pairs_hook=_no_folded_repeat)
+        json.loads(
+            text,
+            object_pairs_hook=_no_folded_repeat,
+            parse_constant=strictjson.refuse_constant,
+            parse_int=strictjson.refuse_overflowing_int,
+        )
     except (UnicodeDecodeError, strictjson.NotStrictJson, ValueError, RecursionError) as exc:
         return Malformed(str(exc))
     except Malformed as exc:
         return exc
+    if not strictjson.scalar_text_throughout(case):
+        return Malformed("a name or string holds a lone surrogate or a noncharacter (RFC 7493 2.1)")
     return case
 
 
@@ -125,8 +131,8 @@ def report(case: Any) -> dict[str, Any]:
     if not isinstance(case, dict) or not isinstance(case.get("rrset"), list):
         return malformed
     published = case.get("published", [])
-    if not isinstance(published, list) or not all(isinstance(p, str) for p in published):
-        return malformed
+    if not isinstance(published, list) or not all(isinstance(p, str) and p for p in published):
+        return malformed  # an empty published name names no protocol a record could carry
     try:
         codes = findings(case)
     except Malformed:
@@ -136,7 +142,12 @@ def report(case: Any) -> dict[str, Any]:
 
 def main(argv: list[str]) -> int:
     if argv:
-        rep = report(load_case(Path(argv[0]).read_bytes()))
+        try:
+            raw = Path(argv[0]).read_bytes()
+        except OSError as exc:  # no member to judge: neither valid nor invalid
+            print(f"cannot read {argv[0]}: {exc.strerror or exc}", file=sys.stderr)
+            return 2
+        rep = report(load_case(raw))
         print(json.dumps(rep, sort_keys=True))
         return 0 if rep["verdict"] == "valid" else 1
     manifest = strictjson.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))

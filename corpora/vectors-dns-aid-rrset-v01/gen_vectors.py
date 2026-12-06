@@ -36,11 +36,13 @@ SPECIFICATION = {
         "protocols, while the published list is a set, so a published [\"mcp\", \"mcp\"] is the "
         "one protocol mcp. A conforming RRset has exactly one record per agent protocol the "
         "publisher published, and no record names no protocol or two. Any other shape, a "
-        "published list that is not strings, or a member file that is not strict JSON (a name "
-        "repeated exactly or under Unicode simple case folding, as Go's strings.EqualFold "
-        "compares, so the long s and the Kelvin sign fold but the sharp s is never ss; a NaN "
-        "literal) is rrset-malformed. All "
-        "fixtures are synthetic."
+        "published list that is not strings, a published name that is empty, or a member file "
+        "that is not strict I-JSON (a name repeated exactly or under Unicode simple case "
+        "folding, as Go's strings.EqualFold compares, read from one table written from Go's "
+        "unicode.SimpleFold, so the long s and the Kelvin sign fold but the sharp s is never ss; "
+        "a NaN literal or a number that overflows a double; a lone surrogate or a noncharacter "
+        "in a name or a string, since Go reads a lone surrogate escape as U+FFFD) is "
+        "rrset-malformed. All fixtures are synthetic."
     ),
     "sources": [
         "RFC 9460 Service Binding and Parameter Specification via the DNS (SVCB)",
