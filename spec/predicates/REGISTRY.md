@@ -189,6 +189,30 @@ enforcing router, a return without an external score below its threshold, a clos
 claimed over an advisory topology, an isolated agent's tool call that was not refused, or an
 admitted document outside the snapshot is refused.
 
+### `predicate/v1/gateway-journal-record`
+
+- Document: `spec/predicates/gateway-journal-record.md`
+- Corpus: `corpora/vectors-gateway-revocation-replay/`, suite `gateway-revocation-replay/v1`
+- Rails: `packaging/agent_evidence_vectors/gatewayreplay.py`
+
+The predicate carries one line of a gateway's per-tenant journal in clear: a decision on a
+call with the revocation list it was admitted under and the subjects it answered to, an
+outcome with whether the forward was released and the list it was committed under, or a
+revocation record of a list the gateway began or installed with the calls it caught in
+flight. A replay of the journal against the signed list chain refuses a forward or relay of
+anything a list the gateway had already taken up revokes.
+
+### `predicate/v1/gateway-journal-record-sealed`
+
+- Document: `spec/predicates/gateway-journal-record.md`
+- Corpus: `corpora/vectors-gateway-revocation-replay/`, suite `gateway-revocation-replay/v1`
+- Rails: `packaging/agent_evidence_vectors/gatewayreplay.py`
+
+The same record with its personal members sealed for erasure under the record envelope v2
+construction: the list, label, effect and release members stay in clear, the call and its
+subjects are sealed with keyed commitments, and a replay opens them from disclosures that
+need no subject key.
+
 ### `predicate/v1/blast-radius-receipt`
 
 - Document: `spec/predicates/containment-journal.md`

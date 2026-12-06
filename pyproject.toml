@@ -188,6 +188,7 @@ only-include = [
     "corpora/vectors-empty-interval-statement",
     "corpora/vectors-evidence-state",
     "corpora/vectors-execution-billing-finality",
+    "corpora/vectors-gateway-revocation-replay",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
     "corpora/vectors-htx-cases",
@@ -296,6 +297,7 @@ exclude = [
     "corpora/vectors-empty-interval-statement/**/*.py",
     "corpora/vectors-evidence-state/**/*.py",
     "corpora/vectors-execution-billing-finality/**/*.py",
+    "corpora/vectors-gateway-revocation-replay/**/*.py",
     "corpora/vectors-grade-floor/**/*.py",
     "corpora/vectors-grader-isolation/**/*.py",
     "corpora/vectors-htx-cases/**/*.py",
@@ -403,6 +405,7 @@ exclude = [
 "corpora/vectors-empty-interval-statement" = "agent_evidence_vectors/corpora/vectors-empty-interval-statement"
 "corpora/vectors-evidence-state" = "agent_evidence_vectors/corpora/vectors-evidence-state"
 "corpora/vectors-execution-billing-finality" = "agent_evidence_vectors/corpora/vectors-execution-billing-finality"
+"corpora/vectors-gateway-revocation-replay" = "agent_evidence_vectors/corpora/vectors-gateway-revocation-replay"
 "corpora/vectors-grade-floor" = "agent_evidence_vectors/corpora/vectors-grade-floor"
 "corpora/vectors-grader-isolation" = "agent_evidence_vectors/corpora/vectors-grader-isolation"
 "corpora/vectors-htx-cases" = "agent_evidence_vectors/corpora/vectors-htx-cases"
@@ -585,6 +588,7 @@ only-include = [
     "corpora/vectors-empty-interval-statement",
     "corpora/vectors-evidence-state",
     "corpora/vectors-execution-billing-finality",
+    "corpora/vectors-gateway-revocation-replay",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
     "corpora/vectors-htx-cases",
