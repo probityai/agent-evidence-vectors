@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from cryptography.exceptions import InvalidSignature
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
@@ -121,14 +121,21 @@ class Codes(NamedTuple):
 #: One reader of JSON text, three texts: the protected header, the signed payload and the
 #: member file itself.
 SEGMENTS = {
-    "header": Codes("jws-malformed", "header-duplicate-member", "jws-malformed", "jws-malformed"),
+    "header": Codes(
+        "jws-malformed", "header-duplicate-member", "header-non-finite-number", "header-not-i-json"
+    ),
     "payload": Codes(
         "payload-not-object",
         "payload-duplicate-member",
-        "payload-not-object",
+        "payload-non-finite-number",
         "payload-not-i-json",
     ),
-    "member": Codes("jws-malformed", "jws-malformed", "jws-malformed", "jws-malformed"),
+    "member": Codes(
+        "member-malformed",
+        "member-duplicate-member",
+        "member-non-finite-number",
+        "member-not-i-json",
+    ),
 }
 
 
@@ -138,11 +145,20 @@ class _Refused(Exception):
         self.kind = kind
 
 
+def fold(name: str) -> str:
+    """A name as a case-folding reader matches it: encoding/json gives a struct field the
+    last member whose name equals it under Unicode case folding ("ALG" is alg, the long s
+    U+017F is s), so two such names in one object are two answers to one question."""
+    return name.casefold()
+
+
 def _object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
+    seen: dict[str, str] = {}
     for name, value in pairs:
-        if name in out:
-            raise _Refused("duplicate", f"names {name!r} twice")
+        if fold(name) in seen:
+            raise _Refused("duplicate", f"names {seen[fold(name)]!r} and then {name!r}")
+        seen[fold(name)] = name
         out[name] = value
     return out
 
@@ -267,7 +283,7 @@ def signing_key(k: Any) -> ec.EllipticCurvePublicKey | None:
         return ec.EllipticCurvePublicNumbers(
             int.from_bytes(xb, "big"), int.from_bytes(yb, "big"), ec.SECP256R1()
         ).public_key()
-    except ValueError:
+    except (ValueError, UnsupportedAlgorithm):  # off the curve, or a backend that refuses it
         return None
 
 
@@ -299,21 +315,42 @@ def check_crit(header: dict[str, Any]) -> None:
     )
 
 
-def check_authority(case: dict[str, Any], record: dict[str, Any]) -> None:
-    zone = record.get("zone")
-    if zone is None or not within(record.get("fqdn"), zone):
+def ends_in_a_number(host: str) -> bool:
+    """The WHATWG URL standard's ends-in-a-number test: a host whose last label (after one
+    root dot) is all digits, or 0x and hex digits, is read as an IPv4 address there, so
+    https://0x7f.0.0.1/ fetches from 127.0.0.1 and https://1/ from 0.0.0.1."""
+    labels = host.split(".")
+    if labels[-1] == "" and len(labels) > 1:
+        labels.pop()
+    last = labels[-1]
+    if last and all(c in "0123456789" for c in last):
+        return True
+    return last[:2] in ("0x", "0X") and all(c in "0123456789abcdefABCDEF" for c in last[2:])
+
+
+def check_zone(case: dict[str, Any], record: dict[str, Any]) -> None:
+    if record.get("zone") is None or not within(record.get("fqdn"), record.get("zone")):
         raise Finding("zone-absent", "no publishing zone that contains the fqdn")
-    url = case.get("jwks_url")
-    if url is not None:
-        shape = JWKS_URL.match(url) if isinstance(url, str) else None
-        in_range = shape is not None and int(shape.group(2) or 443) <= 65535
-        host = norm(shape.group(1)) if shape and in_range else None
-        if host not in (f"dns-aid.{norm(zone)}", norm(zone)):
-            raise Finding(
-                "jwks-host-not-zone",
-                f"JWKS URL {url!r} is not https on dns-aid.{zone} or {zone} "
-                "with no userinfo, backslash or fragment",
-            )
+
+
+def check_jwks_url(case: dict[str, Any], record: dict[str, Any]) -> None:
+    url, zone = case.get("jwks_url"), record.get("zone")
+    if url is None:
+        return
+    shape = JWKS_URL.match(url) if isinstance(url, str) else None
+    host = None
+    if shape and int(shape.group(2) or 443) <= 65535 and not ends_in_a_number(shape.group(1)):
+        host = norm(shape.group(1))
+    if host is None or host not in (f"dns-aid.{norm(zone)}", norm(zone)):
+        raise Finding(
+            "jwks-host-not-zone",
+            f"JWKS URL {url!r} is not https on dns-aid.{zone} or {zone} with no userinfo, "
+            "backslash or fragment, and a host no URL parser reads as an IPv4 address",
+        )
+
+
+def check_key_authority(case: dict[str, Any], record: dict[str, Any]) -> None:
+    zone = record.get("zone")
     authority = case.get("key_authority")
     fingerprint = jwks_fingerprint(case["jwks"])
     if authority is None:
@@ -331,26 +368,65 @@ def check_authority(case: dict[str, Any], record: dict[str, Any]) -> None:
         )
 
 
-def verified_parts(case: dict[str, Any]) -> list[str]:
-    """The three JWS parts, once the header is read and the signature verifies."""
+def jws_parts(case: dict[str, Any]) -> list[str]:
     parts = case["sig"].split(".") if isinstance(case.get("sig"), str) else []
     if len(parts) != 3:
         raise Finding("jws-malformed", "not a compact JWS")
+    return parts
+
+
+def read_header(parts: list[str]) -> dict[str, Any]:
     header = strict_object(ub64(parts[0], "header"), "header")
-    check_crit(header)
+    if "kid" in header and not isinstance(header["kid"], str):
+        raise Finding("jws-malformed", "RFC 7515 4.1.4: kid is a string")
+    return header
+
+
+def read_payload(parts: list[str]) -> dict[str, Any]:
+    return strict_object(ub64(parts[1], "payload"), "payload")
+
+
+def check_b64(header: dict[str, Any]) -> None:
     if "b64" in header:
         raise Finding(
-            "jws-malformed",
+            "b64-refused",
             "RFC 7797: b64 changes what is signed, and this profile defines no unencoded payload",
         )
+
+
+def check_alg(header: dict[str, Any]) -> None:
     if header.get("alg") != "ES256":
         raise Finding("alg-not-es256", f"alg {header.get('alg')!r} is not ES256")
+
+
+def signature_bytes(parts: list[str]) -> bytes:
     signature = ub64(parts[2], "signature")
     if len(signature) != 64:
         raise Finding("signature-length", "an ES256 signature is 64 bytes")
+    return signature
+
+
+def usable_keys(case: dict[str, Any], header: dict[str, Any]) -> list[ec.EllipticCurvePublicKey]:
     keys = keys_for(case.get("jwks"), header.get("kid"))
     if not keys:
         raise Finding("key-unusable", "no usable P-256 key in the key set")
+    return keys
+
+
+def verified_parts(case: dict[str, Any]) -> list[str]:
+    """The three JWS parts, once the header is read and the signature verifies."""
+    parts = jws_parts(case)
+    header = read_header(parts)
+    for check in (check_crit, check_b64, check_alg):
+        check(header)
+    signature = signature_bytes(parts)
+    check_signature(parts, usable_keys(case, header), signature)
+    return parts
+
+
+def check_signature(
+    parts: list[str], keys: list[ec.EllipticCurvePublicKey], signature: bytes
+) -> None:
     der = encode_dss_signature(
         int.from_bytes(signature[:32], "big"), int.from_bytes(signature[32:], "big")
     )
@@ -358,7 +434,7 @@ def verified_parts(case: dict[str, Any]) -> list[str]:
     for key in keys:
         try:
             key.verify(der, signing_input, ec.ECDSA(hashes.SHA256()))
-            return parts
+            return
         except InvalidSignature:
             continue
     raise Finding("signature-invalid", "the signature does not verify under any published key")
@@ -398,20 +474,48 @@ def check_endpoint(body: dict[str, Any], record: dict[str, Any]) -> None:
         raise Finding("endpoint-mismatch", "the signed endpoint differs from the served record")
 
 
-def judge(case: dict[str, Any]) -> tuple[str, str]:
-    """(code, detail); code is the empty string for agrees."""
-    record, now = case["record"], case["now"]
-    parts = verified_parts(case)
-    body = strict_object(ub64(parts[1], "payload"), "payload")
-    check_validity(body, now)
-    check_endpoint(body, record)
+def check_svcb(body: dict[str, Any], record: dict[str, Any]) -> None:
     if "svcb" in body and body["svcb"] != svcb1(record.get("params") or {}):
         raise Finding("svcb1-digest-mismatch", "the svcb1 digest differs from the served params")
-    check_authority(case, record)
-    if body["iat"] > now + SKEW:
+
+
+def check_iat(body: dict[str, Any], now: int) -> None:
+    if is_int(body.get("iat")) and body["iat"] > now + SKEW:
         raise Finding("iat-in-future", "issued after the check time plus the skew")
+
+
+def check_coverage(body: dict[str, Any]) -> None:
     if "svcb" not in body:
         raise Finding("svcb-claim-absent", "valid, endpoint only: the params are not attested")
+
+
+def check_member(case: Any) -> None:
+    """The member's own shape: a record, a key set, a check time that is a JSON integer
+    (True is not 1, 1790000000.5 is no instant) and a key authority that is an object."""
+    if not (
+        isinstance(case, dict)
+        and isinstance(case.get("record"), dict)
+        and isinstance(case.get("jwks"), dict)
+    ):
+        raise Finding("member-malformed", "the member is not a record, a JWS and a key set")
+    if not is_int(case.get("now")):
+        raise Finding("member-malformed", f"now {case.get('now')!r} is not a JSON integer")
+    if not isinstance(case.get("key_authority", {}), dict | None):
+        raise Finding("member-malformed", "key_authority is not an object")
+
+
+def judge(case: dict[str, Any]) -> tuple[str, str]:
+    """(code, detail); code is the empty string for agrees."""
+    check_member(case)
+    record, now = case["record"], case["now"]
+    body = read_payload(verified_parts(case))
+    check_validity(body, now)
+    check_endpoint(body, record)
+    check_svcb(body, record)
+    for check in (check_zone, check_jwks_url, check_key_authority):
+        check(case, record)
+    check_iat(body, now)
+    check_coverage(body)
     return "", "ES256 valid, unexpired, endpoint and svcb1 bound, key set pinned for the zone"
 
 
@@ -429,17 +533,11 @@ def report(case: Any) -> dict[str, Any]:
     try:
         if isinstance(case, Finding):
             raise case
-        if (
-            not isinstance(case, dict)
-            or not isinstance(case.get("record"), dict)
-            or not isinstance(case.get("jwks"), dict)
-        ):
-            raise Finding("jws-malformed", "the member is not a record, a JWS and a key set")
         code, detail = judge(case)
     except Finding as finding:
         code, detail = finding.code, str(finding)
     except Exception as exc:  # noqa: BLE001 - malformed input is a verdict, never a crash
-        code, detail = "jws-malformed", f"malformed: {type(exc).__name__}: {exc}"
+        code, detail = "member-malformed", f"malformed: {type(exc).__name__}: {exc}"
     decision = "agrees" if not code else DECISION.get(code, "contradicted")
     return {
         "codes": [code] if code else [],
