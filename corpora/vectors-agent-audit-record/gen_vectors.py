@@ -50,6 +50,7 @@ from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (  # noqa: E402
     Ed25519PrivateKey,
 )
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey  # noqa: E402
 from digest import corpus_digest  # noqa: E402
 
 sys.path.insert(0, os.path.join(HERE, os.pardir, os.pardir, "packaging"))
@@ -76,9 +77,7 @@ PUBLISHED_REVISIONS: tuple[tuple[str, str], ...] = (
 )
 #: The latest published revision: the published members together test it.
 DRAFT = f"{DRAFT_NAME}-{PUBLISHED_REVISIONS[-1][0]}"
-PREDICATE_DOCUMENT = (
-    f"https://datatracker.ietf.org/doc/{DRAFT_NAME}/{PUBLISHED_REVISIONS[-1][0]}/"
-)
+PREDICATE_DOCUMENT = f"https://datatracker.ietf.org/doc/{DRAFT_NAME}/{PUBLISHED_REVISIONS[-1][0]}/"
 #: The next revision, not yet published. A member whose rule only proposed text
 #: states is labelled with it under ``proposed``, never under draftRevision.
 PROPOSED_REVISION = f"{DRAFT_NAME}-{int(PUBLISHED_REVISIONS[-1][0]) + 1:02d}"
@@ -1973,9 +1972,7 @@ def define_evaluated_at() -> None:
         ),
     ]
     for draft_id, slug, row, build in accepts:
-        member(
-            draft_id, slug, None, row, build, "valid", tier="authoritative"
-        )
+        member(draft_id, slug, None, row, build, "valid", tier="authoritative")
     rejects: list[tuple[str, str, str, str, Callable[[], Built], str]] = [
         (
             "FR22",
@@ -4871,13 +4868,38 @@ def _p256_root_jwks() -> bytes:
 
 
 P256_ROOT_JWKS = _p256_root_jwks()
+#: R26's root: one X25519 key from fixed bytes. X25519 is a curve for key
+#: agreement that no signature algorithm uses, so the set names none of the five
+#: curves a delegation root may rest on.
+X25519_ROOT_KEY = X25519PrivateKey.from_private_bytes(bytes.fromhex("00" * 31 + "26"))
+
+
+def _x25519_root_jwks() -> bytes:
+    public = X25519_ROOT_KEY.public_key().public_bytes_raw()
+    key = {
+        "crv": "X25519",
+        "kid": hashlib.sha256(public).hexdigest()[:32],
+        "kty": "OKP",
+        "x": base64.urlsafe_b64encode(public).rstrip(b"=").decode(),
+    }
+    return canonical_bytes({"keys": [key]})
+
+
+X25519_ROOT_JWKS = _x25519_root_jwks()
+#: R27's root: R13's Ed25519 key beside R25's P-256 key, two curves in one set.
+MIXED_ROOT_JWKS = canonical_bytes(
+    {"keys": json.loads(ROOT_JWKS)["keys"] + json.loads(P256_ROOT_JWKS)["keys"]}
+)
+#: R28's root: a key set whose keys array holds no key.
+EMPTY_ROOT_JWKS = canonical_bytes({"keys": []})
 
 
 def key_set_root(jwks: bytes, algorithm: str) -> dict[str, Any]:
     """expected.dating.delegationRoot for a key set whose digest equals
-    delegation.rootDigest: the root established, the key and its algorithm family
-    as recorded, and the binding of that key to a party not established, since a
-    key set names no party."""
+    delegation.rootDigest: the root established, the key's thumbprint, the curve
+    its JWK names as the algorithm (Section 4.7.1 as proposed for revision 05),
+    and the binding of that key to a party not established, since a key set names
+    no party."""
     return {
         "result": "established",
         "algorithm": algorithm,
@@ -4886,19 +4908,22 @@ def key_set_root(jwks: bytes, algorithm: str) -> dict[str, Any]:
     }
 
 
-def rooted_envelope() -> dict[str, Any]:
+def rooted_on(jwks: bytes) -> Callable[[], dict[str, Any]]:
     """A1 for a decision that rested on a delegation chain: delegation.rootDigest
-    is the digest of the root key set the chain verifier held."""
-    pred = from_pred("A1")
-    pred["delegation"]["rootDigest"] = hashlib.sha256(ROOT_JWKS).hexdigest()
-    return envelope(signed(pred)["payload"])
+    is the digest of ``jwks``, the root key set the chain verifier held."""
+
+    def make() -> dict[str, Any]:
+        pred = from_pred("A1")
+        pred["delegation"]["rootDigest"] = hashlib.sha256(jwks).hexdigest()
+        return envelope(signed(pred)["payload"])
+
+    return make
 
 
-def rooted_envelope_p256() -> dict[str, Any]:
-    """rooted_envelope for a chain whose root key set is R25's P-256 key."""
-    pred = from_pred("A1")
-    pred["delegation"]["rootDigest"] = hashlib.sha256(P256_ROOT_JWKS).hexdigest()
-    return envelope(signed(pred)["payload"])
+#: R13's chain, rooted on its Ed25519 key set.
+rooted_envelope = rooted_on(ROOT_JWKS)
+#: R25's chain, rooted on its P-256 key set.
+rooted_envelope_p256 = rooted_on(P256_ROOT_JWKS)
 
 
 def root_element(material: bytes) -> dict[str, Any]:
@@ -5077,6 +5102,16 @@ def _r13(entry_: dict[str, Any], logged: bytes) -> None:
 def _r25(entry_: dict[str, Any], logged: bytes) -> None:
     entry_["anchors"] = [log_anchor("r25", "retainer", "2026-09-19T11:05:00Z", 3, 1, logged)]
     entry_["validationData"].append(root_element(P256_ROOT_JWKS))
+
+
+def _key_set_root(label: str, jwks: bytes) -> Callable[[dict[str, Any], bytes], None]:
+    """R13's entry with ``jwks`` as its delegation-root element (R26 to R28)."""
+
+    def apply(entry_: dict[str, Any], logged: bytes) -> None:
+        entry_["anchors"] = [log_anchor(label, "retainer", "2026-09-19T11:05:00Z", 3, 1, logged)]
+        entry_["validationData"].append(root_element(jwks))
+
+    return apply
 
 
 def _r14(entry_: dict[str, Any], _logged: bytes) -> None:
@@ -5578,12 +5613,64 @@ def define_retained() -> None:
             "r25-delegation-root-key-set-without-certificate",
             "R13",
             "R13 with the root a key set holding one P-256 key and no certificate: the key, "
-            "its algorithm family and its thumbprint as recorded, and its binding to a party "
-            "not established, never a pass",
+            "its JWK curve P-256 as the algorithm and its thumbprint as recorded, and its "
+            "binding to a party not established, never a pass",
             retained("R25", _r25, make_envelope=rooted_envelope_p256),
             dating(
                 dated_at="2026-09-19T11:05:00Z",
                 delegation_root=key_set_root(P256_ROOT_JWKS, "P-256"),
+            ),
+        ),
+        (
+            "R26",
+            "r26-delegation-root-key-set-x25519",
+            "R13",
+            "R13 with the root a key set holding one X25519 key, a curve for key agreement that "
+            "no signature algorithm uses: the key set names none of the five curves, so the "
+            "entry is malformed and the root not established",
+            retained(
+                "R26",
+                _key_set_root("r26", X25519_ROOT_JWKS),
+                make_envelope=rooted_on(X25519_ROOT_JWKS),
+            ),
+            dating(
+                dated_at="2026-09-19T11:05:00Z",
+                entry_="malformed",
+                code="entry-delegation-root-unreadable",
+            ),
+        ),
+        (
+            "R27",
+            "r27-delegation-root-key-set-two-curves",
+            "R13",
+            "R13 with the root a key set holding R13's Ed25519 key beside R25's P-256 key: the "
+            "keys name two curves, so the entry is malformed and the root not established",
+            retained(
+                "R27",
+                _key_set_root("r27", MIXED_ROOT_JWKS),
+                make_envelope=rooted_on(MIXED_ROOT_JWKS),
+            ),
+            dating(
+                dated_at="2026-09-19T11:05:00Z",
+                entry_="malformed",
+                code="entry-delegation-root-unreadable",
+            ),
+        ),
+        (
+            "R28",
+            "r28-delegation-root-key-set-empty",
+            "R13",
+            "R13 with the root a key set whose keys array holds no key: the set names no curve, "
+            "so the entry is malformed and the root not established",
+            retained(
+                "R28",
+                _key_set_root("r28", EMPTY_ROOT_JWKS),
+                make_envelope=rooted_on(EMPTY_ROOT_JWKS),
+            ),
+            dating(
+                dated_at="2026-09-19T11:05:00Z",
+                entry_="malformed",
+                code="entry-delegation-root-unreadable",
             ),
         ),
         (
@@ -5702,7 +5789,7 @@ ORDER = (
     "CS26 CS27 CS28 CS29 CS30 CS31 CS32 CS33 CS34 CS35 CS36 CS37 CS38 CS39 CS40 "
     "CS41 CS42 CS43 CS44 CS45 CS46 CS47 CS48 CS49 CS50 CS51 CS52 CS53 CS54 CS55 "
     "A21 SQ1 SQ2 SQ3 SQ4 SQ5 "
-    "R10 R11 R12 R13 R14 R15 R16 R19 R20 R21 R22 R23 R24 R25 "
+    "R10 R11 R12 R13 R14 R15 R16 R19 R20 R21 R22 R23 R24 R25 R26 R27 R28 "
     "IS1 IS2 PS1 PS2 PS1b PS1c PS3 PS4 PS5 "
     "PR1 PR2 PR3 PR4 PR5 PR6 PR7 PR8 PR9 PR10 PR11 PR12 PR13 PR14 PR15 PR16 "
     "PR17 PR18 PR19 PR20 PR21 PR22 PR23 PR24 PR25 PR26 PR27 "
@@ -5793,7 +5880,10 @@ PROPOSALS = "docs/proposals"
 PROPOSED: dict[str, str] = {
     **{f"PR{n}": f"{PROPOSALS}/audit-record-04-principal.md" for n in range(12, 28)},
     "CS55": f"{PROPOSALS}/audit-record-05-deadline-boundary.md",
-    "R25": f"{PROPOSALS}/audit-record-05-delegation-root-binding.md",
+    **{
+        d: f"{PROPOSALS}/audit-record-05-delegation-root-binding.md"
+        for d in ("R25", "R26", "R27", "R28")
+    },
     **{
         d: f"{PROPOSALS}/audit-record-04-evaluated-at.md"
         for d in ("FR21", "FR22", "FR23", "FR24", "FR25", "FR26", "FR27", "FR28", "PS1c")
@@ -5810,9 +5900,7 @@ def _first_printed(texts: dict[str, list[str]]) -> dict[str, str]:
     return first_printed
 
 
-def _text_field(
-    entry: Member, printed: str | None, texts: dict[str, list[str]]
-) -> dict[str, Any]:
+def _text_field(entry: Member, printed: str | None, texts: dict[str, list[str]]) -> dict[str, Any]:
     """draftRevision or proposed for one member, given the revision first printing it."""
     draft_id = entry["draftId"]
     section_rev = SECTION_REVISION.get(draft_id)
