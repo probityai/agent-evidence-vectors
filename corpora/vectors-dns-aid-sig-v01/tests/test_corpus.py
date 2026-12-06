@@ -549,6 +549,16 @@ def test_every_malformed_member_shape_is_a_verdict_never_a_crash() -> None:
     assert _bytes_codes(deep) == ["member-malformed"]
     assert _bytes_codes(b'{"x":"\xff"}') == ["member-malformed"]
     assert _codes(gen.member(R, gen._crafted(b'{"a":' + deep + b"}"))) == ["payload-not-object"]
+    # one nesting bound on every interpreter: 3.11 refused deep text at its recursion limit and
+    # 3.14 parsed 100000 levels, so the verdict of one payload depended on the interpreter
+    bound = reader.strictjson.MAX_DEPTH
+    for depth, want in ((bound - 1, ["payload-integer-required"]), (bound, ["payload-not-object"])):
+        nested = b'{"a":' + b"[" * depth + b"]" * depth + b"}"
+        assert _codes(gen.member(R, gen._crafted(nested))) == want, depth
+    assert _bytes_codes(_member_file(b'"zz":' + b"[" * bound + b"]" * bound)) == [
+        "member-malformed"
+    ]
+    assert _bytes_codes(_member_file(b'"zz":' + b"[" * (bound - 2) + b"]" * (bound - 2))) == []
     assert _codes(gen._raw_header(b'{"alg":"ES256","a":' + deep + b"}")) == ["jws-malformed"]
     assert _codes(gen.member(R, gen._crafted(b'{"a":"\xff"}'))) == ["payload-not-object"]
 

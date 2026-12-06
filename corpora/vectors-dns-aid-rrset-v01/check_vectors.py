@@ -92,6 +92,8 @@ def load_case(raw: bytes) -> Any:
     crash."""
     try:
         text = raw.decode("utf-8")
+        if strictjson.too_deep(text):  # one bound on every interpreter
+            return Malformed(f"nests deeper than {strictjson.MAX_DEPTH}")
         case = strictjson.loads(text)
         json.loads(
             text,

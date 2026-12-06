@@ -76,6 +76,35 @@ def _finite_float(literal: str) -> float:
     return value
 
 
+#: The deepest nesting of arrays and objects a text may carry. The json module's C scanner
+#: refuses deep text at a depth that depends on the interpreter (3.11 counts it against the
+#: recursion limit, 1000; 3.14 parses 100000 levels), so one text read two ways by two
+#: interpreters; every interpreter refuses past this bound instead, before parsing.
+MAX_DEPTH = 500
+
+
+def too_deep(text: str, limit: int = MAX_DEPTH) -> bool:
+    """True when the text nests arrays and objects deeper than limit (strings are skipped)."""
+    depth, in_string, escaped = 0, False, False
+    for ch in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch in "[{":
+            depth += 1
+            if depth > limit:
+                return True
+        elif ch in "]}":
+            depth -= 1
+    return False
+
+
 #: The most decimal digits an integer literal below the largest double (about 1.8e308) has.
 DOUBLE_DIGITS = 309
 

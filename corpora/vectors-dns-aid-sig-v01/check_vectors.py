@@ -182,6 +182,8 @@ def i_json(raw: bytes, segment: str) -> Any:
     It refuses everything strictjson.loads refuses, by the same rules."""
     codes = SEGMENTS[segment]
     try:
+        if strictjson.too_deep(raw.decode("utf-8")):  # one bound on every interpreter
+            raise ValueError(f"nests deeper than {strictjson.MAX_DEPTH}")
         value = json.loads(
             raw.decode("utf-8"),
             object_pairs_hook=_object,
