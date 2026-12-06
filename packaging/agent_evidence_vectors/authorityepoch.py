@@ -463,7 +463,7 @@ def _upstream(r: dict[str, Any], ancestors: list[dict[str, Any]], subject: str) 
     than the request's subject."""
     if r["ref"]:
         return any(r["ref"] == g["ref"] for g in ancestors)
-    return r["subject"] != subject and any(r["subject"] == g["subject"] for g in ancestors)
+    return bool(r["subject"] != subject) and any(r["subject"] == g["subject"] for g in ancestors)
 
 
 def _revoked(log: Log, applying: list[dict[str, Any]], grant: dict[str, Any] | None,

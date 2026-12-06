@@ -258,7 +258,7 @@ def _text(value: Any) -> bool:
 
 def _count(value: Any) -> bool:
     """An epoch or a counter: a JSON integer, never negative."""
-    return _is_int(value) and value >= 0
+    return _is_int(value) and bool(value >= 0)
 
 
 #: The answer to a case whose own inputs (its clock, lease times, held epochs, shape, state or
@@ -557,7 +557,7 @@ def _state_ok(shape: Any, state: Any) -> bool:
     if shape == "b":
         flags = (state.get("revocation_pending"), state.get("lease_expired"))
         return all(isinstance(flag, bool) for flag in flags)
-    return shape != "c" or state.get("hold") in HOLDS
+    return bool(shape != "c") or state.get("hold") in HOLDS
 
 
 def _commit_inputs_ok(case: dict[str, Any]) -> bool:
