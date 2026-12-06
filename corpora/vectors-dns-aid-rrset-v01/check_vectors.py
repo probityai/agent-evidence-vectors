@@ -9,8 +9,15 @@ A record's agent protocol is its `proto` value when that member is present (the
 newer draft's shape: alpn carries the transports), even when it is empty, and
 otherwise every alpn token that is not a transport (the earlier draft's example
 records: alpn=mcp,h2,h3). Each of the two is a comma-separated string or a list
-of strings (RFC 9460 7.1.1 defines alpn as a list of ids). Any other shape, a
-member file that is not strict JSON, or a published list that is not strings is
+of strings (RFC 9460 7.1.1 defines alpn as a list of ids), and alpn is read
+whenever it is present, so a malformed alpn beside a proto is refused too. A
+string is split on commas only and an empty token names nothing; a space stays
+part of a token, so "mcp, h2" names mcp and " h2", two protocols. Tokens compare
+exactly: "MCP" is not mcp, and "H2" is no transport. A repeat is a second name:
+"mcp,mcp" and ["mcp", "mcp"] name two protocols, while the published list is a
+set, so a published ["mcp", "mcp"] is the one protocol mcp. Any other shape, a
+member file that is not strict JSON (a name repeated exactly or in another
+letter case, NaN, Infinity), or a published list that is not strings is
 rrset-malformed: a verdict, never an exception. A conforming RRset has exactly
 one record per published protocol and no record that names none or two. Reading
 the raw alpn string as the protocol set, which an earlier oracle did, fails both
@@ -48,18 +55,37 @@ def agent_protocols(record: Any) -> list[str]:
     if not isinstance(record, dict) or not isinstance(record.get("params", {}), dict):
         raise Malformed("a record is not an object with a params object")
     params = record.get("params", {})
+    alpn = tokens(params["alpn"]) if "alpn" in params else []  # read, and so shape-checked
     if "proto" in params:
         return tokens(params["proto"])
-    return [p for p in tokens(params.get("alpn", "")) if p not in TRANSPORTS]
+    return [p for p in alpn if p not in TRANSPORTS]
+
+
+def _no_folded_repeat(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """A name given twice in one object under Unicode case folding ("alpn" and "ALPN", the
+    long s U+017F beside s): a case-folding last-wins reader (a Go struct decode) reads
+    the second, this reader the exact name, so the two would judge two RRsets."""
+    seen: dict[str, str] = {}
+    for name, _ in pairs:
+        if name.casefold() in seen:
+            raise Malformed(f"names {seen[name.casefold()]!r} and then {name!r}")
+        seen[name.casefold()] = name
+    return dict(pairs)
 
 
 def load_case(raw: bytes) -> Any:
-    """The member file read strictly: a repeated name, NaN, Infinity, bytes that are not
-    UTF-8 or nesting too deep for the parser come back as Malformed, never a crash."""
+    """The member file read strictly: a name repeated exactly or in another letter case,
+    NaN, Infinity, bytes that are not UTF-8 or nesting too deep for the parser come back as
+    Malformed, never a crash."""
     try:
-        return strictjson.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, strictjson.NotStrictJson) as exc:
+        text = raw.decode("utf-8")
+        case = strictjson.loads(text)
+        json.loads(text, object_pairs_hook=_no_folded_repeat)
+    except (UnicodeDecodeError, strictjson.NotStrictJson, ValueError, RecursionError) as exc:
         return Malformed(str(exc))
+    except Malformed as exc:
+        return exc
+    return case
 
 
 def findings(case: dict[str, Any]) -> list[str]:

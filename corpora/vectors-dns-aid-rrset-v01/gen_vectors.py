@@ -28,11 +28,17 @@ SPECIFICATION = {
         "The SVCB RRset served for one DNS-AID agent name. The agent protocol of a record is "
         "its proto SvcParam when that member is present, even when it is empty, and otherwise "
         "the alpn tokens that are not transports (h2, h3, h2c, http/1.1). Each is a "
-        "comma-separated string or a list of strings. A conforming RRset has exactly one record "
-        "per agent protocol the publisher published, and no record names no protocol or two. "
-        "Any other shape, a published list that is not strings, or a member file that is not "
-        "strict JSON (a duplicate name, a NaN literal) is rrset-malformed. All fixtures are "
-        "synthetic."
+        "comma-separated string or a list of strings, and alpn is read whenever it is present, "
+        "so a malformed alpn beside a proto is refused too. A string is split on commas only and "
+        "an empty token names nothing; a space stays part of a token, so \"mcp, h2\" names mcp "
+        "and \" h2\", two protocols. Tokens compare exactly: \"MCP\" is not mcp, and \"H2\" is "
+        "no transport. A repeat is a second name: \"mcp,mcp\" and [\"mcp\", \"mcp\"] name two "
+        "protocols, while the published list is a set, so a published [\"mcp\", \"mcp\"] is the "
+        "one protocol mcp. A conforming RRset has exactly one record per agent protocol the "
+        "publisher published, and no record names no protocol or two. Any other shape, a "
+        "published list that is not strings, or a member file that is not strict JSON (a name "
+        "repeated exactly or in another letter case, a NaN literal) is rrset-malformed. All "
+        "fixtures are synthetic."
     ),
     "sources": [
         "RFC 9460 Service Binding and Parameter Specification via the DNS (SVCB)",
@@ -154,7 +160,7 @@ MEMBERS: tuple[tuple[str, Any, list[Any], list[str], str], ...] = (
     ),
     (
         "record-not-object",
-        BOTH,
+        ["mcp"],
         ["mcp"],
         ["rrset-malformed"],
         "a record that is a string, not an object",
@@ -167,7 +173,22 @@ MEMBERS: tuple[tuple[str, Any, list[Any], list[str], str], ...] = (
         "published is the string mcp, not a list; read as a set of characters it would be m, c "
         "and p",
     ),
-    ("alpn-not-a-string", ["mcp"], [rec(5)], ["rrset-malformed"], "alpn is the number 5"),
+    (
+        "alpn-not-a-string",
+        ["mcp"],
+        [rec(["mcp", 5])],
+        ["rrset-malformed"],
+        "alpn is a list holding the number 5 beside mcp; a reader that drops what is not a "
+        "string reads one mcp record",
+    ),
+    (
+        "alpn-malformed-beside-proto",
+        ["mcp"],
+        [rec(5, "mcp")],
+        ["rrset-malformed"],
+        "proto names mcp and alpn is the number 5: alpn is read whenever it is present, so the "
+        "record is malformed",
+    ),
     (
         "member-duplicate-alpn",
         BOTH,
