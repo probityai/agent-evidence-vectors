@@ -7,7 +7,10 @@
   {
    "owner": "_chat._agents.example.com",
    "params": {
-    "alpn": 5,
+    "alpn": [
+     "mcp",
+     5
+    ],
     "port": 443
    },
    "priority": 1,

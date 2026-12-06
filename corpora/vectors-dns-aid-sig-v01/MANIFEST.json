@@ -1,20 +1,23 @@
 {
- "corpusDigest": "fdd158819eb58680f7a89cc4a2441b9760e4545fdb252a8907cea6193a5c1e71",
+ "corpusDigest": "231bb66667c0aef364649b655b176021ad56dcb2fc49e4cf7b20320cec03a89f",
  "counts": {
   "accept": 7,
-  "reject": 52
+  "reject": 62
  },
  "specification": {
   "profile": {
-   "b64": "a b64 header is refused, with or without crit (RFC 7797): the payload is always base64url",
+   "b64": "a b64 header is refused as b64-refused, with or without crit (RFC 7797): the payload is always base64url",
    "base64url": "the strict alphabet without padding, and the canonical encoding only",
    "crit": "a crit header is refused (RFC 7515 section 4.1.11): this profile defines no extension",
    "iatSkewSeconds": 300,
    "integers": "port, iat and exp are JSON integers from -(2^53-1) to 2^53-1 (RFC 7493 section 2.2); 443.0 is not 443; port is 0 to 65535",
-   "jwksHost": "https://dns-aid.<zone> or https://<zone>, with an optional port from 0 to 65535, path and query and no userinfo, backslash, percent-encoded host or fragment",
+   "jsonCodes": "each text names its own reason: header-duplicate-member, header-non-finite-number and header-not-i-json for the protected header; payload-duplicate-member, payload-non-finite-number and payload-not-i-json for the payload; member-duplicate-member, member-non-finite-number and member-not-i-json for the member file. A header that is not base64url, JSON or an object is jws-malformed, a payload that is not a JSON object payload-not-object, and a member file that is not JSON, or lacks a record and key set object, member-malformed",
+   "jwksHost": "https://dns-aid.<zone> or https://<zone>, with an optional port from 0 to 65535, path and query and no userinfo, backslash, percent-encoded host or fragment; a host whose last label is all digits or 0x and hex digits (0x7f.0.0.1, example.1) is refused, since a WHATWG URL parser reads it as an IPv4 address; a jwks_url that is present is read, so null or any other non-string is refused",
    "keys": "a JWK verifies only when it is EC P-256 with 32-octet coordinates, its use is sig or absent, its key_ops name verify or are absent, and its alg is ES256 or absent; any other key in the set is ignored (RFC 7517 section 5)",
+   "kid": "a kid header, when present, is a string (RFC 7515 section 4.1.4), else jws-malformed; it is a hint, so a kid naming no usable key falls back to every usable key",
+   "member": "now, the check time, is a JSON integer within I-JSON's exact range (true, 1790000000.5 and 2^53 are not), record is an object naming its fqdn as a string, jwks is an object with a keys member (RFC 7517 section 5) and key_authority, when present, is an object; any other shape is member-malformed",
    "names": "fqdn, target and zone compare by ASCII case only (RFC 4343) with one optional root dot",
-   "payload": "I-JSON (RFC 7493): a duplicate member name, a NaN or Infinity literal, and a surrogate or noncharacter code point in a name or string are refused; the member file itself is I-JSON too",
+   "payload": "I-JSON (RFC 7493), and so are the protected header and the member file itself: one reader reads all three. A member name given twice in one object, exactly or under Unicode case folding (ALG beside alg, Target beside target, the long s U+017F beside s), a NaN or Infinity literal, a number that overflows a double (1e999, -1e999, 1e400 at any depth), and a surrogate or noncharacter code point in a name or string are each refused, since a case-folding last-wins reader (a Go struct decode) and an exact first-wins one would read two values",
    "protocol": "the payload's fqdn, target and alpn are strings; its alpn is compared with the record's proto when that member is present (an empty proto names nothing), else with its alpn",
    "signature": "r and s as 32 octets each; a high-s signature verifies (RFC 7518 does not require low s)",
    "window": "exp after iat; a window whose exp is at or before its iat is refused"
@@ -217,7 +220,7 @@
    "sha256": "e1a3edbbc4de85a2be54776501b4ebf3787b286954c148be935113564c1e1c3d"
   },
   {
-   "description": "the key set was fetched from a host that is neither dns-aid.<zone> nor the zone",
+   "description": "the pinned owner key set, said to be fetched from a host that is neither dns-aid.<zone> nor the zone",
    "expected": {
     "codes": [
      "jwks-host-not-zone"
@@ -228,7 +231,7 @@
    "file": "cases/foreign-key-wrong-host.json",
    "id": "foreign-key-wrong-host",
    "kind": "reject",
-   "sha256": "bced1ccbdb8f14697db727fd05979ea7bd3191cf3034f11ff4eb2c98736d954b"
+   "sha256": "c32c089cd3030e2f12164d6772829c15139f0aa71d0e5fb89c4692f2460bf89f"
   },
   {
    "description": "the supplied key set's fingerprint differs from the consumer's pin for the zone",
@@ -322,7 +325,7 @@
    "file": "cases/malformed-header-base64url.json",
    "id": "malformed-header-base64url",
    "kind": "reject",
-   "sha256": "67f97cbd945acecc29c50470eee43181ee067df5027ba534dfdcc866d7e493ce"
+   "sha256": "f7136cdfbed09911d91810d1ece51bbbe8598959dc96fdf15540c57fd77e8e39"
   },
   {
    "description": "realm was never set and is served as an empty string: an empty value is a value",
@@ -434,7 +437,7 @@
    "file": "cases/key-set-without-ec-key.json",
    "id": "key-set-without-ec-key",
    "kind": "reject",
-   "sha256": "caf8bc0911d7f86344b99fbfb3cd9d703c620b0723b58946860b54847b3a0cbb"
+   "sha256": "3f343b943e5cc21981ffc19f8a5cee82cd5f64ff92222b863a594473f770355c"
   },
   {
    "description": "the signed payload is a JSON array, not an object",
@@ -451,7 +454,7 @@
    "sha256": "db3f48aad1ad87e92f464b018fc10877a7eb0fed4bca60308aa36b747d644fee"
   },
   {
-   "description": "the served record names no publishing zone, so no key authority can be looked up for it",
+   "description": "the served record names no publishing zone (and carries no JWKS URL to read against one), so no key authority can be looked up for it",
    "expected": {
     "codes": [
      "zone-absent"
@@ -462,7 +465,7 @@
    "file": "cases/record-without-zone.json",
    "id": "record-without-zone",
    "kind": "reject",
-   "sha256": "eed7cb2ee2cb1a98de434db9a4120afe7dd04421c54ada58d3c563c61693136c"
+   "sha256": "812c5484768cb4e23ef5b6aca27dced11a5e84f75882f5474b214d6535a84ee1"
   },
   {
    "description": "the key authority is a DNSSEC chain, which this profile's pin reader does not read",
@@ -496,7 +499,7 @@
    "description": "the signed payload holds a NaN literal, which is not JSON though a lenient parser reads it",
    "expected": {
     "codes": [
-     "payload-not-object"
+     "payload-non-finite-number"
     ],
     "decision": "contradicted",
     "verdict": "invalid"
@@ -510,7 +513,7 @@
    "description": "the protected header holds a -Infinity literal, which is not JSON",
    "expected": {
     "codes": [
-     "jws-malformed"
+     "header-non-finite-number"
     ],
     "decision": "contradicted",
     "verdict": "invalid"
@@ -519,6 +522,132 @@
    "id": "header-infinity-literal",
    "kind": "reject",
    "sha256": "2fa8e9f9f3af44293e276ba402139228995661bebc280aa6efe4855fbaca5ec2"
+  },
+  {
+   "description": "the protected header holds 1e999, which overflows a double to Infinity",
+   "expected": {
+    "codes": [
+     "header-non-finite-number"
+    ],
+    "decision": "contradicted",
+    "verdict": "invalid"
+   },
+   "file": "cases/header-overflow-1e999.json",
+   "id": "header-overflow-1e999",
+   "kind": "reject",
+   "sha256": "98953e478db5966f2dd9085d64df3a05121f94008944e0265b8420299a89f41c"
+  },
+  {
+   "description": "the signed payload holds 1e999, which overflows a double to Infinity",
+   "expected": {
+    "codes": [
+     "payload-non-finite-number"
+    ],
+    "decision": "contradicted",
+    "verdict": "invalid"
+   },
+   "file": "cases/payload-overflow-1e999.json",
+   "id": "payload-overflow-1e999",
+   "kind": "reject",
+   "sha256": "7ad6e4d364bd698459ac5801818a4ce16b2700b221c7ef5e43c6b35b213fc465"
+  },
+  {
+   "description": "the protected header holds a lone surrogate escape, which RFC 7493 section 2.1 forbids",
+   "expected": {
+    "codes": [
+     "header-not-i-json"
+    ],
+    "decision": "contradicted",
+    "verdict": "invalid"
+   },
+   "file": "cases/header-lone-surrogate.json",
+   "id": "header-lone-surrogate",
+   "kind": "reject",
+   "sha256": "68b03e50eb66f0616102aa2eb5538059f3f9296b3707314782999b18b61d80aa"
+  },
+  {
+   "description": "the header names alg and ALG; a case-folding last-wins reader reads alg none",
+   "expected": {
+    "codes": [
+     "header-duplicate-member"
+    ],
+    "decision": "contradicted",
+    "verdict": "invalid"
+   },
+   "file": "cases/header-alg-repeated-in-capitals.json",
+   "id": "header-alg-repeated-in-capitals",
+   "kind": "reject",
+   "sha256": "6657cdfbe051b6e04e875ea997b8124f8bb03a9a82c46da99814408de3404759"
+  },
+  {
+   "description": "the signed payload names target and Target; a case-folding last-wins reader binds evil.example.net",
+   "expected": {
+    "codes": [
+     "payload-duplicate-member"
+    ],
+    "decision": "contradicted",
+    "verdict": "invalid"
+   },
+   "file": "cases/payload-target-repeated-in-capitals.json",
+   "id": "payload-target-repeated-in-capitals",
+   "kind": "reject",
+   "sha256": "efe321779c1f4efa353fd4a386e5c9fc135f39681b694d4709ad93bb69ea758c"
+  },
+  {
+   "description": "the member file's record names target and Target; a case-folding last-wins reader serves evil.example.net",
+   "expected": {
+    "codes": [
+     "member-duplicate-member"
+    ],
+    "decision": "contradicted",
+    "verdict": "invalid"
+   },
+   "file": "cases/member-target-repeated-in-capitals.json",
+   "id": "member-target-repeated-in-capitals",
+   "kind": "reject",
+   "sha256": "33d0b67fa2746b6e0f7015015b184dad5da0149399ac1bc0f5e508223a6c2438"
+  },
+  {
+   "description": "the member file's record holds 1e999, which overflows a double to Infinity",
+   "expected": {
+    "codes": [
+     "member-non-finite-number"
+    ],
+    "decision": "contradicted",
+    "verdict": "invalid"
+   },
+   "file": "cases/member-overflow-1e999.json",
+   "id": "member-overflow-1e999",
+   "kind": "reject",
+   "sha256": "ece926fcc08339d026cbe2c26c24fade98c584ddefc738ff76ee5e0bb6d80a31"
+  },
+  {
+   "description": "the member file's record holds a lone surrogate escape, which RFC 7493 section 2.1 forbids",
+   "expected": {
+    "codes": [
+     "member-not-i-json"
+    ],
+    "decision": "contradicted",
+    "verdict": "invalid"
+   },
+   "file": "cases/member-lone-surrogate.json",
+   "id": "member-lone-surrogate",
+   "kind": "reject",
+   "sha256": "ab8983cee1876bd94c593d29fc0e48e88ab783f769693eadc476949bd4ba9058"
+  },
+  {
+   "description": "the check time is 1790000000.5, which is no JSON integer and so no instant this profile reads",
+   "expected": {
+    "codes": [
+     "member-malformed"
+    ],
+    "decision": "contradicted",
+    "verdict": "invalid"
+   },
+   "file": "cases/member-now-float.json",
+   "id": "member-now-float",
+   "kind": "reject",
+   "sha256": "bd1e14f4e816d10dd343e879ca91831b94ea1eb01e3ae09b3a8ad4f1d261b5c3"
   },
   {
    "description": "the signed payload holds a lone surrogate escape, which RFC 7493 section 2.1 forbids",
@@ -710,7 +839,7 @@
    "file": "cases/jwk-x-33-bytes.json",
    "id": "jwk-x-33-bytes",
    "kind": "reject",
-   "sha256": "e2ab18bbfa2ed38cf882f845b4dd5415f1712833eb1aa400838fd616f632fa78"
+   "sha256": "3b2b2ccb5e546543e7ff00dae2bb56d4d9044b644de51ea831a06265d89362f9"
   },
   {
    "description": "control: a header with no kid and a key set whose first key is malformed: that key is ignored (RFC 7517 section 5)",
@@ -781,6 +910,20 @@
    "sha256": "1bee8dfdabf55c8970b088b642aa906454a53ea5be6cd3126045404df5d2cc61"
   },
   {
+   "description": "zone 0x7f.0.0.1 with its JWKS URL on that host: a WHATWG parser fetches it from 127.0.0.1",
+   "expected": {
+    "codes": [
+     "jwks-host-not-zone"
+    ],
+    "decision": "contradicted",
+    "verdict": "invalid"
+   },
+   "file": "cases/jwks-url-host-ends-in-a-number.json",
+   "id": "jwks-url-host-ends-in-a-number",
+   "kind": "reject",
+   "sha256": "5a557343174d14bae7fc1a46c28b4e43cd540d832b3dd4889f341a76fcc51687"
+  },
+  {
    "description": "a served ipv4hint the signer never saw: every present param enters the digest, not only the DNS-AID ones",
    "expected": {
     "codes": [
@@ -798,7 +941,7 @@
    "description": "b64 false without crit: an RFC 7797 reader signs the raw payload, a base64url reader the encoded one",
    "expected": {
     "codes": [
-     "jws-malformed"
+     "b64-refused"
     ],
     "decision": "contradicted",
     "verdict": "invalid"
@@ -838,7 +981,7 @@
    "description": "the member file names the record's target twice; a first-wins reader serves evil.example.net",
    "expected": {
     "codes": [
-     "jws-malformed"
+     "member-duplicate-member"
     ],
     "decision": "contradicted",
     "verdict": "invalid"
