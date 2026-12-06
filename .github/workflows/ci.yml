@@ -3281,6 +3281,14 @@ jobs:
       - name: Gate self-test
         run: .githooks/commit-msg --selftest
 
+      # The squash-title arithmetic and the line-break cases run every copy of
+      # the hook this repository carries, end to end through the modes git and
+      # CI call. Neither file ran in any workflow before.
+      - name: Gate tests, squash title and line breaks
+        run: |
+          python3 scripts/test_commit_msg_pr_title.py
+          python3 scripts/commit-msg-line-break-test.py
+
       # Dependabot writes the pull request title ("bump X from A to B in /dir
       # (#N)" runs past 72 characters for any deep directory) and no setting
       # shortens it: commit-message.prefix changes only the first words. The
