@@ -52,9 +52,11 @@ the difference between extending a COSE library and hand-rolling COSE.
 
 from __future__ import annotations
 
+import calendar
 import hashlib
 import json
 import os
+import time
 from typing import Any
 
 # The preimage lives in a standard-library-only module beside this one so that
@@ -208,10 +210,19 @@ ISSUER_IDENTITY = "observer.example"
 OTHER_IDENTITY = "impostor.example"
 
 VERIFICATION_TIME = "2026-09-09T12:00:00Z"
-#: Seconds since the epoch for VERIFICATION_TIME, written out rather than
-#: computed from a clock: a generator that read the wall clock would emit a
-#: different corpus every run and the regenerability gate would refuse it.
-NOW_EPOCH = 1789041600
+#: Seconds since the epoch for VERIFICATION_TIME, DERIVED from that string and
+#: never typed beside it. Derived, not read from a wall clock: a generator that
+#: read the clock would emit a different corpus every run and the
+#: regenerability gate would refuse it. Until v0.41.0 this was a typed literal,
+#: 1789041600, which is 2026-09-10T12:00:00Z, one day after the instant every
+#: member declares. The exp member built as "an hour before now" therefore
+#: carried an exp 23 hours AFTER its own verificationTime and still declared
+#: statement-expired, and every receipt claimed a registration a day in the
+#: future (agent-evidence-vectors issue 821). check_vectors.py now reads each
+#: member's own verificationTime and refuses a time claim on the wrong side.
+VERIFICATION_EPOCH = calendar.timegm(
+    time.strptime(VERIFICATION_TIME, "%Y-%m-%dT%H:%M:%SZ")
+)
 ONE_HOUR = 3600
 ONE_YEAR = 31_536_000
 
@@ -474,7 +485,7 @@ def receipt(
     include_vdp: bool = True,
     key: OKPKey = TS_KEY,
     root_override: bytes | None = None,
-    iat: int | None = NOW_EPOCH,
+    iat: int | None = VERIFICATION_EPOCH,
 ) -> bytes:
     """One RFC 9942 Receipt of inclusion over `leaf`.
 
@@ -542,7 +553,7 @@ def receipt_declaring(*, leaf: bytes, tree_size: int, leaf_index: int) -> bytes:
                 (LBL_ALG, ALG_ES256_DEPRECATED),
                 (LBL_KID, TS_KID),
                 (LBL_VDS, VDS_RFC9162_SHA256),
-                (LBL_CWT_CLAIMS, {CWT_IAT: NOW_EPOCH}),
+                (LBL_CWT_CLAIMS, {CWT_IAT: VERIFICATION_EPOCH}),
             ]
         )
     )
@@ -1172,7 +1183,7 @@ def build_reject() -> None:
         statement=BASE_STATEMENT,
         observer_position=OBSERVER_POSITION,
         crit=[LBL_OBSERVER_POSITION],
-        cwt_extra=[(CWT_EXP, NOW_EPOCH - ONE_HOUR)],
+        cwt_extra=[(CWT_EXP, VERIFICATION_EPOCH - ONE_HOUR)],
     )
     add(
         "expired-statement",
@@ -1198,7 +1209,7 @@ def build_reject() -> None:
         statement=BASE_STATEMENT,
         observer_position=OBSERVER_POSITION,
         crit=[LBL_OBSERVER_POSITION],
-        cwt_extra=[(CWT_NBF, NOW_EPOCH + ONE_YEAR)],
+        cwt_extra=[(CWT_NBF, VERIFICATION_EPOCH + ONE_YEAR)],
     )
     add(
         "not-yet-valid-statement",
@@ -1550,8 +1561,8 @@ CONDITIONS: dict[str, str] = {
     "sc-c-6": "the observer position is protected and crit-listed",
     "sc-c-7": "the declared algorithm is the algorithm that signed",
     "sc-c-8": "the algorithm identifier is fully specified",
-    "sc-c-9": "exp, where present, is in the future",
-    "sc-c-10": "nbf, where present, is in the past",
+    "sc-c-9": "exp, where present, is after verificationTime (expired at or after exp)",
+    "sc-c-10": "nbf, where present, is at or before verificationTime (not yet valid only before nbf)",
     "sc-c-11": "iss is the identity bound to the verification key",
     "sc-c-12": "protected CWT Claims are present exactly once",
     "sc-c-13": "vds names a registered verifiable data structure",

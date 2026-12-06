@@ -1910,6 +1910,13 @@ jobs:
       # a broken corpus.
       - name: the SCITT/COSE corpus behaves as its manifest claims
         run: uv run python corpora/vectors-scitt-cose/check_vectors.py
+      # The checker's own tests: the v0.40.0 bytes of the member issue 821
+      # reported (an exp 23 hours after its own verificationTime, declared
+      # statement-expired) are refused, and each time claim is moved across its
+      # member's clock to show the checker follows the member and not a clock
+      # of its own.
+      - name: the SCITT/COSE checker judges every time claim against its member's clock
+        run: uv run --extra dev pytest corpora/vectors-scitt-cose/tests -q
       # The artifact-binding corpus keeps a Python checker after the other five
       # were deleted, and the reason is one check the Go reader cannot make. A
       # member already expected to fail absorbs a second fault of the same class
