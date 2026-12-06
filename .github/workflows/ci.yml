@@ -2653,6 +2653,32 @@ jobs:
           test "$RESULT" = fail
           test "$VECTORS" -gt 0
           test "$EXECUTED" = "$VECTORS"
+      # The agent audit record corpus writes its report under `rows` with
+      # lowercase statuses and no `pass` total. The v0.40.0 action read only
+      # `vectors`, so a verifier that answered every member was counted as
+      # having scored none and the job failed on a missing-cases gate.
+      - name: the action replays the agent audit record corpus
+        id: auditrecord
+        uses: ./
+        with:
+          corpus: vectors-agent-audit-record
+          verifier: python -m agent_evidence_vectors.auditrecord --json
+          artifact-name: agent-evidence-vectors-results-audit-record
+          report-path: audit-record-report.json
+      - name: every audit record member ran and none was counted missing
+        env:
+          RESULT: ${{ steps.auditrecord.outputs.result }}
+          VECTORS: ${{ steps.auditrecord.outputs.vectors }}
+          CONFORM: ${{ steps.auditrecord.outputs.conform }}
+          EXECUTED: ${{ steps.auditrecord.outputs.executed }}
+          MISSING: ${{ steps.auditrecord.outputs.missing-cases }}
+        run: |
+          echo "result=$RESULT vectors=$VECTORS conform=$CONFORM executed=$EXECUTED missing=$MISSING"
+          test "$RESULT" = pass
+          test "$VECTORS" -gt 0
+          test "$CONFORM" = "$VECTORS"
+          test "$EXECUTED" = "$VECTORS"
+          test "$MISSING" = 0
       # A runtime, not a verifier, through the runtime input: the reference
       # adapter reconciles before it resends and must pass every scenario, and
       # the blind-retry adapter must fail the job on the write it duplicates.

@@ -1,12 +1,12 @@
 {
   "aggregate": {
     "counts": {
-      "accept": 6,
+      "accept": 7,
       "indeterminate": 4,
       "reject": 17
     },
-    "line": "OK 6 accept, 17 reject, 4 indeterminate, 18 conditions, corpus d000f0db0d03",
-    "total": 27
+    "line": "OK 7 accept, 17 reject, 4 indeterminate, 18 conditions, corpus 60b394b6d620",
+    "total": 28
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -18,7 +18,7 @@
     "routine": "corpus_digest in corpora/vectors-scitt-cose/digest.py",
     "routine-file": "corpora/vectors-scitt-cose/digest.py",
     "serialization": "corpus-routine",
-    "sha256": "d000f0db0d030a7efa4e680afa6eebacf8a294d16d59adc5cfe0d5852ade0baf",
+    "sha256": "60b394b6d6202ef6e734d4e00ca82e85437877c35cc62214f2f9560d1f5ecfd4",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -30,7 +30,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -39,21 +39,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "swapped-in": "f157faa8aab71fdf751f63d35e7c4eb0440950b88fbd9c45875bd79b6cbcf589",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-scitt-cose/INDEX.md",
       "serialization": "bytes",
-      "sha256": "8d2a51e1a4411b4e10d8dafa546d5eff212c99f522e224ba5679ec10ee44da96"
+      "sha256": "79a6937b42f493554b1b4b3c1e660bfe5972f53cd3720e4d668e0a848a503ee7"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -62,7 +62,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "swapped-in": "17673886b63a2677bf6a29f717c700610bd23d7a26e26c7b2e6db7082ed153ce",
         "test": "swap-and-re-pin"
@@ -76,7 +76,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -89,14 +89,14 @@
       },
       "path": "corpora/vectors-scitt-cose/check_vectors.py",
       "serialization": "bytes",
-      "sha256": "a9397ed66f783dd0df509a73f725e37fb125357830c501dd20c8729a461960f6"
+      "sha256": "454e2206e7e2a8565275ec7482039c6503b9c1fdd48ce3ff9a64592c3d9f6dab"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -105,7 +105,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "swapped-in": "148ccf4396882de6bf635412f14803202e0e574b0f63ffe8b0bc036ea427b37f",
         "test": "swap-and-re-pin"
@@ -119,7 +119,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -128,60 +128,14 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "swapped-in": "ff3be246032efdae724317f12cb456e4e40a44417702c4e0b224dc011c0500e5",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-scitt-cose/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "d88ac2d2b1d5cd6495c39445ceabade872cf21dcdd6f34dec95b1dc27a341141"
-    },
-    {
-      "consumed": "unconsumed",
-      "evidence": {
-        "baseline": {
-          "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
-        },
-        "corpus-digest": "unchanged",
-        "pins-moved": [],
-        "refused-by": [
-          "W3C-I-002"
-        ],
-        "swapped": {
-          "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
-        },
-        "swapped-in": "965ce7cdb629f252c9fc4d6fdc5324b440d2f4324305cba6024adee80b23fb3a",
-        "test": "swap-and-re-pin"
-      },
-      "path": "corpora/vectors-scitt-cose/tests/fixtures/v0.40.0-vc1d2e16ca13eaeb3.json",
-      "serialization": "bytes",
-      "sha256": "c1d2e16ca13eaeb331751de95f8320510600b051f6259954286ea91ef16b5d2b"
-    },
-    {
-      "consumed": "unconsumed",
-      "evidence": {
-        "baseline": {
-          "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
-        },
-        "corpus-digest": "unchanged",
-        "pins-moved": [],
-        "refused-by": [
-          "W3C-I-002"
-        ],
-        "swapped": {
-          "exit-code": 0,
-          "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
-        },
-        "swapped-in": "10b8f8a047ddb690c9cf17c24a051dce2c4a2ce9dc84839121e95e802e6b79db",
-        "test": "swap-and-re-pin"
-      },
-      "path": "corpora/vectors-scitt-cose/tests/test_check_vectors.py",
-      "serialization": "bytes",
-      "sha256": "af47a6210cb3331e1cd68b672f8660e220bc9c6b96ba7687ddc02fa4cf0a91d7"
+      "sha256": "84cf3543195f752c632179b2a0c87b50996a1e7767e7edf549a11b39e53a61cc"
     }
   ],
   "boundary": {
@@ -196,7 +150,7 @@
     "root": "corpora/vectors-scitt-cose"
   },
   "byte-identity": {
-    "pins": 27,
+    "pins": 28,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -230,7 +184,7 @@
         "corpora/vectors-scitt-cose/check_vectors.py"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "1511b72613f2969fefd3a3f8bf4e9b69cbda1bbeaf55fda7e046708f622ed791"
+      "sha256": "cba71c36cd8e868c9c69701e1c3e0008a4d1c06fe3b58b0b2a1f7261b5dccb1d"
     },
     "runtime": {
       "name": "cpython",
@@ -242,7 +196,15 @@
   },
   "checks": [
     {
-      "check": "v139c7c9da64f5f2d",
+      "check": "v0636cd5206c6a98c",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v0fa72e24c8012749",
       "native": {
         "reasons": [],
         "verdict": "accept"
@@ -250,63 +212,7 @@
       "state": "pass"
     },
     {
-      "check": "v14d9149df97767ec",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "v1f530825c049b5c6",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "v2453f5d3874e67eb",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "v2882ed105002be6d",
-      "native": {
-        "reasons": [],
-        "verdict": "indeterminate"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "v49c7465a9620d71d",
-      "native": {
-        "reasons": [],
-        "verdict": "indeterminate"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "v4e2a5ef173cb4151",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "v52ba32fbd5ce07a1",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "v535d8c48a6ca2454",
+      "check": "v11816a7dc863a687",
       "native": {
         "reasons": [],
         "verdict": "accept"
@@ -314,7 +220,15 @@
       "state": "pass"
     },
     {
-      "check": "v6553f106e080e984",
+      "check": "v13df07bd26f63dae",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v1c44afeeeec6013c",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -322,7 +236,15 @@
       "state": "pass"
     },
     {
-      "check": "v67653217de557cfb",
+      "check": "v209ac6253e0be7dd",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v2c7975eac1701b6c",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -330,7 +252,7 @@
       "state": "pass"
     },
     {
-      "check": "v73734de23f3e36e2",
+      "check": "v2cade3228c1da11a",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -338,26 +260,74 @@
       "state": "pass"
     },
     {
-      "check": "v8147254c0dd7be34",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "v8c69cad086d75110",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "v9f584e38cad2a470",
+      "check": "v3283077e1d1b5d8c",
       "native": {
         "reasons": [],
         "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v38bad1bbcbdbdf3d",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v41d9bfda6adac0af",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v4b65541710f581c3",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v5d470e62bc419824",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v71d601cc7c6464a1",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v7ee2786688bfdb79",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v8819ae608ecb37ff",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v8de7afebda214319",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
       },
       "state": "pass"
     },
@@ -370,7 +340,7 @@
       "state": "pass"
     },
     {
-      "check": "va91b90f7f6e3cdfb",
+      "check": "va6a19109d269c858",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -378,7 +348,63 @@
       "state": "pass"
     },
     {
-      "check": "vb3ac8275e26acd4f",
+      "check": "vacced92411f5ac61",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vad7cde281e84a54b",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vb93d431e43fe61e2",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vc1d2e16ca13eaeb3",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vc73a5ea351b6a6af",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vc8520277aa73cf0a",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vecb11244fd522443",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vf9463fb9663b49d5",
       "native": {
         "reasons": [],
         "verdict": "accept"
@@ -386,71 +412,7 @@
       "state": "pass"
     },
     {
-      "check": "vb597197fe839c601",
-      "native": {
-        "reasons": [],
-        "verdict": "accept"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "vbb78b42e8fd4951a",
-      "native": {
-        "reasons": [],
-        "verdict": "accept"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "vbb94f6b4a1ef6ad8",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "vc4bd31284bd34361",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "vc5d48b7e4b46aa09",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "vdd64a0d5c4f5a14a",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "ve53ee4ad8ae6add4",
-      "native": {
-        "reasons": [],
-        "verdict": "accept"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "vea4375c1a0f44bdc",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "vf5d98f6f693fa412",
+      "check": "vfd2e3344cb6eefa6",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -460,7 +422,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "b5f38de502be3eaca36b19992f28c8217ced516ca0e5f2ec02ae6aa90a4ab43a"
+    "sha256": "07d3f08cc0c7b4eeb26dca5f0d7809822cc87fc4d1a67fc680807f3a8ea64ad2"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -470,172 +432,191 @@
   "manifest": {
     "closed": true,
     "ids": [
-      "v139c7c9da64f5f2d",
-      "v14d9149df97767ec",
-      "v1f530825c049b5c6",
-      "v2453f5d3874e67eb",
-      "v2882ed105002be6d",
-      "v49c7465a9620d71d",
-      "v4e2a5ef173cb4151",
-      "v52ba32fbd5ce07a1",
-      "v535d8c48a6ca2454",
-      "v6553f106e080e984",
-      "v67653217de557cfb",
-      "v73734de23f3e36e2",
-      "v8147254c0dd7be34",
-      "v8c69cad086d75110",
-      "v9f584e38cad2a470",
+      "v0636cd5206c6a98c",
+      "v0fa72e24c8012749",
+      "v11816a7dc863a687",
+      "v13df07bd26f63dae",
+      "v1c44afeeeec6013c",
+      "v209ac6253e0be7dd",
+      "v2c7975eac1701b6c",
+      "v2cade3228c1da11a",
+      "v3283077e1d1b5d8c",
+      "v38bad1bbcbdbdf3d",
+      "v41d9bfda6adac0af",
+      "v4b65541710f581c3",
+      "v5d470e62bc419824",
+      "v71d601cc7c6464a1",
+      "v7ee2786688bfdb79",
+      "v8819ae608ecb37ff",
+      "v8de7afebda214319",
       "va145ee9bd51df5f8",
-      "va91b90f7f6e3cdfb",
-      "vb3ac8275e26acd4f",
-      "vb597197fe839c601",
-      "vbb78b42e8fd4951a",
-      "vbb94f6b4a1ef6ad8",
-      "vc4bd31284bd34361",
-      "vc5d48b7e4b46aa09",
-      "vdd64a0d5c4f5a14a",
-      "ve53ee4ad8ae6add4",
-      "vea4375c1a0f44bdc",
-      "vf5d98f6f693fa412"
+      "va6a19109d269c858",
+      "vacced92411f5ac61",
+      "vad7cde281e84a54b",
+      "vb93d431e43fe61e2",
+      "vc1d2e16ca13eaeb3",
+      "vc73a5ea351b6a6af",
+      "vc8520277aa73cf0a",
+      "vecb11244fd522443",
+      "vf9463fb9663b49d5",
+      "vfd2e3344cb6eefa6"
     ],
     "path": "corpora/vectors-scitt-cose/MANIFEST.json",
-    "sha256": "e295c6f22067ff42836d2b1359890c1c394e622b92d64c17b844d61f193d10d8"
+    "sha256": "04cba9409368c634ea31dfb8099d005ee94a9f88d9c38c5be75889318d8e72d1"
   },
   "members": [
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v139c7c9da64f5f2d.json",
-          "sha256": "139c7c9da64f5f2dd7b2dedf45a94aabc34749a20a4310a2cbb90c1d42ff7074"
+          "path": "corpora/vectors-scitt-cose/statements/v0636cd5206c6a98c.json",
+          "sha256": "0636cd5206c6a98c8216e64a165cb9dae65fb5d094ae361f6b4bd2c4d4a6ce66"
         }
       ],
-      "id": "v139c7c9da64f5f2d"
+      "id": "v0636cd5206c6a98c"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v14d9149df97767ec.json",
-          "sha256": "14d9149df97767ec4d8cefe7a835678cd6b26fe9a0bf5a308ef8fe1c671d8413"
+          "path": "corpora/vectors-scitt-cose/statements/v0fa72e24c8012749.json",
+          "sha256": "0fa72e24c801274977798e312839f018824582c5f9ee42e3b0bebb6a52792c53"
         }
       ],
-      "id": "v14d9149df97767ec"
+      "id": "v0fa72e24c8012749"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v1f530825c049b5c6.json",
-          "sha256": "1f530825c049b5c6b266b7c1b1215cb45c299fe96b74025deecb8778d0394cc9"
+          "path": "corpora/vectors-scitt-cose/statements/v11816a7dc863a687.json",
+          "sha256": "11816a7dc863a6874c298011fc8513cad9daf3562a30144c039d780a5835e2b5"
         }
       ],
-      "id": "v1f530825c049b5c6"
+      "id": "v11816a7dc863a687"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v2453f5d3874e67eb.json",
-          "sha256": "2453f5d3874e67eb71bbcb51e97f61b03f2a6803ed35aa854be4b322b2433d6a"
+          "path": "corpora/vectors-scitt-cose/statements/v13df07bd26f63dae.json",
+          "sha256": "13df07bd26f63dae80d8d174c1e1f87717552e87eb2a2db9a01c952d96ea3e1c"
         }
       ],
-      "id": "v2453f5d3874e67eb"
+      "id": "v13df07bd26f63dae"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v2882ed105002be6d.json",
-          "sha256": "2882ed105002be6df9bbbef58f0ca65fe5a87c173008aa8b4d2d46a2b7e80615"
+          "path": "corpora/vectors-scitt-cose/statements/v1c44afeeeec6013c.json",
+          "sha256": "1c44afeeeec6013ca9050026cab0d18b2712382743a58001286c15e477c1d5b7"
         }
       ],
-      "id": "v2882ed105002be6d"
+      "id": "v1c44afeeeec6013c"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v49c7465a9620d71d.json",
-          "sha256": "49c7465a9620d71db093588bd59e01559f9dea05c7c7fa47afc2c64a20b2a24b"
+          "path": "corpora/vectors-scitt-cose/statements/v209ac6253e0be7dd.json",
+          "sha256": "209ac6253e0be7dda2e4ee2cb9cb820d62f68a043306d6fd9728d1094c4e21b6"
         }
       ],
-      "id": "v49c7465a9620d71d"
+      "id": "v209ac6253e0be7dd"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v4e2a5ef173cb4151.json",
-          "sha256": "4e2a5ef173cb4151f37806a3b8ddab0f89ea356dbad9d1b5e6d226e296230468"
+          "path": "corpora/vectors-scitt-cose/statements/v2c7975eac1701b6c.json",
+          "sha256": "2c7975eac1701b6cdda844d32e97a01008040e8d897f7f4b0918d6e02eb50c14"
         }
       ],
-      "id": "v4e2a5ef173cb4151"
+      "id": "v2c7975eac1701b6c"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v52ba32fbd5ce07a1.json",
-          "sha256": "52ba32fbd5ce07a116814e7329b552a86be87f63ed2579a215ba648ba47ad54c"
+          "path": "corpora/vectors-scitt-cose/statements/v2cade3228c1da11a.json",
+          "sha256": "2cade3228c1da11a148842c627e72b25f21fc5759f27de575d685f2020db183f"
         }
       ],
-      "id": "v52ba32fbd5ce07a1"
+      "id": "v2cade3228c1da11a"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v535d8c48a6ca2454.json",
-          "sha256": "535d8c48a6ca2454c45a9b32d6ffcf2d784fba4460ece0e020b8c8ca460e51e5"
+          "path": "corpora/vectors-scitt-cose/statements/v3283077e1d1b5d8c.json",
+          "sha256": "3283077e1d1b5d8c77987e13320102f2624794d9b03e053a1b043de4ea7ca880"
         }
       ],
-      "id": "v535d8c48a6ca2454"
+      "id": "v3283077e1d1b5d8c"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v6553f106e080e984.json",
-          "sha256": "6553f106e080e9843de86c87dcd11fc575fa2d1aa85a16941f3490b6f2de9519"
+          "path": "corpora/vectors-scitt-cose/statements/v38bad1bbcbdbdf3d.json",
+          "sha256": "38bad1bbcbdbdf3d8789b650f8bb78cbe4bf7c50f9ffe63d4a69912c7fe9869a"
         }
       ],
-      "id": "v6553f106e080e984"
+      "id": "v38bad1bbcbdbdf3d"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v67653217de557cfb.json",
-          "sha256": "67653217de557cfb0103f3a34ae15a51e96d6ffea4b4707f6b218c57cef621cd"
+          "path": "corpora/vectors-scitt-cose/statements/v41d9bfda6adac0af.json",
+          "sha256": "41d9bfda6adac0af5e331c7cd16c7d2461585f9c3af8940fd6deaa069d34e1e6"
         }
       ],
-      "id": "v67653217de557cfb"
+      "id": "v41d9bfda6adac0af"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v73734de23f3e36e2.json",
-          "sha256": "73734de23f3e36e2cde321a350de2add49d9d7f1cdd6f31989966c11401112df"
+          "path": "corpora/vectors-scitt-cose/statements/v4b65541710f581c3.json",
+          "sha256": "4b65541710f581c34a1ef4f05e67aa4af7eb34135607dcbeba4a343bdb54f873"
         }
       ],
-      "id": "v73734de23f3e36e2"
+      "id": "v4b65541710f581c3"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v8147254c0dd7be34.json",
-          "sha256": "8147254c0dd7be34b17623752b7557222aa86bc4ebcca9328e7a95618f2cd808"
+          "path": "corpora/vectors-scitt-cose/statements/v5d470e62bc419824.json",
+          "sha256": "5d470e62bc4198240e3cbd8ac0cf531090b98097d110521c3fdb88843fd39de4"
         }
       ],
-      "id": "v8147254c0dd7be34"
+      "id": "v5d470e62bc419824"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v8c69cad086d75110.json",
-          "sha256": "8c69cad086d75110316c417636b00419c9227308ea5acfb731007c82d190509a"
+          "path": "corpora/vectors-scitt-cose/statements/v71d601cc7c6464a1.json",
+          "sha256": "71d601cc7c6464a18078292387817d937ab3bfed30a62cc0a6f6c40598993e3a"
         }
       ],
-      "id": "v8c69cad086d75110"
+      "id": "v71d601cc7c6464a1"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/v9f584e38cad2a470.json",
-          "sha256": "9f584e38cad2a470a7cc34e05383fabed2b0e8ee32315b5e49d1d298f495b054"
+          "path": "corpora/vectors-scitt-cose/statements/v7ee2786688bfdb79.json",
+          "sha256": "7ee2786688bfdb79c11245d84f8578fc63bfdb3cddf1b5eba66f9c3318df97a9"
         }
       ],
-      "id": "v9f584e38cad2a470"
+      "id": "v7ee2786688bfdb79"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-scitt-cose/statements/v8819ae608ecb37ff.json",
+          "sha256": "8819ae608ecb37ff8f46d55070c4fa95b054309aba3873186303f1814aef25db"
+        }
+      ],
+      "id": "v8819ae608ecb37ff"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-scitt-cose/statements/v8de7afebda214319.json",
+          "sha256": "8de7afebda214319eb783a38f083f596021f761e0093d11a630c8eed51e94fe6"
+        }
+      ],
+      "id": "v8de7afebda214319"
     },
     {
       "files": [
@@ -649,101 +630,92 @@
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/va91b90f7f6e3cdfb.json",
-          "sha256": "a91b90f7f6e3cdfb2340eb5a8cde3b7f5dfd6ff4b303fd6d0deaac64c03e7143"
+          "path": "corpora/vectors-scitt-cose/statements/va6a19109d269c858.json",
+          "sha256": "a6a19109d269c8584b919e2451980940497fe751822245308b7efeb6bf9b6c93"
         }
       ],
-      "id": "va91b90f7f6e3cdfb"
+      "id": "va6a19109d269c858"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/vb3ac8275e26acd4f.json",
-          "sha256": "b3ac8275e26acd4f87040b25576943db6582fc63fbc6703b3ce10e7deafc0fc3"
+          "path": "corpora/vectors-scitt-cose/statements/vacced92411f5ac61.json",
+          "sha256": "acced92411f5ac61be20d03875657db10a43a8945c7987017037655937d9f6d3"
         }
       ],
-      "id": "vb3ac8275e26acd4f"
+      "id": "vacced92411f5ac61"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/vb597197fe839c601.json",
-          "sha256": "b597197fe839c601d5e02c6d00b64be1715decaab1315929ca2007c227050d3a"
+          "path": "corpora/vectors-scitt-cose/statements/vad7cde281e84a54b.json",
+          "sha256": "ad7cde281e84a54ba61e38edf45e9ad21f20c020fbcd86183f4d45ff7bdfcae7"
         }
       ],
-      "id": "vb597197fe839c601"
+      "id": "vad7cde281e84a54b"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/vbb78b42e8fd4951a.json",
-          "sha256": "bb78b42e8fd4951a2ddf91c284c55403a8c3b293a7bef4d6af9c852b52bbd38c"
+          "path": "corpora/vectors-scitt-cose/statements/vb93d431e43fe61e2.json",
+          "sha256": "b93d431e43fe61e2a0b706d839bec0f9114718ec51efa5b77dc4fbf14e5ed953"
         }
       ],
-      "id": "vbb78b42e8fd4951a"
+      "id": "vb93d431e43fe61e2"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/vbb94f6b4a1ef6ad8.json",
-          "sha256": "bb94f6b4a1ef6ad8d117d9ca03146e373efd600f136cd00c0adb8a429bbe4d13"
+          "path": "corpora/vectors-scitt-cose/statements/vc1d2e16ca13eaeb3.json",
+          "sha256": "c1d2e16ca13eaeb331751de95f8320510600b051f6259954286ea91ef16b5d2b"
         }
       ],
-      "id": "vbb94f6b4a1ef6ad8"
+      "id": "vc1d2e16ca13eaeb3"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/vc4bd31284bd34361.json",
-          "sha256": "c4bd31284bd34361d6e8bdb514944a7941d3e9188ef9b216f8fdffba33da6514"
+          "path": "corpora/vectors-scitt-cose/statements/vc73a5ea351b6a6af.json",
+          "sha256": "c73a5ea351b6a6af6e3658c46b095e5ad3c36669dd0b41848757cdc52a8e03ea"
         }
       ],
-      "id": "vc4bd31284bd34361"
+      "id": "vc73a5ea351b6a6af"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/vc5d48b7e4b46aa09.json",
-          "sha256": "c5d48b7e4b46aa0940ac400614113425ea1be11acff0171d856e322658a8e6a8"
+          "path": "corpora/vectors-scitt-cose/statements/vc8520277aa73cf0a.json",
+          "sha256": "c8520277aa73cf0a8c1121f9350d2e8c9e8f879f5c8569bee960ef04a5612646"
         }
       ],
-      "id": "vc5d48b7e4b46aa09"
+      "id": "vc8520277aa73cf0a"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/vdd64a0d5c4f5a14a.json",
-          "sha256": "dd64a0d5c4f5a14a0e5b865cbfd5e6682df1c18e3b76e23823202f94f54fd1d1"
+          "path": "corpora/vectors-scitt-cose/statements/vecb11244fd522443.json",
+          "sha256": "ecb11244fd522443b23c32f0b9d7b571033b5f7187ed78f3d3aaff0773fd3900"
         }
       ],
-      "id": "vdd64a0d5c4f5a14a"
+      "id": "vecb11244fd522443"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/ve53ee4ad8ae6add4.json",
-          "sha256": "e53ee4ad8ae6add4b36a0d269fb934995b2d6d08109566e859b41c1239aa6973"
+          "path": "corpora/vectors-scitt-cose/statements/vf9463fb9663b49d5.json",
+          "sha256": "f9463fb9663b49d58c79c1e312e560180f01fa1675e70ebf9835a790ba6a71b9"
         }
       ],
-      "id": "ve53ee4ad8ae6add4"
+      "id": "vf9463fb9663b49d5"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-scitt-cose/statements/vea4375c1a0f44bdc.json",
-          "sha256": "ea4375c1a0f44bdc1648fe9bbca09a3fbadfe33e954c31d9b0c4ba37c09e4b99"
+          "path": "corpora/vectors-scitt-cose/statements/vfd2e3344cb6eefa6.json",
+          "sha256": "fd2e3344cb6eefa6d9843931b74ca010d119cb708ded7ab8e07016302ea244a8"
         }
       ],
-      "id": "vea4375c1a0f44bdc"
-    },
-    {
-      "files": [
-        {
-          "path": "corpora/vectors-scitt-cose/statements/vf5d98f6f693fa412.json",
-          "sha256": "f5d98f6f693fa4120a088da32303aa41528d149209823953b74fb040148a09b8"
-        }
-      ],
-      "id": "vf5d98f6f693fa412"
+      "id": "vfd2e3344cb6eefa6"
     }
   ],
   "native": {
@@ -780,7 +752,7 @@
       "reference": {
         "path": "release/intake/native/vectors-scitt-cose.json",
         "serialization": "bytes",
-        "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
+        "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
       }
     },
     {
@@ -789,7 +761,7 @@
       "reference": {
         "path": "release/intake/native/vectors-scitt-cose.txt",
         "serialization": "bytes",
-        "sha256": "064a7977cdaa265be94764336f52ff35dc27f8c8ed4632a5d380da4e7d0ac9d2"
+        "sha256": "b6db796fdcd676d160d30673005ee5947299b8799474ff361f3242ab00cd8830"
       }
     },
     {
@@ -808,140 +780,140 @@
   ],
   "refusals": [
     {
-      "check": "v14d9149df97767ec",
+      "check": "v0636cd5206c6a98c",
       "inputs": [
-        "member:v14d9149df97767ec",
-        "check:v14d9149df97767ec"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-7\"],\"expected\":{\"codes\":[\"algorithm-mismatch\"],\"verdict\":\"invalid\"}}"
-    },
-    {
-      "check": "v1f530825c049b5c6",
-      "inputs": [
-        "member:v1f530825c049b5c6",
-        "check:v1f530825c049b5c6"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-11\"],\"expected\":{\"codes\":[\"issuer-identity-mismatch\"],\"verdict\":\"invalid\"}}"
-    },
-    {
-      "check": "v2453f5d3874e67eb",
-      "inputs": [
-        "member:v2453f5d3874e67eb",
-        "check:v2453f5d3874e67eb"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-14\"],\"expected\":{\"codes\":[\"inclusion-proof-unapplicable\"],\"verdict\":\"invalid\"}}"
-    },
-    {
-      "check": "v4e2a5ef173cb4151",
-      "inputs": [
-        "member:v4e2a5ef173cb4151",
-        "check:v4e2a5ef173cb4151"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-6\"],\"expected\":{\"codes\":[\"observer-position-not-critical\"],\"verdict\":\"invalid\"}}"
-    },
-    {
-      "check": "v52ba32fbd5ce07a1",
-      "inputs": [
-        "member:v52ba32fbd5ce07a1",
-        "check:v52ba32fbd5ce07a1"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-10\"],\"expected\":{\"codes\":[\"statement-not-yet-valid\"],\"verdict\":\"invalid\"}}"
-    },
-    {
-      "check": "v6553f106e080e984",
-      "inputs": [
-        "member:v6553f106e080e984",
-        "check:v6553f106e080e984"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-5\"],\"expected\":{\"codes\":[\"critical-parameter-unprocessable\"],\"verdict\":\"invalid\"}}"
-    },
-    {
-      "check": "v67653217de557cfb",
-      "inputs": [
-        "member:v67653217de557cfb",
-        "check:v67653217de557cfb"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-3\"],\"expected\":{\"codes\":[\"receipt-subject-mismatch\"],\"verdict\":\"invalid\"}}"
-    },
-    {
-      "check": "v73734de23f3e36e2",
-      "inputs": [
-        "member:v73734de23f3e36e2",
-        "check:v73734de23f3e36e2"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-4\"],\"expected\":{\"codes\":[\"critical-parameter-unprotected\"],\"verdict\":\"invalid\"}}"
-    },
-    {
-      "check": "v8147254c0dd7be34",
-      "inputs": [
-        "member:v8147254c0dd7be34",
-        "check:v8147254c0dd7be34"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-12\"],\"expected\":{\"codes\":[\"cwt-claims-duplicated\"],\"verdict\":\"invalid\"}}"
-    },
-    {
-      "check": "v8c69cad086d75110",
-      "inputs": [
-        "member:v8c69cad086d75110",
-        "check:v8c69cad086d75110"
+        "member:v0636cd5206c6a98c",
+        "check:v0636cd5206c6a98c"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-2\"],\"expected\":{\"codes\":[\"inclusion-proof-absent\"],\"verdict\":\"invalid\"}}"
     },
     {
-      "check": "va91b90f7f6e3cdfb",
+      "check": "v1c44afeeeec6013c",
       "inputs": [
-        "member:va91b90f7f6e3cdfb",
-        "check:va91b90f7f6e3cdfb"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-7\"],\"expected\":{\"codes\":[\"receipt-algorithm-mismatch\"],\"verdict\":\"invalid\"}}"
-    },
-    {
-      "check": "vbb94f6b4a1ef6ad8",
-      "inputs": [
-        "member:vbb94f6b4a1ef6ad8",
-        "check:vbb94f6b4a1ef6ad8"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-12\"],\"expected\":{\"codes\":[\"cwt-claims-absent\"],\"verdict\":\"invalid\"}}"
-    },
-    {
-      "check": "vc4bd31284bd34361",
-      "inputs": [
-        "member:vc4bd31284bd34361",
-        "check:vc4bd31284bd34361"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-1\"],\"expected\":{\"codes\":[\"subject-digest-mismatch\"],\"verdict\":\"invalid\"}}"
-    },
-    {
-      "check": "vc5d48b7e4b46aa09",
-      "inputs": [
-        "member:vc5d48b7e4b46aa09",
-        "check:vc5d48b7e4b46aa09"
+        "member:v1c44afeeeec6013c",
+        "check:v1c44afeeeec6013c"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-8\"],\"expected\":{\"codes\":[\"algorithm-deprecated\"],\"verdict\":\"invalid\"}}"
     },
     {
-      "check": "vdd64a0d5c4f5a14a",
+      "check": "v2c7975eac1701b6c",
       "inputs": [
-        "member:vdd64a0d5c4f5a14a",
-        "check:vdd64a0d5c4f5a14a"
+        "member:v2c7975eac1701b6c",
+        "check:v2c7975eac1701b6c"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-14\"],\"expected\":{\"codes\":[\"inclusion-proof-unapplicable\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "v2cade3228c1da11a",
+      "inputs": [
+        "member:v2cade3228c1da11a",
+        "check:v2cade3228c1da11a"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-12\"],\"expected\":{\"codes\":[\"cwt-claims-absent\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "v4b65541710f581c3",
+      "inputs": [
+        "member:v4b65541710f581c3",
+        "check:v4b65541710f581c3"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-13\"],\"expected\":{\"codes\":[\"receipt-vds-absent\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "v5d470e62bc419824",
+      "inputs": [
+        "member:v5d470e62bc419824",
+        "check:v5d470e62bc419824"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-6\"],\"expected\":{\"codes\":[\"observer-position-not-critical\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "v8819ae608ecb37ff",
+      "inputs": [
+        "member:v8819ae608ecb37ff",
+        "check:v8819ae608ecb37ff"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-7\"],\"expected\":{\"codes\":[\"receipt-algorithm-mismatch\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "v8de7afebda214319",
+      "inputs": [
+        "member:v8de7afebda214319",
+        "check:v8de7afebda214319"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-12\"],\"expected\":{\"codes\":[\"cwt-claims-duplicated\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "va6a19109d269c858",
+      "inputs": [
+        "member:va6a19109d269c858",
+        "check:va6a19109d269c858"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-3\"],\"expected\":{\"codes\":[\"receipt-subject-mismatch\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "vacced92411f5ac61",
+      "inputs": [
+        "member:vacced92411f5ac61",
+        "check:vacced92411f5ac61"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-7\"],\"expected\":{\"codes\":[\"algorithm-mismatch\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "vad7cde281e84a54b",
+      "inputs": [
+        "member:vad7cde281e84a54b",
+        "check:vad7cde281e84a54b"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-1\"],\"expected\":{\"codes\":[\"subject-digest-mismatch\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "vb93d431e43fe61e2",
+      "inputs": [
+        "member:vb93d431e43fe61e2",
+        "check:vb93d431e43fe61e2"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-11\"],\"expected\":{\"codes\":[\"issuer-identity-mismatch\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "vc1d2e16ca13eaeb3",
+      "inputs": [
+        "member:vc1d2e16ca13eaeb3",
+        "check:vc1d2e16ca13eaeb3"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-9\"],\"expected\":{\"codes\":[\"statement-expired\"],\"verdict\":\"invalid\"}}"
     },
     {
-      "check": "vea4375c1a0f44bdc",
+      "check": "vc73a5ea351b6a6af",
       "inputs": [
-        "member:vea4375c1a0f44bdc",
-        "check:vea4375c1a0f44bdc"
+        "member:vc73a5ea351b6a6af",
+        "check:vc73a5ea351b6a6af"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-13\"],\"expected\":{\"codes\":[\"receipt-vds-unregistered\"],\"verdict\":\"invalid\"}}"
     },
     {
-      "check": "vf5d98f6f693fa412",
+      "check": "vc8520277aa73cf0a",
       "inputs": [
-        "member:vf5d98f6f693fa412",
-        "check:vf5d98f6f693fa412"
+        "member:vc8520277aa73cf0a",
+        "check:vc8520277aa73cf0a"
       ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-13\"],\"expected\":{\"codes\":[\"receipt-vds-absent\"],\"verdict\":\"invalid\"}}"
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-10\"],\"expected\":{\"codes\":[\"statement-not-yet-valid\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "vecb11244fd522443",
+      "inputs": [
+        "member:vecb11244fd522443",
+        "check:vecb11244fd522443"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-4\"],\"expected\":{\"codes\":[\"critical-parameter-unprotected\"],\"verdict\":\"invalid\"}}"
+    },
+    {
+      "check": "vfd2e3344cb6eefa6",
+      "inputs": [
+        "member:vfd2e3344cb6eefa6",
+        "check:vfd2e3344cb6eefa6"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"conditions\":[\"sc-c-5\"],\"expected\":{\"codes\":[\"critical-parameter-unprocessable\"],\"verdict\":\"invalid\"}}"
     }
   ],
   "relaxed-controls": [],
@@ -951,11 +923,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
+        "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
       },
       {
         "process": "run-2",
-        "sha256": "da9493685f9fa8877323631630660907fe6383b79936ad9b5690ca5d99d13cee"
+        "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
       }
     ],
     "seed": "PYTHONHASHSEED=0",
@@ -969,7 +941,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "corpora/vectors-scitt-cose/check_vectors.py, at the source listing named here, judges each of the 27 pinned members of scitt-cose-carriage-conformance as its manifest declares"
+      "corpora/vectors-scitt-cose/check_vectors.py, at the source listing named here, judges each of the 28 pinned members of scitt-cose-carriage-conformance as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -980,36 +952,37 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 27,
+    "matched": 28,
     "require": "at-least-one",
     "selected": [
-      "v139c7c9da64f5f2d",
-      "v14d9149df97767ec",
-      "v1f530825c049b5c6",
-      "v2453f5d3874e67eb",
-      "v2882ed105002be6d",
-      "v49c7465a9620d71d",
-      "v4e2a5ef173cb4151",
-      "v52ba32fbd5ce07a1",
-      "v535d8c48a6ca2454",
-      "v6553f106e080e984",
-      "v67653217de557cfb",
-      "v73734de23f3e36e2",
-      "v8147254c0dd7be34",
-      "v8c69cad086d75110",
-      "v9f584e38cad2a470",
+      "v0636cd5206c6a98c",
+      "v0fa72e24c8012749",
+      "v11816a7dc863a687",
+      "v13df07bd26f63dae",
+      "v1c44afeeeec6013c",
+      "v209ac6253e0be7dd",
+      "v2c7975eac1701b6c",
+      "v2cade3228c1da11a",
+      "v3283077e1d1b5d8c",
+      "v38bad1bbcbdbdf3d",
+      "v41d9bfda6adac0af",
+      "v4b65541710f581c3",
+      "v5d470e62bc419824",
+      "v71d601cc7c6464a1",
+      "v7ee2786688bfdb79",
+      "v8819ae608ecb37ff",
+      "v8de7afebda214319",
       "va145ee9bd51df5f8",
-      "va91b90f7f6e3cdfb",
-      "vb3ac8275e26acd4f",
-      "vb597197fe839c601",
-      "vbb78b42e8fd4951a",
-      "vbb94f6b4a1ef6ad8",
-      "vc4bd31284bd34361",
-      "vc5d48b7e4b46aa09",
-      "vdd64a0d5c4f5a14a",
-      "ve53ee4ad8ae6add4",
-      "vea4375c1a0f44bdc",
-      "vf5d98f6f693fa412"
+      "va6a19109d269c858",
+      "vacced92411f5ac61",
+      "vad7cde281e84a54b",
+      "vb93d431e43fe61e2",
+      "vc1d2e16ca13eaeb3",
+      "vc73a5ea351b6a6af",
+      "vc8520277aa73cf0a",
+      "vecb11244fd522443",
+      "vf9463fb9663b49d5",
+      "vfd2e3344cb6eefa6"
     ]
   },
   "specification-readers": [],

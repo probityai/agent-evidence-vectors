@@ -22,7 +22,7 @@ This profile fixes the protected header, the subject
 binding, the leaf definition and the consumer obligations for one payload type, an in-toto
 Statement whose predicate type is the adversarial execution evidence predicate.
 
-The corpus in `vectors-scitt-cose/` carries 27 members, 6 accept, 17 reject and 4
+The corpus in `vectors-scitt-cose/` carries 28 members, 7 accept, 17 reject and 4
 indeterminate, and each one cites the section below that decides it. Every requirement below therefore has a
 vector, meaning a frozen input plus the verdict a conforming verifier owes it, and a reader
 who disagrees with a requirement can run its vector against their own implementation and
