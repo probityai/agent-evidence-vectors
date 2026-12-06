@@ -218,3 +218,170 @@ func TestDNSAidManifestThatDoesNotParseIsAnError(t *testing.T) {
 		t.Fatalf("want a parse error, got %v", err)
 	}
 }
+
+// dnsAidMemberEdit stages the sig corpus, rewrites full-coverage-valid's member file
+// through edit (re-pinning its sha256), and returns every finding of the staged tree.
+func dnsAidMemberEdit(t *testing.T, edit func(string) string) []string {
+	t.Helper()
+	const id = "full-coverage-valid"
+	dir := stage(t, dnsSigDir)
+	raw, err := os.ReadFile(filepath.Join(dir, "cases", id+".json")) // #nosec G304 -- a test editing its own copy
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := edit(string(raw))
+	if body == string(raw) {
+		t.Fatal("the edit changed nothing")
+	}
+	dnsAidRewriteMember(t, dir, id, body)
+	return allFindings(t, dir)
+}
+
+func dnsAidWantFinding(t *testing.T, got []string, want string) {
+	t.Helper()
+	for _, f := range got {
+		if strings.Contains(f, want) {
+			return
+		}
+	}
+	t.Fatalf("want a finding containing %q, got %v", want, got)
+}
+
+const dnsAidCaseLine = "\"case\": \"full-coverage-valid\","
+
+// encoding/json gives a struct field the LAST member whose name matches it without regard
+// to case (Unicode simple folding), while the Python reader reads "case" exactly: a member
+// file carrying both shows the two rails two different cases.
+func TestDNSAidMemberFileKeyRepeatedInAnotherLetterCaseIsAFinding(t *testing.T) {
+	for name, edit := range map[string]func(string) string{
+		"Case before case": func(s string) string { return strings.Replace(s, "{\n", "{\n \"Case\": \"wrong\",\n", 1) },
+		"CASE after case": func(s string) string {
+			return strings.Replace(s, dnsAidCaseLine, dnsAidCaseLine+"\n \"CASE\": \"wrong\",", 1)
+		},
+		"Now beside now": func(s string) string { return strings.Replace(s, "{\n", "{\n \"Now\": 1,\n", 1) },
+		"Kid beside kid in jwks": func(s string) string {
+			return strings.Replace(s, "\"kid\": \"k1\",", "\"kid\": \"k1\",\n    \"Kid\": \"k2\",", 1)
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dnsAidWantFinding(t, dnsAidMemberEdit(t, edit), "in another letter case")
+		})
+	}
+}
+
+func TestDNSAidMemberFileCaseRepeatedAsCaseBeforeIsAFinding(t *testing.T) {
+	got := dnsAidMemberEdit(t, func(s string) string {
+		return strings.Replace(s, "{\n", "{\n \"Case\": \"wrong\",\n", 1)
+	})
+	dnsAidWantFinding(t, got, "\"case\" twice in one object (in another letter case)")
+}
+
+func TestDNSAidMemberFileCaseRepeatedAsCaseAfterWithTheSameValueIsAFinding(t *testing.T) {
+	got := dnsAidMemberEdit(t, func(s string) string {
+		return strings.Replace(s, dnsAidCaseLine, dnsAidCaseLine+"\n \"Case\": \"full-coverage-valid\",", 1)
+	})
+	dnsAidWantFinding(t, got, "\"Case\" twice in one object (in another letter case)")
+}
+
+// U+017F (long s) folds to s under Unicode simple folding, which encoding/json applies.
+func TestDNSAidMemberFileCaseRepeatedAsLongSIsAFinding(t *testing.T) {
+	got := dnsAidMemberEdit(t, func(s string) string {
+		return strings.Replace(s, "{\n", "{\n \"caſe\": \"wrong\",\n", 1)
+	})
+	dnsAidWantFinding(t, got, "twice in one object (in another letter case)")
+}
+
+// The judged member is exempt from the strict reading by its exact name only: a repeat in
+// a member whose name differs from it by case, in another member, or a second top-level
+// "record" is a finding; a repeat inside "record" itself, exact or folded, is left to the
+// corpus's own reader, which names it as the member's verdict.
+func TestDNSAidJudgedMemberExemptionCoversOnlyTheExactNamedMember(t *testing.T) {
+	for name, c := range map[string]struct {
+		edit    func(string) string
+		finding bool
+	}{
+		"repeat inside Record": {func(s string) string {
+			return strings.Replace(s, "{\n", "{\n \"Record\": {\"a\": 1, \"a\": 2},\n", 1)
+		}, true},
+		"repeat inside jwks": {func(s string) string {
+			return strings.Replace(s, "\"jwks\": {", "\"jwks\": {\"z\": 1, \"z\": 2,", 1)
+		}, true},
+		"repeat inside rrset of the sig corpus": {func(s string) string {
+			return strings.Replace(s, "{\n", "{\n \"rrset\": {\"a\": 1, \"a\": 2},\n", 1)
+		}, true},
+		"record given twice": {func(s string) string {
+			return strings.Replace(s, "{\n", "{\n \"record\": {},\n", 1)
+		}, true},
+		"Record beside record": {func(s string) string {
+			return strings.Replace(s, "{\n", "{\n \"Record\": {},\n", 1)
+		}, true},
+		"exact repeat inside record": {func(s string) string {
+			return strings.Replace(s, "\"record\": {", "\"record\": {\"q\": 1, \"q\": 2,", 1)
+		}, false},
+		"folded repeat inside record": {func(s string) string {
+			return strings.Replace(s, "\"record\": {", "\"record\": {\"q\": 1, \"Q\": 2,", 1)
+		}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := dnsAidMemberEdit(t, c.edit)
+			if c.finding != (len(got) > 0) {
+				t.Fatalf("want a finding: %v, got %v", c.finding, got)
+			}
+		})
+	}
+}
+
+// Whatever the tree holds, Judge returns a finding or an error, never a panic: a member file
+// that is not an object, is empty or nests 100000 deep, a manifest nesting as deep, and a
+// cases/ entry that is a directory, a dotfile or a symlink.
+func TestDNSAidReaderNeverPanicsOnAMalformedTree(t *testing.T) {
+	deep := strings.Repeat("[", 100000) + strings.Repeat("]", 100000)
+	deepObject := strings.Repeat("{\"a\":", 100000) + "1" + strings.Repeat("}", 100000)
+	for name, body := range map[string]string{
+		"top-level array":    "[1,2]",
+		"top-level scalar":   "5",
+		"top-level null":     "null",
+		"empty file":         "",
+		"array 100000 deep":  deep,
+		"object 100000 deep": deepObject,
+		"record 100000 deep": "{\"case\":\"full-coverage-valid\",\"record\":" + deep + "}",
+		"not UTF-8":          "{\"case\":\"\xff\"}",
+		"trailing garbage":   "{\"case\":\"full-coverage-valid\"} x",
+		"two values":         "{\"case\":\"full-coverage-valid\"} {}",
+	} {
+		t.Run("member "+name, func(t *testing.T) {
+			if got := dnsAidMemberEdit(t, func(string) string { return body }); len(got) == 0 {
+				t.Fatal("no finding")
+			}
+		})
+	}
+	for name, manifest := range map[string]string{
+		"manifest array 100000 deep":  deep,
+		"manifest object 100000 deep": "{\"vectors\":[],\"x\":" + deepObject + "}",
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := stage(t, dnsRRsetDir)
+			writeFile(t, dir, "MANIFEST.json", manifest)
+			if result, err := corpusreaders.Judge(dir); err == nil && result.OK() {
+				t.Fatal("a manifest nesting 100000 deep judged clean")
+			}
+		})
+	}
+	for name, plant := range map[string]func(dir string) error{
+		"subdirectory": func(dir string) error { return os.Mkdir(filepath.Join(dir, "cases", "sub"), 0o750) },
+		"dotfile": func(dir string) error {
+			return os.WriteFile(filepath.Join(dir, "cases", ".hidden.json"), []byte("{}"), 0o600)
+		},
+		"symlink": func(dir string) error {
+			return os.Symlink(filepath.Join(dir, "MANIFEST.json"), filepath.Join(dir, "cases", "link.json"))
+		},
+	} {
+		t.Run("cases entry "+name, func(t *testing.T) {
+			dir := stage(t, dnsRRsetDir)
+			if err := plant(dir); err != nil {
+				t.Fatal(err)
+			}
+			dnsAidWantFinding(t, allFindings(t, dir), "does not list")
+		})
+	}
+}
