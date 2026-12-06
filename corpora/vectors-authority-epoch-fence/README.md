@@ -105,9 +105,14 @@ The reader stops at the first check that fails.
 The status from the log, computed for the request's subject whenever steps 1 to 4 pass:
 `closed` for a fork; for applying revocations, `unknown` when any has an open dispute,
 `partial` when every one has scope `new_admissions`, and `closed` otherwise; `suspended`
-for a suspension; `live` otherwise. A revocation applies when it names the subject with an
-empty `ref`, or names a grant on the request's chain through `parent` links. It reads
-`parent_revoked` when an ancestor was revoked before the request's grant was issued.
+for a suspension; `live` otherwise. A revocation applies when it names a grant on the
+request's chain through `parent` links, or names with an empty `ref` the request's subject
+or the holder of any grant on that chain. A revocation reaches every grant below the
+revoked one, and a kill revokes every grant of its subject, so a kill of a delegator
+reaches every grant it delegated (`delegation-delegator-killed-reaches-delegate`). It
+reads `parent_revoked` when an ancestor grant was revoked, or the holder of an ancestor
+grant other than the request's subject was killed, before the request's grant was issued
+(`delegation-delegate-granted-after-delegator-killed`).
 
 ## Families
 

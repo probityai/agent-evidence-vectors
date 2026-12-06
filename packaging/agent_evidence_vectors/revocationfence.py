@@ -114,6 +114,7 @@ EXIT_FOR = {
 
 #: Every rule a case can force, grouped by kind, in the order the reader applies them.
 CHECKS = (
+    "case_clock",
     "permit_shape",
     "permit_types",
     "permit_ranges",
@@ -122,6 +123,7 @@ CHECKS = (
     "permit_audience",
     "permit_not_before",
     "permit_not_after",
+    "update_inputs",
     "update_shape",
     "update_types",
     "update_range",
@@ -135,6 +137,7 @@ CHECKS = (
     "outcome_key",
     "outcome_signature",
     "outcome_types",
+    "commit_inputs",
     "commit_replay",
     "commit_key_reuse",
     "commit_epoch_unavailable",
@@ -144,10 +147,12 @@ CHECKS = (
     "commit_lease",
     "commit_hold",
     "commit_outcome_honest",
+    "propagation_inputs",
     "propagation_live_at_commit",
     "propagation_ack_live",
     "propagation_ack",
     "propagation_skew",
+    "ledger_inputs",
     "ledger_submit_revoked",
     "ledger_revoke_moves_unknown",
     "ledger_retry_refused",
@@ -251,6 +256,23 @@ def _text(value: Any) -> bool:
     return isinstance(value, str) and value != ""
 
 
+def _count(value: Any) -> bool:
+    """An epoch or a counter: a JSON integer, never negative."""
+    return _is_int(value) and value >= 0
+
+
+#: The answer to a case whose own inputs (its clock, lease times, held epochs, shape, state or
+#: steps) cannot be read whole: refused, and never read as closed.
+MALFORMED_CASE = {"decision": "refused", "reason": "malformed", "revocation_status": "unknown"}
+
+
+def _clock(case: dict[str, Any], skip: Skip) -> int | None:
+    """The case's clock, a canonical decimal string of nanoseconds, or None."""
+    if "case_clock" in skip:
+        return int(case["now_ns"])
+    return read_ns(case.get("now_ns"))
+
+
 def _wire(raw: Any, members: tuple[str, ...], rule: str, skip: Skip) -> tuple[dict[str, Any], Any]:
     """The claims and signature of a record with exactly the declared members and version 1."""
     if rule in skip:
@@ -267,8 +289,10 @@ def _wire(raw: Any, members: tuple[str, ...], rule: str, skip: Skip) -> tuple[di
     return dict(claims), raw["sig"]
 
 
-def _record(directory: Path, name: str) -> Any:
+def _record(directory: Path, name: Any) -> Any:
     """A stored record; bytes that are not strict JSON are not a record of this protocol."""
+    if not _text(name):
+        raise Refused("malformed")
     try:
         return _load(directory / name)
     except ValueError as exc:
@@ -367,22 +391,38 @@ def read_outcome(raw: Any, pins: Mapping[str, bytes], skip: Skip = frozenset()) 
 
 def _permit_kind(case: dict[str, Any], directory: Path, skip: Skip) -> dict[str, Any]:
     pins = pinned(case["keys"]["authority"])
+    now = _clock(case, skip)
     try:
-        read_permit(
-            _record(directory, case["permit"]), pins, case["audience"], int(case["now_ns"]), skip
-        )
+        if now is None:
+            raise Refused("malformed")
+        read_permit(_record(directory, case.get("permit")), pins, case["audience"], now, skip)
     except Refused as exc:
         return {"decision": "refused", "reason": exc.code}
     return {"decision": "valid", "reason": "permit_valid"}
 
 
+def _update_inputs(case: dict[str, Any], skip: Skip) -> tuple[dict[str, int], list[str]] | None:
+    """The held epochs (JSON integers, never negative) and at least one update file name."""
+    held, names = case.get("held"), case.get("updates")
+    if "update_inputs" in skip:
+        return dict(held), list(names)
+    if not isinstance(held, dict) or not isinstance(names, list) or not names:
+        return None
+    if not all(_text(s) and _count(e) for s, e in held.items()) or not all(map(_text, names)):
+        return None
+    return dict(held), list(names)
+
+
 def _update_kind(case: dict[str, Any], directory: Path, skip: Skip) -> dict[str, Any]:
     pins = pinned(case["keys"]["epoch_source"])
-    before = dict(case["held"])
+    inputs = _update_inputs(case, skip)
+    if inputs is None:
+        return dict(MALFORMED_CASE)
+    before, names = inputs
     held = dict(before)
     results: list[dict[str, str]] = []
     rolled_back: set[str] = set()
-    for name in case["updates"]:
+    for name in names:
         try:
             claims = read_update(_record(directory, name), pins, case["audience"], skip)
         except Refused as exc:
@@ -499,11 +539,48 @@ def _honest(
     return all(claims[k] == v and type(claims[k]) is type(v) for k, v in want.items())
 
 
+HOLDS = ("prepared", "void_pending", "voided")
+
+
+def _state_ok(shape: Any, state: Any) -> bool:
+    """Whether a commit case's target state is one its shape defines.
+
+    ``effects`` is an object; ``epoch`` an integer, null, or ``"unavailable"`` in shape a only;
+    shape b carries ``revocation_pending`` and ``lease_expired`` as booleans; shape c a ``hold``
+    of ``prepared``, ``void_pending`` or ``voided``.
+    """
+    if not isinstance(state, dict) or not isinstance(state.get("effects"), dict):
+        return False
+    epoch = state.get("epoch", False)
+    if not (epoch is None or _count(epoch) or (shape == "a" and epoch == "unavailable")):
+        return False
+    if shape == "b":
+        flags = (state.get("revocation_pending"), state.get("lease_expired"))
+        return all(isinstance(flag, bool) for flag in flags)
+    return shape != "c" or state.get("hold") in HOLDS
+
+
+def _commit_inputs_ok(case: dict[str, Any]) -> bool:
+    """A shape of a, b or c, a known stage, an outcome file name or null, and a defined state."""
+    shape, outcome = case.get("shape"), case.get("outcome", False)
+    return (
+        shape in ("a", "b", "c")
+        and case.get("stage") in STAGES
+        and (outcome is None or _text(outcome))
+        and _state_ok(shape, case.get("state"))
+    )
+
+
 def _commit_kind(case: dict[str, Any], directory: Path, skip: Skip) -> dict[str, Any]:
     pins = pinned(case["keys"]["authority"])
+    if "commit_inputs" not in skip and not _commit_inputs_ok(case):
+        return dict(MALFORMED_CASE)
+    now = _clock(case, skip)
+    if now is None:
+        return dict(MALFORMED_CASE)
     try:
         permit = read_permit(
-            _record(directory, case["permit"]), pins, case["audience"], int(case["now_ns"]), skip
+            _record(directory, case.get("permit")), pins, case["audience"], now, skip
         )
     except Refused as exc:
         return {"decision": "no_outcome", "reason": exc.code}
@@ -519,21 +596,49 @@ def _commit_kind(case: dict[str, Any], directory: Path, skip: Skip) -> dict[str,
     }
 
 
+LEASE_TIMES = ("granted_ns", "length_ns", "skew_ns")
+Times = tuple[int, int, dict[str, tuple[int, int, int]], list[str]]
+
+
+def _propagation_inputs(case: dict[str, Any], skip: Skip) -> Times | None:
+    """The commit instant, clock, leases and acknowledgements; every time canonical."""
+    if "propagation_inputs" in skip:
+        leases = {
+            g: (int(lease["granted_ns"]), int(lease["length_ns"]), int(lease["skew_ns"]))
+            for g, lease in case["leases"].items()
+        }
+        return int(case["commit_ns"]), int(case["now_ns"]), leases, case["acks"]
+    commit, now = read_ns(case.get("commit_ns")), read_ns(case.get("now_ns"))
+    raw, acks = case.get("leases"), case.get("acks")
+    if commit is None or now is None or not isinstance(raw, dict) or not isinstance(acks, list):
+        return None
+    read: dict[str, tuple[int, int, int]] = {}
+    for gateway, lease in raw.items():
+        granted, length, skew = (
+            read_ns(lease.get(k)) if isinstance(lease, dict) else None for k in LEASE_TIMES
+        )
+        if granted is None or length is None or skew is None:
+            return None
+        read[gateway] = (granted, length, skew)
+    if not all(_text(ack) for ack in acks):
+        return None
+    return commit, now, read, acks
+
+
 def _propagation_kind(case: dict[str, Any], skip: Skip) -> dict[str, Any]:
-    commit, now = int(case["commit_ns"]), int(case["now_ns"])
-    leases = {
-        gateway: (int(lease["granted_ns"]), int(lease["length_ns"]), int(lease["skew_ns"]))
-        for gateway, lease in case["leases"].items()
-    }
+    inputs = _propagation_inputs(case, skip)
+    if inputs is None:
+        return dict(MALFORMED_CASE)
+    commit, now, leases, acks = inputs
     live = {
         g: lease
         for g, lease in leases.items()
         if "propagation_live_at_commit" in skip or lease[0] <= commit < lease[0] + lease[1]
     }
     acked: set[str] = set()
-    for gateway in case["acks"]:
+    for gateway in acks:
         if gateway not in live and "propagation_ack_live" not in skip:
-            return {"decision": "refused", "reason": "malformed", "revocation_status": "unknown"}
+            return dict(MALFORMED_CASE)
         acked.add(gateway)
     if "propagation_ack" in skip:
         acked = set()
@@ -564,11 +669,12 @@ def _propagation_kind(case: dict[str, Any], skip: Skip) -> dict[str, Any]:
 def _ledger_retry(
     step: dict[str, Any], request: list[Any], revoked: set[str], skip: Skip
 ) -> dict[str, Any]:
-    """A retry of a request: refused when it is a new admission of an open, revoked outcome."""
+    """A retry of a request: refused when it is a new admission of a revoked subject's open
+    request (in flight, unknown or unresolved, revoked)."""
     read_only = step["read_only"] and "ledger_read_only" not in skip
     refused = (
         request[0] in revoked
-        and request[2] in (UNKNOWN, UNRESOLVED)
+        and request[2] not in (COMMITTED, NOT_COMMITTED)
         and not read_only
         and "ledger_retry_refused" not in skip
     )
@@ -589,9 +695,36 @@ def _ledger_revoke(
     return {"decision": "done", "reason": "revoked", "state": None}
 
 
+#: The member each ledger operation reads besides ``op``, with its rule.
+LEDGER_FLAGS = {"retry": "read_only", "resolve": "committed"}
+
+
+def _ledger_operands(step: Any, requests: dict[str, list[Any]]) -> None:
+    """Refuse a step that names an undefined operation, a request never submitted (or one
+    submitted twice), or a member of the wrong type."""
+    op = step.get("op") if isinstance(step, dict) else None
+    if op == "submit":
+        pid = step.get("permit_id")
+        ok = _text(pid) and pid not in requests and _text(step.get("subject"))
+        ok = ok and _count(step.get("reservation"))
+    elif op == "revoke":
+        ok = _text(step.get("subject"))
+    elif op in ("mark_unknown", "retry", "resolve"):
+        flag = LEDGER_FLAGS.get(op)
+        pid = step.get("permit_id")
+        ok = _text(pid) and pid in requests
+        ok = ok and (flag is None or isinstance(step.get(flag), bool))
+    else:
+        ok = False
+    if not ok:
+        raise Refused("malformed")
+
+
 def _ledger_step(
     step: dict[str, Any], requests: dict[str, list[Any]], revoked: set[str], skip: Skip
 ) -> dict[str, Any]:
+    if "ledger_inputs" not in skip:
+        _ledger_operands(step, requests)
     op = step["op"]
     if op == "submit":
         if step["subject"] in revoked and "ledger_submit_revoked" not in skip:
@@ -615,7 +748,13 @@ def _ledger_step(
 def _ledger_kind(case: dict[str, Any], skip: Skip) -> dict[str, Any]:
     requests: dict[str, list[Any]] = {}
     revoked: set[str] = set()
-    steps = [_ledger_step(step, requests, revoked, skip) for step in case["steps"]]
+    listed = case["steps"] if "ledger_inputs" in skip else case.get("steps")
+    if "ledger_inputs" not in skip and (not isinstance(listed, list) or not listed):
+        return dict(MALFORMED_CASE)
+    try:
+        steps = [_ledger_step(step, requests, revoked, skip) for step in listed]
+    except Refused:
+        return dict(MALFORMED_CASE)
     settled = (COMMITTED, NOT_COMMITTED)
     open_states = (IN_FLIGHT,) if "ledger_reservation" in skip else (IN_FLIGHT, UNKNOWN, UNRESOLVED)
     reserved = sum(r[1] for r in requests.values() if r[2] in open_states)

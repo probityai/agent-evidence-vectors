@@ -73,7 +73,15 @@ The first failing check wins. `case.json` carries `v` and `kind`; the permit, ep
 outcome and commit kinds also carry `audience` (the target id) and `keys`
 (`authority`, `epoch_source`, `target`).
 
-**permit** (`now_ns`, `permit`): decision `valid` (`permit_valid`) or `refused`.
+The case's own inputs are read first, before any record. Every time in `case.json`
+(`now_ns`, `commit_ns`, and each lease's `granted_ns`, `length_ns` and `skew_ns`) is a
+canonical decimal string, so none is negative; held epochs and reservations are JSON integers,
+never negative; a shape, stage, hold or ledger operation is one the format defines. A case
+whose inputs fail any of these is refused as `malformed`, with `revocation_status` `unknown`
+for every kind that states one: an input the reader cannot read whole never reads `closed`.
+
+**permit** (`now_ns`, `permit`): decision `valid` (`permit_valid`) or `refused`. A clock that
+is not a canonical decimal string is refused `malformed` before the permit is read.
 
 | Order | Check | Code |
 | --- | --- | --- |
@@ -86,7 +94,8 @@ outcome and commit kinds also carry `audience` (the target id) and `keys`
 | 7 | `now >= not_before_ns` | `not_yet_valid` |
 | 8 | `now < not_after_ns` | `expired` |
 
-**epoch-update** (`held`: subject to epoch, `updates`: files in order). Each update is read
+**epoch-update** (`held`: subject to epoch, `updates`: files in order, at least one). Each
+update is read
 with checks 1 to 3 of the permit (no window), then `kid` pinned as an epoch source
 (`unknown_epoch_source`), the signature (`bad_signature`) and the audience
 (`wrong_audience`). It then installs: no epoch held, or a higher one, is `installed`
@@ -104,12 +113,14 @@ its last update, beside `results` and `held_after`.
 | 4 | signature under the target-outcome domain | `bad_signature` |
 | 5 | text members non-empty, `reason` a string, `signed_at_ns` canonical, `epoch` an integer | `malformed` |
 
-**commit** (`shape`, `stage`, `now_ns`, `permit`, `state`, `outcome`). The permit is read as
-above; a refusal there is decision `no_outcome`, because no outcome can be attributed to an
-unverifiable permit. `state` holds `epoch` (an integer, `null` when none is held, or
-`"unavailable"` in shape a), `effects` (idempotency key to `permit_id` and
-`operation_digest`), and for shape b `revocation_pending` and `lease_expired`, for shape c
-`hold` (`prepared`, `void_pending` or `voided`).
+**commit** (`shape`, `stage`, `now_ns`, `permit`, `state`, `outcome`). `shape` is `a`, `b`
+or `c` and `stage` one of the outcome's stages; any other value, or a state its shape does not
+define, is refused `malformed` with status `unknown` before the permit is read. The permit is
+read as above; a refusal there is decision `no_outcome`, because no outcome can be attributed
+to an unverifiable permit. `state` holds `epoch` (an integer, `null` when none is held, or
+`"unavailable"` in shape a only), `effects` (idempotency key to `permit_id` and
+`operation_digest`), and for shape b the booleans `revocation_pending` and `lease_expired`,
+for shape c `hold` (`prepared`, `void_pending` or `voided`).
 
 | Order | Shape a | Shape b | Shape c |
 | --- | --- | --- | --- |
@@ -128,7 +139,8 @@ commit or a replay) or `refused`, and `reason` `""` or the code. Otherwise the d
 code.
 
 **propagation** (`commit_ns`, `leases`: gateway to `granted_ns`, `length_ns`, `skew_ns`,
-`acks`, `now_ns`). A lease is live at the commit when `granted <= commit < granted + length`.
+`acks`, `now_ns`; every time a canonical decimal string, so a skew is never negative). A
+lease is live at the commit when `granted <= commit < granted + length`.
 An acknowledgement from a gateway with no live lease is refused (`malformed`). A gateway is
 waited on while live, not acknowledged, and `now < granted + length + skew`. The label is
 `pending` while any gateway is waited on, with `waiting_on` and `worst_case_ends_ns` (the
@@ -138,8 +150,10 @@ largest end waited on), and `revoked for new admissions` otherwise, with the com
 `in flight`, `unknown`, `unresolved, revoked`, `committed` and `not committed`. A submit for a
 revoked subject is refused (`retry_after_revoke`). An outcome marked unknown after its subject
 is revoked, or unknown when the subject is revoked, is `unresolved, revoked`. A retry that is
-not read-only of a revoked subject's open request is refused (`retry_after_revoke`); a
-read-only retry returns the state. Every request not `committed` or `not committed` keeps its
+not read-only of a revoked subject's open request (`in flight`, `unknown` or `unresolved,
+revoked`) is refused (`retry_after_revoke`); a read-only retry returns the state. A step that
+names an undefined operation or a request never submitted, submits one request twice, or
+carries a member of the wrong type makes the case `malformed`. Every request not `committed` or `not committed` keeps its
 reservation in `reserved`.
 
 **feed** (`receiver_audience`, `issuer_keys`, `session_binding`, `journal`, `set`): a
@@ -175,7 +189,7 @@ no later than `iat`, else the floor of `iat`.
 The reason of a case that is not refused names what the reader did.
 
 - propagation: `propagation_done` when no gateway is waited on and the label is `revoked for new admissions`; `propagation_pending` while any gateway is waited on.
-- ledger, decision `done`: `resolved` when a request is reconciled as committed or not committed; `read_only_status` when a read-only retry returns the state of an unresolved request; `marked_unknown` when an outcome turns unknown after its subject is revoked; `retry_allowed` when a retry of another subject's unknown outcome is not refused. The refused reason is `retry_after_revoke`.
+- ledger, decision `done`: `submitted` when a request is admitted; `revoked` when a subject is revoked; `resolved` when a request is reconciled as committed or not committed; `read_only_status` when a read-only retry returns the state of an unresolved request; `marked_unknown` when an outcome turns unknown, before or after its subject is revoked; `retry_allowed` when a retry is not refused, because its subject is not revoked or its request is settled. The refused reasons are `retry_after_revoke` and, for steps the format does not define, `malformed`.
 - feed: the reason of an event that is acted on is its type with the hyphens written as underscores: `session_revoked` (CAEP `session-revoked`, result `session_ended` or `rotated`), `credential_change` (CAEP `credential-change`, result `journalled` or `rotated`), `account_disabled` and `account_purged` (RISC, result `revoked`), `account_enabled` and `risk_level_change` (result `journalled`). A token whose `jti` is already journalled with the same bytes has the decision `delivered` and the reason `jti_delivered`; with other bytes it is refused as `jti_reused`. An event type this receiver does not act on is refused as `event_unknown`.
 
 ## Revocation status
@@ -188,7 +202,7 @@ or `unknown`. An open, unresolved or unreadable revocation never reads `closed`.
   pending hold is `partial`, a voided hold `closed`, and otherwise `live`.
 - epoch-update: `closed` when the target now holds a later epoch, or refused a rollback.
 - propagation: `partial` while pending, `closed` when revoked for new admissions, `unknown`
-  for a refused acknowledgement.
+  for a refused acknowledgement or an unreadable time.
 - ledger: per revoked subject in `subjects`, `unknown` while any of its requests is open and
   `closed` otherwise; the case reads `unknown` when any subject does, `live` with none revoked.
 - feed: a refused token is `unknown`; `rotated` and `session_ended` are `partial`; `revoked`

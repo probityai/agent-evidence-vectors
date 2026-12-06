@@ -43,7 +43,7 @@ def _answer_tuple(answer: dict[str, str]) -> tuple[str, str, str]:
 
 
 @pytest.mark.parametrize(
-    ("log", "request", "want"),
+    ("log", "presented", "want"),
     [
         (
             lambda: gen.Log().grant("g1", C).grant("g2", A, "g1").revoke("", C),
@@ -87,9 +87,9 @@ def _answer_tuple(answer: dict[str, str]) -> tuple[str, str, str]:
     ],
 )
 def test_a_kill_reaches_every_grant_below_the_killed_holder(
-    tmp_path: Path, log: Any, request: Any, want: tuple[str, str, str]
+    tmp_path: Path, log: Any, presented: Any, want: tuple[str, str, str]
 ) -> None:
-    assert _answer_tuple(_answer(tmp_path, log(), request())) == want
+    assert _answer_tuple(_answer(tmp_path, log(), presented())) == want
 
 
 def test_the_kill_of_the_requester_stays_revoked_not_parent_revoked(tmp_path: Path) -> None:

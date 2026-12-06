@@ -129,7 +129,7 @@ func rfDecide(dir string, c rfObj) (rfObj, error) {
 	case "propagation":
 		return rfPropagationKind(c), nil
 	case "ledger":
-		return rfLedgerKind(c)
+		return rfLedgerKind(c), nil
 	case "feed":
 		return rfFeedKind(dir, c), nil
 	}
@@ -171,12 +171,16 @@ func rfI(v any) int64 {
 	return i
 }
 
-func rfBig(v any) *big.Int {
-	n, ok := new(big.Int).SetString(rfStr(v), 10)
-	if !ok {
-		return new(big.Int)
-	}
-	return n
+// rfCount reads an epoch or a counter: a JSON integer, never negative.
+func rfCount(v any) (int64, bool) {
+	i, ok := rfInt(v)
+	return i, ok && i >= 0
+}
+
+// rfMalformedCase is the answer to a case whose own inputs (its clock, lease times, held
+// epochs, shape, state or steps) cannot be read whole: refused, and never read as closed.
+func rfMalformedCase() rfObj {
+	return rfObj{"decision": "refused", "reason": "malformed", "revocation_status": "unknown"}
 }
 
 func rfKeyID(raw []byte) string {
@@ -369,9 +373,13 @@ func rfReadOutcome(raw any, pins map[string][]byte) (rfObj, error) {
 // --- the kinds ----------------------------------------------------------------------------------
 
 func rfPermitKind(dir string, c rfObj) rfObj {
+	now := rfNS(c["now_ns"])
+	if now == nil {
+		return rfObj{"decision": "refused", "reason": "malformed"}
+	}
 	raw, err := rfRecord(dir, rfStr(c["permit"]))
 	if err == nil {
-		_, err = rfReadPermit(raw, rfKeys(c, "authority"), rfStr(c["audience"]), rfBig(c["now_ns"]))
+		_, err = rfReadPermit(raw, rfKeys(c, "authority"), rfStr(c["audience"]), now)
 	}
 	if err != nil {
 		return rfObj{"decision": "refused", "reason": rfCode(err)}
@@ -379,12 +387,37 @@ func rfPermitKind(dir string, c rfObj) rfObj {
 	return rfObj{"decision": "valid", "reason": "permit_valid"}
 }
 
+// rfUpdateInputs reads the held epochs (JSON integers, never negative) and the update files
+// (a list of at least one file name) of an epoch-update case.
+func rfUpdateInputs(c rfObj) (map[string]int64, []string, bool) {
+	heldIn, isObj := c["held"].(rfObj)
+	list, isList := c["updates"].([]any)
+	if !isObj || !isList || len(list) == 0 {
+		return nil, nil, false
+	}
+	before := map[string]int64{}
+	for s, e := range heldIn {
+		epoch, ok := rfCount(e)
+		if s == "" || !ok {
+			return nil, nil, false
+		}
+		before[s] = epoch
+	}
+	names := []string{}
+	for _, name := range list {
+		if !rfText(name) {
+			return nil, nil, false
+		}
+		names = append(names, rfStr(name))
+	}
+	return before, names, true
+}
+
 func rfUpdateKind(dir string, c rfObj) rfObj {
 	pins := rfKeys(c, "epoch_source")
-	before := map[string]int64{}
-	heldIn, _ := c["held"].(rfObj)
-	for s, e := range heldIn {
-		before[s] = rfI(e)
+	before, names, ok := rfUpdateInputs(c)
+	if !ok {
+		return rfMalformedCase()
 	}
 	held := map[string]int64{}
 	for s, e := range before {
@@ -392,9 +425,8 @@ func rfUpdateKind(dir string, c rfObj) rfObj {
 	}
 	results := []any{}
 	rolledBack := false
-	names, _ := c["updates"].([]any)
 	for _, name := range names {
-		raw, err := rfRecord(dir, rfStr(name))
+		raw, err := rfRecord(dir, name)
 		var claims rfObj
 		if err == nil {
 			claims, err = rfReadUpdate(raw, pins, rfStr(c["audience"]))
@@ -541,17 +573,61 @@ func rfHonest(dir string, c rfObj, permit rfObj, reason string) bool {
 	return true
 }
 
+// rfStateOK says whether a commit case's target state is one its shape defines: effects an
+// object; epoch an integer, null, or "unavailable" in shape a only; for shape b
+// revocation_pending and lease_expired both booleans; for shape c a hold of prepared,
+// void_pending or voided.
+func rfStateOK(shape string, state rfObj) bool {
+	_, effectsOK := state["effects"].(rfObj)
+	epoch, hasEpoch := state["epoch"]
+	_, isCount := rfCount(epoch)
+	epochOK := hasEpoch && (epoch == nil || isCount || (shape == "a" && epoch == "unavailable"))
+	if !effectsOK || !epochOK {
+		return false
+	}
+	switch shape {
+	case "b":
+		_, pendingOK := state["revocation_pending"].(bool)
+		_, expiredOK := state["lease_expired"].(bool)
+		return pendingOK && expiredOK
+	case "c":
+		hold := rfStr(state["hold"])
+		return hold == "prepared" || hold == "void_pending" || hold == "voided"
+	}
+	return true
+}
+
+// rfCommitInputs reads a commit case's shape (a, b or c), stage, stored outcome name, target
+// state and clock; any of them unreadable makes the case malformed.
+func rfCommitInputs(c rfObj) (string, rfObj, *big.Int, bool) {
+	shape, stage := rfStr(c["shape"]), rfStr(c["stage"])
+	state, isObj := c["state"].(rfObj)
+	_, outcomeNamed := c["outcome"].(string)
+	now := rfNS(c["now_ns"])
+	switch {
+	case shape != "a" && shape != "b" && shape != "c",
+		stage != "accept" && stage != "execute" && stage != "settle" && stage != "final",
+		!outcomeNamed && c["outcome"] != nil,
+		!isObj || !rfStateOK(shape, state),
+		now == nil:
+		return "", nil, nil, false
+	}
+	return shape, state, now, true
+}
+
 func rfCommitKind(dir string, c rfObj) rfObj {
+	shape, state, now, ok := rfCommitInputs(c)
+	if !ok {
+		return rfMalformedCase()
+	}
 	raw, err := rfRecord(dir, rfStr(c["permit"]))
 	var permit rfObj
 	if err == nil {
-		permit, err = rfReadPermit(raw, rfKeys(c, "authority"), rfStr(c["audience"]), rfBig(c["now_ns"]))
+		permit, err = rfReadPermit(raw, rfKeys(c, "authority"), rfStr(c["audience"]), now)
 	}
 	if err != nil {
 		return rfObj{"decision": "no_outcome", "reason": rfCode(err)}
 	}
-	shape := rfStr(c["shape"])
-	state, _ := c["state"].(rfObj)
 	reason := rfFence(shape, state, permit)
 	decision := "refused"
 	switch reason {
@@ -566,23 +642,40 @@ func rfCommitKind(dir string, c rfObj) rfObj {
 	return rfObj{"decision": decision, "reason": reason, "revocation_status": rfCommitStatus(shape, state, rfI(permit["epoch"]))}
 }
 
-func rfPropagationKind(c rfObj) rfObj {
-	commit, now := rfBig(c["commit_ns"]), rfBig(c["now_ns"])
-	leases, _ := c["leases"].(rfObj)
-	ends := map[string]*big.Int{}
+// rfLeaseEnds reads a propagation case's commit instant, clock and leases, every time a
+// canonical decimal string, and returns the end (lease plus skew) of each lease live at the
+// commit.
+func rfLeaseEnds(c rfObj) (commit, now *big.Int, ends map[string]*big.Int, ok bool) {
+	commit, now = rfNS(c["commit_ns"]), rfNS(c["now_ns"])
+	leases, isObj := c["leases"].(rfObj)
+	if commit == nil || now == nil || !isObj {
+		return nil, nil, nil, false
+	}
+	ends = map[string]*big.Int{}
 	for gateway, value := range leases {
 		lease, _ := value.(rfObj)
-		granted, length, skew := rfBig(lease["granted_ns"]), rfBig(lease["length_ns"]), rfBig(lease["skew_ns"])
+		granted, length, skew := rfNS(lease["granted_ns"]), rfNS(lease["length_ns"]), rfNS(lease["skew_ns"])
+		if granted == nil || length == nil || skew == nil {
+			return nil, nil, nil, false
+		}
 		stop := new(big.Int).Add(granted, length)
 		if granted.Cmp(commit) <= 0 && commit.Cmp(stop) < 0 {
 			ends[gateway] = new(big.Int).Add(stop, skew)
 		}
 	}
+	return commit, now, ends, true
+}
+
+func rfPropagationKind(c rfObj) rfObj {
+	commit, now, ends, ok := rfLeaseEnds(c)
+	acks, isList := c["acks"].([]any)
+	if !ok || !isList {
+		return rfMalformedCase()
+	}
 	acked := map[string]bool{}
-	acks, _ := c["acks"].([]any)
 	for _, ack := range acks {
-		if _, live := ends[rfStr(ack)]; !live {
-			return rfObj{"decision": "refused", "reason": "malformed", "revocation_status": "unknown"}
+		if _, live := ends[rfStr(ack)]; !live || !rfText(ack) {
+			return rfMalformedCase()
 		}
 		acked[rfStr(ack)] = true
 	}
@@ -612,29 +705,29 @@ type rfRequest struct {
 	state       string
 }
 
-func rfLedgerKind(c rfObj) (rfObj, error) {
+func rfLedgerKind(c rfObj) rfObj {
 	requests := map[string]*rfRequest{}
 	revoked := map[string]bool{}
 	steps := []any{}
 	list, _ := c["steps"].([]any)
+	if len(list) == 0 {
+		return rfMalformedCase()
+	}
 	var last rfObj
 	for _, item := range list {
 		step, _ := item.(rfObj)
 		result, err := rfLedgerStep(step, requests, revoked)
 		if err != nil {
-			return nil, err
+			return rfMalformedCase()
 		}
 		steps = append(steps, result)
 		last = result
-	}
-	if last == nil {
-		return nil, errors.New("a ledger case has no steps")
 	}
 	var reserved int64
 	states := map[string]string{}
 	for id, r := range requests {
 		states[id] = r.state
-		if r.state != "committed" && r.state != "not committed" {
+		if rfOpen(r) {
 			reserved += r.reservation
 		}
 	}
@@ -643,7 +736,7 @@ func rfLedgerKind(c rfObj) (rfObj, error) {
 	for s := range revoked {
 		subjects[s] = "closed"
 		for _, r := range requests {
-			if r.subject == s && r.state != "committed" && r.state != "not committed" {
+			if r.subject == s && rfOpen(r) {
 				subjects[s] = "unknown"
 			}
 		}
@@ -657,43 +750,68 @@ func rfLedgerKind(c rfObj) (rfObj, error) {
 		}
 	}
 	return rfObj{"decision": last["decision"], "reason": last["reason"], "reserved": reserved,
-		"revocation_status": status, "states": states, "steps": steps, "subjects": subjects}, nil
+		"revocation_status": status, "states": states, "steps": steps, "subjects": subjects}
 }
 
+// rfOpen says whether a request is still open: in flight, unknown or unresolved, revoked.
+func rfOpen(r *rfRequest) bool { return r.state != "committed" && r.state != "not committed" }
+
+var errRFLedgerStep = rfRefused{"malformed"}
+
+// rfLedgerSubmit admits a new request: a permit id not seen before, a subject and a
+// reservation that is a JSON integer, never negative. A submit for a revoked subject is refused.
+func rfLedgerSubmit(step rfObj, requests map[string]*rfRequest, revoked map[string]bool) (rfObj, error) {
+	id, subject := rfStr(step["permit_id"]), rfStr(step["subject"])
+	reservation, isCount := rfCount(step["reservation"])
+	if _, seen := requests[id]; seen || !rfText(step["permit_id"]) || !rfText(step["subject"]) || !isCount {
+		return nil, errRFLedgerStep
+	}
+	if revoked[subject] {
+		return rfObj{"decision": "refused", "reason": "retry_after_revoke", "state": nil}, nil
+	}
+	requests[id] = &rfRequest{subject, reservation, "in flight"}
+	return rfObj{"decision": "done", "reason": "submitted", "state": "in flight"}, nil
+}
+
+func rfLedgerRevoke(step rfObj, requests map[string]*rfRequest, revoked map[string]bool) (rfObj, error) {
+	if !rfText(step["subject"]) {
+		return nil, errRFLedgerStep
+	}
+	subject := rfStr(step["subject"])
+	revoked[subject] = true
+	for _, r := range requests {
+		if r.subject == subject && r.state == "unknown" {
+			r.state = "unresolved, revoked"
+		}
+	}
+	return rfObj{"decision": "done", "reason": "revoked", "state": nil}, nil
+}
+
+// rfLedgerStep applies one step. A step that names an undefined operation, a request never
+// submitted, or a member of the wrong type is an error, and the case reads malformed.
 func rfLedgerStep(step rfObj, requests map[string]*rfRequest, revoked map[string]bool) (rfObj, error) {
-	op := rfStr(step["op"])
-	switch op {
+	switch op := rfStr(step["op"]); op {
 	case "submit":
-		if revoked[rfStr(step["subject"])] {
-			return rfObj{"decision": "refused", "reason": "retry_after_revoke", "state": nil}, nil
-		}
-		requests[rfStr(step["permit_id"])] = &rfRequest{rfStr(step["subject"]), rfI(step["reservation"]), "in flight"}
-		return rfObj{"decision": "done", "reason": "submitted", "state": "in flight"}, nil
+		return rfLedgerSubmit(step, requests, revoked)
 	case "revoke":
-		subject := rfStr(step["subject"])
-		revoked[subject] = true
-		for _, r := range requests {
-			if r.subject == subject && r.state == "unknown" {
-				r.state = "unresolved, revoked"
-			}
-		}
-		return rfObj{"decision": "done", "reason": "revoked", "state": nil}, nil
-	}
-	r, ok := requests[rfStr(step["permit_id"])]
-	if !ok {
-		return nil, fmt.Errorf("a ledger step names an unknown request %v", step["permit_id"])
-	}
-	switch op {
+		return rfLedgerRevoke(step, requests, revoked)
 	case "mark_unknown":
+		r, ok := requests[rfStr(step["permit_id"])]
+		if !ok {
+			return nil, errRFLedgerStep
+		}
 		r.state = "unknown"
 		if revoked[r.subject] {
 			r.state = "unresolved, revoked"
 		}
 		return rfObj{"decision": "done", "reason": "marked_unknown", "state": r.state}, nil
 	case "retry":
-		readOnly := step["read_only"] == true
-		open := r.state == "unknown" || r.state == "unresolved, revoked"
-		if revoked[r.subject] && open && !readOnly {
+		r, ok := requests[rfStr(step["permit_id"])]
+		readOnly, isBool := step["read_only"].(bool)
+		if !ok || !isBool {
+			return nil, errRFLedgerStep
+		}
+		if revoked[r.subject] && rfOpen(r) && !readOnly {
 			return rfObj{"decision": "refused", "reason": "retry_after_revoke", "state": r.state}, nil
 		}
 		reason := "retry_allowed"
@@ -702,13 +820,18 @@ func rfLedgerStep(step rfObj, requests map[string]*rfRequest, revoked map[string
 		}
 		return rfObj{"decision": "done", "reason": reason, "state": r.state}, nil
 	case "resolve":
+		r, ok := requests[rfStr(step["permit_id"])]
+		committed, isBool := step["committed"].(bool)
+		if !ok || !isBool {
+			return nil, errRFLedgerStep
+		}
 		r.state = "not committed"
-		if step["committed"] == true {
+		if committed {
 			r.state = "committed"
 		}
 		return rfObj{"decision": "done", "reason": "resolved", "state": r.state}, nil
 	}
-	return nil, fmt.Errorf("unknown ledger op %q", op)
+	return nil, errRFLedgerStep
 }
 
 // --- the feed -----------------------------------------------------------------------------------

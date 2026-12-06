@@ -25,9 +25,12 @@ The reader checks in a fixed order and stops at the first failure:
 7. its approval was not consumed before (``approval_consumed``);
 8. its grant is held by its subject (``no_grant``) and was not superseded by a
    re-registration (``grant_superseded``);
-9. the subject's standing: a fork (``fork``), a revocation on the grant chain or of
-   the subject (``parent_revoked``, ``revoked``, ``revoked_dispute_open``), a
-   suspension (``suspended``), or ``authority_valid``.
+9. the subject's standing: a fork (``fork``), a revocation on the grant chain, or a
+   kill of the subject or of any holder on the chain (``parent_revoked``, ``revoked``,
+   ``revoked_dispute_open``), a suspension (``suspended``), or ``authority_valid``.
+   A revocation reaches every grant below the revoked one, and a kill (a revoke with
+   an empty ``ref``) revokes every grant of its subject, so the kill of a delegator
+   reaches every grant it delegated.
 
 ``revocation_status`` is ``unknown`` at checks 1 to 4. After them it is read from the
 log for the request's subject, also when checks 5 to 8 refuse: ``unknown`` while an
@@ -103,6 +106,7 @@ CHECKS = (
     "grant_superseded",
     "fork",
     "revocation",
+    "revocation_cascade",
     "parent_order",
     "dispute_status",
     "scope_status",
@@ -439,20 +443,36 @@ def _chain(log: Log, grant: dict[str, Any] | None) -> list[dict[str, Any]]:
     return chain
 
 
-def _applying(log: Log, subject: str, grant: dict[str, Any] | None) -> list[dict[str, Any]]:
-    ids = {g["ref"] for g in _chain(log, grant)}
+def _applying(log: Log, subject: str, grant: dict[str, Any] | None,
+              skip: frozenset[str]) -> list[dict[str, Any]]:
+    """The revocations of the grant or an ancestor grant, and the kills of the subject or of
+    any holder on the grant's chain."""
+    chain = _chain(log, grant)
+    ids = {g["ref"] for g in chain}
+    killed = {subject}
+    if "revocation_cascade" not in skip:
+        killed |= {g["subject"] for g in chain}
     return [
         r for r in log.of("revoke")
-        if (r["ref"] == "" and r["subject"] == subject) or (r["ref"] and r["ref"] in ids)
+        if (r["ref"] == "" and r["subject"] in killed) or (r["ref"] and r["ref"] in ids)
     ]
+
+
+def _upstream(r: dict[str, Any], ancestors: list[dict[str, Any]], subject: str) -> bool:
+    """Whether a revocation is of an ancestor grant, or a kill of an ancestor's holder other
+    than the request's subject."""
+    if r["ref"]:
+        return any(r["ref"] == g["ref"] for g in ancestors)
+    return r["subject"] != subject and any(r["subject"] == g["subject"] for g in ancestors)
 
 
 def _revoked(log: Log, applying: list[dict[str, Any]], grant: dict[str, Any] | None,
              skip: frozenset[str]) -> tuple[str, str]:
     reason = "revoked"
     if grant is not None and "parent_order" not in skip:
-        ancestors = {g["ref"] for g in _chain(log, grant)[1:]}
-        if any(r["ref"] in ancestors and r["seq"] < grant["seq"] for r in applying):
+        ancestors = _chain(log, grant)[1:]
+        if any(_upstream(r, ancestors, grant["subject"]) and r["seq"] < grant["seq"]
+               for r in applying):
             reason = "parent_revoked"
     disputed = _open_disputes(log)
     if "dispute_status" not in skip and any(str(r["seq"]) in disputed for r in applying):
@@ -475,7 +495,7 @@ def standing(log: Log, subject: str, grant: dict[str, Any] | None,
     """The subject's refusal reason (None to admit) and revocation status."""
     if "fork" not in skip and any(f["subject"] == subject for f in log.of("fork")):
         return "fork", CLOSED
-    applying = [] if "revocation" in skip else _applying(log, subject, grant)
+    applying = [] if "revocation" in skip else _applying(log, subject, grant, skip)
     if applying:
         return _revoked(log, applying, grant, skip)
     if "suspension" not in skip and _suspended(log, subject):

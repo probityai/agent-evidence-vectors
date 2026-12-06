@@ -35,7 +35,9 @@ func init() { register(authorityEpoch{}) }
 //
 // The revocation status is unknown at checks 1 to 4 and is read from the log for the
 // request's subject after them; an open dispute reads unknown and a new-admissions-only
-// revocation reads partial, never closed.
+// revocation reads partial, never closed. A revocation reaches every grant below the revoked
+// one, and a kill (a revoke with an empty ref) revokes every grant of its subject, so the
+// kill of any holder on the request's grant chain applies to the request.
 type authorityEpoch struct{}
 
 func (authorityEpoch) Suite() string { return "authority-epoch-fence/v1" }
@@ -437,28 +439,40 @@ func (l *aeLog) chain(g *aeClaims) []*aeClaims {
 	return chain
 }
 
+// aeUpstream is what lies above a request's grant: the ancestor grants by ref and the
+// holders of those grants other than the request's subject.
+type aeUpstream struct{ grants, holders map[string]bool }
+
+// applying returns the revocations that apply to a request of subject on grant g: a
+// revocation of g or of any ancestor grant, and a kill of the subject or of any holder on
+// the chain. It also returns what lies upstream of g.
+func (l *aeLog) applying(subject string, g *aeClaims) ([]aeClaims, aeUpstream) {
+	ids, killed := map[string]bool{}, map[string]bool{subject: true}
+	up := aeUpstream{grants: map[string]bool{}, holders: map[string]bool{}}
+	for i, link := range l.chain(g) {
+		ids[link.Ref], killed[link.Subject] = true, true
+		if i > 0 {
+			up.grants[link.Ref] = true
+			up.holders[link.Subject] = link.Subject != subject
+		}
+	}
+	var applying []aeClaims
+	for _, e := range l.events {
+		if e.Kind == "revoke" && ((e.Ref == "" && killed[e.Subject]) || (e.Ref != "" && ids[e.Ref])) {
+			applying = append(applying, e)
+		}
+	}
+	return applying, up
+}
+
 func (l *aeLog) standing(subject string, g *aeClaims) (string, string) {
 	for _, e := range l.events {
 		if e.Kind == "fork" && e.Subject == subject {
 			return "fork", "closed"
 		}
 	}
-	chain := l.chain(g)
-	ids, ancestors := map[string]bool{}, map[string]bool{}
-	for i, link := range chain {
-		ids[link.Ref] = true
-		if i > 0 {
-			ancestors[link.Ref] = true
-		}
-	}
-	var applying []aeClaims
-	for _, e := range l.events {
-		if e.Kind == "revoke" && ((e.Ref == "" && e.Subject == subject) || (e.Ref != "" && ids[e.Ref])) {
-			applying = append(applying, e)
-		}
-	}
-	if len(applying) > 0 {
-		return l.revoked(applying, g, ancestors)
+	if applying, up := l.applying(subject, g); len(applying) > 0 {
+		return l.revoked(applying, g, up)
 	}
 	suspended := false
 	for _, e := range l.events {
@@ -472,12 +486,15 @@ func (l *aeLog) standing(subject string, g *aeClaims) (string, string) {
 	return "", "live"
 }
 
-func (l *aeLog) revoked(applying []aeClaims, g *aeClaims, ancestors map[string]bool) (string, string) {
+// revoked reads the applying revocations: parent_revoked when an ancestor grant was revoked,
+// or an upstream holder killed, before g was issued; revoked otherwise.
+func (l *aeLog) revoked(applying []aeClaims, g *aeClaims, up aeUpstream) (string, string) {
 	reason := "revoked"
 	open := l.openDisputes()
 	disputed, partial := false, true
 	for _, r := range applying {
-		if g != nil && ancestors[r.Ref] && r.Seq < g.Seq {
+		upstream := (r.Ref != "" && up.grants[r.Ref]) || (r.Ref == "" && up.holders[r.Subject])
+		if g != nil && upstream && r.Seq < g.Seq {
 			reason = "parent_revoked"
 		}
 		disputed = disputed || open[strconv.FormatInt(r.Seq, 10)]
