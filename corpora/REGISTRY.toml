@@ -478,7 +478,7 @@ summary = "A facilitator must refuse a card authorization outside the cardholder
 record_class = "record"
 domains = ["payments", "authority", "delegation"]
 standards = ["x402", "rfc8785"]
-shapes = ["scope-overreach", "stale-authority", "forged-signature", "uncertainty", "malformed-input", "ordering"]
+shapes = ["scope-overreach", "stale-authority", "uncertainty"]
 
 [[corpus]]
 id = "vectors-catalog-trust-manifest"
