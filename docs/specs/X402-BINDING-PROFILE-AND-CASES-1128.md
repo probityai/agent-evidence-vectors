@@ -121,10 +121,12 @@ The corpus README runs `python corpora/vectors-x402-payment-binding/check_vector
 | c-read-behind-claimed-block-state-used | head behind, state `used: true`, no Used log | verified | indeterminate `authorization_use_not_read` | c-read-at-claimed-block-settled |
 | c-claimed-block-hex-string | block `"0x1c9c380"` (the head's own number as hex), otherwise as c-read-behind-claimed-block | verified | indeterminate `chain_read_behind_settlement` | c-read-at-claimed-block-settled |
 | c-read-head-without-number | block named, head has no number, otherwise as c-read-behind-claimed-block | verified | indeterminate `chain_read_behind_settlement` | c-read-at-claimed-block-settled |
-| c-claimed-block-past-int64 | block 9223372036854775808, head 9223372036854775807, otherwise as c-read-behind-claimed-block | verified | indeterminate `chain_read_behind_settlement` | c-read-at-claimed-block-settled |
+| c-claimed-block-past-int64 | block and head both 9223372036854775808 (one past the bound), otherwise as c-read-behind-claimed-block; a reader that skips the bound sees them equal and answers `authorization_not_yet_used` | verified | indeterminate `chain_read_behind_settlement` | c-read-at-claimed-block-settled |
 | c-second-token-transfer-in-settling-transaction | no log index; the settling transaction carries a second token's Transfer with the same from, to and value, listed before the asset's | verified | verified `transfer_identified` | (accepted) |
 | c-log-index-names-second-token-transfer | the log index names that second token's Transfer | verified | contradicted `transfer_not_authorization_terms` | c-second-token-transfer-in-settling-transaction |
 | c-authorization-used-on-other-token | an AuthorizationUsed with the same payer and nonce, emitted by another contract; state not read | verified | indeterminate `authorization_use_not_read` | c-confirmed-single-transfer |
+
+Generated files outside the corpus that embed its digest, counts or rules (release digests and intake files, the reference coverage status, the corpus reader reference and guides) are regenerated with their tools in the same commit; they are in `touches`.
 
 The first two are XFuel-Lab's pair: one record, read behind the claimed block and read at it. Each member's `rationale` in `MANIFEST.json` cites its source, and the 21 members of 0.40.0 are unchanged.
 
