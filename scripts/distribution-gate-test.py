@@ -348,14 +348,39 @@ def undated_omission(root: Path) -> str:
 
 
 def candidate_tag_control() -> list[str]:
-    """A newer release tag is publication, so a citation still naming the old one lags."""
+    """A tag newer than the citation is not a defect of the page, and a wrong pin still is.
+
+    Whether the citation follows the release PyPI published is scripts/pins-lag.py's
+    question; this gate stays offline and judges the pages against the citation alone. So
+    a newer tag, whether its release is pending, failed or published, changes nothing here,
+    on the tag's own commit or after it, and a page that names another release fails.
+    """
     with tempfile.TemporaryDirectory() as raw:
         root = _staged_copy(Path(raw))
         _git(root, "tag", "-a", "v99.0.0", "-m", "newer release")
-        _git(root, "commit", "--quiet", "--allow-empty", "-m", "after the release")
         code, output = _run_gate(root)
-        if code == 0 or "newest release tag is v99.0.0" not in output:
-            return [f"a newer tag did not make the citation lag:\n{output}"]
+        if code != 0:
+            return [f"a newer tag on HEAD failed the offline gate:\n{output}"]
+        _git(root, "commit", "--quiet", "--allow-empty", "-m", "after the release")
+        _git(root, "tag", "-a", "v99.1.0", "-m", "a second release")
+        code, output = _run_gate(root)
+        if code != 0:
+            return [f"two newer tags failed the offline gate:\n{output}"]
+        _edit(
+            root,
+            Path("DISTRIBUTION.md"),
+            # The staged pages carry source routes, not registry pins, so the release a page
+            # names is its `go install` pin.
+            lambda text: _sub(
+                r"^(go install \S+@)v\d+\.\d+\.\d+$",
+                r"\g<1>v0.0.1",
+                text,
+                flags=re.MULTILINE,
+            ),
+        )
+        code, output = _run_gate(root)
+        if code == 0 or "v0.0.1" not in output:
+            return [f"a page that names another release passed:\n{output}"]
         return []
 
 

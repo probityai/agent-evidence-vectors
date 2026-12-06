@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Move the published pins and the preferred citation to the newest release tag.
+"""Move the published pins and the preferred citation to a release, or check they agree.
 
-The published release is the newest `vX.Y.Z` tag (scripts/_release_source.py),
-not the source version in pyproject.toml: a source version may not be tagged or
-on PyPI yet. This rewrites the install pins on the README, DISTRIBUTION.md and
-the runner guide, and the `preferred-citation` block of CITATION.cff (version,
-url, commit, date and annotated tag object), all read from the tag. It runs in
-the commit that follows a release, because the citation names a commit and a tag
-object that do not exist until the tag is cut. On the tagged commit itself
-`--check` passes, since nothing there can name the tag yet.
+The published release is what PyPI lists (scripts/_release_source.py), not the source
+version in pyproject.toml and not the newest git tag: a tag is cut before its release is
+approved, and a failed publication attempt keeps its tag. This rewrites the install pins
+on the README, DISTRIBUTION.md and the runner guide, and the `preferred-citation` block
+of CITATION.cff (version, url, commit, date and annotated tag object), all read from the
+release's tag. It runs in the commit that follows a release, because the citation names a
+commit and a tag object that do not exist until the tag is cut.
 
-    python3 scripts/sync-install-pins.py           rewrite in place
-    python3 scripts/sync-install-pins.py --check   exit 1 when anything lags the tag
+    python3 scripts/sync-install-pins.py           move everything to the newest release
+                                                   PyPI lists (reads PyPI; exit 2 unread)
+    python3 scripts/sync-install-pins.py --check   exit 1 when a pin or the citation block
+                                                   disagrees with the release CITATION.cff
+                                                   names (offline; the tag commit included)
+
+Whether the cited release is the one the pins should follow is scripts/pins-lag.py's
+question, not this one's.
 """
 
 from __future__ import annotations
@@ -61,15 +66,9 @@ RULES: dict[str, tuple[str, ...]] = {
 }
 
 
-def published_version(root: Path) -> str:
-    """The newest release tag; a checkout without tags cannot say, so it fails."""
-    version = _release_source.newest_tag(root)
-    if version is None:
-        raise SystemExit("no vX.Y.Z tag in this checkout; fetch the tags")
-    return version
-
-
 CITATION = "CITATION.cff"
+
+
 BLOCK = re.compile(r"(?m)^(preferred-citation:\n(?:[ \t]+[^\n]*\n|\n)*)")
 
 
@@ -132,7 +131,7 @@ def sync(root: Path, version: str, apply: bool) -> list[str]:
             if apply:
                 path.write_text(new)
     citation = root / CITATION
-    facts = _release_source.tag_facts(root, version)
+    facts = _release_source.tag_facts(root, _release_source.Version.parse(version))
     if facts is None:
         raise SystemExit(f"tag v{version} does not resolve; fetch the tags")
     old = citation.read_text()
@@ -144,21 +143,36 @@ def sync(root: Path, version: str, apply: bool) -> list[str]:
     return stale
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail instead of rewriting")
-    args = parser.parse_args()
-    version = published_version(ROOT)
-    if args.check and _release_source.head_is_tag_commit(ROOT, version):
-        print(f"HEAD is the v{version} commit; the citation and pins follow in the next commit")
-        return 0
-    stale = sync(ROOT, version, apply=not args.check)
+    args = parser.parse_args(argv)
+    if args.check:
+        try:
+            version = _release_source.cited_version((ROOT / CITATION).read_text())
+        except (OSError, ValueError) as exc:
+            print(f"sync-install-pins: FAILED: {CITATION} does not name a release: {exc}")
+            return 1
+    else:
+        try:
+            published = _release_source.read_published()
+        except _release_source.Unread as exc:
+            print(f"sync-install-pins: refused: {exc}; nothing was rewritten")
+            return 2
+        if not published:
+            print("sync-install-pins: refused: PyPI lists no release; nothing was rewritten")
+            return 2
+        version = max(published)
+    if _release_source.tag_facts(ROOT, version) is None:
+        print(f"sync-install-pins: v{version} is not an annotated tag here; fetch the tags")
+        return 2 if args.check else 1
+    stale = sync(ROOT, str(version), apply=not args.check)
     if args.check and stale:
-        print(f"install pins differ from newest tag v{version}: {', '.join(stale)}")
+        print(f"install pins differ from the cited release v{version}: {', '.join(stale)}")
         print("fix: python3 scripts/sync-install-pins.py")
         return 1
     if args.check:
-        print(f"install pins match newest tag v{version}")
+        print(f"install pins match the cited release v{version}")
     else:
         print(f"pins set to {version}: {stale or 'unchanged'}")
     return 0
