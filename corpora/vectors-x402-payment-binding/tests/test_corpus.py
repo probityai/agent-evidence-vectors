@@ -15,7 +15,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
 
-from agent_evidence_vectors import x402binding  # noqa: E402
+from agent_evidence_vectors import caip2, x402binding  # noqa: E402
 
 
 def _load(name: str, path: Path):  # type: ignore[no-untyped-def]
@@ -134,7 +134,7 @@ def test_the_network_alias_pair_answers_alike_and_keeps_the_served_form() -> Non
 def test_the_profile_carries_the_reader_network_table() -> None:
     profile = json.loads((ROOT / "profile.json").read_text())
     table = profile["networkIdentifiers"]["v1"]
-    assert table == {k: f"eip155:{v}" for k, v in x402binding.V1_CHAIN_IDS.items()}
+    assert table == {k: f"eip155:{v}" for k, v in caip2.V1_CHAIN_IDS.items()}
 
 
 def test_every_member_not_verified_twice_names_an_accepted_twin() -> None:

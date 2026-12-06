@@ -1,14 +1,14 @@
 {
-  "corpusDigest": "787d9edabc2f19a78a53fb7ca7368df78a8494524c1ae6462611309768c83de8",
+  "corpusDigest": "b4edad54024b94721a69b11a28ff811e450c219b85ef42e41dad726417e71240",
   "counts": {
     "authorization": {
       "contradicted": 1,
-      "indeterminate": 4,
+      "indeterminate": 6,
       "verified": 16
     },
     "settlement": {
       "contradicted": 5,
-      "indeterminate": 12,
+      "indeterminate": 14,
       "not_evaluated": 1,
       "verified": 3
     }
@@ -422,6 +422,46 @@
       "id": "network-identifier-unknown",
       "path": "cases/network-identifier-unknown",
       "rationale": "TKCollective's rule: with an unknown identifier the network comparison stays unresolved, so the authorization's scope is not established.",
+      "twin": "c-confirmed-single-transfer"
+    },
+    {
+      "description": "the network is served as eip155:08453, chain 8453 with a leading zero",
+      "expected": {
+        "authorization": {
+          "reason": "binding_network_unknown",
+          "state": "indeterminate"
+        },
+        "settlement": {
+          "reason": "authorization_not_identified",
+          "state": "indeterminate"
+        }
+      },
+      "files": {
+        "case.json": "5343843f5792382243d045f92be77ed13e2d9b36559ac0605a87b873bbbb5b80"
+      },
+      "id": "network-eip155-leading-zero",
+      "path": "cases/network-eip155-leading-zero",
+      "rationale": "An eip155 reference is the chain id in base 10 (ChainAgnostic namespaces, eip155/caip2.md); a second spelling of one chain would let one record name it twice.",
+      "twin": "c-confirmed-single-transfer"
+    },
+    {
+      "description": "the network is served as eip155:0x2105, chain 8453 in hexadecimal",
+      "expected": {
+        "authorization": {
+          "reason": "binding_network_unknown",
+          "state": "indeterminate"
+        },
+        "settlement": {
+          "reason": "authorization_not_identified",
+          "state": "indeterminate"
+        }
+      },
+      "files": {
+        "case.json": "59982f6325d61337e75e3f75a43ccd3ffede2b1195b9f7f26ab4204ec4bd4fd2"
+      },
+      "id": "network-eip155-hex-reference",
+      "path": "cases/network-eip155-hex-reference",
+      "rationale": "eth_chainId answers in base 16 and the eip155 reference is that id converted to base 10, so a hexadecimal reference names no chain.",
       "twin": "c-confirmed-single-transfer"
     },
     {

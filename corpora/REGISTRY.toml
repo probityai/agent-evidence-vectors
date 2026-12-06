@@ -1321,6 +1321,18 @@ standards = []
 shapes = ["uncertainty", "replay"]
 
 [[corpus]]
+id = "vectors-verification-fee"
+path = "corpora/vectors-verification-fee"
+wheel = true
+sdist = true
+title = "Verification fee, quote binding and terminal outcome"
+summary = "A verifier must say whether a facilitator charged a verification fee only for a completed check, at the terms of a quote it fetched itself, with an authorization of its own, and granted access only on approval."
+record_class = "record"
+domains = ["payments", "approval"]
+standards = ["x402"]
+shapes = ["missing-binding", "replay", "malformed-input"]
+
+[[corpus]]
 id = "vectors-w3c-intake"
 path = "corpora/vectors-w3c-intake"
 wheel = true
