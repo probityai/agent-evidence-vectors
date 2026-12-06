@@ -267,6 +267,18 @@ def test_the_self_reported_record_reader_routes_both_spellings(
 
 
 @pytest.mark.parametrize("to,same", [(NEW, True), (HTTP_NEW, False)])
+def test_the_gateway_replay_reader_routes_both_spellings(
+        to: str, same: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+    module = importlib.import_module("agent_evidence_vectors.gatewayreplay")
+    answered, before = module.check(None)
+    assert answered and before == []
+    for constant in ("TYPE_CLEAR", "TYPE_SEALED"):
+        monkeypatch.setattr(module, constant, _respell(getattr(module, constant), to))
+    _, after = module.check(None)
+    assert (after == []) is same
+
+
+@pytest.mark.parametrize("to,same", [(NEW, True), (HTTP_NEW, False)])
 def test_the_verdict_evidence_reader_routes_both_spellings(
         to: str, same: bool, monkeypatch: pytest.MonkeyPatch) -> None:
     module = importlib.import_module("agent_evidence_vectors.verdict_evidence.reader")

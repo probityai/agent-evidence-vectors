@@ -1,0 +1,77 @@
+{
+  "01dec288234e6ed9e94f7323059ef9c4e6ef19b3425f40875d2b1c5848d3d6fd": [
+    {
+      "fieldKey": "3df1e54a1a7ac32213fc34e393b2d7c2503e1968a73352dd257ce49ac6562175",
+      "leaf": "900f0e2d1c11be9d727c57c77dcee7bf",
+      "path": "intent",
+      "value": {
+        "action_id": "call-02",
+        "tool": "synthetic-tool"
+      }
+    },
+    {
+      "fieldKey": "887359ced6a19c0d74152aecd565a8b1a03e8ccfcfc007e96ef317e8febb2c3f",
+      "leaf": "900f0e2d1c11be9d727c57c77dcee7bf",
+      "path": "revocation.subjects",
+      "value": {
+        "agents": [
+          "agent-b"
+        ],
+        "builds": [],
+        "grants": [],
+        "sponsors": [],
+        "streams": []
+      }
+    }
+  ],
+  "03363c5e354cfad8ddfaea54a4e3af2ff13c9bd2974b90b875565e25f924ae70": [
+    {
+      "fieldKey": "7bf0f3e37060abac03198f7df4458f185f74ea16de43bfd314c06e0021ea3320",
+      "leaf": "b2882338566386a1b69af19a582e5a36",
+      "path": "intent",
+      "value": {
+        "action_id": "call-03",
+        "tool": "synthetic-tool"
+      }
+    },
+    {
+      "fieldKey": "f6291b530733dcc9e746b1d350aa2fb9e393abede957974807cccc7afa9c03f4",
+      "leaf": "b2882338566386a1b69af19a582e5a36",
+      "path": "revocation.subjects",
+      "value": {
+        "agents": [
+          "agent-b"
+        ],
+        "builds": [],
+        "grants": [],
+        "sponsors": [],
+        "streams": []
+      }
+    }
+  ],
+  "8d2ab9e275712c07b5468d782b8311dee9c54a7d9d6f7410dc177165a297378e": [
+    {
+      "fieldKey": "ce44c6e6d936a01084d8f70b9d9397d05bcee6d372e1c92b6b3aa7481a6a6be8",
+      "leaf": "6dfbca8e908b4ca3e4fde97e45163caf",
+      "path": "intent",
+      "value": {
+        "action_id": "call-01",
+        "tool": "synthetic-tool"
+      }
+    },
+    {
+      "fieldKey": "adaaa950eda53dfcf935cc263533aa7533363be124a43d1bb4517e1a8f174bb2",
+      "leaf": "6dfbca8e908b4ca3e4fde97e45163caf",
+      "path": "revocation.subjects",
+      "value": {
+        "agents": [
+          "agent-a"
+        ],
+        "builds": [],
+        "grants": [],
+        "sponsors": [],
+        "streams": []
+      }
+    }
+  ]
+}
