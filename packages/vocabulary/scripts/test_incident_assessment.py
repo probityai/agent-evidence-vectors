@@ -8,7 +8,10 @@ each closed value, that registry.json files every term under the section with it
 only technique_status and episode_indicator are informational, that assessment_cut lists no
 values, that every one of the nine questions is served by at least one term and every term
 serves at least one, that the guide at docs/incident-assessment.md names every term and value,
-that every registered value is accepted and an unregistered one refused, and runs the real
+that vocabulary.yaml, registry.json and the guide each relate observer_failure_coupling to
+observation_vantage one way (artifact is shares_failure, substrate implies neither value) and
+call it orthogonal to independence_basis, refusing the older wording that read a substrate
+observation as independent, that every registered value is accepted and an unregistered one refused, and runs the real
 validator over a crosswalk that maps the section and one that files its term under the wrong
 section. Nothing is restated here.
 
@@ -19,6 +22,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -99,6 +103,74 @@ def _check_shape(section: dict, index: dict) -> list[str]:
     return failures
 
 
+#: The relation sentence main carried before the substrate correction; the relation check must refuse it.
+_REFUSED_RELATION = (
+    "It generalises evidence_dimensions.observation_vantage beyond execution evidence: an observation at the "
+    "artifact vantage is shares_failure here and one at the substrate vantage is independent, and the converse "
+    "does not hold, because an affected party or an outside researcher is independent without being a substrate. "
+    "It is not evidence_dimensions.independence_basis, which says whether a guarantee was demonstrated by a party "
+    "other than the one it is about."
+)
+#: Other wordings that read a substrate observation as one value; each must be refused as well.
+_REFUSED_VARIANTS = (
+    "A substrate-vantage observation is independent.",
+    "An observation at the substrate vantage means shares_failure.",
+    "Observations at the substrate vantage are independent.",
+    "An observation at the artifact vantage shares the failure, and one at the substrate is independent.",
+)
+#: A sentence that gives the substrate vantage a value of this term.
+_SUBSTRATE_MAPPED = re.compile(
+    r"substrate(?:[- ]vantage)?(?: observations?)?(?: here)?,? (?:is|are|means|implies|counts as) "
+    r"(?:always |therefore )?(?:independent|shares_failure)")
+
+
+def _sentences(text: str) -> list[str]:
+    """``text`` with code marks dropped and whitespace folded, split at each full stop."""
+    flat = " ".join(text.replace("`", "").split())
+    return [s for s in flat.split(". ") if s]
+
+
+def _check_vantage_relation(where: str, text: str) -> list[str]:
+    """observer_failure_coupling's relations to observation_vantage and independence_basis.
+
+    An artifact-vantage observation shares the failure; a substrate-vantage one implies neither
+    value, because the observer at the substrate can be the component that failed; and the term
+    is orthogonal to independence_basis. A text that maps the substrate vantage to a value, or
+    leaves out any of the three relations, is refused.
+    """
+    failures = []
+    sentences = _sentences(text)
+    if not any("artifact vantage is shares_failure" in s for s in sentences):
+        failures.append(f"{where}: does not say an artifact-vantage observation is shares_failure")
+    if not any("substrate vantage implies neither value" in s for s in sentences):
+        failures.append(f"{where}: does not say a substrate-vantage observation implies neither value")
+    for s in sentences:
+        if _SUBSTRATE_MAPPED.search(s):
+            failures.append(f"{where}: maps the substrate vantage to a value: {s!r}")
+    if not any("independence_basis" in s and "orthogonal" in s for s in sentences):
+        failures.append(f"{where}: does not say the term is orthogonal to independence_basis")
+    return failures
+
+
+def _check_relations(section: dict, index: dict, page: str) -> list[str]:
+    """The relation holds in vocabulary.yaml, registry.json and the guide, and the old wording is refused."""
+    failures = []
+    texts = {
+        "vocabulary.yaml": str(section.get("observer_failure_coupling", {}).get("definition", "")),
+        "registry.json": str(index["terms"].get("observer_failure_coupling", {}).get("definition", "")),
+        "the guide": "\n".join(p for p in page.split("\n\n")
+                               if "observer_failure_coupling" in p and "observation_vantage" in p),
+    }
+    for where, text in texts.items():
+        failures.extend(_check_vantage_relation(where, text))
+    if not _check_vantage_relation("fixture", _REFUSED_RELATION):
+        failures.append("the relation check admits a definition that maps the substrate vantage to independent")
+    for variant in _REFUSED_VARIANTS:
+        if not _SUBSTRATE_MAPPED.search(_sentences(variant)[0]):
+            failures.append(f"the relation check admits {variant!r}")
+    return failures
+
+
 def _check_validator(validator) -> list[str]:
     failures = []
     crosswalk = shared._crosswalk(_SECTION)
@@ -141,6 +213,7 @@ def main() -> int:
         failures.extend(shared._check_guide(name, term, page))
     failures.extend(_check_shape(section, index))
     failures.extend(_check_questions(section))
+    failures.extend(_check_relations(section, index, page))
     failures.extend(shared._check_closed_values(registry, index, section))
     failures.extend(_check_validator(validator))
     for failure in failures:
