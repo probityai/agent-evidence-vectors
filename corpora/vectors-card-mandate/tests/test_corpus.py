@@ -129,7 +129,9 @@ class TestCardMandateCorpus:
         def test_expiry_mutated_to_admit_the_expiry_instant_is_caught(
             self, monkeypatch: pytest.MonkeyPatch
         ) -> None:
-            monkeypatch.setattr(cardmandate, "at_or_after", lambda instant, expiry: instant > expiry)
+            monkeypatch.setattr(
+                cardmandate, "at_or_after", lambda instant, expiry: instant > expiry
+            )
             _, errors = corpus.check()
             assert "authorized-at-expiry" in _failed(errors)
 

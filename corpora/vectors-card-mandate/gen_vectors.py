@@ -23,7 +23,6 @@ re-derive the private key. The merchant, PSP and token names are synthetic.
 
 from __future__ import annotations
 
-import copy
 import hashlib
 import json
 import sys
