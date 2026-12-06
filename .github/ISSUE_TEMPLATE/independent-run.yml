@@ -70,6 +70,7 @@ body:
         - "corpora/vectors-print-witness/"
         - "corpora/vectors-propagation-step/"
         - "corpora/vectors-containment-journal/"
+        - "corpora/vectors-gateway-revocation-replay/"
         - "corpora/vectors-capability-requirement/"
         - "corpora/vectors-decision-client-failure-modes/"
         - "corpora/vectors-refusal-reason-priority/"
