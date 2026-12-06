@@ -57,7 +57,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from . import strictjson
+from . import boundedrun, strictjson
 
 SUITE = "open-weight-art53/v1"
 EXEMPT, NOT_EXEMPT, NOT_ESTABLISHED = "exempt", "not-exempt", "not-established"
@@ -207,7 +207,7 @@ def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
 
 def _external_answer(command: list[str], case_path: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run([*command, str(case_path), "--json"], capture_output=True,
+        result = boundedrun.run([*command, str(case_path), "--json"], capture_output=True,
                                 text=True, timeout=90, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return False, f"verifier did not run: {exc}"

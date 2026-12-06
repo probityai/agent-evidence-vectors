@@ -55,12 +55,12 @@ import argparse
 import hashlib
 import json
 import shlex
-import subprocess
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from agent_evidence_vectors import boundedrun
 from agent_evidence_vectors.cardreceipt import _rail
 from agent_evidence_vectors.monitorcoverage import (
     ALLOW,
@@ -324,7 +324,7 @@ def _external_signer(command: list[str]) -> Callable[[object], bytes | None]:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "source.json"
             path.write_text(json.dumps(source), encoding="utf-8")
-            result = subprocess.run([*command, str(path), "--json"], capture_output=True,
+            result = boundedrun.run([*command, str(path), "--json"], capture_output=True,
                                     text=True, timeout=90, check=False)
         answer = strictjson.loads(result.stdout)
         if answer.get("refused") is True:

@@ -39,15 +39,24 @@ import hashlib
 import json
 import math
 import os
+import subprocess
 import sys
+import tempfile
+from collections import Counter
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 if __package__ in (None, ""):
     # Run as a script from a checkout: make the package importable by name.
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from agent_evidence_vectors import contextdiscovery, runmetrics, strictjson  # noqa: E402
+from agent_evidence_vectors import (  # noqa: E402
+    boundedrun,
+    contextdiscovery,
+    runmetrics,
+    strictjson,
+)
 
 SUITE = "w3c-report-v01-conformance"
 #: What a member of the corpus is a report OF. A report is judged by the rows
@@ -1481,6 +1490,299 @@ def render(judged: Judged, suite: str) -> str:
             "corpus-level claim(s) do not hold"
         )
     return "\n".join(lines) + "\n"
+
+
+# --------------------------------------------------------------------------
+# The external-verifier contract (corpora/vectors-w3c-report/README.md).
+# --------------------------------------------------------------------------
+
+#: What a named verifier may say about one member. ``cannot-tell`` is an answer,
+#: counted on its own and never as a pass.
+ANSWERS = (*KINDS, "cannot-tell")
+#: The member fields a named verifier is given. The others, ``expected`` first,
+#: would hand it the answer.
+GIVEN_FIELDS = ("id", "resolves", "subject")
+TIMEOUT_S = 60
+#: How many named rows a reason quotes before it counts the rest.
+SHOWN_ROWS = 80
+
+
+def outside_selection(entry: dict[str, Any], status: dict[str, str]) -> str | None:
+    """Why a member is outside the section 10 selection, or None when it is in it.
+
+    The selection is the members whose subject is a report and whose
+    requirements are all agreed (2026Oct/0022). A named verifier is a reader of
+    v0.1, so it is asked about that population and about nothing else.
+    """
+    if entry["subjectType"] != "report":
+        return f"subject type {entry['subjectType']}, judged by its own draft and not by v0.1"
+    proposed = sorted(r for r in entry["requirements"] if status.get(r) != "agreed")
+    if proposed:
+        return f"excluded under a proposed rule: {', '.join(proposed)}"
+    return None
+
+
+def dump_tokens(value: Any) -> str:
+    """JSON text for a value ``load_json`` parsed, each number as it was written."""
+    if isinstance(value, dict):
+        pairs = (json.dumps(name) + ":" + dump_tokens(item) for name, item in value.items())
+        return "{" + ",".join(pairs) + "}"
+    if isinstance(value, list):
+        return "[" + ",".join(dump_tokens(item) for item in value) + "]"
+    if isinstance(value, (int, decimal.Decimal)) and not isinstance(value, bool):
+        return _token(value)
+    return json.dumps(value)
+
+
+@dataclass
+class _Reply:
+    """One call of the named verifier: how far it got, what it said, what was wrong.
+
+    ``started`` is whether a process was created at all; ``exited`` whether it
+    ran to an exit within ``TIMEOUT_S``. A reply with an empty ``fault`` is an
+    answer.
+    """
+
+    started: bool
+    exited: bool
+    line: str | None = None
+    verdict: str | None = None
+    rejects: list[str] | None = None
+    fault: str = ""
+
+
+def _ask(command: list[str], directory: str) -> _Reply:
+    try:
+        proc = boundedrun.run([*command, directory], capture_output=True, timeout=TIMEOUT_S)
+    except OSError as exc:
+        return _Reply(False, False, fault=f"the verifier could not be started: {exc}")
+    except subprocess.TimeoutExpired:
+        fault = (
+            f"the verifier started and did not finish within {TIMEOUT_S} s: it did not exit, "
+            "or a process it started kept its output open"
+        )
+        return _Reply(True, False, fault=fault)
+    if proc.returncode != 0:
+        return _Reply(True, True, fault=f"exit {proc.returncode}, where an answer exits 0")
+    # Split on the newline alone: U+2028 is legal inside a JSON string.
+    stdout = proc.stdout.decode("utf-8", errors="replace")
+    lines = [line.rstrip("\r") for line in stdout.split("\n") if line.strip()]
+    if not lines:
+        return _Reply(True, True, fault="exit 0 and nothing on stdout")
+    last = lines[-1]
+    try:
+        answer = strictjson.loads(last)
+    except ValueError as exc:
+        return _Reply(True, True, last, fault=f"the last stdout line is not JSON: {exc}")
+    if not _is_obj(answer) or answer.get("verdict") not in ANSWERS:
+        fault = f"no verdict out of {', '.join(ANSWERS)} on the last line"
+        return _Reply(True, True, last, fault=fault)
+    rejects = answer.get("rejects")
+    if rejects is not None and not (isinstance(rejects, list) and all(map(_is_str, rejects))):
+        return _Reply(True, True, last, fault="rejects is not a list of requirement identifiers")
+    return _Reply(True, True, last, answer["verdict"], rejects)
+
+
+def reason_mismatch(named: list[str], expected: list[str], known: set[str]) -> str | None:
+    """Why the rows an agreeing answer names are not the rows the member expects, or None.
+
+    The rule is exact: the answer names each expected row once and no other
+    row, in any order. Section 10 asks for rejection "under the row that member
+    names", and the reference reader's ``rejections`` returns exactly the
+    expected rows for every member (``judge`` holds it to that), so a
+    conforming reader meets the rule. A superset is not rejection under the
+    named row: a reader naming every row would otherwise pass every reject. On
+    an accept the expected list is empty, so an accept that names a row fails.
+    """
+    counts = Counter(named)
+    doubled = sorted(row for row, n in counts.items() if n > 1)
+    unknown = sorted(row for row in counts if row not in known)
+    if not doubled and sorted(counts) == sorted(expected):
+        return None
+    said = f"names {_list(_capped(named))}" if named else "names no requirement"
+    parts = [f"{said}, where the corpus expects exactly {_list(expected)}"]
+    if doubled:
+        parts.append(f"named more than once: {_list(_capped(doubled))}")
+    if unknown:
+        parts.append(f"not a requirement of MANIFEST.json: {_list(_capped(unknown))}")
+    return "; ".join(parts)
+
+
+def _capped(rows: list[str]) -> list[str]:
+    """``rows`` as a reason quotes them: the first ``SHOWN_ROWS``, then a count."""
+    if len(rows) <= SHOWN_ROWS:
+        return rows
+    return [*rows[:SHOWN_ROWS], f"... {len(rows)} in all"]
+
+
+def _scored(entry: dict[str, Any], reply: _Reply, known: set[str]) -> dict[str, Any]:
+    """The report row for one member: the verdict first, then the rows it names.
+
+    Section 10 asks for a rejection under the row the member names, so a reject
+    passes only when it names exactly that row (``reason_mismatch``): naming no
+    row, another row, an extra row or the same row twice is not a pass, and
+    neither is an accept that names a row.
+    """
+    expected = entry["expected"]
+    reasons: list[str] = []
+    parity = "not-applicable"
+    if reply.fault:
+        outcome = "errored"
+        reasons.append(reply.fault)
+    elif reply.verdict == "cannot-tell":
+        outcome = "cannot-tell"
+        reasons.append(f"cannot-tell, where the corpus expects {expected['verdict']}")
+    elif reply.verdict != expected["verdict"]:
+        outcome = "differ"
+        reasons.append(f"{reply.verdict}, where the corpus expects {expected['verdict']}")
+    else:
+        outcome = "agree"
+        named = reply.rejects or []
+        if reply.verdict == "reject" or named:
+            mismatch = reason_mismatch(named, expected["rejects"], known)
+            parity = "FAIL" if mismatch else "PASS"
+            if mismatch:
+                reasons.append(f"{reply.verdict}: {mismatch}")
+    return {
+        "id": entry["id"],
+        "kind": entry["kind"],
+        "requirements": entry["requirements"],
+        "answer": reply.verdict,
+        "outcome": outcome,
+        "conformance": "PASS" if outcome == "agree" else "FAIL",
+        "reasonParity": parity,
+        "status": "FAIL" if reasons else "PASS",
+        "reasons": reasons,
+    }
+
+
+def answers_digest(pairs: list[tuple[str, str | None]]) -> str:
+    """SHA-256 over ``<id> TAB <answer line> LF`` for every selected member, in id order.
+
+    A member with no answer line (the verifier could not be started, did not
+    exit, or wrote nothing) contributes its id and an empty line, so two runs
+    that left different members unanswered never share a digest.
+    """
+    digest = hashlib.sha256()
+    for member_id, line in pairs:
+        digest.update(f"{member_id}\t{line or ''}\n".encode())
+    return digest.hexdigest()
+
+
+def run_external(root: str, verifier: list[str], report_path: str, rail_note: str) -> int:
+    """Ask the named verifier about every section 10 member and write the report.
+
+    One call per member, on a directory that holds that member alone, so a
+    reader that reads a directory runs unchanged and a crash costs one member.
+    """
+    judged = judge(root)
+    findings = [f"corpus: {finding}" for finding in judged.findings]
+    findings += [f"{mid}: {f}" for mid, _, found in judged.members for f in found]
+    manifest_path = os.path.join(root, "MANIFEST.json")
+    with open(manifest_path, "rb") as handle:
+        manifest_bytes = handle.read()
+    manifest = strictjson.loads(manifest_bytes)
+    status = {row["id"]: row.get("status") for row in manifest["requirements"]}
+    known = set(status)
+    selected: list[dict[str, Any]] = []
+    left_out: dict[str, list[str]] = {}
+    for entry in sorted(manifest["vectors"], key=lambda e: e["id"]):
+        reason = outside_selection(entry, status)
+        if reason is None:
+            selected.append(entry)
+        else:
+            left_out.setdefault(reason, []).append(entry["id"])
+    rows: list[dict[str, Any]] = []
+    lines: list[tuple[str, str | None]] = []
+    started = exited = 0
+    for entry in selected:
+        member = _load_member(root, entry, [])
+        if member is None:
+            reply = _Reply(False, False, fault="the member file cannot be read")
+        else:
+            given = {name: member[name] for name in GIVEN_FIELDS if name in member}
+            with tempfile.TemporaryDirectory(prefix="w3c-report-") as tmp:
+                path = os.path.join(tmp, f"{entry['id']}.json")
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(dump_tokens(given))
+                reply = _ask(verifier, tmp)
+        started += reply.started
+        exited += reply.exited
+        lines.append((entry["id"], reply.line))
+        rows.append(_scored(entry, reply, known))
+    if not started:
+        message = "no vector was checked and no report was written: the named verifier did NOT run"
+        first = rows[0]["reasons"][0] if rows else "the selection is empty"
+        print(f"{message}: {first}", file=sys.stderr)
+        return 2
+    outcomes = {
+        name: sum(1 for row in rows if row["outcome"] == name)
+        for name in ("agree", "differ", "cannot-tell", "errored")
+    }
+    answered = len(rows) - outcomes["errored"]
+    digest = answers_digest(lines)
+    failed = sum(1 for row in rows if row["status"] == "FAIL")
+    report = {
+        "suite": SUITE,
+        "rail": "external",
+        "railNote": rail_note,
+        "population": "the section 10 selection: report members whose requirements are all agreed",
+        "notAttempted": [
+            {"reason": reason, "members": len(ids), "ids": ids}
+            for reason, ids in sorted(left_out.items())
+        ],
+        "verifier": {
+            "command": verifier,
+            "vectorsExecuted": exited,
+            "vectorsAnswered": answered,
+            "answersSha256": digest,
+        },
+        "corpus": {
+            "corpusDigest": manifest["corpusDigest"],
+            "manifestSha256": hashlib.sha256(manifest_bytes).hexdigest(),
+        },
+        "totals": {
+            "vectors": len(rows),
+            "pass": len(rows) - failed,
+            "fail": failed,
+            "conform": outcomes["agree"],
+            "agree": outcomes["agree"],
+            "differ": outcomes["differ"],
+            "cannotTell": outcomes["cannot-tell"],
+            "errored": outcomes["errored"],
+            "reasonParityMismatch": sum(1 for r in rows if r["reasonParity"] == "FAIL"),
+            "rejectsNamed": sum(1 for r in rows if r["reasonParity"] == "PASS"),
+            "suiteRefusals": len(findings),
+        },
+        "notes": findings,
+        "vectors": rows,
+    }
+    with open(report_path, "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    for row in rows:
+        if row["status"] == "FAIL" and row["outcome"] != "cannot-tell":
+            print(f"FAIL {row['id']}: {row['reasons'][0]}")
+    for finding in findings:
+        print(f"FAIL {finding}")
+    print(
+        f"{SUITE}: {answered} of {len(rows)} section 10 members answered "
+        f"({started} calls started, {exited} exited): "
+        f"{outcomes['agree']} agree, {outcomes['differ']} differ, "
+        f"{outcomes['cannot-tell']} cannot-tell, {outcomes['errored']} errored; "
+        f"{sum(len(ids) for ids in left_out.values())} members outside the selection "
+        "not attempted"
+    )
+    print(f"answers sha256 {digest}; report {report_path}")
+    return 1 if failed or findings or answered != len(rows) else 0
+
+
+def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str) -> int:
+    """The rail's route: the named verifier under the contract, or this reader."""
+    if verifier is not None:
+        return run_external(root, verifier, report_path, rail_note)
+    judged = judge(root)
+    sys.stdout.write(render(judged, SUITE))
+    return 0 if judged.ok() else 1
 
 
 # --------------------------------------------------------------------------
