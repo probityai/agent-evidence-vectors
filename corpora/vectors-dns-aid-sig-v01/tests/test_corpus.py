@@ -409,10 +409,13 @@ def _coded(rep: dict[str, Any]) -> bool:
 def test_every_malformed_member_shape_is_a_verdict_never_a_crash() -> None:
     for field, codes in FIELD_CODES.items():
         for wrong in WRONG:
+            if field == "now" and type(wrong) is int:
+                continue  # 5 is a well-typed check time: its verdict is iat-in-future, below
             case = _good()
             case[field] = wrong
             rep = _report(case)
             assert _coded(rep) and rep["codes"][0] in codes, (field, wrong, rep)
+    assert _codes({**_good(), "now": 5}) == ["iat-in-future"]
     for wrong in WRONG:
         keys, ops, kid = _good(), _good(), _header(b'"z":0')
         keys["jwks"]["keys"] = wrong
@@ -560,7 +563,8 @@ def _segment_codes(segment: str, fragment: bytes) -> list[str]:
         return _codes(_header(fragment))
     if segment == "payload":
         return _codes(_payload(fragment))
-    return _bytes_codes(_member_file(fragment.replace(b'"z"', b'"zz"')))
+    # Both letter cases are renamed, so "z" beside "Z" stays a folded repeat in the member file.
+    return _bytes_codes(_member_file(fragment.replace(b'"z"', b'"zz"').replace(b'"Z"', b'"ZZ"')))
 
 
 def test_every_i_json_defect_is_refused_in_the_header_the_payload_and_the_member_file() -> None:
@@ -1057,7 +1061,9 @@ BASE_CLASS = {
     "jwk-use-enc": "admitted",
     "jwk-key-ops-derive": "admitted",
     "jwk-alg-es384": "admitted",
-    "jwk-x-33-bytes": "refused",
+    # Admitted once pinned to the set it carries: the base reader refused it only for the
+    # stale pin, the second defect this member no longer carries.
+    "jwk-x-33-bytes": "admitted",
     "record-proto-empty": "admitted",
     "target-absent-both-sides": "admitted",
     "validity-window-inverted": "admitted",
