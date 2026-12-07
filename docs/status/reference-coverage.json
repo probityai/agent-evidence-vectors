@@ -1,7 +1,7 @@
 {
   "verifier": "https://probityai.github.io/probity/verifiers/agent-evidence-verify",
   "checked": 734,
-  "total": 4525,
+  "total": 4970,
   "corpora": [
     {
       "id": "vectors",
@@ -48,7 +48,7 @@
     {
       "id": "vectors-agent-audit-record",
       "checked": 0,
-      "total": 262,
+      "total": 265,
       "disagreements": 0
     },
     {
@@ -150,7 +150,13 @@
     {
       "id": "vectors-authority-at-dispatch",
       "checked": 0,
-      "total": 14,
+      "total": 29,
+      "disagreements": 0
+    },
+    {
+      "id": "vectors-authority-epoch-fence",
+      "checked": 0,
+      "total": 49,
       "disagreements": 0
     },
     {
@@ -175,6 +181,12 @@
       "id": "vectors-capability-requirement",
       "checked": 0,
       "total": 92,
+      "disagreements": 0
+    },
+    {
+      "id": "vectors-card-mandate",
+      "checked": 0,
+      "total": 18,
       "disagreements": 0
     },
     {
@@ -252,7 +264,7 @@
     {
       "id": "vectors-delegation-lifecycle",
       "checked": 0,
-      "total": 54,
+      "total": 61,
       "disagreements": 0
     },
     {
@@ -319,6 +331,12 @@
       "id": "vectors-execution-billing-finality",
       "checked": 0,
       "total": 32,
+      "disagreements": 0
+    },
+    {
+      "id": "vectors-gateway-revocation-replay",
+      "checked": 0,
+      "total": 112,
       "disagreements": 0
     },
     {
@@ -508,6 +526,12 @@
       "disagreements": 0
     },
     {
+      "id": "vectors-revocation-fence",
+      "checked": 0,
+      "total": 140,
+      "disagreements": 0
+    },
+    {
       "id": "vectors-revocation-list",
       "checked": 0,
       "total": 87,
@@ -568,6 +592,12 @@
       "disagreements": 0
     },
     {
+      "id": "vectors-tool-descriptor-digest",
+      "checked": 0,
+      "total": 45,
+      "disagreements": 0
+    },
+    {
       "id": "vectors-trace-anchor",
       "checked": 0,
       "total": 27,
@@ -575,6 +605,12 @@
     },
     {
       "id": "vectors-uncertain-effect",
+      "checked": 0,
+      "total": 54,
+      "disagreements": 0
+    },
+    {
+      "id": "vectors-verification-fee",
       "checked": 0,
       "total": 54,
       "disagreements": 0
@@ -600,7 +636,7 @@
     {
       "id": "vectors-x402-payment-binding",
       "checked": 0,
-      "total": 21,
+      "total": 23,
       "disagreements": 0
     }
   ]
