@@ -99,11 +99,11 @@
       }
     ]
   },
-  "corpusDigest": "e0c6dffd46a75da2b3798220705dfb09ffa9be7f0616c32e76173fa4d3555a88",
+  "corpusDigest": "cc90d7867fba9b0ea5e448149af860d68f48f96578c42afafc8a0378e5fcf0bb",
   "counts": {
-    "accept": 119,
+    "accept": 120,
     "indeterminate": 2,
-    "reject": 141
+    "reject": 142
   },
   "draft": "draft-gilda-audit-agent-audit-record-04",
   "emptyTree": {
@@ -156,7 +156,7 @@
   "suite": "agent-audit-record-conformance",
   "textCounts": {
     "proposed": 27,
-    "published": 235
+    "published": 237
   },
   "vectors": [
     {
@@ -3894,6 +3894,41 @@
       "parentDraftId": "A1",
       "row": "issuedAt one day earlier than effect.interval.sealedAt, on a day before the interval opened",
       "slug": "is2-issued-one-day-before-sealed"
+    },
+    {
+      "draftId": "IS3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
+      "draftSection": "5.1",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v8b9d4c256982ebac.json",
+      "id": "v8b9d4c256982ebac",
+      "kind": "accept",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "issuedAt the same instant as effect.interval.sealedAt, written with a -05:00 offset: as text it sorts earlier than sealedAt, as an instant it is equal to it, and the record is refused only when issuedAt is earlier",
+      "slug": "is3-issued-at-sealed-instant-negative-offset"
+    },
+    {
+      "draftId": "IS4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
+      "draftSection": "5.1",
+      "expected": {
+        "codes": [
+          "issued-before-sealed"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/vad8cb0ccae638105.json",
+      "id": "vad8cb0ccae638105",
+      "kind": "reject",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "issuedAt one hour earlier than effect.interval.sealedAt as an instant, written with a +02:00 offset: as text it sorts later than sealedAt, so only a comparison of the two instants refuses it",
+      "slug": "is4-issued-before-sealed-positive-offset"
     },
     {
       "draftId": "PS1",

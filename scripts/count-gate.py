@@ -1682,6 +1682,14 @@ _OUTSIDE_RUN_WHY = (
 
 FROZEN: tuple[Frozen, ...] = (
     Frozen(
+        'TODO-ROWS-vectors.md',
+        'the pyright findings that left with the Atlas source',
+        'The 264 pyright findings travel with it',
+        'A count of pyright findings in a source tree that left this repository on '
+        '2026-10-31, recorded in a moved row: a past event, not a count of any live '
+        'corpus, and it met the audit-record corpus total by coincidence.',
+    ),
+    Frozen(
         'corpora/vectors-acs-core/README.md',
         'the family identifier acs-f-17',
         '`acs-f-16` and `acs-f-17` take',
