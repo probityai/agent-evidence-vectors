@@ -178,6 +178,7 @@ only-include = [
     "corpora/vectors-delegation-lifecycle",
     "corpora/vectors-delegator-right",
     "corpora/vectors-dependency-selection",
+    "corpora/vectors-destination-narrowed-exchange",
     "corpora/vectors-dispatch-fence",
     "corpora/vectors-dns-aid-rrset-v01",
     "corpora/vectors-dns-aid-sig-v01",
@@ -189,7 +190,9 @@ only-include = [
     "corpora/vectors-execution-billing-finality",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
+    "corpora/vectors-holder-bound-credential",
     "corpora/vectors-htx-cases",
+    "corpora/vectors-identity-assurance",
     "corpora/vectors-identity-binding",
     "corpora/vectors-ietf-agent-record-drafts",
     "corpora/vectors-incident-evidence-cell",
@@ -282,6 +285,7 @@ exclude = [
     "corpora/vectors-delegation-lifecycle/**/*.py",
     "corpora/vectors-delegator-right/**/*.py",
     "corpora/vectors-dependency-selection/**/*.py",
+    "corpora/vectors-destination-narrowed-exchange/**/*.py",
     "corpora/vectors-dispatch-fence/**/*.py",
     "corpora/vectors-dns-aid-rrset-v01/**/*.py",
     "corpora/vectors-dns-aid-sig-v01/**/*.py",
@@ -293,7 +297,9 @@ exclude = [
     "corpora/vectors-execution-billing-finality/**/*.py",
     "corpora/vectors-grade-floor/**/*.py",
     "corpora/vectors-grader-isolation/**/*.py",
+    "corpora/vectors-holder-bound-credential/**/*.py",
     "corpora/vectors-htx-cases/**/*.py",
+    "corpora/vectors-identity-assurance/**/*.py",
     "corpora/vectors-identity-binding/**/*.py",
     "corpora/vectors-ietf-agent-record-drafts/**/*.py",
     "corpora/vectors-incident-evidence-cell/**/*.py",
@@ -385,6 +391,7 @@ exclude = [
 "corpora/vectors-delegation-lifecycle" = "agent_evidence_vectors/corpora/vectors-delegation-lifecycle"
 "corpora/vectors-delegator-right" = "agent_evidence_vectors/corpora/vectors-delegator-right"
 "corpora/vectors-dependency-selection" = "agent_evidence_vectors/corpora/vectors-dependency-selection"
+"corpora/vectors-destination-narrowed-exchange" = "agent_evidence_vectors/corpora/vectors-destination-narrowed-exchange"
 "corpora/vectors-dispatch-fence" = "agent_evidence_vectors/corpora/vectors-dispatch-fence"
 "corpora/vectors-dns-aid-rrset-v01" = "agent_evidence_vectors/corpora/vectors-dns-aid-rrset-v01"
 "corpora/vectors-dns-aid-sig-v01" = "agent_evidence_vectors/corpora/vectors-dns-aid-sig-v01"
@@ -396,7 +403,9 @@ exclude = [
 "corpora/vectors-execution-billing-finality" = "agent_evidence_vectors/corpora/vectors-execution-billing-finality"
 "corpora/vectors-grade-floor" = "agent_evidence_vectors/corpora/vectors-grade-floor"
 "corpora/vectors-grader-isolation" = "agent_evidence_vectors/corpora/vectors-grader-isolation"
+"corpora/vectors-holder-bound-credential" = "agent_evidence_vectors/corpora/vectors-holder-bound-credential"
 "corpora/vectors-htx-cases" = "agent_evidence_vectors/corpora/vectors-htx-cases"
+"corpora/vectors-identity-assurance" = "agent_evidence_vectors/corpora/vectors-identity-assurance"
 "corpora/vectors-identity-binding" = "agent_evidence_vectors/corpora/vectors-identity-binding"
 "corpora/vectors-ietf-agent-record-drafts" = "agent_evidence_vectors/corpora/vectors-ietf-agent-record-drafts"
 "corpora/vectors-incident-evidence-cell" = "agent_evidence_vectors/corpora/vectors-incident-evidence-cell"
@@ -563,6 +572,7 @@ only-include = [
     "corpora/vectors-delegation-lifecycle",
     "corpora/vectors-delegator-right",
     "corpora/vectors-dependency-selection",
+    "corpora/vectors-destination-narrowed-exchange",
     "corpora/vectors-dispatch-fence",
     "corpora/vectors-dns-aid-rrset-v01",
     "corpora/vectors-dns-aid-sig-v01",
@@ -574,7 +584,9 @@ only-include = [
     "corpora/vectors-execution-billing-finality",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
+    "corpora/vectors-holder-bound-credential",
     "corpora/vectors-htx-cases",
+    "corpora/vectors-identity-assurance",
     "corpora/vectors-identity-binding",
     "corpora/vectors-ietf-agent-record-drafts",
     "corpora/vectors-incident-evidence-cell",
@@ -849,3 +861,8 @@ max-complexity = 10
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--strict-markers", "-ra"]
+
+# The corpus tests import the generators, which sign with cryptography (the
+# `generators` extra), so a HiPerGator run syncs that extra as well as the groups.
+[tool.hpg-run]
+uv-sync = ["--frozen", "--all-groups", "--extra", "generators", "--extra", "dev"]
