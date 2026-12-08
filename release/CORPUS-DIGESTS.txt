@@ -29,6 +29,7 @@ e26e5a50267f4f09052f3349388f703d0a332a41cf325a4d248e21414070cbef  vectors-artifa
 e089c0eab6732d3e87dedacdfb1862f27b080425b8cd433c6549145efbacf92e  vectors-badge-vc-verify/MANIFEST.json  badge-vc-verify/v1  vectors=40  no-suiteRevision
 e9f39729e43f3200958350bd3bf2151ead073dabfccc03db37c72292887ac12e  vectors-budget-lineage/MANIFEST.json  budget-lineage/v1  vectors=21  no-suiteRevision
 163a4ab64017ad571967aa70734e0c7d1328a54ade16831f2e901a42ec232679  vectors-capability-requirement/MANIFEST.json  capability-requirement/v1  vectors=92  no-suiteRevision
+7d1819ad5b8c5a6bd8966a9d010b6bd4668f5f2a5559d7fcb67f459d3326c1a8  vectors-card-mandate/MANIFEST.json  card-mandate/v1  vectors=18  no-suiteRevision
 04f647bf141ae53e48b35e78f6411a5c1134055aec7e6abfa40b6a3eb5c68848  vectors-catalog-trust-manifest/MANIFEST.json  catalog-trust-manifest/v1  vectors=115  no-suiteRevision
 a2e52b0c14afab41ef76dd50d6417d5e3006859eb8d7fbbd484a473cb7d956de  vectors-cbor-receipt-chain/MANIFEST.json  cbor-receipt-chain/v1  vectors=18  no-suiteRevision
 8d9e15ebf4e6a6b76960491fff189ccdad8521479fff71de1da8ddc43f22b12a  vectors-chunked-export/MANIFEST.json  chunked-export/v1  vectors=12  no-suiteRevision
