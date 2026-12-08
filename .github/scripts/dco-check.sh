@@ -168,34 +168,63 @@ base_selftest() {
 }
 
 # check_pr refuses a pull request into another branch before it fetches
-# anything, so a refused run reaches no verdict. gh and git are stubbed: gh
-# answers with a fixed pull request, git records every call and fails.
+# anything, so a refused run reaches no verdict, and it asks again after a read
+# that failed. gh and git are stubbed: gh fails its first GH_FAILS calls and
+# then answers with a fixed pull request; git records every call and fails.
+# Calls are counted in files because the stubs run in a subshell. Each stub
+# answers a named runaway marker once it has been called 20 times, so a retry
+# that never ends fails its case by name instead of hanging the job.
 check_pr_base_selftest() {
   local failed=0 dir
   dir=$(mktemp -d) || return 1
   cexpect() {
-    local base=$1 want_rc=$2 want_fetch=$3 want_text=$4 label=$5 rc out fetched=no
+    local base=$1 gh_fails=$2 want_rc=$3 want_fetches=$4 want_gh=$5 want_text=$6 label=$7
+    local rc out fetches gh_calls
     : >"$dir/git.log"
+    echo 0 >"$dir/gh.calls"
     out=$(
       DCO_PR_FIXTURE="{\"base\":{\"ref\":\"$base\",\"sha\":\"0123456789abcdef0123456789abcdef01234567\",\"repo\":{\"id\":7,\"full_name\":\"owner/repo\",\"default_branch\":\"main\"}},\"head\":{\"sha\":\"89abcdef0123456789abcdef0123456789abcdef\",\"repo\":{\"id\":7,\"full_name\":\"owner/repo\"}},\"user\":{\"login\":\"a\"},\"author_association\":\"NONE\",\"commits\":1}"
-      gh() { printf '%s\n' "$DCO_PR_FIXTURE"; }
-      git() { printf '%s\n' "$*" >>"$dir/git.log"; return 1; }
+      gh() {
+        local n
+        n=$(($(cat "$dir/gh.calls") + 1))
+        echo "$n" >"$dir/gh.calls"
+        if [ "$n" -gt 20 ]; then
+          echo "RUNAWAY: gh was called $n times"
+          return 0
+        fi
+        [ "$n" -gt "$gh_fails" ] || return 1
+        printf '%s\n' "$DCO_PR_FIXTURE"
+      }
+      git() {
+        printf '%s\n' "$*" >>"$dir/git.log"
+        if [ "$(wc -l <"$dir/git.log")" -gt 20 ]; then
+          echo "RUNAWAY: git was called more than 20 times"
+          return 0
+        fi
+        return 1
+      }
       sleep() { :; }
       DCO_EXPECT_HEAD="" DCO_DEFAULT_BRANCH="" check_pr owner/repo 5 2>&1
     )
     rc=$?
-    grep -q '^fetch' "$dir/git.log" && fetched=yes
-    if [ "$rc" = "$want_rc" ] && [ "$fetched" = "$want_fetch" ] && [[ "$out" == *"$want_text"* ]]; then
+    fetches=$(grep -c '^fetch' "$dir/git.log")
+    gh_calls=$(cat "$dir/gh.calls")
+    if [ "$rc" = "$want_rc" ] && [ "$fetches" = "$want_fetches" ] && [ "$gh_calls" = "$want_gh" ] \
+      && [[ "$out" == *"$want_text"* ]]; then
       echo "ok    $label"
     else
-      echo "FAIL  $label: expected status $want_rc, fetch $want_fetch, '$want_text'; got status $rc, fetch $fetched, '$out'"
+      echo "FAIL  $label: expected status $want_rc, fetches $want_fetches, gh calls $want_gh, '$want_text'; got status $rc, fetches $fetches, gh calls $gh_calls, '$out'"
       failed=1
     fi
   }
-  cexpect x 2 no "::error::the pull request's base 'x' is not the default branch 'main'; nothing was verified" \
+  cexpect x 0 2 0 1 "::error::the pull request's base 'x' is not the default branch 'main'; nothing was verified" \
     "a pull request into another branch is refused before any fetch"
-  cexpect main 2 yes "could not fetch the commits" \
-    "a pull request into the default branch goes on to fetch (control)"
+  cexpect main 0 2 4 1 "could not fetch the commits" \
+    "a pull request into the default branch goes on to fetch, four times in all (control)"
+  cexpect main 2 2 4 3 "could not fetch the commits" \
+    "a pull request read that fails twice is read again and then judged"
+  cexpect main 99 2 0 4 "could not read pull request owner/repo#5; nothing was verified" \
+    "a pull request read that never answers ends red after four reads, with no fetch"
   rm -rf "$dir"
   return "$failed"
 }
@@ -405,6 +434,12 @@ retry_selftest() {
     local n
     n=$(($(cat "$dir/calls") + 1))
     echo "$n" > "$dir/calls"
+    # A read that never answers must end by its bound. A loop that does not is
+    # given this marker as an answer on the 21st call, and its case fails by name.
+    if [ "$n" -gt 20 ]; then
+      echo "RUNAWAY"
+      return 0
+    fi
     [ "$n" -gt "$(cat "$dir/fails")" ] || return 1
     echo "$(cat "$dir/answer")"
   }

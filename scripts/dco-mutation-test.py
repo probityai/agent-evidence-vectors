@@ -127,6 +127,26 @@ MUTANTS: list[tuple[str, str, Callable[[str], str]]] = [
     ),
     ("check_pr refuses after the fetch", ".github/scripts/dco-check.sh", call_after_fetch),
     (
+        "the pull request read is not asked again",
+        ".github/scripts/dco-check.sh",
+        sub('pr_json=$(retry_net gh api "repos/$repo/pulls/$pr")', 'pr_json=$(gh api "repos/$repo/pulls/$pr")'),
+    ),
+    (
+        "the fetch is not asked again",
+        ".github/scripts/dco-check.sh",
+        sub("if ! retry_net git fetch", "if ! git fetch"),
+    ),
+    (
+        "the author read is not asked again",
+        ".github/scripts/dco-check.sh",
+        sub('retry_net gh api "repos/$DCO_REPO/commits/$1"', 'gh api "repos/$DCO_REPO/commits/$1"'),
+    ),
+    (
+        "retry_net has no bound and asks until it is answered",
+        ".github/scripts/dco-check.sh",
+        sub('    [ "$n" -lt "$attempts" ] || return "$rc"\n', ""),
+    ),
+    (
         "dco-judges takes a failed read for an empty one",
         ".github/scripts/dco-judges.sh",
         sub(
