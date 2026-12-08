@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import email.message
+import http.client
 import json
+import socket
+import ssl
 import sys
 import urllib.error
 from pathlib import Path
@@ -271,3 +274,148 @@ def test_retry_after_is_capped_and_a_date_falls_back_to_backoff() -> None:
     assert rerun.retry_after_seconds("Wed, 21 Oct 2026 07:28:00 GMT", 1) == 4.0
     assert rerun.retry_after_seconds(None, 0) == 2.0
     assert rerun.retry_after_seconds("-5", 2) == 8.0
+
+
+#: Lines the tools print for a failed transfer; the first two are from main CI run 48148921681.
+TRANSPORT_LINES = [
+    "  cause: failed to lookup address information: nodename nor servname provided, or not known",
+    "  cause: error sending request for url (https://files.pythonhosted.org/packages/x)",
+    "error: HTTP status server error (503 Service Unavailable) for url (https://pypi.org/x)",
+    "fatal: unable to access 'https://github.com/a/b.git/': Could not resolve host: github.com",
+    "fatal: unable to access 'https://github.com/a/b.git/': Failed to connect to github.com port 443",
+    "error: RPC failed; curl 92 HTTP/2 stream 0 was not closed cleanly",
+    "fatal: unable to access 'https://github.com/a/b.git/': The requested URL returned error: 502",
+    "warning: spurious network error (3 tries remaining): [6] Couldn't resolve host name",
+    "dial tcp: lookup proxy.golang.org: no such host",
+    "read tcp 10.0.0.1:1->10.0.0.2:443: read: connection reset by peer",
+    "net/http: TLS handshake timeout",
+    "urllib.error.URLError: <urlopen error [Errno -3] Temporary failure in name resolution>",
+    "urllib.error.URLError: <urlopen error [Errno -2] Name or service not known>",
+]
+OTHER_FAILURE_LINES = [
+    "  x No solution found when resolving dependencies:",
+    "fatal: remote error: upload-pack: not our ref 0000000000000000000000000000000000000000",
+    "fatal: unable to access 'https://github.com/a/b.git/': The requested URL returned error: 404",
+    "error: HTTP status client error (404 Not Found) for url (https://pypi.org/x)",
+    "AssertionError: digest differs",
+    "ssl.SSLCertVerificationError: certificate verify failed",
+]
+
+
+def _command(tmp_path: Path, line: str, failures: int) -> list[str]:
+    """A command that prints ``line`` and exits 2 for its first ``failures`` runs."""
+    count = tmp_path / "count"
+    code = ("import pathlib,sys\n"
+            f"p = pathlib.Path({str(count)!r})\n"
+            "n = int(p.read_text()) if p.exists() else 0\n"
+            "p.write_text(str(n + 1))\n"
+            f"if n < {failures}:\n"
+            f"    print({line!r}, file=sys.stderr); sys.exit(2)\n")
+    return [sys.executable, "-c", code]
+
+
+def _waits(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    waits: list[float] = []
+    monkeypatch.setattr(rerun.time, "sleep", waits.append)
+    return waits
+
+
+@pytest.mark.parametrize("line", TRANSPORT_LINES)
+def test_a_command_that_fails_in_transport_runs_again(
+        line: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    waits = _waits(monkeypatch)
+    assert rerun.run(_command(tmp_path, line, 2), tmp_path, tmp_path / "log.txt") == 0
+    assert (tmp_path / "count").read_text() == "3"
+    assert waits == [5.0, 15.0]
+
+
+@pytest.mark.parametrize("line", OTHER_FAILURE_LINES)
+def test_any_other_failure_runs_once(
+        line: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    waits = _waits(monkeypatch)
+    assert rerun.run(_command(tmp_path, line, 9), tmp_path, tmp_path / "log.txt") == 2
+    assert (tmp_path / "count").read_text() == "1"
+    assert waits == []
+
+
+def test_a_transport_failure_that_stays_is_returned(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    waits = _waits(monkeypatch)
+    cmd = _command(tmp_path, TRANSPORT_LINES[0], 99)
+    assert rerun.run(cmd, tmp_path, tmp_path / "log.txt") == 2
+    assert (tmp_path / "count").read_text() == str(len(rerun.TRANSPORT_WAITS_S) + 1)
+    assert waits == list(rerun.TRANSPORT_WAITS_S)
+
+
+def test_an_earlier_transport_line_in_the_log_does_not_retry_a_later_command(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    waits = _waits(monkeypatch)
+    log = tmp_path / "log.txt"
+    log.write_text(TRANSPORT_LINES[0] + "\n", encoding="utf-8")
+    assert rerun.run(_command(tmp_path, OTHER_FAILURE_LINES[0], 9), tmp_path, log) == 2
+    assert waits == []
+
+
+def test_a_transport_failure_in_merged_output_is_seen(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    waits = _waits(monkeypatch)
+    out = tmp_path / "out.txt"
+    cmd = _command(tmp_path, TRANSPORT_LINES[1], 1)
+    assert rerun.run(cmd, tmp_path, tmp_path / "log.txt", stdout=out, merge=True) == 0
+    assert waits == [5.0]
+    assert out.read_bytes() == b""
+
+
+def test_the_matrix_runner_retries_too(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(Path(rerun.__file__).parent / "matrix"))
+    import matrix
+    waits = _waits(monkeypatch)
+    cmd = _command(tmp_path, TRANSPORT_LINES[8], 1)
+    assert matrix._run(cmd, tmp_path, tmp_path / "log.txt") == 0
+    assert waits == [5.0]
+
+
+@pytest.mark.parametrize("error", [
+    urllib.error.URLError(socket.gaierror(8, "nodename nor servname provided")),
+    urllib.error.URLError(ConnectionRefusedError()),
+    TimeoutError(),
+    ConnectionResetError(),
+    http.client.IncompleteRead(b""),
+])
+def test_fetch_url_retries_a_transport_error(
+        error: Exception, monkeypatch: pytest.MonkeyPatch) -> None:
+    urlopen, calls = _opener([error, b"served"])
+    monkeypatch.setattr(rerun.urllib.request, "urlopen", urlopen)
+    waits: list[float] = []
+    assert rerun.fetch_url("https://example.invalid/x", sleep=waits.append) == b"served"
+    assert len(calls) == 2
+    assert waits == [5.0]
+
+
+def test_fetch_url_does_not_retry_a_certificate_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    urlopen, calls = _opener([urllib.error.URLError(ssl.SSLCertVerificationError("bad"))])
+    monkeypatch.setattr(rerun.urllib.request, "urlopen", urlopen)
+    with pytest.raises(urllib.error.URLError):
+        rerun.fetch_url("https://example.invalid/x", sleep=lambda s: None)
+    assert len(calls) == 1
+
+
+def test_fetch_url_gives_up_on_a_transport_error_that_stays(monkeypatch: pytest.MonkeyPatch) -> None:
+    urlopen, calls = _opener([TimeoutError() for _ in range(rerun.FETCH_ATTEMPTS)])
+    monkeypatch.setattr(rerun.urllib.request, "urlopen", urlopen)
+    waits: list[float] = []
+    with pytest.raises(TimeoutError):
+        rerun.fetch_url("https://example.invalid/x", sleep=waits.append)
+    assert len(calls) == rerun.FETCH_ATTEMPTS
+    assert waits == list(rerun.TRANSPORT_WAITS_S)
+
+
+def test_a_download_that_never_succeeds_is_a_row_error(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def unreachable(w: Path, log: Path, row: dict[str, object]) -> tuple[bool, dict[str, object]]:
+        raise urllib.error.URLError("unreachable")
+
+    monkeypatch.setitem(rerun.HANDLERS, "R1", unreachable)
+    assert rerun.rerun("R1", tmp_path / "w", tmp_path / "results") == rerun.ERROR
+    recorded = json.loads((tmp_path / "results" / "R1.json").read_text(encoding="utf-8"))
+    assert recorded["detail"]["failed"].startswith("URLError")

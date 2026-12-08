@@ -22,12 +22,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import io
 import json
 import os
 import platform
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tarfile
@@ -58,13 +60,64 @@ def sha256_file(path: Path) -> str:
     return sha256(path.read_bytes())
 
 
+#: Waits before each further attempt of a command or fetch whose transport failed.
+TRANSPORT_WAITS_S = (5.0, 15.0, 45.0, 90.0)
+#: What uv, git, cargo, go and Python print when a server was not reached or answered "not now".
+#: Main CI run 48148921681 lost two rows to a name that did not resolve on a macOS runner.
+TRANSPORT_FAILURE = re.compile("|".join((
+    r"failed to lookup address information",
+    r"error sending request for url",
+    r"HTTP status (?:client error \(429|server error \(50[0234])",
+    r"Could(?:n't| not) resolve host",
+    r"Failed to connect to \S+ port",
+    r"RPC failed; curl",
+    r"The requested URL returned error: (?:429|50[0234])",
+    r"spurious network error",
+    r"dial tcp[^\n]*(?:no such host|i/o timeout|connection refused|connection reset)",
+    r"read tcp[^\n]*connection reset by peer",
+    r"TLS handshake timeout",
+    r"nodename nor servname provided",
+    r"Temporary failure in name resolution",
+    r"Name or service not known",
+)))
+
+
+def retry_transport(attempt: Callable[[], int], log: Path, captured: Path | None = None) -> int:
+    """The exit code of ``attempt``, which runs again while it fails in transport.
+
+    Only a nonzero exit whose own output matches TRANSPORT_FAILURE is run again: the
+    part of ``log`` this attempt appended, and ``captured`` when its output went there.
+    Every other failure, and the last attempt, is returned as it came.
+    """
+    for wait in TRANSPORT_WAITS_S:
+        start = log.stat().st_size if log.exists() else 0
+        code = attempt()
+        if code == 0:
+            return code
+        output = log.read_bytes()[start:] + (captured.read_bytes() if captured else b"")
+        found = TRANSPORT_FAILURE.search(output.decode("utf-8", errors="replace"))
+        if found is None:
+            return code
+        with log.open("a", encoding="utf-8") as handle:
+            handle.write(f"[transport failure: {found.group(0)}; again in {wait:g} s]\n")
+        time.sleep(wait)
+    return attempt()
+
+
 def run(cmd: list[str], cwd: Path, log: Path, env: dict[str, str] | None = None,
         stdout: Path | None = None, merge: bool = False) -> int:
     """Run a command, appending its output to the row log; return its exit code.
 
     With ``stdout`` the standard output goes to that file, and with ``merge``
-    the standard error goes there too; otherwise both go to the log.
+    the standard error goes there too; otherwise both go to the log. A command
+    that fails in transport runs again (retry_transport).
     """
+    return retry_transport(lambda: run_once(cmd, cwd, log, env, stdout, merge), log,
+                           stdout if merge else None)
+
+
+def run_once(cmd: list[str], cwd: Path, log: Path, env: dict[str, str] | None,
+             stdout: Path | None, merge: bool) -> int:
     merged = {**os.environ, **(env or {})}
     with log.open("a", encoding="utf-8") as handle:
         handle.write(f"\n$ (cd {cwd}) {' '.join(cmd)}\n")
@@ -176,9 +229,18 @@ def retry_after_seconds(value: str | None, attempt: int) -> float:
     return min(backoff, FETCH_WAIT_CAP_S)
 
 
+def is_transport_error(exc: BaseException) -> bool:
+    """True when no answer arrived whole: the name did not resolve, or the connection
+    timed out, was refused or was cut. A certificate failure is not one."""
+    reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+    return isinstance(reason, (socket.gaierror, TimeoutError, ConnectionError,
+                               http.client.IncompleteRead))
+
+
 def fetch_url(url: str, sleep: Callable[[float], None] = time.sleep) -> bytes:
     """The bytes at ``url``. A 429 or 503 is retried with backoff (main CI run 44677737035
-    failed a row on one 429); any other error, and the last retryable one, is raised."""
+    failed a row on one 429), and so is a transport error (TRANSPORT_WAITS_S); any other
+    error, and the last retryable one, is raised."""
     request = urllib.request.Request(url, headers={"User-Agent": "w3c-v01-appendix-rerun"})
     for attempt in range(FETCH_ATTEMPTS):
         try:
@@ -190,6 +252,10 @@ def fetch_url(url: str, sleep: Callable[[float], None] = time.sleep) -> bytes:
                 raise
             retry_after = exc.headers.get("Retry-After") if exc.headers else None
             sleep(retry_after_seconds(retry_after, attempt))
+        except (OSError, http.client.HTTPException) as exc:
+            if not is_transport_error(exc) or attempt == FETCH_ATTEMPTS - 1:
+                raise
+            sleep(TRANSPORT_WAITS_S[attempt])
     raise AssertionError("unreachable: the last attempt returns or raises")
 
 
@@ -852,6 +918,9 @@ def rerun(row_id: str, work: Path, results: Path) -> str:
         status = (RECORDED if row["kind"] == "no-command" else REPRODUCED) if ok else DIFFERS
     except Refused as exc:
         status, detail = ERROR, {"refused": str(exc)}
+    except (OSError, http.client.HTTPException) as exc:
+        # A download that never succeeded fails its own row; the later rows still run.
+        status, detail = ERROR, {"failed": f"{type(exc).__name__}: {exc}"}
     result = {"row": row_id, "status": status, "platform": platform_record(), "result": row["result"],
               "messages": row["messages"], "command": row["command"], "pins": row["pins"],
               "detail": detail}
