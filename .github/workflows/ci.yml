@@ -4164,6 +4164,9 @@ jobs:
           # Unset in a merge group, so the range is everything the default branch
           # lacks: every queued commit, and not the last entry's alone.
           PR_BASE: ${{ github.event.pull_request.base.sha }}
+          # The branch a pull request targets: the resolver reads the pull request
+          # from that branch's current tip, not from the base sha it was cut at.
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -uo pipefail

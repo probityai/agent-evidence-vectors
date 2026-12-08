@@ -76,7 +76,14 @@ from pathlib import Path
 # than imported, for the reason its own comment gives.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _decoding import GUARD_MATERIAL, GUARD_SPANS, views  # noqa: E402
+try:
+    from _decoding import GUARD_MATERIAL, GUARD_SPANS, views  # noqa: E402
+except ImportError as exc:
+    # An import failure ends a Python process with status 1, which this scanner
+    # uses for "found a hit". A scanner that cannot load its decoder has looked
+    # at nothing, so it says so with the status that means exactly that.
+    print(f"identity-scan: the decoder next to this file did not load: {exc}", file=sys.stderr)
+    raise SystemExit(2) from exc
 
 HOOK_DIR = Path(__file__).resolve().parent.parent / ".githooks"
 SIDECAR = HOOK_DIR / "commit-msg.forbidden-words"
@@ -338,7 +345,11 @@ class Sidecar:
 
 
 def _git(*args: str) -> str:
-    done = subprocess.run(["git", *args], capture_output=True, check=False)
+    try:
+        done = subprocess.run(["git", *args], capture_output=True, check=False)
+    except OSError as exc:
+        print(f"identity-scan: git could not be run: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
     if done.returncode != 0:
         print(
             f"identity-scan: git {' '.join(args[:3])} failed: "
@@ -354,9 +365,14 @@ def _git(*args: str) -> str:
 
 
 def _holds(sha: str) -> bool:
-    return subprocess.run(
-        ["git", "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True, check=False
-    ).returncode == 0
+    try:
+        done = subprocess.run(
+            ["git", "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True, check=False
+        )
+    except OSError as exc:
+        print(f"identity-scan: git could not be run: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
+    return done.returncode == 0
 
 
 def _bare_hits(where: str, text: str, sidecar: Sidecar) -> list[str]:
@@ -418,8 +434,12 @@ def _scan_added_lines(rev_args: list[str], sidecar: Sidecar) -> list[str]:
     # at VT, FF, a lone CR, FS, GS, RS, NEL, U+2028 and U+2029, so an added line
     # `+ok<FF><name>` came out as `+ok` and `<name>`, and the second part, which
     # does not begin with "+", was skipped unscanned.
+    # `--text` and `--no-textconv`: without them git prints "Binary files differ"
+    # for a file with a NUL byte or one a `.gitattributes` line marks `-diff`,
+    # and the scan read nothing of it and reported the range clean.
     for raw in _git(
-        "log", "-p", "-U0", "--no-color", "--no-ext-diff", "--format=%x02%H", *rev_args
+        "log", "-p", "-U0", "--no-color", "--no-ext-diff", "--text", "--no-textconv",
+        "--format=%x02%H", *rev_args
     ).split("\n"):
         if raw.startswith("\x02"):
             sha = raw[1:].strip()
@@ -542,5 +562,24 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+def _guarded_main(argv: list[str]) -> int:
+    """Run `main`, and turn any failure that is not a verdict into exit 2.
+
+    An uncaught exception ends a Python process with status 1, the status this
+    scanner reserves for "found a hit". A decoder that raises, a read that fails
+    half way and a full disk must not print the same status as a finding.
+    """
+    try:
+        return main(argv)
+    except SystemExit:
+        raise
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # noqa: BLE001 - every other failure is a "could not look"
+        print(f"identity-scan: stopped without a verdict: {type(exc).__name__}: {exc}",
+              file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(_guarded_main(sys.argv))
