@@ -57,6 +57,7 @@ keywords:
   - evidence
 license: Apache-2.0
 version: 0.41.0
+date-released: "2026-12-06"
 preferred-citation:
   type: software
   title: >-
@@ -67,10 +68,10 @@ preferred-citation:
       email: sankalp.gilda@gmail.com
       orcid: 'https://orcid.org/0000-0002-3645-4501'
   repository-code: https://github.com/probityai/agent-evidence-vectors
-  url: https://github.com/probityai/agent-evidence-vectors/releases/tag/v0.40.0
-  version: 0.40.0
-  commit: 67bf0158810bd224f50f9d6ee4689d8ea3ce2e6f
-  date-released: "2026-12-04"
+  url: https://github.com/probityai/agent-evidence-vectors/releases/tag/v0.41.0
+  version: 0.41.0
+  commit: 8089b1e6b0206152ed2cacd9cc17bb10807a588d
+  date-released: "2026-12-06"
   identifiers:
     - type: url
-      value: https://api.github.com/repos/probityai/agent-evidence-vectors/git/tags/6e623a04f37377aed9a88a62bdb233f5c1297948
+      value: https://api.github.com/repos/probityai/agent-evidence-vectors/git/tags/fbd1b2aff15652545fda09eef84491f958c42f5b
