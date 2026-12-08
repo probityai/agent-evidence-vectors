@@ -977,6 +977,12 @@ jobs:
       # every mutated copy of every case.
       - name: the two delegation-lifecycle readers derive the same outcomes
         run: uv run --locked --extra generators python scripts/delegation-lifecycle-rails-test.py
+      # The card mandate corpus is judged by corpusreaders/cardmandate.go in
+      # aee-verify and by packaging/agent_evidence_vectors/cardmandate.py. This
+      # holds the two to the same decision and reason for every case and for
+      # every mutated copy of every case.
+      - name: the two card mandate readers derive the same outcomes
+        run: uv run --locked --extra generators python scripts/card-mandate-rails-test.py
       # The W3C intake-criteria corpus is judged by corpusreaders/w3cintake.go in
       # aee-verify and by packaging/agent_evidence_vectors/w3cintake.py. This
       # holds the two to identical output on the corpus and on copies in which
@@ -1208,6 +1214,10 @@ jobs:
       # run, and the corpus's tests travel with its generator.
       - name: strict W3C intake generator and test types
         run: uv run mypy corpora/vectors-w3c-intake/gen_vectors.py corpora/vectors-w3c-intake/tests/test_corpus.py
+      # The same basename rule: the card mandate generator is also named gen_vectors,
+      # so it has its own invocation, and its tests travel with it.
+      - name: strict card mandate generator and test types
+        run: uv run mypy packaging/agent_evidence_vectors/cardmandate.py corpora/vectors-card-mandate/gen_vectors.py corpora/vectors-card-mandate/check_vectors.py corpora/vectors-card-mandate/tests/test_corpus.py
       - name: type-check every python file
         run: uv run python scripts/typecheck-gate.py
       # Corpus directories are matched by glob, never listed: a new corpus is
@@ -1962,6 +1972,8 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-revocation-list/tests -q
       - name: authority-at-dispatch cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-authority-at-dispatch/tests -q
+      - name: card mandate cases regenerate, force every check at its boundary and never accept an open case
+        run: uv run --extra dev pytest corpora/vectors-card-mandate/tests -q
       - name: approval-binding cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-approval-binding/tests -q
       - name: dispatch-fence cases regenerate and force every check
@@ -2288,6 +2300,12 @@ jobs:
       # typed here would be a copy of it that nothing invalidates.
       - name: the reference rail clears its own oracle
         run: python3 packaging/run_vectors.py --self-test
+      # Issue 777: a Windows run judged every vector, wrote a correct report and
+      # exited 1 because the last summary line raised on a cross-drive relative
+      # path. These tests drive that fault and a console that cannot encode a
+      # character, on any platform, and require the exit status to stay the replay's.
+      - name: a console fault does not change the replay exit status
+        run: uv run --locked --extra dev python -m pytest -q tests/test_run_vectors_console.py
       # This step name DOES carry a count, unlike the one above it, and the
       # difference is where the number comes from rather than a preference
       # about names. The self-test's total has one source, which is the
@@ -2646,6 +2664,32 @@ jobs:
           test "$RESULT" = fail
           test "$VECTORS" -gt 0
           test "$EXECUTED" = "$VECTORS"
+      # The agent audit record corpus writes its report under `rows` with
+      # lowercase statuses and no `pass` total. The v0.40.0 action read only
+      # `vectors`, so a verifier that answered every member was counted as
+      # having scored none and the job failed on a missing-cases gate.
+      - name: the action replays the agent audit record corpus
+        id: auditrecord
+        uses: ./
+        with:
+          corpus: vectors-agent-audit-record
+          verifier: python -m agent_evidence_vectors.auditrecord --json
+          artifact-name: agent-evidence-vectors-results-audit-record
+          report-path: audit-record-report.json
+      - name: every audit record member ran and none was counted missing
+        env:
+          RESULT: ${{ steps.auditrecord.outputs.result }}
+          VECTORS: ${{ steps.auditrecord.outputs.vectors }}
+          CONFORM: ${{ steps.auditrecord.outputs.conform }}
+          EXECUTED: ${{ steps.auditrecord.outputs.executed }}
+          MISSING: ${{ steps.auditrecord.outputs.missing-cases }}
+        run: |
+          echo "result=$RESULT vectors=$VECTORS conform=$CONFORM executed=$EXECUTED missing=$MISSING"
+          test "$RESULT" = pass
+          test "$VECTORS" -gt 0
+          test "$CONFORM" = "$VECTORS"
+          test "$EXECUTED" = "$VECTORS"
+          test "$MISSING" = 0
       # A runtime, not a verifier, through the runtime input: the reference
       # adapter reconciles before it resends and must pass every scenario, and
       # the blind-retry adapter must fail the job on the write it duplicates.
@@ -3248,6 +3292,14 @@ jobs:
 
       - name: Gate self-test
         run: .githooks/commit-msg --selftest
+
+      # The squash-title arithmetic and the line-break cases run every copy of
+      # the hook this repository carries, end to end through the modes git and
+      # CI call. Neither file ran in any workflow before.
+      - name: Gate tests, squash title and line breaks
+        run: |
+          python3 scripts/test_commit_msg_pr_title.py
+          python3 scripts/commit-msg-line-break-test.py
 
       # Dependabot writes the pull request title ("bump X from A to B in /dir
       # (#N)" runs past 72 characters for any deep directory) and no setting

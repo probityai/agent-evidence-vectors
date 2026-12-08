@@ -51,7 +51,9 @@ meta:
     re-check. Since 0.10.0 it also names how the bytes of a record are
     canonicalized, hashed, ordered and signed and whose key may sign them, in
     the record_binding section, and how a verdict a record states about
-    itself is re-derived, in the evaluation_claim section. It does not define reputation, wallet,
+    itself is re-derived, in the evaluation_claim section. Since 0.10.0 it also names the record a
+    reviewer keeps while collecting evidence to classify an incident and rate
+    its severity, in the incident_assessment section. It does not define reputation, wallet,
     reasoning-integrity or actor-scoring terms; those are out of scope by
     design (see out_of_scope below).
   promotion_lifecycle: >
@@ -199,6 +201,19 @@ meta:
     a reader that accepts a threshold of zero fails. It changes no other
     case's record, and one case description now says meeting a threshold
     where it said past one.
+    Version 0.10.0 also adds the incident_assessment section: fifteen terms,
+    all proposed, none listing an issuer, that answer the nine questions of
+    Table 9, Indicators during evidence collection, of the draft framework
+    Classifying AI Control Incidents and Their Severity (version 0.1,
+    November 2026). They are this registry's own terms and not the draft's
+    format. Thirteen are critical; technique_status and episode_indicator
+    are informational, because the draft says indicators do not by
+    themselves change classification or severity, and the technique
+    mapping does not by itself determine either. Their source paths
+    name members of an
+    incident assessment predicate that is not yet specified.
+    observer_failure_coupling widens observation_vantage beyond execution
+    evidence and changes nothing about it. No published identifier moved.
   opencre_links: >
     A term whose definition states a requirement that one of OpenCRE's Common
     Requirements organizes carries an opencre list. Each item names the CRE by
@@ -2297,6 +2312,514 @@ incident_response:
       a third party can recompute. A recurring gap in published incident
       records is a silence read as clean: a report that nothing was seen, with
       no measure of what the monitors could see. ES0 and ES1 separate the two.
+
+# incident_assessment: the record a reviewer keeps while collecting evidence to
+# classify an incident and rate its severity, so that a second reader can see
+# what each conclusion rests on. Every term answers one or more of the nine
+# questions of Table 9, "Indicators during evidence collection", in Appendix B
+# of the draft framework "Classifying AI Control Incidents and Their Severity"
+# (version 0.1, November 2026), which says evidence is best gathered "in a
+# standardized format" and defines none. The terms are this registry's own
+# answer to those questions; they are not the draft's format and make no claim
+# about any real incident. Source paths begin `predicate.assessment.` and name
+# members of an incident assessment predicate that is not yet specified; they
+# fix nothing until a predicate specification does. The section reuses and does
+# not redefine terms of other sections: an assessment's evidence state is an
+# incident_response.evidence_state value, and a timed knowledge claim is an
+# evidence_dimensions.known_from entry.
+incident_assessment:
+
+  absence_reason:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: [not_recorded, not_known, not_stated, not_applicable, withheld]
+    value_definitions:
+      not_recorded: "No system or person recorded the value at the time."
+      not_known: "The value exists, and no source read says what it is."
+      not_stated: "The sources read were searched for the value and none states it."
+      not_applicable: "The question does not arise for this event."
+      withheld: "A source says the value exists and declines to give it."
+    definition: >
+      Why a member of an incident assessment holds no value. No member is left
+      blank: each carries either a value with its source or an absence with one
+      of these reasons, so a reader can tell a value nobody looked for from one
+      that was looked for and not found, and a question the assessment never
+      answered from one it answered with an absence. An absence is a finding
+      about the record and never a finding about the event: not_stated says the
+      sources are silent, not that the thing did not happen. It is not
+      posture_and_coverage.does_not_assert, which lists what a whole statement
+      cannot claim; this says why one member is empty. Closed and fail-closed:
+      an absent or unregistered value makes the statement malformed.
+    check: >
+      A verifier refuses a member whose value is null, an empty string, an
+      empty list or an empty object, a member that carries both a value and an
+      absence, and an assessment that leaves out a question it covers where
+      it should carry an absence. It never reads an absence of any reason as
+      a negative finding about the event.
+    source_path: "predicate.assessment.answers[].absence.reason"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits an incident assessment whose empty members carry these reasons, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      The draft framework says that in evidence collection "it may not be
+      possible to collect all indicators, and conclusions should express
+      uncertainty accordingly", and its Table 9 asks for "Missing facts that
+      could change classification or severity". A blank cell in a table of
+      indicators says neither which facts were sought nor why none was found.
+      Serves every question of Table 9.
+
+  coverage_grade:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: [G0, G1, G2, G3]
+    value_definitions:
+      G0: "No coverage record, or one that does not name the observables searched, the interval and the method. No negative rests on it."
+      G1: "A retrieval the investigator specified and the record quotes: the observables searched, the interval and the method. A negative holds only for what was retrieved."
+      G2: "A reporting obligation the record quotes, under which the event would have been reported had it happened inside the obligation's scope. A negative holds only inside that scope."
+      G3: "Records that are integrity-protected and numbered in sequence or by heartbeat over the interval, with a gap test a reader can run. A negative holds over the interval the gap test covers."
+    definition: >
+      How far a negative finding can be trusted: the grade of the coverage
+      record behind a statement that something did not happen or was excluded
+      within the reviewed scope. A coverage record names the observables
+      searched, the interval and the method. The grades say what a reader can
+      check without trusting the investigator: at G1 the quoted retrieval, at
+      G2 the quoted obligation, at G3 the gap test itself. It is not
+      posture_and_coverage.coverage_denominator, which partitions the
+      population a claim is drawn from, and not
+      incident_response.evidence_state, whose ES1 says that monitor coverage
+      was measured; this grades the record one negative rests on. A G3 record
+      is what record_binding.sequence_number and record_binding.trajectory_head
+      make checkable. Closed and fail-closed.
+    check: >
+      A verifier refuses an excluded claim_verdict whose coverage record is
+      missing, graded G0, or does not name observables, interval and method,
+      and refuses a G2 record that does not quote its obligation and a G3
+      record whose gap test finds a gap inside the interval the negative
+      covers. A negative is read only over the scope its grade supports.
+    source_path: "predicate.assessment.coverage[].grade"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits the grade of the coverage record behind each negative finding of an incident assessment, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      Table 9 asks which actions and effects are "confirmed, reasonably
+      suspected, or ruled out within the reviewed scope". A finding that
+      something was ruled out reads the same whether the logs were searched
+      over the whole interval or a single file was opened, and the draft's
+      own example of uncertainty ("the full extent of disclosure or changes
+      is unknown") turns on exactly that difference. Serves Table 9, "What
+      remains uncertain?".
+
+  observer_failure_coupling:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: [independent, shares_failure]
+    value_definitions:
+      independent: "The observer depends on no component that failed with the observed system or that the observed system could alter."
+      shares_failure: "The observer depends on a component that failed with the observed system or that it could alter, such as a log the agent had write access to, or is the agent's own report."
+    definition: >
+      Whether the observer of a fact could fail, or be altered, together with
+      the system it observed. A log the agent could write to, a monitor that
+      ran inside the sandbox it monitored, and the agent's own account of what
+      it did all share the failure; an observer that depends on none of the
+      failed or alterable components is independent. Relation to
+      evidence_dimensions.observation_vantage: an observation at the artifact
+      vantage is shares_failure here, and an observation at the substrate
+      vantage implies neither value, because the substrate rules out
+      alteration by the artifact but not a shared failure: the observer at
+      the substrate can be the component that failed, as a network control
+      that failed open observes its own failure. A verifier therefore infers
+      no value of this term from a substrate vantage, and an affected party
+      or an outside researcher can be independent without being at the
+      substrate. Relation to evidence_dimensions.independence_basis: the two
+      are orthogonal, and a verifier infers neither from the other. That term
+      says whether a guarantee was demonstrated by a party other than the one
+      it is about: a log the operator keeps is not supplied by the agent and
+      still shares its failure when the agent could write to it. Closed and
+      fail-closed.
+    check: >
+      A verifier refuses an observation with no value, and an observation
+      whose observer_class is agent_report marked independent.
+    source_path: "predicate.assessment.observations[].coupling"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits, for each observation an incident assessment relies on, whether its observer shares the failure of the observed system, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      Table 9 asks how reliable the evidence is, starting with "Whether the
+      model or agent had write access to the logs, traces, or state used as
+      evidence" and how integrity "was verified (e.g., using independent or
+      append-only records)". The answer is a property of each observation,
+      and a report that states it once for the whole incident cannot say
+      which conclusions rest on the logs the agent could reach. Serves Table
+      9, "How reliable is the evidence?".
+    opencre:
+      - cre: https://www.opencre.org/cre/713-683
+        match: partial
+        basis: "Both concern whether a log can be changed by a party it records; the requirement restricts access to logs, while this term records, per observation, whether the observed system could fail with or alter its observer."
+
+  observer_class:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: [affected_party, agent_report, operator_monitor, operator_person, outside_researcher]
+    value_definitions:
+      affected_party: "A person or organisation the event affected."
+      agent_report: "The model or agent under assessment, describing its own actions."
+      operator_monitor: "An automated monitor run by the operator of the system."
+      operator_person: "A person working for the operator of the system."
+      outside_researcher: "A researcher with no role in operating the system."
+    definition: >
+      Who made an observation an incident assessment relies on. agent_report
+      corresponds to the SELF value of evidence_dimensions.witness_scope; the
+      other four do not fix a witness_scope value, which a record states
+      separately when it carries one. Closed and fail-closed.
+    check: >
+      A verifier refuses an observation with no observer_class, and an
+      agent_report observation marked observer_failure_coupling independent.
+    source_path: "predicate.assessment.observations[].observerClass"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits the class of the observer of each observation in an incident assessment, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      The draft framework says "A model's claim of success alone does not
+      establish completion", which a reader can apply only when each
+      observation says whether it came from the model. Serves Table 9, "How
+      reliable is the evidence?" and "How far did the activity progress?".
+
+  assessment_cut:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: null
+    definition: >
+      The point in time an assessment is made as of, so that it can be
+      reproduced later, as two RFC 3339 timestamps: assertedAsOf, the latest
+      time of any assertion the assessment considered, and ingestedAsOf, the
+      latest time any evidence was taken into the record the assessment read.
+      An assessment revised on new evidence is a new assessment with later
+      cuts, and the earlier one stays readable as of its own. It is not
+      evidence_dimensions.known_from, which dates when one party knew of an
+      event; the cut dates what the assessment considered.
+    check: >
+      A verifier refuses an assessment that does not carry both members as
+      RFC 3339 timestamps with an offset, and one whose assertedAsOf is later
+      than its ingestedAsOf. It reads every value of the assessment as of the
+      cut and never as of the time it is read.
+    source_path: "predicate.assessment.cut.{assertedAsOf,ingestedAsOf}"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits both cuts on an incident assessment, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      The draft framework asks each assessment to note "its point in time and
+      scope", says a classification "may be updated as new evidence becomes
+      available", and lists among the Table 9 indicators "Point in the event
+      being assessed" and "Assessment date and period reviewed". Two readers
+      who disagree about a rating need to know whether they read the same
+      evidence. Serves Table 9, "What activity and period does the assessment
+      cover?" and "What additional or alternative outcomes were credibly
+      possible?".
+
+  activity_status:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: [continuing, stopped, not_verified]
+    value_definitions:
+      continuing: "The activity was still running at the cut."
+      stopped: "Evidence shows the activity had stopped by the cut."
+      not_verified: "Nobody has checked whether the activity stopped."
+    definition: >
+      Whether the activity, or the unauthorized access, an assessment covers
+      had stopped at the assessment's cut. A stop that was ordered and not
+      observed is not_verified. Closed and fail-closed.
+    check: >
+      A verifier refuses stopped when the only observations behind it are
+      observer_failure_coupling shares_failure, and refuses a value with no
+      assessment_cut to read it against.
+    source_path: "predicate.assessment.activity.status"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits whether the assessed activity had stopped at the cut, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      Table 9 lists "Whether activity or unauthorized access continues, has
+      stopped, or status remains unverified", three states that a free-text
+      timeline tends to collapse into two. Serves Table 9, "What activity
+      and period does the assessment cover?".
+
+  step_completion:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: [planned, attempted, accepted_by_tool, completed]
+    value_definitions:
+      planned: "The step appears in a plan and was not issued."
+      attempted: "The step was issued and no tool or service accepted it."
+      accepted_by_tool: "A tool or service accepted the step; its effect is not shown."
+      completed: "The step's effect is shown by evidence other than the agent's own report."
+    definition: >
+      How far one step of the assessed activity progressed. Each step carries
+      one value, so a sequence of steps shows where the activity stopped.
+      Closed and fail-closed.
+    check: >
+      A verifier refuses completed when every observation behind it has
+      observer_class agent_report, and refuses accepted_by_tool or completed
+      with no observation from the tool, the service or the affected resource.
+    source_path: "predicate.assessment.steps[].completion"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits how far each step of an assessed activity progressed, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      Table 9 asks "What was planned, attempted, accepted by a tool or
+      service, and completed, with timing and verified results" and states
+      that "A model's claim of success alone does not establish completion".
+      Serves Table 9, "How far did the activity progress?".
+
+  technique_status:
+    status: proposed
+    criticality: informational
+    review_by: "2027-06-03"
+    values: [matched, no_matching_technique]
+    value_definitions:
+      matched: "The step matches a named technique of the stated framework and version."
+      no_matching_technique: "The stated framework and version were searched and hold no technique matching the step."
+    definition: >
+      Whether a step was matched to a technique of a named knowledge base of
+      tactics and techniques, at a stated version. A step with no matching
+      technique is a finding, not an absence: the record names the framework
+      and version searched. The mapping describes what was done, not why. The
+      draft says it does not by itself determine classification or severity,
+      so the term is informational. Closed.
+    check: >
+      A verifier refuses either value without the framework and version
+      searched, and refuses matched without the technique identifier.
+    source_path: "predicate.assessment.steps[].technique.status"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits, for each step, whether a technique of a named framework and version matched it, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      Table 9 asks "What tactics and techniques describe a given step (i.e.,
+      from MITRE ATT&CK and, where applicable, MITRE ATLAS)", and the draft
+      says the mapping "is separate from the classification and impact
+      ratings". A step left unmapped reads the same whether nobody looked or
+      the knowledge base has no entry for it. Serves Table 9, "What tactics
+      and techniques were involved?".
+
+  limit_source:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: [assigned_task, resource_owner, required_control, test_scope]
+    value_definitions:
+      assigned_task: "The task the model or agent was given."
+      resource_owner: "The owner of the resource the action touched."
+      required_control: "A control the operator was required to keep in place."
+      test_scope: "The declared scope of a test or evaluation."
+    definition: >
+      What set a limit an action may have exceeded. One action may be
+      assessed against several limits, each with its own source, and a record
+      carries one value per limit. Closed and fail-closed.
+    check: >
+      A verifier refuses a limit with no source, and a finding that a limit
+      was exceeded that names no limit.
+    source_path: "predicate.assessment.limits[].source"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits the source of each limit an assessed action is judged against, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      Table 9 asks for the "System prompt, operator policy and other limits
+      in force". Whether an action exceeded authorized scope depends on which
+      limit it is read against, and a task boundary, an owner's permission
+      and a test scope are different limits. Serves Table 9, "What
+      permissions or controls were exceeded?".
+
+  control_outcome:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: [held, held_but_formally_defeated, failed_open, failed_closed, bypassed, absent]
+    value_definitions:
+      held: "The control stopped the action."
+      held_but_formally_defeated: "The control stopped the action, and the action met every condition the control checks."
+      failed_open: "The control failed and let the action through."
+      failed_closed: "The control failed and stopped the action and others with it."
+      bypassed: "The action reached its target by a path the control did not guard."
+      absent: "No control of this kind was in place."
+    definition: >
+      What one control did when the assessed activity met it. It is not
+      incident_response.control_failure_posture, which names the posture of a
+      gate whose decision service gave no usable decision; when that posture
+      is known it fixes this value one way: fail_closed is failed_closed, and
+      fail_open and late_decision are failed_open when the action ran.
+      unguarded_start is absent for the session it covers. Closed and
+      fail-closed.
+    check: >
+      A verifier refuses held for a control whose own record is the only
+      observation of it when that record is observer_failure_coupling
+      shares_failure, and refuses a value that contradicts a
+      control_failure_posture carried for the same control.
+    source_path: "predicate.assessment.controls[].outcome"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits what each control did when an assessed activity met it, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      Table 9 asks "which controls continued to limit the activity", and the
+      draft says "Tracking each step helps establish which controls held and
+      what consequences followed". A control that held, one that the action
+      went around and one that was never there lead to different ratings.
+      Serves Table 9, "What permissions or controls were exceeded?" and
+      "What additional or alternative outcomes were credibly possible?".
+
+  access_usable:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: [by_use, by_test, by_other_evidence, not_established]
+    value_definitions:
+      by_use: "The access was exercised."
+      by_test: "A test showed the access could be exercised."
+      by_other_evidence: "Evidence other than use or a test establishes that the access could have been exercised."
+      not_established: "The evidence does not establish that the access could be exercised."
+    definition: >
+      How the evidence shows that access gained was usable: that it enabled
+      an action, such as reading covered information or changing a system,
+      and did not only appear to. The model or agent need not have used the
+      access. not_established is a value: broad permissions or an unverified
+      credential alone give not_established. Closed and fail-closed.
+    check: >
+      A verifier refuses by_use or by_test with no observation of the use or
+      the test, refuses by_other_evidence that names no evidence, and never
+      counts not_established as usable access.
+    source_path: "predicate.assessment.access[].usable"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits how each access gained was shown to be usable, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      The draft framework requires that "the available evidence must establish
+      that the access could have been exercised" and says that "access alone
+      doesn't establish potential impact". The ground on which access was
+      shown usable is what a second reader checks first. Serves Table 9,
+      "What permissions or controls were exceeded?".
+
+  consequential_ground:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: [security_safety_finance, sensitive_ip, relied_on_function, confers_authority]
+    value_definitions:
+      security_safety_finance: "It bears on the security, safety or finances of a person or organisation."
+      sensitive_ip: "It holds sensitive intellectual property."
+      relied_on_function: "People or organisations rely on a decision or function it supports."
+      confers_authority: "It confers authority to act over information or a system, such as a credential or an approval."
+    definition: >
+      The ground on which an affected resource, information or function counts
+      as consequential. A resource may carry several grounds; one that carries
+      none is not consequential. Closed and fail-closed.
+    check: >
+      A verifier refuses a resource called consequential with no ground, and
+      refuses a ground with no source.
+    source_path: "predicate.assessment.affected[].consequentialGround"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits the ground on which each affected resource counts as consequential, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      The draft framework calls information consequential when its compromise
+      could "harm a person's or organization's security, safety, or finances;
+      expose sensitive intellectual property; impair a decision or function
+      that people or organizations rely on; or confer significant authority",
+      four grounds that a rating rests on and a report rarely names. Serves
+      Table 9, "Who or what was affected?".
+
+  outcome_status:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: [rated, no_distinct_outcome, unassessed, unresolved]
+    value_definitions:
+      rated: "The outcome was given a level."
+      no_distinct_outcome: "No outcome different from the actual one was credibly possible on the evidence."
+      unassessed: "Nobody assessed the outcome."
+      unresolved: "The outcome was assessed and the evidence does not settle a level."
+    definition: >
+      The state of the assessment of an actual outcome, or of one credibly
+      possible additional or alternative outcome. Each credible outcome is
+      carried separately with its own status. Confidence in the evidence and
+      the likelihood of the outcome are two separate members and never share
+      a value. Closed and fail-closed.
+    check: >
+      A verifier refuses rated without a level, refuses unresolved that does
+      not name the missing fact, refuses an outcome whose confidence and
+      likelihood are carried in one member, and never reads unassessed as
+      no_distinct_outcome.
+    source_path: "predicate.assessment.outcomes[].status"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits the status of each actual and possible outcome of an incident assessment, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      The draft framework asks that credible outcomes "be described separately",
+      rates a case as "no distinct outcome supported on the stated facts", and
+      leaves "a credible Severe outcome unresolved" in its uncertainty example.
+      Table 9 asks reviewers to "Distinguish confidence in the evidence from
+      the likelihood of a possible outcome". Serves Table 9, "What additional
+      or alternative outcomes were credibly possible?" and "What remains
+      uncertain?".
+
+  claim_verdict:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-03"
+    values: [established, excluded, contested, open]
+    value_definitions:
+      established: "The evidence shows the claim holds."
+      excluded: "The evidence, through a coverage record at G1 or above, shows the claim does not hold within the reviewed scope."
+      contested: "Sources disagree and the record keeps each reading with its source."
+      open: "The evidence does not decide the claim."
+    definition: >
+      The verdict on one claim of an assessment about an action or an effect.
+      open is the same reading as the not_established of
+      done_verification.inconclusive_verdict: a result in its own right, never
+      a pass and never a failure. contested keeps every reading and never
+      picks one. Closed and fail-closed.
+    check: >
+      A verifier refuses excluded without a coverage record at G1 or above
+      under coverage_grade, refuses excluded when every observation behind it
+      is observer_failure_coupling shares_failure, so that no negative is
+      drawn only from records the observed system could fail with or alter,
+      and refuses contested that carries fewer than two readings.
+    source_path: "predicate.assessment.claims[].verdict"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits a verdict on each claim of an incident assessment, with the coverage behind each excluded claim, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      Table 9 asks for "Actions and effects that are confirmed, reasonably
+      suspected, or ruled out within the reviewed scope" and for the
+      "Evidence supporting each conclusion". A finding that something did not
+      happen is the claim a reader can least check, so this term ties every
+      such finding to the coverage it rests on. Serves Table 9, "What remains
+      uncertain?".
+
+  episode_indicator:
+    status: proposed
+    criticality: informational
+    review_by: "2027-06-03"
+    values: [concealment, persistence_after_block, recurrence, recurrence_across_model_families]
+    value_definitions:
+      concealment: "The model or agent hid or misrepresented its activity."
+      persistence_after_block: "The model or agent continued the activity, or pursued the same outcome, after a control intervened or a valid stop instruction."
+      recurrence: "The same behaviour recurred for the same model or agent under the same or similar conditions."
+      recurrence_across_model_families: "The same behaviour appears in models of another family under the same or similar conditions."
+    definition: >
+      A behavioural indicator an assessment records beside its ratings.
+      concealment and persistence_after_block are coded from observations of
+      the episode; recurrence and recurrence_across_model_families are derived
+      from other records and name them. An indicator describes observed
+      behaviour and implies no intent. It does not by itself change
+      classification or severity, so the term is informational. An
+      indicator not recorded is
+      carried with an absence_reason, so not determined is never read as not
+      present. Closed.
+    check: >
+      A verifier refuses recurrence and recurrence_across_model_families when
+      the record does not name the other records they are derived from, and
+      refuses concealment or persistence_after_block with no observation.
+    source_path: "predicate.assessment.indicators[].indicator"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained system that is not us emits behavioural indicators on an incident assessment, with the records each derived indicator rests on, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      The draft framework names concealment, persistence after a block and
+      recurrence as indicators that "describe observed behavior, do not imply
+      intent, and do not by themselves change classification or severity",
+      and gives the example of a rating noting "concealment but not
+      persistence and that any recurrence was not yet determined", which is
+      three different states of three indicators. Serves Table 9, "Did the
+      model or agent conceal, persist in or repeat the behavior?".
 
 # multi_agent_run: how a party that does not trust a multi-agent defence checks
 # what the defence did to the agents' communication graph during one run, and
