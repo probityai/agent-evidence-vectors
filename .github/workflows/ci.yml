@@ -909,10 +909,13 @@ jobs:
           (cd witnessattestor && go vet ./...)
       # The attack comparison in corpusreaders reads fixtures the Python readers write and fails
       # when none were built, so the two steps below that run the Go tests build them first. The
-      # generator uses the standard library only.
+      # generator loads the corpus generators, which need the generators extra.
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          python-version: '3.13'
       - name: build the attack fixtures
         run: |
-          python3 scripts/verify-w42-attack-gen.py "$RUNNER_TEMP/w42-attack"
+          uv run --locked --extra generators python scripts/verify-w42-attack-gen.py "$RUNNER_TEMP/w42-attack"
           echo "AEV_W42_ATTACK=$RUNNER_TEMP/w42-attack" >> "$GITHUB_ENV"
       - name: test (race)
         run: |
