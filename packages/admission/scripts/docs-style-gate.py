@@ -43,6 +43,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -263,20 +265,80 @@ TRAILER_RE = re.compile(
 
 
 # The one trailer a commit message may carry although its key is a mark: the
-# co-author line GitHub writes for its own dependency bot when a bot pull
-# request is squash merged. It names a GitHub service account, not an
-# assistant, and it is matched as the whole line, byte for byte, so a person
-# or an assistant written as a co-author still refuses. Drop only that line.
-BOT_TRAILERS = frozenset(
-    {
-        "Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
-    }
+# co-author line GitHub writes when it squash merges a pull request that has
+# more than one author. Two kinds of account write it: a person, and a bot. It is
+# allowed only as the WHOLE of a line shaped `<key>: <name> <<address>>`, with
+# one space after the colon, one before the angle bracket, no padding, no fold
+# onto another line and no second address, and only when neither the name nor
+# the address, nor any decoded view of either, carries a mark or an assistant's
+# name. Any other line holding the key stays a mark, so a trailer that is
+# folded, padded or missing its address refuses, and so does one beside an
+# allowed line. A name or an address that says `[bot]` or the word bot must be
+# one of the three bots this repository's automation uses, address and all.
+CO_AUTHOR_LINE = re.compile(
+    r"(?i)co-authored-by: (?P<name>[^\s<>\x00](?:[^<>\x00\r\n]*[^\s<>\x00])?)"
+    r" <(?P<address>[^<>\s\x00]+@[^<>\s\x00]+)>"
 )
+BOT_WORD = re.compile(r"(?i)\[bot\]|\bbot\b")
+BOT_ACCOUNTS = {
+    "dependabot[bot]": re.compile(r"49699333\+dependabot\[bot\]@users\.noreply\.github\.com"),
+    "github-actions[bot]": re.compile(r"41898282\+github-actions\[bot\]@users\.noreply\.github\.com"),
+    "probityai-pin-refresh[bot]": re.compile(
+        r"[0-9]+\+probityai-pin-refresh\[bot\]@users\.noreply\.github\.com"
+    ),
+}
+ASSISTANT_NAME = re.compile(r"(?i)claude|anthropic|openai|chatgpt|gpt|copilot|codex|cursor|gemini")
 
 
-def without_bot_trailers(text: str) -> str:
-    """`text` with every line that is exactly a GitHub bot trailer removed."""
-    return "\n".join(line for line in text.splitlines() if line.strip() not in BOT_TRAILERS)
+def decoder():
+    """The repository's one decoder, scripts/_decoding.py, loaded by path."""
+    path = HERE.parent.parent / "scripts" / "_decoding.py"
+    spec = importlib.util.spec_from_file_location("_decoding", path)
+    if spec is None or spec.loader is None or not path.is_file():
+        cannot(f"the decoder is not at {path}")
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except Exception as exc:  # noqa: BLE001 - a decoder that does not load is a broken read
+        cannot(f"the decoder did not load: {exc}")
+    return module
+
+
+def co_author_verdict(line: str) -> bool | None:
+    """None when `line` is not an allowed co-author line, True when it is allowed and clean,
+    False when it has the allowed shape but carries a mark or an assistant's name."""
+    found = CO_AUTHOR_LINE.fullmatch(line)
+    if found is None:
+        return None
+    name, address = found.group("name"), found.group("address")
+    if BOT_WORD.search(name) or BOT_WORD.search(address):
+        account = BOT_ACCOUNTS.get(name)
+        if account is None or not account.fullmatch(address):
+            return None
+    text = f"{name}\n{address}"
+    views = [text] + [view for _, view in decoder().views(text)]
+    for view in views:
+        if marks_in(view) or ASSISTANT_NAME.search(view):
+            return False
+    return True
+
+
+def message_marks(text: str) -> list[str]:
+    """Every mark in a commit message. Whole allowed co-author lines are set aside, and
+    what is left is read in the pieces between them, so no word is formed across a gap."""
+    pieces: list[list[str]] = [[]]
+    hits: list[str] = []
+    for line in text.split("\n"):
+        verdict = co_author_verdict(line)
+        if verdict is None:
+            pieces[-1].append(line)
+        elif verdict is False:
+            hits.append("co-author line carries a mark")
+        else:
+            pieces.append([])
+    for piece in pieces:
+        hits.extend(marks_in("\n".join(piece)))
+    return hits
 
 
 def trailers_in(text: str) -> list[str]:
@@ -345,6 +407,19 @@ def style_findings(name: str, text: str) -> list[tuple[int, str]]:
     return findings
 
 
+def history_objects_shallow_guard() -> None:
+    """Refuse a shallow clone: most of the history, and the range, is not there to read."""
+    try:
+        shallow = subprocess.run(
+            ["git", "rev-parse", "--is-shallow-repository"],
+            cwd=HERE, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        cannot(f"git rev-parse failed: {exc}")
+    if shallow != "false":
+        cannot("this clone is shallow, so most of the history is not here to read")
+
+
 def history_objects() -> list[str]:
     """Every blob in the object database, as an object name.
 
@@ -385,7 +460,62 @@ def check_history() -> int:
     tree alone answers a narrower question than the one that matters, and it
     answers it in the reassuring direction.
     """
-    blobs = history_objects()
+    return check_history_in(full=True)
+
+
+def range_revisions() -> list[str]:
+    """The revision arguments of the commits this change lands, from the one resolver.
+
+    scripts/push-scan-range.py at the repository root decides the range for every
+    guard, so this one reads exactly what the identity scan reads. A resolver that
+    is missing or fails is a broken read, never an empty range.
+    """
+    resolver = HERE.parent.parent / "scripts" / "push-scan-range.py"
+    if not resolver.is_file():
+        cannot(f"the range resolver is not at {resolver}")
+    try:
+        done = subprocess.run([sys.executable, str(resolver)], cwd=HERE, capture_output=True,
+                              text=True, check=False, env=os.environ.copy())
+    except OSError as exc:
+        cannot(f"the range resolver could not run: {exc}")
+    words = done.stdout.split()
+    if done.returncode != 0 or len(words) != 2:
+        cannot(f"the range resolver exited {done.returncode} and printed {words!r}")
+    flag, value = words
+    if flag == "--range":
+        return [value]
+    if flag == "--recent" and value.isdigit():
+        return [f"--max-count={value}", "HEAD"]
+    cannot(f"the range resolver printed {words!r}")
+    return []
+
+
+def range_objects(revisions: list[str]) -> list[str]:
+    """Every blob the commits of the range add."""
+    try:
+        listed = subprocess.run(["git", "rev-list", "--objects", *revisions], cwd=HERE, check=True,
+                                capture_output=True, text=True).stdout
+        names = "".join(f"{line.split()[0]}\n" for line in listed.splitlines() if line.strip())
+        kinds = subprocess.run(["git", "cat-file", "--batch-check=%(objectname) %(objecttype)"],
+                               cwd=HERE, check=True, capture_output=True, text=True,
+                               input=names).stdout
+    except (OSError, subprocess.CalledProcessError) as exc:
+        cannot(f"git could not list the objects of the range: {exc}")
+    return [line.split()[0] for line in kinds.splitlines() if line.endswith(" blob")]
+
+
+def check_history_in(full: bool) -> int:
+    """The history check. FULL reads every blob and every commit of every ref, which a
+    schedule runs. RANGE mode, the check of a change, reads only what the change lands,
+    so another entry's queue ref or an unrelated branch is never read."""
+    decoder()
+    if full:
+        blobs = history_objects()
+        revisions = ["--all"]
+    else:
+        history_objects_shallow_guard()
+        revisions = range_revisions()
+        blobs = range_objects(revisions)
     failures = 0
     for name in blobs:
         try:
@@ -401,22 +531,35 @@ def check_history() -> int:
             print(f"blob {name}: carries an authorship mark somewhere in the object database")
             failures += 1
     try:
-        messages = subprocess.run(
+        reached = int(subprocess.run(
+            ["git", "rev-list", "--count", *revisions], cwd=HERE, check=True,
+            capture_output=True, text=True).stdout.strip())
+        records = subprocess.run(
             # Every commit that touches this package. The package lives in a
             # repository with other areas, whose commits their own gates hold.
-            ["git", "log", "--all", "--format=%H%n%B%n%an %ae%n%cn %ce", "--", "."],
+            ["git", "log", *revisions, "--format=%H%x1f%B%x1f%an %ae%x1f%cn %ce%x1e", "--", "."],
             cwd=HERE,
             check=True,
             capture_output=True,
             text=True,
-        ).stdout
-    except (OSError, subprocess.CalledProcessError) as exc:
+        ).stdout.split("\x1e")
+    except (OSError, subprocess.CalledProcessError, ValueError) as exc:
         cannot(f"git log failed: {exc}")
-    if not messages.strip():
-        cannot("git log returned nothing, which is a broken read")
-    if marks_in(without_bot_trailers(messages)):
-        print("a commit message or an identity carries an authorship mark")
-        failures += 1
+    if reached == 0:
+        cannot("the range reaches no commit, which is a broken read and never a clean one")
+    read = 0
+    for record in records:
+        if not record.strip():
+            continue
+        parts = record.strip("\n").split("\x1f")
+        if len(parts) != 4:
+            cannot("a commit record did not split into message and identities")
+        read += 1
+        if message_marks(parts[1]) or marks_in(f"{parts[2]}\n{parts[3]}"):
+            print(f"commit {parts[0][:12]}: a commit message or an identity carries an authorship mark")
+            failures += 1
+    print(f"docs-style-gate: {'full' if full else 'range'} mode read {read} of {reached} commit(s) "
+          f"that touch this package")
     if failures:
         print(f"\n{failures} finding(s) over {len(blobs)} blob(s)")
         print("Rewriting history is the only fix; deleting the line in a new commit is not.")
@@ -491,15 +634,23 @@ def selftest() -> int:
     # The bot trailer allowance, in both directions: the exact line GitHub
     # writes for its dependency bot passes, and the same key naming a person,
     # an assistant, or the bot with any other address still refuses.
-    bot = next(iter(BOT_TRAILERS))
-    if marks_in(without_bot_trailers(f"chore(deps): bump x\n\n{bot}\n")):
-        cannot("the bot trailer allowance did not pass the bot's own trailer")
-    for other in (f"Co-authored-by: {assistant} <noreply@example.invalid>",
-                  "Co-authored-by: A Person <person@example.invalid>",
-                  "Co-authored-by: dependabot[bot] <someone@example.invalid>",
+    # The co-author rule, in BOTH directions at once. A person and the repository's bots pass
+    # when the line is whole and clean; an assistant, a lookalike bot, a bot with another
+    # address and a line that is folded or padded refuse. The older assertion, that every
+    # person refuses, was the defect: GitHub writes that trailer on a two-author squash.
+    key = "-".join(("Co", "authored", "by"))
+    bot = f"{key}: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"
+    person = f"{key}: A Person <person@example.invalid>"
+    for allowed in (bot, person):
+        if message_marks(f"chore: x\n\n{allowed}\n"):
+            cannot("the co-author rule refused a whole clean line of an allowed account")
+    for other in (f"{key}: {assistant} <noreply@example.invalid>",
+                  f"{key}: dependabot[bot] <someone@example.invalid>",
+                  f"{key}: A Person\n <person@example.invalid>",
+                  f"{person} ",
                   f"{bot} {assistant}"):
-        if not marks_in(without_bot_trailers(f"chore: x\n\n{bot}\n{other}\n")):
-            cannot("the bot trailer allowance passed a co-author line that is not the bot's")
+        if not message_marks(f"chore: x\n\n{bot}\n{person}\n{other}\n"):
+            cannot("the co-author rule passed a line that is not an allowed whole clean line")
     print("selftest: the mark table, the word table, the heading rule and the trailer rule all fire")
     return 0
 
@@ -507,16 +658,21 @@ def selftest() -> int:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--selftest", action="store_true")
-    parser.add_argument("--history", action="store_true")
+    parser.add_argument("--history", action="store_true",
+                        help="read the commits this change lands (range mode)")
+    parser.add_argument("--full", action="store_true",
+                        help="with --history: read every blob and every commit of every ref")
     args = parser.parse_args(argv[1:])
 
+    if args.full and not args.history:
+        cannot("--full only widens --history")
     if args.selftest:
         return selftest()
 
     selftest()
 
     if args.history:
-        return check_history()
+        return check_history_in(full=args.full)
 
     failures = 0
     checked = 0
