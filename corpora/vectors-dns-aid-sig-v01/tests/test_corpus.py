@@ -1340,7 +1340,9 @@ BASE_CLASS = {
     "payload-lone-surrogate": "admitted",
     "payload-noncharacter": "admitted",
     "header-lone-surrogate": "admitted",
-    "member-lone-surrogate": "admitted",
+    # Refused here: the shared strict reader refuses a lone surrogate in the member file's own
+    # text, ahead of the base reader, so this gap is closed below the base reader's logic.
+    "member-lone-surrogate": "refused",
     "header-alg-repeated-in-capitals": "admitted",
     "payload-target-repeated-in-capitals": "admitted",
     "member-target-repeated-in-capitals": "admitted",
