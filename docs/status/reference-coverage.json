@@ -1,7 +1,7 @@
 {
   "verifier": "https://probityai.github.io/probity/verifiers/agent-evidence-verify",
   "checked": 734,
-  "total": 4565,
+  "total": 4886,
   "corpora": [
     {
       "id": "vectors",
@@ -154,6 +154,12 @@
       "disagreements": 0
     },
     {
+      "id": "vectors-authority-epoch-fence",
+      "checked": 0,
+      "total": 49,
+      "disagreements": 0
+    },
+    {
       "id": "vectors-ave-id-resolution",
       "checked": 0,
       "total": 13,
@@ -258,7 +264,7 @@
     {
       "id": "vectors-delegation-lifecycle",
       "checked": 0,
-      "total": 54,
+      "total": 61,
       "disagreements": 0
     },
     {
@@ -271,6 +277,12 @@
       "id": "vectors-dependency-selection",
       "checked": 0,
       "total": 6,
+      "disagreements": 0
+    },
+    {
+      "id": "vectors-destination-narrowed-exchange",
+      "checked": 0,
+      "total": 46,
       "disagreements": 0
     },
     {
@@ -340,9 +352,21 @@
       "disagreements": 0
     },
     {
+      "id": "vectors-holder-bound-credential",
+      "checked": 0,
+      "total": 35,
+      "disagreements": 0
+    },
+    {
       "id": "vectors-htx-cases",
       "checked": 0,
       "total": 12,
+      "disagreements": 0
+    },
+    {
+      "id": "vectors-identity-assurance",
+      "checked": 0,
+      "total": 44,
       "disagreements": 0
     },
     {
@@ -505,6 +529,12 @@
       "id": "vectors-restart-records",
       "checked": 0,
       "total": 57,
+      "disagreements": 0
+    },
+    {
+      "id": "vectors-revocation-fence",
+      "checked": 0,
+      "total": 140,
       "disagreements": 0
     },
     {
