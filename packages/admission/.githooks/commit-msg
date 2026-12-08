@@ -755,11 +755,11 @@ SELFTEST_CASES: list[tuple[str, str | None]] = [
     ("fix(api): add batch endpoint \U0001f680", "non-ASCII"),
     # Rule 3: AI attribution.
     (
-        "fix(api): add batch endpoint\n\nCo-Authored-By: Claude <noreply@anthropic.com>",
+        "fix(api): add batch endpoint\n\nCo-Authored-By: Claude <noreply@anthropic.com>",  # host-gate-mail-fixture
         "AI attribution",
     ),
     (
-        "fix(api): add batch endpoint\n\nGenerated with [Claude Code](https://x)",
+        "fix(api): add batch endpoint\n\nGenerated with [Claude Code](https://example.invalid)",
         "AI attribution",
     ),
     (

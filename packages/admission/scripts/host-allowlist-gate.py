@@ -151,10 +151,32 @@ SKIP = {
     # it can only do by containing them. Each is a file whose subject IS the
     # thing this gate looks for, so checking it here measures the instrument and
     # never the prose. Ordinary files stay checked, which is the point.
-    ".githooks/commit-msg",
     "scripts/pre-push-identity-scan.py",
     "scripts/pre-push-identity-scan-test.py",
 }
+
+# THE PER-LINE MARKER. The commit-message hook proves its refusals with example
+# messages, and one of them names an organisational mail address, which this gate
+# exists to refuse. A whole-file skip blanked the hook's other lines to save that one
+# line, so the file is read now and the one line carries a marker instead. The
+# marker is a bound and never a bypass: it is honoured in ONE named file, exactly
+# MARKER_COUNT times, only for the mail-address rule (a host or a local path on a
+# marked line still refuses), a marker in any other file is refused, a different
+# count in the named file is refused, and every run that reads the file prints the
+# count it honoured.
+MARKER = "host-gate-mail-fixture"
+MARKER_FILE = ".githooks/commit-msg"
+MARKER_COUNT = 1
+
+# `user@host:path`, the way git writes an SSH remote, is not a mail address: the
+# user part must not be read as a mailbox. Its HOST is judged like any other host,
+# so a remote to a host that is not allowed still refuses, as a host. Only this
+# exact shape is set aside for the mail rule; a space around the colon, or a colon
+# followed by anything but a path character, leaves a mail address.
+SSH_REMOTE_RE = re.compile(
+    r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?P<host>[A-Za-z0-9.-]+\.[A-Za-z]{2,}):"
+    r"(?=[A-Za-z0-9._~/-])"
+)
 
 # A citation file carries the author's address because the format requires one,
 # and a repository with no contact is worse than one with a personal address. So
@@ -251,6 +273,8 @@ def main(argv: list[str]) -> int:
     reserved_hosts: Counter[str] = Counter()
     reserved_mail: Counter[str] = Counter()
     scanned = 0
+    marked_lines: Counter[str] = Counter()
+    read_names: set[str] = set()
 
     for name in tracked_files():
         if name in SKIP or Path(name).suffix.lower() in BINARYISH_SUFFIXES:
@@ -261,10 +285,17 @@ def main(argv: list[str]) -> int:
         except (OSError, UnicodeDecodeError):
             continue
         scanned += 1
+        read_names.add(name)
         for lineno, line in enumerate(text.splitlines(), start=1):
             stripped = NOT_A_HOST.sub(" ", line)
             hosts = {m.group(1).replace("\\", "").split(":")[0].lower() for m in URL_RE.finditer(line)}
             hosts |= {m.group(1).lower() for m in BARE_HOST_RE.finditer(stripped)}
+            hosts |= {m.group("host").lower() for m in SSH_REMOTE_RE.finditer(line)}
+            marked = MARKER in line
+            if marked:
+                marked_lines[name] += 1
+                if name != MARKER_FILE:
+                    problems.append(f"{name}:{lineno}: the marker is honoured in {MARKER_FILE} only")
             for host in hosts:
                 seen[host] += 1
                 if host in ALLOWED_HOSTS:
@@ -273,8 +304,10 @@ def main(argv: list[str]) -> int:
                     reserved_hosts[host] += 1
                     continue
                 problems.append(f"{name}:{lineno}: host {host!r} is not allowed: {line.strip()}")
-            for m in MAIL_RE.finditer(line):
+            for m in MAIL_RE.finditer(SSH_REMOTE_RE.sub(" ", line)):
                 address = m.group(0)
+                if marked and name == MARKER_FILE:
+                    continue
                 domain = address.rsplit("@", 1)[1].lower()
                 if name in MAIL_ALLOWED_IN and domain in MAIL_ALLOWED_DOMAINS:
                     continue
@@ -289,6 +322,13 @@ def main(argv: list[str]) -> int:
                 problems.append(f"{name}:{lineno}: mail address {address!r}: {line.strip()}")
             if LOCAL_PATH_RE.search(line):
                 problems.append(f"{name}:{lineno}: local filesystem path: {line.strip()}")
+
+    if MARKER_FILE in read_names:
+        honoured = marked_lines[MARKER_FILE]
+        print(f"host-allowlist-gate: per-line marker: {honoured} marked line(s) in {MARKER_FILE} "
+              f"(pinned: {MARKER_COUNT})")
+        if honoured != MARKER_COUNT:
+            problems.append(f"{MARKER_FILE}: {honoured} marked line(s), the pinned count is {MARKER_COUNT}")
 
     if args.list:
         for host, count in sorted(seen.items(), key=lambda kv: (-kv[1], kv[0])):
