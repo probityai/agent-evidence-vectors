@@ -229,3 +229,17 @@ def _lenient_calls(source: Path) -> list[str]:
 def test_no_reader_parses_with_the_lenient_json_module() -> None:
     found = [site for source in _module_sources() for site in _lenient_calls(source)]
     assert found == [], "\n".join(found)
+
+
+def test_an_integer_literal_that_overflows_a_double_is_refused() -> None:
+    """An integer literal no double holds is Infinity to JSON.parse, to a Go decode into any
+    and to every double reader: the Infinity literal under another spelling. The length is
+    checked before int() runs, so the refusal does not depend on the interpreter's digit
+    limit (PYTHONINTMAXSTRDIGITS)."""
+    for literal in ("1" + "0" * 400, "-1" + "0" * 400, "2" + "0" * 308, "1" + "0" * 4400):
+        for text in (literal, '{"a": ' + literal + "}", "[1, " + literal + "]"):
+            with pytest.raises(strictjson.NotStrictJson):
+                strictjson.loads(text)
+    assert strictjson.loads("1" + "0" * 308) == 10**308
+    assert strictjson.loads("-1" + "0" * 308) == -(10**308)
+    assert strictjson.loads("[9007199254740993]") == [9007199254740993]
