@@ -316,7 +316,7 @@ def _command(tmp_path: Path, line: str, failures: int) -> list[str]:
 
 def _waits(monkeypatch: pytest.MonkeyPatch) -> list[float]:
     waits: list[float] = []
-    monkeypatch.setattr(rerun.time, "sleep", waits.append)
+    monkeypatch.setattr(rerun, "pause", waits.append)
     return waits
 
 

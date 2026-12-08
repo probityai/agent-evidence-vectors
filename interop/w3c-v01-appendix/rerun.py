@@ -62,6 +62,8 @@ def sha256_file(path: Path) -> str:
 
 #: Waits before each further attempt of a command or fetch whose transport failed.
 TRANSPORT_WAITS_S = (5.0, 15.0, 45.0, 90.0)
+#: The wait between attempts; its own name, so a test replaces it without replacing time.sleep.
+pause = time.sleep
 #: What uv, git, cargo, go and Python print when a server was not reached or answered "not now".
 #: Main CI run 48148921681 lost two rows to a name that did not resolve on a macOS runner.
 TRANSPORT_FAILURE = re.compile("|".join((
@@ -100,7 +102,7 @@ def retry_transport(attempt: Callable[[], int], log: Path, captured: Path | None
             return code
         with log.open("a", encoding="utf-8") as handle:
             handle.write(f"[transport failure: {found.group(0)}; again in {wait:g} s]\n")
-        time.sleep(wait)
+        pause(wait)
     return attempt()
 
 
