@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -147,6 +148,64 @@ func TestCorpusModeRefusesADirectoryWithNoManifest(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), "no MANIFEST.json") {
 		t.Errorf("the refusal does not say what is missing: %s", stderr.String())
+	}
+}
+
+// Both DNS-AID corpora are judged by the same harness a third party runs: exit 0 with the
+// manifest's own counts, and exit 1 naming the member when one member file changes.
+func TestCorpusModeJudgesBothDNSAidCorporaAsTheirManifestsDeclare(t *testing.T) {
+	for _, name := range []string{"vectors-dns-aid-sig-v01", "vectors-dns-aid-rrset-v01"} {
+		t.Run(name, func(t *testing.T) {
+			corpus := filepath.Join(t.TempDir(), name)
+			copyForCLI(t, filepath.Join("../../corpora", name), corpus)
+			raw, err := os.ReadFile(filepath.Join(corpus, "MANIFEST.json")) // #nosec G304 -- the test's own copy
+			if err != nil {
+				t.Fatal(err)
+			}
+			var manifest struct {
+				Counts  map[string]int `json:"counts"`
+				Vectors []struct {
+					ID   string `json:"id"`
+					File string `json:"file"`
+				} `json:"vectors"`
+			}
+			if err := json.Unmarshal(raw, &manifest); err != nil {
+				t.Fatal(err)
+			}
+			total := manifest.Counts["accept"] + manifest.Counts["reject"]
+			if total != len(manifest.Vectors) || manifest.Counts["accept"] == 0 || manifest.Counts["reject"] == 0 {
+				t.Fatalf("counts %v do not cover the %d members", manifest.Counts, len(manifest.Vectors))
+			}
+			var stdout, stderr bytes.Buffer
+			if code := run([]string{corpus}, &stdout, &stderr); code != 0 {
+				t.Fatalf("exit %d on %s; stdout: %s stderr: %s", code, name, stdout.String(), stderr.String())
+			}
+			for _, want := range []string{
+				"members: " + strconv.Itoa(total),
+				"accept: " + strconv.Itoa(manifest.Counts["accept"]),
+				"reject: " + strconv.Itoa(manifest.Counts["reject"]),
+			} {
+				if !strings.Contains(stdout.String(), want) {
+					t.Errorf("the report does not carry %q:\n%s", want, stdout.String())
+				}
+			}
+			member := manifest.Vectors[len(manifest.Vectors)-1]
+			path := filepath.Join(corpus, member.File)
+			body, err := os.ReadFile(path) // #nosec G304 -- the test's own copy
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, append(body, ' '), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			stdout.Reset()
+			if code := run([]string{corpus}, &stdout, &stderr); code != 1 {
+				t.Fatalf("a changed member file exited %d, not 1", code)
+			}
+			if !strings.Contains(stdout.String(), "FAIL "+member.ID) {
+				t.Errorf("the report does not name %s:\n%s", member.ID, stdout.String())
+			}
+		})
 	}
 }
 

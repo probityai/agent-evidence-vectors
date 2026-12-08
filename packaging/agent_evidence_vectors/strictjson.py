@@ -6,7 +6,12 @@ Python's ``json`` module reads three things a JSON text may not carry and keeps 
   A reader that compares ``amount > cap`` gets ``False`` for ``NaN``, so a record whose amount
   is ``NaN`` passes every cap a policy states.
 * A finite literal too large for a double, such as ``1e999``, which ``float`` turns into
-  ``inf``: the same value as ``Infinity`` under a spelling no constant hook sees.
+  ``inf``: the same value as ``Infinity`` under a spelling no constant hook sees. An integer
+  literal no double holds (``1`` and 400 zeros) reads as that same infinity to ``JSON.parse`` and
+  to every double reader, while ``int`` keeps it exact: :func:`refuse_overflowing_int` is the
+  ``parse_int`` hook that refuses it, and it checks the length before ``int`` runs, so the
+  refusal does not depend on the interpreter's digit limit. :func:`loads` with no hook reads
+  an integer by rule D2 below.
 * An object that repeats a member. ``json`` keeps the last one; a reader in another language
   may keep the first, and a signature covers the bytes, so the record one reader verified is
   not the record another reader judged.
@@ -53,8 +58,11 @@ __all__ = [
     "loads",
     "loads_record",
     "nesting_depth",
+    "not_scalar_text",
     "refuse_constant",
+    "refuse_overflowing_int",
     "refuse_repeated",
+    "scalar_text_throughout",
 ]
 
 #: The longest integer token the double profile reads (JSON-NUMBERS.md rule D2). It is the
@@ -141,6 +149,79 @@ def _refuse_lone_surrogates(value: Any) -> None:
             stack.extend(item)
 
 
+#: The deepest nesting of arrays and objects a text may carry. The json module's C scanner
+#: refuses deep text at a depth that depends on the interpreter (3.11 counts it against the
+#: recursion limit, 1000; 3.14 parses 100000 levels), so one text read two ways by two
+#: interpreters; every interpreter refuses past this bound instead, before parsing.
+MAX_DEPTH = 500
+
+
+def too_deep(text: str, limit: int = MAX_DEPTH) -> bool:
+    """True when the text nests arrays and objects deeper than limit (strings are skipped)."""
+    depth, in_string, escaped = 0, False, False
+    for ch in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch in "[{":
+            depth += 1
+            if depth > limit:
+                return True
+        elif ch in "]}":
+            depth -= 1
+    return False
+
+
+#: The most decimal digits an integer literal below the largest double (about 1.8e308) has.
+DOUBLE_DIGITS = 309
+
+
+def refuse_overflowing_int(literal: str) -> int:
+    """A ``parse_int`` hook: an integer literal no double holds is refused. The digit count is
+    read before ``int`` runs, so a 5000-digit literal is this refusal and not the interpreter's
+    digit-limit ValueError, whatever PYTHONINTMAXSTRDIGITS says."""
+    if len(literal.lstrip("-")) > DOUBLE_DIGITS:
+        raise _refused(f"integer of {len(literal.lstrip('-'))} digits overflows a double")
+    value = int(literal)
+    try:
+        float(value)
+    except OverflowError:
+        raise _refused(f"integer {literal} overflows a double") from None
+    return value
+
+
+def not_scalar_text(text: str) -> bool:
+    """RFC 7493 section 2.1: a surrogate or a noncharacter code point is not I-JSON text."""
+    return any(
+        0xD800 <= (o := ord(ch)) <= 0xDFFF or 0xFDD0 <= o <= 0xFDEF or (o & 0xFFFE) == 0xFFFE
+        for ch in text
+    )
+
+
+def scalar_text_throughout(value: Any) -> bool:
+    """Every member name and every string in a parsed value is I-JSON text. ``json`` turns a lone
+    surrogate escape into a lone surrogate, which Go's encoding/json reads as U+FFFD, so two
+    names that differ only there are two names here and one name twice there."""
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            if any(not_scalar_text(k) for k in item):
+                return False
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+        elif isinstance(item, str) and not_scalar_text(item):
+            return False
+    return True
+
+
 def _text(data: str | bytes | bytearray) -> str:
     if isinstance(data, str):
         return data
@@ -153,6 +234,9 @@ def loads(data: str | bytes | bytearray, *, parse_float: Any = None, parse_int: 
     ``parse_float`` and ``parse_int`` pass through for readers that keep a number's token
     (the token profile of ``corpusreaders/JSON-NUMBERS.md``); without them a number is read by
     the double profile. The constant and repeated-member refusals cannot be turned off.
+    A reader that wants a double reader's bound on an integer passes
+    ``parse_int=refuse_overflowing_int``; one that wants I-JSON text checks the result with
+    :func:`scalar_text_throughout`.
     """
     try:
         value = json.loads(
