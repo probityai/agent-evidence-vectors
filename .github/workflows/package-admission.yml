@@ -63,6 +63,10 @@ jobs:
           fetch-depth: 0
       - name: every referenced host is on the allowlist
         run: python3 scripts/host-allowlist-gate.py --list
+      - name: the co-author rule and both history modes hold in both directions
+        run: python3 scripts/docs-style-gate-test.py
+      - name: the host gate's marker is bounded and an SSH remote is judged as a host
+        run: python3 scripts/host-allowlist-gate-test.py
       - name: no prose carries an authorship mark or a banned form
         run: python3 scripts/docs-style-gate.py
       - name: no commit that any ref reaches carries an authorship mark

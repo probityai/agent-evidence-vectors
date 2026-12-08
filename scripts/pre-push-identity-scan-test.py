@@ -62,7 +62,9 @@ import hashlib
 import importlib.util
 import json
 import os
+import posixpath
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -946,6 +948,608 @@ def _line_break_cases() -> tuple[int, list[str]]:
     return ran, bad
 
 
+# ---------------------------------------------------------------------------
+# ONE SCANNER FOR THE WHOLE REPOSITORY.
+#
+# The identity scan, the content scan and the push-range resolver used to exist
+# three times: here, and under packages/vocabulary and packages/admission. The
+# copies drifted in both directions (one lacked the decoder fix, one lacked the
+# pull-request arm of the resolver, one exempted any merge named like an import),
+# so a push passed one and failed another for no reason a reader could name. They
+# are one set of files now, and the cases below attack that single owner. Each
+# runs over EVERY scanner the tree holds, so a copy that comes back is judged by
+# the same cases as the owner and refused by the no-copy case.
+# ---------------------------------------------------------------------------
+TOP = HERE.parent
+GIT_ENV = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
+CLASS_NAMES = (
+    "pre-push-identity-scan",
+    "pre-push-identity-scan-test",
+    "forbidden-word-scan",
+    "push-scan-range",
+    "history-identity-audit",
+)
+RESOLVER = HERE / "push-scan-range.py"
+
+
+def _scanners() -> list[Path]:
+    """The root scanner and every package copy of it the tree still holds."""
+    return [SCANNER, *sorted(TOP.glob("packages/*/scripts/pre-push-identity-scan.py"))]
+
+
+def _label(scanner: Path) -> str:
+    return "root scanner" if scanner == SCANNER else f"copy under {scanner.relative_to(TOP).parts[1]}"
+
+
+def _git_out(repo: Path, *args: str) -> str:
+    done = subprocess.run(["git", *args], cwd=repo, env=GIT_ENV, check=True,
+                          capture_output=True, text=True)
+    return done.stdout.strip()
+
+
+def _new_repo(raw: str, name: str = "repo") -> Path:
+    repo = Path(raw) / name
+    repo.mkdir()
+    _git_out(repo, "init", "-q", "-b", "main")
+    _git_out(repo, "config", "user.email", "scan-test@invalid")
+    _git_out(repo, "config", "user.name", "Scan Test")
+    _git_out(repo, "config", "commit.gpgsign", "false")
+    return repo
+
+
+def _commit(repo: Path, files: dict[str, str | bytes], message: str) -> str:
+    for name, body in files.items():
+        target = repo / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(body, bytes):
+            target.write_bytes(body)
+        else:
+            target.write_text(body, encoding="utf-8")
+    _git_out(repo, "add", "-A")
+    _git_out(repo, "commit", "-q", "--allow-empty", "-m", message)
+    return _git_out(repo, "rev-parse", "HEAD")
+
+
+def _run(scanner: Path, repo: Path, *args: str, env: dict[str, str] | None = None,
+         timeout: int = 600) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, str(scanner), *args], cwd=repo, env=env or GIT_ENV,
+                          capture_output=True, text=True, timeout=timeout, check=False)
+
+
+def _one_commit(scanner: Path, files: dict[str, str | bytes], message: str = "add a fixture",
+                ) -> subprocess.CompletedProcess[str]:
+    """The scanner over one commit of a throwaway repository."""
+    with tempfile.TemporaryDirectory() as raw:
+        repo = _new_repo(raw)
+        _commit(repo, {"base.txt": "base\n"}, "add a base commit")
+        _commit(repo, files, message)
+        return _run(scanner, repo, "--range", "HEAD~1..HEAD")
+
+
+def _expect(bad: list[str], scanner: Path, what: str, done: subprocess.CompletedProcess[str],
+            wanted: int) -> None:
+    where = f"{what} ({_label(scanner)})"
+    if done.returncode == wanted:
+        print(f"ok   attack     {where}")
+    else:
+        bad.append(f"{where}: exit {done.returncode}, expected {wanted}: {done.stderr.strip()[-200:]}")
+
+
+def _forms(text: str) -> list[tuple[str, str]]:
+    """The same text in every carrier a decoder is asked to read."""
+    raw = text.encode("utf-8")
+    standard = base64.b64encode(raw).decode("ascii")
+    return [
+        ("plain", text),
+        ("upper-case", text.upper()),
+        ("base64", standard),
+        ("base64 unpadded", standard.rstrip("=")),
+        ("base64 url-safe", base64.urlsafe_b64encode(raw).decode("ascii")),
+        ("base64 of upper case", base64.b64encode(text.upper().encode("utf-8")).decode("ascii")),
+        ("hex", raw.hex()),
+        ("upper-case hex", raw.hex().upper()),
+        ("percent-encoding", "".join(f"%{byte:02x}" for byte in raw)),
+        ("base64 nested twice", base64.b64encode(standard.encode("ascii")).decode("ascii")),
+        ("hex of base64", standard.encode("ascii").hex()),
+    ]
+
+
+def encoded_identity_forms_are_each_refused_by_the_one_scanner() -> tuple[int, list[str]]:
+    """Every encoding of the website host is refused, in a line, a message and a payload."""
+    bad: list[str] = []
+    ran = 0
+    for scanner in _scanners():
+        for name, form in _forms(f"see {SITE} for more"):
+            for where, files, message in (
+                ("an added line", {"fixture.json": json.dumps({"note": form}) + "\n"},
+                 "add a fixture"),
+                ("a commit message", {"fixture.txt": "harmless\n"}, f"add a fixture\n\nnote: {form}"),
+            ):
+                ran += 1
+                _expect(bad, scanner, f"{name} in {where}", _one_commit(scanner, files, message), 1)
+        for name, payload in (("an envelope payload", _envelope(_statement(FORBIDDEN_URI.upper()))),
+                              ("a nested bundle", _bundle(_envelope(_statement(FORBIDDEN_URI))))):
+            ran += 1
+            _expect(bad, scanner, name, _one_commit(scanner, {"statement.json": payload + "\n"}), 1)
+    return ran, bad
+
+
+SEPARATORS = (" ", "\t", "\x00", "\x0b", "\x0c", "\r", " ", " ", "​", "﻿")
+
+
+def permit_shapes_with_whitespace_and_separator_variants_stay_refused() -> tuple[int, list[str]]:
+    """The owner permit blanks one shape; a separator around it hides nothing beside it."""
+    bad: list[str] = []
+    ran = 0
+    path = f"{OWNER}/agent-evidence-vectors"
+    for scanner in _scanners():
+        for sep in SEPARATORS:
+            shown = f"U+{ord(sep):04X}"
+            for what, line, wanted in (
+                (f"the host after a permitted path, {shown} between", f"{path}{sep}{SITE}", 1),
+                (f"the host before a permitted path, {shown} between", f"{SITE}{sep}{path}", 1),
+                (f"the host inside the permitted path, {shown} after the owner",
+                 f"{OWNER}{sep}/agent-evidence-vectors {SITE}", 1),
+                (f"a permitted path with a trailing {shown}", f"{path}{sep}", 0),
+            ):
+                ran += 1
+                done = _one_commit(scanner, {"fixture.txt": line + "\n"})
+                _expect(bad, scanner, what, done, wanted)
+    return ran, bad
+
+
+def _json_pair(first: str, second: str, key: str = "k") -> str:
+    """A JSON object holding `key` twice, as text, in the order given."""
+    return "{" + f'"{key}": {json.dumps(first)}, "{key}": {json.dumps(second)}' + "}"
+
+
+def duplicate_json_keys_are_each_read_in_either_order() -> tuple[int, list[str]]:
+    """A repeated JSON key hides nothing: the parser keeps only one of the two values."""
+    bad: list[str] = []
+    ran = 0
+    host = base64.b64encode(SITE.encode("utf-8")).decode("ascii")
+    clean = base64.b64encode(b"a harmless sentence of text").decode("ascii")
+    payloads = {
+        "host first": _json_pair(host, clean),
+        "host second": _json_pair(clean, host),
+        "host in the first of two nested objects":
+            "{" + f'"a": {_json_pair(host, clean)}, "a": {_json_pair(clean, clean)}' + "}",
+        "host in the last of two nested objects":
+            "{" + f'"a": {_json_pair(clean, clean)}, "a": {_json_pair(clean, host)}' + "}",
+    }
+    for scanner in _scanners():
+        for what, document in payloads.items():
+            ran += 1
+            _expect(bad, scanner, f"duplicate keys, {what}",
+                    _one_commit(scanner, {"fixture.json": document + "\n"}), 1)
+            ran += 1
+            wrapped = json.dumps({"payload": base64.b64encode(document.encode()).decode()})
+            _expect(bad, scanner, f"duplicate keys inside a base64 payload, {what}",
+                    _one_commit(scanner, {"fixture.json": wrapped + "\n"}), 1)
+        ran += 1
+        _expect(bad, scanner, "duplicate keys with two harmless values",
+                _one_commit(scanner, {"fixture.json": _json_pair(clean, clean) + "\n"}), 0)
+    return ran, bad
+
+
+def deep_nesting_and_a_million_character_line_finish_within_the_bound() -> tuple[int, list[str]]:
+    """Hostile sizes finish inside a stated time and never raise."""
+    bad: list[str] = []
+    ran = 0
+    host = base64.b64encode(SITE.encode("utf-8")).decode("ascii")
+    cases = (
+        ("a document nested 100000 levels deep holding the host",
+         "[" * 100_000 + json.dumps(host) + "]" * 100_000, 1, 120),
+        ("a line of one million characters", "x" * (1 << 20), 0, 120),
+        ("a million equal windows", "ab" * 500_000, 0, 120),
+        ("a million-character line ending in the host", "x" * (1 << 20) + SITE, 1, 120),
+    )
+    for scanner in _scanners():
+        for what, line, wanted, bound in cases:
+            ran += 1
+            started = time.monotonic()
+            done = _one_commit(scanner, {"fixture.json": line + "\n"})
+            elapsed = time.monotonic() - started
+            if elapsed > bound:
+                bad.append(f"{what} ({_label(scanner)}): {elapsed:.0f}s, over the {bound}s bound")
+            else:
+                _expect(bad, scanner, f"{what}, {elapsed:.0f}s", done, wanted)
+        # A push of many commits: each adds one line, and the last adds the host.
+        ran += 1
+        started = time.monotonic()
+        with tempfile.TemporaryDirectory() as raw:
+            repo = _new_repo(raw)
+            _commit(repo, {"log.txt": "base\n"}, "add a base commit")
+            for number in range(200):
+                _commit(repo, {"log.txt": f"base\nline {number}\n"}, f"add line {number}")
+            _commit(repo, {"log.txt": f"base\nsee {SITE}\n"}, "add the last line")
+            done = _run(scanner, repo, "--range", "HEAD~201..HEAD")
+        elapsed = time.monotonic() - started
+        if elapsed > 300:
+            bad.append(f"a push of 201 commits ({_label(scanner)}): {elapsed:.0f}s, over 300s")
+        else:
+            _expect(bad, scanner, f"a push of 201 commits, {elapsed:.0f}s", done, 1)
+    return ran, bad
+
+
+def _shim(raw: Path, body: str) -> dict[str, str]:
+    """An environment whose `git` runs `body` for a diff read and the real git otherwise."""
+    real = shutil.which("git")
+    assert real is not None
+    folder = raw / "shim"
+    folder.mkdir()
+    program = folder / "git"
+    program.write_text(f'#!/bin/sh\ncase " $* " in\n  *" log "*" -p "*) {body} ;;\nesac\n'
+                       f'exec {real} "$@"\n', encoding="utf-8")
+    program.chmod(0o755)
+    return {**GIT_ENV, "PATH": f"{folder}{os.pathsep}{os.environ.get('PATH', '')}"}
+
+
+def git_failing_mid_range_exits_two_never_zero() -> tuple[int, list[str]]:
+    """A read of git that dies, is killed or cannot start is exit 2: never clean, never a hit."""
+    bad: list[str] = []
+    ran = 0
+    for scanner in _scanners():
+        with tempfile.TemporaryDirectory() as raw:
+            repo = _new_repo(raw)
+            _commit(repo, {"base.txt": "base\n"}, "add a base commit")
+            _commit(repo, {"fixture.txt": "harmless\n"}, "add a fixture")
+            empty = Path(raw) / "no-git"
+            empty.mkdir()
+            runs = (
+                ("the diff read exits 128 in the middle of the range",
+                 _run(scanner, repo, "--range", "HEAD~1..HEAD",
+                      env=_shim(Path(raw), "echo 'fatal: simulated' >&2; exit 128"))),
+                ("the diff read is killed", _run(scanner, repo, "--range", "HEAD~1..HEAD",
+                                                 env=_shim(Path(raw), "kill -9 $$"))),
+                ("git is absent", _run(scanner, repo, "--range", "HEAD~1..HEAD",
+                                       env={**GIT_ENV, "PATH": str(empty)})),
+                ("the range names a revision this clone does not hold",
+                 _run(scanner, repo, "--range", f"{'0' * 39}1..HEAD")),
+            )
+            for what, done in runs:
+                ran += 1
+                _expect(bad, scanner, what, done, 2)
+    return ran, bad
+
+
+def a_missing_or_malformed_sidecar_exits_two() -> tuple[int, list[str]]:
+    """Every rule file and the decoder, absent or broken, stops the scan with exit 2."""
+    bad: list[str] = []
+    ran = 0
+    words = TOP / ".githooks" / "commit-msg.forbidden-words"
+    permits = TOP / ".githooks" / "commit-msg.permitted-paths"
+    real = words.read_text(encoding="utf-8")
+    digest = next(line for line in real.splitlines() if line and not line.startswith("#"))
+    decoder_text = DECODER.read_text(encoding="utf-8")
+    breakages: dict[str, Callable[[Path], None]] = {
+        "the word sidecar is missing": lambda tree: (tree / ".githooks" / words.name).unlink(),
+        "the word sidecar is empty": lambda tree: (tree / ".githooks" / words.name).write_text(""),
+        "a digest line has no label separator": lambda tree: (tree / ".githooks" / words.name
+            ).write_text(real + digest.split("\t")[0] + "\n"),
+        "a digest is not sha-256 hex": lambda tree: (tree / ".githooks" / words.name
+            ).write_text(real + "nothex\tlabel\n"),
+        "a lengths line is malformed": lambda tree: (tree / ".githooks" / words.name
+            ).write_text(real + "# lengths-i: 3,x\n"),
+        "the permit sidecar is missing": lambda tree: (tree / ".githooks" / permits.name).unlink(),
+        "the permit sidecar carries no permit": lambda tree: (tree / ".githooks" / permits.name
+            ).write_text("# nothing\n"),
+        "a permit line has three fields": lambda tree: (tree / ".githooks" / permits.name
+            ).write_text("61\tx\ty\n"),
+        "a permit pattern does not compile": lambda tree: (tree / ".githooks" / permits.name
+            ).write_text("61\t(\n"),
+        "the decoder file is missing": lambda tree: (tree / "scripts" / "_decoding.py").unlink(),
+        "the decoder raises when it is called": lambda tree: (tree / "scripts" / "_decoding.py"
+            ).write_text(decoder_text + "\n\ndef views(*args, **kwargs):\n    raise RuntimeError('x')\n"),
+    }
+    for what, break_it in breakages.items():
+        with tempfile.TemporaryDirectory() as raw:
+            tree = Path(raw) / "tree"
+            (tree / "scripts").mkdir(parents=True)
+            (tree / ".githooks").mkdir()
+            shutil.copy(SCANNER, tree / "scripts" / SCANNER.name)
+            shutil.copy(DECODER, tree / "scripts" / DECODER.name)
+            shutil.copy(words, tree / ".githooks" / words.name)
+            shutil.copy(permits, tree / ".githooks" / permits.name)
+            break_it(tree)
+            repo = _new_repo(raw, "work")
+            _commit(repo, {"base.txt": "base\n"}, "add a base commit")
+            _commit(repo, {"fixture.json": json.dumps({"note": "a" * 40}) + "\n"}, "add a fixture")
+            ran += 1
+            _expect(bad, SCANNER, what,
+                    _run(tree / "scripts" / SCANNER.name, repo, "--range", "HEAD~1..HEAD"), 2)
+    return ran, bad
+
+
+def _tracked(*patterns: str) -> list[str]:
+    done = subprocess.run(["git", "ls-files", "-z", "--", *patterns], cwd=TOP, capture_output=True,
+                          check=False)
+    if done.returncode != 0:
+        raise SystemExit(f"git ls-files failed: {done.stderr.decode('utf-8', 'replace')}")
+    return [name for name in done.stdout.decode("utf-8").split("\0") if name]
+
+
+SCANNER_REFERENCE = re.compile(
+    r"(?<![\w.-])((?:\.{1,2}/|[\w.-]+/)*)(" + "|".join(CLASS_NAMES) + r")\.py"
+)
+
+
+def _workflow_references(text: str) -> list[tuple[str, str]]:
+    """Every (working directory, scanner path as written) a workflow's run text names.
+
+    The directory is the step's own `working-directory`, else its job's, else the
+    file's `defaults`. A step is read as the text between two list items that open
+    a step, so a reference is judged from the directory its command runs in.
+    """
+    file_default = re.search(r"(?m)^defaults:\s*\n\s+run:\s*\n\s+working-directory:\s*(\S+)", text)
+    found: list[tuple[str, str]] = []
+    jobs = re.split(r"(?m)^  (?=[A-Za-z0-9_-]+:\s*$)", text.split("\njobs:", 1)[-1])
+    for job in jobs:
+        head, _, body = job.partition("steps:")
+        job_default = re.search(r"working-directory:\s*(\S+)", head)
+        default = (job_default or file_default).group(1) if (job_default or file_default) else "."
+        for step in re.split(r"(?m)^\s*- (?=(?:name|uses|run|id|if|env|with|shell|working-directory):)",
+                             body):
+            own = re.search(r"(?m)^\s*(?:- )?working-directory:\s*(\S+)", step)
+            directory = own.group(1) if own else default
+            for match in SCANNER_REFERENCE.finditer(step):
+                found.append((directory, match.group(0)))
+    return found
+
+
+def no_package_holds_a_scanner_copy_and_no_workflow_runs_one() -> tuple[int, list[str]]:
+    """No file under packages/ shares a name with a root scanner, and every workflow reference resolves."""
+    bad: list[str] = []
+    ran = 1
+    copies = [name for name in _tracked("packages/")
+              if Path(name).stem in CLASS_NAMES and name.endswith(".py")]
+    if copies:
+        bad.append(f"scanner copies under packages/: {copies}")
+    else:
+        print("ok   one-owner  no package holds a copy of a root scanner file")
+    tracked = set(_tracked())
+    for workflow in sorted((TOP / ".github" / "workflows").glob("*.yml")):
+        for directory, written in _workflow_references(workflow.read_text(encoding="utf-8")):
+            ran += 1
+            target = posixpath.normpath(posixpath.join(directory, written))
+            if target.startswith("packages/"):
+                bad.append(f"{workflow.name} runs {written} from {directory}, which is {target}")
+            elif target not in tracked:
+                bad.append(f"{workflow.name} names {written} from {directory}: {target} is not a tracked file")
+            else:
+                print(f"ok   one-owner  {workflow.name} runs {target}")
+    for name in ("pre-push-identity-scan.py", "pre-push-identity-scan-test.py", "forbidden-word-scan.py",
+                 "push-scan-range.py"):
+        ran += 1
+        if _tracked(f"scripts/{name}") != [f"scripts/{name}"]:
+            bad.append(f"the root owner scripts/{name} is not tracked")
+    return ran, bad
+
+
+def the_range_resolver_has_one_copy_and_a_pull_request_scans_what_it_adds_to_its_target_tip(
+) -> tuple[int, list[str]]:
+    """One resolver exists, and a pull request is read from its target's CURRENT tip."""
+    bad: list[str] = []
+    ran = 1
+    holders = [name for name in _tracked("*push-scan-range.py")]
+    if holders == ["scripts/push-scan-range.py"]:
+        print("ok   resolver   scripts/push-scan-range.py is the only resolver")
+    else:
+        bad.append(f"the resolver is held by {holders}")
+    ran += 1
+    done = subprocess.run([sys.executable, str(RESOLVER), "--selftest"], capture_output=True,
+                          text=True, cwd=TOP, check=False, timeout=300)
+    if done.returncode == 0:
+        print("ok   resolver   its own selftest holds")
+    else:
+        bad.append(f"the resolver's selftest failed: {done.stderr.strip()[-300:]}")
+    with tempfile.TemporaryDirectory() as raw:
+        repo = _new_repo(raw)
+        old_base = _commit(repo, {"base.txt": "base\n"}, "add a base commit")
+        _git_out(repo, "checkout", "-q", "-b", "feature")
+        _commit(repo, {"feature.txt": "feature\n"}, "add a feature")
+        _git_out(repo, "checkout", "-q", "main")
+        target_tip = _commit(repo, {"later.txt": "later\n"}, "add a later commit on the target")
+        _git_out(repo, "update-ref", "refs/remotes/origin/main", target_tip)
+        _git_out(repo, "checkout", "-q", "-b", "merged", "feature")
+        _git_out(repo, "merge", "-q", "--no-ff", "-m", "merge the target", "main")
+        env = {**GIT_ENV, "PR_BASE": old_base, "PR_BASE_REF": "main", "PUSH_BEFORE": "",
+               "DEFAULT_BRANCH": "main"}
+        for what, extra, wanted in (
+            ("a pull request is read from its target's current tip",
+             {}, ["--range", f"{target_tip}..HEAD"]),
+            ("a pull request whose target cannot be read is read from its base",
+             {"PR_BASE_REF": "no-such-branch"}, ["--range", f"{old_base}..HEAD"]),
+        ):
+            ran += 1
+            done = subprocess.run([sys.executable, str(RESOLVER)], cwd=repo, env={**env, **extra},
+                                  capture_output=True, text=True, check=False, timeout=120)
+            if done.returncode == 0 and done.stdout.split() == wanted:
+                print(f"ok   resolver   {what}")
+            else:
+                bad.append(f"{what}: exit {done.returncode}, printed {done.stdout.split()}, "
+                           f"wanted {wanted}")
+    return ran, bad
+
+
+def a_merge_named_like_an_import_hides_nothing() -> tuple[int, list[str]]:
+    """A side history merged under an import-style subject is scanned, and refused when it holds the host."""
+    bad: list[str] = []
+    ran = 0
+    subjects = (
+        "chore(site): import example/source with its history",
+        "chore(repo): import probityai/agent-evidence with its history",
+        "Merge branch 'side'",
+    )
+    for scanner in _scanners():
+        for subject in subjects:
+            for what, body, wanted in (
+                ("a side history carrying the host", f"see {SITE}\n", 1),
+                ("a side history carrying nothing", "a harmless line\n", 0),
+            ):
+                ran += 1
+                with tempfile.TemporaryDirectory() as raw:
+                    repo = _new_repo(raw)
+                    _commit(repo, {"base.txt": "base\n"}, "add a base commit")
+                    _git_out(repo, "checkout", "-q", "--orphan", "side")
+                    _git_out(repo, "rm", "-rq", "--cached", ".")
+                    _commit(repo, {"imported.txt": body}, "add an imported file")
+                    _git_out(repo, "checkout", "-q", "-f", "-b", "importing", "main")
+                    _git_out(repo, "merge", "-q", "--allow-unrelated-histories", "--no-ff", "-m",
+                             subject, "side")
+                    done = _run(scanner, repo, "--range", "main..HEAD")
+                _expect(bad, scanner, f"{what} under {subject!r}", done, wanted)
+    return ran, bad
+
+
+def the_window_memo_answers_only_the_line_and_table_it_was_built_for() -> tuple[int, list[str]]:
+    """Two tables in one process never share an answer, and a hit is printed at each place it occurs."""
+    bad: list[str] = []
+    ran = 0
+    salt = "memo-test-salt"
+    word = "zzzzzz"
+    digest = hashlib.sha256((salt + word).encode("utf-8")).hexdigest()
+    with tempfile.TemporaryDirectory() as raw:
+        trees = []
+        for name, body in (
+            ("with", f"# salt: {salt}\n# lengths-s: {len(word)}\n{digest}\ta memo label\n"),
+            ("without", f"# salt: {salt}\n# lengths-s: {len(word)}\n{'0' * 64}\tanother label\n"),
+        ):
+            tree = Path(raw) / name
+            (tree / "scripts").mkdir(parents=True)
+            (tree / ".githooks").mkdir()
+            shutil.copy(SCANNER, tree / "scripts" / SCANNER.name)
+            shutil.copy(DECODER, tree / "scripts" / DECODER.name)
+            shutil.copy(TOP / ".githooks" / "commit-msg.permitted-paths", tree / ".githooks")
+            (tree / ".githooks" / "commit-msg.forbidden-words").write_text(body, encoding="utf-8")
+            spec = importlib.util.spec_from_file_location(f"memo_{name}", tree / "scripts" / SCANNER.name)
+            assert spec is not None and spec.loader is not None
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            trees.append(module.Sidecar())
+        holding, other = trees
+        line = f"see {word} here"
+        order = (("the table that holds the word", holding, ["a memo label"]),
+                 ("the table that does not", other, []),
+                 ("the first table again", holding, ["a memo label"]),
+                 ("the other table again", other, []),
+                 ("the same word, upper case, in the cased table", holding, []))
+        for what, sidecar, wanted in order:
+            ran += 1
+            got = sidecar.labels(line.upper() if "upper" in what else line)
+            if got == wanted:
+                print(f"ok   memo       {what}")
+            else:
+                bad.append(f"{what}: answered {got}, expected {wanted}")
+        repo = _new_repo(raw, "work")
+        _commit(repo, {"base.txt": "base\n"}, "add a base commit")
+        _commit(repo, {"one.txt": f"see {SITE}\n", "two.txt": f"see {SITE}\n"}, "add two files")
+        ran += 1
+        done = _run(SCANNER, repo, "--range", "HEAD~1..HEAD")
+        printed = [text for text in done.stdout.splitlines() if "first-party product name" in text]
+        if done.returncode == 1 and len(printed) >= 2:
+            print("ok   memo       the same line in two files is printed at both places")
+        else:
+            bad.append(f"the same line in two files: exit {done.returncode}, {len(printed)} hit line(s)")
+    return ran, bad
+
+
+def _sidecar_shape(path: Path) -> tuple[dict[str, list[int]], dict[str, int]]:
+    """The declared lengths per kind and the count of entries per label in one word table."""
+    lengths: dict[str, list[int]] = {"i": [], "s": []}
+    labels: dict[str, int] = {}
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        for kind in ("i", "s"):
+            marker = f"# lengths-{kind}:"
+            if line.startswith(marker):
+                lengths[kind] = [int(part) for part in line[len(marker):].split(",")]
+        if line and not line.startswith("#") and "\t" in line:
+            label = line.partition("\t")[2].strip()
+            labels[label] = labels.get(label, 0) + 1
+    return lengths, labels
+
+
+def the_root_sidecar_covers_every_length_and_label_a_retired_table_declared(
+) -> tuple[int, list[str]]:
+    """The root word table declares every length and as many entries per label as a retired table did."""
+    bad: list[str] = []
+    ran = 0
+    root_lengths, root_labels = _sidecar_shape(TOP / ".githooks" / "commit-msg.forbidden-words")
+    for retired in sorted(TOP.glob("packages/*/.githooks/commit-msg.forbidden-words")):
+        lengths, labels = _sidecar_shape(retired)
+        for kind in ("i", "s"):
+            ran += 1
+            missing = sorted(set(lengths[kind]) - set(root_lengths[kind]))
+            where = f"{retired.relative_to(TOP).parts[1]} lengths-{kind}"
+            if missing:
+                bad.append(f"{where}: the root table does not declare {missing}")
+            else:
+                print(f"ok   coverage   the root table declares every {where}")
+        for label, count in sorted(labels.items()):
+            ran += 1
+            if root_labels.get(label, 0) < count:
+                bad.append(f"{retired.relative_to(TOP).parts[1]}: {count} entries labelled "
+                           f"{label!r}, the root table holds {root_labels.get(label, 0)}")
+            else:
+                print(f"ok   coverage   the root table holds {count} or more entries labelled {label!r}")
+    if ran == 0:
+        print("ok   coverage   no retired word table remains to compare")
+    return ran, bad
+
+
+CENSUS = HERE / "scan-census-1208.tsv"
+CENSUS_REASONS = HERE / "scan-census-reasons.toml"
+CENSUS_HEADER = ["case", "kind", "root", "vocabulary", "admission", "reason"]
+VERDICTS = {"pass", "refuse", "error"}
+
+
+def census_every_package_refusal_is_a_root_refusal_or_has_a_written_reason(
+) -> tuple[int, list[str]]:
+    """Every case a retired package scanner refused is refused by the root, or has a reason line."""
+    bad: list[str] = []
+    for needed in (CENSUS, CENSUS_REASONS):
+        if not needed.is_file():
+            return 1, [f"{needed.name} is not committed, so the retired readers were never compared"]
+    import csv
+    import tomllib
+
+    with CENSUS.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.reader(handle, delimiter="\t"))
+    reasons = tomllib.loads(CENSUS_REASONS.read_text(encoding="utf-8"))
+    known = reasons.get("reason", {})
+    if rows[:1] != [CENSUS_HEADER]:
+        return 1, [f"the census header is {rows[:1]}, expected {CENSUS_HEADER}"]
+    used: set[str] = set()
+    pairs = 0
+    for number, row in enumerate(rows[1:], start=2):
+        if len(row) != len(CENSUS_HEADER) or not set(row[2:5]) <= VERDICTS:
+            bad.append(f"census line {number} is not a row of verdicts: {row}")
+            continue
+        case, _kind, root, vocabulary, admission, reason = row
+        if root == "error":
+            bad.append(f"{case}: the root scanner could not read it")
+        if "refuse" in (vocabulary, admission) and root != "refuse":
+            pairs += 1
+            if reason not in known:
+                bad.append(f"{case}: a retired scanner refused it, the root passed it, and "
+                           f"{reason!r} is no reason in {CENSUS_REASONS.name}")
+            else:
+                used.add(reason)
+        elif reason:
+            bad.append(f"{case}: carries reason {reason!r} though no retired scanner refused alone")
+    stale = sorted(set(known) - used)
+    if stale:
+        bad.append(f"reasons no row uses: {stale}")
+    for name, entry in known.items():
+        if len(str(entry.get("text", ""))) < 40:
+            bad.append(f"reason {name!r} does not say why in a sentence")
+    before = reasons.get("before", {})
+    print(f"ok   census     {len(rows) - 1} cases; {pairs} refused by a retired scanner and passed by "
+          f"the root, each with a reason; before this change: {before.get('retired_refuse_root_pass')}")
+    return len(rows), bad
+
+
 def main() -> int:
     total, failures = _run_cases(refused, PERMITTED, REFUSED + HISTORY_REFUSED, "")
     more, bad = _pattern_cases()
@@ -959,7 +1563,19 @@ def main() -> int:
         print("skip content scanner: this repository does not carry one")
     for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases,
                   _long_line_cases, _import_exemption_cases, _one_decoder_cases,
-                  _line_break_cases):
+                  _line_break_cases,
+                  encoded_identity_forms_are_each_refused_by_the_one_scanner,
+                  permit_shapes_with_whitespace_and_separator_variants_stay_refused,
+                  duplicate_json_keys_are_each_read_in_either_order,
+                  deep_nesting_and_a_million_character_line_finish_within_the_bound,
+                  git_failing_mid_range_exits_two_never_zero,
+                  a_missing_or_malformed_sidecar_exits_two,
+                  no_package_holds_a_scanner_copy_and_no_workflow_runs_one,
+                  the_range_resolver_has_one_copy_and_a_pull_request_scans_what_it_adds_to_its_target_tip,
+                  a_merge_named_like_an_import_hides_nothing,
+                  the_window_memo_answers_only_the_line_and_table_it_was_built_for,
+                  the_root_sidecar_covers_every_length_and_label_a_retired_table_declared,
+                  census_every_package_refusal_is_a_root_refusal_or_has_a_written_reason):
         more, bad = cases()
         total += more
         failures += bad
