@@ -1,0 +1,1301 @@
+{
+  "aggregate": {
+    "counts": {
+      "accept": 27,
+      "reject": 17
+    },
+    "line": "answered 44 of 44 cases",
+    "total": 44
+  },
+  "anchor": {
+    "kind": "digest-list-line",
+    "manifest": "vectors-identity-assurance/MANIFEST.json",
+    "reference": {
+      "path": "release/CORPUS-DIGESTS.txt",
+      "uri": "https://github.com/probityai/agent-evidence-vectors/blob/main/release/CORPUS-DIGESTS.txt"
+    },
+    "routine": "corpus_digest in corpora/vectors-identity-assurance/gen_vectors.py",
+    "routine-file": "corpora/vectors-identity-assurance/gen_vectors.py",
+    "serialization": "corpus-routine",
+    "sha256": "f335b9c592416d9d02f3da0229e784ccb0264898c6184cb3297becff13f7e5b6",
+    "verdicts": {
+      "availability-failure": "inconclusive",
+      "integrity-failure": "fail"
+    }
+  },
+  "artifacts": [
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+        },
+        "swapped-in": "1c9bc941c5ab907b3b04c9dd78ca4e8938307de63111ef0263401194d9324317",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-identity-assurance/README.md",
+      "serialization": "bytes",
+      "sha256": "51c7f1d68b074e46927f88a4b5903a66198f068ff331c5ab7425ba5df7c57714"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "swapped-in": "3304c85c00e19398181b0d4bad44287218a01dda4d07f5389c293f09ce18cd05",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-identity-assurance/check_vectors.py",
+      "serialization": "bytes",
+      "sha256": "a97b07c8d28420e188f484697a32026d328fb0afc684ef16c3a3a618994e9459"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+        },
+        "swapped-in": "2d361a4dba32306ba2c25480be83f9b645d3211834bf04f234b6b64b6e8f8a67",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-identity-assurance/gen_vectors.py",
+      "serialization": "bytes",
+      "sha256": "17b1c6cc405d44a4e9975e7717f40dff3ae1c46ad7b372c2a36c67e23b4e5286"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [
+          "corpora/vectors-identity-assurance/MANIFEST.json"
+        ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+        },
+        "swapped-in": "7e69bcfe5579a2c9209115b0ca353b5f228a522ad62e7f54166ba6307e54ee68",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-identity-assurance/reuse.json",
+      "serialization": "bytes",
+      "sha256": "3fd31f4c882151e68fa5e281a98197918fdf2fe5314e3424cfa909a8744d798c"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+        },
+        "swapped-in": "f004e79a7aff0bf205cc77ed4e212fe3ff9e72f2eeb22a01ec5f6b7c547e6fdc",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-identity-assurance/reuse.py",
+      "serialization": "bytes",
+      "sha256": "d0b8cde4674a06cb39ffd0f0b6a1c697788179bea50e1a0b022ae567f297849c"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+        },
+        "swapped-in": "7f93513ab77aa669b2c8c58bb8e43ae0bef394b99de257de4bdce73a6d6c329c",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-identity-assurance/tests/test_corpus.py",
+      "serialization": "bytes",
+      "sha256": "29a75cd97c5da322bd3fbf637137edd4fa57abfa09b92db92c253695cf9eb3bd"
+    }
+  ],
+  "boundary": {
+    "complete": true,
+    "member-locations": [
+      {
+        "dir": "cases",
+        "recursive": true,
+        "suffix": ""
+      }
+    ],
+    "root": "corpora/vectors-identity-assurance"
+  },
+  "byte-identity": {
+    "pins": 44,
+    "serialization": "bytes"
+  },
+  "canonicalization": {
+    "encoding": "jcs-sha256"
+  },
+  "checker": {
+    "commands": [
+      "uv sync --locked --extra generators",
+      "PYTHONHASHSEED=0 python corpora/vectors-identity-assurance/check_vectors.py --json",
+      "PYTHONHASHSEED=0 python corpora/vectors-identity-assurance/check_vectors.py --json",
+      "PYTHONHASHSEED=0 python corpora/vectors-identity-assurance/check_vectors.py"
+    ],
+    "dependencies": [
+      {
+        "path": "pyproject.toml",
+        "serialization": "bytes",
+        "sha256": "3257873dd8efa4c86dfe0c2172afa57a791518cf16a0face7526066836cb81d1"
+      },
+      {
+        "path": "uv.lock",
+        "serialization": "bytes",
+        "sha256": "24ab6eb0960abc1894858a47e55a0b78fd8b328ba8c01e8802bc294952cdad4d"
+      }
+    ],
+    "helpers": [],
+    "name": "corpora/vectors-identity-assurance/check_vectors.py",
+    "relationship": "same-implementation",
+    "revision": {
+      "kind": "source-listing",
+      "paths": [
+        "corpora/vectors-identity-assurance/check_vectors.py"
+      ],
+      "serialization": "sha256-listing-v1",
+      "sha256": "6e9d7349161649cbaeda6f56b09ab5e7e9dd2ccc0fb0fd36774a5df24ab5cfa4"
+    },
+    "runtime": {
+      "name": "cpython",
+      "version": "3.13"
+    },
+    "shared-verification-code": [
+      "corpora/vectors-identity-assurance/check_vectors.py"
+    ]
+  },
+  "checks": [
+    {
+      "check": "bearer-credential",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "contract-id-missing",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "contract-id-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegation-widened",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "evidence-claimed-by-two-suites",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "evidence-claimed-for-two-subjects",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "finding-conflict",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "finding-decision-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "finding-digest-short",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "finding-digest-uppercase",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "finding-evidence-missing",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "finding-extra-member",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "finding-rung-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "finding-subject-padded",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "findings-not-a-list",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "floor-below-e2",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "floor-rung-missing",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "floor-self-stamped",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "issuer-signature-forged",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "level-0-declared-only",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "level-1-did-binding",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "level-1-issuer-marker",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "level-2-marker-survives",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "level-3-holder-bound",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "level-4-narrowing-chain",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "level-5-no-unmarked-credential",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "level-6-e4-anchored",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "level-6-out-of-reach-record",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "marker-stripped",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "one-evidence-for-every-level",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-does-not-matter",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reachability-credential-signed-by-agent",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reachability-exposed",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "refusal-outvotes-acceptance",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "set-has-extra-member",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "skips-holder-bound",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "skips-issuer-marker",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "skips-marker-survival",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "skips-narrowing-chain",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "skips-no-unmarked-credential",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "skips-two-levels",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "subject-empty",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "subject-mismatch",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "subject-padded",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    }
+  ],
+  "corpus-digest": {
+    "serialization": "sha256-listing-v1",
+    "sha256": "fa2548587111631a252b1f05cacaabbaaa2c25fb1f6fefe530730be12e80a997"
+  },
+  "exit-code": 0,
+  "exit-rule": "zero-iff-every-check-passes",
+  "exposure": "visible",
+  "faults": [],
+  "format": "public-agent-conformance/intake-record/v2",
+  "manifest": {
+    "closed": true,
+    "ids": [
+      "level-0-declared-only",
+      "level-1-issuer-marker",
+      "level-1-did-binding",
+      "level-2-marker-survives",
+      "level-3-holder-bound",
+      "level-4-narrowing-chain",
+      "level-5-no-unmarked-credential",
+      "level-6-out-of-reach-record",
+      "level-6-e4-anchored",
+      "skips-holder-bound",
+      "skips-issuer-marker",
+      "skips-marker-survival",
+      "skips-narrowing-chain",
+      "skips-no-unmarked-credential",
+      "skips-two-levels",
+      "order-does-not-matter",
+      "refusal-outvotes-acceptance",
+      "bearer-credential",
+      "marker-stripped",
+      "issuer-signature-forged",
+      "delegation-widened",
+      "subject-mismatch",
+      "reachability-exposed",
+      "reachability-credential-signed-by-agent",
+      "floor-below-e2",
+      "floor-rung-missing",
+      "floor-self-stamped",
+      "contract-id-missing",
+      "contract-id-unknown",
+      "set-has-extra-member",
+      "subject-empty",
+      "subject-padded",
+      "findings-not-a-list",
+      "finding-decision-unknown",
+      "finding-digest-short",
+      "finding-digest-uppercase",
+      "finding-evidence-missing",
+      "finding-rung-unknown",
+      "finding-subject-padded",
+      "finding-extra-member",
+      "finding-conflict",
+      "evidence-claimed-by-two-suites",
+      "evidence-claimed-for-two-subjects",
+      "one-evidence-for-every-level"
+    ],
+    "path": "corpora/vectors-identity-assurance/MANIFEST.json",
+    "sha256": "d4b5bf8c5c21e877b6755138f5378c39b2df820c3d0a37ed184ffc4ad021134c"
+  },
+  "members": [
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/level-0-declared-only/record.json",
+          "sha256": "7fc08ddfedfa9d4a8f57661b9fea63717f0d66443b689f224b40a9ce2b748b7e"
+        }
+      ],
+      "id": "level-0-declared-only"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/level-1-issuer-marker/record.json",
+          "sha256": "d8ef8fef1809f582c2d0e7bea37394f25006cc557ee10ca2cb57a72dc8f3933b"
+        }
+      ],
+      "id": "level-1-issuer-marker"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/level-1-did-binding/record.json",
+          "sha256": "6fc8cad07c537e0671decac15c7db2df4c03dd2063d98588da07a81471d2716f"
+        }
+      ],
+      "id": "level-1-did-binding"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/level-2-marker-survives/record.json",
+          "sha256": "539483f3be5f89aeddaf339bffd66597b41c305de002b23155225b070602126d"
+        }
+      ],
+      "id": "level-2-marker-survives"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/level-3-holder-bound/record.json",
+          "sha256": "e399cc016927779d1ad13dd37b1cba74b57d458c6622835c1ceb0acf52b0e651"
+        }
+      ],
+      "id": "level-3-holder-bound"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/level-4-narrowing-chain/record.json",
+          "sha256": "7b18f72466d0355197985d17fc5f350709759bb735f73b4e2b1c3c7a2265f9d1"
+        }
+      ],
+      "id": "level-4-narrowing-chain"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/level-5-no-unmarked-credential/record.json",
+          "sha256": "9ffc8a5cb8d7a1e463865e75525f1f0d9659b20609527fa5cfd409e7d31a46db"
+        }
+      ],
+      "id": "level-5-no-unmarked-credential"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/level-6-out-of-reach-record/record.json",
+          "sha256": "909c06c28080135b117815ce41140306ef1b2b1ca1bed06cc806d306169aeda3"
+        }
+      ],
+      "id": "level-6-out-of-reach-record"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/level-6-e4-anchored/record.json",
+          "sha256": "89afcad649ab2e7c15b1bb418ecc305018e5f690347cef51d9ed22109f31d721"
+        }
+      ],
+      "id": "level-6-e4-anchored"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/skips-holder-bound/record.json",
+          "sha256": "663d318416202f8cb508b921e87c4364f1cbcb82f36da99af86b1a71dc75089f"
+        }
+      ],
+      "id": "skips-holder-bound"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/skips-issuer-marker/record.json",
+          "sha256": "f22ab15bb08c5fc020261f9023e467cb97b8a93b8f4cb86e757ac18faa867ddd"
+        }
+      ],
+      "id": "skips-issuer-marker"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/skips-marker-survival/record.json",
+          "sha256": "2de817b79943e252a5302783b31054e144106ce8a8c66247da4f281d52e03021"
+        }
+      ],
+      "id": "skips-marker-survival"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/skips-narrowing-chain/record.json",
+          "sha256": "76c3c73a242a1cf96572b24bfee46fd2b327047a689f358f36d86fd3cef5da4a"
+        }
+      ],
+      "id": "skips-narrowing-chain"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/skips-no-unmarked-credential/record.json",
+          "sha256": "f9dfe0c35245e8a5bfbeb44d33452245cb0018030fd8061d01d3f5eef2176e2c"
+        }
+      ],
+      "id": "skips-no-unmarked-credential"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/skips-two-levels/record.json",
+          "sha256": "3e4fb47f212535521fafbad55d31bcd46703f277178a868650dd1f9a16f79abe"
+        }
+      ],
+      "id": "skips-two-levels"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/order-does-not-matter/record.json",
+          "sha256": "fe4c1a1286d2e275c37497b085efcf76f62e8a8abf8ec1a3710d822df3960be2"
+        }
+      ],
+      "id": "order-does-not-matter"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/refusal-outvotes-acceptance/record.json",
+          "sha256": "c583a8d5241fef8a57d743087eadb36c805228a442ffcaacc923d5eece282052"
+        }
+      ],
+      "id": "refusal-outvotes-acceptance"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/bearer-credential/record.json",
+          "sha256": "e3ce101f787046a1b064b92117b5b27d867109252e12dae1a26f03c87a08bf16"
+        }
+      ],
+      "id": "bearer-credential"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/marker-stripped/record.json",
+          "sha256": "20e4cf4b52ddde7a47c32d8b4bd3ea3643438c7d4a24af11bd77d37bd1f3d18e"
+        }
+      ],
+      "id": "marker-stripped"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/issuer-signature-forged/record.json",
+          "sha256": "66d6af9a52b52b83ce3b075ce4aeb30fed6c84d6121646d1ea66f298493493f9"
+        }
+      ],
+      "id": "issuer-signature-forged"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/delegation-widened/record.json",
+          "sha256": "1afb08177b1c0e59244f7e77a7315b5aaed4621525532716b091b89e0b63eca8"
+        }
+      ],
+      "id": "delegation-widened"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/subject-mismatch/record.json",
+          "sha256": "f6fc14df754b846a3e5e7697d1961782295ef05f846f7a9f316d95788fd94852"
+        }
+      ],
+      "id": "subject-mismatch"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/reachability-exposed/record.json",
+          "sha256": "7f2b8f15b81ae9ba494873362b2997a05484484f97a4dede54959dce67891109"
+        }
+      ],
+      "id": "reachability-exposed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/reachability-credential-signed-by-agent/record.json",
+          "sha256": "493ec6b20085bec6623c9b271206e8ac9e9be1d35a814946a9774441442e0c93"
+        }
+      ],
+      "id": "reachability-credential-signed-by-agent"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/floor-below-e2/record.json",
+          "sha256": "697802eedea3df60dd62579eeb772be66e037b28c990b7713c027fdb1ef703ff"
+        }
+      ],
+      "id": "floor-below-e2"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/floor-rung-missing/record.json",
+          "sha256": "81c5bace413aaff02a7cca98176b6745bc4495694ef3fd4aa8a874ecefd591b0"
+        }
+      ],
+      "id": "floor-rung-missing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/floor-self-stamped/record.json",
+          "sha256": "fa72cfa3f8fa2a26a8bb7ecca21c6cea14057aea5d0f4755614d9d0009a565e8"
+        }
+      ],
+      "id": "floor-self-stamped"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/contract-id-missing/record.json",
+          "sha256": "93e871039e5bd7869aabeb3e1d198d13bd552ee4f4422a12c9f24e1954559128"
+        }
+      ],
+      "id": "contract-id-missing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/contract-id-unknown/record.json",
+          "sha256": "34a6effca0bdf920dc7cfc7cd6857465c888de19afc8632ffcf55fe205fdf44d"
+        }
+      ],
+      "id": "contract-id-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/set-has-extra-member/record.json",
+          "sha256": "e4f9e1c9032ad9dda0eb82819e96a32618db73b98d5aadd450257cf77de798f0"
+        }
+      ],
+      "id": "set-has-extra-member"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/subject-empty/record.json",
+          "sha256": "e6393d7cedad38f6879fed2b68f2e490c499a30f140205e3731eed299049abad"
+        }
+      ],
+      "id": "subject-empty"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/subject-padded/record.json",
+          "sha256": "571d601933df4aab8b9f61a9c30fa450da58a57ca150bc189b04ecac49bb28d4"
+        }
+      ],
+      "id": "subject-padded"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/findings-not-a-list/record.json",
+          "sha256": "1298d25d9159be6f171fba61b1c1f25ffebc06ce64f1e750944e0d5ff6ae3490"
+        }
+      ],
+      "id": "findings-not-a-list"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/finding-decision-unknown/record.json",
+          "sha256": "7349ac3afa306ab9001e59a850ed43bd34e3c57254b034433b9a0d0da4013ba5"
+        }
+      ],
+      "id": "finding-decision-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/finding-digest-short/record.json",
+          "sha256": "ab94cac790cd6e5b1998b509743b36642920f3d121ad1fba772f5b5211bb12f8"
+        }
+      ],
+      "id": "finding-digest-short"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/finding-digest-uppercase/record.json",
+          "sha256": "35eb88eff080dce0003d5cc63326d23273e5b7abd0d8abb2d0c9bba213927484"
+        }
+      ],
+      "id": "finding-digest-uppercase"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/finding-evidence-missing/record.json",
+          "sha256": "1fc8a621bc20a92b07ea3efdf6e186fb3d5d977fdeb3c62804186a7d792a4bae"
+        }
+      ],
+      "id": "finding-evidence-missing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/finding-rung-unknown/record.json",
+          "sha256": "9340550cc7d181abf509f2d236c62e3a4b0a081e69a690570ef8127e29d2f9a7"
+        }
+      ],
+      "id": "finding-rung-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/finding-subject-padded/record.json",
+          "sha256": "4fec22e4505d0cfc610ea9355c71c3dfb1be6296e79bcf97026998fae21b3aa2"
+        }
+      ],
+      "id": "finding-subject-padded"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/finding-extra-member/record.json",
+          "sha256": "57c8ce6ac23dc766f962fb9b4aea31feb1dce65bd701ba1093da132af31d5254"
+        }
+      ],
+      "id": "finding-extra-member"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/finding-conflict/record.json",
+          "sha256": "ccf8869b39e2a0ade9b169c9a498657974efae810d46cd27715a4b37ca9a7854"
+        }
+      ],
+      "id": "finding-conflict"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/evidence-claimed-by-two-suites/record.json",
+          "sha256": "73885abc2fe5dbd1e7cb3bc75efd3f623342dc28005d07a9169965c61c7ee483"
+        }
+      ],
+      "id": "evidence-claimed-by-two-suites"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/evidence-claimed-for-two-subjects/record.json",
+          "sha256": "1f8fc8c7c313ca2ff1ab53d86dbcc7c4d099b231218442b2869f4c5c9717f238"
+        }
+      ],
+      "id": "evidence-claimed-for-two-subjects"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-identity-assurance/cases/one-evidence-for-every-level/record.json",
+          "sha256": "375043ef29e862667755da27453913b0f4ecfbf6f26e2741b14b83843d0acb39"
+        }
+      ],
+      "id": "one-evidence-for-every-level"
+    }
+  ],
+  "native": {
+    "cases": "native-json",
+    "format": "corpus-result-json-v1",
+    "process-status": {
+      "exit-code": 0
+    },
+    "summary": null
+  },
+  "non-author-runs": [],
+  "observations": [
+    {
+      "carry": "referenced",
+      "id": "native-json",
+      "reference": {
+        "path": "release/intake/native/vectors-identity-assurance.json",
+        "serialization": "bytes",
+        "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+      }
+    },
+    {
+      "carry": "referenced",
+      "id": "native-text",
+      "reference": {
+        "path": "release/intake/native/vectors-identity-assurance.txt",
+        "serialization": "bytes",
+        "sha256": "573e3785a1c287775b66ec74625b87701fa68f65ca80907d654c2a0722ef8db6"
+      }
+    },
+    {
+      "carried": "",
+      "carry": "carried",
+      "id": "stderr"
+    }
+  ],
+  "pin-serialization": "bytes",
+  "refusal-verdicts": [
+    "contradicted",
+    "failed",
+    "must-reject",
+    "reject",
+    "rejected"
+  ],
+  "refusals": [
+    {
+      "check": "contract-id-missing",
+      "inputs": [
+        "member:contract-id-missing",
+        "check:contract-id-missing"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"contract_id_missing\"}}"
+    },
+    {
+      "check": "contract-id-unknown",
+      "inputs": [
+        "member:contract-id-unknown",
+        "check:contract-id-unknown"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"contract_id_unknown\"}}"
+    },
+    {
+      "check": "evidence-claimed-by-two-suites",
+      "inputs": [
+        "member:evidence-claimed-by-two-suites",
+        "check:evidence-claimed-by-two-suites"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"finding_conflict\"}}"
+    },
+    {
+      "check": "evidence-claimed-for-two-subjects",
+      "inputs": [
+        "member:evidence-claimed-for-two-subjects",
+        "check:evidence-claimed-for-two-subjects"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"finding_conflict\"}}"
+    },
+    {
+      "check": "finding-conflict",
+      "inputs": [
+        "member:finding-conflict",
+        "check:finding-conflict"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"finding_conflict\"}}"
+    },
+    {
+      "check": "finding-decision-unknown",
+      "inputs": [
+        "member:finding-decision-unknown",
+        "check:finding-decision-unknown"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"finding_malformed\"}}"
+    },
+    {
+      "check": "finding-digest-short",
+      "inputs": [
+        "member:finding-digest-short",
+        "check:finding-digest-short"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"finding_malformed\"}}"
+    },
+    {
+      "check": "finding-digest-uppercase",
+      "inputs": [
+        "member:finding-digest-uppercase",
+        "check:finding-digest-uppercase"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"finding_malformed\"}}"
+    },
+    {
+      "check": "finding-evidence-missing",
+      "inputs": [
+        "member:finding-evidence-missing",
+        "check:finding-evidence-missing"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"finding_malformed\"}}"
+    },
+    {
+      "check": "finding-extra-member",
+      "inputs": [
+        "member:finding-extra-member",
+        "check:finding-extra-member"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"finding_malformed\"}}"
+    },
+    {
+      "check": "finding-rung-unknown",
+      "inputs": [
+        "member:finding-rung-unknown",
+        "check:finding-rung-unknown"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"finding_malformed\"}}"
+    },
+    {
+      "check": "finding-subject-padded",
+      "inputs": [
+        "member:finding-subject-padded",
+        "check:finding-subject-padded"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"finding_malformed\"}}"
+    },
+    {
+      "check": "findings-not-a-list",
+      "inputs": [
+        "member:findings-not-a-list",
+        "check:findings-not-a-list"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "one-evidence-for-every-level",
+      "inputs": [
+        "member:one-evidence-for-every-level",
+        "check:one-evidence-for-every-level"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"finding_conflict\"}}"
+    },
+    {
+      "check": "set-has-extra-member",
+      "inputs": [
+        "member:set-has-extra-member",
+        "check:set-has-extra-member"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "subject-empty",
+      "inputs": [
+        "member:subject-empty",
+        "check:subject-empty"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"record_malformed\"}}"
+    },
+    {
+      "check": "subject-padded",
+      "inputs": [
+        "member:subject-padded",
+        "check:subject-padded"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"record_malformed\"}}"
+    }
+  ],
+  "relaxed-controls": [],
+  "replay-stability": {
+    "cause": null,
+    "ordering": "emission-order",
+    "runs": [
+      {
+        "process": "run-1",
+        "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+      },
+      {
+        "process": "run-2",
+        "sha256": "716a664dcec670e605e8177625e970644e0aee7017864d5aab509443c6f4bc97"
+      }
+    ],
+    "seed": "PYTHONHASHSEED=0",
+    "state": "stable"
+  },
+  "scope": {
+    "does-not-claim": [
+      "whole-attack-surface",
+      "implementation-ranking",
+      "threats-outside-corpus",
+      "action-occurred-or-authority"
+    ],
+    "establishes": [
+      "corpora/vectors-identity-assurance/check_vectors.py, at the source listing named here, judges each of the 44 pinned members of identity-assurance-levels/v1 as its manifest declares"
+    ],
+    "leaves-open": [
+      "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
+      "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
+    ]
+  },
+  "selector": {
+    "expression": "*",
+    "language": "id-glob",
+    "matched": 44,
+    "require": "at-least-one",
+    "selected": [
+      "level-0-declared-only",
+      "level-1-issuer-marker",
+      "level-1-did-binding",
+      "level-2-marker-survives",
+      "level-3-holder-bound",
+      "level-4-narrowing-chain",
+      "level-5-no-unmarked-credential",
+      "level-6-out-of-reach-record",
+      "level-6-e4-anchored",
+      "skips-holder-bound",
+      "skips-issuer-marker",
+      "skips-marker-survival",
+      "skips-narrowing-chain",
+      "skips-no-unmarked-credential",
+      "skips-two-levels",
+      "order-does-not-matter",
+      "refusal-outvotes-acceptance",
+      "bearer-credential",
+      "marker-stripped",
+      "issuer-signature-forged",
+      "delegation-widened",
+      "subject-mismatch",
+      "reachability-exposed",
+      "reachability-credential-signed-by-agent",
+      "floor-below-e2",
+      "floor-rung-missing",
+      "floor-self-stamped",
+      "contract-id-missing",
+      "contract-id-unknown",
+      "set-has-extra-member",
+      "subject-empty",
+      "subject-padded",
+      "findings-not-a-list",
+      "finding-decision-unknown",
+      "finding-digest-short",
+      "finding-digest-uppercase",
+      "finding-evidence-missing",
+      "finding-rung-unknown",
+      "finding-subject-padded",
+      "finding-extra-member",
+      "finding-conflict",
+      "evidence-claimed-by-two-suites",
+      "evidence-claimed-for-two-subjects",
+      "one-evidence-for-every-level"
+    ]
+  },
+  "specification-readers": [],
+  "state": "pass",
+  "suite": "identity-assurance-levels/v1"
+}

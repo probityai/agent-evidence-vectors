@@ -3607,6 +3607,13 @@ MASKS = tuple(
         r"\bL\d+(?:-\d+)?\b",  # spec anchors in the vector tables
         r"spec:\d+(?:-\d+)?",  # spec line citations in the sources
         r"\b\d{4}-\d{2}-\d{2}\b",  # dates
+        # A DAY OF THE MONTH in a written date (`29 Nov 2026`, `1 December 2026`) is a
+        # calendar position, and a text-encoding name (`UTF-32`, `utf-16-le`) carries
+        # a code-unit width. Neither counts anything in a corpus, and both walked onto
+        # a figure the day the suiteRevision reached 32 and the corpus total 29.
+        r"\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\b",
+        # UTF-1 and UTF-7 are encodings too, in either case (`utf-7` is the codec name).
+        r"\b[Uu][Tt][Ff]-?(?:1|7|8|16|32)\b",
         # A CLOCK TIME, masked here rather than beside its sibling shapes below
         # because the masks substitute in order: the zero-padded rule
         # `\b0\d+\b` further down blanks the `00` minutes of `10:00:30`, and
