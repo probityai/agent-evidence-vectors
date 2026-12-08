@@ -113,6 +113,7 @@ selftest() {
     "missing colon"
   expect fail "" $'Fix\n\nSigned-off-by: Ada <>' \
     "an author with no email"
+  retry_selftest || failed=1
   import_selftest || failed=1
   head_selftest || failed=1
   origin_selftest || failed=1
@@ -362,9 +363,74 @@ head_selftest() {
 
 IMPORT_SUBJECT='^chore\([^)]+\): import [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+ with its history$'
 
-# commit_login SHA: the GitHub login of a commit's author, or "" when none.
+# retry_net COMMAND...: run COMMAND, and run it again after a pause when it fails,
+# at most DCO_NET_ATTEMPTS times in all (default 4), pausing DCO_NET_PAUSE seconds
+# times the attempt number (default 3). A read that timed out at the runner is
+# not an answer about the commit, so it is asked again before the run gives up;
+# the last attempt's status is the result, and the caller still refuses (exit 2)
+# when every attempt failed. Only the answer of the attempt that succeeded is
+# printed.
+retry_net() {
+  local attempts=${DCO_NET_ATTEMPTS:-4} pause=${DCO_NET_PAUSE:-3} n=1 out rc
+  while :; do
+    if out=$("$@"); then
+      printf '%s\n' "$out"
+      return 0
+    else
+      rc=$?
+    fi
+    [ "$n" -lt "$attempts" ] || return "$rc"
+    echo "::warning::a read failed (status $rc, try $n of $attempts); asking again" >&2
+    sleep "$((n * pause))"
+    n=$((n + 1))
+  done
+}
+
+# commit_login SHA: the GitHub login of a commit's author, or "" when none. The
+# login is GitHub's reading of the author email and git does not hold it, so it
+# is asked of the API, again after a failed read.
 commit_login() {
-  gh api "repos/$DCO_REPO/commits/$1" --jq '.author.login // ""'
+  retry_net gh api "repos/$DCO_REPO/commits/$1" --jq '.author.login // ""'
+}
+
+# retry_selftest: a read that times out is asked again and only a read that
+# never answers ends the run, after the bound. gh is replaced by a function
+# that fails the first FAILS calls and then answers; this runs before the other
+# self-tests because import_selftest replaces commit_login.
+retry_selftest() {
+  local failed=0 dir
+  dir=$(mktemp -d)
+  # The calls are counted in a file because commit_login runs in a subshell.
+  gh() {
+    local n
+    n=$(($(cat "$dir/calls") + 1))
+    echo "$n" > "$dir/calls"
+    [ "$n" -gt "$(cat "$dir/fails")" ] || return 1
+    echo "$(cat "$dir/answer")"
+  }
+  rcase() {
+    local fails=$1 answer=$2 want_rc=$3 want_out=$4 want_calls=$5 label=$6 out status n
+    echo 0 > "$dir/calls"; echo "$fails" > "$dir/fails"; echo "$answer" > "$dir/answer"
+    out=$(DCO_NET_PAUSE=0 DCO_REPO=o/r commit_login abc 2>/dev/null)
+    status=$?
+    n=$(cat "$dir/calls")
+    if [ "$status" = "$want_rc" ] && [ "$out" = "$want_out" ] && [ "$n" = "$want_calls" ]; then
+      echo "ok    $label"
+    else
+      echo "FAIL  $label: expected rc=$want_rc out='$want_out' calls=$want_calls, got rc=$status out='$out' calls=$n"
+      failed=1
+    fi
+  }
+  rcase 0 maint 0 maint 1 "an answer on the first read is asked once"
+  rcase 0 "" 0 "" 1 "an author with no login is an answer, not a failure"
+  rcase 2 maint 0 maint 3 "two timeouts then an answer pass"
+  rcase 3 maint 0 maint 4 "three timeouts then an answer pass on the last try"
+  rcase 4 maint 1 "" 4 "four timeouts end red after exactly four reads"
+  rcase 99 maint 1 "" 4 "a read that never answers ends red after the bound"
+  DCO_NET_ATTEMPTS=2 rcase 99 maint 1 "" 2 "the bound follows DCO_NET_ATTEMPTS"
+  rm -rf "$dir"
+  unset -f gh rcase
+  return "$failed"
 }
 
 # head_matches EXPECTED ACTUAL: succeed when no head is expected, or when
@@ -497,7 +563,7 @@ check_pr() {
   # never leaves a failed check on the current head.
   local attempt
   for attempt in 1 2 3 4; do
-    if ! pr_json=$(gh api "repos/$repo/pulls/$pr"); then
+    if ! pr_json=$(retry_net gh api "repos/$repo/pulls/$pr"); then
       echo "::error::could not read pull request $repo#$pr; nothing was verified"
       return 2
     fi
@@ -516,7 +582,7 @@ check_pr() {
   # Only a pull request into the default branch is judged, and the refusal
   # comes before anything is fetched.
   base_is_default "$pr_json" || return 2
-  if ! git fetch --quiet --no-tags origin "+refs/pull/$pr/head:refs/dco/head" "$base"; then
+  if ! retry_net git fetch --quiet --no-tags origin "+refs/pull/$pr/head:refs/dco/head" "$base"; then
     echo "::error::could not fetch the commits of $repo#$pr; nothing was verified"
     return 2
   fi
