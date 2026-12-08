@@ -8,6 +8,8 @@
 # then run the cases in this folder against the same reference functions. The Python
 # dependencies come from pyproject.toml and uv.lock in this folder.
 set -euo pipefail
+# uv would warn about, and ignore, an environment active in the caller's shell.
+unset VIRTUAL_ENV
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PIN=4130e3f849e109b6f057da1e7f0abd1b0a849e2c

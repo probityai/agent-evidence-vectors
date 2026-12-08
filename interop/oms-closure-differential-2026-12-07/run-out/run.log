@@ -1,0 +1,73 @@
+STEP clone
+STEP pin
+STEP sync
+Checked 6 packages in 6ms
+STEP drafts-own-check
+  PASS  valid/claimed-signer-methods.json
+  PASS  valid/code-and-model.json
+  PASS  valid/empty-closure.json
+  PASS  invalid/duplicate-resource-name.json
+  PASS  invalid/duplicate-uri.json
+  PASS  invalid/extra-subject-digest.json
+  PASS  invalid/missing-resources.json
+  PASS  invalid/root-digest-subject.json
+  PASS  invalid/sigstore-signer-without-issuer.json
+  PASS  invalid/unknown-kind.json
+  PASS  invalid/wrong-predicate-type.json
+  PASS  manifest-digest single-file
+  PASS  manifest-digest layout-a
+  PASS  manifest-digest layout-b-same-bytes-renamed
+  PASS  manifest-digest unsorted-input
+  PASS  manifest-digest code-point-order
+  PASS  manifest-digest blake2b-digest
+  PASS  manifest-digest duplicate-name
+  PASS  binding matching-model: established
+  PASS  binding same-root-digest-renamed-files: not established
+  PASS  fetch-check declared-file: match
+  PASS  fetch-check dependency-of-dependency: match
+  PASS  fetch-check changed-file: mismatch
+  PASS  fetch-check unlisted-file: undeclared
+  PASS  fetch-check same-bytes-other-source: undeclared
+  PASS  fetch-check empty-closure: undeclared
+26 passed, 0 failed
+STEP differential
+spec repo: michikuehne/model-signing-spec @ 4130e3f849e109b6f057da1e7f0abd1b0a849e2c
+python 3.14.7; draft check.py loaded unchanged from test-vectors/closure/v0.1/check.py
+selfcheck blake2b-512('abc') hashlib == RFC 7693 literal: True
+selfcheck blake3('') library == BLAKE3 literal: True
+
+case                                       spec text says   reference says     result
+B01-full-list-control                      established      established        agree
+B02-model-entry-dropped-config.json        not established  not established    agree
+B03-model-entry-dropped-extra.json         not established  not established    agree
+B04-model-entry-dropped-model.safetensors  not established  not established    agree
+B05-model-entry-added                      not established  not established    agree
+B06-list-reversed-control                  established      established        agree
+B07-duplicate-resource-name                not established  CRASH ValueError   NO VERDICT
+B08-odd-length-digest                      spec silent      CRASH ValueError   NO VERDICT
+F01-declared-control                       match            match              agree
+F02-dependency-dropped                     undeclared       undeclared         agree
+F03-resource-dropped                       undeclared       undeclared         agree
+F04-resource-dropped-sibling-control       match            match              agree
+F05-case-differs                           undeclared       undeclared         agree
+F06-blake2b-known-answer                   match            match              agree
+F07-blake3-known-answer                    match            CRASH ValueError   NO VERDICT
+F08-traversal-name-declared                spec silent      match              SPEC SILENT
+S00-valid-control                          accepted         accepted           agree
+S01-dependencies-dropped                   rejected         rejected           agree
+S02-resource-digest-dropped                rejected         rejected           agree
+S03-subject-digest-dropped                 rejected         rejected           agree
+S04-resources-empty                        rejected         rejected           agree
+S05-kind-dropped                           rejected         rejected           agree
+S06-claimed-signer-dropped-control         accepted         accepted           agree
+S07-two-subjects                           rejected         rejected           agree
+S08-uppercase-resource-digest              rejected         rejected           agree
+S09-unregistered-algorithm                 rejected         rejected           agree
+S10-name-parent-traversal                  rejected         accepted           DISAGREE
+S11-name-absolute                          rejected         accepted           DISAGREE
+S12-name-not-normalized                    rejected         accepted           DISAGREE
+S13-name-trailing-slash                    rejected         accepted           DISAGREE
+S14-name-lone-surrogate                    rejected         accepted           DISAGREE
+
+CASES 31 TALLY {"DISAGREE": 5, "NO VERDICT": 3, "SPEC SILENT": 1, "agree": 22}
+STEPS done
