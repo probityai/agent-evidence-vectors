@@ -907,6 +907,13 @@ jobs:
         run: |
           go vet ./aee/... ./cmd/... ./corpusreaders/... ./internal/... ./observedeffect/...
           (cd witnessattestor && go vet ./...)
+      # The attack comparison in corpusreaders reads fixtures the Python readers write and fails
+      # when none were built, so the two steps below that run the Go tests build them first. The
+      # generator uses the standard library only.
+      - name: build the attack fixtures
+        run: |
+          python3 scripts/verify-w42-attack-gen.py "$RUNNER_TEMP/w42-attack"
+          echo "AEV_W42_ATTACK=$RUNNER_TEMP/w42-attack" >> "$GITHUB_ENV"
       - name: test (race)
         run: |
           go test ./aee/... ./cmd/... ./corpusreaders/... ./internal/... ./observedeffect/... -race -count=1 -timeout 30m
