@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location(
     "coverage", HERE / "jcs-admit-python-wheel-coverage.py"
 )
+assert spec is not None and spec.loader is not None
 cov = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cov)
 
