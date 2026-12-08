@@ -99,9 +99,9 @@
       }
     ]
   },
-  "corpusDigest": "e0c6dffd46a75da2b3798220705dfb09ffa9be7f0616c32e76173fa4d3555a88",
+  "corpusDigest": "6ce523552184df1442271258f6e5de3edc0c0681435f2463918d7b1b8ad9fb2d",
   "counts": {
-    "accept": 119,
+    "accept": 120,
     "indeterminate": 2,
     "reject": 141
   },
@@ -156,7 +156,7 @@
   "suite": "agent-audit-record-conformance",
   "textCounts": {
     "proposed": 27,
-    "published": 235
+    "published": 236
   },
   "vectors": [
     {
