@@ -350,6 +350,7 @@ OWNED = (
     ("corpora/vectors-model-preservation/cases", "**/case.json"),
     ("corpora/vectors-model-preservation/cases", "**/record.dsse.json"),
     ("corpora/vectors-model-preservation/cases", "**/copy-*"),
+    ("corpora/vectors-model-preservation/cases", "**/bom.json"),
     ("corpora/vectors-anchored-chain", "MANIFEST.json"),
     ("corpora/vectors-principal-binding", "MANIFEST.json"),
     ("corpora/vectors-print-witness", "MANIFEST.json"),

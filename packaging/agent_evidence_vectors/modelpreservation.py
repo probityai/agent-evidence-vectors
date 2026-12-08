@@ -56,6 +56,19 @@ A passing swap whose old model has no digest is ``verified`` with the reason
 ``swap_passed_old_model_unproven``: a run against a hosted service shows its behaviour,
 never which model answered, so model identity is reported apart from the verdict.
 
+A bill of materials names a model by identifier and version and gives the hash of its
+files, or marks the hash ``unknown`` where its author had no access to them, as the G7
+minimum elements for an AI software bill of materials allow. A reference record of that
+model fills the hash in. For a bill of materials, after checks 1 to 4 of a reference
+record:
+
+5. the record is of the model and version the bill of materials names
+   (``record_not_for_bom_model``, decision ``not_established``): a record of another
+   revision cannot fill it in;
+6. a hash marked ``unknown`` is completed with the record's subject digest
+   (``bom_hash_completed_from_record``); a stated hash must be that digest
+   (``bom_hash_mismatch``), never overwritten by it.
+
 The decisions are ``verified``, ``failed``, ``mismatch``, ``rejected`` and
 ``not_established``. The external-verifier contract: ``<verifier> <case-dir>/case.json
 --json`` prints one JSON object carrying ``decision`` and ``reason``, and exits 0 for
@@ -83,8 +96,16 @@ PAYLOAD_TYPE = "application/vnd.in-toto+json"
 STATEMENT_TYPE = "https://in-toto.io/Statement/v1"
 REFERENCE_PREDICATE = "https://model_signing/signature/v1.0"
 SWAP_PREDICATE = "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
-PREDICATE_FOR = {"reference": REFERENCE_PREDICATE, "swap": SWAP_PREDICATE}
+PREDICATE_FOR = {
+    "reference": REFERENCE_PREDICATE,
+    "swap": SWAP_PREDICATE,
+    "bom": REFERENCE_PREDICATE,
+}
 POINTER = "git-lfs-pointer"
+#: The value a bill of materials gives a hash its author could not compute.
+UNKNOWN = "unknown"
+#: The reason a bill of materials' unknown hash was filled in from the record.
+COMPLETED = "bom_hash_completed_from_record"
 VERIFIED, FAILED, MISMATCH, REJECTED, NOT_ESTABLISHED = (
     "verified",
     "failed",
@@ -109,6 +130,8 @@ CHECKS = (
     "deployed_model",
     "verdict",
     "identity_unproven",
+    "bom_model",
+    "bom_hash",
 )
 _HERE = Path(__file__).resolve().parent
 ROOT = (
@@ -226,6 +249,24 @@ def _check_reference(
     return {"decision": VERIFIED, "reason": "copy_matches_record"}
 
 
+def _check_bom(case: Case, statement: Any, directory: Path, skip: frozenset[str]) -> dict[str, str]:
+    predicate, subject = statement["predicate"], statement["subject"][0]
+    digest = subject["digest"]["sha256"]
+    if "root_digest" not in skip and digest != root_digest(predicate["resources"]):
+        raise _Answer(REJECTED, "root_digest_inconsistent")
+    model = _load(directory / case["bom"])["model"]
+    named = (subject["name"], predicate["fetch"]["revision"])
+    if "bom_model" not in skip and named != (model["identifier"], model["version"]):
+        raise _Answer(NOT_ESTABLISHED, "record_not_for_bom_model")
+    if "bom_hash" in skip:
+        return {"decision": VERIFIED, "reason": "bom_hash_matches_record"}
+    if model["hashValue"] == UNKNOWN:
+        return {"decision": VERIFIED, "reason": COMPLETED}
+    if model["hashAlgorithm"] != "sha256" or model["hashValue"] != digest:
+        raise _Answer(MISMATCH, "bom_hash_mismatch")
+    return {"decision": VERIFIED, "reason": "bom_hash_matches_record"}
+
+
 def _identified(old: Any) -> bool:
     if not isinstance(old, dict):
         return False
@@ -270,6 +311,8 @@ def verify(case_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str
             raise _Answer(REJECTED, "unexpected_predicate_type")
         if case["kind"] == "reference":
             return _check_reference(case, statement, case_path.parent, skip)
+        if case["kind"] == "bom":
+            return _check_bom(case, statement, case_path.parent, skip)
         return _check_swap(case, statement, signer, skip)
     except _Answer as answer:
         return {"decision": answer.decision, "reason": answer.reason}
@@ -287,6 +330,8 @@ def retained(case_path: Path) -> dict[str, Any]:
         facts["rootDigestConsistent"] = statement["subject"][0]["digest"]["sha256"] == root_digest(
             statement["predicate"]["resources"]
         )
+    if case["kind"] == "bom" and verify(case_path)["reason"] == COMPLETED:
+        facts["completedHash"] = {"sha256": statement["subject"][0]["digest"]["sha256"]}
     return facts
 
 

@@ -20,6 +20,12 @@ the new model as the statement's subject, the digest of the test set and the ver
 the run, and is signed by whoever made the swap. Its predicate type is
 `https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap`.
 
+**A bill of materials** names a model by identifier and version and gives the hash of its
+files, or marks the hash `unknown` where its author had no access to them, as the G7
+minimum elements for an AI software bill of materials allow ("Software Bill of Materials for
+AI: Minimum Elements", 2026: model hash value and model hash algorithm). A reference record
+of that model and revision fills an unknown hash in with the record's subject digest.
+
 Both records come from the reference record (T0) and the hosted-service sections of the
 model preservation draft in `open-source-ecosystem/ai-model-sovereignty`
 (`PRESERVATION.md`). Each record gets a match, a tampered digest and a wrong signer, and
@@ -48,8 +54,11 @@ the cases below add the rules a reader of either record gets wrong.
 | swap-deployed-model-differs | swap | mismatch | deployed_model_not_swapped_in |
 | swap-test-set-not-required | swap | mismatch | test_set_not_required |
 | swap-old-model-not-identified | swap | not_established | old_model_not_identified |
+| bom-hash-unknown-completed-from-record | bom | verified | bom_hash_completed_from_record |
+| bom-hash-unknown-record-of-another-revision | bom | not_established | record_not_for_bom_model |
+| bom-hash-stated-differs-from-record | bom | mismatch | bom_hash_mismatch |
 
-Five cases carry the points a reader tends to get wrong:
+These cases carry the points a reader tends to get wrong:
 
 - **A digest rewritten to fit a bad copy.** `reference-record-digest-tampered` pairs a copy
   with altered weights and a record whose weights digest was changed to match it after
@@ -68,6 +77,12 @@ Five cases carry the points a reader tends to get wrong:
 - **Behaviour is not identity.** A run against a hosted service shows how it behaves, never
   which model answered. `swap-passed-hosted-old-model` passes with the reason
   `swap_passed_old_model_unproven`, so model identity is reported apart from the verdict.
+- **An unknown hash is filled in from the right record only.**
+  `bom-hash-unknown-completed-from-record` takes the hash from a record of the model and
+  revision the bill of materials names, and `MANIFEST.json` declares the completed value
+  (`retained.completedHash`). A record of another revision fills nothing in
+  (`record_not_for_bom_model`), and a stated hash the record does not have is a mismatch,
+  never overwritten.
 
 ## Check order
 
@@ -81,17 +96,23 @@ the record's (`file_missing`, `file_not_in_record`); every file has its digest
 (`file_digest_mismatch`). For a swap record: the signer is the swapper
 (`signer_not_swapper`); the old model is identified (`old_model_not_identified`); the test
 set is the required one (`test_set_not_required`); the subject is the deployed model
-(`deployed_model_not_swapped_in`); the verdict is pass (`swap_failed_test`). A record
+(`deployed_model_not_swapped_in`); the verdict is pass (`swap_failed_test`). For a bill
+of materials, after the reference record's subject digest check: the record is of the
+model and version it names (`record_not_for_bom_model`); an unknown hash is completed
+(`bom_hash_completed_from_record`) and a stated one must be the subject digest
+(`bom_hash_mismatch`). A record
 missing a member these checks read is `rejected` with `malformed_record`.
 
 ## What a case holds
 
-- `case.json`: `kind` (`reference` or `swap`), the record file, the keys the verifier
+- `case.json`: `kind` (`reference`, `swap` or `bom`), the record file, the keys the verifier
   trusts (`keyid`, the SHA-256 of the raw Ed25519 key, with the party it belongs to); for a
   reference record the copy's files (`copy`, a model path to the file in this directory)
   and, where the model was withdrawn, `withdrawnAt`; for a swap record the test set the
   requirement names (`requiredTestSet`) and the digest of the model now deployed
-  (`deployed`).
+  (`deployed`); for a bill of materials its file (`bom`).
+- `bom.json`: the model entry of a bill of materials: `identifier`, `version`, `producer`,
+  `hashValue` and `hashAlgorithm`, each hash `unknown` where the author could not compute it.
 - `record.dsse.json`: the DSSE envelope. A model-signing deployment stores it inside a
   Sigstore bundle; the vectors carry the envelope alone and sign with a private key, one of
   the signing methods model-signing supports.

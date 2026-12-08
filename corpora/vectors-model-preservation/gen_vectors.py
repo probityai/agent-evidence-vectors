@@ -450,9 +450,72 @@ def _swap_cases() -> list[Case]:
     ]
 
 
+def bom(
+    version: str = REVISION, hash_value: str = reader.UNKNOWN, algorithm: str = reader.UNKNOWN
+) -> dict[str, Any]:
+    """A bill of materials naming the model with the G7 minimum elements for an AI SBOM."""
+    return {
+        "model": {
+            "hashAlgorithm": algorithm,
+            "hashValue": hash_value,
+            "identifier": MODEL_NAME,
+            "producer": "example-org",
+            "version": version,
+        }
+    }
+
+
+def bom_case() -> dict[str, Any]:
+    """The verifier's inputs for a bill of materials completed from a reference record."""
+    return {
+        "bom": "bom.json",
+        "kind": "bom",
+        "record": "record.dsse.json",
+        "suite": SUITE,
+        "trusted": [trusted("endpoint", ENDPOINT)],
+    }
+
+
+def _bom_cases() -> list[Case]:
+    good = envelope(reference_statement(), "endpoint")
+    other = hashlib.sha1(b"example-org/small-model@v0", usedforsecurity=False).hexdigest()
+    return [
+        (
+            "bom-hash-unknown-completed-from-record",
+            bom_case(),
+            {"bom.json": _json(bom())},
+            good,
+            "verified",
+            reader.COMPLETED,
+            "the bill of materials marks the model hash unknown; the endpoint's signed record of "
+            "the same model and revision fills it in",
+        ),
+        (
+            "bom-hash-unknown-record-of-another-revision",
+            bom_case(),
+            {"bom.json": _json(bom(version=other))},
+            good,
+            "not_established",
+            "record_not_for_bom_model",
+            "the record is of another revision of the model, so it cannot fill in this bill of "
+            "materials",
+        ),
+        (
+            "bom-hash-stated-differs-from-record",
+            bom_case(),
+            {"bom.json": _json(bom(hash_value=_sha(b"another model"), algorithm="sha256"))},
+            good,
+            "mismatch",
+            "bom_hash_mismatch",
+            "the bill of materials states a hash the record does not have; a reader that fills "
+            "in every hash from the record overwrites it",
+        ),
+    ]
+
+
 def cases() -> list[Case]:
     """Every case: id, case file, copy files, record, decision, reason and what it shows."""
-    return _reference_cases() + _swap_cases()
+    return _reference_cases() + _swap_cases() + _bom_cases()
 
 
 def corpus_digest(manifest: dict[str, Any], root: str) -> str:

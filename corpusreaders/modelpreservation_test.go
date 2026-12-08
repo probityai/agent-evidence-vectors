@@ -36,7 +36,7 @@ func TestModelPreservationCommittedCorpusIsClean(t *testing.T) {
 	if err != nil {
 		t.Fatalf("judge: %v", err)
 	}
-	if len(result.Findings) != 0 || len(result.Members) != 21 {
+	if len(result.Findings) != 0 || len(result.Members) != 24 {
 		t.Fatalf("findings %v, members %d", result.Findings, len(result.Members))
 	}
 	for _, m := range result.Members {
@@ -47,7 +47,7 @@ func TestModelPreservationCommittedCorpusIsClean(t *testing.T) {
 }
 
 func TestModelPreservationEachRuleMovesTheDecision(t *testing.T) {
-	const ref, swap = "reference-copy-matches", "swap-passed"
+	const ref, swap, bom = "reference-copy-matches", "swap-passed", "bom-hash-unknown-completed-from-record"
 	cases := []struct{ member, file, from, want string }{
 		{ref, "record.dsse.json", "reference-wrong-signer", "derived rejected/signer_not_trusted"},
 		{ref, "record.dsse.json", "reference-wrong-signer-names-trusted-keyid", "derived rejected/signature_invalid"},
@@ -67,6 +67,8 @@ func TestModelPreservationEachRuleMovesTheDecision(t *testing.T) {
 		{swap, "record.dsse.json", "swap-old-model-not-identified", "derived not_established/old_model_not_identified"},
 		{swap, "record.dsse.json", "swap-test-set-not-required", "derived mismatch/test_set_not_required"},
 		{swap, "case.json", "swap-deployed-model-differs", "derived mismatch/deployed_model_not_swapped_in"},
+		{bom, "bom.json", "bom-hash-unknown-record-of-another-revision", "derived not_established/record_not_for_bom_model"},
+		{bom, "bom.json", "bom-hash-stated-differs-from-record", "derived mismatch/bom_hash_mismatch"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.member+" with the "+tc.file+" of "+tc.from, func(t *testing.T) {

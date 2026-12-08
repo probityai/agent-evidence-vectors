@@ -1,11 +1,11 @@
 {
-  "corpusDigest": "fed2ef6728422f36bc2d8d4415ba49cbbc9994deac6284054627ab2656e94ef6",
+  "corpusDigest": "02379d3520587bf1dd7185390b6ad9409a64fc2c3cbe13382a9a1dcb0141b469",
   "counts": {
     "failed": 1,
-    "mismatch": 6,
-    "not_established": 2,
+    "mismatch": 7,
+    "not_established": 3,
     "rejected": 8,
-    "verified": 4
+    "verified": 5
   },
   "provenance": {
     "note": "Synthetic models, records and keys. The reference record is the OpenSSF model-signing v1.0 statement with a fetch member; the swap record and the decision and reason tokens are this corpus's own.",
@@ -407,6 +407,63 @@
       "path": "cases/swap-old-model-not-identified",
       "retained": {
         "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the bill of materials marks the model hash unknown; the endpoint's signed record of the same model and revision fills it in",
+      "expected": {
+        "decision": "verified",
+        "reason": "bom_hash_completed_from_record"
+      },
+      "files": {
+        "bom.json": "956f5eae587d7b926b5ea74bd2115398fe23d56a0d392184cec5aaa169af7af1",
+        "case.json": "97dedf44464e40cc06325dcc1a3d5321706f7728d59e663d6780b0892f1d6b22",
+        "record.dsse.json": "95e0af758630611f2bdf1a20e216bb9c50bebadc37f79cd27505e1903032e083"
+      },
+      "id": "bom-hash-unknown-completed-from-record",
+      "path": "cases/bom-hash-unknown-completed-from-record",
+      "retained": {
+        "completedHash": {
+          "sha256": "4ba74b847fefae14e58b1af4f8888c6646c94c7546bb5ba19945e9c8daf10776"
+        },
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the record is of another revision of the model, so it cannot fill in this bill of materials",
+      "expected": {
+        "decision": "not_established",
+        "reason": "record_not_for_bom_model"
+      },
+      "files": {
+        "bom.json": "39bc0eaf5606b290829912e5e3687958d5a93df8bca963815fff735937c13b74",
+        "case.json": "97dedf44464e40cc06325dcc1a3d5321706f7728d59e663d6780b0892f1d6b22",
+        "record.dsse.json": "95e0af758630611f2bdf1a20e216bb9c50bebadc37f79cd27505e1903032e083"
+      },
+      "id": "bom-hash-unknown-record-of-another-revision",
+      "path": "cases/bom-hash-unknown-record-of-another-revision",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the bill of materials states a hash the record does not have; a reader that fills in every hash from the record overwrites it",
+      "expected": {
+        "decision": "mismatch",
+        "reason": "bom_hash_mismatch"
+      },
+      "files": {
+        "bom.json": "ad602406d2dea7056d9d9ca3e443a9ca16123e6503c886df339418d3a43d0330",
+        "case.json": "97dedf44464e40cc06325dcc1a3d5321706f7728d59e663d6780b0892f1d6b22",
+        "record.dsse.json": "95e0af758630611f2bdf1a20e216bb9c50bebadc37f79cd27505e1903032e083"
+      },
+      "id": "bom-hash-stated-differs-from-record",
+      "path": "cases/bom-hash-stated-differs-from-record",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
       }
     }
   ],

@@ -58,8 +58,9 @@ type mpVector struct {
 	Files    map[string]string `json:"files"`
 	Expected scDecision        `json:"expected"`
 	Retained struct {
-		PredicateType        string `json:"predicateType"`
-		RootDigestConsistent *bool  `json:"rootDigestConsistent"`
+		PredicateType        string            `json:"predicateType"`
+		RootDigestConsistent *bool             `json:"rootDigestConsistent"`
+		CompletedHash        map[string]string `json:"completedHash"`
 	} `json:"retained"`
 }
 
@@ -77,6 +78,7 @@ type mpCase struct {
 	WithdrawnAt     *string           `json:"withdrawnAt"`
 	RequiredTestSet map[string]string `json:"requiredTestSet"`
 	Deployed        map[string]string `json:"deployed"`
+	BOM             string            `json:"bom"`
 }
 
 type mpEnvelope struct {
@@ -99,11 +101,13 @@ type mpStatement struct {
 	PredicateType string `json:"predicateType"`
 	Subject       []struct {
 		Digest map[string]string `json:"digest"`
+		Name   string            `json:"name"`
 	} `json:"subject"`
 	Predicate struct {
 		Resources []mpResource `json:"resources"`
 		Fetch     *struct {
 			FetchedAt string `json:"fetchedAt"`
+			Revision  string `json:"revision"`
 		} `json:"fetch"`
 		Swapper  string         `json:"swapper"`
 		OldModel map[string]any `json:"oldModel"`
@@ -146,7 +150,8 @@ func mpJudgeMember(caseDir string, v mpVector) []string {
 	if err := scReadJSON(caseDir, c.Record, &env); err != nil {
 		return append(findings, err.Error())
 	}
-	if got := mpDecide(caseDir, c, env); got != v.Expected {
+	got := mpDecide(caseDir, c, env)
+	if got != v.Expected {
 		findings = append(findings, fmt.Sprintf("derived %s/%s, the manifest declares %s/%s",
 			got.Decision, got.Reason, v.Expected.Decision, v.Expected.Reason))
 	}
@@ -162,6 +167,15 @@ func mpJudgeMember(caseDir string, v mpVector) []string {
 		consistent := len(st.Subject) == 1 && st.Subject[0].Digest["sha256"] == mpRootDigest(st.Predicate.Resources)
 		if v.Retained.RootDigestConsistent == nil || *v.Retained.RootDigestConsistent != consistent {
 			findings = append(findings, fmt.Sprintf("root digest consistent %t, which the manifest does not declare", consistent))
+		}
+	}
+	if c.Kind == "bom" && len(st.Subject) == 1 {
+		var completed map[string]string
+		if got.Reason == "bom_hash_completed_from_record" {
+			completed = map[string]string{"sha256": st.Subject[0].Digest["sha256"]}
+		}
+		if !mpSameDigest(completed, v.Retained.CompletedHash) {
+			findings = append(findings, "the completed model hash is not the one the manifest declares")
 		}
 	}
 	return findings
@@ -228,7 +242,7 @@ func mpDecide(caseDir string, c mpCase, env mpEnvelope) scDecision {
 	if strictUnmarshal(payload, &st) != nil {
 		return malformed
 	}
-	want := map[string]string{"reference": mpReference, "swap": mpSwap}[c.Kind]
+	want := map[string]string{"reference": mpReference, "swap": mpSwap, "bom": mpReference}[c.Kind]
 	if env.PayloadType != mpPayloadType || st.Type != mpStatementType || st.PredicateType != want {
 		return scDecision{"rejected", "unexpected_predicate_type"}
 	}
@@ -237,6 +251,9 @@ func mpDecide(caseDir string, c mpCase, env mpEnvelope) scDecision {
 	}
 	if c.Kind == "reference" {
 		return mpReferenceDecide(caseDir, c, st)
+	}
+	if c.Kind == "bom" {
+		return mpBomDecide(caseDir, c, st)
 	}
 	return mpSwapDecide(c, st, *signer)
 }
@@ -283,6 +300,42 @@ func mpReferenceDecide(caseDir string, c mpCase, st mpStatement) scDecision {
 		}
 	}
 	return scDecision{"verified", "copy_matches_record"}
+}
+
+// mpBomDecide fills in a bill of materials' model hash from a reference record of
+// the model and version it names: a hash marked unknown is completed with the
+// record's subject digest, and a stated hash must be that digest.
+func mpBomDecide(caseDir string, c mpCase, st mpStatement) scDecision {
+	res := st.Predicate.Resources
+	if len(res) == 0 || st.Predicate.Fetch == nil {
+		return scDecision{"rejected", "malformed_record"}
+	}
+	digest := st.Subject[0].Digest["sha256"]
+	if digest != mpRootDigest(res) {
+		return scDecision{"rejected", "root_digest_inconsistent"}
+	}
+	var bom struct {
+		Model *struct {
+			HashAlgorithm string `json:"hashAlgorithm"`
+			HashValue     string `json:"hashValue"`
+			Identifier    string `json:"identifier"`
+			Version       string `json:"version"`
+		} `json:"model"`
+	}
+	if scReadJSON(caseDir, c.BOM, &bom) != nil || bom.Model == nil {
+		return scDecision{"rejected", "malformed_record"}
+	}
+	m := bom.Model
+	if st.Subject[0].Name != m.Identifier || st.Predicate.Fetch.Revision != m.Version {
+		return scDecision{"not_established", "record_not_for_bom_model"}
+	}
+	if m.HashValue == "unknown" {
+		return scDecision{"verified", "bom_hash_completed_from_record"}
+	}
+	if m.HashAlgorithm != "sha256" || m.HashValue != digest {
+		return scDecision{"mismatch", "bom_hash_mismatch"}
+	}
+	return scDecision{"verified", "bom_hash_matches_record"}
 }
 
 func mpSwapDecide(c mpCase, st mpStatement, signer mpTrusted) scDecision {
