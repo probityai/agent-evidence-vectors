@@ -1177,7 +1177,7 @@ def _shim(raw: Path, body: str) -> dict[str, str]:
     real = shutil.which("git")
     assert real is not None
     folder = raw / "shim"
-    folder.mkdir()
+    folder.mkdir(exist_ok=True)
     program = folder / "git"
     program.write_text(f'#!/bin/sh\ncase " $* " in\n  *" log "*" -p "*) {body} ;;\nesac\n'
                        f'exec {real} "$@"\n', encoding="utf-8")
