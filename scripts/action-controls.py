@@ -30,6 +30,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import action_checks  # noqa: E402
+
 CONTROL = HERE / "action-control-verifier.py"
 
 
@@ -55,9 +58,10 @@ def run_control(
     passed = None
     if report.is_file():
         try:
-            totals = json.loads(report.read_text(encoding="utf-8"))["totals"]
-            passed = int(totals.get("pass", 0))
-        except (ValueError, KeyError, TypeError):
+            passed = action_checks.report_pass_count(
+                json.loads(report.read_text(encoding="utf-8"))
+            )
+        except (ValueError, AttributeError):
             passed = None
     return {"mode": mode, "exit": done.returncode, "report": str(report), "passed": passed}
 

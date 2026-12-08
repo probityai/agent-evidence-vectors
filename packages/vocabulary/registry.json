@@ -1,6 +1,6 @@
 {
   "source": "vocabulary.yaml",
-  "source_sha256": "87e3fe4cd433b4ccbcd2c1c30adc5f5bc9a6ea45c275c2c987bd11097c124424",
+  "source_sha256": "739ec5940c90c403867c2cd2b418f4df997d1de0251084e11b52ddd1802f6f6d",
   "term_uri_base": "https://w3id.org/agent-evidence/vocab/v1/",
   "terms": {
     "absence_reason": {
@@ -1055,7 +1055,7 @@
     "observer_failure_coupling": {
       "check": "A verifier refuses an observation with no value, and an observation whose observer_class is agent_report marked independent.",
       "criticality": "critical",
-      "definition": "Whether the observer of a fact could fail, or be altered, together with the system it observed. A log the agent could write to, a monitor that ran inside the sandbox it monitored, and the agent's own account of what it did all share the failure; an observer that depends on none of the failed or alterable components is independent. It generalises evidence_dimensions.observation_vantage beyond execution evidence: an observation at the artifact vantage is shares_failure here and one at the substrate vantage is independent, and the converse does not hold, because an affected party or an outside researcher is independent without being a substrate. It is not evidence_dimensions.independence_basis, which says whether a guarantee was demonstrated by a party other than the one it is about: a log the operator keeps is not supplied by the agent and still shares its failure when the agent could write to it. Closed and fail-closed.",
+      "definition": "Whether the observer of a fact could fail, or be altered, together with the system it observed. A log the agent could write to, a monitor that ran inside the sandbox it monitored, and the agent's own account of what it did all share the failure; an observer that depends on none of the failed or alterable components is independent. Relation to evidence_dimensions.observation_vantage: an observation at the artifact vantage is shares_failure here, and an observation at the substrate vantage implies neither value, because the substrate rules out alteration by the artifact but not a shared failure: the observer at the substrate can be the component that failed, as a network control that failed open observes its own failure. A verifier therefore infers no value of this term from a substrate vantage, and an affected party or an outside researcher can be independent without being at the substrate. Relation to evidence_dimensions.independence_basis: the two are orthogonal, and a verifier infers neither from the other. That term says whether a guarantee was demonstrated by a party other than the one it is about: a log the operator keeps is not supplied by the agent and still shares its failure when the agent could write to it. Closed and fail-closed.",
       "section": "incident_assessment",
       "uri": "https://w3id.org/agent-evidence/vocab/v1/observer_failure_coupling",
       "value_definitions": {
