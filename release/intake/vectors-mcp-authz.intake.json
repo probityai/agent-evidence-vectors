@@ -68,7 +68,7 @@
       },
       "path": "corpora/vectors-mcp-authz/README.md",
       "serialization": "bytes",
-      "sha256": "cb6148d8a9ad5dcdfd23d196a1b3a93d1ea7f5f0746fbdb0d2ffa3de24fb669e"
+      "sha256": "cdf95806e250d48a532b33ab7be52dfcd858f5aa46bc9777bdc2738b64dd21d5"
     },
     {
       "consumed": "unconsumed",
@@ -123,7 +123,7 @@
       {
         "path": "go.mod",
         "serialization": "bytes",
-        "sha256": "c9f5a67159789ead4e2879e86805505c6ba22150b04bef360e6b3333125fb1c2"
+        "sha256": "bdaced9786d1897a3423a12ea42b0a348eb81d75be40c67321e9f6cf8c701365"
       },
       {
         "path": "go.work",
@@ -186,6 +186,7 @@
         "corpusreaders/budgetlineage.go",
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardmandate.go",
         "corpusreaders/cardreceipt.go",
         "corpusreaders/catalogtrust.go",
         "corpusreaders/cborreceiptchain.go",
@@ -283,7 +284,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "615aa85d1589b54a8fada8e6c4b7ce8797f45b86ebad56aac9c35461679a1940"
+      "sha256": "c3c9564c3ce2b654fbf62253181111746d28806ac3218aef172d31de490535c5"
     },
     "runtime": {
       "name": "go",
@@ -339,6 +340,7 @@
       "corpusreaders/budgetlineage.go",
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardmandate.go",
       "corpusreaders/cardreceipt.go",
       "corpusreaders/catalogtrust.go",
       "corpusreaders/cborreceiptchain.go",
@@ -528,7 +530,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "d6068a528efd9ee0a860b32df1fe26a24efbaaa22a8e513ba8959b8e0165e99f"
+    "sha256": "9b9fc38a8e7e017e3e2c0c0046d906af94e80ef39535616472cf68238c666bc0"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

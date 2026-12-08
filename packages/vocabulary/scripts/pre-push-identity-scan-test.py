@@ -69,20 +69,16 @@ import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-# The scanner only imports `views`, `GUARD_SPANS` and `GUARD_MATERIAL` from
-# `_decoding`; `_descend` and `Budget` are reached here directly, for the
-# nested-document cases below that assert the cycle guard at the mechanism
-# and not only through the scanner's own surface. This resolves because
-# Python puts this file's own directory -- `scripts/` -- at the front of
-# `sys.path` when the file is run directly, which is the only way this suite
-# is ever invoked (see the module docstring's Usage line).
-import _decoding as decoding
-
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("scan", HERE / "pre-push-identity-scan.py")
 assert _spec is not None and _spec.loader is not None
 scan = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(scan)
+# The scanner loads the repository's one decoder, scripts/_decoding.py, by its
+# path; `_descend` and `Budget` are reached through it here directly, for the
+# nested-document cases below that assert the cycle guard at the mechanism
+# and not only through the scanner's own surface.
+decoding = scan.decoding
 
 
 def _hex(value: str) -> str:
@@ -727,6 +723,35 @@ def _encoding_cases() -> tuple[int, list[str]]:
     return ran, bad
 
 
+#: Every character `str.splitlines` ends a line at besides "\n". Git ends a diff
+#: line at "\n" alone, so to git each of these sits inside an added line.
+LINE_BREAKS = ("\x0b", "\x0c", "\r", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")
+
+
+def _line_break_cases() -> tuple[int, list[str]]:
+    """A forbidden host after a line-breaking character in an added line is still read.
+
+    The scan cut `git log -p` with `str.splitlines`, so `+ok<FF><host>` came out as
+    two lines, and the second, which does not begin with "+", was skipped unscanned.
+    Each case commits one such line to a throwaway repository and runs the real
+    scanner over it. The control commits the same line with a harmless host, which
+    must stay clean, or the fix is only a scan that refuses every such character.
+    """
+    bad: list[str] = []
+    ran = 0
+    for char in LINE_BREAKS:
+        shown = f"U+{ord(char):04X}"
+        for host, expected in ((SITE, 1), ("example.invalid", 0)):
+            ran += 1
+            status = history_status(f"ok{char}https://{host}/docs")
+            if status != expected:
+                bad.append(f"a host after {shown} in an added line: exit {status}, "
+                           f"expected {expected}")
+            else:
+                print(f"ok   line-break {shown} {'refused' if expected else 'clean control'}")
+    return ran, bad
+
+
 def main() -> int:
     total, failures = _run_cases(refused, PERMITTED, REFUSED + HISTORY_REFUSED, "")
     more, bad = _pattern_cases()
@@ -738,7 +763,8 @@ def main() -> int:
         failures += bad
     else:
         print("skip content scanner: this repository does not carry one")
-    for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases):
+    for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases,
+                  _line_break_cases):
         more, bad = cases()
         total += more
         failures += bad

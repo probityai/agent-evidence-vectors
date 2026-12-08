@@ -1,12 +1,12 @@
 {
   "aggregate": {
     "counts": {
-      "accept": 6,
+      "accept": 7,
       "indeterminate": 4,
       "reject": 17
     },
-    "line": "OK 6 accept, 17 reject, 4 indeterminate, 18 conditions, corpus 79d651d3e127",
-    "total": 27
+    "line": "OK 7 accept, 17 reject, 4 indeterminate, 18 conditions, corpus 60b394b6d620",
+    "total": 28
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -18,7 +18,7 @@
     "routine": "corpus_digest in corpora/vectors-scitt-cose/digest.py",
     "routine-file": "corpora/vectors-scitt-cose/digest.py",
     "serialization": "corpus-routine",
-    "sha256": "79d651d3e127ce9bb68d4bf782f86b4e79391962ddda37f131fba641ca0c20da",
+    "sha256": "60b394b6d6202ef6e734d4e00ca82e85437877c35cc62214f2f9560d1f5ecfd4",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -30,7 +30,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "5d4fdbde32d0ab56ed6cb5804961bbced68c7dd849a0df1d366b0e0a31ef28cd"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -39,21 +39,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "5d4fdbde32d0ab56ed6cb5804961bbced68c7dd849a0df1d366b0e0a31ef28cd"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "swapped-in": "f157faa8aab71fdf751f63d35e7c4eb0440950b88fbd9c45875bd79b6cbcf589",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-scitt-cose/INDEX.md",
       "serialization": "bytes",
-      "sha256": "4fbdfa95483c206ee7c2adc6eb66a787ae65e532c42297ad75e5abf0f4f91da4"
+      "sha256": "79a6937b42f493554b1b4b3c1e660bfe5972f53cd3720e4d668e0a848a503ee7"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "5d4fdbde32d0ab56ed6cb5804961bbced68c7dd849a0df1d366b0e0a31ef28cd"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -62,7 +62,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "5d4fdbde32d0ab56ed6cb5804961bbced68c7dd849a0df1d366b0e0a31ef28cd"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "swapped-in": "17673886b63a2677bf6a29f717c700610bd23d7a26e26c7b2e6db7082ed153ce",
         "test": "swap-and-re-pin"
@@ -76,7 +76,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "5d4fdbde32d0ab56ed6cb5804961bbced68c7dd849a0df1d366b0e0a31ef28cd"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -96,7 +96,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "5d4fdbde32d0ab56ed6cb5804961bbced68c7dd849a0df1d366b0e0a31ef28cd"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -105,7 +105,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "5d4fdbde32d0ab56ed6cb5804961bbced68c7dd849a0df1d366b0e0a31ef28cd"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "swapped-in": "148ccf4396882de6bf635412f14803202e0e574b0f63ffe8b0bc036ea427b37f",
         "test": "swap-and-re-pin"
@@ -119,7 +119,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "5d4fdbde32d0ab56ed6cb5804961bbced68c7dd849a0df1d366b0e0a31ef28cd"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -128,14 +128,14 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "5d4fdbde32d0ab56ed6cb5804961bbced68c7dd849a0df1d366b0e0a31ef28cd"
+          "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
         },
         "swapped-in": "ff3be246032efdae724317f12cb456e4e40a44417702c4e0b224dc011c0500e5",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-scitt-cose/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "37624579d7b190a25bc908c01c5fc246c67c679b8f880bf7fddb5d0c97af95c2"
+      "sha256": "84cf3543195f752c632179b2a0c87b50996a1e7767e7edf549a11b39e53a61cc"
     }
   ],
   "boundary": {
@@ -150,7 +150,7 @@
     "root": "corpora/vectors-scitt-cose"
   },
   "byte-identity": {
-    "pins": 27,
+    "pins": 28,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -167,12 +167,12 @@
       {
         "path": "pyproject.toml",
         "serialization": "bytes",
-        "sha256": "7ab036049b81bbe4d2d13296bf307f4c31ce8ef88208e4c9468cff63b36c2403"
+        "sha256": "8d4422001889bdad792b87b77b7c63da8aa534b5595aed406a4f0edbf3106fdc"
       },
       {
         "path": "uv.lock",
         "serialization": "bytes",
-        "sha256": "9eba2b8e6705334bbac9384594c1aac35a01109b718d42f38c77b71b3a62d538"
+        "sha256": "24ab6eb0960abc1894858a47e55a0b78fd8b328ba8c01e8802bc294952cdad4d"
       }
     ],
     "helpers": [],
@@ -232,6 +232,14 @@
       "native": {
         "reasons": [],
         "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v209ac6253e0be7dd",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
       },
       "state": "pass"
     },
@@ -414,7 +422,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "f3a33af8473c5c0f681d8de7d5c0a8f0856237bb691f9097114d330a360de3e1"
+    "sha256": "07d3f08cc0c7b4eeb26dca5f0d7809822cc87fc4d1a67fc680807f3a8ea64ad2"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -429,6 +437,7 @@
       "v11816a7dc863a687",
       "v13df07bd26f63dae",
       "v1c44afeeeec6013c",
+      "v209ac6253e0be7dd",
       "v2c7975eac1701b6c",
       "v2cade3228c1da11a",
       "v3283077e1d1b5d8c",
@@ -453,7 +462,7 @@
       "vfd2e3344cb6eefa6"
     ],
     "path": "corpora/vectors-scitt-cose/MANIFEST.json",
-    "sha256": "86a22a1118aaf041d01fb0b3c99d4d307827d3b0803dc4d56e0face04bc770bb"
+    "sha256": "04cba9409368c634ea31dfb8099d005ee94a9f88d9c38c5be75889318d8e72d1"
   },
   "members": [
     {
@@ -500,6 +509,15 @@
         }
       ],
       "id": "v1c44afeeeec6013c"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-scitt-cose/statements/v209ac6253e0be7dd.json",
+          "sha256": "209ac6253e0be7dda2e4ee2cb9cb820d62f68a043306d6fd9728d1094c4e21b6"
+        }
+      ],
+      "id": "v209ac6253e0be7dd"
     },
     {
       "files": [
@@ -712,7 +730,7 @@
     {
       "basis": "its README: the reference source is read only to derive the rules, and no reference code is imported, executed or copied",
       "corpus-digest": "79d651d3e127ce9bb68d4bf782f86b4e79391962ddda37f131fba641ca0c20da",
-      "covers-these-bytes": true,
+      "covers-these-bytes": false,
       "depth": "structure and binding level, corpus digest recomputed",
       "list-message": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Oct/0041.html",
       "operator": "Guigui Wang, Correctover (not an author of this repository)",
@@ -734,7 +752,7 @@
       "reference": {
         "path": "release/intake/native/vectors-scitt-cose.json",
         "serialization": "bytes",
-        "sha256": "5d4fdbde32d0ab56ed6cb5804961bbced68c7dd849a0df1d366b0e0a31ef28cd"
+        "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
       }
     },
     {
@@ -743,7 +761,7 @@
       "reference": {
         "path": "release/intake/native/vectors-scitt-cose.txt",
         "serialization": "bytes",
-        "sha256": "d9bd08a4c18ec207888055f5a8f6b76113ad7e365a6b1c31d2837d40509ccc14"
+        "sha256": "b6db796fdcd676d160d30673005ee5947299b8799474ff361f3242ab00cd8830"
       }
     },
     {
@@ -905,11 +923,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "5d4fdbde32d0ab56ed6cb5804961bbced68c7dd849a0df1d366b0e0a31ef28cd"
+        "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
       },
       {
         "process": "run-2",
-        "sha256": "5d4fdbde32d0ab56ed6cb5804961bbced68c7dd849a0df1d366b0e0a31ef28cd"
+        "sha256": "480c4d32473625cc2fe10532dc4658a846e7444cc5de082c12175055f2c71e05"
       }
     ],
     "seed": "PYTHONHASHSEED=0",
@@ -923,17 +941,18 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "corpora/vectors-scitt-cose/check_vectors.py, at the source listing named here, judges each of the 27 pinned members of scitt-cose-carriage-conformance as its manifest declares"
+      "corpora/vectors-scitt-cose/check_vectors.py, at the source listing named here, judges each of the 28 pinned members of scitt-cose-carriage-conformance as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
-      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one"
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
+      "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
     ]
   },
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 27,
+    "matched": 28,
     "require": "at-least-one",
     "selected": [
       "v0636cd5206c6a98c",
@@ -941,6 +960,7 @@
       "v11816a7dc863a687",
       "v13df07bd26f63dae",
       "v1c44afeeeec6013c",
+      "v209ac6253e0be7dd",
       "v2c7975eac1701b6c",
       "v2cade3228c1da11a",
       "v3283077e1d1b5d8c",
