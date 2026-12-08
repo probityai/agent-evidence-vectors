@@ -5118,6 +5118,8 @@ jobs:
         run: |
           python3 -m pip install pytest==9.2.0
           python3 -m pytest -q scripts/secret-scan-scope-test.py
+      - name: prove the allowlist covers the fixture shapes and nothing wider
+        run: python3 -m pytest -q scripts/secret-scan-allowlist-test.py
     needs:
       - changes
     if: ${{ fromJSON(needs.changes.outputs.run)['secret_scan'] }}
