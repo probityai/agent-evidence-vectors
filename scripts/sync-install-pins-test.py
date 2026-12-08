@@ -13,6 +13,7 @@ import unittest
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -104,13 +105,11 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(mod.sync(self.root, "0.30.0", apply=False), [])
 
     def main(self, *argv: str) -> int:
-        original = mod.ROOT
-        mod.ROOT = self.root
-        try:
-            with contextlib.redirect_stdout(io.StringIO()) as out:
-                code: int = mod.main(list(argv))
-        finally:
-            mod.ROOT = original
+        with (
+            mock.patch.object(mod, "ROOT", self.root),
+            contextlib.redirect_stdout(io.StringIO()) as out,
+        ):
+            code: int = mod.main(list(argv))
         self.output = out.getvalue()
         return code
 
