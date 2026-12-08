@@ -678,7 +678,14 @@ when the record, its signature and the JWKS are judged offline.
 
 - Predicate body: One AI Passport revocation check as a gateway made it: the action gated, what the caller asked, the Passport held, the answer received and the one applied before it, the age rules that were in force, and the decision (`proceed`, `deny` or `refetch`) with the code of the rule that decided it.
 - Document: the `probity-records` package, [`passport-check.md`](https://github.com/probityai/probity/blob/main/packages/probity-records/docs/passport-check.md) and [`passport_check.py`](https://github.com/probityai/probity/blob/main/packages/probity-records/src/probity_records/passport_check.py), which emits and verifies it, under AI Passport Revocation Check v1 (ServiceNow/ai-passport, `spec/revocation-check-v1.md`).
-- Corpus: [`vectors/shared/passport_check.json`](https://github.com/probityai/probity/blob/main/packages/probity-records/vectors/shared/passport_check.json) of that package.
+- Corpus: none kept. The corpus of that package is `predicate/v2/passport-check`'s from v2 on.
+- Status: superseded by `predicate/v2/passport-check`. Emitted only by unreleased `probity-records` main from 2 Dec 2026 until v2; refused by v2 as another type (`passport_receipt_type_unexpected`). The URI stays, because a record carries it inside the bytes its producer signed.
+
+### `predicate/v2/passport-check`
+
+- Predicate body: One AI Passport revocation check as a gateway made it, as in `v1`, with three changes that give the same recorded inputs another verdict. The earlier answer it applied names the issuer whose responder gave it, and one from another issuer than the one that answered is ignored, as one for another subject is. That earlier answer counts only if the rule could have applied it when it arrived; one stale, unreadable or beyond the clock skew on arrival is an impossible observation. Each answer records when its request was sent, and its current age is RFC 9111's `corrected_age_value` (`Age` plus the response delay) plus the time since it was received. A `v1` record is refused as another type.
+- Document: the `probity-records` package, [`passport-check.md`](https://github.com/probityai/probity/blob/main/packages/probity-records/docs/passport-check.md) and [`passport_check.py`](https://github.com/probityai/probity/blob/main/packages/probity-records/src/probity_records/passport_check.py), which emits and verifies it, under AI Passport Revocation Check v1 (ServiceNow/ai-passport, `spec/revocation-check-v1.md`).
+- Corpus: [`vectors/shared/passport_check.json`](https://github.com/probityai/probity/blob/main/packages/probity-records/vectors/shared/passport_check.json) of that package, cases PC-01 to PC-68.
 - Status: current. The URI will not move, because a record carries it inside the bytes its producer signed.
 
 The entries in this section are registrations, not specifications. Their field

@@ -344,9 +344,13 @@ def _scan_added_lines(rev_args: list[str], sidecar: Sidecar) -> list[str]:
     sha = ""
     path = ""
     number = 0
+    # Cut where git ends a diff line, at "\n" alone. `str.splitlines` also cuts
+    # at VT, FF, a lone CR, FS, GS, RS, NEL, U+2028 and U+2029, so an added line
+    # `+ok<FF><name>` came out as `+ok` and `<name>`, and the second part, which
+    # does not begin with "+", was skipped unscanned.
     for raw in _git(
         "log", "-p", "-U0", "--no-color", "--no-ext-diff", "--format=%x02%H", *rev_args
-    ).splitlines():
+    ).split("\n"):
         if raw.startswith("\x02"):
             sha = raw[1:].strip()
             path = ""
