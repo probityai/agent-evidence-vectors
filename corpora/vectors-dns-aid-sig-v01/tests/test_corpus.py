@@ -1308,7 +1308,7 @@ LENIENT_READINGS: dict[str, tuple[dict[str, Any], set[str]]] = {
     ),
     "no use, key_ops, alg or length filter": (
         {"signing_key": _lax_key},
-        {"jwk-use-enc", "jwk-key-ops-derive", "jwk-alg-es384", "jwk-x-33-bytes"},
+        {"jwk-use-enc", "jwk-alg-es384", "jwk-x-33-bytes", "jwk-key-ops-derive"},
     ),
     "the base reader's endpoint and no window": (
         {
