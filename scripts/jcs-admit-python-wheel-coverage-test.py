@@ -12,7 +12,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-spec = importlib.util.spec_from_file_location("coverage", HERE / "jcs-admit-python-wheel-coverage.py")
+spec = importlib.util.spec_from_file_location(
+    "coverage", HERE / "jcs-admit-python-wheel-coverage.py"
+)
 cov = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cov)
 
@@ -61,34 +63,55 @@ def main() -> int:
             (f"wheel {wheel} is built and published but has no test leg",),
         )
     legs = full_test_arm()
-    wrong_intel = [dict(leg, runner="macos-latest") if leg["wheel"] == "macos-x86_64" else leg for leg in legs]
+    wrong_intel = [
+        dict(leg, runner="macos-latest") if leg["wheel"] == "macos-x86_64" else leg for leg in legs
+    ]
     case(
         "macos-x86_64 on an Apple silicon runner is refused",
         cov.check(BUILD, with_full_arm(wrong_intel)),
         ("macos-x86_64", "macos-15-intel"),
     )
-    no_image = [{k: v for k, v in leg.items() if k != "image"} if leg["wheel"].startswith("musllinux") else leg for leg in legs]
+    no_image = [
+        {k: v for k, v in leg.items() if k != "image"}
+        if leg["wheel"].startswith("musllinux")
+        else leg
+        for leg in legs
+    ]
     case(
         "a musllinux leg outside an Alpine image is refused",
         cov.check(BUILD, with_full_arm(no_image)),
         ("musllinux-x86_64", "Alpine"),
     )
-    wrong_arch = [dict(leg, runner="ubuntu-latest") if leg["wheel"] == "musllinux-aarch64" else leg for leg in legs]
+    wrong_arch = [
+        dict(leg, runner="ubuntu-latest") if leg["wheel"] == "musllinux-aarch64" else leg
+        for leg in legs
+    ]
     case(
         "musllinux-aarch64 on an x86_64 runner is refused",
         cov.check(BUILD, with_full_arm(wrong_arch)),
         ("musllinux-aarch64", "wrong runner"),
     )
     pr_old = json.dumps(cov.arms_of(TEST, "python-wheel-test:")[0], separators=(",", ":"))
-    pr_mac = json.dumps([{"wheel": "macos-aarch64", "runner": "macos-latest", "python": "3.14"}], separators=(",", ":"))
+    pr_mac = json.dumps(
+        [{"wheel": "macos-aarch64", "runner": "macos-latest", "python": "3.14"}],
+        separators=(",", ":"),
+    )
     case(
         "a macOS leg in the pull request arm is refused",
         cov.check(BUILD, TEST.replace(pr_old, pr_mac, 1)),
         ("pull request arm",),
     )
     extra = legs + [{"wheel": "freebsd-x86_64", "runner": "ubuntu-latest", "python": "3.14"}]
-    case("a test leg for a wheel nobody builds is refused", cov.check(BUILD, with_full_arm(extra)), ("freebsd-x86_64",))
-    case("an unreadable matrix is a finding, not a pass", cov.check("name: x\n", TEST), ("could not read",))
+    case(
+        "a test leg for a wheel nobody builds is refused",
+        cov.check(BUILD, with_full_arm(extra)),
+        ("freebsd-x86_64",),
+    )
+    case(
+        "an unreadable matrix is a finding, not a pass",
+        cov.check("name: x\n", TEST),
+        ("could not read",),
+    )
     for line in FAILURES:
         print(line, file=sys.stderr)
     return 1 if FAILURES else 0

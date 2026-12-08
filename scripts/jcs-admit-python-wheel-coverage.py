@@ -57,17 +57,27 @@ def runner_ok(wheel: str, leg: dict) -> str | None:
     if wheel.startswith("macos-x86_64"):
         return None if runner == "macos-15-intel" else f"needs macos-15-intel, has {runner}"
     if wheel.startswith("macos-aarch64"):
-        return None if runner in {"macos-latest", "macos-15"} else f"needs an Apple silicon runner, has {runner}"
+        return (
+            None
+            if runner in {"macos-latest", "macos-15"}
+            else f"needs an Apple silicon runner, has {runner}"
+        )
     if wheel.startswith("windows-"):
         return None if runner.startswith("windows-") else f"needs a Windows runner, has {runner}"
     if wheel.startswith("musllinux-"):
         if "alpine" not in image:
             return "needs an Alpine image"
         want_arm = wheel.endswith("aarch64")
-        return None if arm == want_arm and runner.startswith("ubuntu-") else f"wrong runner {runner}"
+        return (
+            None if arm == want_arm and runner.startswith("ubuntu-") else f"wrong runner {runner}"
+        )
     if wheel.startswith("manylinux-"):
         want_arm = wheel.endswith("aarch64")
-        return None if arm == want_arm and runner.startswith("ubuntu-") and not image else f"wrong runner {runner}"
+        return (
+            None
+            if arm == want_arm and runner.startswith("ubuntu-") and not image
+            else f"wrong runner {runner}"
+        )
     return f"unknown wheel family {wheel}"
 
 
