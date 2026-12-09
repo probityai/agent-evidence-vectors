@@ -666,7 +666,7 @@ def selftest() -> int:
     # when the line is whole and clean; an assistant, a lookalike bot, a bot with another
     # address and a line that is folded or padded refuse. The older assertion, that every
     # person refuses, was the defect: GitHub writes that trailer on a two-author squash.
-    key = "-".join(("Co", "authored", "by"))
+    key = "-".join(("Co", "authored", "by"))  # noqa: FLY002
     bot = f"{key}: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"
     person = f"{key}: A Person <person@example.invalid>"
     for allowed in (bot, person):

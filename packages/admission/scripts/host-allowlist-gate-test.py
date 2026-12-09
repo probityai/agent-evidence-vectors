@@ -34,7 +34,7 @@ ORG_ADDRESS = (
     "noreply" + AT + "".join(chr(c) for c in (97, 110, 116, 104, 114, 111, 112, 105, 99)) + ".com"
 )
 ALLOWED_REMOTE = "git" + AT + "github.com:owner/repo.git"
-OTHER_HOST = "".join(("corp-", "internal.", "io"))
+OTHER_HOST = "".join(("corp-", "internal.", "io"))  # noqa: FLY002
 OTHER_REMOTE = "git" + AT + OTHER_HOST + ":team/repo.git"
 RESERVED_REMOTE = "git" + AT + "host.example.invalid:team/repo.git"
 
@@ -187,7 +187,7 @@ def the_marker_is_pinned_to_one_file_and_one_printed_count() -> tuple[int, list[
     file, count, marker = gate.MARKER_FILE, gate.MARKER_COUNT, gate.MARKER
     marked = f"x = '{ORG_ADDRESS}'  # {marker}\n"
     unmarked = f"x = '{ORG_ADDRESS}'\n"
-    lines = lambda n: "".join(marked for _ in range(n))  # noqa: E731
+    lines = lambda n: "".join(marked for _ in range(n))
     status, shown = run({file: lines(count)})
     check(
         bad,

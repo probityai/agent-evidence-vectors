@@ -1176,7 +1176,9 @@ def a_permitted_name_never_blanks_a_name_glued_to_its_left() -> tuple[int, list[
         for what, line in GLUED:
             for where, files, message in _carriers(line):
                 ran += 1
-                _expect(bad, scanner, f"{what}, in {where}", _one_commit(scanner, files, message), 1)
+                _expect(
+                    bad, scanner, f"{what}, in {where}", _one_commit(scanner, files, message), 1
+                )
     if CONTENT_SCANNER.exists():
         for what, line in GLUED:
             encoded = json.dumps({"payload": base64.b64encode(line.encode()).decode()})
@@ -1203,16 +1205,20 @@ def a_home_path_under_the_org_account_refuses_though_its_tail_is_permitted(
         for what, line in ORG_HOMES:
             for where, files, message in _carriers(line):
                 ran += 1
-                _expect(bad, scanner, f"{what}, in {where}", _one_commit(scanner, files, message), 1)
+                _expect(
+                    bad, scanner, f"{what}, in {where}", _one_commit(scanner, files, message), 1
+                )
         for what, line in controls:
             for where, files, message in _carriers(line):
                 ran += 1
-                _expect(bad, scanner, f"{what}, in {where}", _one_commit(scanner, files, message), 0)
+                _expect(
+                    bad, scanner, f"{what}, in {where}", _one_commit(scanner, files, message), 0
+                )
     return ran, bad
 
 
 def _commit_verbatim(repo: Path, message: bytes) -> None:
-    """Commit with `message` stored byte for byte, as `git commit --cleanup=verbatim -F` keeps it."""
+    """Commit with `message` stored byte for byte, as `commit --cleanup=verbatim -F` keeps it."""
     (repo / "fixture.txt").write_text("harmless\n", encoding="utf-8")
     (repo / ".message").write_bytes(message)
     _git_out(repo, "add", "fixture.txt")
