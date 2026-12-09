@@ -7,35 +7,48 @@ were missed and found only by comparing sibling corpora by hand. Nothing named t
 
 This test names them, for every ``[[corpus]]`` row of ``corpora/REGISTRY.toml``:
 
-* the corpus is judged by a Go reader (its manifest ``suite`` is a string the
-  ``corpusreaders`` package holds outside its tests), or its id is in ``PYTHON_CHECKERS`` of
-  ``scripts/gen-intake-records.py``;
-* a corpus in ``PYTHON_CHECKERS`` has a branch for it in ``scripts/installed-wheel-replay.sh``
-  and a step of ``.github/workflows/ci.yml`` that runs its ``check_vectors.py``;
-* a packaged reader that judges one case file of a corpus (``verify(path)`` over a manifest
-  of ``{"id", "path", "files", "expected"}`` entries) is in ``CASE_READERS`` of
-  ``tests/test_strict_json_readers.py``, or is named in ``STRICT_JSON_NOT_YET`` below.
+* the corpus is judged by a Go reader (its manifest ``suite`` equals one Go string literal of
+  the ``corpusreaders`` package outside its tests and comments), or its id is in
+  ``PYTHON_CHECKERS`` of ``scripts/gen-intake-records.py``;
+* a corpus in ``PYTHON_CHECKERS`` has a branch for it on a code line of
+  ``scripts/installed-wheel-replay.sh``, its ``check_vectors.py`` exists, and a step of
+  ``.github/workflows/ci.yml`` that can fail the job runs it with a Python interpreter;
+* nothing is registered twice, and no registration names a corpus the registry lacks;
+* a packaged reader that judges one case file of a corpus (a module that binds ``verify`` and
+  whose ``ROOT`` holds a manifest of ``{"id", "path", "files", "expected"}`` entries) is in
+  ``CASE_READERS`` of ``tests/test_strict_json_readers.py``, or is named in
+  ``STRICT_JSON_NOT_YET`` below, which only shrinks.
+
+Ids, suites and paths are compared byte for byte, as the readers that select at run time
+compare them. A source that cannot be read fails the test with the file named, and a scan
+that read nothing is refused, never passed as vacuously complete.
 
 The Go check is a necessary condition, not the whole proof: the batch step "one harness
 judges every corpus" builds the binary and runs it. This test is the cheap part, so a missed
 registration fails on the pull request and not in the queue.
 
 Every rule is a function of a repository root, so each refusal is also driven against a
-small copy of the tree with one registration removed.
+small copy of the tree with one registration removed or misspelled.
 """
 
 from __future__ import annotations
 
 import ast
 import importlib
+import importlib.util
 import json
+import os
+import posixpath
 import re
+import shlex
 import sys
 import tomllib
+import uuid
+from collections.abc import Callable, Iterator
 from pathlib import Path
+from types import ModuleType
 
 import pytest
-import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -43,16 +56,58 @@ REPO = Path(__file__).resolve().parents[1]
 #: ``packaging/run_vectors.py --self-test`` and not by a suite reader.
 RAIL_CORPUS = "vectors"
 
+#: The package the packaged case readers live in, under ``packaging/``.
+PACKAGE = "agent_evidence_vectors"
+
 #: Packaged readers that judge a case-shaped corpus and are not yet in the strict-JSON list.
 #: Each is debt, not an exemption: the name leaves this list when the reader is added to
 #: ``CASE_READERS``, and the test refuses a name that is already there.
 #: agentidentity: the harness finds no accepted member it can hand the reader.
 STRICT_JSON_NOT_YET: frozenset[str] = frozenset({"agentidentity"})
 
+#: The debt as it stood when the list was written. STRICT_JSON_NOT_YET may only lose names:
+#: a new case reader goes into CASE_READERS, never here.
+STRICT_JSON_DEBT_CEILING: frozenset[str] = frozenset({"agentidentity"})
+
+
+class SourceError(AssertionError):
+    """A registration source that cannot be read; the message names the file."""
+
+
+def _rel(root: Path, path: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def read_source(root: Path, path: Path) -> str:
+    """The text of one source, or a failure that names it."""
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise SourceError(f"{_rel(root, path)}: cannot be read ({error})") from error
+
+
+def surrounded(text: str) -> bool:
+    return text != text.strip()
+
+
+# --- the registry ---------------------------------------------------------------------------
+
 
 def corpus_rows(root: Path) -> list[dict[str, str]]:
-    registry = tomllib.loads((root / "corpora" / "REGISTRY.toml").read_text(encoding="utf-8"))
-    rows: list[dict[str, str]] = registry["corpus"]
+    path = root / "corpora" / "REGISTRY.toml"
+    try:
+        registry = tomllib.loads(read_source(root, path))
+    except tomllib.TOMLDecodeError as error:
+        raise SourceError(f"corpora/REGISTRY.toml: is not TOML ({error})") from error
+    rows = registry.get("corpus", [])
+    if not isinstance(rows, list) or not all(
+        isinstance(row, dict) and isinstance(row.get("id"), str) and isinstance(row.get("path"), str)
+        for row in rows
+    ):
+        raise SourceError("corpora/REGISTRY.toml: a [[corpus]] row lacks a string id or path")
     return rows
 
 
@@ -61,60 +116,355 @@ def manifest_suite(root: Path, row: dict[str, str]) -> str | None:
     path = root / row["path"] / "MANIFEST.json"
     if not path.is_file():
         return None
-    suite = json.loads(path.read_text(encoding="utf-8")).get("suite")
+    try:
+        manifest = json.loads(read_source(root, path))
+    except ValueError as error:
+        raise SourceError(f"{_rel(root, path)}: is not JSON ({error})") from error
+    if not isinstance(manifest, dict):
+        raise SourceError(f"{_rel(root, path)}: is not a JSON object")
+    suite = manifest.get("suite")
     return suite if isinstance(suite, str) and suite else ""
 
 
-def go_literals(root: Path) -> str:
-    """The text of every non-test Go file of the reader package, one string."""
-    files = sorted((root / "corpusreaders").glob("*.go"))
-    sources = [f for f in files if not f.name.endswith("_test.go")]
-    return "\n".join(f.read_text(encoding="utf-8") for f in sources)
+def duplicate_rows(rows: list[dict[str, str]]) -> list[str]:
+    """An id or a path on two rows, named with both rows; the text does not depend on order."""
+    by_id: dict[str, list[str]] = {}
+    by_path: dict[str, list[str]] = {}
+    for row in rows:
+        by_id.setdefault(row["id"], []).append(row["path"])
+        by_path.setdefault(posixpath.normpath(row["path"]), []).append(row["id"])
+    found = [
+        f"{corpus}: is on {len(paths)} rows of corpora/REGISTRY.toml (paths {sorted(paths)})"
+        for corpus, paths in sorted(by_id.items())
+        if len(paths) > 1
+    ]
+    found += [
+        f"{path}: is the path of {len(ids)} rows of corpora/REGISTRY.toml (ids {sorted(ids)})"
+        for path, ids in sorted(by_path.items())
+        if len(ids) > 1
+    ]
+    return found
 
 
-def python_checkers(root: Path) -> set[str]:
-    """The corpus ids ``PYTHON_CHECKERS`` names in the intake generator, read without running it."""
-    tree = ast.parse((root / "scripts" / "gen-intake-records.py").read_text(encoding="utf-8"))
+# --- the Go readers: string literals, read by a small Go lexer --------------------------------
+
+GO_ESCAPES = {"a": 7, "b": 8, "f": 12, "n": 10, "r": 13, "t": 9, "v": 11, "\\": 92, "'": 39, '"': 34}
+GO_HEX_ESCAPES = {"x": 2, "u": 4, "U": 8}
+
+
+def _go_quoted(text: str, start: int, where: str) -> tuple[bytes, int]:
+    """The decoded bytes of the interpreted literal (or rune) opening at ``start``, and its end."""
+    quote, value, i = text[start], bytearray(), start + 1
+    while i < len(text):
+        ch = text[i]
+        if ch == quote:
+            return bytes(value), i + 1
+        if ch == "\n":
+            break
+        if ch != "\\":
+            value += ch.encode("utf-8")
+            i += 1
+            continue
+        code = text[i + 1 : i + 2]
+        if code in GO_ESCAPES:
+            value.append(GO_ESCAPES[code])
+            i += 2
+        elif code in GO_HEX_ESCAPES:
+            digits = text[i + 2 : i + 2 + GO_HEX_ESCAPES[code]]
+            if not re.fullmatch(r"[0-9a-fA-F]+", digits) or len(digits) != GO_HEX_ESCAPES[code]:
+                raise SourceError(f"{where}: a \\{code} escape with too few hex digits")
+            number = int(digits, 16)
+            try:
+                value += bytes([number]) if code == "x" else chr(number).encode("utf-8")
+            except (ValueError, UnicodeEncodeError) as error:
+                raise SourceError(f"{where}: \\{code}{digits} is no code point") from error
+            i += 2 + len(digits)
+        elif re.fullmatch(r"[0-7]{3}", text[i + 1 : i + 4]) and int(text[i + 1 : i + 4], 8) < 256:
+            value.append(int(text[i + 1 : i + 4], 8))
+            i += 4
+        else:
+            raise SourceError(f"{where}: an unknown escape \\{code}")
+    raise SourceError(f"{where}: a {quote} literal is not closed on its line")
+
+
+def go_string_literals(text: str, where: str) -> list[bytes]:
+    """Every string literal of one Go source, decoded; comments and runes are not literals."""
+    found: list[bytes] = []
+    i = 0
+    while i < len(text):
+        if text.startswith("//", i):
+            end = text.find("\n", i)
+            i = len(text) if end < 0 else end
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            if end < 0:
+                raise SourceError(f"{where}: a /* comment is not closed")
+            i = end + 2
+        elif text[i] == "`":
+            end = text.find("`", i + 1)
+            if end < 0:
+                raise SourceError(f"{where}: a raw literal is not closed")
+            found.append(text[i + 1 : end].replace("\r", "").encode("utf-8"))
+            i = end + 1
+        elif text[i] in "\"'":
+            value, i = _go_quoted(text, i, where)
+            if text[i - 1] == '"':
+                found.append(value)
+        else:
+            i += 1
+    return found
+
+
+def go_literals(root: Path) -> set[bytes]:
+    """The string literals of every non-test Go file of the reader package."""
+    package = root / "corpusreaders"
+    if not package.is_dir():
+        raise SourceError("corpusreaders: the Go reader package is missing")
+    literals: set[bytes] = set()
+    for path in sorted(package.glob("*.go")):
+        if not path.name.endswith("_test.go"):
+            literals.update(go_string_literals(read_source(root, path), _rel(root, path)))
+    return literals
+
+
+# --- the Python checkers: one value, read from source and at run time -------------------------
+
+GENERATOR = Path("scripts") / "gen-intake-records.py"
+
+
+def python_checkers_from_source(root: Path) -> list[str]:
+    """The ids ``PYTHON_CHECKERS`` names in the intake generator, read without running it."""
+    text = read_source(root, root / GENERATOR)
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as error:
+        raise SourceError(f"{GENERATOR.as_posix()}: does not parse ({error})") from error
     constants: dict[str, str] = {}
+    first: ast.stmt | None = None
     for node in tree.body:
-        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and isinstance(node.value.value, str):
-                    constants[target.id] = node.value.value
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(
-            isinstance(t, ast.Name) and t.id == "PYTHON_CHECKERS" for t in node.targets
-        ):
-            assert isinstance(node.value, (ast.Tuple, ast.List))
-            return {
-                constants[e.id] if isinstance(e, ast.Name) else ast.literal_eval(e)
-                for e in node.value.elts
-            }
-    raise AssertionError("scripts/gen-intake-records.py declares no PYTHON_CHECKERS")
+        targets = node.targets if isinstance(node, ast.Assign) else []
+        if isinstance(node, (ast.AnnAssign, ast.AugAssign)):
+            targets = [node.target]
+        names = [t.id for t in targets if isinstance(t, ast.Name)]
+        if "PYTHON_CHECKERS" in names:
+            first = node
+            break
+        value = node.value if isinstance(node, ast.Assign) else None
+        if isinstance(value, ast.Constant) and isinstance(value.value, str):
+            constants.update({name: value.value for name in names})
+    if first is None:
+        raise SourceError(f"{GENERATOR.as_posix()}: declares no PYTHON_CHECKERS")
+    # A later binding is not read here: the run-time value in python_checkers() catches it.
+    if not isinstance(first, ast.Assign) or not isinstance(first.value, (ast.Tuple, ast.List)):
+        raise SourceError(
+            f"{GENERATOR.as_posix()}: PYTHON_CHECKERS is not one plain tuple or list assignment"
+        )
+    ids: list[str] = []
+    for element in first.value.elts:
+        if isinstance(element, ast.Name) and element.id in constants:
+            ids.append(constants[element.id])
+        elif isinstance(element, ast.Constant) and isinstance(element.value, str):
+            ids.append(element.value)
+        else:
+            raise SourceError(
+                f"{GENERATOR.as_posix()}: PYTHON_CHECKERS holds {ast.unparse(element)}, "
+                "which is no string or string constant"
+            )
+    return ids
+
+
+def python_checkers_at_run_time(root: Path) -> object:
+    """The generator's own ``PYTHON_CHECKERS``, from the generator of the tree under test."""
+    path = root / GENERATOR
+    name = f"gen_intake_records_{uuid.uuid4().hex}"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise SourceError(f"{GENERATOR.as_posix()}: cannot be imported")
+    module = importlib.util.module_from_spec(spec)
+    saved = list(sys.path)
+    try:
+        spec.loader.exec_module(module)
+    except (Exception, SystemExit) as error:
+        raise SourceError(f"{GENERATOR.as_posix()}: fails on import ({error!r})") from error
+    finally:
+        sys.path[:] = saved
+    return getattr(module, "PYTHON_CHECKERS", None)
+
+
+def python_checkers(root: Path) -> tuple[list[str], list[str]]:
+    """The checker ids, and a finding when the source read and the run-time value disagree."""
+    ids = python_checkers_from_source(root)
+    value = python_checkers_at_run_time(root)
+    if not isinstance(value, (tuple, list)) or list(value) != ids:
+        return ids, [
+            f"{GENERATOR.as_posix()}: PYTHON_CHECKERS read from source is {ids}, but the "
+            f"generator's own value is {value!r} (a later binding the source read misses)"
+        ]
+    return ids, []
+
+
+# --- the installed-wheel replay ---------------------------------------------------------------
+
+REPLAY = Path("scripts") / "installed-wheel-replay.sh"
+BRANCH_RE = re.compile(r'"\$corpus" = ([\w.-]+)(?=[\s;\]]|$)')
+
+
+def shell_code(line: str) -> str:
+    """One shell line without its comment: a ``#`` that starts a word, outside quotes."""
+    quote, i, previous = "", 0, " "
+    while i < len(line):
+        ch = line[i]
+        if quote:
+            if ch == "\\" and quote == '"':
+                i += 1
+            elif ch == quote:
+                quote = ""
+        elif ch in "'\"":
+            quote = ch
+        elif ch == "\\":
+            i += 1
+        elif ch == "#" and previous in " \t;&|(":
+            return line[:i]
+        previous = ch
+        i += 1
+    return line
 
 
 def replay_branches(root: Path) -> set[str]:
-    """The corpus ids the installed-wheel replay gives its own branch."""
-    text = (root / "scripts" / "installed-wheel-replay.sh").read_text(encoding="utf-8")
-    return set(re.findall(r'"\$corpus" = ([\w.-]+)', text))
+    """The corpus ids the installed-wheel replay gives its own branch on a code line."""
+    text = read_source(root, root / REPLAY)
+    return {m for line in text.splitlines() for m in BRANCH_RE.findall(shell_code(line))}
 
 
-def workflow_commands(root: Path) -> str:
-    """Every ``run`` text of every job of ci.yml, joined."""
-    document = yaml.safe_load((root / ".github" / "workflows" / "ci.yml").read_text("utf-8"))
-    runs = [
-        str(step["run"])
-        for job in document["jobs"].values()
-        for step in job.get("steps", [])
-        if "run" in step
-    ]
-    return "\n".join(runs)
+# --- the CI steps that run a checker ----------------------------------------------------------
+
+WORKFLOW = Path(".github") / "workflows" / "ci.yml"
+INTERPRETERS = {"python", "python3"}
+#: Control operators that end one simple command; the operator after a command decides
+#: whether its failure fails the line.
+SEPARATORS = {";", "&&", "||", "|", "&", ";;", "|&", "(", ")"}
+#: A command followed by one of these does not fail the step when it fails.
+SWALLOWED = {"||", "|", "&", "|&"}
+PYTHON_OPTIONS_WITH_ARGUMENT = {"-X", "-W"}
+
+
+def _literal(value: object, word: str) -> bool:
+    if isinstance(value, bool):
+        return value is (word == "true")
+    return isinstance(value, str) and bool(
+        re.fullmatch(rf"\s*(?:{word}|\$\{{\{{\s*{word}\s*\}}\}})\s*", value)
+    )
+
+
+def _shell_lines(run: str) -> Iterator[str]:
+    """The logical lines of one ``run`` text: backslash continuations joined."""
+    pending = ""
+    for line in run.splitlines():
+        if line.endswith("\\"):
+            pending += line[:-1] + " "
+            continue
+        yield pending + line
+        pending = ""
+    if pending:
+        yield pending
+
+
+def _commands(line: str) -> Iterator[tuple[list[str], str]]:
+    """Each simple command of one line as words, with the operator that follows it."""
+    lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    try:
+        tokens = list(lexer)
+    except ValueError:  # a heredoc body or unbalanced quotes: no command this test can read
+        return
+    words: list[str] = []
+    for token in tokens:
+        if token in SEPARATORS:
+            yield words, token
+            words = []
+        else:
+            words.append(token)
+    yield words, ""
+
+
+def _script_of(words: list[str]) -> str | None:
+    """The script a simple command runs with a Python interpreter, or None."""
+    while words and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", words[0]):
+        words = words[1:]
+    if words[:2] == ["uv", "run"]:
+        words = words[2:]
+        while words and os.path.basename(words[0]) not in INTERPRETERS:
+            words = words[1:]
+    if not words or os.path.basename(words[0]) not in INTERPRETERS:
+        return None
+    rest = words[1:]
+    while rest and rest[0].startswith("-"):
+        if rest[0] in ("-m", "-c"):
+            return None
+        rest = rest[2:] if rest[0] in PYTHON_OPTIONS_WITH_ARGUMENT else rest[1:]
+    return rest[0] if rest else None
+
+
+def _runs_here(step: dict[str, object], *scopes: object) -> bool:
+    """Whether a step's run text runs as written: not disabled, not allowed to fail, in the
+    repository root, under a POSIX shell."""
+    for scope in (step, *scopes):
+        if not isinstance(scope, dict):
+            continue
+        if _literal(scope.get("if"), "false") or _literal(scope.get("continue-on-error"), "true"):
+            return False
+    if step.get("working-directory") not in (None, ".", "./"):
+        return False
+    for scope in scopes:
+        defaults = scope.get("defaults") if isinstance(scope, dict) else None
+        run_defaults = defaults.get("run") if isinstance(defaults, dict) else None
+        if isinstance(run_defaults, dict) and run_defaults.get("working-directory") not in (
+            None, ".", "./",
+        ):
+            return False
+    shell = step.get("shell")
+    return shell is None or (isinstance(shell, str) and shell.split()[0] in ("bash", "sh"))
+
+
+def workflow_runs(root: Path) -> tuple[int, set[str]]:
+    """How many steps of ci.yml have a ``run`` text, and the scripts its live steps run."""
+    try:
+        import yaml
+    except ImportError as error:
+        raise SourceError(f"{WORKFLOW.as_posix()}: PyYAML is not installed to read it") from error
+    try:
+        document = yaml.safe_load(read_source(root, root / WORKFLOW))
+    except yaml.YAMLError as error:
+        raise SourceError(f"{WORKFLOW.as_posix()}: is not YAML ({error})") from error
+    jobs = document.get("jobs") if isinstance(document, dict) else None
+    if not isinstance(jobs, dict):
+        raise SourceError(f"{WORKFLOW.as_posix()}: has no jobs mapping")
+    steps_with_run, scripts = 0, set()
+    for job in jobs.values():
+        steps = job.get("steps", []) if isinstance(job, dict) else []
+        for step in steps if isinstance(steps, list) else []:
+            if not isinstance(step, dict) or "run" not in step:
+                continue
+            steps_with_run += 1
+            if not _runs_here(step, job, document):
+                continue
+            for line in _shell_lines(str(step["run"])):
+                if line.lstrip().startswith("#"):
+                    continue
+                for words, after in _commands(line):
+                    script = _script_of(words)
+                    if script is not None and after not in SWALLOWED:
+                        scripts.add(script)
+    return steps_with_run, scripts
+
+
+# --- the registration census ------------------------------------------------------------------
 
 
 def python_checked_findings(
-    root: Path, row: dict[str, str], branches: set[str], commands: str
+    root: Path, row: dict[str, str], branches: set[str], scripts: set[str]
 ) -> list[str]:
-    """What a corpus judged by its own checker lacks: a replay branch and a CI step."""
+    """What a corpus judged by its own checker lacks: a replay branch, the script, a CI step."""
     corpus, script = row["id"], f"{row['path']}/check_vectors.py"
     found: list[str] = []
     if corpus not in branches:
@@ -124,37 +474,69 @@ def python_checked_findings(
         )
     if not (root / script).is_file():
         found.append(f"{corpus}: is in PYTHON_CHECKERS but {script} does not exist")
-    elif script not in commands:
+    elif script not in scripts:
         found.append(f"{corpus}: no step of .github/workflows/ci.yml runs {script}")
     return found
+
+
+def scan_findings(rows: int, steps: int, literals: set[bytes], checkers: list[str]) -> list[str]:
+    """A scan that read nothing is broken, not complete."""
+    found = []
+    if rows == 0:
+        found.append("corpora/REGISTRY.toml lists no corpus: the scan read nothing")
+    if steps == 0:
+        found.append(".github/workflows/ci.yml has no run step: the scan read nothing")
+    if not literals and not checkers:
+        found.append(
+            "corpusreaders holds no Go string literal and PYTHON_CHECKERS is empty: "
+            "the scan read nothing"
+        )
+    return found
+
+
+def row_findings(
+    root: Path, row: dict[str, str], literals: set[bytes], checkers: set[str]
+) -> list[str]:
+    corpus, path = row["id"], row["path"]
+    if surrounded(corpus) or surrounded(path):
+        return [f"{corpus!r}: the id or path {path!r} carries surrounding whitespace"]
+    suite = manifest_suite(root, row)
+    if suite is None:
+        if corpus == RAIL_CORPUS:
+            return []
+        return [f"{corpus}: {path}/MANIFEST.json is missing, so no reader selects it"]
+    if not (suite and suite.encode("utf-8") in literals) and corpus not in checkers:
+        return [
+            f"{corpus}: suite {suite!r} is no Go string literal in corpusreaders and the corpus "
+            "is not in PYTHON_CHECKERS of scripts/gen-intake-records.py: judged by nothing"
+        ]
+    return []
 
 
 def registration_findings(root: Path) -> list[str]:
     """What each corpus lacks of the places that make something judge it."""
     rows = corpus_rows(root)
     ids = {row["id"] for row in rows}
-    go = go_literals(root)
-    checkers = python_checkers(root)
+    literals = go_literals(root)
+    checker_list, found = python_checkers(root)
+    checkers = set(checker_list)
     branches = replay_branches(root)
-    commands = workflow_commands(root)
-    found = [
+    steps, scripts = workflow_runs(root)
+    found += scan_findings(len(rows), steps, literals, checker_list)
+    found += duplicate_rows(rows)
+    found += [
+        f"PYTHON_CHECKERS names {name} more than once"
+        for name in sorted(checkers)
+        if checker_list.count(name) > 1
+    ]
+    found += [
         f"PYTHON_CHECKERS names {name}, which corpora/REGISTRY.toml does not list"
         for name in sorted(checkers - ids)
     ]
     for row in rows:
-        corpus, path = row["id"], row["path"]
-        suite = manifest_suite(root, row)
-        if suite is None:
-            if corpus != RAIL_CORPUS:
-                found.append(f"{corpus}: {path}/MANIFEST.json is missing, so no reader selects it")
-            continue
-        if not (suite and f'"{suite}"' in go) and corpus not in checkers:
-            found.append(
-                f"{corpus}: suite {suite!r} has no Go reader in corpusreaders and the corpus "
-                "is not in PYTHON_CHECKERS of scripts/gen-intake-records.py: judged by nothing"
-            )
-        if corpus in checkers:
-            found += python_checked_findings(root, row, branches, commands)
+        found += row_findings(root, row, literals, checkers)
+        if row["id"] in checkers:
+            found += python_checked_findings(root, row, branches, scripts)
     found += [
         f"scripts/installed-wheel-replay.sh branches on {name}, which is no registered corpus"
         for name in sorted(branches - ids)
@@ -162,15 +544,26 @@ def registration_findings(root: Path) -> list[str]:
     return found
 
 
-def strict_case_readers(root: Path) -> set[str]:
+# --- the strict-JSON census of packaged case readers ------------------------------------------
+
+STRICT_TEST = Path("tests") / "test_strict_json_readers.py"
+
+
+def strict_case_readers(root: Path) -> list[str]:
     """``CASE_READERS`` of the strict-JSON test, read from its source."""
-    tree = ast.parse((root / "tests" / "test_strict_json_readers.py").read_text(encoding="utf-8"))
-    for node in tree.body:
+    text = read_source(root, root / STRICT_TEST)
+    for node in ast.parse(text).body:
         if isinstance(node, ast.Assign) and any(
             isinstance(t, ast.Name) and t.id == "CASE_READERS" for t in node.targets
         ):
-            return set(ast.literal_eval(node.value))
-    raise AssertionError("tests/test_strict_json_readers.py declares no CASE_READERS")
+            try:
+                names = ast.literal_eval(node.value)
+            except ValueError as error:
+                raise SourceError(f"{STRICT_TEST.as_posix()}: CASE_READERS is no literal") from error
+            if not isinstance(names, (tuple, list)) or not all(isinstance(n, str) for n in names):
+                raise SourceError(f"{STRICT_TEST.as_posix()}: CASE_READERS is not a list of names")
+            return list(names)
+    raise SourceError(f"{STRICT_TEST.as_posix()}: declares no CASE_READERS")
 
 
 def is_case_manifest(manifest: object) -> bool:
@@ -185,24 +578,88 @@ def is_case_manifest(manifest: object) -> bool:
     )
 
 
-def case_readers(root: Path) -> set[str]:
-    """Packaged modules whose ``verify`` judges one case file of a case-shaped corpus."""
-    sys.path.insert(0, str(root / "packaging"))
-    found: set[str] = set()
+def binds_verify(tree: ast.Module) -> bool:
+    """Whether a module binds ``verify`` at top level: a def, an assignment or an import."""
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "verify":
+            return True
+        if isinstance(node, (ast.Import, ast.ImportFrom)) and any(
+            (alias.asname or alias.name.split(".")[0]) == "verify" for alias in node.names
+        ):
+            return True
+        targets = node.targets if isinstance(node, ast.Assign) else []
+        if isinstance(node, (ast.AnnAssign, ast.AugAssign)):
+            targets = [node.target]
+        if any(isinstance(n, ast.Name) and n.id == "verify" for t in targets for n in ast.walk(t)):
+            return True
+    return False
+
+
+def _served_from(module: ModuleType, tree: Path) -> str | None:
+    """Where a module was loaded from when that is not the tree under test, else None."""
+    file = getattr(module, "__file__", None)
+    if not file:
+        return "no file"
+    resolved = Path(file).resolve()
+    return None if resolved.is_relative_to(tree) else str(resolved)
+
+
+def _reader_finding(module: ModuleType, stem: str, root: Path) -> tuple[bool, str | None]:
+    """Whether an imported module is a case reader, or the finding its ROOT gives."""
+    if not callable(getattr(module, "verify", None)):
+        return False, None
+    corpus_root = getattr(module, "ROOT", None)
+    manifest = Path(corpus_root) / "MANIFEST.json" if corpus_root else None
+    if manifest is None or not manifest.is_file():
+        return False, None
     try:
-        for source in sorted((root / "packaging" / "agent_evidence_vectors").glob("*.py")):
-            tree = ast.parse(source.read_text(encoding="utf-8"))
-            if "verify" not in {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}:
+        shape = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return False, f"{stem}: its ROOT manifest {_rel(root, manifest)} cannot be read ({error})"
+    return is_case_manifest(shape), None
+
+
+def case_readers(root: Path, package: str = PACKAGE) -> tuple[set[str], list[str]]:
+    """Packaged modules whose ``verify`` judges one case file of a case-shaped corpus, and what
+    stopped the census: a module that fails on import or is served from outside the tree."""
+    directory = root / "packaging" / package
+    tree = directory.resolve()
+    found: set[str] = set()
+    findings: list[str] = []
+    saved = list(sys.path)
+    sys.path.insert(0, str(root / "packaging"))
+    try:
+        for source in sorted(directory.glob("*.py")):
+            if source.stem.startswith("_"):
                 continue
-            module = importlib.import_module(f"agent_evidence_vectors.{source.stem}")
-            corpus_root = getattr(module, "ROOT", None)
-            manifest = Path(corpus_root) / "MANIFEST.json" if corpus_root else None
-            if manifest is not None and manifest.is_file():
-                if is_case_manifest(json.loads(manifest.read_text(encoding="utf-8"))):
-                    found.add(source.stem)
+            try:
+                parsed = ast.parse(read_source(root, source))
+            except SyntaxError as error:
+                findings.append(f"{source.stem}: does not parse ({error})")
+                continue
+            if not binds_verify(parsed):
+                continue
+            try:
+                module = importlib.import_module(f"{package}.{source.stem}")
+            except (Exception, SystemExit) as error:
+                findings.append(f"{source.stem}: binds verify and fails on import ({error!r})")
+                continue
+            elsewhere = _served_from(module, tree)
+            if elsewhere is not None:
+                findings.append(
+                    f"{source.stem}: {package}.{source.stem} is served from {elsewhere}, "
+                    f"not from {_rel(root, directory)}"
+                )
+                continue
+            is_reader, finding = _reader_finding(module, source.stem, root)
+            findings += [finding] if finding else []
+            if is_reader:
+                found.add(source.stem)
     finally:
-        sys.path.remove(str(root / "packaging"))
-    return found
+        sys.path[:] = saved
+    if not found and not findings:
+        findings.append(f"{_rel(root, directory)}: no packaged case reader: the scan read nothing")
+    return found, findings
 
 
 def strict_findings(listed: set[str], readers: set[str], not_yet: frozenset[str]) -> list[str]:
@@ -222,12 +679,31 @@ def strict_findings(listed: set[str], readers: set[str], not_yet: frozenset[str]
     return found
 
 
+def debt_findings(not_yet: frozenset[str], ceiling: frozenset[str]) -> list[str]:
+    return [
+        f"{name}: STRICT_JSON_NOT_YET only shrinks; list a new case reader in CASE_READERS"
+        for name in sorted(not_yet - ceiling)
+    ]
+
+
+def listed_findings(listed: list[str]) -> list[str]:
+    return [f"{name}: CASE_READERS lists it more than once" for name in sorted(set(listed))
+            if listed.count(name) > 1]
+
+
+# --- the real tree ----------------------------------------------------------------------------
+
+
 def test_every_registered_corpus_is_judged_where_it_must_be() -> None:
     assert registration_findings(REPO) == []
 
 
 def test_every_packaged_case_reader_is_in_the_strict_json_list() -> None:
-    found = strict_findings(strict_case_readers(REPO), case_readers(REPO), STRICT_JSON_NOT_YET)
+    listed = strict_case_readers(REPO)
+    readers, found = case_readers(REPO)
+    found += listed_findings(listed)
+    found += strict_findings(set(listed), readers, STRICT_JSON_NOT_YET)
+    found += debt_findings(STRICT_JSON_NOT_YET, STRICT_JSON_DEBT_CEILING)
     assert found == []
 
 
@@ -237,24 +713,30 @@ ROW = '[[corpus]]\nid = "{id}"\npath = "corpora/{id}"\n'
 
 
 def make_tree(
-    root: Path, *, go: str, checkers: str, replay: str, ci: str, with_script: bool
+    root: Path, *, go: str, checkers: str, replay: str, ci: str, with_script: bool,
+    suite: str = "new-suite/v1", registry: str | None = None, generator: str | None = None,
+    workflow: str | None = None,
 ) -> None:
     corpus = root / "corpora" / "vectors-new"
     corpus.mkdir(parents=True)
-    (corpus / "MANIFEST.json").write_text('{"suite": "new-suite/v1"}', encoding="utf-8")
+    (corpus / "MANIFEST.json").write_text(json.dumps({"suite": suite}), encoding="utf-8")
     if with_script:
         (corpus / "check_vectors.py").write_text("", encoding="utf-8")
-    (root / "corpora" / "REGISTRY.toml").write_text(ROW.format(id="vectors-new"), encoding="utf-8")
+    (root / "corpora" / "REGISTRY.toml").write_text(
+        ROW.format(id="vectors-new") if registry is None else registry, encoding="utf-8"
+    )
     (root / "corpusreaders").mkdir()
     (root / "corpusreaders" / "new.go").write_text(go, encoding="utf-8")
     (root / "scripts").mkdir()
     (root / "scripts" / "gen-intake-records.py").write_text(
-        f'NEW = "vectors-new"\nPYTHON_CHECKERS = ({checkers})\n', encoding="utf-8"
+        f'NEW = "vectors-new"\nPYTHON_CHECKERS = ({checkers})\n' if generator is None else generator,
+        encoding="utf-8",
     )
     (root / "scripts" / "installed-wheel-replay.sh").write_text(replay, encoding="utf-8")
     (root / ".github" / "workflows").mkdir(parents=True)
     (root / ".github" / "workflows" / "ci.yml").write_text(
-        f"jobs:\n  j:\n    steps:\n      - run: {ci}\n", encoding="utf-8"
+        f"jobs:\n  j:\n    steps:\n      - run: {ci}\n" if workflow is None else workflow,
+        encoding="utf-8",
     )
 
 
@@ -310,11 +792,407 @@ def test_a_stale_checker_or_branch_names_a_corpus_the_registry_lacks(tmp_path: P
     assert any("vectors-old" in f for f in found)
 
 
+# R2: a suite counts only as a whole Go string literal outside comments.
+@pytest.mark.parametrize(
+    "go,judged",
+    [
+        ('const s = "new-suite/v1"\n', True),
+        ("const s = `new-suite/v1`\n", True),
+        ('const s = "new-suite\\x2fv1"\n', True),
+        ('const s = "new-suite\\u002fv1"\n', True),
+        ('const u = "https://example.test/*"\nconst s = "new-suite/v1"\n', True),
+        ("var q = '\"'\nconst s = \"new-suite/v1\"\n", True),
+        ('// const s = "new-suite/v1"\n', False),
+        ('/* const s = "new-suite/v1" */\n', False),
+        ('/*\nconst s = "new-suite/v1"\n*/\n', False),
+        ('const s = "old-new-suite/v1"\n', False),
+        ('const s = "new-suite/v1 "\n', False),
+        ("const s = `old new-suite/v1`\n", False),
+        ("var q = '\"'\nvar r = 'x' // \"new-suite/v1\"\n", False),
+    ],
+)
+def test_a_suite_counts_only_as_a_go_string_literal_outside_comments(
+    tmp_path: Path, go: str, judged: bool
+) -> None:
+    make_tree(tmp_path, go=go, checkers="", replay="", ci="true", with_script=False)
+    found = [f for f in registration_findings(tmp_path) if f.startswith("vectors-new:")]
+    assert (found == []) is judged, found
+
+
+@pytest.mark.parametrize("go", ['const s = "unclosed\n', "/* open\n", "const s = `open\n",
+                                'const s = "\\q"\n'])
+def test_a_go_source_the_lexer_cannot_read_fails_naming_it(tmp_path: Path, go: str) -> None:
+    make_tree(tmp_path, go=go, checkers="", replay="", ci="true", with_script=False)
+    with pytest.raises(SourceError, match="corpusreaders/new.go"):
+        registration_findings(tmp_path)
+
+
+# R3(c): only a live step that can fail the job runs a checker.
+def _workflow(step: str, job: str = "") -> str:
+    return f"jobs:\n  j:\n{job}    steps:\n      - name: s\n{step}"
+
+
+@pytest.mark.parametrize(
+    "workflow,runs",
+    [
+        (_workflow(f"        run: {STEP}\n"), True),
+        (_workflow(f"        run: |\n          set -e\n          {STEP}\n"), True),
+        (_workflow("        run: python3 corpora/vectors-new/check_vectors.py\n"), True),
+        (_workflow("        run: cd . && uv run --extra x python corpora/vectors-new/check_vectors.py\n"), True),
+        (_workflow("        run: |\n          uv run python \\\n"
+                   "            corpora/vectors-new/check_vectors.py\n"), True),
+        (_workflow(f"        run: |\n          # {STEP}\n"), False),
+        (_workflow(f"        run: |\n          true  # {STEP}\n"), False),
+        (_workflow("        run: echo corpora/vectors-new/check_vectors.py\n"), False),
+        (_workflow(f"        run: echo {STEP}\n"), False),
+        (_workflow(f"        if: false\n        run: {STEP}\n"), False),
+        (_workflow(f"        if: ${{{{ false }}}}\n        run: {STEP}\n"), False),
+        (_workflow(f"        run: {STEP}\n", job="    if: ${{ false }}\n"), False),
+        (_workflow(f"        run: {STEP}\n", job="    if: false\n"), False),
+        (_workflow(f"        continue-on-error: true\n        run: {STEP}\n"), False),
+        (_workflow(f"        run: {STEP}\n", job="    continue-on-error: true\n"), False),
+        (_workflow(f"        run: {STEP} || true\n"), False),
+        (_workflow(f"        run: {STEP} &\n"), False),
+        (_workflow(f"        run: {STEP} | tee log\n"), False),
+        (_workflow("        run: uv run python other.py corpora/vectors-new/check_vectors.py\n"), False),
+        (_workflow("        run: python -m pytest corpora/vectors-new/check_vectors.py\n"), False),
+        (_workflow(f"        working-directory: sub\n        run: {STEP}\n"), False),
+        (_workflow(f"        shell: pwsh\n        run: {STEP}\n"), False),
+    ],
+)
+def test_a_commented_disabled_or_echoed_checker_step_is_not_a_run(
+    tmp_path: Path, workflow: str, runs: bool
+) -> None:
+    make_tree(tmp_path, go="", checkers="NEW,", replay=BRANCH, ci="", with_script=True,
+              workflow=workflow)
+    missing = [f for f in registration_findings(tmp_path) if "no step of" in f]
+    assert (missing == []) is runs, missing
+
+
+# R3(a): a branch counts only on a code line.
+@pytest.mark.parametrize(
+    "replay,branched",
+    [
+        (BRANCH, True),
+        ('# if [ "$corpus" = vectors-new ]; then echo ok; fi\n', False),
+        ('    # elif [ "$corpus" = vectors-new ]; then\n', False),
+        ('echo skip  # if [ "$corpus" = vectors-new ]\n', False),
+        ('echo \'# not a comment\'; if [ "$corpus" = vectors-new ]; then :; fi\n', True),
+        ('if [ "$corpus" = vectors-newer ]; then :; fi\n', False),
+    ],
+)
+def test_a_commented_out_replay_branch_is_not_a_branch(
+    tmp_path: Path, replay: str, branched: bool
+) -> None:
+    make_tree(tmp_path, go="", checkers="NEW,", replay=replay, ci=STEP, with_script=True)
+    missing = [f for f in registration_findings(tmp_path) if "has no branch" in f]
+    assert (missing == []) is branched, missing
+
+
+# R5: exact, case-sensitive matching. The cased id keeps its own directory name, so the tree
+# is the same on a case-insensitive file system.
+CASED_ROW = '[[corpus]]\nid = "vectors-New"\npath = "corpora/vectors-new"\n'
+
+
+@pytest.mark.parametrize(
+    "suite,go,checkers,registry,needle",
+    [
+        ("New-Suite/v1", GO_READER, "", None, "vectors-new: suite 'New-Suite/v1'"),
+        ("new-suite/v1", 'const s = "NEW-SUITE/V1"\n', "", None, "judged by nothing"),
+        ("new-suite/v1", "", "NEW,", CASED_ROW, "vectors-New: suite"),
+        ("new-suite/v1", "", "NEW,", CASED_ROW, "PYTHON_CHECKERS names vectors-new"),
+    ],
+)
+def test_a_suite_or_id_differing_only_in_case_is_refused(
+    tmp_path: Path, suite: str, go: str, checkers: str, registry: str | None, needle: str
+) -> None:
+    make_tree(tmp_path, go=go, checkers=checkers, replay=BRANCH, ci=STEP, with_script=True,
+              suite=suite, registry=registry)
+    found = registration_findings(tmp_path)
+    assert any(needle in f for f in found), found
+
+
+TAB_ID_ROW = '[[corpus]]\nid = "vectors-new\\t"\npath = "corpora/vectors-new"\n'
+SPACE_ID_ROW = '[[corpus]]\nid = " vectors-new"\npath = "corpora/vectors-new"\n'
+TAB_BRANCH = 'if [ "$corpus"\t= vectors-new ]; then :; fi\n'
+
+
+@pytest.mark.parametrize(
+    "suite,go,checkers,registry,replay,needle",
+    [
+        (" new-suite/v1", GO_READER, "", None, BRANCH, "judged by nothing"),
+        ("new-suite/v1\t", GO_READER, "", None, BRANCH, "judged by nothing"),
+        ("new-suite/v1", 'const s = " new-suite/v1"\n', "", None, BRANCH, "judged by nothing"),
+        ("new-suite/v1", GO_READER, "", TAB_ID_ROW, BRANCH, "surrounding whitespace"),
+        ("new-suite/v1", GO_READER, "", SPACE_ID_ROW, BRANCH, "surrounding whitespace"),
+        ("new-suite/v1", "", "NEW,", None, TAB_BRANCH, "has no branch"),
+    ],
+)
+def test_a_suite_or_id_with_surrounding_whitespace_is_refused(
+    tmp_path: Path, suite: str, go: str, checkers: str, registry: str | None, replay: str,
+    needle: str,
+) -> None:
+    make_tree(tmp_path, go=go, checkers=checkers, replay=replay, ci=STEP, with_script=True,
+              suite=suite, registry=registry)
+    found = registration_findings(tmp_path)
+    assert any(needle in f for f in found), found
+
+
+# R6: one id or one path on two rows.
+TWO_IDS = ROW.format(id="vectors-new") + '[[corpus]]\nid = "vectors-new"\npath = "corpora/other"\n'
+TWO_PATHS = ROW.format(id="vectors-new") + '[[corpus]]\nid = "vectors-alias"\npath = "corpora/vectors-new/"\n'
+
+
+@pytest.mark.parametrize("registry,needle", [(TWO_IDS, "is on 2 rows"), (TWO_PATHS, "is the path of 2 rows")])
+def test_a_corpus_id_or_path_registered_twice_is_refused(
+    tmp_path: Path, registry: str, needle: str
+) -> None:
+    rows = registry.split("[[corpus]]\n")[1:]
+    verdicts = []
+    for order, text in (("forward", rows), ("reversed", rows[::-1])):
+        root = tmp_path / order
+        make_tree(root, go=GO_READER, checkers="", replay="", ci="true", with_script=False,
+                  registry="".join("[[corpus]]\n" + r for r in text))
+        (root / "corpora" / "other").mkdir()
+        (root / "corpora" / "other" / "MANIFEST.json").write_text(
+            '{"suite": "new-suite/v1"}', encoding="utf-8")
+        found = registration_findings(root)
+        assert any(needle in f for f in found), found
+        verdicts.append(sorted(found))
+    assert verdicts[0] == verdicts[1]
+
+
+def test_a_checker_named_twice_is_refused(tmp_path: Path) -> None:
+    make_tree(tmp_path, go="", checkers="NEW, NEW", replay=BRANCH, ci=STEP, with_script=True)
+    assert any("more than once" in f for f in registration_findings(tmp_path))
+
+
+# R7: an empty scan is a broken scan.
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"registry": "", "go": GO_READER, "checkers": ""},
+        {"go": "package x\n", "checkers": ""},
+        {"go": GO_READER, "checkers": "", "workflow": "jobs:\n  j:\n    steps:\n      - uses: x\n"},
+    ],
+)
+def test_an_empty_scan_is_refused_as_broken(tmp_path: Path, kwargs: dict[str, str]) -> None:
+    make_tree(tmp_path, replay="", ci="true", with_script=False, **kwargs)  # type: ignore[arg-type]
+    assert any("the scan read nothing" in f for f in registration_findings(tmp_path))
+
+
+def test_an_empty_packaging_tree_is_refused_as_broken(tmp_path: Path) -> None:
+    package = new_package(tmp_path, {"plain": "X = 1\n"})
+    readers, found = case_readers(tmp_path, package)
+    assert readers == set()
+    assert any("the scan read nothing" in f for f in found)
+
+
+# R8: a source that cannot be read fails, naming it.
+@pytest.mark.parametrize(
+    "change,named",
+    [
+        (lambda r: (r / "corpora/vectors-new/MANIFEST.json").write_text("{not json"),
+         "corpora/vectors-new/MANIFEST.json"),
+        (lambda r: (r / "corpora/vectors-new/MANIFEST.json").write_text("[]"),
+         "corpora/vectors-new/MANIFEST.json"),
+        (lambda r: (r / ".github/workflows/ci.yml").unlink(), ".github/workflows/ci.yml"),
+        (lambda r: (r / ".github/workflows/ci.yml").write_text("jobs: ["), ".github/workflows/ci.yml"),
+        (lambda r: (r / ".github/workflows/ci.yml").write_text("on: push\n"),
+         ".github/workflows/ci.yml"),
+        (lambda r: (r / "corpora/REGISTRY.toml").unlink(), "corpora/REGISTRY.toml"),
+        (lambda r: (r / "corpora/REGISTRY.toml").write_text("[[corpus]\n"), "corpora/REGISTRY.toml"),
+        (lambda r: (r / "corpora/REGISTRY.toml").write_text('[[corpus]]\nid = "x"\n'),
+         "corpora/REGISTRY.toml"),
+        (lambda r: (r / "corpusreaders/new.go").write_bytes(b'"\xff"'), "corpusreaders/new.go"),
+        (lambda r: (r / "scripts/installed-wheel-replay.sh").unlink(),
+         "scripts/installed-wheel-replay.sh"),
+        (lambda r: (r / "scripts/gen-intake-records.py").unlink(), "scripts/gen-intake-records.py"),
+        (lambda r: (r / "scripts/gen-intake-records.py").write_text(
+            'PYTHON_CHECKERS: tuple[str, ...] = ("vectors-new",)\n'), "scripts/gen-intake-records.py"),
+        (lambda r: (r / "scripts/gen-intake-records.py").write_text(
+            'PYTHON_CHECKERS = tuple(["vectors-new"])\n'), "scripts/gen-intake-records.py"),
+        (lambda r: (r / "scripts/gen-intake-records.py").write_text(
+            "PYTHON_CHECKERS = (UNKNOWN,)\n"), "scripts/gen-intake-records.py"),
+        (lambda r: (r / "scripts/gen-intake-records.py").write_text("X = 1\n"),
+         "scripts/gen-intake-records.py"),
+        (lambda r: (r / "scripts/gen-intake-records.py").write_text(
+            'PYTHON_CHECKERS = ("vectors-new",)\nraise RuntimeError("no")\n'),
+         "scripts/gen-intake-records.py"),
+    ],
+)
+def test_an_unreadable_registration_source_fails_naming_it(
+    tmp_path: Path, change: Callable[[Path], object], named: str
+) -> None:
+    make_tree(tmp_path, go=GO_READER, checkers="", replay="", ci="true", with_script=False)
+    change(tmp_path)
+    with pytest.raises(SourceError, match=re.escape(named)):
+        registration_findings(tmp_path)
+
+
+def test_a_missing_yaml_module_fails_naming_the_workflow(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    make_tree(tmp_path, go=GO_READER, checkers="", replay="", ci="true", with_script=False)
+    monkeypatch.setitem(sys.modules, "yaml", None)
+    with pytest.raises(SourceError, match=re.escape(".github/workflows/ci.yml")):
+        registration_findings(tmp_path)
+
+
+# R9: one definition of PYTHON_CHECKERS.
+@pytest.mark.parametrize(
+    "generator,agrees",
+    [
+        ('NEW = "vectors-new"\nPYTHON_CHECKERS = (NEW,)\n', True),
+        ('NEW = "vectors-new"\nPYTHON_CHECKERS = (NEW,)\nPYTHON_CHECKERS += ("x",)\n', False),
+        ('NEW = "vectors-new"\nPYTHON_CHECKERS = (NEW,)\nPYTHON_CHECKERS = ()\n', False),
+        ('NEW = "vectors-new"\nPYTHON_CHECKERS = (NEW,)\nNEW = "vectors-old"\n', True),
+        ('NEW = "vectors-new"\nPYTHON_CHECKERS = (NEW,)\nglobals()["PYTHON_CHECKERS"] = ()\n',
+         False),
+    ],
+)
+def test_python_checkers_read_from_source_equals_the_generators_own(
+    tmp_path: Path, generator: str, agrees: bool
+) -> None:
+    make_tree(tmp_path, go="", checkers="", replay=BRANCH, ci=STEP, with_script=True,
+              generator=generator)
+    _, found = python_checkers(tmp_path)
+    assert (found == []) is agrees, found
+    if not agrees:
+        assert any("generator's own value" in f for f in registration_findings(tmp_path))
+
+
+def test_python_checkers_of_the_real_generator_agree() -> None:
+    saved = list(sys.path)
+    ids, found = python_checkers(REPO)
+    assert found == []
+    assert ids
+    assert sys.path == saved
+
+
+# --- the strict-JSON census against small packaging trees -----------------------------------
+
+CASE_MANIFEST = {"vectors": [{"path": "c", "files": {}, "expected": {"decision": "accepted"}}]}
+
+
+def new_package(root: Path, modules: dict[str, str]) -> str:
+    """A packaging tree under a fresh package name, so no cached package of another tree serves
+    it; ``ROOT`` in a module's text is replaced by a corpus holding a case-shaped manifest."""
+    package = f"aev_census_{uuid.uuid4().hex}"
+    directory = root / "packaging" / package
+    directory.mkdir(parents=True)
+    (directory / "__init__.py").write_text("", encoding="utf-8")
+    corpus = root / "corpus"
+    corpus.mkdir(exist_ok=True)
+    (corpus / "MANIFEST.json").write_text(json.dumps(CASE_MANIFEST), encoding="utf-8")
+    for name, text in modules.items():
+        body = text.replace("ROOT_HERE", f"ROOT = {str(corpus)!r}")
+        (directory / f"{name}.py").write_text(body, encoding="utf-8")
+    return package
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "ROOT_HERE\ndef verify(path):\n    return {}\n",
+        "ROOT_HERE\nasync def verify(path):\n    return {}\n",
+        "ROOT_HERE\ndef _verify(path):\n    return {}\nverify = _verify\n",
+        "ROOT_HERE\ndef _verify(path):\n    return {}\nverify: object = _verify\n",
+        "ROOT_HERE\nfrom json import loads as verify\n",
+        "ROOT_HERE\nverify, other = (len, 1)\n",
+    ],
+)
+def test_a_reader_whose_verify_is_not_a_top_level_def_is_still_found(
+    tmp_path: Path, text: str
+) -> None:
+    package = new_package(tmp_path, {"reader": text})
+    readers, found = case_readers(tmp_path, package)
+    assert found == []
+    assert readers == {"reader"}
+    assert any("reader: a packaged case reader" in f for f in strict_findings(set(), readers, frozenset()))
+
+
+def test_a_module_that_does_not_bind_verify_is_not_imported(tmp_path: Path) -> None:
+    package = new_package(tmp_path, {
+        "reader": "ROOT_HERE\ndef verify(path):\n    return {}\n",
+        "other": 'raise RuntimeError("imported")\n',
+    })
+    readers, found = case_readers(tmp_path, package)
+    assert (readers, found) == ({"reader"}, [])
+
+
+def test_a_reader_import_that_raises_restores_sys_path(tmp_path: Path) -> None:
+    package = new_package(tmp_path, {
+        "boom": 'def verify(path):\n    return {}\nraise RuntimeError("boom at import")\n',
+        "exits": "import sys\ndef verify(path):\n    return {}\nsys.exit(3)\n",
+        "reader": "ROOT_HERE\ndef verify(path):\n    return {}\n",
+    })
+    saved = list(sys.path)
+    readers, found = case_readers(tmp_path, package)
+    assert readers == {"reader"}
+    assert any(f.startswith("boom: binds verify and fails on import") for f in found), found
+    assert any(f.startswith("exits: binds verify and fails on import") for f in found), found
+    assert sys.path == saved
+    assert str(tmp_path / "packaging") not in sys.path
+
+
+def test_a_reader_whose_root_manifest_is_unreadable_is_named(tmp_path: Path) -> None:
+    package = new_package(tmp_path, {"reader": "ROOT_HERE\ndef verify(path):\n    return {}\n"})
+    (tmp_path / "corpus" / "MANIFEST.json").write_text("{not json", encoding="utf-8")
+    _, found = case_readers(tmp_path, package)
+    assert any(f.startswith("reader: its ROOT manifest") for f in found), found
+
+
+def test_case_readers_are_imported_from_the_tree_under_test(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    package = new_package(tmp_path, {"reader": "ROOT_HERE\ndef verify(path):\n    return {}\n"})
+    shadow = ModuleType(f"{package}.reader")
+    shadow.__file__ = str(tmp_path / "site-packages" / package / "reader.py")
+    shadow.verify = lambda path: {}  # type: ignore[attr-defined]
+    shadow.ROOT = str(tmp_path / "corpus")  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, f"{package}.reader", shadow)
+    readers, found = case_readers(tmp_path, package)
+    assert readers == set()
+    assert any(f.startswith("reader:") and "site-packages" in f for f in found), found
+
+
+def test_a_package_served_from_an_installed_copy_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tree = tmp_path / "tree"
+    installed = tmp_path / "installed"
+    package = new_package(tree, {"reader": "ROOT_HERE\ndef verify(path):\n    return {}\n"})
+    copy = installed / package
+    copy.mkdir(parents=True)
+    (copy / "__init__.py").write_text("", encoding="utf-8")
+    (copy / "reader.py").write_text(
+        (tree / "packaging" / package / "reader.py").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    monkeypatch.syspath_prepend(str(installed))
+    importlib.import_module(package)
+    readers, found = case_readers(tree, package)
+    assert readers == set()
+    assert any(f.startswith("reader:") and str(installed.resolve()) in f for f in found), found
+
+
+# R10 to R11: the list rules.
 def test_a_case_reader_missing_from_the_strict_list_is_refused() -> None:
     assert strict_findings({"a"}, {"a", "b"}, frozenset()) != []
     assert strict_findings({"a"}, {"a", "b"}, frozenset({"b"})) == []
     assert strict_findings({"a", "b"}, {"a", "b"}, frozenset({"b"})) != []
     assert strict_findings({"a"}, {"a"}, frozenset({"zzz"})) != []
+    assert listed_findings(["a", "b", "a"]) != []
+    assert listed_findings(["a", "b"]) == []
+
+
+def test_the_strict_json_debt_list_only_shrinks() -> None:
+    assert debt_findings(STRICT_JSON_NOT_YET, STRICT_JSON_DEBT_CEILING) == []
+    assert debt_findings(frozenset(), STRICT_JSON_DEBT_CEILING) == []
+    grown = STRICT_JSON_NOT_YET | {"newreader"}
+    assert debt_findings(grown, STRICT_JSON_DEBT_CEILING) == [
+        "newreader: STRICT_JSON_NOT_YET only shrinks; list a new case reader in CASE_READERS"
+    ]
 
 
 @pytest.mark.parametrize(
