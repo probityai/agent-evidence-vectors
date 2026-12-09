@@ -155,6 +155,53 @@ def in_process_checks() -> list[str]:
     return failures
 
 
+NEW_URI = "https://probityai.github.io/agent-evidence/predicate/v1/listed-before-its-pull-request"
+LISTING = Path("spec") / "identifiers-served-elsewhere.txt"
+
+
+def listed_before_naming(line: str, *, today: str, named: bool) -> tuple[int, str]:
+    """The gate's verdict on a copy of the tree where the listing holds ``line`` and a file names
+    the identifier only when ``named``: the order in which two pull requests that need each other
+    land, either first."""
+    with tempfile.TemporaryDirectory(dir=ROOT.parent) as tmp:
+        repo = stage(Path(tmp))
+        listing = repo / LISTING
+        rewrite(listing, listing.read_text(encoding="utf-8").rstrip("\n") + "\n" + line + "\n")
+        if named:
+            (repo / "docs" / "planted-sibling-text.md").write_text(
+                f"The sibling names {NEW_URI}.\n", encoding="utf-8"
+            )
+        commit_all(repo)
+        return gate(repo, "--today", today)
+
+
+def order_independence_checks() -> list[str]:
+    """A listing may land before the sibling pull request that names it, for a stated time."""
+    pending = f"{NEW_URI}  # pending until 2026-12-31: a sibling pull request"
+    cases = (
+        ("a listing before the sibling pull request, with no pending date, is stale",
+         NEW_URI, "2026-12-01", False, 1, "is listed but no tracked file names it"),
+        ("a pending listing before the sibling pull request passes until its date",
+         pending, "2026-12-01", False, 0, "OK: every identifier resolves"),
+        ("a pending listing passes on the day it names",
+         pending, "2026-12-31", False, 0, "OK: every identifier resolves"),
+        ("a pending listing past its date is refused",
+         pending, "2027-01-01", False, 1, "was listed as pending until 2026-12-31"),
+        ("a listing the sibling pull request has since named passes, pending or not",
+         pending, "2027-01-01", True, 0, "OK: every identifier resolves"),
+        ("the sibling pull request first, then the listing, passes",
+         NEW_URI, "2027-01-01", True, 0, "OK: every identifier resolves"),
+    )
+    failures = []
+    for what, line, today, named, want_code, want_text in cases:
+        code, out = listed_before_naming(line, today=today, named=named)
+        if code != want_code or want_text not in out:
+            failures.append(f"{what}: exit {code}, wanted {want_code} and {want_text!r}:\n{out}")
+        else:
+            print(f"PASS control: {what}")
+    return failures
+
+
 def main() -> int:
     failures = []
     also = os.environ.get("IDENTIFIER_GATE_ALSO")
@@ -240,6 +287,7 @@ def main() -> int:
         else:
             print("PASS control: a URI under the new host is checked like one under the old host")
 
+    failures.extend(order_independence_checks())
     failures.extend(in_process_checks())
 
     for failure in failures:
