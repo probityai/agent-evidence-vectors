@@ -1420,6 +1420,70 @@ def workers() -> int:
     return max(1, min(4, len(os.sched_getaffinity(0))))
 
 
+def sparse_checkout_failures(full_output: str) -> list[str]:
+    """The gate, run in a sparse checkout, says what it says in a full one.
+
+    A lane worktree is sparse: only the paths it edits are on disk, and every
+    other tracked file is in the index and absent from the working tree. The
+    gate once imported a module from the working tree, so it died on its first
+    line in every such checkout and a lane could not run it where it worked. The
+    staged cases above cannot see that, because each is a complete copy. This
+    one clones the repository without a checkout, materialises only scripts/,
+    and runs the clone's own gate. It fails when the run exits nonzero, when the
+    tree is not sparse after all (a test that proved nothing), or when the
+    output differs from the complete tree's: the same integers, the same files.
+    The working tree's scripts/ are laid over the clone, so an edit not yet
+    committed is the code under test.
+    """
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    with tempfile.TemporaryDirectory() as raw:
+        clone = Path(raw) / "sparse"
+        for command in (
+            ["git", "clone", "--quiet", "--no-checkout", "--local", str(REPO_ROOT), str(clone)],
+            ["git", "-C", str(clone), "sparse-checkout", "set", "--no-cone", "/scripts/"],
+            ["git", "-C", str(clone), "checkout", "--quiet", "HEAD"],
+        ):
+            proc = subprocess.run(command, capture_output=True, text=True, check=False, env=env)
+            if proc.returncode != 0:
+                return [f"sparse: `{' '.join(command[:4])}` exited {proc.returncode}: {proc.stderr}"]
+        listed = subprocess.run(
+            ["git", "-C", str(clone), "ls-files", "scripts"],
+            capture_output=True,
+            text=True,
+            check=True,
+            env=env,
+        ).stdout.split()
+        for rel in listed:
+            if (REPO_ROOT / rel).is_file():
+                shutil.copyfile(REPO_ROOT / rel, clone / rel)
+        tracked = subprocess.run(
+            ["git", "-C", str(clone), "ls-files", "vectors/gen_manifest.py"],
+            capture_output=True,
+            text=True,
+            check=True,
+            env=env,
+        ).stdout.split()
+        if tracked != ["vectors/gen_manifest.py"] or (clone / "vectors" / "gen_manifest.py").exists():
+            return ["sparse: the clone is not sparse (vectors/gen_manifest.py is on disk or untracked)"]
+        proc = subprocess.run(
+            [sys.executable, str(clone / "scripts" / "count-gate.py")],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=clone,
+            env=env,
+        )
+        output = proc.stdout + proc.stderr
+        if proc.returncode != 0:
+            return [f"sparse: the gate exited {proc.returncode} in a sparse checkout:\n{output}"]
+        if output != full_output:
+            return [
+                "sparse: the gate's report differs between a sparse checkout and the complete "
+                f"tree.\nsparse:   {output!r}\ncomplete: {full_output!r}"
+            ]
+    return []
+
+
 def judge(case: Case, want_refusal: bool, root: Path, template: Path) -> str | None:
     """Run one case in its own copy and return its failure, or None if it holds."""
     name, mutate, phrases = case
@@ -1485,8 +1549,9 @@ def main() -> int:
     # a measure context removes is one the tree accounts for as a count.
     failures.extend(measure_scope_failures())
     failures.extend(octal_escape_failures())
+    failures.extend(sparse_checkout_failures(output))
     accepting = sum(len(cases) for _, cases, want_refusal in groups if not want_refusal)
-    total = staged + 2
+    total = staged + 3
     if failures:
         print(f"FAIL: {len(failures)} of {total} case(s) do not hold:", file=sys.stderr)
         for failure in failures:
