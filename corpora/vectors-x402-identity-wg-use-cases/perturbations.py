@@ -513,7 +513,9 @@ def _malformed_shape(t: _Table) -> None:  # noqa: PLR0915
         t.add(g, f"signatures-{name}", ORDER, [_case(["signatures"], value)], KEY_HISTORY)
         t.add(g, f"claims-{name}", DEMO, [_case(["claims"], value)], CLAIM_TIME)
         t.add(g, f"delegation-{name}", ORDER, [_auth(["delegation"], value)], UNREADABLE)
-        t.add(g, f"case-document-{name}", DEMO, [_case([], value)], UNREADABLE)
+        # An object with no kind is a record of no known kind; any other document is unreadable.
+        document = (REJ, "kind_unknown") if isinstance(value, dict) else UNREADABLE
+        t.add(g, f"case-document-{name}", DEMO, [_case([], value)], document)
     t.add(g, "case-document-list", DEMO, [_case([], [])], UNREADABLE)
     t.add(g, "case-document-null", ORDER, [_case([], None)], UNREADABLE)
     t.add(g, "authority-document-list", ORDER, [_auth([], [])], UNREADABLE)

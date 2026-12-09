@@ -235,7 +235,12 @@ class TestX402IdentityWgUseCases:
             generator.generate(tmp_path)
             committed = {
                 p.relative_to(ROOT): p.read_bytes()
-                for p in [ROOT / "MANIFEST.json", ROOT / "INDEX.md", *(ROOT / "cases").rglob("*")]
+                for p in [
+                    ROOT / "MANIFEST.json",
+                    ROOT / "INDEX.md",
+                    ROOT / perturbations.TABLE,
+                    *(ROOT / "cases").rglob("*"),
+                ]
                 if p.is_file()
             }
             regenerated = {

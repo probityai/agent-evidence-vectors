@@ -1,8 +1,8 @@
 {
-  "corpusDigest": "14a44ea96851fc10640b2cd297f3f54a87d84b45305f25ccfd8c6f2e4982e59b",
+  "corpusDigest": "8b02bd57ace9f11cbf02e84f7a8d3addd9abb4e2429bc884de8fac4c7293a7e4",
   "counts": {
     "accepted": 4,
-    "indeterminate": 6,
+    "indeterminate": 8,
     "rejected": 17
   },
   "sources": [
@@ -229,7 +229,7 @@
         "reason": "chain_root_not_business"
       },
       "files": {
-        "authority.json": "f91520df13d3c42fea571f7e58b81ed330b0fd61c318c4eb393715f20aaecc20",
+        "authority.json": "b11833f01da62d5fe8c7def3ce2268a144c6add7e5bd4aa390ed12cf6d6cc1b7",
         "case.json": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced",
         "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
       },
@@ -248,7 +248,7 @@
         "reason": "grant_expired"
       },
       "files": {
-        "authority.json": "bc196271cc0e77f8680135d99ad27526322d3860b218cd1d78d2e771f929f89b",
+        "authority.json": "cec54955252ffca42c85b2c661bb5146719bbbf3ebce90bfd71e9329a460ea75",
         "case.json": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced",
         "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
       },
@@ -267,7 +267,7 @@
         "reason": "authority_evidence_stale"
       },
       "files": {
-        "authority.json": "2e0d41320ef9a0735ddf31b14d24b50e035e058d9459ac9e13e998e1be4c6261",
+        "authority.json": "2db3d3ecab59a9da473e8cd41ba0f91c65980a83e460679e58a70b2c69c88149",
         "case.json": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced",
         "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
       },
@@ -286,7 +286,7 @@
         "reason": "scope_amplified"
       },
       "files": {
-        "authority.json": "3efb150a93994e14da5309968c27ff0ae86d1965f2ae76d42d1a38773d59ec30",
+        "authority.json": "6a2f361a0c5ce7ab466585f7cc1e96765ed28f5c80912a101cba2742c27f2039",
         "case.json": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced",
         "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
       },
@@ -332,6 +332,25 @@
       "issue": 13,
       "kind": "authority-at-transaction",
       "path": "cases/order-signing-key-expired-before-signing",
+      "sentence": "The evidence should still be verifiable after the transactions, even if keys change or the employee leaves the company",
+      "sentenceFrom": "issue",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the record carries no employment of the person who authorized, so whether they had left before the order cannot be read",
+      "expected": {
+        "decision": "indeterminate",
+        "reason": "employment_record_absent"
+      },
+      "files": {
+        "authority.json": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611",
+        "case.json": "b57daab1dd7295a793664414c79452b98c29817c4e6ab02e717ff61e80618ec7",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-employment-record-absent",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-employment-record-absent",
       "sentence": "The evidence should still be verifiable after the transactions, even if keys change or the employee leaves the company",
       "sentenceFrom": "issue",
       "twin": "order-authority-holds-at-transaction"
@@ -453,6 +472,23 @@
       "issue": 25,
       "kind": "demonstration",
       "path": "cases/demonstration-state-read-after-transaction",
+      "sentence": "the identity and mandate claims the action relied on were what they were *at the time*",
+      "sentenceFrom": "issue",
+      "twin": "demonstration-independent-and-complete"
+    },
+    {
+      "edit": "the identity claim carries no time at which it was observed, so what it was at the time cannot be read",
+      "expected": {
+        "decision": "indeterminate",
+        "reason": "claim_time_missing"
+      },
+      "files": {
+        "case.json": "01a038b318fcc4386629a406409a5abbbee2fcfb94842d246193cdc25219d850"
+      },
+      "id": "demonstration-claim-time-absent",
+      "issue": 25,
+      "kind": "demonstration",
+      "path": "cases/demonstration-claim-time-absent",
       "sentence": "the identity and mandate claims the action relied on were what they were *at the time*",
       "sentenceFrom": "issue",
       "twin": "demonstration-independent-and-complete"

@@ -21,7 +21,26 @@ Every rule has a code. A record is accepted only when no rule fires; any other
 record names the first rule that fired, in the order of ``RULES_BY_KIND``. A rule in
 ``INDETERMINATE_RULES`` fires when the evidence needed to decide is absent and yields
 ``indeterminate``; every other rule fires when the evidence present contradicts the
-use case and yields ``rejected``. The fixtures are synthetic.
+use case and yields ``rejected``. In every kind the rejected rules come before the
+indeterminate ones, so removing a field never turns a contradiction into an absence.
+The fixtures are synthetic.
+
+The reading is shared with the Go reader (``corpusreaders/x402identityusecases.go``),
+which reads the same bytes the same way:
+
+* A member is a verdict, never an exception. A case.json, or an order's authority.json,
+  that is absent, is not UTF-8, does not parse strictly (a repeated member, a number
+  outside the I-JSON range, a lone surrogate, nesting deeper than 64) or is not an
+  object is ``rejected`` with ``record_unreadable``, which sits outside ``RULES``.
+* A time is an RFC 3339 date-time with an upper-case ``T`` and ``Z`` or a ``+hh:mm`` or
+  ``-hh:mm`` offset, fractional seconds allowed, and times compare as instants. Any
+  other spelling is unreadable, and an unreadable time is never "not after": each rule
+  says what an unreadable time of its field means.
+* Party identifiers compare after surrounding white space is removed and ASCII letters
+  are lower-cased; ``completeness.claimed`` is claimed unless absent or JSON ``false``.
+* An authority.json is checked before the authority-at-dispatch reader sees it: its
+  member names, the shape and type of every member that reader reads, its times
+  (whole seconds) and its payload file. One that fails is ``record_unreadable``.
 
 External-verifier contract: ``<verifier> <case-dir>/case.json --json`` prints one JSON
 object carrying ``decision`` and ``reason``, and exits 0 for ``accepted``, 1 for
@@ -33,10 +52,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
+import re
 import shlex
 import subprocess
 from collections.abc import Callable
-from datetime import datetime
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -51,6 +72,7 @@ ACCEPT_REASON = {
     "authority-at-transaction": "authority_held_at_transaction",
     "demonstration": "demonstration_holds",
 }
+RECORD_UNREADABLE = "record_unreadable"
 BASES = ("verified", "declared")
 _HERE = Path(__file__).resolve().parent
 ROOT = (
@@ -59,7 +81,47 @@ ROOT = (
     else _HERE.parents[1] / "corpora" / "vectors-x402-identity-wg-use-cases"
 )
 
-Rule = tuple[str, Callable[[dict[str, Any], Path], bool]]
+# The time grammar both readers share; [0-9] rather than \d, which admits other digits.
+_TIME = re.compile(
+    r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]+))?"
+    r"(?:Z|([+-])([0-9]{2}):([0-9]{2}))"
+)
+# The Unicode White_Space set, written out so both readers strip the same characters.
+_WHITE_SPACE = (
+    "\t\n\x0b\x0c\r \x85\xa0          "
+    "      　"
+)
+_ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+_I_JSON_MAX = 2**53 - 1
+_MAX_DEPTH = 64
+# The member names the authority-at-dispatch readers read. The Go reader matches a name to
+# a field without regard to case, so a name equal to one of these but for case is refused.
+_AUTHORITY_NAMES = {
+    name.translate(_ASCII_LOWER): name
+    for name in (
+        "contractId", "decisionTime", "approvedAction", "tool", "target", "payloadSha256",
+        "dispatch", "payloadFile", "delegation", "grantId", "scope", "notBefore", "expiresAt",
+        "authorityEvidence", "evidenceAgeSeconds", "maxAgeSeconds", "observedAt",
+        "revokedGrants", "revokedAt",
+    )
+}
+
+Instant = tuple[int, str]
+
+
+class Unreadable(Exception):
+    """Bytes this reader does not read as a record."""
+
+
+@dataclass
+class Context:
+    """What a rule reads besides the case record: the member directory and its authority."""
+
+    directory: Path
+    authority: dict[str, Any]
+
+
+Rule = tuple[str, Callable[[dict[str, Any], Context], bool]]
 
 
 def _sha(data: bytes) -> str:
@@ -70,18 +132,79 @@ def _json(value: object) -> bytes:
     return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode()
 
 
+def _holds_float(value: Any) -> bool:
+    if isinstance(value, float):
+        return True
+    if isinstance(value, dict):
+        return any(_holds_float(item) for item in value.values())
+    return isinstance(value, list) and any(_holds_float(item) for item in value)
+
+
 def digest_of(record: dict[str, Any]) -> str:
     """The digest a record carries: SHA-256 over its canonical bytes without ``digest``."""
     body = {key: value for key, value in record.items() if key != "digest"}
     return _sha(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode())
 
 
-def _when(value: Any) -> datetime:
-    return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+def _digest_or_none(record: dict[str, Any]) -> str | None:
+    """``digest_of``, or None for a record holding a non-integer number: the two readers
+    spell a float differently, so no digest over one is shared."""
+    return None if _holds_float(record) else digest_of(record)
 
 
-def _present(value: Any) -> bool:
-    return value not in (None, "", [], {})
+# Reading bytes
+
+
+def _has_surrogate(text: str) -> bool:
+    return any("\ud800" <= char <= "\udfff" for char in text)
+
+
+def _interoperable(value: Any, depth: int = 0) -> bool:
+    """Whether a parsed value is one both readers hold alike: integers inside the I-JSON
+    range, no lone surrogate, nesting no deeper than 64."""
+    if isinstance(value, (list, dict)):
+        depth += 1
+        if depth > _MAX_DEPTH:
+            return False
+    if isinstance(value, bool) or value is None:
+        return True
+    if isinstance(value, int):
+        return -_I_JSON_MAX <= value <= _I_JSON_MAX
+    if isinstance(value, float):
+        return math.isfinite(value)
+    if isinstance(value, str):
+        return not _has_surrogate(value)
+    if isinstance(value, list):
+        return all(_interoperable(item, depth) for item in value)
+    return all(
+        not _has_surrogate(key) and _interoperable(item, depth) for key, item in value.items()
+    )
+
+
+def read_json(path: Path) -> Any:
+    """The parsed file, or :class:`Unreadable`."""
+    try:
+        value = strictjson.loads(path.read_bytes().decode("utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        raise Unreadable(str(exc)) from None
+    if not _interoperable(value):
+        raise Unreadable("a value outside the shared profile")
+    return value
+
+
+# Values
+
+
+def _map(value: Any) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+
+
+def _list(value: Any) -> list[Any]:
+    return value if isinstance(value, list) else []
+
+
+def _str(value: Any) -> str:
+    return value if isinstance(value, str) else ""
 
 
 def _dig(record: Any, *path: str) -> Any:
@@ -92,36 +215,111 @@ def _dig(record: Any, *path: str) -> Any:
     return record
 
 
+def _present(value: Any) -> bool:
+    if value is None:
+        return False
+    if isinstance(value, (str, list, dict)):
+        return len(value) > 0
+    return True
+
+
+def _same(a: Any, b: Any) -> bool:
+    """JSON equality that keeps types apart: 1, 1.0 and true are three values."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return type(a) is type(b) and a == b
+    if isinstance(a, (int, float)) or isinstance(b, (int, float)):
+        return type(a) is type(b) and a == b
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b, strict=True))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_same(a[key], b[key]) for key in a)
+    return type(a) is type(b) and a == b
+
+
+def _party(value: Any) -> str | None:
+    """A party identifier as compared: surrounding white space removed, ASCII letters
+    lower-cased; None for a non-string or one that is blank."""
+    if not isinstance(value, str):
+        return None
+    return value.strip(_WHITE_SPACE).translate(_ASCII_LOWER) or None
+
+
+# Times
+
+
+def _days_in(year: int, month: int) -> int:
+    if month == 2:
+        return 29 if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) else 28
+    return 30 if month in (4, 6, 9, 11) else 31
+
+
+def _days_from_civil(year: int, month: int, day: int) -> int:
+    year -= month <= 2
+    era = year // 400
+    yoe = year - era * 400
+    doy = (153 * (month + (-3 if month > 2 else 9)) + 2) // 5 + day - 1
+    return era * 146097 + yoe * 365 + yoe // 4 - yoe // 100 + doy - 719468
+
+
+def instant(value: Any) -> Instant | None:
+    """A time as (seconds since the epoch, fraction digits), or None when unreadable."""
+    match = _TIME.fullmatch(value) if isinstance(value, str) else None
+    if match is None:
+        return None
+    year, month, day, hour, minute, second = (int(match.group(i)) for i in range(1, 7))
+    offset = 0
+    if match.group(8):
+        hours, minutes = int(match.group(9)), int(match.group(10))
+        if hours > 23 or minutes > 59:
+            return None
+        offset = (hours * 3600 + minutes * 60) * (1 if match.group(8) == "+" else -1)
+    if year < 1 or not 1 <= month <= 12 or not 1 <= day <= _days_in(year, month):
+        return None
+    if hour > 23 or minute > 59 or second > 59:
+        return None
+    seconds = _days_from_civil(year, month, day) * 86400 + hour * 3600 + minute * 60 + second
+    return seconds - offset, (match.group(7) or "").rstrip("0")
+
+
+def _later(a: Instant, b: Instant) -> bool:
+    if a[0] != b[0]:
+        return a[0] > b[0]
+    width = max(len(a[1]), len(b[1]))
+    return a[1].ljust(width, "0") > b[1].ljust(width, "0")
+
+
 def _after(later: Any, earlier: Any) -> bool:
-    """Whether ``later`` is a time after ``earlier``; absent times are never after."""
-    return _present(later) and _present(earlier) and _when(later) > _when(earlier)
+    """Whether ``later`` is a readable time after the readable time ``earlier``."""
+    a, b = instant(later), instant(earlier)
+    return a is not None and b is not None and _later(a, b)
 
 
 # accountability-pair (issue 8)
 
 
 def _decision(r: dict[str, Any]) -> dict[str, Any]:
-    value = r.get("decisionRecord")
-    return value if isinstance(value, dict) else {}
+    return _map(r.get("decisionRecord"))
 
 
 def _settlement(r: dict[str, Any]) -> dict[str, Any]:
-    value = r.get("settlementRecord")
-    return value if isinstance(value, dict) else {}
+    return _map(r.get("settlementRecord"))
 
 
-def _record_digest_mismatch(r: dict[str, Any], _: Path) -> bool:
-    return any(
-        record.get("digest") != digest_of(record) for record in (_decision(r), _settlement(r))
-    )
+def _digest_mismatch(record: dict[str, Any]) -> bool:
+    declared = record.get("digest")
+    return not isinstance(declared, str) or not declared or declared != _digest_or_none(record)
 
 
-def _attestation_not_shared(r: dict[str, Any], _: Path) -> bool:
+def _record_digest_mismatch(r: dict[str, Any], _: Context) -> bool:
+    return _digest_mismatch(_decision(r)) or _digest_mismatch(_settlement(r))
+
+
+def _attestation_not_shared(r: dict[str, Any], _: Context) -> bool:
     before, after = _dig(_decision(r), "attestation"), _dig(_settlement(r), "attestation")
-    return _present(before) and _present(after) and before != after
+    return _present(before) and _present(after) and not _same(before, after)
 
 
-def _pair_status_after_action(r: dict[str, Any], _: Path) -> bool:
+def _pair_status_after_action(r: dict[str, Any], _: Context) -> bool:
     decision = _decision(r)
     return _after(_dig(decision, "revocationState", "checkedAt"), decision.get("actionTime"))
 
@@ -138,112 +336,251 @@ DECISION_FIELDS = (
 )
 
 
-def _decision_field_missing(r: dict[str, Any], _: Path) -> bool:
-    return any(not _present(_dig(_decision(r), *path)) for path in DECISION_FIELDS) or not (
-        _present(_dig(_settlement(r), "attestation"))
-    )
+def _decision_field_missing(r: dict[str, Any], _: Context) -> bool:
+    decision = _decision(r)
+    if any(not _present(_dig(decision, *path)) for path in DECISION_FIELDS):
+        return True
+    times = (decision.get("actionTime"), _dig(decision, "revocationState", "checkedAt"))
+    if any(instant(value) is None for value in times):
+        return True
+    return not _present(_dig(_settlement(r), "attestation"))
 
 
 # authority-at-transaction (issue 13)
 
 
-def _authority(case_path: Path) -> dict[str, Any]:
-    value = strictjson.loads((case_path.parent / "authority.json").read_text(encoding="utf-8"))
-    return value if isinstance(value, dict) else {}
+def _whole_time(value: Any) -> bool:
+    return isinstance(value, str) and "." not in value and instant(value) is not None
 
 
-def _transaction_time(case_path: Path) -> Any:
-    return _authority(case_path).get("decisionTime")
+def _number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
-def _status_read_after_transaction(r: dict[str, Any], case_path: Path) -> bool:
-    authority = _authority(case_path)
-    when = authority.get("decisionTime")
-    links = r.get("links") or []
-    return _after(_dig(authority, "authorityEvidence", "observedAt"), when) or any(
-        _after(link.get("verifiedAt"), when) for link in links
+def _strings(record: Any, *names: str) -> bool:
+    return isinstance(record, dict) and all(isinstance(record.get(n), str) for n in names)
+
+
+def _names_unreadable(value: Any) -> bool:
+    """A member name that is not ASCII, two names equal but for case, or a name equal to
+    one the authority readers read but for case."""
+    if isinstance(value, list):
+        return any(_names_unreadable(item) for item in value)
+    if not isinstance(value, dict):
+        return False
+    seen: set[str] = set()
+    for name, item in value.items():
+        lowered = name.translate(_ASCII_LOWER)
+        if not name.isascii() or lowered in seen:
+            return True
+        if _AUTHORITY_NAMES.get(lowered, name) != name:
+            return True
+        seen.add(lowered)
+        if _names_unreadable(item):
+            return True
+    return False
+
+
+def _bare_file(name: Any, directory: Path) -> bool:
+    if not isinstance(name, str) or name in ("", ".", "..") or any(c in name for c in "/\\\0"):
+        return False
+    path = directory / name
+    return not path.is_symlink() and path.is_file()
+
+
+def _hop_readable(hop: Any) -> bool:
+    return (
+        _strings(hop, "grantId")
+        and isinstance(hop.get("scope"), list)
+        and all(isinstance(s, str) for s in hop["scope"])
+        and _whole_time(hop.get("notBefore"))
+        and _whole_time(hop.get("expiresAt"))
     )
 
 
-def _authorizer_left(r: dict[str, Any], case_path: Path) -> bool:
-    ended = _dig(r, "employment", "endedAt")
-    return _present(ended) and not _after(ended, _transaction_time(case_path))
+def _evidence_readable(evidence: Any) -> bool:
+    if not isinstance(evidence, dict) or not _whole_time(evidence.get("observedAt")):
+        return False
+    if not (_number(evidence.get("evidenceAgeSeconds")) and _number(evidence.get("maxAgeSeconds"))):
+        return False
+    revoked = evidence.get("revokedGrants", [])
+    return isinstance(revoked, list) and all(
+        _strings(entry, "grantId") and _whole_time(entry.get("revokedAt")) for entry in revoked
+    )
 
 
-def _chain_root_not_business(_: dict[str, Any], case_path: Path) -> bool:
-    hops = _authority(case_path).get("delegation") or []
+def authority_unreadable(authority: dict[str, Any], directory: Path) -> bool:
+    """Whether the authority record is one the two authority-at-dispatch readers could read
+    differently, or that would make one of them fail."""
+    hops = authority.get("delegation")
+    dispatch = authority.get("dispatch")
+    return (
+        _names_unreadable(authority)
+        or ("contractId" in authority and not isinstance(authority["contractId"], str))
+        or not _whole_time(authority.get("decisionTime"))
+        or not _strings(authority.get("approvedAction"), "tool", "target", "payloadSha256")
+        or not _strings(dispatch, "tool", "target", "payloadFile")
+        or not _bare_file(_map(dispatch).get("payloadFile"), directory)
+        or not _evidence_readable(authority.get("authorityEvidence"))
+        or not isinstance(hops, list)
+        or not hops
+        or not all(_hop_readable(hop) for hop in hops)
+    )
+
+
+def _hops(c: Context) -> list[dict[str, Any]]:
+    return [hop for hop in _list(c.authority.get("delegation")) if isinstance(hop, dict)]
+
+
+def _chain_person(c: Context) -> str | None:
+    hops = _hops(c)
+    person = hops[0].get("grantee") if hops else None
+    return person if isinstance(person, str) else None
+
+
+def _employment_of_chain_person(r: dict[str, Any], c: Context) -> dict[str, Any] | None:
+    employment = r.get("employment")
+    if not isinstance(employment, dict):
+        return None
+    person = employment.get("person")
+    if not isinstance(person, str) or person != _chain_person(c):
+        return None
+    return employment
+
+
+def _status_read_after_transaction(r: dict[str, Any], c: Context) -> bool:
+    when = c.authority.get("decisionTime")
+    return _after(_dig(c.authority, "authorityEvidence", "observedAt"), when) or any(
+        _after(_map(link).get("verifiedAt"), when) for link in _list(r.get("links"))
+    )
+
+
+def _authorizer_left(r: dict[str, Any], c: Context) -> bool:
+    employment = _employment_of_chain_person(r, c)
+    ended = None if employment is None else employment.get("endedAt")
+    if not _present(ended):
+        return False
+    end, decided = instant(ended), instant(c.authority.get("decisionTime"))
+    return end is None or decided is None or not _later(end, decided)
+
+
+def _chain_root_not_business(_: dict[str, Any], c: Context) -> bool:
+    hops = _hops(c)
     if len(hops) < 2:
         return True
-    business, person, agent = hops[0]["grantor"], hops[0]["grantee"], hops[-1]["grantee"]
+    business, person = _str(hops[0].get("grantor")), _str(hops[0].get("grantee"))
+    agent = _str(hops[-1].get("grantee"))
     return not (
         business.startswith("business:")
         and person.startswith("person:")
         and agent.startswith("agent:")
         and len({business, person, agent}) == 3
-        and hops[1]["grantor"] == person
+        and _str(hops[1].get("grantor")) == person
     )
 
 
-def _key_not_valid_at_signing(r: dict[str, Any], _: Path) -> bool:
-    keys = r.get("keys") or {}
-    for signature in r.get("signatures") or []:
-        window = keys.get(signature.get("keyId"))
-        if not window:
+def _signatures(r: dict[str, Any]) -> list[dict[str, Any]]:
+    return [s for s in _list(r.get("signatures")) if isinstance(s, dict)]
+
+
+def _window(r: dict[str, Any], signature: dict[str, Any]) -> dict[str, Any] | None:
+    key = signature.get("keyId")
+    window = _map(r.get("keys")).get(key) if isinstance(key, str) else None
+    return window if isinstance(window, dict) else None
+
+
+def _key_not_valid_at_signing(r: dict[str, Any], _: Context) -> bool:
+    for signature in _signatures(r):
+        window = _window(r, signature)
+        if window is None:
             continue
-        signed = signature.get("signedAt")
-        if _after(window.get("validFrom"), signed) or not _after(window.get("validUntil"), signed):
+        signed = instant(signature.get("signedAt"))
+        start, end = instant(window.get("validFrom")), instant(window.get("validUntil"))
+        if signed is None or start is None or end is None:
+            return True
+        if _later(start, signed) or not _later(end, signed):
             return True
     return False
 
 
-def _key_history_absent(r: dict[str, Any], _: Path) -> bool:
-    keys = r.get("keys") or {}
-    return any(s.get("keyId") not in keys for s in r.get("signatures") or [])
+def _employment_record_absent(r: dict[str, Any], c: Context) -> bool:
+    return _employment_of_chain_person(r, c) is None
 
 
-def _link_validity_missing(r: dict[str, Any], case_path: Path) -> bool:
+def _key_history_absent(r: dict[str, Any], c: Context) -> bool:
+    signatures = _signatures(r)
+    if any(_window(r, signature) is None for signature in signatures):
+        return True
+    signed = {s.get("grantId") for s in signatures if isinstance(s.get("grantId"), str)}
+    return any(hop.get("grantId") not in signed for hop in _hops(c))
+
+
+def _link_validity_missing(r: dict[str, Any], c: Context) -> bool:
     verified = {
-        link.get("grantId") for link in r.get("links") or [] if _present(link.get("verifiedAt"))
+        link.get("grantId")
+        for link in _list(r.get("links"))
+        if isinstance(link, dict)
+        and isinstance(link.get("grantId"), str)
+        and instant(link.get("verifiedAt")) is not None
     }
-    hops = _authority(case_path).get("delegation") or []
-    return any(hop["grantId"] not in verified for hop in hops)
+    return any(hop.get("grantId") not in verified for hop in _hops(c))
 
 
 # demonstration (issue 25)
 
 
-def _claims(r: dict[str, Any]) -> list[dict[str, Any]]:
-    return [c for c in r.get("claims") or [] if isinstance(c, dict)]
+def _claims(r: dict[str, Any]) -> list[Any]:
+    return _list(r.get("claims"))
 
 
-def _claim_state_after_transaction(r: dict[str, Any], _: Path) -> bool:
-    return any(_after(c.get("observedAt"), r.get("transactionTime")) for c in _claims(r))
+def _claim_state_after_transaction(r: dict[str, Any], _: Context) -> bool:
+    when = r.get("transactionTime")
+    return any(_after(_map(claim).get("observedAt"), when) for claim in _claims(r))
 
 
-def _completeness_by_party(r: dict[str, Any], _: Path) -> bool:
-    done = r.get("completeness") or {}
-    return bool(done.get("claimed")) and done.get("committedBy") in (done.get("parties") or [])
+def _claimed(done: dict[str, Any]) -> bool:
+    return "claimed" in done and done["claimed"] is not False
 
 
-def _binding_unmarked(r: dict[str, Any], _: Path) -> bool:
+def _parties(done: dict[str, Any]) -> set[str]:
+    return {p for p in map(_party, _list(done.get("parties"))) if p is not None}
+
+
+def _completeness_by_party(r: dict[str, Any], _: Context) -> bool:
+    done = _map(r.get("completeness"))
+    committer = _party(done.get("committedBy"))
+    return _claimed(done) and committer is not None and committer in _parties(done)
+
+
+def _binding_unmarked(r: dict[str, Any], _: Context) -> bool:
     legal = _dig(r, "accountable", "legalIdentity")
     return _present(legal) and _dig(legal, "basis") not in BASES
 
 
-def _issuer_only(r: dict[str, Any], _: Path) -> bool:
-    return any(
-        not [p for p in c.get("corroboratedBy") or [] if p != c.get("assertedBy")]
-        for c in _claims(r)
-    )
+def _claim_time_missing(r: dict[str, Any], _: Context) -> bool:
+    claims = _claims(r)
+    if instant(r.get("transactionTime")) is None or not claims:
+        return True
+    return any(instant(_map(claim).get("observedAt")) is None for claim in claims)
 
 
-def _completeness_uncommitted(r: dict[str, Any], _: Path) -> bool:
-    done = r.get("completeness") or {}
-    return bool(done.get("claimed")) and not _present(done.get("committedBy"))
+def _issuer_only(r: dict[str, Any], _: Context) -> bool:
+    for claim in map(_map, _claims(r)):
+        issuer = _party(claim.get("assertedBy"))
+        corroborators = {_party(p) for p in _list(claim.get("corroboratedBy"))} - {None}
+        if not corroborators - {issuer}:
+            return True
+    return False
 
 
-def _legal_identity_unresolved(r: dict[str, Any], _: Path) -> bool:
-    return not _present(_dig(r, "accountable", "legalIdentity", "name"))
+def _completeness_uncommitted(r: dict[str, Any], _: Context) -> bool:
+    done = _map(r.get("completeness"))
+    return _claimed(done) and (_party(done.get("committedBy")) is None or not _parties(done))
+
+
+def _legal_identity_unresolved(r: dict[str, Any], _: Context) -> bool:
+    name = _dig(r, "accountable", "legalIdentity", "name")
+    return not (isinstance(name, str) and name.strip(_WHITE_SPACE))
 
 
 RULES_BY_KIND: dict[str, tuple[Rule, ...]] = {
@@ -259,6 +596,7 @@ RULES_BY_KIND: dict[str, tuple[Rule, ...]] = {
         ("authorizer_left_before_transaction", _authorizer_left),
         ("chain_root_not_business", _chain_root_not_business),
         ("key_not_valid_at_signing", _key_not_valid_at_signing),
+        ("employment_record_absent", _employment_record_absent),
         ("key_history_absent", _key_history_absent),
         ("chain_link_validity_missing", _link_validity_missing),
     ),
@@ -266,6 +604,7 @@ RULES_BY_KIND: dict[str, tuple[Rule, ...]] = {
         ("status_read_after_transaction", _claim_state_after_transaction),
         ("completeness_committed_by_party", _completeness_by_party),
         ("binding_basis_unmarked", _binding_unmarked),
+        ("claim_time_missing", _claim_time_missing),
         ("identity_claim_issuer_signed_only", _issuer_only),
         ("completeness_commitment_absent", _completeness_uncommitted),
         ("legal_identity_unresolved", _legal_identity_unresolved),
@@ -274,8 +613,10 @@ RULES_BY_KIND: dict[str, tuple[Rule, ...]] = {
 INDETERMINATE_RULES = frozenset(
     {
         "decision_field_missing",
+        "employment_record_absent",
         "key_history_absent",
         "chain_link_validity_missing",
+        "claim_time_missing",
         "identity_claim_issuer_signed_only",
         "completeness_commitment_absent",
         "legal_identity_unresolved",
@@ -298,32 +639,62 @@ RULES = tuple(
 )
 # The authority checks run after the status-time rule and before the others.
 _AUTHORITY_AFTER = "status_read_after_transaction"
+_UNREADABLE = {"decision": REJECTED, "reason": RECORD_UNREADABLE}
+
+
+def _authority_answer(c: Context, skip: frozenset[str]) -> dict[str, str] | None:
+    """The authority-at-dispatch reader's refusal, ``_UNREADABLE``, or None when it allows."""
+    if authority_unreadable(c.authority, c.directory):
+        return _UNREADABLE
+    try:
+        answer = authoritydispatch.verify(
+            c.directory / "authority.json", skip & frozenset(AUTHORITY_RULES)
+        )
+    except Exception:  # noqa: BLE001 -- any failure of the called reader is the record's
+        return _UNREADABLE
+    if answer["decision"] != authoritydispatch.ALLOW:
+        return {"decision": REJECTED, "reason": answer["reason"]}
+    return None
 
 
 def decide(
-    record: dict[str, Any], case_path: Path, skip: frozenset[str] = frozenset()
+    record: Any, case_path: Path, skip: frozenset[str] = frozenset()
 ) -> dict[str, str]:
     """The reference reader's decision: the first rule that fires, else accepted."""
-    kind = str(record.get("kind"))
-    if kind not in RULES_BY_KIND:
+    if not isinstance(record, dict):
+        return dict(_UNREADABLE)
+    kind = record.get("kind")
+    if not isinstance(kind, str) or kind not in RULES_BY_KIND:
         return {"decision": REJECTED, "reason": "kind_unknown"}
+    context = Context(case_path.parent, {})
+    if kind == "authority-at-transaction":
+        try:
+            authority = read_json(case_path.parent / "authority.json")
+        except Unreadable:
+            return dict(_UNREADABLE)
+        if not isinstance(authority, dict):
+            return dict(_UNREADABLE)
+        context.authority = authority
     for name, fires in RULES_BY_KIND[kind]:
-        if name not in skip and fires(record, case_path):
+        if name not in skip and fires(record, context):
             return {
                 "decision": INDETERMINATE if name in INDETERMINATE_RULES else REJECTED,
                 "reason": name,
             }
         if kind == "authority-at-transaction" and name == _AUTHORITY_AFTER:
-            answer = authoritydispatch.verify(
-                case_path.parent / "authority.json", skip & frozenset(AUTHORITY_RULES)
-            )
-            if answer["decision"] != authoritydispatch.ALLOW:
-                return {"decision": REJECTED, "reason": answer["reason"]}
+            refusal = _authority_answer(context, skip)
+            if refusal is not None:
+                return dict(refusal)
     return {"decision": ACCEPTED, "reason": ACCEPT_REASON[kind]}
 
 
 def verify(case_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
-    return decide(strictjson.loads(case_path.read_text(encoding="utf-8")), case_path, skip)
+    """The decision for one case.json; an unreadable record is a verdict, never an error."""
+    try:
+        record = read_json(case_path)
+    except Unreadable:
+        return dict(_UNREADABLE)
+    return decide(record, case_path, skip)
 
 
 def _fixture_error(directory: Path, entry: dict[str, Any]) -> str | None:

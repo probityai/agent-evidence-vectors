@@ -23,6 +23,9 @@ sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
 from agent_evidence_vectors import authoritydispatch  # noqa: E402
 from agent_evidence_vectors import x402identityusecases as reader  # noqa: E402
 
+sys.path.insert(0, str(ROOT))
+import perturbations  # noqa: E402
+
 SUITE = reader.SUITE
 REPOSITORY = "https://github.com/x402-foundation/wg-identity"
 # SHA-256 of the issue and its comments as captured with `gh issue view --json` on 2026-12-08.
@@ -61,6 +64,9 @@ DISPUTE = "2026-11-17T09:00:00Z"
 AFTER_TX = "2026-11-13T10:00:00Z"
 ORDER = b'{"item":"rack-server","quantity":2,"total_usd":"5000.00"}\n'
 OTHER_ORDER = b'{"item":"rack-server","quantity":20,"total_usd":"50000.00"}\n'
+# The control's revocation, dated after the order: every order member keeps it unless its one
+# change is the revocation, so each refusal is one change from the control.
+REVOKED_AFTER = [{"grantId": "grant-1", "revokedAt": AFTER_TX}]
 
 
 def _sha(data: bytes) -> str:
@@ -176,7 +182,9 @@ def authority(
     revoked: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     seen = observed or "2026-11-03T13:59:30Z"
-    age = int((reader._when(TX) - reader._when(seen)).total_seconds())
+    decided, observed_at = reader.instant(TX), reader.instant(seen)
+    assert decided is not None and observed_at is not None
+    age = decided[0] - observed_at[0]
     return {
         "approvedAction": {
             "approvedAt": "2026-11-03T13:55:00Z",
@@ -190,7 +198,7 @@ def authority(
             "maxAgeSeconds": 180,
             "observedAt": seen,
             "revision": "status-snapshot-88",
-            "revokedGrants": revoked or [],
+            "revokedGrants": REVOKED_AFTER if revoked is None else revoked,
             "source": "signed-status-snapshot",
         },
         "contractId": authoritydispatch.CONTRACT_ID,
@@ -234,11 +242,11 @@ def order_case() -> dict[str, Any]:
 
 def order_authority(change: str) -> dict[str, Any]:
     if change == "base":
-        return authority(revoked=[{"grantId": "grant-1", "revokedAt": AFTER_TX}])
+        return authority()
     if change == "revoked-before":
         return authority(revoked=[{"grantId": "grant-1", "revokedAt": "2026-11-03T13:58:00Z"}])
     if change == "read-at-dispute":
-        return authority(observed=DISPUTE, revoked=[{"grantId": "grant-1", "revokedAt": AFTER_TX}])
+        return authority(observed=DISPUTE)
     if change == "scope-amplified":
         return authority(
             delegation=[
@@ -262,7 +270,7 @@ def order_authority(change: str) -> dict[str, Any]:
                 CHAIN[1],
             ]
         )
-    return authority(revoked=[{"grantId": "grant-1", "revokedAt": AFTER_TX}])
+    return authority()
 
 
 # issue 25: the demonstration
@@ -317,6 +325,8 @@ def demonstration_variant(change: str) -> dict[str, Any]:
         record["accountable"] = {"keyId": "key:principal-1"}
     elif change == "issuer-only":
         record["claims"][0]["corroboratedBy"] = ["party:deployer"]
+    elif change == "claim-time-absent":
+        del record["claims"][1]["observedAt"]
     else:
         record["claims"][1]["observedAt"] = DISPUTE
     return record
@@ -421,6 +431,9 @@ def cases() -> list[Case]:  # noqa: C901
 
     def link_read_late(record: dict[str, Any]) -> None:
         record["links"][1]["verifiedAt"] = DISPUTE
+
+    def no_employment(record: dict[str, Any]) -> None:
+        del record["employment"]
 
     def link_unverified(record: dict[str, Any]) -> None:
         del record["links"][1]["verifiedAt"]
@@ -612,6 +625,16 @@ def cases() -> list[Case]:  # noqa: C901
             stale_key,
         ),
         order(
+            "order-employment-record-absent",
+            s13d,
+            "indeterminate",
+            "employment_record_absent",
+            "the record carries no employment of the person who authorized, so whether they "
+            "had left before the order cannot be read",
+            "base",
+            no_employment,
+        ),
+        order(
             "order-key-history-absent",
             s13d,
             "indeterminate",
@@ -672,6 +695,15 @@ def cases() -> list[Case]:  # noqa: C901
             "status_read_after_transaction",
             "the identity claim was observed at the time of the dispute, not the transaction",
             "dispute-read",
+        ),
+        demo(
+            "demonstration-claim-time-absent",
+            s25f,
+            "indeterminate",
+            "claim_time_missing",
+            "the identity claim carries no time at which it was observed, so what it was at "
+            "the time cannot be read",
+            "claim-time-absent",
         ),
         demo(
             "demonstration-issuer-signed-only",
@@ -750,6 +782,8 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
     manifest["counts"] = {word: words.count(word) for word in sorted(set(words))}
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     (root / "INDEX.md").write_text(index(manifest), encoding="ascii")
+    (root / perturbations.TABLE).parent.mkdir(parents=True, exist_ok=True)
+    (root / perturbations.TABLE).write_bytes(perturbations.table_bytes(root))
     return manifest
 
 

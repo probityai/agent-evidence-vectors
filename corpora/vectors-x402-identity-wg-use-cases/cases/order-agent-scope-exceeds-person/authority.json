@@ -14,7 +14,12 @@
     "maxAgeSeconds": 180,
     "observedAt": "2026-11-03T13:59:30Z",
     "revision": "status-snapshot-88",
-    "revokedGrants": [],
+    "revokedGrants": [
+      {
+        "grantId": "grant-1",
+        "revokedAt": "2026-11-13T10:00:00Z"
+      }
+    ],
     "source": "signed-status-snapshot"
   },
   "contractId": "https://probityai.github.io/agent-evidence-observer/contract/authority-at-dispatch/v1",

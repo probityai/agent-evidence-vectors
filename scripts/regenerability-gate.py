@@ -380,6 +380,7 @@ OWNED = (
     ("corpora/vectors-x402-identity-wg-use-cases/cases", "**/case.json"),
     ("corpora/vectors-x402-identity-wg-use-cases/cases", "**/authority.json"),
     ("corpora/vectors-x402-identity-wg-use-cases/cases", "**/dispatched.bin"),
+    ("corpora/vectors-x402-identity-wg-use-cases/tests", "perturbations.json"),
     ("corpora/vectors-agent-change-admission", "MANIFEST.json"),
     ("corpora/vectors-agent-change-admission", "INDEX.md"),
     ("corpora/vectors-agent-change-admission/cases", "**/*.json"),
