@@ -305,7 +305,7 @@ def test_an_answered_line_must_use_the_shape_its_suite_declares(
 def test_a_v2_line_with_a_padded_state_or_finding_name_is_refused(binding_lines) -> None:
     base = binding_lines[0]
     pads = []
-    for pad in (" {}", "{} ", "{}\n", "\t{}", "{}\r", " {}"):
+    for pad in (" {}", "{} ", "{}\n", "\t{}", "{}\r", "\u00a0{}"):
         for finding in ("authorization", "settlement"):
             state = copy.deepcopy(base)
             state["findings"][finding]["state"] = pad.format(state["findings"][finding]["state"])
