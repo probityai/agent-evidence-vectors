@@ -382,6 +382,9 @@ jobs:
           IMAGE: ${{ matrix.image }}
         run: |
           docker run --rm --env JCS_PY_VERSION --volume "$PWD":/work --workdir /work "$IMAGE" sh -ec '
+            # The tests read the corpus of each bound crate through cargo metadata, which compiles
+            # nothing, so cargo alone is enough: no compiler and no toolchain.
+            apk add --no-cache cargo
             python -m venv /tmp/venv
             /tmp/venv/bin/pip install --no-index --only-binary :all: --find-links built "jcs-admit==$JCS_PY_VERSION"
             /tmp/venv/bin/pip install pytest==9.1.1
