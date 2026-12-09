@@ -46,7 +46,8 @@ RAIL_CORPUS = "vectors"
 #: Packaged readers that judge a case-shaped corpus and are not yet in the strict-JSON list.
 #: Each is debt, not an exemption: the name leaves this list when the reader is added to
 #: ``CASE_READERS``, and the test refuses a name that is already there.
-STRICT_JSON_NOT_YET: frozenset[str] = frozenset()
+#: agentidentity: the harness finds no accepted member it can hand the reader.
+STRICT_JSON_NOT_YET: frozenset[str] = frozenset({"agentidentity"})
 
 
 def corpus_rows(root: Path) -> list[dict[str, str]]:
