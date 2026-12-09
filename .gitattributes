@@ -28,6 +28,11 @@ crates/jcsvectors/npm/digests.mjs derived
 # Every corpus and fixture is compared byte for byte (manifest sha256, corpusDigest, expected
 # verdicts): a Windows checkout that turned LF into CRLF failed the a2a replay on its own bytes.
 corpora/** -text
+# Every corpus that has a cases/ directory writes its cases and its manifest with its own generator
+# script (the regenerability gate proves most of them byte for byte), so a change to them is read
+# through the generator and is not counted as hand-written lines in a pull request's size.
+corpora/*/cases/** pr-bloat=generated
+corpora/*/MANIFEST.json pr-bloat=generated
 vectors/** -text
 scripts/fixtures/** -text
 docs/status/reference-coverage.json derived
