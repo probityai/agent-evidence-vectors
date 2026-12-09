@@ -868,7 +868,9 @@ def make_tree(
     (root / "scripts" / "installed-wheel-replay.sh").write_text(replay, encoding="utf-8")
     (root / ".github" / "workflows").mkdir(parents=True)
     (root / ".github" / "workflows" / "ci.yml").write_text(
-        f"jobs:\n  j:\n    steps:\n      - run: {ci}\n" if workflow is None else workflow,
+        f"jobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: {ci}\n"
+        if workflow is None
+        else workflow,
         encoding="utf-8",
     )
 
@@ -952,6 +954,17 @@ ADMITTED = "PYTHON_CHECKERS names vectors-coming, which corpora/REGISTRY.toml do
         ((Pending(COMING, 7, " \t"),), BRANCH, "gives no reason"),
         ((Pending(COMING, 7, WHY), Pending(COMING, 8, WHY)), BRANCH, "more than once"),
         (((COMING, 7, WHY),), BRANCH, "is no Pending record"),
+        ((Pending("", 7, WHY),), BRANCH, "PENDING_CORPORA: '' is no corpus id"),
+        (
+            (Pending(["vectors-coming"], 7, WHY),),  # type: ignore[arg-type]
+            BRANCH,
+            "PENDING_CORPORA: ['vectors-coming'] is no corpus id",
+        ),
+        (
+            (Pending(COMING, 7, WHY), Pending(7, 7, WHY)),  # type: ignore[arg-type]
+            BRANCH,
+            "PENDING_CORPORA: 7 is no corpus id",
+        ),
         (
             (Pending(COMING, 7, WHY), Pending("vectors-unused", 7, WHY)),
             BRANCH,
@@ -1067,9 +1080,19 @@ def test_a_go_source_the_lexer_cannot_read_fails_naming_it(tmp_path: Path, go: s
         registration_findings(tmp_path)
 
 
-# R3(c): only a live step that can fail the job runs a checker.
-def _workflow(step: str, job: str = "") -> str:
-    return f"jobs:\n  j:\n{job}    steps:\n      - name: s\n{step}"
+# R3(c): only a live step that can fail the job runs a checker. The reader is fail-closed: a
+# spelling it cannot read as a certain run is no run.
+RUNS_ON = "    runs-on: ubuntu-latest\n"
+SCRIPT = "corpora/vectors-new/check_vectors.py"
+
+
+def _workflow(step: str, job: str = RUNS_ON, top: str = "") -> str:
+    return f"{top}jobs:\n  j:\n{job}    steps:\n      - name: s\n{step}"
+
+
+def _lines(*lines: str) -> str:
+    """A ``run: |`` block of the given shell lines."""
+    return _workflow("        run: |\n" + "".join(f"          {line}\n" for line in lines))
 
 
 @pytest.mark.parametrize(
@@ -1082,7 +1105,7 @@ def _workflow(step: str, job: str = "") -> str:
             _workflow(
                 "        run: cd . && uv run --extra x python corpora/vectors-new/check_vectors.py\n"
             ),
-            True,
+            False,
         ),
         (
             _workflow(
@@ -1090,6 +1113,107 @@ def _workflow(step: str, job: str = "") -> str:
                 "            corpora/vectors-new/check_vectors.py\n"
             ),
             True,
+        ),
+        # The accepted grammar: [uv run <uv option>... [--]] python <python option>... <script>.
+        (_workflow(f"        run: uv run --extra x python {SCRIPT}\n"), True),
+        (
+            _workflow(
+                f"        run: uv run --locked --extra dev --extra generators python {SCRIPT}\n"
+            ),
+            True,
+        ),
+        (
+            _workflow(
+                "        run: uv run --no-project --python 3.13 --with "
+                f'"agent-evidence-verify @ git+https://example.test/x" python {SCRIPT}\n'
+            ),
+            True,
+        ),
+        (_workflow(f"        run: uv run --extra=x -- python {SCRIPT} --json\n"), True),
+        (_workflow(f"        run: python3 -I -X utf8 {SCRIPT}\n"), True),
+        (_lines("set -euo pipefail", 'echo "start $(date)"', STEP), True),
+        (_lines("set -o errexit", "uv sync --locked > sync.log", STEP), True),
+        (_workflow(f"        shell: bash\n        run: {STEP}\n"), True),
+        (_workflow(f"        shell: sh\n        run: {STEP}\n"), True),
+        (_workflow(f"        run: {STEP}\n", job=RUNS_ON + "    defaults:\n      run:\n        shell: bash\n"), True),
+        (_workflow(f"        if: success()\n        run: {STEP}\n"), True),
+        (_workflow(f"        if: true\n        run: {STEP}\n"), True),
+        (
+            _workflow(
+                f"        run: {STEP}\n",
+                job=RUNS_ON + "    if: ${{ fromJSON(needs.changes.outputs.run)['ci'] }}\n",
+            ),
+            True,
+        ),
+        # MEDIUM 1 of round 4: words after `uv run` that are no option of it.
+        (_workflow(f"        run: uv run echo python {SCRIPT}\n"), False),
+        (_workflow(f"        run: uv run true python {SCRIPT}\n"), False),
+        (_workflow(f"        run: uv run --directory sub python {SCRIPT}\n"), False),
+        (_workflow(f"        run: uv run --env-file x.env python {SCRIPT}\n"), False),
+        (_workflow(f"        run: uv run ./bin/python {SCRIPT}\n"), False),
+        (_workflow(f"        run: PATH=/tmp/x uv run python {SCRIPT}\n"), False),
+        # LOW 8 of round 4, decided by the same rule: a wrapper word is no option of uv run,
+        # and the script is its registered path byte for byte.
+        (_workflow(f"        run: timeout 600 uv run python {SCRIPT}\n"), False),
+        (_workflow(f"        run: uv run python ./{SCRIPT}\n"), False),
+        # MEDIUM 1: a run inside a subshell, a group or a substitution, or joined to another
+        # command by an operator, may be swallowed or never run.
+        (_workflow(f"        run: ( {STEP} ) || true\n"), False),
+        (_workflow(f"        run: ( {STEP} )\n"), False),
+        (_lines(f"{{ {STEP}; }} || true"), False),
+        (_workflow(f"        run: echo $({STEP})\n"), False),
+        (_workflow(f"        run: echo `{STEP}`\n"), False),
+        (_lines(f"{STEP} && echo ok", "echo done"), False),
+        (_workflow(f"        run: false && {STEP}\n"), False),
+        (_workflow(f"        run: true || {STEP}\n"), False),
+        (_lines("false &&", STEP), False),
+        (_lines("if false; then", STEP, "fi"), False),
+        # MEDIUM 1: a line before the run that ends the script, turns errexit off, changes the
+        # directory or the meaning of a command word, or opens a heredoc whose body holds it.
+        (_lines("exit 0", STEP), False),
+        (_lines("echo a#b; exit 0", STEP), False),
+        (_lines("2>/dev/null exit 0", STEP), False),
+        (_lines("$'\\x65xit' 0", STEP), False),
+        (_lines("set +e", STEP), False),
+        (_lines("set +o errexit", STEP), False),
+        (_lines("trap 'exit 0' ERR", STEP), False),
+        (_lines("cd sub", STEP), False),
+        (_lines("uv() { :; }", STEP), False),
+        (_lines("alias uv=true", STEP), False),
+        (_lines("PATH=/tmp/x", STEP), False),
+        (_lines("cat <<EOF", STEP, "EOF"), False),
+        (_lines('echo "', STEP, '"'), False),
+        # MEDIUM 1: the shell the step runs under, from the step, the job or the workflow.
+        (_workflow(f"        shell: bash {{0}}\n        run: {STEP}\n"), False),
+        (_workflow(f"        shell: pwsh\n        run: {STEP}\n"), False),
+        (_workflow(f"        run: {STEP}\n", job=RUNS_ON + "    defaults:\n      run:\n        shell: pwsh\n"), False),
+        (_workflow(f"        run: {STEP}\n", top="defaults:\n  run:\n    shell: pwsh\n"), False),
+        (_workflow(f"        run: {STEP}\n", job="    runs-on: windows-2025\n"), False),
+        (_workflow(f"        run: {STEP}\n", job="    runs-on: ${{ matrix.os }}\n"), False),
+        # MEDIUM 1: an `if` that is falsy or that the reader cannot tell is live.
+        (_workflow(f"        if: 0\n        run: {STEP}\n"), False),
+        (_workflow(f"        if: ${{{{ 0 }}}}\n        run: {STEP}\n"), False),
+        (_workflow(f"        if:\n        run: {STEP}\n"), False),
+        (_workflow(f"        if: \"''\"\n        run: {STEP}\n"), False),
+        (_workflow(f"        if: failure()\n        run: {STEP}\n"), False),
+        (_workflow(f"        if: ${{{{ fromJSON('false') }}}}\n        run: {STEP}\n"), False),
+        (_workflow(f"        if: ${{{{ !needs.a.outputs.x }}}}\n        run: {STEP}\n"), False),
+        (
+            _workflow(f"        if: ${{{{ needs.a.result == 'success' && false }}}}\n        run: {STEP}\n"),
+            False,
+        ),
+        (_workflow(f"        run: {STEP}\n", job=RUNS_ON + "    if: 0\n"), False),
+        (_workflow(f"        continue-on-error: ${{{{ matrix.x }}}}\n        run: {STEP}\n"), False),
+        # The environment the shell and the interpreter start from.
+        (_workflow(f"        env:\n          PATH: /tmp/x\n        run: {STEP}\n"), False),
+        (_workflow(f"        run: {STEP}\n", job=RUNS_ON + "    env:\n      BASH_ENV: x.sh\n"), False),
+        (_workflow(f"        run: {STEP}\n", top="env:\n  PYTHONPATH: x\n"), False),
+        (
+            _workflow(
+                '        run: echo "PATH=/tmp/x" >> "$GITHUB_ENV"\n'
+                f"      - name: t\n        run: {STEP}\n"
+            ),
+            False,
         ),
         (_workflow(f"        run: |\n          # {STEP}\n"), False),
         (_workflow(f"        run: |\n          true  # {STEP}\n"), False),
@@ -1415,21 +1539,38 @@ def new_package(root: Path, modules: dict[str, str]) -> str:
     return package
 
 
+IMPL = {"_impl": "def verify(path):\n    return {}\n"}
+
+
 @pytest.mark.parametrize(
-    "text",
+    "text,others",
     [
-        "ROOT_HERE\ndef verify(path):\n    return {}\n",
-        "ROOT_HERE\nasync def verify(path):\n    return {}\n",
-        "ROOT_HERE\ndef _verify(path):\n    return {}\nverify = _verify\n",
-        "ROOT_HERE\ndef _verify(path):\n    return {}\nverify: object = _verify\n",
-        "ROOT_HERE\nfrom json import loads as verify\n",
-        "ROOT_HERE\nverify, other = (len, 1)\n",
+        ("ROOT_HERE\ndef verify(path):\n    return {}\n", {}),
+        ("ROOT_HERE\nasync def verify(path):\n    return {}\n", {}),
+        ("ROOT_HERE\ndef _verify(path):\n    return {}\nverify = _verify\n", {}),
+        ("ROOT_HERE\ndef _verify(path):\n    return {}\nverify: object = _verify\n", {}),
+        ("ROOT_HERE\nfrom json import loads as verify\n", {}),
+        ("ROOT_HERE\nverify, other = (len, 1)\n", {}),
+        # LOW 3 of round 4: a binding under a module-level block, or by a star import.
+        (
+            "ROOT_HERE\ntry:\n    def verify(path):\n        return {}\n"
+            "except ImportError:\n    raise\n",
+            {},
+        ),
+        ("ROOT_HERE\nif True:\n    def verify(path):\n        return {}\n", {}),
+        ("ROOT_HERE\nif False:\n    pass\nelse:\n    verify = len\n", {}),
+        ("ROOT_HERE\nimport contextlib\nwith contextlib.nullcontext(len) as verify:\n    pass\n", {}),
+        ("ROOT_HERE\nfor verify in (len,):\n    pass\n", {}),
+        ("ROOT_HERE\n(verify := len)\n", {}),
+        ("ROOT_HERE\nclass verify:\n    def __init__(self, path):\n        pass\n", {}),
+        ('ROOT_HERE\nglobals()["verify"] = len\n', {}),
+        ("ROOT_HERE\nfrom ._impl import *\n", IMPL),
     ],
 )
 def test_a_reader_whose_verify_is_not_a_top_level_def_is_still_found(
-    tmp_path: Path, text: str
+    tmp_path: Path, text: str, others: dict[str, str]
 ) -> None:
-    package = new_package(tmp_path, {"reader": text})
+    package = new_package(tmp_path, {"reader": text, **others})
     readers, found = case_readers(tmp_path, package)
     assert found == []
     assert readers == {"reader"}
