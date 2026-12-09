@@ -8,7 +8,7 @@ beside each member group. They are now derived from the published texts vendored
 under the corpus, and a member whose rule no published text states is
 ``proposed``. Revision 04 was published on 19 November 2026 and its Appendix B
 prints all 68 members that were proposed for it, so none is proposed for it now;
-the 27 members of the principal, evaluated-at, deadline-boundary and delegation-root
+the 30 members of the principal, evaluated-at, deadline-boundary and delegation-root
 binding proposals are proposed for revision 05. Release v0.39.0 moved the expected
 verdicts of the published members FR2 and PS1b to the proposed freshness boundary
 while keeping their published labels; the published text prints FR2 valid and PS1b
@@ -21,7 +21,8 @@ PS1c). This test pins that:
   revision 04 adds CS18 to CS54, PS3 to PS5, PR, DS and X1 to X18);
 - the committed manifest labels every member with a published revision: the 38
   members and CS32 with revision 04, and X2, X3 and X8 to X16, which -04 also
-  prints, with -03, whose sections first stated their rules;
+  prints, with -03, whose sections first stated their rules; PS6, which no
+  Appendix B prints, with -04, whose Section 5.4 states its rule;
 - the generator refuses a member that is published and proposed at once, a
   section member whose revision has no such section, and a section entry that
   names no revision earlier than the Appendix B that first prints the row;
@@ -74,15 +75,15 @@ REV04 = "draft-gilda-audit-agent-audit-record-04"
 # The text findings the manifest records: members the published text states, and members
 # proposed for revision 05 by docs/proposals/audit-record-04-evaluated-at.md.
 REV05 = "draft-gilda-audit-agent-audit-record-05"
-PUBLISHED_TEXT_FINDINGS = 235
-PROPOSED_TEXT_FINDINGS = 27
+PUBLISHED_TEXT_FINDINGS = 236
+PROPOSED_TEXT_FINDINGS = 30
 #: Every proposed member is proposed for revision 05, by the proposal that states its rule.
 PROPOSED_BY_TEXT = collections.Counter(
     {
         (REV05, "docs/proposals/audit-record-04-principal.md"): 16,
         (REV05, "docs/proposals/audit-record-04-evaluated-at.md"): 9,
         (REV05, "docs/proposals/audit-record-05-deadline-boundary.md"): 1,
-        (REV05, "docs/proposals/audit-record-05-delegation-root-binding.md"): 1,
+        (REV05, "docs/proposals/audit-record-05-delegation-root-binding.md"): 4,
     }
 )
 
@@ -110,8 +111,12 @@ def _check_labels(manifest: dict, failures: list[str]) -> None:
         if by_id[draft_id].get("draftRevision") != REV04:
             failures.append(f"{draft_id} tests text revision 04 publishes and is not labelled -04")
     labelled04 = sorted(d for d, e in by_id.items() if e.get("draftRevision") == REV04)
-    if len(labelled04) != 68:
-        failures.append(f"68 members test rules -04 first states, read {len(labelled04)}")
+    if len(labelled04) != 69:
+        failures.append(
+            f"-04 first states the rules of its 68 rows and PS6, read {len(labelled04)} members"
+        )
+    if by_id["PS6"].get("draftSection") != "5.4":
+        failures.append("PS6 tests a sentence of Section 5.4 of -04, which prints no row for it")
     for draft_id in ("X2", "X3", "X8", "X16"):
         if by_id[draft_id].get("draftRevision") != "draft-gilda-audit-agent-audit-record-03":
             failures.append(
