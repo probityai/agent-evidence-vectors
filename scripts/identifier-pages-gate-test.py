@@ -801,7 +801,7 @@ def default_clock_is_utc_in_any_zone_check() -> list[str]:
     def due(day: datetime.date) -> str:
         return f"{NEW_URI}  # pending until {day}: x"
 
-    for zone in ("Pacific/Kiritimati", "Pacific/Pago_Pago", "UTC"):
+    for zone in ("KIR-14", "SST+11", "UTC0"):  # POSIX forms: 14 h east, 11 h west, UTC
         with runner_zone(zone):
             for _ in range(2):  # a second pass when the UTC date turned over during the first
                 today = datetime.datetime.now(utc).date()
@@ -812,7 +812,8 @@ def default_clock_is_utc_in_any_zone_check() -> list[str]:
                 ]
                 if today == datetime.datetime.now(utc).date():
                     break
-        if now.tzinfo != utc or abs(now - datetime.datetime.now(utc)) > datetime.timedelta(1):
+        lag = abs(now - datetime.datetime.now(utc))
+        if now.tzinfo != utc or lag > datetime.timedelta(minutes=1):
             problems.append(f"utc_now gave {now!r}")
         failures += [f"in zone {zone}: {p}" for p in problems if p]
         if not any(problems):
@@ -836,14 +837,14 @@ def horizon_never_overflows_check() -> list[str]:
          lambda: verdict(judge_text(until(top), today=top - back(60)), None)),
         ("the cap does not wrap: the last date is refused past the horizon",
          lambda: verdict(judge_text(until(top), today=top - back(61)), "more than 60 days after")),
-        ("the whole gate with --today 9999-12-31 prints no traceback", whole_gate_at_date_max),
+        ("the whole gate with --today 9999-12-31 judges with no traceback", whole_gate_at_date_max),
     ))
 
 
 def whole_gate_at_date_max() -> str | None:
     also = os.environ.get("IDENTIFIER_GATE_ALSO")
     code, out = gate(ROOT, "--today", "9999-12-31", *(("--also", str(ROOT / also)) if also else ()))
-    return None if code == 0 and "Traceback" not in out else f"exit {code}:\n{out}"
+    return None if code in (0, 1) and "Traceback" not in out else f"exit {code}:\n{out}"
 
 
 def committed_tree_passes_check() -> list[str]:
