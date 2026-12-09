@@ -931,6 +931,12 @@ jobs:
           python-version: '3.13'
       - name: sync the Python readers' generator dependencies
         run: uv sync --locked --extra generators
+      - name: the Go readers agree with the Python readers on every mutated record member
+        run: |
+          fixtures="$(mktemp -d)"
+          uv run --locked --extra generators python scripts/verify-w42-attack-gen.py "$fixtures"
+          go vet -tags w42attack ./corpusreaders
+          AEV_W42_ATTACK="$fixtures" go test -tags w42attack ./corpusreaders -run '^Test(The)?Attack' -count=1
       # The README advertises cmd/aee-verify as a consumer implementation and
       # separately tells a third party how to wire a rail into the harness.
       # Nothing ran the one against the other, and the shipped CLI scored 0 of
