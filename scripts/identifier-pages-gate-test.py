@@ -14,13 +14,19 @@ probity repository, which the gate scans with this one.
 from __future__ import annotations
 
 import base64
+import datetime
+import functools
 import importlib.util
+import inspect
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, assert_type
 
@@ -81,6 +87,16 @@ def commit_all(repo: Path) -> None:
     subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True, capture_output=True)
 
 
+@functools.cache
+def gate_module() -> Any:
+    """The gate, loaded once in this process, so a check can call its parser and judges directly."""
+    spec = importlib.util.spec_from_file_location("identifier_pages_gate", GATE)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def helper_keeps_types() -> str | None:
     """The helper's result has the type of its argument, which both type checkers read here.
 
@@ -105,10 +121,7 @@ def transient_answers_are_asked_again() -> str | None:
     Each transient status is a case of its own, so dropping one from the set fails here, and the
     waits are compared with the written schedule, so a retry that stops waiting fails too.
     """
-    spec = importlib.util.spec_from_file_location("identifier_pages_gate", GATE)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = gate_module()
     stalled = "the request did not complete (timed out)"
     cases: tuple[tuple[list[int | str], int | str, list[float]], ...] = (
         ([503, 200], 200, [2.0]),
@@ -206,7 +219,519 @@ def order_independence_checks() -> list[str]:
     return failures
 
 
-def main() -> int:
+# ---- the listing parser and judges, called in process ----
+#
+# Every identifier below is built from parts at run time, for the reason NEW_URI is: one written
+# whole in this file would be named by a tracked file, and the census would read it as named.
+
+#: A second and third identifier no tracked file names, for listings that need more than one.
+OTHER_URI = NEW_URI.rsplit("/", 1)[0] + "/listed-only-for-a-parse-check"
+THIRD_URI = NEW_URI.rsplit("/", 1)[0] + "/listed-as-a-negative-vector"
+#: NEW_URI under the other recognised host.
+ORG_URI = NEW_URI.replace("probityai.github.io", "probityai.org", 1)
+#: The fixed date the in-process cases are judged on.
+DAY = datetime.date(2026, 12, 1)
+MARKER = "  # pending until 2026-12-31: a sibling pull request"
+IGNORED = ("ignored",)
+
+
+def accepted(until: str | None = None, sibling: str | None = None) -> tuple[str, ...]:
+    """The outcome of a line that is one entry, with this marker date and sibling, or none."""
+    return ("entry", until or "", sibling or "")
+
+
+def refused(text: str) -> tuple[str, ...]:
+    """The outcome of a line that is refused, with ``text`` in the refusal."""
+    return ("refused", text)
+
+
+def parse_text(data: str | bytes) -> tuple[list[Any], list[str], bool]:
+    """The one parser's reading of a listing holding exactly ``data``."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "listing.txt"
+        path.write_bytes(data.encode("utf-8") if isinstance(data, str) else data)
+        result: tuple[list[Any], list[str], bool] = gate_module().parse_listing(path)
+        return result
+
+
+def judge_text(
+    served: str,
+    unresolved: str = "",
+    *,
+    named: tuple[str, ...] = (),
+    today: datetime.date = DAY,
+) -> list[str]:
+    """Every refusal judge_listings gives two listings holding ``served`` and ``unresolved``, with
+    the paths shortened to their file names so two runs compare."""
+    module = gate_module()
+    with tempfile.TemporaryDirectory() as tmp:
+        read = []
+        for name, text in (("served.txt", served), ("unresolved.txt", unresolved)):
+            path = Path(tmp) / name
+            path.write_bytes(text.encode("utf-8"))
+            read.append(module.parse_listing(path))
+        (s_entries, s_problems, s_bad), (u_entries, u_problems, u_bad) = read
+        listings = module.Listings(s_entries, u_entries, s_problems + u_problems, s_bad or u_bad)
+        failures: list[str] = module.judge_listings(listings, set(named), today)
+        return [failure.replace(f"{tmp}/", "") for failure in failures]
+
+
+def line_outcome(line: str, want: tuple[str, ...]) -> str | None:
+    """Why the parser's reading of one listing line differs from ``want``, else None."""
+    entries, problems, _ = parse_text(line + "\n")
+    if want == IGNORED:
+        return None if not entries and not problems else f"read {entries} {problems}"
+    if want[0] == "entry":
+        got = [(str(e.until or ""), e.sibling or "", e.refused) for e in entries]
+        if problems or got != [(want[1], want[2], False)]:
+            return f"read {entries} {problems}"
+        return None
+    if not problems or want[1] not in problems[0] or any(not e.refused for e in entries):
+        return f"wanted a refusal holding {want[1]!r}, read {entries} {problems}"
+    stale = [f for f in judge_text(line + "\n") if "no tracked file names it" in f]
+    return f"a refused line was also read as stale: {stale}" if stale else None
+
+
+def table(cases: tuple[tuple[str, str, tuple[str, ...]], ...]) -> list[str]:
+    """Each (what, line, outcome) row through line_outcome: one PASS line per row."""
+    failures = []
+    for what, line, want in cases:
+        problem = line_outcome(line, want)
+        if problem:
+            failures.append(f"{what}: {problem}")
+        else:
+            print(f"PASS control: {what}")
+    return failures
+
+
+def checks(cases: tuple[tuple[str, Callable[[], str | None]], ...]) -> list[str]:
+    """Each (what, case) row: a case returns why it failed, else None. One PASS line per row."""
+    failures = []
+    for what, case in cases:
+        problem = case()
+        if problem:
+            failures.append(f"{what}: {problem}")
+        else:
+            print(f"PASS control: {what}")
+    return failures
+
+
+def pending_line_grammar_checks() -> list[str]:
+    """U1, U2: a line is blank, comment-only, or one identifier with an optional comment, and a
+    comment is a marker only in its one form."""
+    return table((
+        ("a blank line is ignored", "", IGNORED),
+        ("a line of spaces and tabs is ignored", " \t ", IGNORED),
+        ("a comment-only line that mentions pending until is ignored whole",
+         "# a line reads <uri>  # pending until 2026-12-31: <the sibling>", IGNORED),
+        ("an indented comment-only line is ignored", "   # pending until someday", IGNORED),
+        ("a plain identifier is an entry with no marker", NEW_URI, accepted()),
+        ("an identifier with a free comment is an entry with no marker",
+         f"{NEW_URI}  # served by the organisation site", accepted()),
+        ("a full marker gives its date and its sibling",
+         f"{NEW_URI}{MARKER}", accepted("2026-12-31", "a sibling pull request")),
+        ("a negated marker is refused",
+         f"{NEW_URI}  # not pending until 2026-12-31: x", refused("malformed pending marker")),
+        ("a marker with an empty sibling is refused",
+         f"{NEW_URI}  # pending until 2026-12-31:", refused("malformed pending marker")),
+        ("a marker with text after the date and no colon is refused",
+         f"{NEW_URI}  # pending until 2026-12-31 a sibling", refused("malformed pending marker")),
+        ("text after the identifier that is not a comment is refused",
+         f"{NEW_URI} {OTHER_URI}", refused("is not a listing line")),
+        ("spaces before the identifier are allowed", f"  {NEW_URI}", accepted()),
+        ("spaces and tabs after the identifier are allowed", f"{NEW_URI} \t", accepted()),
+    ))
+
+
+def pending_marker_spellings_checks() -> list[str]:
+    """U2, U6: a marker in another case or other digits, or an identifier in another spelling, is
+    refused by name and never read as stale."""
+    rows: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+        ("a marker in title case is refused",
+         f"{NEW_URI}  # Pending Until 2026-12-31: x", refused("malformed pending marker")),
+        ("a marker in upper case is refused",
+         f"{NEW_URI}  # PENDING UNTIL 2026-12-31: x", refused("malformed pending marker")),
+        ("a date in Arabic-Indic digits is refused",
+         f"{NEW_URI}  # pending until ٢٠٢٦-١٢-٣١: x",
+         refused("malformed pending marker")),
+        ("a date with a U+2010 hyphen is refused",
+         f"{NEW_URI}  # pending until 2026‐12‐31: x", refused("malformed pending marker")),
+        ("a marker in fullwidth letters is refused",
+         f"{NEW_URI}  # ｐｅｎｄｉｎｇ until 2026-12-31: x",
+         refused("malformed pending marker")),
+        ("an identifier under the other recognised host is refused with its canonical spelling",
+         ORG_URI, refused(f"write {NEW_URI}")),
+        ("an identifier with a trailing slash is refused with its canonical spelling",
+         f"{NEW_URI}/", refused(f"write {NEW_URI}")),
+        ("an identifier with a trailing dot is refused with its canonical spelling",
+         f"{NEW_URI}.", refused(f"write {NEW_URI}")),
+        ("an identifier with a trailing dash is refused with its canonical spelling",
+         f"{NEW_URI}-", refused(f"write {NEW_URI}")),
+        ("an identifier with a trailing underscore is refused with its canonical spelling",
+         f"{NEW_URI}_", refused(f"write {NEW_URI}")),
+        ("a byte order mark before the identifier is refused",
+         f"﻿{NEW_URI}", refused("is not an identifier under a recognised host")),
+    )
+    failures = table(rows)
+    named = judge_text(f"{NEW_URI}  # Pending until 2026-12-31: x\n", named=(NEW_URI,))
+    if not any("malformed pending marker" in f for f in named):
+        failures.append(f"a malformed marker on a named entry was not refused: {named}")
+    else:
+        print("PASS control: a malformed marker is refused on a named entry too")
+    return failures
+
+
+def pending_marker_whitespace_checks() -> list[str]:
+    """U1, U2: spaces and tabs separate where the grammar says, and nothing else does."""
+    when, who = "2026-12-31", "x"
+    failures = table((
+        ("a tab between the identifier and # is accepted",
+         f"{NEW_URI}\t# pending until 2026-12-31: x", accepted(when, who)),
+        ("no space before # is accepted",
+         f"{NEW_URI}# pending until 2026-12-31: x", accepted(when, who)),
+        ("a tab after the colon is accepted",
+         f"{NEW_URI}  # pending until 2026-12-31:\tx", accepted(when, who)),
+        ("two spaces between the words are refused",
+         f"{NEW_URI}  # pending  until 2026-12-31: x", refused("malformed pending marker")),
+        ("a tab between the words is refused",
+         f"{NEW_URI}  # pending\tuntil 2026-12-31: x", refused("malformed pending marker")),
+        ("a no-break space in the marker is refused",
+         f"{NEW_URI}  # pending until 2026-12-31: x", refused("malformed pending marker")),
+        ("no space after the colon is refused",
+         f"{NEW_URI}  # pending until 2026-12-31:x", refused("malformed pending marker")),
+        ("a colon followed only by spaces is refused",
+         f"{NEW_URI}  # pending until 2026-12-31:   ", refused("malformed pending marker")),
+        ("a form feed after the identifier is refused", f"{NEW_URI}\x0c", refused(NEW_URI)),
+        ("a line separator after the identifier is refused", f"{NEW_URI} ", refused(NEW_URI)),
+        ("a carriage return inside a line is refused",
+         f"{NEW_URI}\r{OTHER_URI}", refused(NEW_URI)),
+    ))
+    entries, problems, _ = parse_text(f"{NEW_URI}{MARKER}\r\n{OTHER_URI}\r\n".encode())
+    got = [(e.uri, str(e.until), e.sibling) for e in entries]
+    want = [(NEW_URI, "2026-12-31", "a sibling pull request"), (OTHER_URI, "None", None)]
+    if problems or got != want:
+        failures.append(f"CRLF line ends: read {got} {problems}")
+    else:
+        print("PASS control: CRLF line ends read as LF, with no CR left in the sibling")
+    return failures
+
+
+def normalized(failures: list[str]) -> list[str]:
+    """The refusals with line numbers removed, so the same refusal on swapped lines compares."""
+    return sorted(re.sub(r"\.txt:\d+", ".txt:N", f) for f in failures)
+
+
+def duplicate_case(served: str, unresolved: str, want: str, lines: tuple[str, ...]) -> str | None:
+    """One duplicate refusal naming every line, the same with the lines swapped, named or not."""
+    swapped_served = "".join(reversed(served.splitlines(keepends=True)))
+    swaps = [(served, unresolved), (swapped_served, unresolved)]
+    if unresolved:
+        swaps = [(served, unresolved), (unresolved, served)]
+    verdicts = []
+    for s, u in swaps:
+        got = judge_text(s, u, named=(NEW_URI,))
+        if len(got) != 1 or want not in got[0] or any(line not in got[0] for line in lines):
+            return f"wanted one refusal holding {want!r} and {lines}, got {got}"
+        verdicts.append(normalized(judge_text(s, u)))
+    if any(v != verdicts[0] for v in verdicts):
+        return f"the verdict changed with the line order: {verdicts}"
+    return None
+
+
+def duplicate_listing_lines_checks() -> list[str]:
+    """U7: an identifier on two entry lines is refused once, naming both, in either order."""
+    plain, early, late = NEW_URI, f"{NEW_URI}{MARKER}", f"{NEW_URI}  # pending until 2026-12-20: y"
+    twice = "is listed 2 times"
+    both = ("served.txt:1", "served.txt:2")
+    return checks((
+        ("a plain line then a pending line of one identifier is refused once, naming both",
+         lambda: duplicate_case(f"{plain}\n{early}\n", "", twice, both)),
+        ("a pending line then a plain line of one identifier is refused once, naming both",
+         lambda: duplicate_case(f"{early}\n{plain}\n", "", twice, both)),
+        ("two pending lines with two dates are refused once, naming both",
+         lambda: duplicate_case(f"{early}\n{late}\n", "", twice, both)),
+        ("three lines of one identifier are refused once, naming all three",
+         lambda: duplicate_case(
+             f"{plain}\n{early}\n{late}\n", "", "is listed 3 times", (*both, "served.txt:3"))),
+        ("one identifier in both listings is refused once, naming both lines",
+         lambda: duplicate_case(
+             f"{plain}\n", f"{plain}\n", "listed as both served and unresolved",
+             ("served.txt:1", "unresolved.txt:1"))),
+    ))
+
+
+def stale_on(line: str, today: datetime.date | None, clock: Any = None) -> list[str]:
+    """stale_listings on a listing of ``line`` that no tracked file names."""
+    module = gate_module()
+    entries, problems, _ = parse_text(line + "\n")
+    if problems:
+        return problems
+    if clock is None:
+        result: list[str] = module.stale_listings(entries, set(), today)
+    else:
+        result = module.stale_listings(entries, set(), None, clock)
+    return result
+
+
+def at(*parts: int, hours: int = 0) -> Callable[[], datetime.datetime]:
+    """A fixed clock at the given local time, ``hours`` east of UTC."""
+    zone = datetime.timezone(datetime.timedelta(hours=hours))
+    moment = datetime.datetime(*parts, tzinfo=zone)
+    return lambda: moment
+
+
+def verdict(got: list[str], refuse: str | None) -> str | None:
+    """Why ``got`` is not the wanted verdict: no refusal, or one holding ``refuse``."""
+    if refuse is None:
+        return f"refused: {got}" if got else None
+    return None if any(refuse in f for f in got) else f"wanted a refusal holding {refuse!r}: {got}"
+
+
+def default_clock_is_utc() -> str | None:
+    module = gate_module()
+    for judge in (module.stale_listings, module.judge_listings):
+        if inspect.signature(judge).parameters["clock"].default is not module.utc_now:
+            return f"{judge.__name__} does not default to the UTC clock"
+    offset = module.utc_now().utcoffset()
+    return None if offset == datetime.timedelta(0) else f"utc_now has offset {offset}"
+
+
+def pending_date_limits_checks() -> list[str]:
+    """U3: a date is a calendar date, refused by name otherwise; a pending entry passes on its
+    date and is refused the day after, by the UTC date when no date is given."""
+    calendar = "is not a calendar date"
+    rows = table((
+        ("30 February is refused by name", f"{NEW_URI}  # pending until 2026-02-30: x",
+         refused(calendar)),
+        ("month 13 day 45 is refused by name", f"{NEW_URI}  # pending until 2026-13-45: x",
+         refused(calendar)),
+        ("month 0 is refused by name", f"{NEW_URI}  # pending until 2026-00-10: x",
+         refused(calendar)),
+        ("year 0 is refused by name", f"{NEW_URI}  # pending until 0000-01-01: x",
+         refused(calendar)),
+        ("29 February of a leap year is a date", f"{NEW_URI}  # pending until 2028-02-29: x",
+         accepted("2028-02-29", "x")),
+    ))
+    line, past = f"{NEW_URI}{MARKER}", "was listed as pending until 2026-12-31"
+    utc_rows = (
+        ("the day before its date it passes",
+         lambda: verdict(stale_on(line, datetime.date(2026, 12, 30)), None)),
+        ("on its date it passes",
+         lambda: verdict(stale_on(line, datetime.date(2026, 12, 31)), None)),
+        ("the day after its date it is refused",
+         lambda: verdict(stale_on(line, datetime.date(2027, 1, 1)), past)),
+        ("one second before UTC midnight it passes",
+         lambda: verdict(stale_on(line, None, at(2026, 12, 31, 23, 59, 59)), None)),
+        ("at UTC midnight after its date it is refused",
+         lambda: verdict(stale_on(line, None, at(2027, 1, 1)), past)),
+        ("at 19:30 on its date five hours west of UTC (00:30 UTC the next day) it is refused",
+         lambda: verdict(stale_on(line, None, at(2026, 12, 31, 19, 30, hours=-5)), past)),
+        ("at 04:30 the next day five hours east of UTC (23:30 UTC on its date) it passes",
+         lambda: verdict(stale_on(line, None, at(2027, 1, 1, 4, 30, hours=5)), None)),
+        ("with no date given the judges hold a pending line to the UTC clock",
+         default_clock_is_utc),
+        ("a non-calendar date on a named entry is refused",
+         lambda: verdict(
+             judge_text(f"{NEW_URI}  # pending until 2026-02-30: x\n", named=(NEW_URI,)),
+             calendar,
+         )),
+        ("the whole gate names a non-calendar date and prints no traceback", whole_gate_bad_date),
+    )
+    return rows + checks(utc_rows)
+
+
+def whole_gate_bad_date() -> str | None:
+    code, out = listed_before_naming(
+        f"{NEW_URI}  # pending until 2026-02-30: x", today="2026-12-01", named=False
+    )
+    if code != 1 or "is not a calendar date" not in out or "Traceback" in out:
+        return f"exit {code}:\n{out}"
+    return None
+
+
+def pending_horizon_checks() -> list[str]:
+    """U4: a pending date at most PENDING_HORIZON_DAYS ahead, named or not."""
+    module = gate_module()
+    days = module.PENDING_HORIZON_DAYS
+    last = DAY + datetime.timedelta(days=days)
+    over = last + datetime.timedelta(days=1)
+    far = "more than 60 days after"
+
+    def pending_until(when: datetime.date | str) -> str:
+        return f"{NEW_URI}  # pending until {when}: x\n"
+
+    return checks((
+        ("the horizon is 60 days",
+         lambda: None if days == 60 else f"PENDING_HORIZON_DAYS is {days}"),
+        ("a date 60 days ahead passes", lambda: verdict(judge_text(pending_until(last)), None)),
+        ("a date 61 days ahead is refused", lambda: verdict(judge_text(pending_until(over)), far)),
+        ("9999-12-31 is refused", lambda: verdict(judge_text(pending_until("9999-12-31")), far)),
+        ("a named entry with a far date is refused",
+         lambda: verdict(judge_text(pending_until("9999-12-31"), named=(NEW_URI,)), far)),
+        ("the horizon only loosens as today advances: 61 days ahead passes a day later",
+         lambda: verdict(
+             judge_text(pending_until(over), today=DAY + datetime.timedelta(days=1)), None)),
+    ))
+
+
+def gate_on_listing(repo: Path, today: str, *also: Path) -> tuple[int, str]:
+    """The gate on a staged tree, with the public checkout when the run has one, and ``also``."""
+    public = os.environ.get("IDENTIFIER_GATE_ALSO")
+    sibling = ("--also", str(ROOT / public)) if public else ()
+    extra = [arg for path in also for arg in ("--also", str(path))]
+    return gate(repo, "--today", today, *sibling, *extra)
+
+
+def pending_named_only_in_also_checkout_check() -> list[str]:
+    """U5: a pending entry that only another checkout names passes after its date, because naming
+    counts every root; without that checkout it is refused after its date."""
+    failures = []
+    with tempfile.TemporaryDirectory(dir=ROOT.parent) as tmp:
+        repo = stage(Path(tmp))
+        listing = repo / LISTING
+        text = listing.read_text(encoding="utf-8").rstrip("\n")
+        rewrite(listing, f"{text}\n{NEW_URI}{MARKER}\n")
+        commit_all(repo)
+        other = Path(tmp) / "sibling-checkout"
+        other.mkdir()
+        subprocess.run(["git", "init", "-q", str(other)], check=True, capture_output=True)
+        (other / "names-it.md").write_text(f"The sibling names {NEW_URI}.\n", encoding="utf-8")
+        commit_all(other)
+        cases = (
+            ("a pending entry only an --also checkout names passes after its date",
+             (other,), 0, "OK: every identifier resolves"),
+            ("the same entry without that checkout is refused after its date",
+             (), 1, "was listed as pending until 2026-12-31"),
+        )
+        for what, also, want_code, want_text in cases:
+            code, out = gate_on_listing(repo, "2027-01-01", *also)
+            if code != want_code or want_text not in out:
+                failures.append(
+                    f"{what}: exit {code}, wanted {want_code} and {want_text!r}:\n{out}"
+                )
+            else:
+                print(f"PASS control: {what}")
+    return failures
+
+
+def missing_or_undecodable_listing_is_named_check() -> list[str]:
+    """U8: a missing or undecodable listing is refused by name with exit 1 and no traceback, by
+    the hermetic gate and by the live check."""
+    failures = []
+    name = "spec/identifiers-unresolved.txt"
+    cases: tuple[tuple[str, bytes | None, str], ...] = (
+        ("a missing listing is named, exit 1, no traceback", None, "the listing is missing"),
+        ("an undecodable listing is named, exit 1, no traceback",
+         b"\xff\xfe not UTF-8\n", "the listing is not UTF-8"),
+    )
+    for what, data, want in cases:
+        with tempfile.TemporaryDirectory(dir=ROOT.parent) as tmp:
+            repo = stage(Path(tmp))
+            (repo / name).unlink()
+            if data is not None:
+                (repo / name).write_bytes(data)
+            commit_all(repo)
+            code, out = gate(repo)
+        if code != 1 or f"{name}: {want}" not in out or "Traceback" in out:
+            failures.append(f"{what}: exit {code}:\n{out}")
+        else:
+            print(f"PASS control: {what}")
+    failures.extend(checks((
+        ("the live check names a missing listing and fetches nothing", live_on_missing_listing),
+    )))
+    return failures
+
+
+@contextmanager
+def listings_at(served: str, unresolved: str) -> Iterator[Any]:
+    """The gate module reading two listings holding ``served`` and ``unresolved``."""
+    module = gate_module()
+    saved = module.SERVED_ELSEWHERE, module.UNRESOLVED
+    with tempfile.TemporaryDirectory() as tmp:
+        module.SERVED_ELSEWHERE = Path(tmp) / "served.txt"
+        module.UNRESOLVED = Path(tmp) / "unresolved.txt"
+        module.SERVED_ELSEWHERE.write_text(served, encoding="utf-8")
+        module.UNRESOLVED.write_text(unresolved, encoding="utf-8")
+        try:
+            yield module
+        finally:
+            module.SERVED_ELSEWHERE, module.UNRESOLVED = saved
+
+
+def live_on_missing_listing() -> str | None:
+    fetched: list[str] = []
+
+    def answer(url: str) -> int:
+        fetched.append(url)
+        return 200
+
+    with listings_at(f"{NEW_URI}\n", "") as module:
+        module.UNRESOLVED.unlink()
+        got = module.live([], fetch=answer, sleep=lambda _s: None, built=set)
+    if fetched or not any("the listing is missing" in f for f in got):
+        return f"fetched {fetched}, refused {got}"
+    return None
+
+
+def readers_agree(served: str, unresolved: str) -> tuple[set[str], set[str], list[str], list[str]]:
+    """(the listing identifiers live() fetches, the entries hermetic() judges, live()'s refusals,
+    hermetic()'s refusals) on one pair of listings, with live()'s fetch replaced by a recorder."""
+    fetched: list[str] = []
+    judged: list[Any] = []
+    with listings_at(served, unresolved) as module:
+        original = module.judge_listings
+
+        def spy(listings: Any, named: set[str], today: Any = None, clock: Any = None) -> Any:
+            judged.append(listings)
+            return original(listings, named, today, clock or module.utc_now)
+
+        def answer(url: str) -> int:
+            fetched.append(url)
+            return 404 if url == THIRD_URI else 200
+
+        module.judge_listings = spy
+        try:
+            sealed = module.hermetic([], DAY)
+            live_failures = module.live([], fetch=answer, sleep=lambda _s: None, built=set)
+        finally:
+            module.judge_listings = original
+    entries = {e.uri for listing in judged for e in listing.served + listing.unresolved}
+    return set(fetched), entries, live_failures, sealed
+
+
+def hermetic_and_live_read_one_listing_parse_check() -> list[str]:
+    """U9: the identifiers live() fetches from the listings are the entries hermetic() judges,
+    pending or not, and a line one reader refuses the other refuses too."""
+    served = (
+        "# a header that mentions pending until 2026-12-31: x\n"
+        f"{NEW_URI}\n{OTHER_URI}{MARKER}\n"
+    )
+    fourth = NEW_URI.replace("pull-request", "marker")
+    malformed = f"{served}{fourth}  # Pending until 2026-12-31: x\n"
+
+    def same_set() -> str | None:
+        fetched, judged, live_failures, _ = readers_agree(served, f"{THIRD_URI}\n")
+        want = {NEW_URI, OTHER_URI, THIRD_URI}
+        if not (fetched == judged == want) or live_failures:
+            return f"live fetched {fetched}, hermetic judged {judged}, live refused {live_failures}"
+        return None
+
+    def same_refusal() -> str | None:
+        _, _, live_failures, sealed = readers_agree(malformed, f"{THIRD_URI}\n")
+        live_bad = [f for f in live_failures if "malformed pending marker" in f]
+        sealed_bad = [f for f in sealed if "malformed pending marker" in f]
+        if live_bad and live_bad == sealed_bad:
+            return None
+        return f"live {live_bad}, hermetic {sealed_bad}"
+
+    return checks((
+        ("live() fetches exactly the listing entries hermetic() judges, pending or not", same_set),
+        ("a malformed line is refused by live() and hermetic() alike", same_refusal),
+    ))
+
+
+def committed_tree_passes_check() -> list[str]:
+    """The census: the committed tree, with the public checkout when the run has one, passes."""
     failures = []
     also = os.environ.get("IDENTIFIER_GATE_ALSO")
     extra = ("--also", str(ROOT / also)) if also else ()
@@ -215,6 +740,11 @@ def main() -> int:
         failures.append(f"the committed tree fails the gate:\n{out}")
     else:
         print("PASS the committed tree resolves every identifier it names")
+    return failures
+
+
+def main() -> int:
+    failures = committed_tree_passes_check()
 
     with tempfile.TemporaryDirectory(dir=ROOT.parent) as tmp:
         repo = stage(Path(tmp))
@@ -292,6 +822,15 @@ def main() -> int:
             print("PASS control: a URI under the new host is checked like one under the old host")
 
     failures.extend(order_independence_checks())
+    failures.extend(pending_line_grammar_checks())
+    failures.extend(pending_marker_spellings_checks())
+    failures.extend(pending_marker_whitespace_checks())
+    failures.extend(duplicate_listing_lines_checks())
+    failures.extend(pending_date_limits_checks())
+    failures.extend(pending_horizon_checks())
+    failures.extend(pending_named_only_in_also_checkout_check())
+    failures.extend(missing_or_undecodable_listing_is_named_check())
+    failures.extend(hermetic_and_live_read_one_listing_parse_check())
     failures.extend(in_process_checks())
 
     for failure in failures:
