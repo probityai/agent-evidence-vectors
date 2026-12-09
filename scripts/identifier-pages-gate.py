@@ -25,10 +25,10 @@ Both listings are read by one parser (``read_listings``). A line is blank, a com
 non-blank character ``#``), or an entry: one identifier in its canonical spelling, then optionally
 spaces or tabs, ``#`` and a comment. Another spelling and a second line of one identifier are
 refused. A listed identifier no tracked file names is refused as stale, unless its comment is
-exactly ``pending until YYYY-MM-DD: <the sibling pull request>``, so the listing may merge before
-the sibling pull request: it passes through its UTC date, at most ``PENDING_HORIZON_DAYS`` ahead,
-and is refused from the next day unless some checkout names it. Any other comment that mentions
-``pending``, or a date that is not a calendar date, is refused by name.
+exactly ``pending until YYYY-MM-DD: <the sibling pull request>`` (printable ASCII), so the listing
+may merge before the sibling pull request: it passes through its UTC date, at most
+``PENDING_HORIZON_DAYS`` ahead, and is refused from the next day unless some checkout names it. Any
+other comment that mentions ``pending``, or a date that is not a calendar date, is refused by name.
 
 ``--live`` (after a Pages deploy) fetches every one: served identifiers must answer 200, negative
 vectors 404, pending or not. The listings are the review point: a new identifier that is in
@@ -53,6 +53,7 @@ import tempfile
 import time
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
@@ -92,7 +93,9 @@ PENDING_HORIZON_DAYS = 60
 #: An entry line: an identifier, then optionally spaces or tabs and a ``#`` comment.
 ENTRY_RE = re.compile(r"[ \t]*(?P<uri>[^ \t#]+)[ \t]*(?:#(?P<comment>.*))?")
 #: The one spelling of a pending marker, read from the comment after ``#`` and any spaces or tabs.
-MARKER_RE = re.compile(r"pending until ([0-9]{4})-([0-9]{2})-([0-9]{2}):[ \t]+(\S.*)", re.ASCII)
+#: Its sibling reference is printable ASCII (an invisible character is no reference); trailing
+#: spaces are dropped.
+MARKER_RE = re.compile(r"pending until ([0-9]{4})-([0-9]{2})-([0-9]{2}):[ \t]+([!-~][ -~]*)")
 MARKER_FORM = "# pending until YYYY-MM-DD: <the sibling pull request>"
 
 
@@ -234,7 +237,7 @@ def marker(comment: str) -> tuple[datetime.date | None, str | None, str | None]:
         until = datetime.date(int(year), int(month), int(day))
     except ValueError:
         return None, None, f"pending until {year}-{month}-{day} is not a calendar date"
-    return until, sibling, None
+    return until, sibling.rstrip(" "), None
 
 
 def parse_line(path: Path, number: int, line: str) -> tuple[Entry | None, list[str]]:
@@ -343,7 +346,8 @@ def stale_listings(
     parser already refused is not judged again.
     """
     today = today if today is not None else utc_today(clock)
-    horizon = today + datetime.timedelta(days=PENDING_HORIZON_DAYS)
+    room = (datetime.date.max - today).days
+    horizon = today + datetime.timedelta(days=min(PENDING_HORIZON_DAYS, room))
     failures = []
     for entry in sorted(entries, key=by_line):
         if entry.refused:
@@ -480,6 +484,12 @@ def status(url: str) -> int | str:
         return f"the request did not complete ({err})"
 
 
+def fetchable(uri: str) -> bool:
+    """True for an https URL under a recognised host: the only kind live() asks a server for."""
+    parts = urllib.parse.urlsplit(uri)
+    return parts.scheme == "https" and parts.netloc in RECOGNISED_HOSTS
+
+
 def settled_status(
     url: str,
     fetch: Callable[[str], int | str] = status,
@@ -514,16 +524,20 @@ def live(
     sleep: Callable[[float], None] = time.sleep,
     built: Callable[[], set[str]] = built_identifiers,
 ) -> list[str]:
-    """Fetch every identifier the tree names, every entry of both listings (pending or not, read by
-    the one parser hermetic() reads them with) and every identifier page the site builds."""
+    """Fetch every identifier the tree names, every entry of both listings the one parser admits
+    (pending or not; a refused line is reported, never fetched) and every identifier page the site
+    builds, each only when it is an https URL under a recognised host."""
     listings = read_listings()
     failures = list(listings.problems)
     if listings.unreadable:
         return failures
     unresolved = {entry.uri for entry in listings.unresolved}
-    listed_uris = {entry.uri for entry in listings.served} | unresolved
-    wanted = set(referenced(roots)) | listed_uris | built()
+    admitted = {e.uri for e in listings.served + listings.unresolved if not e.refused}
+    wanted = set(referenced(roots)) | admitted | built()
     for uri in sorted(wanted):
+        if not fetchable(uri):
+            failures.append(f"{uri}: not an https URL under a recognised host; not fetched")
+            continue
         got = settled_status(uri, fetch, sleep)
         want = 404 if uri in unresolved else 200
         print(f"{got} {uri}")
