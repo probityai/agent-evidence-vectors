@@ -21,19 +21,14 @@ schema, evaluator or verifiers. Each must be one of:
 * a negative vector and listed in ``spec/identifiers-unresolved.txt``: an identifier a test
   case names to be refused as unknown, which must never resolve.
 
-Both listings are read by one parser (``read_listings``). A line is blank, a comment (its first
-non-blank character is ``#``; the whole line is ignored), or an entry: one identifier in its
-canonical spelling, then optionally spaces or tabs, ``#`` and a comment. An entry spelled any
-other way (another recognised host, a trailing slash or dot) is refused with its canonical
-spelling, and an identifier on two entry lines is refused naming both.
-
-A listed identifier that no tracked file names is refused as stale, unless its comment is exactly
-``pending until YYYY-MM-DD: <the sibling pull request>``. That is the order-independent form: the
-listing may merge before the sibling pull request that names the identifier. A pending entry
-passes until the end of its date (UTC) and is refused from the next day unless a tracked file of
-some checkout names it by then, so none outlives its pull request; its date may be at most
-``PENDING_HORIZON_DAYS`` days ahead, so no marker makes a line permanent. A comment that mentions
-``pending`` in any other form, or a date that is not a calendar date, is refused by name.
+Both listings are read by one parser (``read_listings``). A line is blank, a comment (first
+non-blank character ``#``), or an entry: one identifier in its canonical spelling, then optionally
+spaces or tabs, ``#`` and a comment. Another spelling and a second line of one identifier are
+refused. A listed identifier no tracked file names is refused as stale, unless its comment is
+exactly ``pending until YYYY-MM-DD: <the sibling pull request>``, so the listing may merge before
+the sibling pull request: it passes through its UTC date, at most ``PENDING_HORIZON_DAYS`` ahead,
+and is refused from the next day unless some checkout names it. Any other comment that mentions
+``pending``, or a date that is not a calendar date, is refused by name.
 
 ``--live`` (after a Pages deploy) fetches every one: served identifiers must answer 200, negative
 vectors 404, pending or not. The listings are the review point: a new identifier that is in

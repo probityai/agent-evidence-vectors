@@ -235,14 +235,13 @@ MARKER = "  # pending until 2026-12-31: a sibling pull request"
 IGNORED = ("ignored",)
 
 
-def accepted(until: str | None = None, sibling: str | None = None) -> tuple[str, ...]:
+def accepted(until: str = "", sibling: str = "") -> tuple[str, ...]:
     """The outcome of a line that is one entry, with this marker date and sibling, or none."""
-    return ("entry", until or "", sibling or "")
+    return ("entry", until, sibling)
 
 
 def refused(text: str) -> tuple[str, ...]:
-    """The outcome of a line that is refused, with ``text`` in the refusal."""
-    return ("refused", text)
+    return ("refused", text)  # a line refused with ``text`` in the refusal
 
 
 def parse_text(data: str | bytes) -> tuple[list[Any], list[str], bool]:
@@ -294,14 +293,8 @@ def line_outcome(line: str, want: tuple[str, ...]) -> str | None:
 
 def table(cases: tuple[tuple[str, str, tuple[str, ...]], ...]) -> list[str]:
     """Each (what, line, outcome) row through line_outcome: one PASS line per row."""
-    failures = []
-    for what, line, want in cases:
-        problem = line_outcome(line, want)
-        if problem:
-            failures.append(f"{what}: {problem}")
-        else:
-            print(f"PASS control: {what}")
-    return failures
+    return checks(tuple((what, functools.partial(line_outcome, line, want))
+                        for what, line, want in cases))
 
 
 def checks(cases: tuple[tuple[str, Callable[[], str | None]], ...]) -> list[str]:
@@ -462,14 +455,10 @@ def duplicate_listing_lines_checks() -> list[str]:
 
 def stale_on(line: str, today: datetime.date | None, clock: Any = None) -> list[str]:
     """stale_listings on a listing of ``line`` that no tracked file names."""
-    module = gate_module()
     entries, problems, _ = parse_text(line + "\n")
-    if problems:
-        return problems
-    if clock is None:
-        result: list[str] = module.stale_listings(entries, set(), today)
-    else:
-        result = module.stale_listings(entries, set(), None, clock)
+    module = gate_module()
+    clocked = (today,) if clock is None else (None, clock)
+    result: list[str] = problems or module.stale_listings(entries, set(), *clocked)
     return result
 
 

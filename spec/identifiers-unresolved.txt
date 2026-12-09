@@ -1,13 +1,9 @@
 # Negative vectors: identifiers a test case names so a reader refuses them as unknown.
 # Each must never resolve (the live check expects 404) and each is named by a case of a corpus
 # (contract-id-unknown and its relatives) or of a package's test data. One identifier per line.
-#
-# An entry is one identifier in its canonical spelling, then optionally spaces or tabs and a `#` comment;
-# a line whose first non-blank character is `#` is a comment. An entry may be listed before the sibling
-# pull request that names it lands, with the comment written exactly as
-#   # pending until YYYY-MM-DD: <the sibling pull request>
-# It passes until the end of that date (UTC), at most 60 days ahead, and is refused from the next day
-# unless a tracked file names the identifier by then. scripts/identifier-pages-gate.py holds the rules.
+# An entry may land before the sibling pull request that names it with the comment, exactly,
+# `# pending until YYYY-MM-DD: <the sibling pull request>`: a UTC date at most 60 days ahead, after
+# which the line is refused unless a tracked file names it. scripts/identifier-pages-gate.py has the rules.
 https://probityai.github.io/agent-evidence-observer/contract/aggregate-accounting/v0
 https://probityai.github.io/agent-evidence-observer/contract/authority-at-dispatch/v0
 https://probityai.github.io/agent-evidence-observer/contract/budget-lineage/v0
