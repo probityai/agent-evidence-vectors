@@ -184,7 +184,7 @@
       },
       "path": "corpora/vectors-x402-identity-wg-use-cases/perturbations.py",
       "serialization": "bytes",
-      "sha256": "c10076005da3754c3638e805e1d47f22aeef8b1c015d1ad2733fdf0a65f5b84c"
+      "sha256": "691ee286f1edb35afafac2fcc5db1a6897e75045ca3dd94bd6dd950964424149"
     },
     {
       "consumed": "unconsumed",
@@ -207,7 +207,7 @@
       },
       "path": "corpora/vectors-x402-identity-wg-use-cases/tests/perturbations.json",
       "serialization": "bytes",
-      "sha256": "8bb4ff983e677edd8fe933ade21657b2e9aa928d5a4df11129b0c39304dfea54"
+      "sha256": "e1a274c3062a2089a2339a9adb6c0dbbb3946f9565c9d30ad41880da15822092"
     },
     {
       "consumed": "unconsumed",
@@ -230,7 +230,7 @@
       },
       "path": "corpora/vectors-x402-identity-wg-use-cases/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "63bc4f2df0aa68899ed4e7486f4f42531b0b2a55bae74f53503c67452a468549"
+      "sha256": "fb08175693fccdd7aa1358471f0bd90354ce84eeed1abd1663276c174a8641d1"
     }
   ],
   "boundary": {
@@ -815,7 +815,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "3965179a23b7c3bc2592d3ba5059909ae63fd7d2036dfa87540102a4e27bcde5"
+    "sha256": "7b9480fdbc9f7529a0d596cdc43cf6218d6355dfa5afb471734558bd1a9f6463"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
