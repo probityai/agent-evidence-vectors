@@ -1228,6 +1228,8 @@ jobs:
         run: uv run ruff check packaging vectors corpora/vectors-* scripts interop/*/
       - name: timestamp candidate custody and refusal controls
         run: python3 scripts/retain-timestamp-candidate-test.py
+      - name: the latest-release check orders versions by number, not by text
+        run: python3 scripts/check-latest-release-test.py
       - name: E2 compatibility tests in the shared development environment
         run: uv run python -m pytest -q interop/aps-priorseal-e2-2026-09-30/test_reproduction.py
       - name: WS4 prior witness candidate cases
