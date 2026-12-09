@@ -1,6 +1,7 @@
 package corpusreaders
 
 import (
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"reflect"
@@ -247,6 +248,33 @@ func xbPastValidBefore(r any) bool {
 	return errB == nil && errH == nil && rlGet(r, "chain_read.head.finalized") == true && h >= b
 }
 
+// xbBlockNumber is a block number and true, or false: only a JSON integer from
+// 0 to 2^63-1 counts. Records decode through decodeJSONNumbers, so a number
+// arrives as json.Number; a string (decimal or hex), a fraction, an exponent
+// form, a boolean, a negative number or one past the bound is not a block.
+// Python's reader applies the same bound, so the two agree on every input.
+func xbBlockNumber(v any) (int64, bool) {
+	n, ok := v.(json.Number)
+	if !ok {
+		return 0, false
+	}
+	b, err := strconv.ParseInt(string(n), 10, 64)
+	return b, err == nil && b >= 0
+}
+
+// xbReadBehindSettlement: the record names a block, nothing says the
+// authorization was used, and the read is not shown to have reached that block
+// (either number invalid, or the head before it).
+func xbReadBehindSettlement(r any) bool {
+	claimed := rlGet(r, "binding.settlement.block_number")
+	if claimed == nil || xbEventFor(r, "AuthorizationUsed") != nil || xbStateUsed(r) == 1 {
+		return false
+	}
+	block, blockOK := xbBlockNumber(claimed)
+	head, headOK := xbBlockNumber(rlGet(r, "chain_read.head.number"))
+	return !blockOK || !headOK || head < block
+}
+
 func xbUsedTransaction(r any) any {
 	if used := xbEventFor(r, "AuthorizationUsed"); used != nil {
 		return used["transaction"]
@@ -326,6 +354,7 @@ var xbSettlementRules = []xbRule{
 	{"authorization_expired_unused", "contradicted", func(r any, _ xbVerdict) bool {
 		return xbEventFor(r, "AuthorizationUsed") == nil && xbStateUsed(r) == 0 && xbPastValidBefore(r)
 	}},
+	{"chain_read_behind_settlement", "indeterminate", func(r any, _ xbVerdict) bool { return xbReadBehindSettlement(r) }},
 	{"authorization_not_yet_used", "indeterminate", func(r any, _ xbVerdict) bool {
 		return xbEventFor(r, "AuthorizationUsed") == nil && xbStateUsed(r) == 0
 	}},
