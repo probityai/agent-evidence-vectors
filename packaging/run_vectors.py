@@ -204,6 +204,7 @@ from agent_evidence_vectors import (
     w3cintake,
     w3creport,
     x402binding,
+    x402identityusecases,
     x402join,
 )
 
@@ -4000,6 +4001,7 @@ def _run_non_reference_suite(
         paymentmandate.SUITE,
         x402join.SUITE,
         x402binding.SUITE,
+        x402identityusecases.SUITE,
         recorded.SUITE,
         changeadmission.SUITE,
         agenticprocess.SUITE,
@@ -4077,6 +4079,7 @@ def _run_non_reference_suite(
         paymentmandate.SUITE: paymentmandate.run,
         x402join.SUITE: x402join.run,
         x402binding.SUITE: x402binding.run,
+        x402identityusecases.SUITE: x402identityusecases.run,
         recorded.SUITE: recorded.run,
         changeadmission.SUITE: changeadmission.run,
         agenticprocess.SUITE: agenticprocess.run,
