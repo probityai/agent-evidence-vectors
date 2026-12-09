@@ -46,6 +46,7 @@ import hashlib
 import importlib.util
 import os
 import re
+import secrets
 import subprocess
 import sys
 from pathlib import Path
@@ -493,6 +494,9 @@ def range_revisions() -> list[str]:
     return []
 
 
+FULL_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+
+
 def range_objects(revisions: list[str]) -> list[str]:
     """Every blob the commits of the range add."""
     try:
@@ -533,36 +537,52 @@ def check_history_in(full: bool) -> int:
         if trailers_in(text):
             print(f"blob {name}: carries an authorship mark somewhere in the object database")
             failures += 1
+    # A message may hold any byte but NUL, so no fixed byte can cut one record or
+    # field from the next: with 0x1e and 0x1f as the cuts, a message holding them
+    # moved its mark into a field nobody read. The cuts are marks drawn for this
+    # run, which no commit written before it can hold, and the read is still
+    # checked: every record opens with a full commit id, and there is one record
+    # per commit that touches this package.
+    record_cut, field_cut = ("\x1e" + secrets.token_hex(16)), ("\x1f" + secrets.token_hex(16))
+    package = ["--", "."]
     try:
         reached = int(subprocess.run(
             ["git", "rev-list", "--count", *revisions], cwd=HERE, check=True,
             capture_output=True, text=True).stdout.strip())
+        touching = int(subprocess.run(
+            ["git", "rev-list", "--count", *revisions, *package], cwd=HERE, check=True,
+            capture_output=True, text=True).stdout.strip())
         records = subprocess.run(
             # Every commit that touches this package. The package lives in a
             # repository with other areas, whose commits their own gates hold.
-            ["git", "log", *revisions, "--format=%H%x1f%B%x1f%an %ae%x1f%cn %ce%x1e", "--", "."],
+            ["git", "log", "--no-show-signature", *revisions,
+             f"--format={record_cut}%H{field_cut}%B{field_cut}%an %ae{field_cut}%cn %ce",
+             *package],
             cwd=HERE,
             check=True,
             capture_output=True,
             text=True,
-        ).stdout.split("\x1e")
+            errors="replace",
+        ).stdout.split(record_cut)
     except (OSError, subprocess.CalledProcessError, ValueError) as exc:
         cannot(f"git log failed: {exc}")
     if reached == 0:
         cannot("the range reaches no commit, which is a broken read and never a clean one")
+    if records[0].strip():
+        cannot("the commit log began with text outside a record")
     read = 0
-    for record in records:
-        if not record.strip():
-            continue
-        parts = record.strip("\n").split("\x1f")
-        if len(parts) != 4:
-            cannot("a commit record did not split into message and identities")
+    for record in records[1:]:
+        parts = record.strip("\n").split(field_cut)
+        if len(parts) != 4 or not FULL_ID.fullmatch(parts[0]):
+            cannot("a commit record did not open with a commit id and three fields")
         read += 1
         if message_marks(parts[1]) or marks_in(f"{parts[2]}\n{parts[3]}"):
             print(f"commit {parts[0][:12]}: a message or an identity carries an authorship mark")
             failures += 1
-    print(f"docs-style-gate: {'full' if full else 'range'} mode read {read} of {reached} commit(s) "
-          f"that touch this package")
+    if read != touching:
+        cannot(f"read {read} commit record(s) of the {touching} that touch this package")
+    print(f"docs-style-gate: {'full' if full else 'range'} mode read {read} commit(s) "
+          f"that touch this package, of {reached} in its revisions")
     if failures:
         print(f"\n{failures} finding(s) over {len(blobs)} blob(s)")
         print("Rewriting history is the only fix; deleting the line in a new commit is not.")

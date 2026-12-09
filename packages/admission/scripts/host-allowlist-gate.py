@@ -30,6 +30,7 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import subprocess
 import sys
@@ -144,13 +145,6 @@ NOT_A_HOST = re.compile(
 # hosts is a list of hosts, and checking it against itself measures nothing.
 SKIP = {
     "scripts/host-allowlist-gate.py",
-    # The same argument as the line above, for three more instruments. A guard
-    # that detects local filesystem paths has to contain the pattern for one; a
-    # commit-message hook proves its refusals with messages carrying the shapes
-    # it rejects; and the permit test asserts which repository URLs pass, which
-    # it can only do by containing them. Each is a file whose subject IS the
-    # thing this gate looks for, so checking it here measures the instrument and
-    # never the prose. Ordinary files stay checked, which is the point.
 }
 
 # THE PER-LINE MARKER. The commit-message hook proves its refusals with example
@@ -159,21 +153,29 @@ SKIP = {
 # line, so the file is read now and the one line carries a marker instead. The
 # marker is a bound and never a bypass: it is honoured in ONE named file, exactly
 # MARKER_COUNT times, only for the mail-address rule (a host or a local path on a
-# marked line still refuses), a marker in any other file is refused, a different
-# count in the named file is refused, and every run that reads the file prints the
-# count it honoured.
+# marked line still refuses) and only for the address whose digest is pinned below
+# (a second address on a marked line still refuses), a marker in any other file is
+# refused, a different count in the named file is refused, the named file must read
+# as text (a file that cannot be read is refused, never skipped past the count), and
+# every run that reads the file prints the count it honoured.
 MARKER = "host-gate-mail-fixture"
 MARKER_FILE = ".githooks/commit-msg"
 MARKER_COUNT = 1
+# sha256 of the lower-cased address the marked line may carry. A digest, because
+# this file is read by the gate it holds and must not spell the address.
+MARKER_ADDRESSES = frozenset({"cd29c5ac348a026a3ec5286890908fffb5bf6ab77f20672171be323a70c95026"})
 
-# `user@host:path`, the way git writes an SSH remote, is not a mail address: the
-# user part must not be read as a mailbox. Its HOST is judged like any other host,
-# so a remote to a host that is not allowed still refuses, as a host. Only this
-# exact shape is set aside for the mail rule; a space around the colon, or a colon
-# followed by anything but a path character, leaves a mail address.
+# `git@host:owner/repo`, the way git writes an SSH remote, is not a mail address:
+# the git user is not a mailbox. Its HOST is judged like any other host, so a remote
+# to a host that is not allowed still refuses, as a host. Only this exact shape is
+# set aside for the mail rule: the user `git`, a host, a colon, one owner and one
+# repository (with an optional `.git`), then the end of the word. Any other user,
+# a path of one segment or of three, or text after the colon that is not a path,
+# leaves a mail address, and `jane@<allowed host>:security` is judged as mail.
 SSH_REMOTE_RE = re.compile(
-    r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?P<host>[A-Za-z0-9.-]+\.[A-Za-z]{2,}):"
-    r"(?=[A-Za-z0-9._~/-])"
+    r"(?<![A-Za-z0-9._%+-])git@(?P<host>[A-Za-z0-9.-]+\.[A-Za-z]{2,}):"
+    r"[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*?(?:\.git)?"
+    r"(?=[.,;:)\]'\"`>]?(?:\s|$))"
 )
 
 # A citation file carries the author's address because the format requires one,
@@ -280,7 +282,9 @@ def main(argv: list[str]) -> int:
         path = HERE / name
         try:
             text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
+        except (OSError, UnicodeDecodeError) as exc:
+            if name == MARKER_FILE:
+                problems.append(f"{name}: the file that holds the marker cannot be read: {exc}")
             continue
         scanned += 1
         read_names.add(name)
@@ -306,7 +310,8 @@ def main(argv: list[str]) -> int:
                 problems.append(f"{name}:{lineno}: host {host!r} is not allowed: {line.strip()}")
             for m in MAIL_RE.finditer(SSH_REMOTE_RE.sub(" ", line)):
                 address = m.group(0)
-                if marked and name == MARKER_FILE:
+                if (marked and name == MARKER_FILE and hashlib.sha256(
+                        address.lower().encode("utf-8")).hexdigest() in MARKER_ADDRESSES):
                     continue
                 domain = address.rsplit("@", 1)[1].lower()
                 if name in MAIL_ALLOWED_IN and domain in MAIL_ALLOWED_DOMAINS:

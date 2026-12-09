@@ -250,7 +250,8 @@ def the_marker_is_pinned_to_one_file_and_one_printed_count() -> tuple[int, list[
     check(
         bad,
         f"the marker excuses only the pinned address, not a second one beside it (exit {status})",
-        status == 1 and "mail address" in shown and ORG_ADDRESS not in shown,
+        status == 1 and f"mail address {second!r}" in shown
+        and f"mail address {ORG_ADDRESS!r}" not in shown,
         shown,
     )
     status, shown = run({file: b"\xff\xfe" + marked.encode("utf-8")})

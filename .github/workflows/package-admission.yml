@@ -55,9 +55,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # The whole history, because the mark check below reads every commit that
-      # any ref reaches. A shallow checkout would give it three commits to call
-      # clean, and it refuses to run on one rather than say so.
+      # The whole history, because the mark check below resolves the range this
+      # change lands against its target branch and reads every commit of it. A
+      # shallow checkout would give it three commits to call clean, and it
+      # refuses to run on one rather than say so.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
