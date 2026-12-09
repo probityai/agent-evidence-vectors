@@ -1,9 +1,10 @@
 """Run the definition-digest cases through the jcs-admit canonicalizer.
 
     python3 corpora/vectors-definition-digest/check_jcs_admit.py \\
-        --probe "sh interop/mcp-sdks/jcs-admit/run.sh"
+        --probe "sh run.sh" --probe-dir interop/mcp-sdks/jcs-admit
 
-``--probe`` names a command that reads one JSON document per line on standard input and writes
+``--probe`` names a command, run in ``--probe-dir`` when that is given, that reads one JSON
+document per line on standard input and writes
 one line per input, ``<rfc8785>\\t<ijson>``, where each field is ``OK <base64 canonical bytes>``
 or ``ERR <error variant>``. ``interop/mcp-sdks/jcs-admit`` is that command for the jcs-admit
 crate: ``admit`` gives the RFC 8785 bytes and ``admit_ijson`` the same bytes under the I-JSON
@@ -68,9 +69,16 @@ def preimages(root: Path) -> list[Any]:
     return found
 
 
-def run_probe(command: list[str], documents: list[str]) -> dict[str, tuple[str, str]]:
+def run_probe(
+    command: list[str], documents: list[str], cwd: Path | None = None
+) -> dict[str, tuple[str, str]]:
     done = subprocess.run(
-        command, input="\n".join(documents) + "\n", capture_output=True, text=True, check=False
+        command,
+        input="\n".join(documents) + "\n",
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=cwd,
     )
     lines = done.stdout.splitlines()
     if done.returncode != 0 or len(lines) != len(documents):
@@ -85,10 +93,12 @@ def run_probe(command: list[str], documents: list[str]) -> dict[str, tuple[str, 
     return answers
 
 
-def check(command: list[str], root: Path = ROOT) -> tuple[int, list[str]]:
+def check(
+    command: list[str], root: Path = ROOT, probe_dir: Path | None = None
+) -> tuple[int, list[str]]:
     """``(documents the probe answered, disagreements)``."""
     documents = sorted({text_of(body) for body in preimages(root)})
-    answers = run_probe(command, documents)
+    answers = run_probe(command, documents, probe_dir)
     errors: list[str] = []
 
     def canon(value: Any) -> bytes:
@@ -114,9 +124,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--probe", required=True, help="the command that canonicalizes with jcs-admit"
     )
+    parser.add_argument(
+        "--probe-dir",
+        type=Path,
+        default=None,
+        help="the directory the probe runs in (the jcs-admit probe builds the crate beside run.sh)",
+    )
     args = parser.parse_args(argv)
     try:
-        answered, errors = check(shlex.split(args.probe))
+        answered, errors = check(shlex.split(args.probe), probe_dir=args.probe_dir)
     except (OSError, RuntimeError) as exc:
         print(f"jcs-admit path did not run: {exc}")
         return 2

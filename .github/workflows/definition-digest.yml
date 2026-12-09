@@ -44,4 +44,4 @@ jobs:
           rustup toolchain install 1.90.0 --profile minimal
           echo "RUSTUP_TOOLCHAIN=1.90.0" >> "$GITHUB_ENV"
       - name: the jcs-admit path agrees with the reader on every case and on the number domain
-        run: python3 corpora/vectors-definition-digest/check_jcs_admit.py --probe "sh interop/mcp-sdks/jcs-admit/run.sh"
+        run: python3 corpora/vectors-definition-digest/check_jcs_admit.py --probe "sh run.sh" --probe-dir interop/mcp-sdks/jcs-admit

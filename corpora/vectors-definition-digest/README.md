@@ -40,7 +40,7 @@ python3 corpora/vectors-definition-digest/check_vectors.py                 # the
 python3 corpora/vectors-definition-digest/check_vectors.py --verifier ./my-digest-check
 aee-verify corpora/vectors-definition-digest                                # the Go reader
 node corpora/vectors-definition-digest/check_node.mjs                      # plain Node, no package
-python3 corpora/vectors-definition-digest/check_jcs_admit.py --probe "sh interop/mcp-sdks/jcs-admit/run.sh"
+python3 corpora/vectors-definition-digest/check_jcs_admit.py --probe "sh run.sh" --probe-dir interop/mcp-sdks/jcs-admit
 ```
 
 A named verifier is called as `<verifier> <case-dir>/case.json --json`. It prints one JSON object with `decision` and `reason` and exits 0 for `digest` and `match`, 1 for `changed` and `absent`, 2 for `no_digest` and 75 for `not_established`.

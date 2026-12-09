@@ -240,6 +240,23 @@ def test_the_jcs_admit_path_refuses_a_probe_that_gives_a_line_short(tmp_path: Pa
     assert jcs_admit_path.main(["--probe", f"{sys.executable} {script}"]) == 2
 
 
+def test_the_jcs_admit_probe_runs_in_the_directory_it_is_given(tmp_path: Path) -> None:
+    here = tmp_path / "probe-dir"
+    here.mkdir()
+    script = tmp_path / "where.py"
+    script.write_text(
+        "import os, sys\n"
+        "sys.stdin.read()\n"
+        f"print('OK e30=\\tOK e30=' if os.getcwd() == {str(here.resolve())!r} else 'wrong dir')\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(RuntimeError):
+        jcs_admit_path.run_probe([sys.executable, str(script)], ["{}"], tmp_path)
+    assert jcs_admit_path.run_probe([sys.executable, str(script)], ["{}"], here) == {
+        "{}": ("OK e30=", "OK e30=")
+    }
+
+
 def test_the_jcs_admit_number_domain_must_match_the_reader(tmp_path: Path) -> None:
     script = tmp_path / "lax.py"
     script.write_text(
