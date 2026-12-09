@@ -1881,6 +1881,12 @@ jobs:
       # ambiguity.
       - name: the manifest's suite revision is the changelog's
         run: python3 scripts/manifest-revision-test.py
+      # corpusreaders/JSON-NESTING.md is the depth rule of the record readers.
+      # The script builds documents of known depth, refuses vectors or a Python
+      # reader that drifted, and the go job's strictnesting_test.go holds the Go
+      # reader to the same file.
+      - name: the nesting rule holds against its vectors
+        run: python3 scripts/json-nesting-test.py
       # Three members carry a Statement-layer verdict beside the AEE one: the
       # empty predicate, spelled three ways, is an invalid AEE statement and a
       # valid in-toto Statement. A verdict written into a manifest and never
