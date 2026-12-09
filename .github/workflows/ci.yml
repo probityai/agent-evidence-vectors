@@ -1695,6 +1695,13 @@ jobs:
       # each one still names a step this file declares, and that ci-ok waits for it.
       - name: the pre-queue checks name real steps and block the enqueue
         run: uv run python scripts/pre-queue-test.py
+      # A crate bump rewrites its own lock and leaves every nested lock that depends on it by path at
+      # the old version, which `cargo --locked` then refuses (jcs-admit 0.1.4 to 0.1.5, 2 Dec 2026).
+      # The gate reads manifests and locks only, so the pre_queue job runs it on a plain pull request.
+      - name: no Cargo.lock lists a path crate at a version its manifest no longer has
+        run: |
+          python3 scripts/crate-lock-gate.py
+          python3 scripts/crate-lock-gate-test.py
       - name: every corpus manifest carries counts that match its entries
         run: |
           python3 scripts/manifest-counts-gate.py
