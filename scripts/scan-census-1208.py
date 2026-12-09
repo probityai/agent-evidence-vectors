@@ -22,8 +22,8 @@ Strings are built from hex at run time, and only verdicts are written, never the
 Verdicts: pass (exit 0), refuse (exit 1), error (anything else, which is never a pass).
 
 `--retired-from FILE` takes the two retired scanners' verdicts from an earlier census of the
-same base instead of running them again (they are the same files at the same revision), so the
-before count costs one scanner per case, not three.
+same base instead of running them again (they are the same files at the same revision), so a
+case the earlier census holds costs one scanner, not three; a case it lacks runs all three.
 """
 
 from __future__ import annotations
@@ -114,6 +114,12 @@ def table_cases() -> list[tuple[str, str, str, str]]:
         "product": module.OTHER,
         "home": module.HOME_PATH,
         "dossier": module.DOSSIER_PATH,
+        # A permit covers a span and never the text glued to it: the website name
+        # with a permitted name to its right, and a home directory under the
+        # organisation's account with a permitted repository as its tail.
+        "glued-path": f"get{module.OWNER}/{module.VERIFIER_REPO}",
+        "glued-report": f"get{module.REPORT_NAME}",
+        "org-home": "/".join(("", "home", module.OWNER, module.VERIFIER_REPO, "out.log")),
     }
     for word, text in words.items():
         raw = text.encode()
@@ -198,8 +204,6 @@ def main() -> int:
                 p: base / "packages" / p / "scripts" / "pre-push-identity-scan.py" for p in PACKAGES
             },
         }
-        if earlier:
-            scanners = {"root": scanners["root"]}
         missing = [str(path) for path in scanners.values() if not path.is_file()]
         if missing:
             raise SystemExit(f"census: scanner file missing: {missing}")
@@ -214,10 +218,11 @@ def main() -> int:
         git(repo, "commit", "-q", "-m", "add a base commit")
 
         def judge(case: str, kind: str, where: Path, rev_range: str) -> None:
-            found = {name: run_scanner(path, where, rev_range) for name, path in scanners.items()}
-            if earlier:
-                if case not in earlier:
-                    raise SystemExit(f"census: {case} is not in the census of --retired-from")
+            # A case the earlier census holds takes the retired verdicts from it (the
+            # same files at the same revision); a case it lacks runs all three.
+            wanted = {"root": scanners["root"]} if case in earlier else scanners
+            found = {name: run_scanner(path, where, rev_range) for name, path in wanted.items()}
+            if case in earlier:
                 found.update(vocabulary=earlier[case][3], admission=earlier[case][4])
             ranges[case] = rev_range
             rows.append([case, kind, found["root"], found["vocabulary"], found["admission"], ""])
