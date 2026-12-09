@@ -1,7 +1,7 @@
 {
   "verifier": "https://probityai.github.io/probity/verifiers/agent-evidence-verify",
   "checked": 734,
-  "total": 4522,
+  "total": 4533,
   "corpora": [
     {
       "id": "vectors",
@@ -600,7 +600,7 @@
     {
       "id": "vectors-x402-payment-binding",
       "checked": 0,
-      "total": 21,
+      "total": 32,
       "disagreements": 0
     }
   ]

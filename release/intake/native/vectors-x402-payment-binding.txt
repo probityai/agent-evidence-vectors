@@ -1,9 +1,9 @@
 suite: x402-payment-binding/v1
-members: 21
+members: 32
   contradicted/indeterminate: 1
   indeterminate/indeterminate: 4
-  verified/contradicted: 5
-  verified/indeterminate: 7
+  verified/contradicted: 7
+  verified/indeterminate: 14
   verified/not_evaluated: 1
-  verified/verified: 3
+  verified/verified: 5
 verdict: every member behaves as MANIFEST.json declares
