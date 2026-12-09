@@ -1153,13 +1153,13 @@ def deep_nesting_and_a_million_character_line_finish_within_the_bound() -> tuple
 
 
 def _shim(raw: Path, body: str) -> dict[str, str]:
-    """An environment whose `git` runs `body` for a diff read and the real git otherwise."""
+    """An environment whose `git` runs `body` for the diff read (the one call that passes `-p`) and the real git otherwise."""
     real = shutil.which("git")
     assert real is not None
     folder = raw / "shim"
     folder.mkdir(exist_ok=True)
     program = folder / "git"
-    program.write_text(f'#!/bin/sh\ncase " $* " in\n  *" log "*" -p "*) {body} ;;\nesac\n'
+    program.write_text(f'#!/bin/sh\ncase " $* " in\n  *" -p "*) {body} ;;\nesac\n'
                        f'exec {real} "$@"\n', encoding="utf-8")
     program.chmod(0o755)
     return {**GIT_ENV, "PATH": f"{folder}{os.pathsep}{os.environ.get('PATH', '')}"}
