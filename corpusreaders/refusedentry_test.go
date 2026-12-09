@@ -480,7 +480,16 @@ func TestARefusedEntryFirstLastAtTheCutHeadOrAtTheUnitBoundIsChecked(t *testing.
 		reSetOp(`{"agent":"agent-d"}`, "entries", 6, "writer"))
 	lastKept := reJournal("refused-read-last-names-its-writer", "allow/*",
 		reOp{Op: "move", From: []any{"entries", 4}, Path: []any{"entries", 6}})
-	reRun(t, []reEdit{head, first, last, lastKept})
+	// A refused budget charge is judged at the room left (10 before, 4 charged): one
+	// that fits exactly is a refusal without cause, one unit over is a justified one.
+	atBound := reEdit{ID: "refused-charge-at-exactly-the-room", Corpus: "vectors-aggregate-accounting",
+		Member: "fitting-request-refused", File: "record.json", Rechain: "none",
+		Ops: []reOp{reSetOp(`6`, "decisions", 1, "units")}, Want: "deny/fitting_request_refused"}
+	overBound := atBound
+	overBound.ID = "refused-charge-one-over-the-room"
+	overBound.Ops = []reOp{reSetOp(`7`, "decisions", 1, "units")}
+	overBound.Want = "allow/*"
+	reRun(t, []reEdit{head, first, last, lastKept, atBound, overBound})
 }
 
 func TestAnUnreadableChainOrMissingEntryBehindARefusedEntryIsRefusedNeverAllowed(t *testing.T) {
