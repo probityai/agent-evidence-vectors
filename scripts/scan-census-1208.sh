@@ -1,19 +1,32 @@
 #!/bin/bash
-# Rebuild the census behind scripts/scan-census-1208.tsv and its before count, on a job node:
-#   hpg_run.sh <name> --commit HEAD -- bash scripts/scan-census-1208.sh
-# The two files are printed between CENSUS_TIP_BEGIN/END and CENSUS_BASE_BEGIN/END. The default
-# branch is pinned to the commit it had when the job started, and the base is the last revision
-# that still held the retired scanners.
+# Rebuild the census behind scripts/scan-census-1208.tsv, or its before count, on a job node:
+#   hpg_run.sh <name> --time 02:00:00 --commit HEAD -- bash scripts/scan-census-1208.sh tip
+#   hpg_run.sh <name> --time 02:00:00 --commit HEAD -- bash scripts/scan-census-1208.sh before
+# `tip` runs the three scanners over every case at the checked-out commit and compares the result
+# with the committed file. `before` runs only the root scanner as it was at the base revision (the
+# retired scanners' verdicts are the committed file's: the same files at the same revision) and
+# prints how many cases a retired scanner refused that the root passed then. The default branch is
+# pinned to the commit the committed file was read at, which the reasons file names.
 . "$HPG_STEPS"
 export CENSUS_EXPLAIN=1
-MAIN_SHA=$(git rev-parse origin/main)
+BASE=ab29c83a2
+MAIN_SHA=$(sed -n 's/^# *\([0-9a-f]\{40\}\) (CENSUS_MAIN.*/\1/p' scripts/scan-census-reasons.toml)
 echo "CENSUS_MAIN $MAIN_SHA"
-step census_tip bash -c "python3 scripts/scan-census-1208.py --base ab29c83a2 --root tip --main $MAIN_SHA > \$TMPDIR/tip.tsv"
-echo CENSUS_TIP_BEGIN
-cat "$TMPDIR/tip.tsv"
-echo CENSUS_TIP_END
-step census_base bash -c "python3 scripts/scan-census-1208.py --base ab29c83a2 --root base --main $MAIN_SHA > \$TMPDIR/base.tsv"
-echo CENSUS_BASE_BEGIN
-cat "$TMPDIR/base.tsv"
-echo CENSUS_BASE_END
+case "${1:-}" in
+tip)
+    step census_tip bash -c "python3 scripts/scan-census-1208.py --base $BASE --root tip --main $MAIN_SHA > \$TMPDIR/tip.tsv"
+    step census_tip_equals_committed diff "$TMPDIR/tip.tsv" scripts/scan-census-1208.tsv
+    ;;
+before)
+    step census_before bash -c "python3 scripts/scan-census-1208.py --base $BASE --root base --main $MAIN_SHA --retired-from scripts/scan-census-1208.tsv > \$TMPDIR/before.tsv"
+    echo CENSUS_BEFORE_BEGIN
+    cat "$TMPDIR/before.tsv"
+    echo CENSUS_BEFORE_END
+    echo "CENSUS_BEFORE_COUNT $(awk -F'\t' 'NR > 1 && ($4 == "refuse" || $5 == "refuse") && $3 != "refuse"' "$TMPDIR/before.tsv" | wc -l)"
+    ;;
+*)
+    echo "usage: scan-census-1208.sh tip|before" >&2
+    exit 2
+    ;;
+esac
 steps_finish

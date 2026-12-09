@@ -20,6 +20,10 @@ nested twice, and as a repeated JSON key, each as an added line and as a commit 
 Strings are built from hex at run time, and only verdicts are written, never the strings.
 
 Verdicts: pass (exit 0), refuse (exit 1), error (anything else, which is never a pass).
+
+`--retired-from FILE` takes the two retired scanners' verdicts from an earlier census of the
+same base instead of running them again (they are the same files at the same revision), so the
+before count costs one scanner per case, not three.
 """
 
 from __future__ import annotations
@@ -29,10 +33,12 @@ import base64
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 from pathlib import Path
 
 TOP = Path(__file__).resolve().parent.parent
@@ -140,6 +146,7 @@ def table_cases() -> list[tuple[str, str, str, str]]:
 
 
 def run_scanner(scanner: Path, repo: Path, rev_range: str) -> str:
+    started = time.monotonic()
     done = subprocess.run(
         [sys.executable, str(scanner), "--range", rev_range],
         cwd=repo,
@@ -148,6 +155,14 @@ def run_scanner(scanner: Path, repo: Path, rev_range: str) -> str:
         text=True,
         check=False,
     )
+    if rev_range != "HEAD~1..HEAD":
+        # Progress for the person reading the job log; never written to the census file.
+        seconds = time.monotonic() - started
+        print(
+            f"TIMING {scanner.parts[-3]} {rev_range[:12]} {seconds:.0f}s",
+            file=sys.stderr,
+            flush=True,
+        )
     if os.environ.get("CENSUS_EXPLAIN") and done.returncode != 0 and rev_range != "HEAD~1..HEAD":
         # A diagnostic for the person reading the job log: what a reader that refused or failed
         # said about a real range. Never written to the census file.
@@ -164,8 +179,15 @@ def main() -> int:
     parser.add_argument(
         "--main", default="origin/main", help="the default branch to read in chunks"
     )
+    parser.add_argument(
+        "--retired-from",
+        type=Path,
+        help="a census of the same base: take the retired scanners' verdicts from it",
+    )
     args = parser.parse_args()
     rows: list[list[str]] = []
+    ranges: dict[str, str] = {}
+    earlier = read_census(args.retired_from) if args.retired_from else {}
     with tempfile.TemporaryDirectory() as raw:
         scratch = Path(raw)
         extract_base(args.base, scratch)
@@ -176,6 +198,8 @@ def main() -> int:
                 p: base / "packages" / p / "scripts" / "pre-push-identity-scan.py" for p in PACKAGES
             },
         }
+        if earlier:
+            scanners = {"root": scanners["root"]}
         missing = [str(path) for path in scanners.values() if not path.is_file()]
         if missing:
             raise SystemExit(f"census: scanner file missing: {missing}")
@@ -188,68 +212,92 @@ def main() -> int:
         (repo / "base.txt").write_text("base\n")
         git(repo, "add", "-A")
         git(repo, "commit", "-q", "-m", "add a base commit")
+
+        def judge(case: str, kind: str, where: Path, rev_range: str) -> None:
+            found = {name: run_scanner(path, where, rev_range) for name, path in scanners.items()}
+            if earlier:
+                if case not in earlier:
+                    raise SystemExit(f"census: {case} is not in the census of --retired-from")
+                found.update(vocabulary=earlier[case][3], admission=earlier[case][4])
+            ranges[case] = rev_range
+            rows.append([case, kind, found["root"], found["vocabulary"], found["admission"], ""])
+
         for case, kind, body, message in table_cases():
             (repo / "case.txt").write_text(body, encoding="utf-8")
             git(repo, "add", "-A")
             git(repo, "commit", "-q", "--allow-empty", "-m", message)
-            found = {
-                name: run_scanner(path, repo, "HEAD~1..HEAD") for name, path in scanners.items()
-            }
-            rows.append([case, kind, found["root"], found["vocabulary"], found["admission"], ""])
-        # The real history, read from the clone itself.
-        commits = git(TOP, "rev-list", "--reverse", args.main).split()
-        previous = None
-        for number, start in enumerate(range(0, len(commits), CHUNK)):
-            last = commits[min(start + CHUNK, len(commits)) - 1]
-            rev_range = last if previous is None else f"{previous}..{last}"
-            found = {name: run_scanner_in(path, TOP, rev_range) for name, path in scanners.items()}
-            rows.append(
-                [
-                    f"main-chunk-{number:03d}",
-                    "history",
-                    found["root"],
-                    found["vocabulary"],
-                    found["admission"],
-                    "",
-                ]
-            )
-            previous = last
-        refs = [
-            r
-            for r in git(TOP, "for-each-ref", "--format=%(refname)", "refs/remotes/origin").split()
-            if not r.endswith(("/HEAD", "/main"))
-        ][:BRANCH_SAMPLE]
-        for number, ref in enumerate(refs):
-            rev_range = f"{args.main}..{ref}"
-            size = git(TOP, "rev-list", "--count", rev_range, check=False)
-            if not size.isdigit() or not 0 < int(size) <= BRANCH_LIMIT:
-                continue
-            found = {name: run_scanner_in(path, TOP, rev_range) for name, path in scanners.items()}
-            rows.append(
-                [
-                    f"branch-sample-{number:02d}",
-                    "branch",
-                    found["root"],
-                    found["vocabulary"],
-                    found["admission"],
-                    "",
-                ]
-            )
-    for row in rows:
-        if "refuse" in row[3:5] and row[2] != "refuse":
-            row[5] = (
-                "root-permit-sidecar"
-                if row[1] in ("permitted", "encoded-permitted")
-                else "unexplained"
-            )
+            judge(case, kind, repo, "HEAD~1..HEAD")
+        for case, kind, rev_range in real_ranges(args.main):
+            judge(case, kind, TOP, rev_range)
+    name_reasons(rows, ranges, import_tip_of(args.root == "base", args.base))
     print("\t".join(["case", "kind", "root", "vocabulary", "admission", "reason"]))
     for row in sorted(rows):
         print("\t".join(row))
     return 0
 
 
-def run_scanner_in(scanner: Path, repo: Path, rev_range: str) -> str:
-    return run_scanner(scanner, repo, rev_range)
+def real_ranges(main: str) -> list[tuple[str, str, str]]:
+    """(case id, kind, range) for the default branch in chunks and a sample of other branches."""
+    out = []
+    commits = git(TOP, "rev-list", "--reverse", main).split()
+    previous = None
+    for number, start in enumerate(range(0, len(commits), CHUNK)):
+        last = commits[min(start + CHUNK, len(commits)) - 1]
+        out.append(
+            (
+                f"main-chunk-{number:03d}",
+                "history",
+                last if previous is None else f"{previous}..{last}",
+            )
+        )
+        previous = last
+    refs = [
+        r
+        for r in git(TOP, "for-each-ref", "--format=%(refname)", "refs/remotes/origin").split()
+        if not r.endswith(("/HEAD", "/main"))
+    ][:BRANCH_SAMPLE]
+    for number, ref in enumerate(refs):
+        size = git(TOP, "rev-list", "--count", f"{main}..{ref}", check=False)
+        if size.isdigit() and 0 < int(size) <= BRANCH_LIMIT:
+            out.append((f"branch-sample-{number:02d}", "branch", f"{main}..{ref}"))
+    return out
+
+
+def name_reasons(rows: list[list[str]], ranges: dict[str, str], import_tip: str) -> None:
+    """Fill the reason column of every row a retired scanner refused alone."""
+    for row in rows:
+        if "refuse" in row[3:5] and row[2] != "refuse":
+            row[5] = reason_for(row, ranges[row[0]], import_tip)
+
+
+def read_census(path: Path) -> dict[str, list[str]]:
+    """The rows of an earlier census, by case id."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return {row[0]: row for row in (line.split("\t") for line in lines[1:])}
+
+
+def import_tip_of(base_root: bool, base: str) -> str:
+    """The pinned import tip the root scanner exempts, read from the scanner that ran."""
+    source = (
+        git(TOP, "show", f"{base}:scripts/pre-push-identity-scan.py")
+        if base_root
+        else (TOP / "scripts" / "pre-push-identity-scan.py").read_text(encoding="utf-8")
+    )
+    found = re.search(r'^IMPORT_TIP = "([0-9a-f]{40})"', source, re.MULTILINE)
+    if not found:
+        raise SystemExit("census: the root scanner pins no IMPORT_TIP")
+    return found.group(1)
+
+
+def reason_for(row: list[str], rev_range: str, import_tip: str) -> str:
+    """Why a retired scanner refused what the root passed, named by the rule that explains it."""
+    if row[1] in ("permitted", "encoded-permitted"):
+        return "root-permit-sidecar"
+    if row[1] in ("history", "branch"):
+        unexempt = git(TOP, "rev-list", "--count", rev_range, f"^{import_tip}", check=False)
+        if unexempt == "0":
+            return "import-tip-exempt"
+    return "unexplained"
 
 
 if __name__ == "__main__":
