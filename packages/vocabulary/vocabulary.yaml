@@ -3165,6 +3165,56 @@ principal_identity:
       lets a dispute reader tell which kind of key lookup stood behind a
       mandate without trusting each vendor's label.
 
+  signer_stake:
+    status: proposed
+    criticality: critical
+    review_by: "2027-06-08"
+    values: [self, partner, none]
+    value_definitions:
+      self: "The signer vouches for its own subject: the party the relying party has bound to the signer is one of the parties the signed record names as building, selling or hosting the subject, or the relying party lists the signer as an organisation's own issuer for subjects it deploys itself."
+      partner: "The signer is not self, and the relying party's own table names it as a commercial partner (reseller, launch or test partner, paid assessor) of a party the signed record names as building, selling or hosting the subject."
+      none: "The signer is neither self nor partner, the relying party listed it as independent in configuration fixed before the record arrived, every party the record names is a reference the verifier can compare, and the record names who hosts the subject."
+    definition: >
+      Whether the party that signed a record vouching for an agent, such as
+      a passport or a test attestation, has a commercial stake in what it
+      vouches for: it built, sells or hosts the subject itself (self), it is
+      a partner of a party that does (partner), or it has no stake (none).
+      The values are in strength order, self above partner above none, and
+      the strongest that holds is the value. Like key_publisher it names
+      which party vouches, and like it the value is derived from the
+      verifier's own configuration, never from the record. A record cannot
+      prove its signer has no stake, so none comes only from the relying
+      party's own listing of the signer as independent. Closed and
+      fail-closed.
+    check: >
+      A verifier binds the signer's key to a party reference it configured,
+      resolves every reference through the relying party's alias table, and
+      compares references exactly, with no case folding, Unicode
+      normalisation or trimming. It derives self when the signer is one of
+      the parties the record names or is listed as an organisation's own
+      issuer; otherwise partner when its table links the signer to a named
+      party; otherwise none only when the table lists the signer as
+      independent, every named party is a comparable reference and the
+      record names the host. Anything else, including a party named only by
+      a display name, is undetermined: a verifier outcome, not a value,
+      which never satisfies a requirement and is never reported as none. A
+      table that lists one party as independent and as own, as a partner or
+      under another party's alias is malformed. A declared value that is not
+      one of the three, or that differs from the derived one (undetermined
+      included), is refused, never reconciled. A relying party that bounds
+      the stake refuses a stronger one and refuses undetermined.
+    source_path: "derived from the signer's configured party and the parties the signed record names (in AI Passport v1, business_context.vendor.entity and the vendor.entity of every business_context.composition entry); a declared value at business_context.signer_stake.value"
+    issuers_in_production: []
+    promotion_trigger: "An independently maintained passport, attestation or gateway verifier that is not us derives the signer's stake from its own configuration, reports it on a signed record's verdict, and files a crosswalk with evidence: emitted."
+    why_this_registry: >
+      Agent passports are signed by parties close to the sale: an enterprise
+      platform's own control plane issues them, or a launch partner signs
+      the test results. Each vendor describes its signer in its own words,
+      such as independent, trusted or verified. One closed value, derived by
+      the relying party from who it knows the signer to be, lets a reader
+      ask whether anyone without a stake vouched for an agent without
+      trusting the signer's label.
+
 # decision_receipt: the fields a signed record of one allow-or-refuse decision
 # carries so that a party who does not trust the decision point can check what
 # it decided over, in what world and as one of how many. Every term here is a

@@ -96,12 +96,30 @@
         "rootHash": "2482199c9feb7c7bdadfe21b6f89fa02935a5763335219064657f74a93ffda81",
         "timestamp": "2026-09-19T11:05:00Z",
         "treeSize": 3
+      },
+      {
+        "logId": "2b0601040181fd590101",
+        "rootHash": "9db134c2bb89b6d212ed8212eda9b6fe8cfad7b5e44b3d6f48094fe64fd67ff2",
+        "timestamp": "2026-09-19T11:05:00Z",
+        "treeSize": 3
+      },
+      {
+        "logId": "2b0601040181fd590101",
+        "rootHash": "afefb5a2bd5783b872b9b17a345fee9b4960abe71d83111ea54e456e0aa5352e",
+        "timestamp": "2026-09-19T11:05:00Z",
+        "treeSize": 3
+      },
+      {
+        "logId": "2b0601040181fd590101",
+        "rootHash": "364d617a6b36cbc724cd560ddf87c6738336f963ba5d23d0469c6f5e9378cd4a",
+        "timestamp": "2026-09-19T11:05:00Z",
+        "treeSize": 3
       }
     ]
   },
-  "corpusDigest": "cc90d7867fba9b0ea5e448149af860d68f48f96578c42afafc8a0378e5fcf0bb",
+  "corpusDigest": "90adfccb7d92693de9ce32c927c5638746b5bb5eb3ffa50466510b7f54132e51",
   "counts": {
-    "accept": 120,
+    "accept": 124,
     "indeterminate": 2,
     "reject": 142
   },
@@ -155,8 +173,8 @@
   "skewTolerance": 300,
   "suite": "agent-audit-record-conformance",
   "textCounts": {
-    "proposed": 27,
-    "published": 237
+    "proposed": 30,
+    "published": 238
   },
   "vectors": [
     {
@@ -3858,8 +3876,95 @@
         "revision": "draft-gilda-audit-agent-audit-record-05",
         "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
       },
-      "row": "R13 with the root a key set holding one P-256 key and no certificate: the key, its algorithm family and its thumbprint as recorded, and its binding to a party not established, never a pass",
+      "row": "R13 with the root a key set holding one P-256 key and no certificate: the key, its JWK curve P-256 as the algorithm and its thumbprint as recorded, and its binding to a party not established, never a pass",
       "slug": "r25-delegation-root-key-set-without-certificate"
+    },
+    {
+      "draftId": "R26",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [
+            "entry-delegation-root-unreadable"
+          ],
+          "datedAt": "2026-09-19T11:05:00Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "malformed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/vf06a67636cb58760.json",
+      "id": "vf06a67636cb58760",
+      "kind": "accept",
+      "parent": "v5fdda90f44e68c91",
+      "parentDraftId": "R13",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
+      },
+      "row": "R13 with the root a key set holding one X25519 key, a curve for key agreement that no signature algorithm uses: the key set names none of the five curves, so the entry is malformed and the root not established",
+      "slug": "r26-delegation-root-key-set-x25519"
+    },
+    {
+      "draftId": "R27",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [
+            "entry-delegation-root-unreadable"
+          ],
+          "datedAt": "2026-09-19T11:05:00Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "malformed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/vddfcd509932191f0.json",
+      "id": "vddfcd509932191f0",
+      "kind": "accept",
+      "parent": "v5fdda90f44e68c91",
+      "parentDraftId": "R13",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
+      },
+      "row": "R13 with the root a key set holding R13's Ed25519 key beside R25's P-256 key: the keys name two curves, so the entry is malformed and the root not established",
+      "slug": "r27-delegation-root-key-set-two-curves"
+    },
+    {
+      "draftId": "R28",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [
+            "entry-delegation-root-unreadable"
+          ],
+          "datedAt": "2026-09-19T11:05:00Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "malformed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/va5917500040b9ef5.json",
+      "id": "va5917500040b9ef5",
+      "kind": "accept",
+      "parent": "v5fdda90f44e68c91",
+      "parentDraftId": "R13",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
+      },
+      "row": "R13 with the root a key set whose keys array holds no key: the set names no curve, so the entry is malformed and the root not established",
+      "slug": "r28-delegation-root-key-set-empty"
     },
     {
       "draftId": "IS1",
@@ -4063,6 +4168,24 @@
       "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
       "row": "the commitment current and the proof missing or not verifying against it: the commitment does not establish standing, and the record is evaluated with deny as PS4, never not-evaluated, its entry the commitment's as-of time",
       "slug": "ps5-principal-standing-commitment-proof-missing"
+    },
+    {
+      "draftId": "PS6",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "5.4",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v3d6a338735efa881.json",
+      "id": "v3d6a338735efa881",
+      "kind": "accept",
+      "parent": "vb381c43905c8cb8b",
+      "parentDraftId": "PS5",
+      "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
+      "row": "the proof built against a commitment from a publisher outside the relying party's pin: that commitment is never an input, the entry carries the as-of time of the pinned publisher's commitment the decision point held, and the record is evaluated with deny as PS5 (none held from the pinned publisher is PS3)",
+      "slug": "ps6-principal-standing-commitment-publisher-not-pinned"
     },
     {
       "draftId": "PR1",
