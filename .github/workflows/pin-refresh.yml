@@ -1,14 +1,16 @@
 name: pin-refresh
 
 # Moves the family lock in version-pins.toml and the pages it holds to the newest
-# releases as a pull request, and runs the workflows that support a manual run on it.
-# A finished release run triggers it at once. main-protection also requires dco,
-# governance, no-internal-drafts and identity-scan, which run only on pull_request
-# events that a token-created pull request does not raise, so the bump waits for
-# a person to merge until those four accept workflow_dispatch; there is no hourly
-# run here for that reason (it would fail every hour on the merge).
+# releases as a pull request the App opens, so it gets its own pull_request runs
+# and the merge queue lands it (actions/pin-refresh). A finished release run
+# triggers it at once. The hourly run is the backstop: a release that
+# release-on-bump dispatched with the Actions token raises no workflow_run, and a
+# bump the merge queue dropped is not offered again by any event. Without it the
+# daily registry check turns red once the lock lags past its grace.
 
 on:
+  schedule:
+    - cron: "23 * * * *"
   workflow_run:
     workflows: [release]
     types: [completed]
