@@ -41,11 +41,21 @@ HOST = "https://probityai.github.io/agent-evidence-vectors"
 #: parsed value; 20000 is past what the interpreter parses at all. The public repository holds a
 #: depth-bomb card of the second kind, which crashed the gate with an unhandled RecursionError.
 DEEP_DEPTHS = ((3000, "only-in-a-3000-deep-payload"), (20000, "only-in-a-20000-deep-payload"))
+#: The UTC day every whole-gate run is judged on, fixed once for the run, so a real pending line is
+#: valid on it exactly when the census passes and a run that crosses midnight judges one day.
+RUN_DAY = datetime.datetime.now(datetime.UTC).date()
 
 
-def gate(root: Path, *extra: str) -> tuple[int, str]:
+def gate(root: Path, *extra: str, today: datetime.date = RUN_DAY) -> tuple[int, str]:
+    """The gate on ``root``, judged on ``today``: the one place a whole-gate run gets its date."""
     proc = subprocess.run(
-        [sys.executable, str(root / "scripts" / "identifier-pages-gate.py"), *extra],
+        [
+            sys.executable,
+            str(root / "scripts" / "identifier-pages-gate.py"),
+            "--today",
+            today.isoformat(),
+            *extra,
+        ],
         capture_output=True,
         text=True,
         check=False,
@@ -175,14 +185,25 @@ NEW_URI = f"{HOST.rsplit('/', 1)[0]}/agent-evidence/predicate/v1/listed-before-i
 LISTING = Path("spec") / "identifiers-served-elsewhere.txt"
 
 
-def listed_before_naming(line: str, *, today: str, named: bool) -> tuple[int, str]:
-    """The gate's verdict on a copy of the tree where the listing holds ``line`` and a file names
-    the identifier only when ``named``: the order in which two pull requests that need each other
-    land, either first."""
+def pending_line(uri: str, day: datetime.date) -> str:
+    return f"{uri}  # pending until {day.isoformat()}: a sibling pull request"
+
+
+def listed_before_naming(
+    line: str,
+    *,
+    named: bool,
+    today: datetime.date = RUN_DAY,
+    base: tuple[str, ...] = (),
+) -> tuple[int, str]:
+    """The gate's verdict on a copy of the tree where the listing holds ``base`` and ``line`` and a
+    file names the identifier only when ``named``: the order in which two pull requests that need
+    each other land, either first."""
     with tempfile.TemporaryDirectory(dir=ROOT.parent) as tmp:
         repo = stage(Path(tmp))
         listing = repo / LISTING
-        rewrite(listing, listing.read_text(encoding="utf-8").rstrip("\n") + "\n" + line + "\n")
+        held = listing.read_text(encoding="utf-8").rstrip("\n")
+        rewrite(listing, "".join(f"{kept}\n" for kept in (held, *base, line)))
         if named:
             (repo / "docs" / "planted-sibling-text.md").write_text(
                 f"The sibling names {NEW_URI}.\n", encoding="utf-8"
@@ -190,34 +211,57 @@ def listed_before_naming(line: str, *, today: str, named: bool) -> tuple[int, st
         commit_all(repo)
         also = os.environ.get("IDENTIFIER_GATE_ALSO")
         sibling = ("--also", str(ROOT / also)) if also else ()
-        return gate(repo, "--today", today, *sibling)
+        return gate(repo, *sibling, today=today)
+
+
+def order_cases() -> tuple[tuple[str, str, datetime.date, bool, int, str], ...]:
+    """What, listing line, judged on, named, wanted exit, wanted text: every line is dated from
+    RUN_DAY, so no case depends on the calendar."""
+    day = datetime.timedelta
+    ahead = pending_line(NEW_URI, RUN_DAY + day(days=30))
+    due = pending_line(NEW_URI, RUN_DAY)
+    past = pending_line(NEW_URI, RUN_DAY - day(days=1))
+    ok = "OK: every identifier resolves"
+    return (
+        ("a listing before the sibling pull request, with no pending date, is stale",
+         NEW_URI, RUN_DAY, False, 1, "is listed but no tracked file names it"),
+        ("a pending listing before the sibling pull request passes until its date",
+         ahead, RUN_DAY, False, 0, ok),
+        ("a pending listing passes on the day it names", due, RUN_DAY, False, 0, ok),
+        ("a pending listing past its date is refused",
+         past, RUN_DAY, False, 1, f"was listed as pending until {RUN_DAY - day(days=1)}"),
+        ("a listing the sibling pull request has since named passes, pending or not",
+         past, RUN_DAY, True, 0, ok),
+        ("the sibling pull request first, then the listing, passes",
+         NEW_URI, RUN_DAY, True, 0, ok),
+        ("the gate judges on the --today it is given",
+         ahead, datetime.date.max, False, 1,
+         f"was listed as pending until {RUN_DAY + day(days=30)}"),
+    )
+
+
+def run_order_cases(label: str, base: tuple[str, ...]) -> list[str]:
+    failures = []
+    for what, line, today, named, want_code, want_text in order_cases():
+        code, out = listed_before_naming(line, today=today, named=named, base=base)
+        if code != want_code or want_text not in out:
+            failures.append(f"{what}: exit {code}, wanted {want_code} and {want_text!r}:\n{out}")
+        else:
+            print(f"PASS {label}: {what}")
+    return failures
 
 
 def order_independence_checks() -> list[str]:
     """A listing may land before the sibling pull request that names it, for a stated time."""
-    pending = f"{NEW_URI}  # pending until 2026-12-31: a sibling pull request"
-    cases = (
-        ("a listing before the sibling pull request, with no pending date, is stale",
-         NEW_URI, "2026-12-01", False, 1, "is listed but no tracked file names it"),
-        ("a pending listing before the sibling pull request passes until its date",
-         pending, "2026-12-01", False, 0, "OK: every identifier resolves"),
-        ("a pending listing passes on the day it names",
-         pending, "2026-12-31", False, 0, "OK: every identifier resolves"),
-        ("a pending listing past its date is refused",
-         pending, "2027-01-01", False, 1, "was listed as pending until 2026-12-31"),
-        ("a listing the sibling pull request has since named passes, pending or not",
-         pending, "2027-01-01", True, 0, "OK: every identifier resolves"),
-        ("the sibling pull request first, then the listing, passes",
-         NEW_URI, "2027-01-01", True, 0, "OK: every identifier resolves"),
-    )
-    failures = []
-    for what, line, today, named, want_code, want_text in cases:
-        code, out = listed_before_naming(line, today=today, named=named)
-        if code != want_code or want_text not in out:
-            failures.append(f"{what}: exit {code}, wanted {want_code} and {want_text!r}:\n{out}")
-        else:
-            print(f"PASS control: {what}")
-    return failures
+    return run_order_cases("control", ())
+
+
+def staged_checks_hold_with_real_pending_lines_check() -> list[str]:
+    """R4-C: the same cases on a base whose real listing also holds two unnamed pending lines, one
+    due today and one at the horizon, give the verdicts they give without them."""
+    horizon = datetime.timedelta(days=gate_module().PENDING_HORIZON_DAYS)
+    base = (pending_line(FOURTH_URI, RUN_DAY), pending_line(FIFTH_URI, RUN_DAY + horizon))
+    return run_order_cases("control with real pending lines", base)
 
 
 # ---- the listing parser and judges, called in process ----
@@ -228,6 +272,9 @@ def order_independence_checks() -> list[str]:
 #: A second and third identifier no tracked file names, for listings that need more than one.
 OTHER_URI = NEW_URI.rsplit("/", 1)[0] + "/listed-only-for-a-parse-check"
 THIRD_URI = NEW_URI.rsplit("/", 1)[0] + "/listed-as-a-negative-vector"
+#: Two more, for the unnamed pending lines a real listing may come to hold.
+FOURTH_URI = NEW_URI.rsplit("/", 1)[0] + "/listed-pending-on-the-last-valid-day"
+FIFTH_URI = NEW_URI.rsplit("/", 1)[0] + "/listed-pending-at-the-horizon"
 #: NEW_URI under the other recognised host.
 ORG_URI = NEW_URI.replace("probityai.github.io", "probityai.org", 1)
 #: The fixed date the in-process cases are judged on.
@@ -523,9 +570,7 @@ def pending_date_limits_checks() -> list[str]:
 
 
 def whole_gate_bad_date() -> str | None:
-    code, out = listed_before_naming(
-        f"{NEW_URI}  # pending until 2026-02-30: x", today="2026-12-01", named=False
-    )
+    code, out = listed_before_naming(f"{NEW_URI}  # pending until 2026-02-30: x", named=False)
     if code != 1 or "is not a calendar date" not in out or "Traceback" in out:
         return f"exit {code}:\n{out}"
     return None
@@ -556,12 +601,12 @@ def pending_horizon_checks() -> list[str]:
     ))
 
 
-def gate_on_listing(repo: Path, today: str, *also: Path) -> tuple[int, str]:
+def gate_on_listing(repo: Path, *also: Path) -> tuple[int, str]:
     """The gate on a staged tree, with the public checkout when the run has one, and ``also``."""
     public = os.environ.get("IDENTIFIER_GATE_ALSO")
     sibling = ("--also", str(ROOT / public)) if public else ()
     extra = [arg for path in also for arg in ("--also", str(path))]
-    return gate(repo, "--today", today, *sibling, *extra)
+    return gate(repo, *sibling, *extra)
 
 
 def pending_named_only_in_also_checkout_check() -> list[str]:
@@ -572,7 +617,8 @@ def pending_named_only_in_also_checkout_check() -> list[str]:
         repo = stage(Path(tmp))
         listing = repo / LISTING
         text = listing.read_text(encoding="utf-8").rstrip("\n")
-        rewrite(listing, f"{text}\n{NEW_URI}{MARKER}\n")
+        yesterday = RUN_DAY - datetime.timedelta(days=1)
+        rewrite(listing, f"{text}\n{pending_line(NEW_URI, yesterday)}\n")
         commit_all(repo)
         other = Path(tmp) / "sibling-checkout"
         other.mkdir()
@@ -583,10 +629,10 @@ def pending_named_only_in_also_checkout_check() -> list[str]:
             ("a pending entry only an --also checkout names passes after its date",
              (other,), 0, "OK: every identifier resolves"),
             ("the same entry without that checkout is refused after its date",
-             (), 1, "was listed as pending until 2026-12-31"),
+             (), 1, f"was listed as pending until {yesterday}"),
         )
         for what, also, want_code, want_text in cases:
-            code, out = gate_on_listing(repo, "2027-01-01", *also)
+            code, out = gate_on_listing(repo, *also)
             if code != want_code or want_text not in out:
                 failures.append(
                     f"{what}: exit {code}, wanted {want_code} and {want_text!r}:\n{out}"
@@ -745,15 +791,18 @@ def live_fetches_only_admitted_https_entries_check() -> list[str]:
         """What live() fetched and refused for ``listing`` (or a parser result forged to hold
         ``file_uri`` as an admitted entry): every name is refused, only admitted URLs fetched."""
         asked: list[str] = []
+
+        def record(url: str) -> int:
+            asked.append(url)
+            return 200
+
         with listings_at(listing, f"{THIRD_URI}\n") as module:
             real = module.read_listings
             if forge:
                 entry = module.Entry(file_uri, Path("served.txt"), 1, None, None, False)
                 module.read_listings = lambda: module.Listings([entry], [], [], False)
             try:
-                got = module.live(
-                    [], fetch=lambda url: asked.append(url) or 200, sleep=lambda _s: None,
-                    built=lambda: built)
+                got = module.live([], fetch=record, sleep=lambda _s: None, built=lambda: built)
             finally:
                 module.read_listings = real
         want = [] if forge else sorted({NEW_URI, THIRD_URI})
@@ -843,7 +892,8 @@ def horizon_never_overflows_check() -> list[str]:
 
 def whole_gate_at_date_max() -> str | None:
     also = os.environ.get("IDENTIFIER_GATE_ALSO")
-    code, out = gate(ROOT, "--today", "9999-12-31", *(("--also", str(ROOT / also)) if also else ()))
+    extra = ("--also", str(ROOT / also)) if also else ()
+    code, out = gate(ROOT, *extra, today=datetime.date.max)
     return None if code in (0, 1) and "Traceback" not in out else f"exit {code}:\n{out}"
 
 
@@ -939,6 +989,7 @@ def main() -> int:
             print("PASS control: a URI under the new host is checked like one under the old host")
 
     failures.extend(order_independence_checks())
+    failures.extend(staged_checks_hold_with_real_pending_lines_check())
     failures.extend(pending_line_grammar_checks())
     failures.extend(pending_marker_spellings_checks())
     failures.extend(pending_marker_whitespace_checks())
