@@ -24,4 +24,4 @@ principal_identity:
     notes: "Each test result is signed by the partner that performed it, and the announcement names the first attestor as Workday's launch partner. Under the registered definition that signer's stake is partner: a commercial partner of the platform that hosts the agents it tests. The announcement calls the record independent; the registry derives the stake from who the relying party knows the signer to be, never from that label."
     divergences:
       - "The announcement publishes no record format, so no member names the signer's party or the parties that build or host the agent; a verifier cannot derive the value from a record and reads it as undetermined until a relying party's own table lists the attestor."
-      - "The first layer of each record, the areas of trust, is defined and kept current by the platform itself, a self stake that the partner's signature over the third layer does not cover."
+      - "The announcement says the first layer of each record, the areas of trust, is defined and kept current by the platform, and that the partner's signed results form the third layer; it does not say who signs the first two layers."
