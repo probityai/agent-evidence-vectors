@@ -13,7 +13,9 @@ This test names them, for every ``[[corpus]]`` row of ``corpora/REGISTRY.toml``:
 * a corpus in ``PYTHON_CHECKERS`` has a branch for it on a code line of
   ``scripts/installed-wheel-replay.sh``, its ``check_vectors.py`` exists, and a step of
   ``.github/workflows/ci.yml`` that can fail the job runs it with a Python interpreter;
-* nothing is registered twice, and no registration names a corpus the registry lacks;
+* nothing is registered twice, and no registration names a corpus the registry lacks, except
+  a ``PYTHON_CHECKERS`` entry that ``PENDING_CORPORA`` below names with the open pull request
+  that adds its corpus; a pending entry whose corpus is now registered is refused as stale;
 * a packaged reader that judges one case file of a corpus (a module that binds ``verify`` and
   whose ``ROOT`` holds a manifest of ``{"id", "path", "files", "expected"}`` entries) is in
   ``CASE_READERS`` of ``tests/test_strict_json_readers.py``, or is named in
@@ -44,7 +46,7 @@ import shlex
 import sys
 import tomllib
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from types import ModuleType
 from typing import NamedTuple
@@ -555,8 +557,58 @@ def row_findings(
     return []
 
 
-def registration_findings(root: Path) -> list[str]:
-    """What each corpus lacks of the places that make something judge it."""
+def _pending_entry_findings(entry: Pending) -> list[str]:
+    """What makes one PENDING_CORPORA record no admission at all."""
+    corpus, pr, reason = entry
+    if not isinstance(corpus, str) or not corpus or surrounded(corpus):
+        return [f"PENDING_CORPORA: {corpus!r} is no corpus id (empty or surrounded by whitespace)"]
+    found = []
+    if isinstance(pr, bool) or not isinstance(pr, int) or pr <= 0:
+        found.append(f"PENDING_CORPORA: {corpus} names {pr!r}, which is no pull request number")
+    if not isinstance(reason, str) or not reason.strip():
+        found.append(f"PENDING_CORPORA: {corpus} gives no reason")
+    return found
+
+
+def pending_findings(
+    pending: Sequence[object], ids: set[str], checkers: set[str]
+) -> tuple[set[str], list[str]]:
+    """The unregistered corpora a well-formed pending entry admits, and what the table gets
+    wrong: a malformed entry, a corpus named twice, a corpus the registry now lists (stale)
+    and a corpus no checker entry names (an exemption nothing uses)."""
+    admitted: set[str] = set()
+    found: list[str] = []
+    names = [entry.corpus for entry in pending if isinstance(entry, Pending)]
+    for entry in pending:
+        if not isinstance(entry, Pending):
+            found.append(f"PENDING_CORPORA: {entry!r} is no Pending record")
+            continue
+        malformed = _pending_entry_findings(entry)
+        found += malformed
+        if malformed:
+            continue
+        if entry.corpus in ids:
+            found.append(
+                f"PENDING_CORPORA names {entry.corpus}, which corpora/REGISTRY.toml now lists: "
+                f"the entry is stale, so delete it (pull request {entry.pr} added the corpus)"
+            )
+        if entry.corpus not in checkers:
+            found.append(
+                f"PENDING_CORPORA names {entry.corpus}, which no PYTHON_CHECKERS entry names"
+            )
+        admitted.add(entry.corpus)
+    found += [
+        f"PENDING_CORPORA names {name} more than once"
+        for name in sorted(set(names))
+        if names.count(name) > 1
+    ]
+    return admitted, found
+
+
+def registration_findings(root: Path, pending: Sequence[object] = ()) -> list[str]:
+    """What each corpus lacks of the places that make something judge it. ``pending`` is the
+    table of checker entries allowed to precede their corpus (PENDING_CORPORA on the real tree,
+    empty for a synthetic one)."""
     rows = corpus_rows(root)
     ids = {row["id"] for row in rows}
     literals = go_literals(root)
@@ -564,6 +616,7 @@ def registration_findings(root: Path) -> list[str]:
     checkers = set(checker_list)
     branches = replay_branches(root)
     steps, scripts = workflow_runs(root)
+    admitted, pending_found = pending_findings(pending, ids, checkers)
     found += scan_findings(len(rows), steps, literals, checker_list)
     found += duplicate_rows(rows)
     found += [
@@ -572,9 +625,11 @@ def registration_findings(root: Path) -> list[str]:
         if checker_list.count(name) > 1
     ]
     found += [
-        f"PYTHON_CHECKERS names {name}, which corpora/REGISTRY.toml does not list"
-        for name in sorted(checkers - ids)
+        f"PYTHON_CHECKERS names {name}, which corpora/REGISTRY.toml does not list and "
+        "PENDING_CORPORA does not name with the open pull request that adds it"
+        for name in sorted(checkers - ids - admitted)
     ]
+    found += pending_found
     for row in rows:
         found += row_findings(root, row, literals, checkers)
         if row["id"] in checkers:
