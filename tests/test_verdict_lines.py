@@ -389,6 +389,9 @@ def test_load_corpus_census_over_every_corpus() -> None:
     assert [n for n, c in loaded.items() if c.line_schema == verdictlines.SCHEMA_ID_V2] == [
         "vectors-x402-payment-binding"]
     assert {"vectors", "vectors-approval-binding", "vectors-uncertain-effect"} <= set(loaded)
-    assert "no expected verdict or decision" in refused["vectors-x402-evidence-join"]
+    # The join suite keeps its named refusal until its own line shape is decided.
+    assert "vectors-x402-evidence-join" not in loaded
+    assert refused["vectors-x402-evidence-join"].endswith("decision 'accepted'")
     assert all(msg.startswith(str(ROOT)) for msg in refused.values())
-    assert len(loaded) + len(refused) > 100
+    # The census measured when the binding corpus gained its v2 shape: a move is a change to read.
+    assert (len(loaded), len(refused)) == (28, 72)
