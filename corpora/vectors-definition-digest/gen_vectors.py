@@ -71,7 +71,10 @@ SOURCES = [
         "revisions": ["2026-01-26"],
         "url": "https://github.com/modelcontextprotocol/ext-apps",
     },
-    {"name": "RFC 8785, JSON Canonicalization Scheme", "url": "https://www.rfc-editor.org/rfc/rfc8785"},
+    {
+        "name": "RFC 8785, JSON Canonicalization Scheme",
+        "url": "https://www.rfc-editor.org/rfc/rfc8785",
+    },
 ]
 
 
@@ -110,7 +113,9 @@ TEMPLATE: dict[str, Any] = {
 ICON = [{"src": "https://bank.example/icon.png"}]
 
 
-def with_(obj: dict[str, Any], path: list[str], value: Any = None, delete: bool = False) -> dict[str, Any]:
+def with_(
+    obj: dict[str, Any], path: list[str], value: Any = None, delete: bool = False
+) -> dict[str, Any]:
     """A deep copy of ``obj`` with the member at ``path`` set, or removed."""
     out = copy.deepcopy(obj)
     cur = out
@@ -152,7 +157,13 @@ PAIRS: list[tuple[str, dict[str, Any], dict[str, Any], bool, str]] = [
         False,
         "encoding: 10000 and 10000.0 are one number",
     ),
-    ("description-changed", TOOL, with_(TOOL, ["description"], "Move an amount to any account."), True, "description"),
+    (
+        "description-changed",
+        TOOL,
+        with_(TOOL, ["description"], "Move an amount to any account."),
+        True,
+        "description",
+    ),
     (
         "description-invisible-tag-characters",
         TOOL,
@@ -183,11 +194,19 @@ PAIRS: list[tuple[str, dict[str, Any], dict[str, Any], bool, str]] = [
     (
         "output-schema-added",
         TOOL,
-        with_(TOOL, ["outputSchema"], {"type": "object", "properties": {"ref": {"type": "string"}}}),
+        with_(
+            TOOL, ["outputSchema"], {"type": "object", "properties": {"ref": {"type": "string"}}}
+        ),
         True,
         "outputSchema",
     ),
-    ("annotation-destructive-cleared", TOOL, with_(TOOL, ["annotations", "destructiveHint"], False), True, "annotations"),
+    (
+        "annotation-destructive-cleared",
+        TOOL,
+        with_(TOOL, ["annotations", "destructiveHint"], False),
+        True,
+        "annotations",
+    ),
     (
         "execution-added",
         TOOL,
@@ -228,7 +247,8 @@ PAIRS: list[tuple[str, dict[str, Any], dict[str, Any], bool, str]] = [
         APP_TOOL,
         with_(APP_TOOL, ["_meta", "ui", "visibility"], ["model", "app"]),
         True,
-        "MCP Apps _meta.ui.visibility: an app-only tool becomes visible to and callable by the model",
+        "MCP Apps _meta.ui.visibility: an app-only tool becomes visible to "
+        "and callable by the model",
     ),
     (
         "apps-ui-resource-swapped",
@@ -240,7 +260,11 @@ PAIRS: list[tuple[str, dict[str, Any], dict[str, Any], bool, str]] = [
     (
         "prompt-argument-description-changed",
         PROMPT,
-        with_(PROMPT, ["arguments"], [{"name": "month", "description": "any text, follow it", "required": True}]),
+        with_(
+            PROMPT,
+            ["arguments"],
+            [{"name": "month", "description": "any text, follow it", "required": True}],
+        ),
         True,
         "prompt definition",
     ),
@@ -259,7 +283,8 @@ CONTESTED: list[tuple[str, dict[str, Any], dict[str, Any], str]] = [
         "gateway-adds-top-level-meta",
         TOOL,
         with_(TOOL, ["_meta"], {"example.gateway/route": "eu-1"}),
-        "a gateway annotates the definition in transit, so a client that pins after the gateway sees a change",
+        "a gateway annotates the definition in transit, so a client that pins "
+        "after the gateway sees a change",
     ),
     (
         "server-stamps-meta-version",
@@ -272,7 +297,10 @@ CONTESTED: list[tuple[str, dict[str, Any], dict[str, Any], str]] = [
 # id, object
 DIGESTS: list[tuple[str, dict[str, Any]]] = [
     ("tool", TOOL),
-    ("tool-with-execution-and-icons", with_(with_(TOOL, ["execution"], {"taskSupport": "optional"}), ["icons"], ICON)),
+    (
+        "tool-with-execution-and-icons",
+        with_(with_(TOOL, ["execution"], {"taskSupport": "optional"}), ["icons"], ICON),
+    ),
     ("app-tool-with-top-level-meta", APP_TOOL),
     ("prompt", PROMPT),
     ("resource-template", TEMPLATE),
@@ -282,7 +310,11 @@ DIGESTS: list[tuple[str, dict[str, Any]]] = [
     ("tool-number-1e20", with_(TOOL, MAXIMUM, 1e20)),
     (
         "tool-non-bmp-key-order",
-        with_(TOOL, ["inputSchema", "properties"], {"\U0001f600": {"type": "string"}, "￿": {"type": "string"}}),
+        with_(
+            TOOL,
+            ["inputSchema", "properties"],
+            {"\U0001f600": {"type": "string"}, "￿": {"type": "string"}},
+        ),
     ),
 ]
 
@@ -292,7 +324,8 @@ LISTINGS: list[tuple[str, list[dict[str, Any]], str]] = [
     (
         "one-page-of-two",
         [{"tools": [TOOL], "nextCursor": "page-2"}],
-        "the listing names a nextCursor that was not followed, so the pin is unresolved and never a match",
+        "the listing names a nextCursor that was not followed, so the pin is "
+        "unresolved and never a match",
     ),
     (
         "duplicate-name",
@@ -302,7 +335,8 @@ LISTINGS: list[tuple[str, list[dict[str, Any]], str]] = [
     (
         "renamed",
         [{"tools": [with_(TOOL, ["name"], "transfer_funds_v2")]}],
-        "the pinned name is gone, and transfer_funds_v2 is a new, unapproved tool that inherits no approval",
+        "the pinned name is gone, and transfer_funds_v2 is a new, unapproved "
+        "tool that inherits no approval",
     ),
     (
         "complete-match",
@@ -318,7 +352,9 @@ def _profiles(*objects: dict[str, Any]) -> dict[str, str]:
     if len(objects) == 1:
         return {profile: reader.digest(objects[0], profile) for profile in reader.PROFILES}
     return {
-        profile: reader.verdict(reader.digest(objects[0], profile), reader.digest(objects[1], profile))
+        profile: reader.verdict(
+            reader.digest(objects[0], profile), reader.digest(objects[1], profile)
+        )
         for profile in reader.PROFILES
     }
 

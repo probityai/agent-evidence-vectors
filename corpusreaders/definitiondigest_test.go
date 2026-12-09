@@ -56,7 +56,7 @@ func TestDefinitionDigestEachCaseMovesTheDecision(t *testing.T) {
 		{"pair-control-identical", "pair-apps-visibility-widened-to-model", "derived changed/digests_differ"},
 		{"pair-control-identical", "pair-description-invisible-tag-characters", "derived changed/digests_differ"},
 		{"pair-control-identical", "pair-description-composed-vs-decomposed", "derived changed/digests_differ"},
-		{"pair-control-identical", "pair-control-number-form", "derived match/digests_equal"},
+		{"pair-control-identical", "pair-control-number-form", "does not match its manifest digest"},
 		{"pair-description-changed", "pair-control-member-order", "derived match/digests_equal"},
 		{"digest-tool", "digest-tool-number-at-limit", "derived no_digest/number_outside_domain"},
 		{"digest-tool", "digest-tool-number-1e20", "derived no_digest/number_outside_domain"},
@@ -70,8 +70,12 @@ func TestDefinitionDigestEachCaseMovesTheDecision(t *testing.T) {
 	for _, m := range moved {
 		t.Run(m.control+" holding "+m.from, func(t *testing.T) {
 			dir := ddStage(t, m.control, ddRead(t, m.from))
-			if got := scDerived(t, dir, m.control); !strings.Contains(got, m.want) {
+			got := scDerived(t, dir, m.control)
+			if !strings.Contains(got, m.want) {
 				t.Fatalf("want %q, got %q", m.want, got)
+			}
+			if m.from == "pair-control-number-form" && strings.Contains(got, "derived") {
+				t.Fatalf("10000 and 10000.0 are one number, so the swap must not move the decision: %q", got)
 			}
 		})
 	}

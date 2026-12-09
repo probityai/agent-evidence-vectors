@@ -296,7 +296,9 @@ def check(
             continue
         path = directory / "case.json"
         try:
-            ran, observed = (True, verify(path, canon)) if command is None else _external(command, path)
+            ran, observed = (
+                (True, verify(path, canon)) if command is None else _external(command, path)
+            )
         except (ValueError, KeyError, TypeError) as exc:
             ran, observed = True, f"case cannot be read: {exc}"
         answered += int(ran)

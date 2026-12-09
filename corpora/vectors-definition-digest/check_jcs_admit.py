@@ -1,6 +1,7 @@
 """Run the definition-digest cases through the jcs-admit canonicalizer.
 
-    python3 corpora/vectors-definition-digest/check_jcs_admit.py --probe "sh interop/mcp-sdks/jcs-admit/run.sh"
+    python3 corpora/vectors-definition-digest/check_jcs_admit.py \\
+        --probe "sh interop/mcp-sdks/jcs-admit/run.sh"
 
 ``--probe`` names a command that reads one JSON document per line on standard input and writes
 one line per input, ``<rfc8785>\\t<ijson>``, where each field is ``OK <base64 canonical bytes>``
@@ -110,7 +111,9 @@ def check(command: list[str], root: Path = ROOT) -> tuple[int, list[str]]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument("--probe", required=True, help="the command that canonicalizes with jcs-admit")
+    parser.add_argument(
+        "--probe", required=True, help="the command that canonicalizes with jcs-admit"
+    )
     args = parser.parse_args(argv)
     try:
         answered, errors = check(shlex.split(args.probe))

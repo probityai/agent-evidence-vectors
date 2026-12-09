@@ -4,7 +4,6 @@ least one case."""
 
 from __future__ import annotations
 
-import base64
 import importlib.util
 import json
 import sys
@@ -38,7 +37,10 @@ ROWS = {row["id"]: row for row in MANIFEST["vectors"]}
 
 
 def _case(case_id: str) -> dict[str, Any]:
-    return json.loads((ROOT / ROWS[case_id]["path"] / "case.json").read_text(encoding="utf-8"))
+    case: dict[str, Any] = json.loads(
+        (ROOT / ROWS[case_id]["path"] / "case.json").read_text(encoding="utf-8")
+    )
+    return case
 
 
 def test_regeneration_is_byte_identical(tmp_path: Path) -> None:
@@ -73,14 +75,21 @@ def test_a_named_verifier_runs_through_the_exit_status_contract(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("PYTHONPATH", str(ROOT.parents[1] / "packaging"))
-    command = [sys.executable, str(ROOT.parents[1] / "packaging/agent_evidence_vectors/definitiondigest.py")]
+    command = [
+        sys.executable,
+        str(ROOT.parents[1] / "packaging/agent_evidence_vectors/definitiondigest.py"),
+    ]
     answered, errors = reader.check(command)
     assert errors == []
     assert answered == len(MANIFEST["vectors"])
     refused = reader.check([sys.executable, "-c", "import sys; print('{}')"])
     assert refused[1] and refused[1][0].endswith("verifier returned no decision (exit 0)")
     wrong_exit = reader.check(
-        [sys.executable, "-c", "import sys; print('{\"decision\":\"match\",\"reason\":\"x\"}'); sys.exit(1)"]
+        [
+            sys.executable,
+            "-c",
+            'import sys; print(\'{"decision":"match","reason":"x"}\'); sys.exit(1)',
+        ]
     )
     assert "disagrees with decision match" in wrong_exit[1][0]
 
@@ -127,14 +136,18 @@ def test_the_unicode_pair_differs_in_code_points_and_not_in_glyphs() -> None:
     assert unicodedata.normalize("NFC", approved) == unicodedata.normalize("NFC", served)
     tag = _case("pair-description-invisible-tag-characters")["served"]["description"]
     assert any(0xE0000 <= ord(char) <= 0xE007F for char in tag)
-    assert not any(char.isprintable() for char in tag[len(_case("pair-control-identical")["approved"]["description"]) :])
+    assert not any(
+        char.isprintable()
+        for char in tag[len(_case("pair-control-identical")["approved"]["description"]) :]
+    )
 
 
 # ---- paths that share no code with the reader
 
 
 def _definitions(case: dict[str, Any]) -> list[dict[str, Any]]:
-    return jcs_admit_path.definitions(case)
+    found: list[dict[str, Any]] = jcs_admit_path.definitions(case)
+    return found
 
 
 def test_the_rfc8785_package_agrees_on_every_digest() -> None:
@@ -153,8 +166,27 @@ def test_the_rfc8785_package_agrees_on_every_digest() -> None:
 
 @pytest.mark.parametrize(
     "number",
-    [0.01, 1e-7, 1e-6, 0.000001234, 123456789.125, 5e-324, 4.35, 0.1 + 0.2, 1.5e-10, 2.5, 1e21, 1e22,
-     123456789012345680000.0, -0.5, -1e-9, 9007199254740991.0, 0.0, -0.0, 10000.0],
+    [
+        0.01,
+        1e-7,
+        1e-6,
+        0.000001234,
+        123456789.125,
+        5e-324,
+        4.35,
+        0.1 + 0.2,
+        1.5e-10,
+        2.5,
+        1e21,
+        1e22,
+        123456789012345680000.0,
+        -0.5,
+        -1e-9,
+        9007199254740991.0,
+        0.0,
+        -0.0,
+        10000.0,
+    ],
 )
 def test_number_text_is_the_ecmascript_form(number: float) -> None:
     assert reader.number_text(number).encode() == rfc8785.dumps([number])[1:-1]
@@ -243,7 +275,9 @@ def _failing(monkeypatch: pytest.MonkeyPatch, **patches: Any) -> set[str]:
     return {error.split(":", 1)[0] for error in errors}
 
 
-def _faulty_preimage(change: Callable[[dict[str, Any]], Any]) -> Callable[[dict[str, Any], str], Any]:
+def _faulty_preimage(
+    change: Callable[[dict[str, Any]], Any],
+) -> Callable[[dict[str, Any], str], Any]:
     original = reader.preimage
 
     def preimage(obj: dict[str, Any], profile: str) -> Any:
@@ -261,9 +295,14 @@ def _faults() -> dict[str, tuple[Callable[[], dict[str, Any]], set[str]]]:
     original_pre = reader.preimage
     return {
         "drops the top-level _meta": (
-            lambda: {"preimage": _faulty_preimage(lambda o: {k: v for k, v in o.items() if k != "_meta"})},
-            {"pair-apps-visibility-widened-to-model", "pair-apps-ui-resource-swapped",
-             "digest-app-tool-with-top-level-meta"},
+            lambda: {
+                "preimage": _faulty_preimage(lambda o: {k: v for k, v in o.items() if k != "_meta"})
+            },
+            {
+                "pair-apps-visibility-widened-to-model",
+                "pair-apps-ui-resource-swapped",
+                "digest-app-tool-with-top-level-meta",
+            },
         ),
         "hashes a six-field list": (
             lambda: {"preimage": _faulty_preimage(lambda o: original_pre(o, "six-field-list"))},
@@ -279,18 +318,28 @@ def _faults() -> dict[str, tuple[Callable[[], dict[str, Any]], set[str]]]:
         ),
         "has no number domain": (
             lambda: {"in_domain": lambda value: True},
-            {"digest-tool-number-at-limit", "digest-tool-number-negative-limit", "digest-tool-number-1e20"},
+            {
+                "digest-tool-number-at-limit",
+                "digest-tool-number-negative-limit",
+                "digest-tool-number-1e20",
+            },
         ),
         "keeps the number literal": (
             lambda: {"number_text": lambda value: json.dumps(value)},
             {"pair-control-number-form"},
         ),
         "normalizes strings to NFC first": (
-            lambda: {"canonical_bytes": lambda v: original_canon(_deep(v, lambda s: unicodedata.normalize("NFC", s)))},
+            lambda: {
+                "canonical_bytes": lambda v: original_canon(
+                    _deep(v, lambda s: unicodedata.normalize("NFC", s))
+                )
+            },
             {"pair-description-composed-vs-decomposed"},
         ),
         "strips invisible TAG characters first": (
-            lambda: {"canonical_bytes": lambda v: original_canon(_deep(v, _without_tag_characters))},
+            lambda: {
+                "canonical_bytes": lambda v: original_canon(_deep(v, _without_tag_characters))
+            },
             {"pair-description-invisible-tag-characters"},
         ),
         "trusts the first page": (
@@ -314,8 +363,15 @@ def test_a_faulty_reader_fails_the_case_that_forces_the_rule(
 
 
 def test_every_listing_decision_is_reachable_and_a_case_names_it() -> None:
-    decisions = {row["expected"]["decision"] for row in MANIFEST["vectors"] if row["kind"] == "listing"}
+    decisions = {
+        row["expected"]["decision"] for row in MANIFEST["vectors"] if row["kind"] == "listing"
+    }
     assert decisions == {"match", "not_established", "absent"}
     assert {row["expected"]["decision"] for row in MANIFEST["vectors"]} >= {
-        "digest", "no_digest", "match", "changed", "not_established", "absent",
+        "digest",
+        "no_digest",
+        "match",
+        "changed",
+        "not_established",
+        "absent",
     }
