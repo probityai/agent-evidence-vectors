@@ -393,4 +393,5 @@ def test_load_corpus_census_over_every_corpus() -> None:
     assert "vectors-x402-evidence-join" not in loaded
     assert refused["vectors-x402-evidence-join"].endswith("decision 'accepted'")
     assert all(msg.startswith(str(ROOT)) for msg in refused.values())
-    assert len(loaded) + len(refused) > 100
+    # The census measured when the binding corpus gained its v2 shape: a move is a change to read.
+    assert (len(loaded), len(refused)) == (28, 72)
