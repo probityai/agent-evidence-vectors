@@ -26,8 +26,19 @@ It prints `answered N of N cases`. Add `--verifier "/path/to/verifier"` to judge
 | Kind | Issue | What the record holds | Rules, in order |
 | --- | --- | --- | --- |
 | `accountability-pair` | 8 | the decision made before settlement and the record written after it, each with a digest over its own bytes | `record_digest_mismatch`, `attestation_not_shared`, `status_read_after_transaction`, `decision_field_missing` |
-| `authority-at-transaction` | 13 | an order, the chain from business to person to agent, the status evidence kept for it, the keys that signed the chain and the person's employment | `status_read_after_transaction`, the `authority-at-dispatch/v1` checks, `authorizer_left_before_transaction`, `chain_root_not_business`, `key_not_valid_at_signing`, `key_history_absent`, `chain_link_validity_missing` |
-| `demonstration` | 25 | the claims an action relied on, who asserted and who corroborated each, a completeness claim over a range, and the accountable party | `status_read_after_transaction`, `completeness_committed_by_party`, `binding_basis_unmarked`, `identity_claim_issuer_signed_only`, `completeness_commitment_absent`, `legal_identity_unresolved` |
+| `authority-at-transaction` | 13 | an order, the chain from business to person to agent, the status evidence kept for it, the keys that signed the chain and the person's employment | `status_read_after_transaction`, the `authority-at-dispatch/v1` checks, `authorizer_left_before_transaction`, `chain_root_not_business`, `key_not_valid_at_signing`, `employment_record_absent`, `key_history_absent`, `chain_link_validity_missing` |
+| `demonstration` | 25 | the claims an action relied on, who asserted and who corroborated each, a completeness claim over a range, and the accountable party | `status_read_after_transaction`, `completeness_committed_by_party`, `binding_basis_unmarked`, `claim_time_missing`, `identity_claim_issuer_signed_only`, `completeness_commitment_absent`, `legal_identity_unresolved` |
+
+In every kind the rejected rules come before the indeterminate ones, so deleting a field never turns a contradiction into an absence.
+
+## How the bytes are read
+
+The Python reader and the Go reader (`corpusreaders/x402identityusecases.go`) read a member the same way, and `tests/perturbations.json` holds the records, with their verdicts, that both are tested on.
+
+- **A member is a verdict, never an error.** A `case.json`, or an order's `authority.json`, that is absent, is not UTF-8, does not parse strictly (a repeated member, a number outside the I-JSON range, a lone surrogate, nesting deeper than 64) or is not an object is `rejected` with `record_unreadable`. So is an `authority.json` the two authority-at-dispatch readers could read differently: a member name that is not ASCII or that equals one they read but for case, a member of the wrong type, an empty delegation or one with an element that is not an object, a time with a fractional part, or a payload file outside the member. `record_unreadable` is outside the rule list: no member carries it.
+- **One time grammar.** A time is `YYYY-MM-DDTHH:MM:SS`, an optional fraction, and `Z` or a `+hh:mm` or `-hh:mm` offset, upper-case only, with the calendar checked. Times compare as instants, so `09:00:00-05:00` equals `14:00:00Z`. Any other spelling is unreadable and is never read as "not after": an unreadable decision, check or link time is absent (indeterminate), an unreadable departure or key-window time refuses (rejected), and an unreadable claim or transaction time is `claim_time_missing`. A status read at the transaction instant is not after it; an employment that ended at that instant had ended; a key is valid from `validFrom` up to, not including, `validUntil`.
+- **Party identifiers** compare after surrounding white space (the Unicode White_Space set) is removed and ASCII letters are lower-cased; a blank or non-string identifier names no party. The chain prefixes `business:`, `person:` and `agent:` compare exactly.
+- **`completeness.claimed`** is claimed unless it is absent or JSON `false`.
 
 A case of the second kind carries two more files: `authority.json`, a record of the `authority-at-dispatch/v1` corpus, and `dispatched.bin`, the bytes the agent dispatched. Revocation, expiry, freshness of the evidence, a later hop that claims more than it was given and a changed order are decided by that reader, which this one calls rather than repeats. What it adds is the time the evidence was read.
 
@@ -40,7 +51,7 @@ Issues 13 and 25 both turn on the time at which authority was read: the first as
 - **Independence is not a signature.** A claim corroborated only by the party that issued it is `indeterminate` (`identity_claim_issuer_signed_only`): it is evidence of what that party says. A signature is never checked here; a corroborator is named or absent.
 - **Completeness comes from a party other than the ones whose omissions it would reveal.** A record that claims completeness over a range and names a party to those transactions as the committer is `rejected`; a claim with no committer is `indeterminate`. A record that claims order only, and says so, is accepted, because it claims no more than a party can show.
 - **A legal identity is verified or declared, and the record says which.** An accountable party that is only a key resolves to nothing (`legal_identity_unresolved`); a named identity with no marked basis is `rejected` (`binding_basis_unmarked`).
-- **Missing is not clean.** A decision with no revocation state, a link with no verification time and a key with no history are `indeterminate`, never accepted.
+- **Missing is not clean.** A decision with no revocation state, a link with no verification time, a key or a chain hop with no signing history, an order with no employment record of the chain's person, a claim with no time of observation (or no claims at all) and a completeness claim with no committer or no list of parties are `indeterminate`, never accepted.
 
 ## Cases
 
@@ -65,6 +76,7 @@ Issues 13 and 25 both turn on the time at which authority was read: the first as
 | `order-agent-scope-exceeds-person` | 13 | rejected, `scope_amplified` | issue | The attestation should show the chain of authority: business to authorized person to agent |
 | `order-bytes-differ-from-approval` | 13 | rejected, `dispatch_not_approved` | issue | The merchant needs to prove that the agent had valid authority when the order was placed. |
 | `order-signing-key-expired-before-signing` | 13 | rejected, `key_not_valid_at_signing` | issue | The evidence should still be verifiable after the transactions, even if keys change or the employee leaves the company |
+| `order-employment-record-absent` | 13 | indeterminate, `employment_record_absent` | issue | The evidence should still be verifiable after the transactions, even if keys change or the employee leaves the company |
 | `order-key-history-absent` | 13 | indeterminate, `key_history_absent` | issue | The evidence should still be verifiable after the transactions, even if keys change or the employee leaves the company |
 | `order-link-verification-absent` | 13 | indeterminate, `chain_link_validity_missing` | issue | Each component and link in the chain should show when it was verified and how long it was valid |
 | `demonstration-independent-and-complete` | 25 | accepted, `demonstration_holds` | issue | which requires the sequence to be committed by something other than the party whose omissions it would reveal |
@@ -72,6 +84,7 @@ Issues 13 and 25 both turn on the time at which authority was read: the first as
 | `demonstration-completeness-by-counterparty` | 25 | rejected, `completeness_committed_by_party` | thread comment | a sequence kept or attested only by parties to the transactions it covers evidences their order, not that no record was omitted |
 | `demonstration-binding-unmarked` | 25 | rejected, `binding_basis_unmarked` | thread comment | the record should mark which hop is verified and which is declared |
 | `demonstration-state-read-after-transaction` | 25 | rejected, `status_read_after_transaction` | issue | the identity and mandate claims the action relied on were what they were *at the time* |
+| `demonstration-claim-time-absent` | 25 | indeterminate, `claim_time_missing` | issue | the identity and mandate claims the action relied on were what they were *at the time* |
 | `demonstration-issuer-signed-only` | 25 | indeterminate, `identity_claim_issuer_signed_only` | issue | Where a record's identity or authority fields rest only on the issuer's signature, an evaluator MUST NOT treat them as an independent finding |
 | `demonstration-completeness-uncommitted` | 25 | indeterminate, `completeness_commitment_absent` | issue | which requires the sequence to be committed by something other than the party whose omissions it would reveal |
 | `demonstration-legal-identity-key-only` | 25 | indeterminate, `legal_identity_unresolved` | issue | The record must make rotation cost a legal identity, not a keypair |
