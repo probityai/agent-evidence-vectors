@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -479,15 +480,6 @@ def verdict(got: list[str], refuse: str | None) -> str | None:
     return None if any(refuse in f for f in got) else f"wanted a refusal holding {refuse!r}: {got}"
 
 
-def default_clock_is_utc() -> str | None:
-    module = gate_module()
-    for judge in (module.stale_listings, module.judge_listings):
-        if inspect.signature(judge).parameters["clock"].default is not module.utc_now:
-            return f"{judge.__name__} does not default to the UTC clock"
-    offset = module.utc_now().utcoffset()
-    return None if offset == datetime.timedelta(0) else f"utc_now has offset {offset}"
-
-
 def pending_date_limits_checks() -> list[str]:
     """U3: a date is a calendar date, refused by name otherwise; a pending entry passes on its
     date and is refused the day after, by the UTC date when no date is given."""
@@ -501,7 +493,7 @@ def pending_date_limits_checks() -> list[str]:
          refused(calendar)),
         ("year 0 is refused by name", f"{NEW_URI}  # pending until 0000-01-01: x",
          refused(calendar)),
-        ("29 February of a leap year is a date", f"{NEW_URI}  # pending until 2028-02-29: x",
+        ("the leap day of a leap year is a date", f"{NEW_URI}  # pending until 2028-02-29: x",
          accepted("2028-02-29", "x")),
     ))
     line, past = f"{NEW_URI}{MARKER}", "was listed as pending until 2026-12-31"
@@ -520,8 +512,6 @@ def pending_date_limits_checks() -> list[str]:
          lambda: verdict(stale_on(line, None, at(2026, 12, 31, 19, 30, hours=-5)), past)),
         ("at 04:30 the next day five hours east of UTC (23:30 UTC on its date) it passes",
          lambda: verdict(stale_on(line, None, at(2027, 1, 1, 4, 30, hours=5)), None)),
-        ("with no date given the judges hold a pending line to the UTC clock",
-         default_clock_is_utc),
         ("a non-calendar date on a named entry is refused",
          lambda: verdict(
              judge_text(f"{NEW_URI}  # pending until 2026-02-30: x\n", named=(NEW_URI,)),
@@ -722,6 +712,140 @@ def hermetic_and_live_read_one_listing_parse_check() -> list[str]:
     ))
 
 
+def invisible_sibling_reference_checks() -> list[str]:
+    """R2-A: a sibling reference is printable ASCII; an invisible or control-only one is empty."""
+    mark, bad = f"{NEW_URI}  # pending until 2026-12-31: ", refused("malformed pending marker")
+    return table((
+        ("a sibling of one no-break space is refused", f"{mark} ", bad),
+        ("a sibling of one zero-width space is refused", f"{mark}​", bad),
+        ("a sibling of one line separator is refused", f"{mark} ", bad),
+        ("a sibling holding a line separator is refused", f"{mark}x y", bad),
+        ("a sibling that starts with a no-break space is refused", f"{mark} x", bad),
+        ("a sibling of one control character is refused", f"{mark}\x01", bad),
+        ("a sibling of one accented letter is refused", f"{mark}é", bad),
+        ("a carriage return left by two before the line feed is refused", f"{mark}x\r\r", bad),
+        ("trailing spaces are not part of the sibling",
+         f"{mark}x y  ", accepted("2026-12-31", "x y")),
+        ("a sibling of printable ASCII is read whole",
+         f"{mark}#12 a~", accepted("2026-12-31", "#12 a~")),
+    ))
+
+
+def live_fetches_only_admitted_https_entries_check() -> list[str]:
+    """R2-B: live() fetches an entry the parser admitted, and only an https URL under a recognised
+    host; anything else is named, never fetched and never a traceback."""
+    http_uri, file_uri = NEW_URI.replace("https", "http", 1), "file:///etc/hostname"
+    userinfo = NEW_URI.replace("probityai.github.io", "probityai.github.io@evil.test", 1)
+    bad_lines = (f"{OTHER_URI}  # Pending until 2026-12-31: x", ORG_URI, http_uri, file_uri)
+    stray = {http_uri, file_uri, "https://example.org/predicate/v1/x", userinfo}
+
+    def case(
+        listing: str, built: set[str], names: tuple[str, ...], forge: bool = False
+    ) -> str | None:
+        """What live() fetched and refused for ``listing`` (or a parser result forged to hold
+        ``file_uri`` as an admitted entry): every name is refused, only admitted URLs fetched."""
+        asked: list[str] = []
+        with listings_at(listing, f"{THIRD_URI}\n") as module:
+            real = module.read_listings
+            if forge:
+                entry = module.Entry(file_uri, Path("served.txt"), 1, None, None, False)
+                module.read_listings = lambda: module.Listings([entry], [], [], False)
+            try:
+                got = module.live(
+                    [], fetch=lambda url: asked.append(url) or 200, sleep=lambda _s: None,
+                    built=lambda: built)
+            finally:
+                module.read_listings = real
+        want = [] if forge else sorted({NEW_URI, THIRD_URI})
+        if sorted(asked) != want or not all(any(n in f for f in got) for n in names):
+            return f"fetched {sorted(asked)}, refused {got}"
+        return None
+
+    lines = tuple(f"served.txt:{n}" for n in range(2, 2 + len(bad_lines)))
+    return checks((
+        ("a refused listing line is named and never fetched",
+         lambda: case("\n".join((NEW_URI, *bad_lines)) + "\n", set(), lines)),
+        ("a built page off https or off the recognised hosts is named, not fetched",
+         lambda: case(f"{NEW_URI}\n", stray, tuple(stray))),
+        ("an admitted listing entry off https is named, not fetched",
+         lambda: case("", set(), (file_uri,), forge=True)),
+    ))
+
+
+@contextmanager
+def runner_zone(name: str) -> Iterator[None]:
+    """The process clock zone set to ``name`` and put back: a later check starts gate processes."""
+    saved = os.environ.get("TZ")
+    os.environ["TZ"] = name
+    time.tzset()
+    try:
+        yield
+    finally:
+        if saved is None:
+            del os.environ["TZ"]
+        else:
+            os.environ["TZ"] = saved
+        time.tzset()
+
+
+def default_clock_is_utc_in_any_zone_check() -> list[str]:
+    """R2-C: the default clock is UTC whatever the runner's zone: an aware UTC time, and the
+    pending date held to the UTC date."""
+    module = gate_module()
+    failures = []
+    for judge in (module.stale_listings, module.judge_listings):
+        if inspect.signature(judge).parameters["clock"].default is not module.utc_now:
+            failures.append(f"{judge.__name__} does not default to the UTC clock")
+    past, utc = "was listed as pending until", datetime.UTC
+
+    def due(day: datetime.date) -> str:
+        return f"{NEW_URI}  # pending until {day}: x"
+
+    for zone in ("Pacific/Kiritimati", "Pacific/Pago_Pago", "UTC"):
+        with runner_zone(zone):
+            for _ in range(2):  # a second pass when the UTC date turned over during the first
+                today = datetime.datetime.now(utc).date()
+                now = module.utc_now()
+                problems = [
+                    verdict(stale_on(due(today), None), None),
+                    verdict(stale_on(due(today - datetime.timedelta(days=1)), None), past),
+                ]
+                if today == datetime.datetime.now(utc).date():
+                    break
+        if now.tzinfo != utc or abs(now - datetime.datetime.now(utc)) > datetime.timedelta(1):
+            problems.append(f"utc_now gave {now!r}")
+        failures += [f"in zone {zone}: {p}" for p in problems if p]
+        if not any(problems):
+            print(f"PASS control: the default clock is UTC with the runner zone set to {zone}")
+    return failures
+
+
+def horizon_never_overflows_check() -> list[str]:
+    """R2-D: today plus the horizon is capped at date.max, so a --today near it judges."""
+    top, back = datetime.date.max, datetime.timedelta
+
+    def until(day: datetime.date) -> str:
+        return f"{NEW_URI}  # pending until {day}: x\n"
+
+    return checks((
+        ("a --today of the last date judges a stale entry",
+         lambda: verdict(judge_text(f"{NEW_URI}\n", today=top), "no tracked file names it")),
+        ("a pending date of the last date passes on the last date",
+         lambda: verdict(judge_text(until(top), today=top), None)),
+        ("the cap does not wrap: the last date passes at the horizon",
+         lambda: verdict(judge_text(until(top), today=top - back(60)), None)),
+        ("the cap does not wrap: the last date is refused past the horizon",
+         lambda: verdict(judge_text(until(top), today=top - back(61)), "more than 60 days after")),
+        ("the whole gate with --today 9999-12-31 prints no traceback", whole_gate_at_date_max),
+    ))
+
+
+def whole_gate_at_date_max() -> str | None:
+    also = os.environ.get("IDENTIFIER_GATE_ALSO")
+    code, out = gate(ROOT, "--today", "9999-12-31", *(("--also", str(ROOT / also)) if also else ()))
+    return None if code == 0 and "Traceback" not in out else f"exit {code}:\n{out}"
+
+
 def committed_tree_passes_check() -> list[str]:
     """The census: the committed tree, with the public checkout when the run has one, passes."""
     failures = []
@@ -823,6 +947,10 @@ def main() -> int:
     failures.extend(pending_named_only_in_also_checkout_check())
     failures.extend(missing_or_undecodable_listing_is_named_check())
     failures.extend(hermetic_and_live_read_one_listing_parse_check())
+    failures.extend(invisible_sibling_reference_checks())
+    failures.extend(live_fetches_only_admitted_https_entries_check())
+    failures.extend(default_clock_is_utc_in_any_zone_check())
+    failures.extend(horizon_never_overflows_check())
     failures.extend(in_process_checks())
 
     for failure in failures:
