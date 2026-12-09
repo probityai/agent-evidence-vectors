@@ -2046,6 +2046,8 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-oasf-record/tests -q
       - name: delegation-chain cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-delegation-chain/tests -q
+      - name: identity-assurance cases regenerate, force every check and refuse a skipped level
+        run: uv run --extra dev pytest corpora/vectors-identity-assurance/tests -q
       - name: the delegation-chain corpus is judged by its own checker
         run: uv run --extra generators python corpora/vectors-delegation-chain/check_vectors.py
       - name: badge-vc-verify cases regenerate and force every check
