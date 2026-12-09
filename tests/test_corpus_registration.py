@@ -47,6 +47,7 @@ import uuid
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import ModuleType
+from typing import NamedTuple
 
 import pytest
 
@@ -68,6 +69,42 @@ STRICT_JSON_NOT_YET: frozenset[str] = frozenset({"agentidentity"})
 #: The debt as it stood when the list was written. STRICT_JSON_NOT_YET may only lose names:
 #: a new case reader goes into CASE_READERS, never here.
 STRICT_JSON_DEBT_CEILING: frozenset[str] = frozenset({"agentidentity"})
+
+
+class Pending(NamedTuple):
+    """A ``PYTHON_CHECKERS`` entry that main holds before the corpus it names is registered."""
+
+    corpus: str
+    #: The open pull request that adds the corpus to ``corpora/REGISTRY.toml``.
+    pr: int
+    reason: str
+
+
+#: Checker entries for corpora the registry does not list yet, each with the open pull request
+#: that adds the corpus and why the checker landed first. An unregistered checker entry this
+#: table does not name is refused. An entry whose corpus the registry now lists is refused as
+#: stale, so the pull request that adds a corpus deletes its line here and the table only
+#: shrinks. A tuple, not a dict, so a corpus written twice is seen and refused.
+PENDING_CORPORA: tuple[Pending, ...] = (
+    Pending(
+        "vectors-holder-bound-credential",
+        934,
+        "the intake checker landed in PYTHON_CHECKERS with the count gate fix (#900) "
+        "before the pull request that adds the corpus",
+    ),
+    Pending(
+        "vectors-destination-narrowed-exchange",
+        935,
+        "the intake checker landed in PYTHON_CHECKERS with the count gate fix (#900) "
+        "before the pull request that adds the corpus",
+    ),
+    Pending(
+        "vectors-identity-assurance",
+        937,
+        "the intake checker landed in PYTHON_CHECKERS with the count gate fix (#900) "
+        "before the pull request that adds the corpus",
+    ),
+)
 
 
 class SourceError(AssertionError):
@@ -702,7 +739,7 @@ def listed_findings(listed: list[str]) -> list[str]:
 
 
 def test_every_registered_corpus_is_judged_where_it_must_be() -> None:
-    assert registration_findings(REPO) == []
+    assert registration_findings(REPO, PENDING_CORPORA) == []
 
 
 def test_every_packaged_case_reader_is_in_the_strict_json_list() -> None:
@@ -797,6 +834,92 @@ def test_a_stale_checker_or_branch_names_a_corpus_the_registry_lacks(tmp_path: P
     found = registration_findings(tmp_path)
     assert any("vectors-gone" in f for f in found)
     assert any("vectors-old" in f for f in found)
+
+
+# R2-A: a checker entry may name a corpus the registry lacks only while the table names the open
+# pull request that adds it. The tree holds the complete corpus vectors-new and a checker entry
+# for vectors-coming, which no registry row lists.
+COMING = "vectors-coming"
+WHY = "the checker landed before the corpus"
+ADMITTED = "PYTHON_CHECKERS names vectors-coming, which corpora/REGISTRY.toml does not list"
+
+
+@pytest.mark.parametrize(
+    "pending,replay,needle",
+    [
+        ((Pending(COMING, 7, WHY),), BRANCH, None),
+        ((), BRANCH, ADMITTED),
+        ((Pending("vectors-Coming", 7, WHY),), BRANCH, ADMITTED),
+        ((Pending(" vectors-coming", 7, WHY),), BRANCH, ADMITTED),
+        ((Pending("vectors-coming\t", 7, WHY),), BRANCH, ADMITTED),
+        ((Pending(COMING, 0, WHY),), BRANCH, "is no pull request number"),
+        ((Pending(COMING, -934, WHY),), BRANCH, "is no pull request number"),
+        ((Pending(COMING, True, WHY),), BRANCH, "is no pull request number"),
+        ((Pending(COMING, "934", WHY),), BRANCH, "is no pull request number"),  # type: ignore[arg-type]
+        ((Pending(COMING, 7, ""),), BRANCH, "gives no reason"),
+        ((Pending(COMING, 7, " \t"),), BRANCH, "gives no reason"),
+        ((Pending(COMING, 7, WHY), Pending(COMING, 8, WHY)), BRANCH, "more than once"),
+        (((COMING, 7, WHY),), BRANCH, "is no Pending record"),
+        ((Pending(COMING, 7, WHY), Pending("vectors-unused", 7, WHY)), BRANCH,
+         "vectors-unused, which no PYTHON_CHECKERS entry names"),
+        ((Pending(COMING, 7, WHY),),
+         BRANCH + 'if [ "$corpus" = vectors-coming ]; then :; fi\n',
+         "branches on vectors-coming, which is no registered corpus"),
+    ],
+)
+def test_a_checker_for_an_unregistered_corpus_must_be_named_pending_with_its_pr(
+    tmp_path: Path, pending: tuple[Pending, ...], replay: str, needle: str | None
+) -> None:
+    make_tree(tmp_path, go="", checkers=f"NEW, {COMING!r}", replay=replay, ci=STEP,
+              with_script=True)
+    found = registration_findings(tmp_path, pending)
+    if needle is None:
+        assert found == []
+    else:
+        assert any(needle in f for f in found), found
+
+
+# R2-A: once the registry lists the corpus, its pending entry is stale and is refused, so the
+# pull request that adds the corpus also deletes the entry.
+@pytest.mark.parametrize(
+    "go,checkers,needles",
+    [
+        ("", "NEW,", ["vectors-new, which corpora/REGISTRY.toml now lists"]),
+        (GO_READER, "", ["vectors-new, which corpora/REGISTRY.toml now lists",
+                         "vectors-new, which no PYTHON_CHECKERS entry names"]),
+    ],
+)
+def test_a_pending_entry_whose_corpus_is_registered_is_refused(
+    tmp_path: Path, go: str, checkers: str, needles: list[str]
+) -> None:
+    make_tree(tmp_path, go=go, checkers=checkers, replay=BRANCH if checkers else "", ci=STEP,
+              with_script=True)
+    assert registration_findings(tmp_path) == []
+    found = registration_findings(tmp_path, (Pending("vectors-new", 7, WHY),))
+    for needle in needles:
+        assert any(needle in f for f in found), found
+
+
+# R2-B: a corpus a Python checker judges needs its installed-wheel replay branch even when a Go
+# reader judges it too, because the replay proves the shipped Python reader.
+@pytest.mark.parametrize(
+    "checkers,replay,branched",
+    [
+        ("NEW,", "", False),
+        ("NEW,", '# if [ "$corpus" = vectors-new ]; then :; fi\n', False),
+        ("NEW,", BRANCH, True),
+        ("", "", True),
+    ],
+)
+def test_a_python_checked_corpus_also_judged_by_go_still_needs_its_replay_branch(
+    tmp_path: Path, checkers: str, replay: str, branched: bool
+) -> None:
+    make_tree(tmp_path, go=GO_READER, checkers=checkers, replay=replay, ci=STEP,
+              with_script=True)
+    found = registration_findings(tmp_path)
+    assert not any("judged by nothing" in f for f in found), found
+    missing = [f for f in found if "has no branch" in f]
+    assert (missing == []) is branched, missing
 
 
 # R2: a suite counts only as a whole Go string literal outside comments.
