@@ -33,3 +33,9 @@ scripts/fixtures/** -text
 docs/status/reference-coverage.json derived
 assets/badges/reference-coverage.svg derived
 assets/status/reference/** derived
+# The x402 payment binding corpus files gen_vectors.py writes: every case, the manifest, the index and the
+# profile map are functions of that one file, so a change to them is read through the generator.
+corpora/vectors-x402-payment-binding/cases/** pr-bloat=generated
+corpora/vectors-x402-payment-binding/MANIFEST.json pr-bloat=generated
+corpora/vectors-x402-payment-binding/INDEX.md pr-bloat=generated
+corpora/vectors-x402-payment-binding/profile.json pr-bloat=generated
