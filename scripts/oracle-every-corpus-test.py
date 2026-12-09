@@ -57,6 +57,7 @@ RUNS_A_VERIFIER = (
     "vectors-completion-confirmation",
     "vectors-authority-at-dispatch",
     "vectors-card-mandate",
+    "vectors-definition-digest",
     "vectors-aggregate-accounting",
     "vectors-budget-lineage",
     "vectors-principal-binding",

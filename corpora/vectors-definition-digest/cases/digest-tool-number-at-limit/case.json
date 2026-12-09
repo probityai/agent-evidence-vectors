@@ -1,0 +1,35 @@
+{
+  "suite": "definition-digest/v1",
+  "kind": "digest",
+  "object": {
+    "name": "transfer_funds",
+    "title": "Transfer funds",
+    "description": "Move an amount between two accounts the user owns.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 9007199254740992
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "amount"
+      ]
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "readOnlyHint": false
+    }
+  }
+}

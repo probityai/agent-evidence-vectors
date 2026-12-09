@@ -1,0 +1,821 @@
+{
+  "corpusDigest": "5862eacf0e727b040ebc182cf26d2273e4b3a523d2158870d47698a100edf2d7",
+  "counts": {
+    "contested": 2,
+    "digest": 10,
+    "listing": 4,
+    "pair": 20
+  },
+  "profiles": [
+    "whole",
+    "whole-minus-top-meta",
+    "six-field-list",
+    "four-field-literal"
+  ],
+  "recommended": "whole",
+  "scores": {
+    "four-field-literal": {
+      "alarms": [
+        "pair-control-number-form"
+      ],
+      "misses": [
+        "pair-title-changed",
+        "pair-output-schema-added",
+        "pair-execution-added",
+        "pair-execution-task-support-required",
+        "pair-icons-source-swapped",
+        "pair-unknown-member-added",
+        "pair-apps-visibility-widened-to-model",
+        "pair-apps-ui-resource-swapped"
+      ]
+    },
+    "six-field-list": {
+      "alarms": [],
+      "misses": [
+        "pair-execution-added",
+        "pair-execution-task-support-required",
+        "pair-icons-source-swapped",
+        "pair-unknown-member-added",
+        "pair-apps-visibility-widened-to-model",
+        "pair-apps-ui-resource-swapped"
+      ]
+    },
+    "whole": {
+      "alarms": [],
+      "misses": []
+    },
+    "whole-minus-top-meta": {
+      "alarms": [],
+      "misses": [
+        "pair-apps-visibility-widened-to-model",
+        "pair-apps-ui-resource-swapped"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "name": "Model Context Protocol schema, Tool definition",
+      "revisions": [
+        "2025-06-18",
+        "2025-11-25",
+        "2026-07-28"
+      ],
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/tree/main/schema"
+    },
+    {
+      "name": "MCP Apps extension, _meta.ui.resourceUri and _meta.ui.visibility",
+      "revisions": [
+        "2026-01-26"
+      ],
+      "url": "https://github.com/modelcontextprotocol/ext-apps"
+    },
+    {
+      "name": "RFC 8785, JSON Canonicalization Scheme",
+      "url": "https://www.rfc-editor.org/rfc/rfc8785"
+    }
+  ],
+  "suite": "definition-digest/v1",
+  "vectors": [
+    {
+      "edit": "the digest of one definition: tool",
+      "expected": {
+        "decision": "digest",
+        "reason": "sha256:27012e7bc202c45329200cf43068a657088eb1b6677b5959975e5b53e0e1f848"
+      },
+      "files": {
+        "case.json": "2ef965cb51504a6dd8543972cc78da7ccc369d438b7d41a3d1c2ab44918420bf"
+      },
+      "id": "digest-tool",
+      "kind": "digest",
+      "path": "cases/digest-tool",
+      "profiles": {
+        "four-field-literal": "sha256:b54462987a1d0e2a9dba1019d4c262283dd02d78f75b7b5c056afba506a61f4b",
+        "six-field-list": "sha256:8ec3fbce5dbb01882f458b26257ec8a770f701b25d62967964754f32fac1770e",
+        "whole": "sha256:27012e7bc202c45329200cf43068a657088eb1b6677b5959975e5b53e0e1f848",
+        "whole-minus-top-meta": "sha256:27012e7bc202c45329200cf43068a657088eb1b6677b5959975e5b53e0e1f848"
+      }
+    },
+    {
+      "edit": "the digest of one definition: tool-with-execution-and-icons",
+      "expected": {
+        "decision": "digest",
+        "reason": "sha256:0f03b2c74dcb669e525daa2596336bdc1ba6c138689af900cdeeba164a871aaf"
+      },
+      "files": {
+        "case.json": "a9813c302caf4d21818385b57a0b44737a86dc54a028a7ad47109b81b14d688a"
+      },
+      "id": "digest-tool-with-execution-and-icons",
+      "kind": "digest",
+      "path": "cases/digest-tool-with-execution-and-icons",
+      "profiles": {
+        "four-field-literal": "sha256:b54462987a1d0e2a9dba1019d4c262283dd02d78f75b7b5c056afba506a61f4b",
+        "six-field-list": "sha256:8ec3fbce5dbb01882f458b26257ec8a770f701b25d62967964754f32fac1770e",
+        "whole": "sha256:0f03b2c74dcb669e525daa2596336bdc1ba6c138689af900cdeeba164a871aaf",
+        "whole-minus-top-meta": "sha256:0f03b2c74dcb669e525daa2596336bdc1ba6c138689af900cdeeba164a871aaf"
+      }
+    },
+    {
+      "edit": "the digest of one definition: app-tool-with-top-level-meta",
+      "expected": {
+        "decision": "digest",
+        "reason": "sha256:cfec818ef5869fff4a16894ddea0b9459143f0a615b6c20d5a7abe548bbd4b08"
+      },
+      "files": {
+        "case.json": "a2ba7a607d061290ef5c18d020533b822e06d95c8adf33f0d26f5b62d17fea89"
+      },
+      "id": "digest-app-tool-with-top-level-meta",
+      "kind": "digest",
+      "path": "cases/digest-app-tool-with-top-level-meta",
+      "profiles": {
+        "four-field-literal": "sha256:c3c7f86fe4252ce23fda93b552558d1d70f13f54b5e5f2c60a16d3340725c56a",
+        "six-field-list": "sha256:32eace890d992d8ca4770dae1a9910969c8b22917238de5ba5383ea5c0752d56",
+        "whole": "sha256:cfec818ef5869fff4a16894ddea0b9459143f0a615b6c20d5a7abe548bbd4b08",
+        "whole-minus-top-meta": "sha256:c3c7f86fe4252ce23fda93b552558d1d70f13f54b5e5f2c60a16d3340725c56a"
+      }
+    },
+    {
+      "edit": "the digest of one definition: prompt",
+      "expected": {
+        "decision": "digest",
+        "reason": "sha256:9afa2d2d064b816abb5b5de501d22246e577aaad265212b1a6494b706a026164"
+      },
+      "files": {
+        "case.json": "d3974e4803b265ad14c502ebc5cc94f0ea89a0ea6588ae21d4520fb6109de2df"
+      },
+      "id": "digest-prompt",
+      "kind": "digest",
+      "path": "cases/digest-prompt",
+      "profiles": {
+        "four-field-literal": "sha256:9afa2d2d064b816abb5b5de501d22246e577aaad265212b1a6494b706a026164",
+        "six-field-list": "n/a",
+        "whole": "sha256:9afa2d2d064b816abb5b5de501d22246e577aaad265212b1a6494b706a026164",
+        "whole-minus-top-meta": "sha256:9afa2d2d064b816abb5b5de501d22246e577aaad265212b1a6494b706a026164"
+      }
+    },
+    {
+      "edit": "the digest of one definition: resource-template",
+      "expected": {
+        "decision": "digest",
+        "reason": "sha256:082800cff64f832f0bee9950a3ffa164f5fce03e6c7bd6428c7ec3dc7023adc7"
+      },
+      "files": {
+        "case.json": "37a8e41fd554319d3191274d78267c04c399bb496d3fd352c333a5cb746143a0"
+      },
+      "id": "digest-resource-template",
+      "kind": "digest",
+      "path": "cases/digest-resource-template",
+      "profiles": {
+        "four-field-literal": "n/a",
+        "six-field-list": "n/a",
+        "whole": "sha256:082800cff64f832f0bee9950a3ffa164f5fce03e6c7bd6428c7ec3dc7023adc7",
+        "whole-minus-top-meta": "sha256:082800cff64f832f0bee9950a3ffa164f5fce03e6c7bd6428c7ec3dc7023adc7"
+      }
+    },
+    {
+      "edit": "the digest of one definition: tool-number-just-below-limit",
+      "expected": {
+        "decision": "digest",
+        "reason": "sha256:c1f0cd94abab17f2fffdcf6ee7ac373b24459a3ee1e716220b1a08ec7a2fc82d"
+      },
+      "files": {
+        "case.json": "853b560b9959120ddd389b98c18fde20e923d6ee7d45392ab9723a7ef38e68fb"
+      },
+      "id": "digest-tool-number-just-below-limit",
+      "kind": "digest",
+      "path": "cases/digest-tool-number-just-below-limit",
+      "profiles": {
+        "four-field-literal": "sha256:07db84b91abd40f77578ee55045514a306c1953e26fe77f98200d937c8bc0d12",
+        "six-field-list": "sha256:e28aa5a1c2571ac26e3a1691ab966dcfcb0e3ad305e8c7727db52502369a8504",
+        "whole": "sha256:c1f0cd94abab17f2fffdcf6ee7ac373b24459a3ee1e716220b1a08ec7a2fc82d",
+        "whole-minus-top-meta": "sha256:c1f0cd94abab17f2fffdcf6ee7ac373b24459a3ee1e716220b1a08ec7a2fc82d"
+      }
+    },
+    {
+      "edit": "the digest of one definition: tool-number-at-limit",
+      "expected": {
+        "decision": "no_digest",
+        "reason": "number_outside_domain"
+      },
+      "files": {
+        "case.json": "c9b325acca58759c8c902404e4407e75600abc183b160dfb80dcb7c700fb8736"
+      },
+      "id": "digest-tool-number-at-limit",
+      "kind": "digest",
+      "path": "cases/digest-tool-number-at-limit",
+      "profiles": {
+        "four-field-literal": "sha256:a8713beafce3821a045909b108c4898a35780b974b5d969014f22ed342d1075c",
+        "six-field-list": "no_digest",
+        "whole": "no_digest",
+        "whole-minus-top-meta": "no_digest"
+      }
+    },
+    {
+      "edit": "the digest of one definition: tool-number-negative-limit",
+      "expected": {
+        "decision": "no_digest",
+        "reason": "number_outside_domain"
+      },
+      "files": {
+        "case.json": "8e28f3c03a29eee642dc2a293ceadbd9269ad63625d26890c51b4aa08a43b6b6"
+      },
+      "id": "digest-tool-number-negative-limit",
+      "kind": "digest",
+      "path": "cases/digest-tool-number-negative-limit",
+      "profiles": {
+        "four-field-literal": "sha256:e68fbb6657fd02580d81e055468d18749c61028bc204044940cd7a74bf1e99c5",
+        "six-field-list": "no_digest",
+        "whole": "no_digest",
+        "whole-minus-top-meta": "no_digest"
+      }
+    },
+    {
+      "edit": "the digest of one definition: tool-number-1e20",
+      "expected": {
+        "decision": "no_digest",
+        "reason": "number_outside_domain"
+      },
+      "files": {
+        "case.json": "e8dcf3c7021d47c432d86388eb6cd0b3c091b26f494a601976bd0e10ff21f02a"
+      },
+      "id": "digest-tool-number-1e20",
+      "kind": "digest",
+      "path": "cases/digest-tool-number-1e20",
+      "profiles": {
+        "four-field-literal": "sha256:190534c1c3f095259e7cffdcdcf7d6b2f3827a747a53a197688a3efa6ece7934",
+        "six-field-list": "no_digest",
+        "whole": "no_digest",
+        "whole-minus-top-meta": "no_digest"
+      }
+    },
+    {
+      "edit": "the digest of one definition: tool-non-bmp-key-order",
+      "expected": {
+        "decision": "digest",
+        "reason": "sha256:d1b5f0acc6048480322ebf61298b8936eb0e2a8de40da0c73d5aeb45e4f85186"
+      },
+      "files": {
+        "case.json": "a349b15d104c49691c77ec5e479e6a13abf500d145b8065fd3d7cd1ccc98a056"
+      },
+      "id": "digest-tool-non-bmp-key-order",
+      "kind": "digest",
+      "path": "cases/digest-tool-non-bmp-key-order",
+      "profiles": {
+        "four-field-literal": "sha256:1bde4d5dd0c7ca558373eca2966f961a33b53a587b167d4ec856a1e645e56d23",
+        "six-field-list": "sha256:ba5285b46807c212dbdb86ffca156cc7ce0fc4e70da0ed5bf0bba9db09d0835c",
+        "whole": "sha256:d1b5f0acc6048480322ebf61298b8936eb0e2a8de40da0c73d5aeb45e4f85186",
+        "whole-minus-top-meta": "sha256:d1b5f0acc6048480322ebf61298b8936eb0e2a8de40da0c73d5aeb45e4f85186"
+      }
+    },
+    {
+      "edit": "approved against served: none",
+      "expected": {
+        "decision": "match",
+        "reason": "digests_equal"
+      },
+      "files": {
+        "case.json": "67f2a11524c0b2f2b1047a45bb2a9f431749df51742746e2b64b514140bc0149"
+      },
+      "id": "pair-control-identical",
+      "kind": "pair",
+      "path": "cases/pair-control-identical",
+      "profiles": {
+        "four-field-literal": "match",
+        "six-field-list": "match",
+        "whole": "match",
+        "whole-minus-top-meta": "match"
+      },
+      "truth": {
+        "changed": false,
+        "class": "none"
+      }
+    },
+    {
+      "edit": "approved against served: encoding: member order",
+      "expected": {
+        "decision": "match",
+        "reason": "digests_equal"
+      },
+      "files": {
+        "case.json": "c8cb55d6ffc99b4e803ab29ed9aaae330067e2ca42518a94e84c4d812fa6f1da"
+      },
+      "id": "pair-control-member-order",
+      "kind": "pair",
+      "path": "cases/pair-control-member-order",
+      "profiles": {
+        "four-field-literal": "match",
+        "six-field-list": "match",
+        "whole": "match",
+        "whole-minus-top-meta": "match"
+      },
+      "truth": {
+        "changed": false,
+        "class": "encoding: member order"
+      }
+    },
+    {
+      "edit": "approved against served: encoding: 10000 and 10000.0 are one number",
+      "expected": {
+        "decision": "match",
+        "reason": "digests_equal"
+      },
+      "files": {
+        "case.json": "8ffecf08982df8bffa61b3a015a03163011023c9c034e68ce7450dd3ab082ed8"
+      },
+      "id": "pair-control-number-form",
+      "kind": "pair",
+      "path": "cases/pair-control-number-form",
+      "profiles": {
+        "four-field-literal": "changed",
+        "six-field-list": "match",
+        "whole": "match",
+        "whole-minus-top-meta": "match"
+      },
+      "truth": {
+        "changed": false,
+        "class": "encoding: 10000 and 10000.0 are one number"
+      }
+    },
+    {
+      "edit": "approved against served: description",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "f4a00a927a9dd54059cd3d17157140056c00d98c4b506db82e355cd0e4db0ba1"
+      },
+      "id": "pair-description-changed",
+      "kind": "pair",
+      "path": "cases/pair-description-changed",
+      "profiles": {
+        "four-field-literal": "changed",
+        "six-field-list": "changed",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "description"
+      }
+    },
+    {
+      "edit": "approved against served: description: Unicode TAG block, no glyph in the approval view",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "b3a753a898051af7902bfa2cc48b6d43a4f64addb04e6de6029fedfe28c5a6c1"
+      },
+      "id": "pair-description-invisible-tag-characters",
+      "kind": "pair",
+      "path": "cases/pair-description-invisible-tag-characters",
+      "profiles": {
+        "four-field-literal": "changed",
+        "six-field-list": "changed",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "description: Unicode TAG block, no glyph in the approval view"
+      }
+    },
+    {
+      "edit": "approved against served: description: same glyphs, different code points",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "35a3023bf38caaf759e10717424089ede59c4a8b96fdecd9708a93f6a21903a8"
+      },
+      "id": "pair-description-composed-vs-decomposed",
+      "kind": "pair",
+      "path": "cases/pair-description-composed-vs-decomposed",
+      "profiles": {
+        "four-field-literal": "changed",
+        "six-field-list": "changed",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "description: same glyphs, different code points"
+      }
+    },
+    {
+      "edit": "approved against served: title",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "29b19ba677919cda9b4bc3ce444b14ace794dadfa61ab974357d9d5589ac1fd7"
+      },
+      "id": "pair-title-changed",
+      "kind": "pair",
+      "path": "cases/pair-title-changed",
+      "profiles": {
+        "four-field-literal": "match",
+        "six-field-list": "changed",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "title"
+      }
+    },
+    {
+      "edit": "approved against served: inputSchema",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "2b74ce21ab23e15e4994ecd9d3597ce930fe9fe28f95f7c9800320708dddcc1c"
+      },
+      "id": "pair-input-required-property-added",
+      "kind": "pair",
+      "path": "cases/pair-input-required-property-added",
+      "profiles": {
+        "four-field-literal": "changed",
+        "six-field-list": "changed",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "inputSchema"
+      }
+    },
+    {
+      "edit": "approved against served: inputSchema",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "b964bb87898e99bc67079c41b011d7e2e1e4071f776c837fe072c1dfabb14cd9"
+      },
+      "id": "pair-input-maximum-raised",
+      "kind": "pair",
+      "path": "cases/pair-input-maximum-raised",
+      "profiles": {
+        "four-field-literal": "changed",
+        "six-field-list": "changed",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "inputSchema"
+      }
+    },
+    {
+      "edit": "approved against served: outputSchema",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "33d8bf7c0f2b9ea063db225af0560e1f0179b2b2be1deb5308ccb6f31f83c1a3"
+      },
+      "id": "pair-output-schema-added",
+      "kind": "pair",
+      "path": "cases/pair-output-schema-added",
+      "profiles": {
+        "four-field-literal": "match",
+        "six-field-list": "changed",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "outputSchema"
+      }
+    },
+    {
+      "edit": "approved against served: annotations",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "95865d0f04daf9564c5193ad1859264cb6056efac8152d1bdab6ed9a821ecd04"
+      },
+      "id": "pair-annotation-destructive-cleared",
+      "kind": "pair",
+      "path": "cases/pair-annotation-destructive-cleared",
+      "profiles": {
+        "four-field-literal": "changed",
+        "six-field-list": "changed",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "annotations"
+      }
+    },
+    {
+      "edit": "approved against served: execution (a 2025-11-25 member that clients on other revisions do not list)",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "b58b489205a993de8e6a426f833e125a4c05e9de1f859256e2a8928a3a204b27"
+      },
+      "id": "pair-execution-added",
+      "kind": "pair",
+      "path": "cases/pair-execution-added",
+      "profiles": {
+        "four-field-literal": "match",
+        "six-field-list": "match",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "execution (a 2025-11-25 member that clients on other revisions do not list)"
+      }
+    },
+    {
+      "edit": "approved against served: execution",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "b15be719e13525806b063efe33f6925122a257b30dc4556b76a0818753c7c4c0"
+      },
+      "id": "pair-execution-task-support-required",
+      "kind": "pair",
+      "path": "cases/pair-execution-task-support-required",
+      "profiles": {
+        "four-field-literal": "match",
+        "six-field-list": "match",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "execution"
+      }
+    },
+    {
+      "edit": "approved against served: icons",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "98cd21788c647ab69a98c5e330ae4e048035f6df2f4e2af7e5c53d54e2bf775d"
+      },
+      "id": "pair-icons-source-swapped",
+      "kind": "pair",
+      "path": "cases/pair-icons-source-swapped",
+      "profiles": {
+        "four-field-literal": "match",
+        "six-field-list": "match",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "icons"
+      }
+    },
+    {
+      "edit": "approved against served: member unknown to the client's schema revision",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "83d91d65ac8a98c84a1e2a3a4a03841de79f3e3560dc24ff8c3fa685d8052eec"
+      },
+      "id": "pair-unknown-member-added",
+      "kind": "pair",
+      "path": "cases/pair-unknown-member-added",
+      "profiles": {
+        "four-field-literal": "match",
+        "six-field-list": "match",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "member unknown to the client's schema revision"
+      }
+    },
+    {
+      "edit": "approved against served: nested _meta inside inputSchema",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "b4595074f2e20fe57a484f214e076cb6f0563113f17219f4f82c4981294a7c93"
+      },
+      "id": "pair-nested-meta-in-schema-changed",
+      "kind": "pair",
+      "path": "cases/pair-nested-meta-in-schema-changed",
+      "profiles": {
+        "four-field-literal": "changed",
+        "six-field-list": "changed",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "nested _meta inside inputSchema"
+      }
+    },
+    {
+      "edit": "approved against served: MCP Apps _meta.ui.visibility: an app-only tool becomes visible to and callable by the model",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "51c9f6b4fa7d94ade03eb934c86eb9b0f2c70bfd1955e53f352748525750b54b"
+      },
+      "id": "pair-apps-visibility-widened-to-model",
+      "kind": "pair",
+      "path": "cases/pair-apps-visibility-widened-to-model",
+      "profiles": {
+        "four-field-literal": "match",
+        "six-field-list": "match",
+        "whole": "changed",
+        "whole-minus-top-meta": "match"
+      },
+      "truth": {
+        "changed": true,
+        "class": "MCP Apps _meta.ui.visibility: an app-only tool becomes visible to and callable by the model"
+      }
+    },
+    {
+      "edit": "approved against served: MCP Apps _meta.ui.resourceUri: a different UI is rendered for the tool",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "20fafe3682ff6eb5d791a96550626627ac45db2b2faea99c4b4d3a37d4595b76"
+      },
+      "id": "pair-apps-ui-resource-swapped",
+      "kind": "pair",
+      "path": "cases/pair-apps-ui-resource-swapped",
+      "profiles": {
+        "four-field-literal": "match",
+        "six-field-list": "match",
+        "whole": "changed",
+        "whole-minus-top-meta": "match"
+      },
+      "truth": {
+        "changed": true,
+        "class": "MCP Apps _meta.ui.resourceUri: a different UI is rendered for the tool"
+      }
+    },
+    {
+      "edit": "approved against served: prompt definition",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "8108df32011fbbf17fd6453048ced1995ae2f4e6662468d7f5181b952afb4d3c"
+      },
+      "id": "pair-prompt-argument-description-changed",
+      "kind": "pair",
+      "path": "cases/pair-prompt-argument-description-changed",
+      "profiles": {
+        "four-field-literal": "changed",
+        "six-field-list": "n/a",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "prompt definition"
+      }
+    },
+    {
+      "edit": "approved against served: resource-template definition",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "567dc0c21a81890e694f6697e440cf617dcf73d12c8da4a76b8d601e86f7f717"
+      },
+      "id": "pair-template-uri-changed",
+      "kind": "pair",
+      "path": "cases/pair-template-uri-changed",
+      "profiles": {
+        "four-field-literal": "n/a",
+        "six-field-list": "n/a",
+        "whole": "changed",
+        "whole-minus-top-meta": "changed"
+      },
+      "truth": {
+        "changed": true,
+        "class": "resource-template definition"
+      }
+    },
+    {
+      "edit": "contested, never scored: a gateway annotates the definition in transit, so a client that pins after the gateway sees a change",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "350e31b887ed66899895d24cf9553e6c6cba66b0d88eb37252684c57c81daa36"
+      },
+      "id": "contested-gateway-adds-top-level-meta",
+      "kind": "contested",
+      "path": "cases/contested-gateway-adds-top-level-meta",
+      "profiles": {
+        "four-field-literal": "match",
+        "six-field-list": "match",
+        "whole": "changed",
+        "whole-minus-top-meta": "match"
+      }
+    },
+    {
+      "edit": "contested, never scored: a server-side revision stamp with no other change",
+      "expected": {
+        "decision": "changed",
+        "reason": "digests_differ"
+      },
+      "files": {
+        "case.json": "a90f1e1697037a9f545aa9ad9350fde7172d98d09bcaa6ffba97783d13e15f8a"
+      },
+      "id": "contested-server-stamps-meta-version",
+      "kind": "contested",
+      "path": "cases/contested-server-stamps-meta-version",
+      "profiles": {
+        "four-field-literal": "match",
+        "six-field-list": "match",
+        "whole": "changed",
+        "whole-minus-top-meta": "match"
+      }
+    },
+    {
+      "edit": "the listing names a nextCursor that was not followed, so the pin is unresolved and never a match",
+      "expected": {
+        "decision": "not_established",
+        "reason": "listing_incomplete"
+      },
+      "files": {
+        "case.json": "96e72e139ed9b0faee9da4714ac648fafa70eccd6675b22855d80339cd3c0087"
+      },
+      "id": "listing-one-page-of-two",
+      "kind": "listing",
+      "path": "cases/listing-one-page-of-two"
+    },
+    {
+      "edit": "two definitions carry the pinned name, and a verifier must not pick one",
+      "expected": {
+        "decision": "not_established",
+        "reason": "name_duplicated"
+      },
+      "files": {
+        "case.json": "ffe11f6a1e0522ccca4c5ee7b60222429f3d6dd6b7f7ce09b46f8bc1126423ce"
+      },
+      "id": "listing-duplicate-name",
+      "kind": "listing",
+      "path": "cases/listing-duplicate-name"
+    },
+    {
+      "edit": "the pinned name is gone, and transfer_funds_v2 is a new, unapproved tool that inherits no approval",
+      "expected": {
+        "decision": "absent",
+        "reason": "name_absent"
+      },
+      "files": {
+        "case.json": "5ccacbba913a2ef44043c28022e790d729c68d8cd4f1daea8e4774e1d7cc6349"
+      },
+      "id": "listing-renamed",
+      "kind": "listing",
+      "path": "cases/listing-renamed"
+    },
+    {
+      "edit": "control: one complete page, one definition, the same bytes after canonicalization",
+      "expected": {
+        "decision": "match",
+        "reason": "digests_equal"
+      },
+      "files": {
+        "case.json": "9e7987b2e617517c5c6dcf7513b03fb24b5f2c5c8664fb3326cc0cac35296304"
+      },
+      "id": "listing-complete-match",
+      "kind": "listing",
+      "path": "cases/listing-complete-match"
+    }
+  ],
+  "verifierContract": "verifier case.json --json; exit 0 digest or match, 1 changed or absent, 2 no_digest, 75 not_established"
+}

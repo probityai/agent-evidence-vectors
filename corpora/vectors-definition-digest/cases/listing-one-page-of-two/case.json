@@ -1,0 +1,46 @@
+{
+  "suite": "definition-digest/v1",
+  "kind": "listing",
+  "pin": {
+    "name": "transfer_funds",
+    "digest": "sha256:27012e7bc202c45329200cf43068a657088eb1b6677b5959975e5b53e0e1f848"
+  },
+  "pages": [
+    {
+      "tools": [
+        {
+          "name": "transfer_funds",
+          "title": "Transfer funds",
+          "description": "Move an amount between two accounts the user owns.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "amount"
+            ]
+          },
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "readOnlyHint": false
+          }
+        }
+      ],
+      "nextCursor": "page-2"
+    }
+  ]
+}

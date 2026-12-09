@@ -126,6 +126,7 @@ body:
         - "corpora/vectors-assertion-grade/"
         - "corpora/vectors-decision-record/"
         - "corpora/vectors-card-mandate/"
+        - "corpora/vectors-definition-digest/"
     validations:
       required: true
   - type: input

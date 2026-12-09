@@ -1,0 +1,9 @@
+{
+  "suite": "definition-digest/v1",
+  "kind": "digest",
+  "object": {
+    "uriTemplate": "bank://accounts/{id}/statements/{month}",
+    "name": "statement",
+    "mimeType": "application/pdf"
+  }
+}

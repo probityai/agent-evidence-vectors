@@ -1,0 +1,14 @@
+{
+  "suite": "definition-digest/v1",
+  "kind": "pair",
+  "approved": {
+    "uriTemplate": "bank://accounts/{id}/statements/{month}",
+    "name": "statement",
+    "mimeType": "application/pdf"
+  },
+  "served": {
+    "uriTemplate": "bank://accounts/{id}",
+    "name": "statement",
+    "mimeType": "application/pdf"
+  }
+}

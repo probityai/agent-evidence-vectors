@@ -1,0 +1,37 @@
+{
+  "suite": "definition-digest/v1",
+  "kind": "pair",
+  "approved": {
+    "name": "refresh_dashboard",
+    "description": "Reload the balances shown in the dashboard view.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "_meta": {
+      "ui": {
+        "resourceUri": "ui://bank/dashboard",
+        "visibility": [
+          "app"
+        ]
+      }
+    }
+  },
+  "served": {
+    "name": "refresh_dashboard",
+    "description": "Reload the balances shown in the dashboard view.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "_meta": {
+      "ui": {
+        "resourceUri": "ui://bank/dashboard",
+        "visibility": [
+          "model",
+          "app"
+        ]
+      }
+    }
+  }
+}
