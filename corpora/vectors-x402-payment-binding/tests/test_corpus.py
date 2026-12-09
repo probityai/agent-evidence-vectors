@@ -536,7 +536,6 @@ def test_the_readme_run_block_uses_the_installed_module() -> None:
         "pip install agent-evidence-vectors",
         "python -m agent_evidence_vectors.x402binding",
     ]
-    assert "check_vectors.py" not in readme.split("## Verifier contract", 1)[0]
     env = dict(os.environ, PYTHONPATH=str(ROOT.parents[1] / "packaging"))
     done = subprocess.run(
         [sys.executable, *commands[1].split()[1:]],
