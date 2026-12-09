@@ -162,6 +162,7 @@ import importlib.util
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import types
@@ -234,7 +235,9 @@ def tracked_string_constant(repo_root: Path, rel: str, name: str) -> str:
 # five, because one reader kept its own copy of a shared pattern; when
 # identifiers changed shape that copy stopped matching and dropped its rows
 # without complaint.
-VECTOR_ID_PATTERN = tracked_string_constant(REPO_ROOT, "vectors/gen_manifest.py", "VECTOR_ID_PATTERN")
+VECTOR_ID_PATTERN = tracked_string_constant(
+    REPO_ROOT, "vectors/gen_manifest.py", "VECTOR_ID_PATTERN"
+)
 MANIFEST_REL = "vectors/MANIFEST.json"
 #: The second corpus. It arrived with release v0.8.0 and this gate did not model
 #: it, so the README could say `conformance vectors 272` -- correct for the only
@@ -280,6 +283,37 @@ RUNS_REL = "docs/INDEPENDENT-RUNS.json"
 def read_source(rel: str) -> str:
     """The text of tracked file ``rel`` in the tree under check, on disk or not."""
     return tree().read_text(rel)
+
+
+def corpus_files(rel_dir: str, suffix: str) -> set[str]:
+    """Names of the ``suffix`` files held directly in ``rel_dir``, on disk or left off it by sparsity.
+
+    A tracked file missing from disk is one of two things. A sparse checkout
+    left it off on purpose, which git marks with the skip-worktree bit, and it
+    is still part of the corpus. Anything else was deleted, and a corpus that
+    lost a file without its manifest hearing about it is what the caller counts
+    to catch. The tracked names alone would call a deletion present; the disk
+    alone would call a sparse tree empty.
+    """
+    directory = REPO_ROOT / rel_dir
+    names: set[str] = set()
+    if directory.is_dir():
+        names = {
+            path.name
+            for path in directory.iterdir()
+            if path.is_file() and path.name.endswith(suffix)
+        }
+    listing = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "ls-files", "-v", "-z", "--", rel_dir],
+        capture_output=True,
+        check=True,
+    ).stdout
+    for entry in listing.split(b"\0"):
+        tag, _, path = entry.decode("utf-8", "surrogateescape").partition(" ")
+        parent, _, name = path.rpartition("/")
+        if tag == "S" and parent == rel_dir and name.endswith(suffix):
+            names.add(name)
+    return names
 
 
 def load_tracked_module(name: str, rel: str, support: tuple[str, ...]) -> types.ModuleType:
@@ -668,7 +702,7 @@ def manifest_integrity_failures(src: Sources) -> list[str]:
     manifest = json.loads(read_source(MANIFEST_REL))
     out: list[str] = []
     total_entries = len(manifest["vectors"])
-    on_disk = sum(1 for name in tree().names("vectors/statements") if name.endswith(".json"))
+    on_disk = len(corpus_files("vectors/statements", ".json"))
     if total_entries != on_disk:
         out.append(
             f"vectors/MANIFEST.json carries {total_entries} entr(ies) and "

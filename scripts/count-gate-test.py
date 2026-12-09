@@ -1445,7 +1445,8 @@ def sparse_checkout_failures(full_output: str) -> list[str]:
         ):
             proc = subprocess.run(command, capture_output=True, text=True, check=False, env=env)
             if proc.returncode != 0:
-                return [f"sparse: `{' '.join(command[:4])}` exited {proc.returncode}: {proc.stderr}"]
+                shown = " ".join(command[:4])
+                return [f"sparse: `{shown}` exited {proc.returncode}: {proc.stderr}"]
         listed = subprocess.run(
             ["git", "-C", str(clone), "ls-files", "scripts"],
             capture_output=True,
@@ -1463,8 +1464,9 @@ def sparse_checkout_failures(full_output: str) -> list[str]:
             check=True,
             env=env,
         ).stdout.split()
-        if tracked != ["vectors/gen_manifest.py"] or (clone / "vectors" / "gen_manifest.py").exists():
-            return ["sparse: the clone is not sparse (vectors/gen_manifest.py is on disk or untracked)"]
+        owner = clone / "vectors" / "gen_manifest.py"
+        if tracked != ["vectors/gen_manifest.py"] or owner.exists():
+            return ["sparse: the clone is not sparse (gen_manifest.py is on disk or untracked)"]
         proc = subprocess.run(
             [sys.executable, str(clone / "scripts" / "count-gate.py")],
             capture_output=True,
