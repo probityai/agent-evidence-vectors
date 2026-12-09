@@ -1,0 +1,12 @@
+{
+  "corpusDigest": "4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f",
+  "outcome": "error",
+  "reason": "case-unparseable: line 1",
+  "schema": "https://probityai.github.io/agent-evidence-vectors/schema/verdict-line/v2",
+  "suite": "x402-payment-binding/v1",
+  "vector": "c-authorization-not-yet-used",
+  "verifier": {
+    "name": "example-verifier",
+    "version": "1.0.0"
+  }
+}
