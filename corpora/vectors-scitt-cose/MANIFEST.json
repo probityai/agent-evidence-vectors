@@ -20,11 +20,11 @@
   "vds": 1,
   "observerPositionLabel": -70001,
   "counts": {
-    "accept": 6,
+    "accept": 7,
     "reject": 17,
     "indeterminate": 4
   },
-  "corpusDigest": "79d651d3e127ce9bb68d4bf782f86b4e79391962ddda37f131fba641ca0c20da",
+  "corpusDigest": "60b394b6d6202ef6e734d4e00ca82e85437877c35cc62214f2f9560d1f5ecfd4",
   "note": "Every reject member declares the accept member it is one mutation from, so a verifier that refuses everything scores zero rather than full marks. An indeterminate member declares the readings a conforming verifier could take, because the documents cited do not choose between them; scoring one of those readings wrong would be this corpus inventing a rule the standards do not carry.",
   "conditions": {
     "sc-c-1": "sub is the digest the in-toto subject carries",
@@ -132,6 +132,20 @@
       },
       "cites": "RFC 9864 Section 4.2.2: \"Name: EdDSA, Value: -8, ... Recommended: Deprecated.\" The signature here verifies. What the profile refuses is the polymorphic identifier, because -8 does not say which curve was used and leaves the verifier to infer it from the key.",
       "parent": "v11816a7dc863a687"
+    },
+    {
+      "id": "v209ac6253e0be7dd",
+      "kind": "accept",
+      "file": "statements/v209ac6253e0be7dd.json",
+      "conditions": [
+        "sc-c-2",
+        "sc-c-14"
+      ],
+      "expected": {
+        "verdict": "valid",
+        "observerPosition": "host_vmi"
+      },
+      "cites": "RFC 9162 Section 2.1.3 defines PATH for the exact tree size: this is the three-sibling proof for leaf index 5 in a seven-leaf tree. It forces the non-power-of-two right-edge case that the size-one and size-eight members do not reach. The receipt authenticates the recomputed root, not the tree-size integer; a relying party that needs the size itself authenticated also needs a signed checkpoint."
     },
     {
       "id": "v2c7975eac1701b6c",

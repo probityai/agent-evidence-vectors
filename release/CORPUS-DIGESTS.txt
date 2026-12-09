@@ -7,7 +7,7 @@ aa8deffa934df48d43f228e48e299be2a136aef32ff5a55d18a2ef99e0286740  vectors-aci/MA
 3f4bf1ae704a35b247e2292a98d861cdc082ec8fac50d275efc43436bbbe419f  vectors-acs-decision-record/MANIFEST.json  control-decision-conformance  vectors=15  no-suiteRevision
 3652a5f9d522dd944f2b225fac13c086704b2af1e7d6ce1e94d0795469d3d334  vectors-actor-marker-survival/MANIFEST.json  actor-marker-survival/v1  vectors=30  no-suiteRevision
 17caeb3817557d779266de29ba9a65ebf553f7503925de7e7b5a01126ede5446  vectors-admission/MANIFEST.json  adversarial-execution-evidence-admission  vectors=22  no-suiteRevision
-e0c6dffd46a75da2b3798220705dfb09ffa9be7f0616c32e76173fa4d3555a88  vectors-agent-audit-record/MANIFEST.json  agent-audit-record-conformance  vectors=262  no-suiteRevision
+6ce523552184df1442271258f6e5de3edc0c0681435f2463918d7b1b8ad9fb2d  vectors-agent-audit-record/MANIFEST.json  agent-audit-record-conformance  vectors=263  no-suiteRevision
 4eab50c32869d9795d6ae93d9e1d3a0a929b87211fd9262b2ddb5938ad4e8e18  vectors-agent-card-receipt/MANIFEST.json  agent-card-receipt/v1  vectors=49  no-suiteRevision
 27623d6a4a10f4cd0aedc1145182c276456e619c3ae771ec646746ef823f5ec4  vectors-agent-change-admission/MANIFEST.json  agent-change-admission/v1  vectors=35  no-suiteRevision
 a2674abfcf5b0edfaa8fe0f68be393066d962aee95c24362e00ea45ddbed1efc  vectors-agent-decision/MANIFEST.json  agent-decision-conformance  vectors=41  no-suiteRevision
@@ -29,6 +29,7 @@ e26e5a50267f4f09052f3349388f703d0a332a41cf325a4d248e21414070cbef  vectors-artifa
 e089c0eab6732d3e87dedacdfb1862f27b080425b8cd433c6549145efbacf92e  vectors-badge-vc-verify/MANIFEST.json  badge-vc-verify/v1  vectors=40  no-suiteRevision
 e9f39729e43f3200958350bd3bf2151ead073dabfccc03db37c72292887ac12e  vectors-budget-lineage/MANIFEST.json  budget-lineage/v1  vectors=21  no-suiteRevision
 163a4ab64017ad571967aa70734e0c7d1328a54ade16831f2e901a42ec232679  vectors-capability-requirement/MANIFEST.json  capability-requirement/v1  vectors=92  no-suiteRevision
+7d1819ad5b8c5a6bd8966a9d010b6bd4668f5f2a5559d7fcb67f459d3326c1a8  vectors-card-mandate/MANIFEST.json  card-mandate/v1  vectors=18  no-suiteRevision
 04f647bf141ae53e48b35e78f6411a5c1134055aec7e6abfa40b6a3eb5c68848  vectors-catalog-trust-manifest/MANIFEST.json  catalog-trust-manifest/v1  vectors=115  no-suiteRevision
 a2e52b0c14afab41ef76dd50d6417d5e3006859eb8d7fbbd484a473cb7d956de  vectors-cbor-receipt-chain/MANIFEST.json  cbor-receipt-chain/v1  vectors=18  no-suiteRevision
 8d9e15ebf4e6a6b76960491fff189ccdad8521479fff71de1da8ddc43f22b12a  vectors-chunked-export/MANIFEST.json  chunked-export/v1  vectors=12  no-suiteRevision
@@ -85,7 +86,7 @@ d8372db7e2425d6d86a33a175e894afb4c63f344ab70828c89bdcf9826f90686  vectors-respon
 5b7f58c91b517bd7c96dcccdef0d827a4f730fd4a650b4992b362bb9925cae29  vectors-restart-records/MANIFEST.json  restart-records/v1  vectors=57  no-suiteRevision
 87dfad7dbf20b990cad89a83c05a0d76cd1c8d31cfa613b71c739e436d89be95  vectors-revocation-list/MANIFEST.json  revocation-list/v1  vectors=87  no-suiteRevision
 74ece9efabfaee28f046dc0cdc615195548df3eaaffc4e2e0fa2d1462c482bee  vectors-rsa-digestinfo/MANIFEST.json  rsa-digestinfo/v1  vectors=8  no-suiteRevision
-79d651d3e127ce9bb68d4bf782f86b4e79391962ddda37f131fba641ca0c20da  vectors-scitt-cose/MANIFEST.json  scitt-cose-carriage-conformance  vectors=27  no-suiteRevision
+60b394b6d6202ef6e734d4e00ca82e85437877c35cc62214f2f9560d1f5ecfd4  vectors-scitt-cose/MANIFEST.json  scitt-cose-carriage-conformance  vectors=28  no-suiteRevision
 75393685568336f1ca2a5b1836f42d7e498b4927930234e7cc11d8f4aa81a064  vectors-self-reported-record/MANIFEST.json  self-reported-record-conformance  vectors=11  no-suiteRevision
 9675d858355f9ceaf071380551de090ddec20ea5cbf6605241601712e882523d  vectors-signature-coverage/MANIFEST.json  signature-coverage/v1  vectors=37  no-suiteRevision
 ca7f06472d102f88983ab14f93e4856b1d62b9a05dad21f9f2fcdbc1b2df28e1  vectors-source-coverage/MANIFEST.json  source-text-coverage/v1  vectors=8  no-suiteRevision

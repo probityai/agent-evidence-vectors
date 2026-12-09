@@ -184,7 +184,11 @@ def main() -> int:
     # as absent rather than read as zero, and never stops the summary from
     # being written; the verdict above does not depend on it.
     columns = ("vectors", "pass", "fail", "conform", "reasonParityMismatch", "suiteRefusals")
-    cells = " | ".join(str(totals[c]) if c in totals else "n/a" for c in columns)
+    stated = {
+        **totals,
+        **({"pass": action_checks.report_pass_count(report)} if "pass" not in totals else {}),
+    }
+    cells = " | ".join("n/a" if stated.get(c) is None else str(stated[c]) for c in columns)
     summary.append(f"| {cells} |\n\n")
 
     summary.extend(gate_rows)
@@ -207,10 +211,16 @@ def main() -> int:
 def _count_line(counted: dict[str, Any]) -> str:
     if not counted["manifest"]:
         return "No MANIFEST.json was found, so no case was counted on this runner."
-    return (
+    line = (
         f"Cases counted on this runner (os.name `{counted['os']}`): {counted['present']} of "
         f"{counted['listed']} listed are on disk."
     )
+    if not counted.get("rowsCarried", True):
+        line += (
+            " The report names no member, so the replay was counted from its totals "
+            f"(gap {counted['reportGap']})."
+        )
+    return line
 
 
 class _Gates:
@@ -314,7 +324,7 @@ def _profile_excuses(
     a profile is never a reason to read it as a pass.
     """
     totals = report["totals"]
-    rows = report.get("vectors") or []
+    rows = action_checks.report_rows(report) or []
     return (
         not totals.get("suiteRefusals")
         and inside["vectors"] > 0
@@ -326,7 +336,7 @@ def _profile_excuses(
 
 
 def _control_gate(gates: _Gates, report: dict[str, Any]) -> None:
-    kinds = [str(row.get("kind")) for row in report.get("vectors") or []]
+    kinds = [str(row.get("kind")) for row in action_checks.report_rows(report) or []]
     accept_passed, reject_passed = _control_scores()
     control = action_checks.controls(kinds, accept_passed, reject_passed)
     gates.rows.append(action_checks.controls_line(control) + "\n\n")
@@ -346,9 +356,9 @@ def _control_scores() -> tuple[int | None, int | None]:
     for mode in ("accept", "reject"):
         path = Path(directory) / f"always-{mode}.json" if directory else None
         try:
-            totals = json.loads(path.read_text(encoding="utf-8"))["totals"] if path else None
-            scores.append(int(totals["pass"]) if totals else None)
-        except (OSError, ValueError, KeyError, TypeError):
+            report = json.loads(path.read_text(encoding="utf-8")) if path else None
+            scores.append(action_checks.report_pass_count(report) if report else None)
+        except (OSError, ValueError, AttributeError):
             scores.append(None)
     return scores[0], scores[1]
 
@@ -356,11 +366,15 @@ def _control_scores() -> tuple[int | None, int | None]:
 def _failure_rows(report: dict[str, Any]) -> list[str]:
     """Tables of the failing vectors and of the reader's own failures list."""
     rows: list[str] = []
-    failed = [row for row in report.get("vectors", []) if row.get("status") == "FAIL"]
+    failed = [
+        row
+        for row in action_checks.report_rows(report) or []
+        if action_checks.row_status(row) == "FAIL"
+    ]
     if failed:
         rows.append("| vector | kind | reasons |\n| --- | --- | --- |\n")
         for row in failed[:MAX_ROWS]:
-            reasons = "; ".join(str(reason) for reason in row.get("reasons", []))[:300]
+            reasons = "; ".join(str(reason) for reason in action_checks.row_reasons(row))[:300]
             rows.append(f"| `{row.get('id')}` | {row.get('kind')} | {reasons} |\n")
         if len(failed) > MAX_ROWS:
             rows.append(f"\n{len(failed) - MAX_ROWS} more failing vectors are in the report.\n")

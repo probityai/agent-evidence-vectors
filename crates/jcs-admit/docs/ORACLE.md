@@ -22,7 +22,7 @@ Rust, as a dev-dependency pinned exactly:
 
 ```toml
 [dev-dependencies]
-jcs-admit = "=0.1.4"
+jcs-admit = "=0.1.5"
 ```
 
 ```rust
