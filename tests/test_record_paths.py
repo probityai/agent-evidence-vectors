@@ -81,8 +81,6 @@ PATTERN_DEFINERS = {
     "scripts/record_paths.py",
     "tests/test_record_paths.py",
     "packages/admission/scripts/host-allowlist-gate.py",
-    "packages/admission/scripts/pre-push-identity-scan.py",
-    "packages/vocabulary/scripts/pre-push-identity-scan.py",
 }
 _B64 = re.compile(rb"[A-Za-z0-9+/_-]{24,}={0,2}")
 

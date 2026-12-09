@@ -151,8 +151,6 @@ SKIP = {
     # it can only do by containing them. Each is a file whose subject IS the
     # thing this gate looks for, so checking it here measures the instrument and
     # never the prose. Ordinary files stay checked, which is the point.
-    "scripts/pre-push-identity-scan.py",
-    "scripts/pre-push-identity-scan-test.py",
 }
 
 # THE PER-LINE MARKER. The commit-message hook proves its refusals with example

@@ -721,20 +721,15 @@ def _cycle_guard_cases() -> tuple[int, list[str]]:
     return ran, bad
 
 
-# THE PACKAGES' IDENTITY GUARDS LOAD THIS DIRECTORY'S DECODER; NOTHING ELSE MAY
-# HOLD ONE. packages/vocabulary and packages/admission each kept their own copy
-# of _decoding.py; the copies drifted (the recursive JSON walk and the quadratic
-# percent pattern were fixed here only), and a 100000-deep vector stopped a
-# merge-queue run in the package copy with a RecursionError. Two checks: no
-# tracked file other than this decoder defines its walk or its guard list, and
-# every package guard that decodes resolves its decoder to this exact file.
+# NOTHING ELSE MAY HOLD A DECODER. packages/vocabulary and packages/admission each
+# kept their own copy of _decoding.py; the copies drifted (the recursive JSON walk
+# and the quadratic percent pattern were fixed here only), and a 100000-deep vector
+# stopped a merge-queue run in the package copy with a RecursionError. The package
+# scanners are gone now (one scanner, scripts/pre-push-identity-scan.py), so the
+# check is that no tracked file other than this decoder defines its walk or its
+# guard list.
 DECODER = HERE / "_decoding.py"
 DECODER_MARKS = (r"^def _json_strings\b", r"^def views\b", r"^GUARD_SPANS\b")
-PACKAGE_DECODER_USERS = tuple(
-    f"packages/{package}/scripts/{name}"
-    for package in ("vocabulary", "admission")
-    for name in ("pre-push-identity-scan.py", "forbidden-word-scan.py")
-)
 
 
 def _one_decoder_cases() -> tuple[int, list[str]]:
@@ -752,29 +747,7 @@ def _one_decoder_cases() -> tuple[int, list[str]]:
         print("ok   decoder    scripts/_decoding.py is the only file that defines the decoder")
     else:
         bad.append(f"decoder defined outside scripts/_decoding.py: {holders}")
-    for user in PACKAGE_DECODER_USERS:
-        path = top / user
-        if not path.is_file():
-            bad.append(f"{user} is missing, so its decoder was not verified")
-            continue
-        probe = (
-            "import importlib.util, sys\n"
-            "spec = importlib.util.spec_from_file_location('guard', sys.argv[1])\n"
-            "module = importlib.util.module_from_spec(spec)\n"
-            "spec.loader.exec_module(module)\n"
-            "print(module.decoding.__file__)\n"
-        )
-        done = subprocess.run(
-            [sys.executable, "-I", "-c", probe, str(path)],
-            cwd=path.parent.parent, capture_output=True, text=True, check=False, timeout=120,
-        )
-        resolved = done.stdout.strip()
-        if done.returncode == 0 and resolved and Path(resolved).resolve() == DECODER:
-            print(f"ok   decoder    {user} decodes with scripts/_decoding.py")
-        else:
-            bad.append(f"{user} did not load scripts/_decoding.py: exit {done.returncode}, "
-                       f"{resolved or done.stderr.strip()[-300:]}")
-    return 1 + len(PACKAGE_DECODER_USERS), bad
+    return 1, bad
 
 
 def _encoding_cases() -> tuple[int, list[str]]:
