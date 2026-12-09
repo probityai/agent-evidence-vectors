@@ -33,8 +33,20 @@ accept: under the ``v2`` URI of revision 03 it also holds
 PS2). A manifest entry carrying ``predicateType`` is judged under that URI.
 
 ``evaluation.inputs`` is required under both statuses, each entry's age runs
-from its ``lastResult`` to ``decision.reportedAt``, and the unavailable inputs
-are derived from the entries, so a record shaped for revision 02 is malformed.
+from its ``lastResult`` to the reference time, and the unavailable inputs are
+derived from the entries, so a record shaped for revision 02 is malformed.
+
+Every record is judged under a text the caller names (``Policy.text``), never
+one the record chooses. ``TEXT_PUBLISHED`` is the latest revision the IETF has
+published: ages run to ``decision.reportedAt`` and an age equal to ``maxAge`` is
+fresh (FR2). ``TEXT_PROPOSED_05`` adds the rules docs/proposals/ propose for
+revision 05: the reference time is ``decision.evaluatedAt`` when the record
+carries it (FR21 to FR27), an age equal to ``maxAge`` is stale (FR28, PS1c), a
+principal may carry ``identityProvider`` and ``pinnedThumbprint`` (PR17 to
+PR27), and only a record dated after a held permit's deadline ends its hold
+(CS55). The judge reads each member under the text it is labelled with: a
+member carrying ``draftRevision`` under the published text, one carrying
+``proposed`` under the proposed text.
 Rows R1 to R9 are retained records: the envelope beside the retention entry of
 Section 4.7, judged twice, once for the record's verdict and once by the dating
 check of Section 4.7.1, whose result is reported beside the verdict.
@@ -70,21 +82,38 @@ import importlib
 import json
 import os
 import re
+import shlex
+import subprocess
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import urlsplit
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from agent_evidence_vectors import strictb64, strictjson  # noqa: E402
+from agent_evidence_vectors.identifiers import identifier, same_identifier
 
 SUITE = "agent-audit-record-conformance"
 STATEMENT_TYPE = "https://in-toto.io/Statement/v1"
 PAYLOAD_TYPE = "application/vnd.in-toto+json"
 IJSON_LIMIT = 2**53
 MAX_DEPTH = 128
+#: 2^53 is 9007199254740992, sixteen digits: an integer written with more is
+#: outside the I-JSON range whatever its digits, and Python's int() refuses to
+#: read one past 4300 digits, which must not turn unsafe-integer into not-parseable.
+SAFE_INTEGER_DIGITS = 16
+#: One half of a UTF-16 surrogate pair, which a JSON \\u escape can name but UTF-8 cannot carry.
+LONE_SURROGATE = re.compile("[\ud800-\udfff]")
+#: An RFC 3339 date-time (Section 5.6): the separator and the Z either case, seconds
+#: required, a fraction of any length, a numeric offset with its colon.
+RFC3339 = re.compile(
+    r"(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?"
+    r"(?:([Zz])|([+-])(\d{2}):(\d{2}))",
+    re.ASCII,
+)
 GLOB_METACHARACTERS = frozenset("*?[]{}")
 UNATTRIBUTED = "unattributed"
 
@@ -155,11 +184,11 @@ UNAVAILABLE_INPUTS = EVALUATION_INPUTS
 #: revision 03 publishes for the extended set (Section 8). A closed set grows
 #: only under a new URI, so a verifier configured for the v1 URI never meets a
 #: value it is required to refuse there (rows PS1 and PS2).
-PREDICATE_TYPE_V1 = (
-    "https://probityai.github.io/agent-evidence-vectors/predicate/v1/agent-audit-record"
+PREDICATE_TYPE_V1 = identifier(
+    "agent-evidence-vectors/predicate/v1/agent-audit-record"
 )
-PREDICATE_TYPE_V2 = (
-    "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record"
+PREDICATE_TYPE_V2 = identifier(
+    "agent-evidence-vectors/predicate/v2/agent-audit-record"
 )
 #: What the v2 URI adds to both input sets, and only under that URI: the source
 #: the principal's standing is established from, kept apart from
@@ -171,14 +200,14 @@ def evaluation_inputs(predicate_type: str) -> frozenset[str]:
     """The inputs an evaluation entry may name under ``predicate_type``, the URI
     the verifier was configured to accept. Read at call time, so a sweep that
     narrows ``EVALUATION_INPUTS`` or ``V2_INPUTS`` narrows this too."""
-    if predicate_type == PREDICATE_TYPE_V2:
+    if same_identifier(predicate_type, PREDICATE_TYPE_V2):
         return EVALUATION_INPUTS | V2_INPUTS
     return EVALUATION_INPUTS
 
 
 def unavailable_inputs(predicate_type: str) -> frozenset[str]:
     """The inputs ``unavailableInput`` may name under ``predicate_type``."""
-    if predicate_type == PREDICATE_TYPE_V2:
+    if same_identifier(predicate_type, PREDICATE_TYPE_V2):
         return UNAVAILABLE_INPUTS | V2_INPUTS
     return UNAVAILABLE_INPUTS
 
@@ -270,6 +299,8 @@ CONSUMPTION_CHECKS = frozenset(
 NEVER_HELD = "none"
 #: The tolerance for every comparison between times two parties wrote.
 SKEW_TOLERANCE = datetime.timedelta(seconds=300)
+#: The unit the late bound is compared in, in integers, so anchorWithin is exact at any size.
+MICROSECOND = datetime.timedelta(microseconds=1)
 #: The only members an evaluation object may carry (EV12).
 EVALUATION_MEMBERS = frozenset({"status", "inputs", "unavailableInput"})
 #: The only members an oversight object may carry.
@@ -380,16 +411,35 @@ class Malformed(Exception):
         self.code = code
 
 
+#: The texts a record is judged under. ``TEXT_PUBLISHED`` is the latest revision the
+#: IETF has published, and the default. ``TEXT_PROPOSED_05`` applies, in addition, the
+#: rules proposed for revision 05 and not yet published: ``decision.evaluatedAt`` as the
+#: reference time with its two skew bounds, the at-or-past freshness boundary, the
+#: principal members ``identityProvider`` and ``pinnedThumbprint``, and a hold released
+#: only by a record dated after the deadline. Where a proposed rule contradicts the
+#: published text (the freshness boundary, the deadline), one record reaches different
+#: verdicts under the two texts. The names are agent-evidence-verify's (0.11.0).
+TEXT_PUBLISHED = "draft-gilda-audit-agent-audit-record-04"
+TEXT_PROPOSED_05 = "draft-gilda-audit-agent-audit-record-05-proposed"
+TEXTS = (TEXT_PUBLISHED, TEXT_PROPOSED_05)
+
+
 @dataclass(frozen=True)
 class Policy:
-    """What a consumer brings: the predicate type it expects and the observer's key.
+    """What a consumer brings: the predicate type it expects, the observer's key, and
+    the text it judges under.
 
-    Neither is read from the record, because a record carrying its own expected
-    type or its own key would be grading its own homework.
+    None is read from the record, because a record carrying its own expected
+    type, its own key or its own rules would be grading its own homework.
     """
 
     predicate_type: str
     observer_public_key: str
+    text: str = TEXT_PUBLISHED
+
+    def __post_init__(self) -> None:
+        if self.text not in TEXTS:
+            raise ValueError(f"text: expected one of {', '.join(TEXTS)}")
 
 
 @dataclass
@@ -415,7 +465,7 @@ def _encode(node: Any) -> str:
     if node is False:
         return "false"
     if isinstance(node, str):
-        return json.dumps(node, ensure_ascii=False, separators=(",", ":"))
+        return _encode_string(node)
     if isinstance(node, int):
         if abs(node) >= IJSON_LIMIT:
             raise Malformed("unsafe-integer")
@@ -423,9 +473,23 @@ def _encode(node: Any) -> str:
     if isinstance(node, list):
         return "[" + ",".join(_encode(item) for item in node) + "]"
     if isinstance(node, dict):
-        members = sorted(node.items(), key=lambda kv: kv[0].encode("utf-16-be"))
-        return "{" + ",".join(f"{_encode(k)}:{_encode(v)}" for k, v in members) + "}"
+        return _encode_object(node)
     raise Malformed("value-not-representable")
+
+
+def _encode_string(text: str) -> str:
+    """A string, which RFC 8785 cannot write when it holds half of a surrogate pair."""
+    if LONE_SURROGATE.search(text):
+        raise Malformed("value-not-representable")
+    return json.dumps(text, ensure_ascii=False, separators=(",", ":"))
+
+
+def _encode_object(node: dict[str, Any]) -> str:
+    """An object, its members in UTF-16 code-unit order of their names."""
+    if any(LONE_SURROGATE.search(name) for name in node):
+        raise Malformed("value-not-representable")
+    members = sorted(node.items(), key=lambda kv: kv[0].encode("utf-16-be"))
+    return "{" + ",".join(f"{_encode_string(k)}:{_encode(v)}" for k, v in members) + "}"
 
 
 def canonical_bytes(node: Any) -> bytes:
@@ -446,6 +510,8 @@ def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def _safe_int(text: str) -> int:
+    if len(text.lstrip("-")) > SAFE_INTEGER_DIGITS:
+        raise Malformed("unsafe-integer")
     value = int(text)
     if abs(value) >= IJSON_LIMIT:
         raise Malformed("unsafe-integer")
@@ -457,12 +523,37 @@ def _refuse_float(text: str) -> float:
 
 
 def _depth(node: Any) -> int:
-    """Container nesting, counting the top-level value as one."""
-    if isinstance(node, dict):
-        return 1 + max((_depth(v) for v in node.values()), default=0)
-    if isinstance(node, list):
-        return 1 + max((_depth(v) for v in node), default=0)
-    return 0
+    """Container nesting, counting the top-level value as one. It walks with its own
+    stack, so no depth the JSON parser admits can exhaust the interpreter's."""
+    deepest, stack = 0, [(node, 1)]
+    while stack:
+        item, level = stack.pop()
+        if isinstance(item, dict | list):
+            deepest = max(deepest, level)
+            stack.extend((child, level + 1) for child in _children(item))
+    return deepest
+
+
+def _children(node: dict[str, Any] | list[Any]) -> list[Any]:
+    return list(node.values()) if isinstance(node, dict) else node
+
+
+def _lone_surrogate(node: Any) -> bool:
+    """Whether a member name or string anywhere in the value holds half of a surrogate
+    pair: a \\u escape the JSON text may carry, but no UTF-8 text, and so no RFC 8785
+    serialization, can (RFC 7493 Section 2.1)."""
+    stack = [node]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, str) and LONE_SURROGATE.search(item):
+            return True
+        if isinstance(item, dict):
+            if any(LONE_SURROGATE.search(name) for name in item):
+                return True
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+    return False
 
 
 def parse_statement(payload: bytes) -> Any:
@@ -482,10 +573,14 @@ def parse_statement(payload: bytes) -> Any:
         )
     except Malformed:
         raise
-    except (ValueError, RecursionError) as exc:
+    except RecursionError as exc:
+        raise Malformed("nesting-too-deep") from exc
+    except ValueError as exc:
         raise Malformed("not-parseable") from exc
     if _depth(value) > MAX_DEPTH:
         raise Malformed("nesting-too-deep")
+    if _lone_surrogate(value):
+        raise Malformed("not-parseable")
     return value
 
 
@@ -502,15 +597,43 @@ def _at(pred: dict[str, Any], dotted: str) -> Any:
 
 
 def _instant(value: Any) -> datetime.datetime:
-    if not isinstance(value, str):
+    """An RFC 3339 date-time (Section 5.6) as an aware datetime, its fraction read to
+    the microsecond. Anything else is timestamp-malformed, including the ISO 8601 forms
+    fromisoformat also reads: a week date, the basic format, a comma fraction, an offset
+    without its colon or without its minutes, a space for the T."""
+    match = RFC3339.fullmatch(value) if isinstance(value, str) else None
+    if match is None:
         raise Malformed("timestamp-malformed")
+    year, month, day, hour, minute, second = (int(part) for part in match.groups()[:6])
+    fraction, zulu, sign, offset_hours, offset_minutes = match.groups()[6:]
     try:
-        parsed = datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError as exc:
+        zone = datetime.timezone(
+            datetime.timedelta(0) if zulu else _offset(sign, int(offset_hours), int(offset_minutes))
+        )
+        micro = int((fraction or "0")[:6].ljust(6, "0"))
+        parsed = datetime.datetime(year, month, day, hour, minute, min(second, 59), micro, zone)
+        return _leap_second(parsed) if second == 60 else parsed
+    except (ValueError, OverflowError) as exc:
         raise Malformed("timestamp-malformed") from exc
-    if parsed.tzinfo is None:
-        raise Malformed("timestamp-malformed")
-    return parsed
+
+
+def _offset(sign: str, hours: int, minutes: int) -> datetime.timedelta:
+    """A numeric offset; RFC 3339 bounds its hours at 23 and its minutes at 59."""
+    if hours > 23 or minutes > 59:
+        raise ValueError("offset out of range")
+    span = datetime.timedelta(hours=hours, minutes=minutes)
+    return span if sign == "+" else -span
+
+
+def _leap_second(at_59: datetime.datetime) -> datetime.datetime:
+    """A seconds value of 60 is a leap second, which RFC 3339 Sections 5.6 and 5.7 admit only
+    at 23:59 UTC on the last day of a month. It reads as the instant one second after
+    23:59:59, the next day's midnight, so it orders after every earlier second."""
+    utc = at_59.astimezone(datetime.UTC)
+    last_day = (utc + datetime.timedelta(days=1)).day == 1
+    if (utc.hour, utc.minute, utc.second) != (23, 59, 59) or not last_day:
+        raise ValueError("a leap second outside 23:59:60 UTC on a month's last day")
+    return at_59 + datetime.timedelta(seconds=1)
 
 
 def _under(path: str, scope: str) -> bool:
@@ -633,7 +756,7 @@ def _rule_statement(state: _State) -> None:
     st = state.statement
     if st.get("_type") != STATEMENT_TYPE:
         raise Malformed("statement-type-unexpected")
-    if st.get("predicateType") != state.policy.predicate_type:
+    if not same_identifier(st.get("predicateType"), state.policy.predicate_type):
         raise Malformed("predicate-type-mismatch")
 
 
@@ -679,22 +802,59 @@ def _rule_closed_vocabularies(state: _State) -> None:
     pred = state.predicate
     for dotted, allowed in VOCABULARIES.items():
         for value in _vocabulary_values(pred, dotted):
-            if value not in allowed:
+            if not _one_of(value, allowed):
                 raise Malformed("value-outside-vocabulary")
     for value in pred["fieldEvidence"].values():
-        if value not in FIELD_EVIDENCE_VALUES:
+        if not _one_of(value, FIELD_EVIDENCE_VALUES):
             raise Malformed("value-outside-vocabulary")
 
 
-def _entry_unavailable(entry: dict[str, Any], reported_at: datetime.datetime) -> bool:
-    """Stale or never established at ``reported_at``; an age equal to maxAge is fresh."""
+def _one_of(value: Any, allowed: frozenset[str]) -> bool:
+    """A closed set holds strings only, so an object or an array is outside it, never a value
+    that cannot be hashed."""
+    return isinstance(value, str) and value in allowed
+
+
+#: Whether an input whose age equals its maxAge is stale, by text. Revisions 00 to
+#: 04 call it fresh (Section 5.4 of -04: "an age equal to maxAge is fresh (vector
+#: FR2)"); the text proposed for revision 05 calls it stale, the boundary of
+#: draft-jackson-wimse-evaluation-05 Section 3 (FR24, FR28, PS1c). A test sets one
+#: entry to ask what a reader with the other boundary does.
+STALE_AT_MAX_AGE = {TEXT_PUBLISHED: False, TEXT_PROPOSED_05: True}
+
+
+def _entry_unavailable(
+    entry: dict[str, Any], reference: datetime.datetime, text: str = TEXT_PUBLISHED
+) -> bool:
+    """Stale or never established at ``reference``. Stale when the age passes
+    maxAge, or equals it under a text that puts the boundary there
+    (``STALE_AT_MAX_AGE``); a lastResult later than ``reference`` by more than
+    the skew tolerance is malformed under both texts (FR9, FR27)."""
     if entry["lastResult"] == NEVER_HELD:
         return True
     produced = _instant(entry["lastResult"])
-    if produced - reported_at > SKEW_TOLERANCE:
+    if produced - reference > SKEW_TOLERANCE:
         raise Malformed("evaluation-result-after-decision")
-    age = (reported_at - produced).total_seconds()
+    age = (reference - produced).total_seconds()
+    if STALE_AT_MAX_AGE[text]:
+        return bool(age >= entry["maxAge"])
     return bool(age > entry["maxAge"])
+
+
+def reference_time(pred: dict[str, Any], text: str = TEXT_PUBLISHED) -> datetime.datetime:
+    """The time every evaluation entry's age is measured to. Under the published
+    text it is ``decision.reportedAt``. Under the proposed text it is
+    ``decision.evaluatedAt`` when the record carries it (FR21 to FR24), and a
+    decision is not reported before it is evaluated, so an evaluatedAt later than
+    reportedAt by more than the skew tolerance is malformed (FR25) and one exactly
+    at the tolerance is not (FR26)."""
+    reported_at = _instant(pred["decision"]["reportedAt"])
+    if text != TEXT_PROPOSED_05 or "evaluatedAt" not in pred["decision"]:
+        return reported_at
+    evaluated_at = _instant(pred["decision"]["evaluatedAt"])
+    if evaluated_at - reported_at > SKEW_TOLERANCE:
+        raise Malformed("evaluation-result-after-decision")
+    return evaluated_at
 
 
 def _entry_shape(entry: Any, inputs: frozenset[str] | None = None) -> None:
@@ -722,8 +882,8 @@ def aggregate_values(values: list[dict[str, Any]]) -> dict[str, Any]:
     ``none`` and maxAge the smallest bound among the values never held.
     Otherwise the pair is the one whose lastResult plus maxAge is earliest, and
     of two such pairs the one with the earlier lastResult. At one reference time
-    every held value is fresh exactly when that time is at most the earliest
-    expiry, so the entry is fresh exactly when every value is. Taking the oldest
+    every held value is fresh exactly when that time is earlier than the
+    earliest expiry, so the entry is fresh exactly when every value is. Taking the oldest
     lastResult from one value and the smallest maxAge from another, as revision
     00 did, can report two fresh values as one stale input (FR15).
 
@@ -751,15 +911,18 @@ def aggregate_values(values: list[dict[str, Any]]) -> dict[str, Any]:
     return {"lastResult": chosen["lastResult"], "maxAge": chosen["maxAge"]}
 
 
-def derive_unavailable(pred: dict[str, Any], predicate_type: str = PREDICATE_TYPE_V1) -> list[str]:
+def derive_unavailable(
+    pred: dict[str, Any], predicate_type: str = PREDICATE_TYPE_V1, text: str = TEXT_PUBLISHED
+) -> list[str]:
     """The inputs a verifier derives as unavailable from ``evaluation.inputs``,
     in entry order, after holding every entry to its shape (FR5, FR6, FR9 to FR13)
-    and its input to the set ``predicate_type`` names."""
+    and its input to the set ``predicate_type`` names, each measured to the
+    reference time ``text`` sets."""
     allowed = evaluation_inputs(predicate_type)
     entries = pred["evaluation"]["inputs"]
     if not isinstance(entries, list):
         raise Malformed("evaluation-entry-malformed")
-    reported_at = _instant(pred["decision"]["reportedAt"])
+    reference = reference_time(pred, text)
     seen: set[str] = set()
     unavailable: list[str] = []
     for entry in entries:
@@ -767,7 +930,7 @@ def derive_unavailable(pred: dict[str, Any], predicate_type: str = PREDICATE_TYP
         if entry["input"] in seen:
             raise Malformed("evaluation-input-repeated")
         seen.add(entry["input"])
-        if _entry_unavailable(entry, reported_at):
+        if _entry_unavailable(entry, reference, text):
             unavailable.append(entry["input"])
     return unavailable
 
@@ -780,7 +943,7 @@ def _rule_evaluation(state: _State) -> None:
     if set(evaluation) - EVALUATION_MEMBERS:
         raise Malformed("evaluation-malformed")
     predicate_type = state.policy.predicate_type
-    derived = derive_unavailable(state.predicate, predicate_type)
+    derived = derive_unavailable(state.predicate, predicate_type, state.policy.text)
     if evaluation["status"] == "evaluated":
         if "unavailableInput" in evaluation or derived:
             raise Malformed("evaluation-inconsistent")
@@ -1101,12 +1264,12 @@ def _rule_delegation(state: _State) -> None:
 
 
 # --------------------------------------------------------------------------
-# The authenticated principal (revision 04, rows PR1 to PR11).
+# The authenticated principal (revision 04, rows PR1 to PR16).
 # --------------------------------------------------------------------------
 
-#: The members ``principal`` carries, each required, and the one it may carry
-#: beside them. Any other member is refused, so a producer cannot add a claim a
-#: verifier would read past.
+#: The members ``principal`` carries, each required. Any member beside them and
+#: the optional ones of the text (``PRINCIPAL_OPTIONAL``) is refused, so a producer
+#: cannot add a claim a verifier would read past.
 PRINCIPAL_MEMBERS = (
     "issuer",
     "subject",
@@ -1122,7 +1285,33 @@ PRINCIPAL_MEMBERS = (
     "keyThumbprint",
     "jwksDigest",
 )
-PRINCIPAL_OPTIONAL = ("tenant",)
+#: The members a principal may carry beside the required ones, by text: the published
+#: text allows ``tenant`` only, so a principal carrying anything else is malformed there
+#: (principal-member-unknown, -04 Section 5.12: the principal "MUST NOT carry any other
+#: member"); the proposed text adds ``identityProvider`` and ``pinnedThumbprint``.
+PRINCIPAL_OPTIONAL = {
+    TEXT_PUBLISHED: ("tenant",),
+    TEXT_PROPOSED_05: ("tenant", "identityProvider", "pinnedThumbprint"),
+}
+#: The identity providers the vocabulary's ``identity_provider`` term names
+#: (agent-evidence-vocabulary 0.10.0, ``principal_identity``). Closed: any other
+#: value is malformed.
+IDENTITY_PROVIDERS = frozenset({"okta", "entra", "auth0", "keycloak", "self_issued", "other"})
+#: The host rules that derive a named provider from an https issuer.
+_OKTA_SUFFIXES = (".okta.com", ".oktapreview.com", ".okta-emea.com", ".okta-gov.com")
+_ENTRA_HOSTS = frozenset(
+    {
+        "login.microsoftonline.com",
+        "login.microsoftonline.us",
+        "login.chinacloudapi.cn",
+        "sts.windows.net",
+    }
+)
+_ENTRA_SUFFIXES = (".ciamlogin.com",)
+_AUTH0_SUFFIXES = (".auth0.com",)
+_SELF_ISSUED = frozenset({"https://self-issued.me", "https://self-issued.me/v2"})
+#: An RFC 7638 SHA-256 thumbprint: 32 bytes in base64url without padding.
+_THUMBPRINT_SHAPE = re.compile(r"[A-Za-z0-9_-]{43}")
 #: How the client authenticated to the issuer: the IANA registry "OAuth Token
 #: Endpoint Authentication Methods" as RFC 7591 and RFC 8705 populate it.
 PRINCIPAL_AUTH_METHODS = frozenset(
@@ -1189,12 +1378,12 @@ def _principal_issuer_audience(principal: dict[str, Any]) -> None:
         raise Malformed("principal-malformed")
 
 
-def _principal_shape(principal: Any) -> None:
+def _principal_shape(principal: Any, text: str = TEXT_PUBLISHED) -> None:
     if not isinstance(principal, dict):
         raise Malformed("principal-malformed")
     if any(name not in principal for name in PRINCIPAL_MEMBERS):
         raise Malformed("principal-member-missing")
-    if set(principal) - set(PRINCIPAL_MEMBERS) - set(PRINCIPAL_OPTIONAL):
+    if set(principal) - set(PRINCIPAL_MEMBERS) - set(PRINCIPAL_OPTIONAL[text]):
         raise Malformed("principal-member-unknown")
     texts = ("subject", "clientId", "kid", "keyThumbprint")
     if not all(_text(principal[name]) for name in texts):
@@ -1206,9 +1395,50 @@ def _principal_shape(principal: Any) -> None:
         raise Malformed("principal-malformed")
     if not _is_digest(principal["tokenDigest"]) or not _is_digest(principal["jwksDigest"]):
         raise Malformed("principal-malformed")
+    _principal_optional_shape(principal)
+    _principal_key_shape(principal["key"])
+
+
+def _principal_optional_shape(principal: dict[str, Any]) -> None:
+    """The optional members tenant, identityProvider and pinnedThumbprint."""
     if "tenant" in principal and not _text(principal["tenant"]):
         raise Malformed("principal-malformed")
-    _principal_key_shape(principal["key"])
+    if "identityProvider" in principal and not _one_of(
+        principal["identityProvider"], IDENTITY_PROVIDERS
+    ):
+        raise Malformed("principal-malformed")
+    if "pinnedThumbprint" in principal and not (
+        isinstance(principal["pinnedThumbprint"], str)
+        and _THUMBPRINT_SHAPE.fullmatch(principal["pinnedThumbprint"])
+    ):
+        raise Malformed("principal-malformed")
+
+
+#: Whether the skew tolerance applies on each side of a principal's token
+#: lifetime: to its issue (PR13, PR15) and to its expiry (PR12, PR14). A test
+#: sets one false to ask what a reader with no tolerance on that side does.
+PRINCIPAL_SKEW_READING = {"issued": True, "expires": True}
+
+
+def derived_identity_provider(issuer: str) -> str:
+    """The provider an https issuer names by its host and path, self-issued first:
+    ``other`` when the issuer is a custom domain no rule names."""
+    parts = urlsplit(issuer)
+    host = (parts.hostname or "").lower()
+    if issuer.rstrip("/") in _SELF_ISSUED:
+        return "self_issued"
+    if host.endswith(_OKTA_SUFFIXES):
+        return "okta"
+    if host in _ENTRA_HOSTS or host.endswith(_ENTRA_SUFFIXES):
+        return "entra"
+    if host.endswith(_AUTH0_SUFFIXES):
+        return "auth0"
+    segments = [segment for segment in parts.path.split("/") if segment]
+    if segments[:1] == ["auth"]:
+        segments = segments[1:]
+    if len(segments) == 2 and segments[0] == "realms":
+        return "keycloak"
+    return "other"
 
 
 def _principal_lifetime(principal: dict[str, Any], reported_at: Any) -> None:
@@ -1222,21 +1452,26 @@ def _principal_lifetime(principal: dict[str, Any], reported_at: Any) -> None:
     if expires <= issued:
         raise Malformed("principal-malformed")
     decided = _instant(reported_at)
-    if issued - decided > SKEW_TOLERANCE:
+    none = datetime.timedelta(0)
+    issued_skew = SKEW_TOLERANCE if PRINCIPAL_SKEW_READING["issued"] else none
+    expires_skew = SKEW_TOLERANCE if PRINCIPAL_SKEW_READING["expires"] else none
+    if issued - decided > issued_skew:
         raise Malformed("principal-not-yet-valid")
-    if decided - expires > SKEW_TOLERANCE:
+    if decided - expires > expires_skew:
         raise Malformed("principal-expired")
 
 
 def _rule_principal(state: _State) -> None:
     """The optional principal member: the IdP-authenticated principal the
     decision point established, bound to the agent's credential by its digest
-    and to the issuer's key by its RFC 7638 thumbprint (PR1 to PR11)."""
+    and to the issuer's key by its RFC 7638 thumbprint (PR1 to PR16); under the
+    proposed text, a declared identity provider agrees with the one its issuer
+    names, and a pinned thumbprint equals the key's (PR17 to PR27)."""
     pred = state.predicate
     if "principal" not in pred:
         return
     principal = pred["principal"]
-    _principal_shape(principal)
+    _principal_shape(principal, state.policy.text)
     delegation = pred["delegation"]
     if delegation["subjectKind"] == "user" and principal["subject"] != delegation["subject"]:
         raise Malformed("principal-subject-mismatch")
@@ -1247,6 +1482,14 @@ def _rule_principal(state: _State) -> None:
         raise Malformed("principal-kid-mismatch")
     if principal["keyThumbprint"] != jwk_thumbprint(principal["key"]):
         raise Malformed("principal-thumbprint-mismatch")
+    if "identityProvider" in principal:
+        derived = derived_identity_provider(principal["issuer"])
+        if derived != "other" and principal["identityProvider"] != derived:
+            raise Malformed("principal-provider-mismatch")
+    if "pinnedThumbprint" in principal and (
+        principal["pinnedThumbprint"] != principal["keyThumbprint"]
+    ):
+        raise Malformed("principal-pin-mismatch")
 
 
 # --------------------------------------------------------------------------
@@ -1598,8 +1841,8 @@ def verify(raw: bytes, policy: Policy, *, disabled: str | None = None) -> Report
                 rule(state)
     except Malformed as exc:
         return Report("malformed", [exc.code], state.derived_tier)
-    except (KeyError, TypeError, AttributeError, IndexError) as exc:
-        return Report("malformed", [f"unhandled-shape:{exc.__class__.__name__}"])
+    except (KeyError, TypeError, AttributeError, IndexError):
+        return Report("malformed", ["unhandled-shape"])
     return Report("valid", [], state.derived_tier)
 
 
@@ -1884,7 +2127,7 @@ def _retention_shape(entry: Any) -> None:
     ):
         raise Malformed("entry-shape-malformed")
     within = entry.get("anchorWithin")
-    if isinstance(within, bool) or not isinstance(within, int) or within < 0:
+    if isinstance(within, bool) or not isinstance(within, int) or not 0 <= within < IJSON_LIMIT:
         raise Malformed("entry-shape-malformed")
     anchors = entry.get("anchors")
     if not isinstance(anchors, list):
@@ -1938,7 +2181,7 @@ def _dating_retainer_anchor(r: _Retained) -> None:
 
 def _dating_received_before_issued(r: _Retained) -> None:
     """receivedAt no earlier than issuedAt by more than the skew tolerance (R6)."""
-    if r.received_at is not None and r.received_at < r.issued_at - SKEW_TOLERANCE:
+    if r.received_at is not None and r.issued_at - r.received_at > SKEW_TOLERANCE:
         raise Malformed("entry-received-before-issued")
 
 
@@ -1946,7 +2189,7 @@ def _dating_received_after_anchor(r: _Retained) -> None:
     """receivedAt no later than the retention time by more than the skew tolerance (R3)."""
     if r.received_at is None or r.retention_time is None:
         return
-    if r.received_at > r.retention_time + r.tolerance():
+    if r.received_at - r.retention_time > r.tolerance():
         raise Malformed("entry-received-after-anchor")
 
 
@@ -1956,25 +2199,46 @@ def _dating_anchor_late(r: _Retained) -> None:
     if r.retention_time is None:
         return
     start = r.received_at if r.received_at is not None else r.issued_at
-    limit = datetime.timedelta(seconds=r.entry["anchorWithin"]) + r.tolerance()
-    if r.retention_time > start + limit:
+    late = (r.retention_time - start) // MICROSECOND
+    if late > r.entry["anchorWithin"] * 1_000_000 + r.tolerance() // MICROSECOND:
         raise Malformed("entry-anchor-late")
 
 
-def _jwk_algorithm(material: bytes) -> str:
+def _jwk_root(material: bytes) -> dict[str, Any]:
+    """What a key set shows of the root: the curve its keys' JWK "crv" names,
+    reported as written (never "alg", a JOSE identifier or a composed name), and,
+    for a set of one key, that key's RFC 7638 thumbprint. A set that names no
+    single curve of JWK_ALGORITHMS is unreadable (R26 to R28). A key set names no
+    party, so the binding of the key to one is never established by it."""
     keys = json.loads(
         material, object_pairs_hook=_no_duplicates, parse_constant=strictjson.refuse_constant
     )["keys"]
     algorithms = {JWK_ALGORITHMS.get((k.get("kty"), k.get("crv"))) for k in keys}
     if len(algorithms) != 1 or None in algorithms:
         raise ValueError("no single algorithm")
-    return str(algorithms.pop())
+    out: dict[str, Any] = {"result": "established", "algorithm": str(algorithms.pop())}
+    if len(keys) == 1:
+        out["keyThumbprint"] = _jwk_thumbprint(keys[0])
+    out["binding"] = "not-established"
+    return out
+
+
+def _jwk_thumbprint(key: dict[str, Any]) -> str:
+    """RFC 7638: SHA-256 over the required members in lexicographic order."""
+    required = ("crv", "kty", "x", "y") if key["kty"] == "EC" else ("crv", "kty", "x")
+    members = {name: key[name] for name in required}
+    if not all(isinstance(v, str) for v in members.values()):
+        raise ValueError("a required key member is not a string")
+    text = json.dumps(members, separators=(",", ":"), sort_keys=True, ensure_ascii=False)
+    return base64.urlsafe_b64encode(hashlib.sha256(text.encode()).digest()).rstrip(b"=").decode()
 
 
 def _dating_delegation_root(r: _Retained) -> None:
     """A delegation-root element whose digest equals delegation.rootDigest
     establishes the root and names its algorithm (R13); none leaves it not
-    established, never a pass (R14); an unequal digest is malformed (R15)."""
+    established, never a pass (R14); an unequal digest is malformed (R15). The
+    element records the key the chain verifier held, and a key set names no party,
+    so the key's binding to a party stays not established (R13, R25)."""
     elements = [
         v
         for v in r.entry.get("validationData") or []
@@ -1991,10 +2255,9 @@ def _dating_delegation_root(r: _Retained) -> None:
     if hashlib.sha256(material).hexdigest() != r.root_digest:
         raise Malformed("entry-delegation-root-mismatch")
     try:
-        algorithm = _jwk_algorithm(material)
+        r.delegation_root = _jwk_root(material)
     except (Malformed, KeyError, TypeError, ValueError, AttributeError) as exc:
         raise Malformed("entry-delegation-root-unreadable") from exc
-    r.delegation_root = {"result": "established", "algorithm": algorithm}
 
 
 DATING_RULES: list[tuple[str, Callable[[_Retained], None]]] = [
@@ -2124,8 +2387,10 @@ def verify_retained(
         bundle = json.loads(
             raw, object_pairs_hook=_no_duplicates, parse_constant=strictjson.refuse_constant
         )
+        if _depth(bundle) > MAX_DEPTH:
+            raise ValueError("a retained record nested past the profile's bound")
         envelope, entry = bundle["envelope"], bundle["retention"]
-    except (Malformed, ValueError, KeyError, TypeError):
+    except (Malformed, ValueError, KeyError, TypeError, RecursionError):
         unreadable = ["retained-unreadable"]
         return Report("malformed", unreadable), Dating("malformed", unreadable)
     report = verify(json.dumps(envelope).encode(), policy, disabled=disabled)
@@ -2264,17 +2529,20 @@ def _set_settled_uncounted(group: list[dict[str, Any]]) -> bool:
     return False
 
 
-#: Whether a record dated exactly at the deadline ends a zero settlement's hold
-#: (CS54): the hold ends at or after the deadline.
-DEADLINE_READING = {"inclusive": True}
+#: Whether a record dated exactly at the deadline ends a zero settlement's hold, by
+#: text: under the published text the hold ends at or after the deadline (-04
+#: Section 5.9, "at or after the held entry's deadline", CS54); under the proposed
+#: text only a record dated after it ends the hold (CS55). A test sets one entry to
+#: ask what a reader with the other boundary does.
+DEADLINE_INCLUSIVE = {TEXT_PUBLISHED: True, TEXT_PROPOSED_05: False}
 
 
-def _hold_ended(later: dict[str, Any], deadline: datetime.datetime) -> bool:
+def _hold_ended(later: dict[str, Any], deadline: datetime.datetime, text: str) -> bool:
     moment = _instant(later["decision"]["reportedAt"])
-    return moment >= deadline if DEADLINE_READING["inclusive"] else moment > deadline
+    return moment >= deadline if DEADLINE_INCLUSIVE[text] else moment > deadline
 
 
-def _set_unexpired_hold(group: list[dict[str, Any]]) -> bool:
+def _set_unexpired_hold(group: list[dict[str, Any]], text: str) -> bool:
     """The hold of an operation that settled 0 ends only when a later record of
     the ledger is at or after the held entry's deadline, or a record of that
     operation shows occurred. A record before the deadline that no longer holds
@@ -2297,17 +2565,41 @@ def _set_unexpired_hold(group: list[dict[str, Any]]) -> bool:
         for later in group:
             if later is settling or _revision(later) <= _revision(settling):
                 continue
-            if key not in _held_keys(later) and not _hold_ended(later, deadline):
+            if key not in _held_keys(later) and not _hold_ended(later, deadline, text):
                 return True
     return False
 
 
-SET_RULES: list[tuple[str, str, Callable[[list[dict[str, Any]]], bool]]] = [
-    ("stale-revision", "consumption-set-stale-revision", _set_stale_revision),
-    ("release-unshown", "consumption-set-release-unshown", _set_release_unshown),
-    ("asset-mismatch", "consumption-set-asset-mismatch", _set_asset_mismatch),
+#: A check across the records of one ledger: it takes the group and the text the
+#: set is judged under, and is true when the group fails it. Every entry of
+#: SET_RULES, and every reading a test swaps in, has this one shape.
+SetCheck = Callable[[list[dict[str, Any]], str], bool]
+
+
+def text_free(check: Callable[[list[dict[str, Any]]], bool]) -> SetCheck:
+    """Adapt a set check that reads no text to the SetCheck shape: only the hold's
+    deadline (``_set_unexpired_hold``) differs between the published and proposed
+    texts. The Go reader's ``arTextFree`` is the same adapter."""
+
+    def check_under(group: list[dict[str, Any]], _text: str) -> bool:
+        return check(group)
+
+    check_under.__name__ = check_under.__qualname__ = check.__name__
+    check_under.__doc__ = check.__doc__
+    return check_under
+
+
+#: The set checks in the order a set is judged, each a SetCheck.
+SET_RULES: list[tuple[str, str, SetCheck]] = [
+    ("stale-revision", "consumption-set-stale-revision", text_free(_set_stale_revision)),
+    ("release-unshown", "consumption-set-release-unshown", text_free(_set_release_unshown)),
+    ("asset-mismatch", "consumption-set-asset-mismatch", text_free(_set_asset_mismatch)),
     ("unexpired-hold", "consumption-set-release-unshown", _set_unexpired_hold),
-    ("settled-uncounted", "consumption-set-settled-uncounted", _set_settled_uncounted),
+    (
+        "settled-uncounted",
+        "consumption-set-settled-uncounted",
+        text_free(_set_settled_uncounted),
+    ),
 ]
 
 
@@ -2402,14 +2694,14 @@ def consumption_groups(predicates: list[dict[str, Any]]) -> list[list[dict[str, 
 
 
 def consumption_set_findings(
-    predicates: list[dict[str, Any]], *, disabled: str | None = None
+    predicates: list[dict[str, Any]], *, disabled: str | None = None, text: str = TEXT_PUBLISHED
 ) -> SetReport:
     """Judge records that carry consumption, grouped by ledger
     (``consumption_groups``). A set is malformed on the first check, in
     SET_RULES order, that any group fails."""
     groups = consumption_groups(predicates)
     for name, code, check in SET_RULES:
-        if name != disabled and any(check(group) for group in groups):
+        if name != disabled and any(check(group, text) for group in groups):
             return SetReport("malformed", [code])
     ledger_of = {id(pred): index for index, group in enumerate(groups) for pred in group}
     claim_on = CLAIM_READING["check"] and disabled != "retry-as-new"
@@ -2474,7 +2766,7 @@ def verify_set(
         return reports, SetReport("malformed", ["set-record-malformed"])
     payloads = [_envelope_payload(env)[1] for env in envelopes]
     predicates = [parse_statement(payload)["predicate"] for payload in payloads]
-    joint = consumption_set_findings(predicates, disabled=disabled)
+    joint = consumption_set_findings(predicates, disabled=disabled, text=policy.text)
     if joint.verdict != "valid":
         return reports, joint
     return reports, sequence_set_findings(predicates, payloads)
@@ -2507,13 +2799,24 @@ class Judged:
         return counts
 
 
-def policy_for(manifest: dict[str, Any], entry: dict[str, Any] | None = None) -> Policy:
+def text_of(entry: dict[str, Any] | None) -> str:
+    """The text one manifest entry is judged under: the proposed text for a member
+    carrying ``proposed``, the published text for every other member, whichever
+    published revision first printed its row (Section 9 of -04 scores a verifier of
+    that revision on every member labelled with it or an earlier one)."""
+    return TEXT_PROPOSED_05 if entry is not None and "proposed" in entry else TEXT_PUBLISHED
+
+
+def policy_for(
+    manifest: dict[str, Any], entry: dict[str, Any] | None = None, text: str | None = None
+) -> Policy:
     """The policy a member is judged under: the manifest's predicate type URI,
     or the member's own ``predicateType`` where it carries one (PS1 is judged by
-    a verifier configured for the v2 URI)."""
+    a verifier configured for the v2 URI), and ``text``, by default the one the
+    member is labelled with (``text_of``)."""
     key = str(manifest.get("keys", {}).get("observer", {}).get("publicKey", ""))
     configured = (entry or {}).get("predicateType", manifest.get("predicateType", ""))
-    return Policy(str(configured), key)
+    return Policy(str(configured), key, text_of(entry) if text is None else text)
 
 
 def _declared_findings(entry: dict[str, Any], report: Report) -> list[str]:
@@ -2773,9 +3076,39 @@ def judge(directory: str) -> Judged:
         return judged
     heads = tree_heads(manifest)
     for entry in entries:
-        judged.members.append(_judge_member(directory, entry, policy_for(manifest, entry), heads))
+        # Each member is judged under the text it is labelled with (``text_of``):
+        # this reader implements both, so a member whose declared verdict its own
+        # text does not print fails here, a published one above all.
+        identifier, kind, findings = _judge_member(
+            directory, entry, policy_for(manifest, entry), heads
+        )
+        judged.members.append((identifier, kind, findings))
     judged.findings.extend(_corpus_findings(directory, manifest))
     return judged
+
+
+def _member_bytes(directory: str, entry: dict[str, Any]) -> bytes:
+    try:
+        with open(os.path.join(directory, str(entry.get("file", ""))), "rb") as handle:
+            return handle.read()
+    except OSError:
+        return b""
+
+
+def own_findings(entry: dict[str, Any], raw: bytes) -> list[str]:
+    """What the corpus claims of a member whatever text it tests: its bytes hash
+    to its identifier, and a plain member's aggregation block reproduces. The
+    rest of what ``judge`` reports is the published reader's verdicts."""
+    findings = []
+    recomputed = "v" + hashlib.sha256(raw).hexdigest()[:16]
+    if recomputed != entry["id"]:
+        findings.append(
+            f"file bytes hash to {recomputed} and the manifest calls this member {entry['id']}"
+        )
+    expected = entry.get("expected")
+    if not (isinstance(expected, dict) and ("dating" in expected or "set" in expected)):
+        findings.extend(aggregation_findings(entry, raw))
+    return findings
 
 
 def render(judged: Judged, suite: str) -> str:
@@ -2800,6 +3133,315 @@ def render(judged: Judged, suite: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+# --------------------------------------------------------------------------
+# The external-verifier contract.
+# --------------------------------------------------------------------------
+
+#: The identifier of the contract below, as the README states it.
+CONTRACT_ID = identifier("agent-evidence-vectors/contract/agent-audit-record/v1")
+#: The verdicts the contract carries, and the exit status each one takes.
+CONTRACT_EXIT = {"valid": 0, "malformed": 1}
+
+
+def _entry_for_file(manifest: dict[str, Any], directory: str, path: str) -> dict[str, Any] | None:
+    target = os.path.realpath(path)
+    for entry in manifest.get("vectors") or []:
+        if os.path.realpath(os.path.join(directory, str(entry.get("file", "")))) == target:
+            found: dict[str, Any] = entry
+            return found
+    return None
+
+
+def _manifest_above(path: str) -> tuple[str, dict[str, Any]]:
+    here = os.path.dirname(os.path.abspath(path))
+    while True:
+        candidate = os.path.join(here, "MANIFEST.json")
+        if os.path.isfile(candidate):
+            with open(candidate, encoding="utf-8") as handle:
+                return here, strictjson.load(handle)
+        parent = os.path.dirname(here)
+        if parent == here:
+            raise FileNotFoundError(f"no MANIFEST.json above {path}")
+        here = parent
+
+
+def answer_member(path: str) -> dict[str, Any]:
+    """This reader's answer for one member file, in the contract's shape.
+
+    The keys, the predicate type and the anchor trust come from the MANIFEST
+    above the member, as the contract tells any verifier to take them; nothing
+    under ``expected`` is read.
+    """
+    directory, manifest = _manifest_above(path)
+    with open(path, "rb") as handle:
+        raw = handle.read()
+    policy = policy_for(manifest, _entry_for_file(manifest, directory, path))
+    try:
+        doc = strictjson.loads(raw)
+    except ValueError:
+        doc = None
+    # The contract names a set member by its place: a file under ``sets/``.
+    # Its shape cannot say so, because a set whose ``records`` member is
+    # missing or misnamed is still a set member, and malformed as one.
+    in_sets = os.path.basename(os.path.dirname(os.path.abspath(path))) == "sets"
+    if in_sets or (isinstance(doc, dict) and "records" in doc):
+        reports, joint = verify_set(raw, policy)
+        try:
+            limits = [
+                within_limit(strictjson.loads(_envelope_payload(env)[1])["predicate"])
+                for env in set_records(raw)
+            ]
+        except (Malformed, ValueError, KeyError, TypeError):
+            limits = []
+        unsound = not reports or any(r.verdict != "valid" for r in reports)
+        verdict = "malformed" if unsound else "valid"
+        return {
+            "verdict": verdict,
+            "codes": [code for report in reports for code in report.codes],
+            "derivedTier": reports[0].derived_tier if reports else "",
+            "set": {
+                "verdict": joint.verdict,
+                "codes": joint.codes,
+                "missing": joint.missing,
+                "withinLimit": limits,
+            },
+        }
+    if isinstance(doc, dict) and ("envelope" in doc or "retention" in doc):
+        report, dated = verify_retained(raw, policy, tree_heads(manifest))
+        return {
+            "verdict": report.verdict,
+            "codes": report.codes,
+            "derivedTier": report.derived_tier,
+            "dating": dating_dict(dated),
+        }
+    report = verify(raw, policy)
+    out: dict[str, Any] = {
+        "verdict": report.verdict,
+        "codes": report.codes,
+        "derivedTier": report.derived_tier,
+    }
+    try:
+        out["withinLimit"] = within_limit(strictjson.loads(_envelope_payload(raw)[1])["predicate"])
+    except (Malformed, KeyError, TypeError, ValueError):
+        pass
+    return out
+
+
+def _codes_note(where: str, declared: Any, got: Any) -> list[str]:
+    """A note when a code array differs from the declared one, compared as sets.
+
+    The draft defines verdicts and results, not codes, so a code difference is
+    reported and never scored, in ``set`` and ``dating`` as in the record.
+    """
+    if not isinstance(got, list) or set(declared or []) != set(got):
+        return [f"{where} codes: expected {declared or []}, got {got}"]
+    return []
+
+
+def _dating_mismatch(declared: dict[str, Any], got: Any) -> tuple[list[str], list[str]]:
+    if not isinstance(got, dict):
+        return ["the answer carries no dating object"], []
+    normative: list[str] = []
+    for name in ("entry", "datedAt", "receipt"):
+        if declared.get(name) != got.get(name):
+            normative.append(
+                f"dating {name}: expected {declared.get(name)!r}, got {got.get(name)!r}"
+            )
+    want_root: dict[str, Any] = declared.get("delegationRoot") or {}
+    root_answer = got.get("delegationRoot")
+    got_root: dict[str, Any] = root_answer if isinstance(root_answer, dict) else {}
+    for name in ("result", "algorithm"):
+        if name in want_root and want_root[name] != got_root.get(name):
+            normative.append(
+                f"dating delegationRoot.{name}: expected {want_root[name]!r}, "
+                f"got {got_root.get(name)!r}"
+            )
+    # A binding the answer leaves out is not established, never a pass; one it
+    # reports, and a thumbprint it reports, must equal what the member declares.
+    if (
+        "binding" in want_root
+        and got_root.get("binding", "not-established") != want_root["binding"]
+    ):
+        normative.append(
+            f"dating delegationRoot.binding: expected {want_root['binding']!r}, "
+            f"got {got_root.get('binding')!r}"
+        )
+    if "keyThumbprint" in got_root and got_root["keyThumbprint"] != want_root.get("keyThumbprint"):
+        normative.append(
+            f"dating delegationRoot.keyThumbprint: expected "
+            f"{want_root.get('keyThumbprint')!r}, got {got_root['keyThumbprint']!r}"
+        )
+    return normative, _codes_note("dating", declared.get("codes"), got.get("codes"))
+
+
+def _set_mismatch(declared: dict[str, Any], got: Any) -> tuple[list[str], list[str]]:
+    if not isinstance(got, dict):
+        return ["the answer carries no set object"], []
+    normative: list[str] = []
+    if declared.get("verdict") != got.get("verdict"):
+        normative.append(
+            f"set verdict: expected {declared.get('verdict')!r}, got {got.get('verdict')!r}"
+        )
+    for name in ("missing", "withinLimit"):
+        if name in declared and declared[name] != got.get(name):
+            normative.append(f"set {name}: expected {declared[name]}, got {got.get(name)}")
+    return normative, _codes_note("set", declared.get("codes"), got.get("codes"))
+
+
+def contract_findings(entry: dict[str, Any], answer: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """Score one answer against one manifest entry.
+
+    Returns the normative findings (verdict, tier, withinLimit, the set result
+    and the dating result) and the reason-parity findings (the record's codes,
+    and the code arrays inside ``set`` and ``dating``), kept apart as the AEE
+    contract keeps them. Only the normative findings make a member fail: the
+    draft defines verdicts and results, not codes, so every code array is
+    compared and reported, never scored.
+    """
+    expected = entry.get("expected") or {}
+    verdict = answer.get("verdict")
+    codes = answer.get("codes")
+    normative: list[str] = []
+    parity: list[str] = []
+    if verdict not in conforming_verdicts(entry):
+        normative.append(f"expected {sorted(conforming_verdicts(entry))}, got {verdict!r}")
+    if not isinstance(codes, list) or not all(isinstance(c, str) for c in codes):
+        normative.append("codes is not an array of strings")
+        codes = []
+    tier = answer.get("derivedTier")
+    if verdict == "valid" and "derivedTier" in expected and expected["derivedTier"] != tier:
+        normative.append(f"derivedTier: expected {expected['derivedTier']!r}, got {tier!r}")
+    if "set" in expected:
+        found, notes = _set_mismatch(expected["set"], answer.get("set"))
+        normative.extend(found)
+        parity.extend(notes)
+    elif "dating" in expected:
+        found, notes = _dating_mismatch(expected["dating"], answer.get("dating"))
+        normative.extend(found)
+        parity.extend(notes)
+    elif "withinLimit" in expected and expected["withinLimit"] != answer.get("withinLimit"):
+        normative.append(
+            f"withinLimit: expected {expected['withinLimit']}, got {answer.get('withinLimit')}"
+        )
+    declared = set(expected.get("codes") or [])
+    if declared and not declared & set(codes):
+        parity.append(f"no emitted code {codes} is among the declared codes {sorted(declared)}")
+    return normative, parity
+
+
+def _external_answer(command: list[str], path: str) -> tuple[bool, dict[str, Any] | str]:
+    try:
+        result = subprocess.run(
+            [*command, path, "--json"], capture_output=True, text=True, timeout=90, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, f"verifier did not run: {exc}"
+    lines = [line for line in result.stdout.splitlines() if line.strip()]
+    try:
+        answer = strictjson.loads(lines[-1])
+    except (IndexError, ValueError):
+        return True, f"verifier printed no JSON object on its last line (exit {result.returncode})"
+    if not isinstance(answer, dict):
+        return True, f"the last stdout line is not a JSON object (exit {result.returncode})"
+    if CONTRACT_EXIT.get(str(answer.get("verdict"))) != result.returncode:
+        return True, f"exit {result.returncode} disagrees with verdict {answer.get('verdict')!r}"
+    return True, answer
+
+
+def run_external(root: str, verifier: list[str], report_path: str, rail_note: str) -> int:
+    """Judge every member through a named verifier under the contract.
+
+    The corpus-level claims and each member's aggregation block are checked by
+    this reader whatever the verifier: they are claims about the corpus, not
+    answers a verifier gives.
+    """
+    with open(os.path.join(root, "MANIFEST.json"), encoding="utf-8") as handle:
+        manifest = strictjson.load(handle)
+    entries: list[dict[str, Any]] = manifest.get("vectors") or []
+    failures = [f"corpus: {finding}" for finding in _corpus_findings(root, manifest)]
+    rows: list[dict[str, Any]] = []
+    notes: list[str] = []
+    normative: list[str]
+    parity: list[str]
+    answered = parity_mismatch = proposed_differ = 0
+    for entry in entries:
+        label = f"{entry.get('draftId')} {entry.get('id')}"
+        path = os.path.join(root, str(entry.get("file", "")))
+        try:
+            with open(path, "rb") as handle:
+                own = aggregation_findings(entry, handle.read())
+        except OSError as exc:
+            own = [f"the vector body is unreadable: {exc}"]
+        ran, answer = _external_answer(verifier, path)
+        answered += int(ran)
+        if isinstance(answer, str):
+            normative, parity = [answer], []
+        else:
+            normative, parity = contract_findings(entry, answer)
+        parity_mismatch += int(bool(parity))
+        text = text_status(entry)
+        # A proposed member tests a rule no published revision states, so a
+        # verifier that differs on it has not failed: its difference is a note.
+        # The corpus's own claims (aggregation) bind whatever the text.
+        scored = normative if text == "published" else []
+        findings = own + scored
+        failures.extend(f"{label}: {finding}" for finding in findings)
+        notes.extend(f"{label}: {finding}" for finding in parity)
+        if text == "proposed":
+            proposed_differ += int(bool(normative))
+            notes.extend(f"{label} (proposed text, not scored): {finding}" for finding in normative)
+        rows.append(
+            {
+                "id": entry.get("id"),
+                "draftId": entry.get("draftId"),
+                "kind": entry.get("kind"),
+                "text": text,
+                "conformance": "conform"
+                if not (own or normative)
+                else ("fail" if findings else "differs-from-proposed"),
+                "conformanceReasons": own + normative,
+                "reasonParityFindings": parity,
+                "status": "pass" if not findings else "fail",
+            }
+        )
+    for failure in failures:
+        print(failure)
+    for note in notes:
+        print(f"note (codes, not scored): {note}")
+    total = len(entries)
+    print(
+        f"{SUITE}: {shlex.join(verifier)} answered {answered} of {total} members, "
+        f"{len(failures)} disagreement(s)"
+    )
+    if not answered or not total:
+        print("no report written: no member was answered")
+        return 2
+    failed = sum(1 for row in rows if row["status"] == "fail")
+    report = {
+        "suite": SUITE,
+        "contract": CONTRACT_ID,
+        "rail": "external",
+        "verifier": {"command": verifier, "vectorsExecuted": answered, "note": rail_note},
+        "corpusDigest": manifest.get("corpusDigest"),
+        "totals": {
+            "vectors": total,
+            "conform": sum(1 for row in rows if row["conformance"] == "conform"),
+            "fail": failed,
+            "published": sum(1 for row in rows if row["text"] == "published"),
+            "proposed": sum(1 for row in rows if row["text"] == "proposed"),
+            "proposedDiffer": proposed_differ,
+            "reasonParityMismatch": parity_mismatch,
+            "suiteRefusals": 0,
+        },
+        "rows": rows,
+        "failures": failures,
+        "reasonParityNotes": notes,
+    }
+    with open(report_path, "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    return 1 if failures or answered != total else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="auditrecord",
@@ -2807,8 +3449,21 @@ def main(argv: list[str] | None = None) -> int:
         "draft-gilda-audit-agent-audit-record-00 and the five rows of revision 01 "
         "(TI6, V4, V5, FR14, FR15)",
     )
-    parser.add_argument("directory", help="a corpus directory carrying MANIFEST.json")
+    parser.add_argument(
+        "directory",
+        help="a corpus directory carrying MANIFEST.json, or one "
+        "member file to answer under the external-verifier contract (with --json)",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="answer one member file as one JSON object; exit 0 valid, 1 malformed",
+    )
     args = parser.parse_args(argv)
+    if os.path.isfile(args.directory):
+        answer = answer_member(args.directory)
+        print(json.dumps(answer, sort_keys=True))
+        return CONTRACT_EXIT.get(str(answer["verdict"]), 2)
     judged = judge(args.directory)
     sys.stdout.write(render(judged, SUITE))
     return 0 if judged.ok() else 1

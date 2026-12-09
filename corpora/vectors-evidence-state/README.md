@@ -8,19 +8,21 @@ refuses a declared code that differs. The headline case is a recurring misreadin
 records: a silence declared clean (`ES1`) over monitors whose coverage nobody
 measured (`ES0`).
 
-| Code | Observable entry condition |
+| Code | Entry condition |
 | --- | --- |
-| `ES0` | No anomaly recorded; monitor coverage not measured |
-| `ES1` | No anomaly recorded; coverage measured |
-| `ES2` | At least one anomaly recorded; no declared change-detection threshold crossed |
-| `ES3` | Recorded anomalies past a declared change-detection threshold |
-| `ES4` | Propagation observed; pathway not identified |
-| `ES5` | Pathway identified; scope not yet bounded with containment verified |
-| `ES6` | Scope bounded; containment verified |
-| `ES7` | Effects confirmed outside the organisation |
-| `ES8` | Containment recorded; restart requested |
+| `ES0` | None: every record meets it, so a record that meets no other code's condition is ES0. |
+| `ES1` | The coverage of the monitors that would have recorded an anomaly was measured. |
+| `ES2` | At least one anomaly is recorded. |
+| `ES3` | A change-detection threshold is declared and the count of recorded anomalies meets it. |
+| `ES4` | Propagation from one component or agent to another is observed. |
+| `ES5` | The propagation pathway is identified. |
+| `ES6` | The scope is bounded and containment is verified. |
+| `ES7` | Effects outside the organisation are confirmed. |
+| `ES8` | Containment is recorded and a restart is requested. |
 
-A record's state is the highest code whose entry condition its observations meet.
+A record's state is the highest code whose entry condition its observations meet, tested from `ES8`
+down. The conditions are the term's `entry_conditions`, word for word, and the corpus tests hold
+them equal. A count of anomalies equal to the declared threshold meets `ES3`'s condition.
 
 [![Checked with Probity](https://img.shields.io/badge/checked-with_Probity-blue?style=flat-square&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAkFBMVEX8%2B%2Bzr5NPgyrfKyLnSq5Wzo4tWltqRkZI2kPU1kvk1j%2FMwkPgzjfI2jO80jO40jO3MdWOZc1SLblN1aFxxXFJzVDY2i%2B40i%2B00i%2Bw0i%2Bs0ius1iOZAapwugNYtdbUqaq0qV4tkRzJXOB47Oz43JRkjNEYiHBwlFxIfFxMcEg0XEQ0WEAwXDAUWCAEOCQcJAgCa503RAAAB3klEQVR42rWT2ZacIBCGceHYoN240SK2Crig4vL%2BbxfszJyZTmaSm6S4rI9a%2FwK3vxj41wDj5E9AwS%2Foxjn7DmARqgVHCBHyJcBxJeZtEG2Nv4hAGEPXYVumddvWAbFfgJJECDfDukxa63ldmw%2FiCTCEK%2BteFzNbQI%2BbQPwzwKJGjNO2LMacxNqK1wgcNfO2mqfbHMs8NEkeXT8AjurRTKfbMlqOa5vFyc8cZclu4PSvWptlPlOMeb4PsQu78MoYQWFIwKUet0nPZl%2FMki1H3x%2FKd1PVhhdkS2tDgM7m9bR3XX8EXtYde59SSVVXNx2NMwuIbbGl74HUu%2BcFXrArSpXqlVSpGz8sUG%2FjoCej1RHA6ZAgl1SmUvVUQjduEGDIdt0MxuwjCHYNAZSwT1IbhaZ%2BFt7BrUAXbguxnx3gZ9AJVJLal0hKaYv4OShGbu249Z4F4jhQ1PcpTUYLDBF5WxZB9dBB14O%2Bm6eu48QQpjBXIizf113iS9sF0LYxZMD1PODbVvtznu96sGOrWyFEiwQEwHNcC8gaF58UxfG1qiqMqzx2AACJ0i0qXyRXEIwjwnD1SBOYdKJ%2B7vxF1eRUaxGF9ePRVgiX3xxOccdhiK5v6v%2Fysgp2Z%2BR%2F3ebv9gP5RU8tSdZhDwAAAABJRU5ErkJggg%3D%3D)](https://github.com/probityai/probity)
 
@@ -68,8 +70,11 @@ The reader applies eight checks in order and names the first that fails:
 propagation, propagation beside no anomaly, containment verified but never recorded),
 `clean_without_coverage`, `evidence_state_unsupported` (a code higher than the
 observations reach) and `evidence_state_understated` (a code lower than they reach).
+A record that passes all eight is `allow`, reason `state_supported`.
 Each denied case fails exactly its named check, and every code from `ES0` to `ES8` has
-an accepting control. Counts are in `MANIFEST.json`.
+an accepting control. Two cases sit at the threshold: five anomalies against a threshold of
+five are `ES3` (`allow-es3-at-threshold`), and the same record declared `ES2` is understated
+(`reject-es2-at-threshold`), so a reader that takes `ES3` only above the threshold fails both. A declared threshold of zero, which a record with no anomaly would meet, is malformed (`reject-threshold-zero`), so a reader that accepts it fails. Counts are in `MANIFEST.json`.
 
 ## Synthetic, and labelled so
 

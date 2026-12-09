@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with:
           version: "0.12.8"
           enable-cache: false
@@ -111,8 +111,29 @@ jobs:
           check: coverage
           document: packages/admission/python/vectors/coverage/cdx-1.6-baseline.json
           required: packages/admission/python/vectors/coverage/required-cyclonedx.json
+      - name: admit, a catalog whose attestation names its entry
+        id: admit-pass
+        uses: ./
+        with:
+          check: admit
+          rule-set: catalog-attestations
+          document: packages/admission/python/vectors/rules/catalog-attestations/examples/control.catalog.json
+          artifacts: |
+            https://tools.example.com/mcp/invoice-reader.json=packages/admission/python/vectors/rules/catalog-attestations/examples/invoice-reader.json
+            https://tools.example.com/trust/invoice-reader.intoto.json=packages/admission/python/vectors/rules/catalog-attestations/examples/invoice-reader.intoto.json
+      - name: admit, an attestation transplanted into another entry
+        id: admit-fail
+        continue-on-error: true
+        uses: ./
+        with:
+          check: admit
+          rule-set: catalog-attestations
+          document: packages/admission/python/vectors/rules/catalog-attestations/examples/transplant.catalog.json
+          artifacts: https://tools.example.com/trust/invoice-reader.scan.sarif=packages/admission/python/vectors/rules/catalog-attestations/examples/invoice-reader.scan.sarif
       - name: each call admitted or refused as it should
         env:
+          ADMIT_PASS: ${{ steps.admit-pass.outcome }}/${{ steps.admit-pass.outputs.result }}/${{ steps.admit-pass.outputs.refusals }}
+          ADMIT_FAIL: ${{ steps.admit-fail.outcome }}/${{ steps.admit-fail.outputs.result }}/${{ steps.admit-fail.outputs.refusals }}
           COVERAGE_PASS: ${{ steps.coverage-pass.outcome }}/${{ steps.coverage-pass.outputs.result }}/${{ steps.coverage-pass.outputs.refusals }}
           COVERAGE_FAIL: ${{ steps.coverage-fail.outcome }}/${{ steps.coverage-fail.outputs.result }}/${{ steps.coverage-fail.outputs.refusals }}
           DIGEST_PASS: ${{ steps.digest-pass.outcome }}/${{ steps.digest-pass.outputs.result }}/${{ steps.digest-pass.outputs.refusals }}
@@ -127,4 +148,6 @@ jobs:
           test "$POLICY_PASS" = "success/admitted/0"
           test "$POLICY_FAIL" = "failure/refused/1"
           test "$COVERAGE_PASS" = "success/admitted/0"
+          test "$ADMIT_PASS" = "success/admitted/0"
+          test "$ADMIT_FAIL" = "failure/refused/1"
           test "$COVERAGE_FAIL" = "failure/refused/4"

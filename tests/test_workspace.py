@@ -146,3 +146,83 @@ def test_every_prefixed_unit_tag_resolves_to_a_real_registry_in_this_repository(
         version = workspace._version(unit, workspace.ROOT)
         got = workspace.release_target(f"{unit['prefix']}-v{version}")
         assert got["registry"] == unit["registry"] != "none", unit["prefix"]
+
+
+def _git(root: Path, *args: str) -> str:
+    import subprocess
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                          cwd=root, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def test_bumped_names_the_tag_of_each_unit_whose_version_changed(repo: Path) -> None:
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "base")
+    base = _git(repo, "rev-parse", "HEAD")
+    (repo / "crates" / "dsse" / "Cargo.toml").write_text('[package]\nname = "dsse"\nversion = "0.1.5"\n')
+    (repo / "crates" / "dsse" / "npm" / "package.json").write_text('{"name": "dsse", "version": "0.1.0"}\n')
+    (repo / "actions" / "VERSION").write_text("0.2.0\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "bump")
+    head = _git(repo, "rev-parse", "HEAD")
+    assert workspace.bumped(base, head, repo) == ["dsse-v0.1.5", "action-v0.2.0"]
+    assert workspace.bumped(head, head, repo) == []
+
+
+def test_bumped_counts_one_directory_once_and_ignores_an_imported_unit(repo: Path) -> None:
+    (repo / "release.toml").write_text(
+        (repo / "release.toml").read_text()
+        + '\n[[unit]]\nprefix = "dsse-again"\nname = "dsse"\nregistry = "crates.io"\ndirectory = "crates/dsse"\n')
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "base")
+    base = _git(repo, "rev-parse", "HEAD")
+    (repo / "crates" / "dsse" / "Cargo.toml").write_text('[package]\nname = "dsse"\nversion = "0.1.5"\n')
+    (repo / "crates" / "jcs-admit").mkdir()
+    (repo / "crates" / "jcs-admit" / "Cargo.toml").write_text('[package]\nname = "jcs-admit"\nversion = "0.1.0"\n')
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "bump and import")
+    head = _git(repo, "rev-parse", "HEAD")
+    assert workspace.bumped(base, head, repo) == ["dsse-v0.1.5"]
+
+
+def _parts_crate_jobs(text: str) -> dict[str, str]:
+    """Map each crate a parts.yml job calls (crate-<name>.yml) to the job's `if:` expression."""
+    jobs: dict[str, str] = {}
+    block: list[str] = []
+    for line in text.splitlines() + ["  end:"]:
+        if line.startswith("  ") and not line.startswith("   ") and line.rstrip().endswith(":"):
+            uses = [b for b in block if b.strip().startswith("uses: ./.github/workflows/crate-")]
+            cond = [b.strip().removeprefix("if:").strip() for b in block if b.strip().startswith("if:")]
+            for u in uses:
+                name = u.strip().removeprefix("uses: ./.github/workflows/crate-").removesuffix(".yml")
+                jobs[name] = cond[0] if cond else ""
+            block = []
+        block.append(line)
+    return jobs
+
+
+def test_a_crate_job_runs_when_a_crate_it_reads_through_a_path_dependency_changes() -> None:
+    root = Path(__file__).resolve().parents[1]
+    jobs = _parts_crate_jobs((root / ".github" / "workflows" / "parts.yml").read_text())
+    assert "catch-record" in jobs and "dsse" in jobs, jobs
+    checked = 0
+    for name, cond in jobs.items():
+        manifest = root / "crates" / name / "Cargo.toml"
+        if not manifest.is_file():
+            continue
+        data = tomllib.loads(manifest.read_text())
+        tables = [data.get("dependencies", {}), data.get("dev-dependencies", {}), data.get("build-dependencies", {})]
+        deps = {(manifest.parent / spec["path"]).resolve().relative_to(root).as_posix()
+                for table in tables for spec in table.values() if isinstance(spec, dict) and "path" in spec}
+        for area in {f"crates/{name}"} | deps:
+            assert f"['{area}']" in cond, f"crate-{name} does not run when {area} changes: if: {cond}"
+            checked += 1
+    assert checked >= 3
+
+
+def test_the_parts_reader_finds_each_job_condition() -> None:
+    text = (
+        "jobs:\n  a:\n    needs: changes\n    if: x['crates/a']\n    uses: ./.github/workflows/crate-a.yml\n\n"
+        "  b:\n    uses: ./.github/workflows/crate-b-npm.yml\n  c:\n    runs-on: ubuntu\n")
+    assert _parts_crate_jobs(text) == {"a": "x['crates/a']", "b-npm": ""}

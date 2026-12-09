@@ -160,6 +160,25 @@ def suite_exit_codes(suite: str) -> dict[str, int]:
     raise SystemExit(f"no reader in this package names the suite {suite!r}")
 
 
+def suite_exit_function(suite: str) -> Any:
+    """The reader's own exit function, for a corpus whose answer is not one decision.
+
+    The x402 payment binding corpus answers two verdicts, so its exit status is a
+    function of both (``x402binding.exit_code``), not a lookup of one decision.
+    """
+    sys.path.insert(0, os.path.join(ROOT, "packaging"))
+    import importlib
+    import pkgutil
+
+    import agent_evidence_vectors as pkg
+
+    for info in pkgutil.iter_modules(pkg.__path__):
+        module = importlib.import_module(f"agent_evidence_vectors.{info.name}")
+        if getattr(module, "SUITE", None) == suite:
+            return getattr(module, "exit_code", None)
+    return None
+
+
 def case_directory(case_path: str) -> int:
     """``<verifier> <cases/<id>/<member file>> [--policy <file>] --json``.
 
@@ -173,6 +192,9 @@ def case_directory(case_path: str) -> int:
         if entry.get("id") == stem:
             expected = dict(entry.get("expected") or {})
             print(json.dumps(expected))
+            exit_for = suite_exit_function(str(manifest.get("suite")))
+            if exit_for is not None:
+                return int(exit_for(expected))
             codes = suite_exit_codes(str(manifest.get("suite")))
             return codes.get(str(expected.get("decision")), 0)
     raise SystemExit(f"no MANIFEST row names {stem}")
@@ -273,6 +295,23 @@ def contract_member_file(path: str) -> str | None:
     return "case.json"
 
 
+def audit_record(manifest: dict[str, Any], path: str) -> int:
+    """Answer an agent audit record member exactly as its MANIFEST declares,
+    in the shape the corpus README's contract names."""
+    row = member_for_file(manifest, path)
+    expected = row.get("expected") or {}
+    if row.get("kind") == "indeterminate":
+        verdict = str((row.get("readings") or [{}])[0].get("verdict"))
+    else:
+        verdict = str(expected.get("verdict"))
+    answer: dict[str, Any] = {"verdict": verdict, "codes": list(expected.get("codes") or [])}
+    for name in ("derivedTier", "withinLimit", "set", "dating"):
+        if name in expected:
+            answer[name] = expected[name]
+    print(json.dumps(answer, sort_keys=True))
+    return {"valid": 0, "malformed": 1}.get(verdict, 2)
+
+
 def main(argv: list[str]) -> int:
     args = argv[1:]
     if len(args) == 3 and args[2] == "--json" and os.path.isdir(args[1]):
@@ -281,6 +320,10 @@ def main(argv: list[str]) -> int:
         return case_directory(args[0])
     if len(args) == 2 and not args[0].endswith(".json"):
         return canonical_bytes(args[0], args[1])
+    if len(args) == 2 and args[1] == "--json":
+        _, found = find_manifest(args[0])
+        if found.get("suite") == "agent-audit-record-conformance":
+            return audit_record(found, args[0])
     if len(args) != 1:
         print("usage: oracle-verifier.py <member-file>", file=sys.stderr)
         return 2

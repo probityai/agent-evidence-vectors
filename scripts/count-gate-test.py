@@ -38,6 +38,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -45,8 +46,11 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GATE = REPO_ROOT / "scripts" / "count-gate.py"
+CACHE_ENV = "COUNT_CENSUS_CACHE"
 
 Mutation = Callable[[Path], None]
+Expect = Callable[[str, str, list[str]], None]
+Digits = Callable[[str], list[str]]
 Case = tuple[str, Mutation, tuple[str, ...]]
 
 
@@ -399,6 +403,8 @@ PREDICATE_VERSION = manifest_predicate_version(REPO_ROOT, "vectors")
 ACCEPT = corpus_figure(REPO_ROOT, "accept")
 REJECT = corpus_figure(REPO_ROOT, "reject")
 INDETERMINATE = corpus_figure(REPO_ROOT, "indeterminate")
+
+
 # A per-kind count of a registered corpus, read from its own manifest. The
 # census treats it as count-shaped only beside a count noun, and these cases
 # hold both sides of that line. That is true only of a value the gate holds
@@ -908,6 +914,24 @@ SOURCE_CASES: list[Case] = [
 
 CENSUS_CASES.append(
     (
+        "a heading number with no section dot is still read as a count",
+        lambda root: append(root, "BUILD-NOTES.md", f"\n## {TOTAL} vectors in the corpus\n"),
+        (f"'{TOTAL}'",),
+    )
+)
+
+CENSUS_CASES.append(
+    (
+        "a two-term ratio beside a slash chain is still a ratio",
+        lambda root: append(
+            root, "BUILD-NOTES.md", "\nThe rail scored 200/200 on records 1/3/4.\n"
+        ),
+        ("'200/200' is a ratio",),
+    )
+)
+
+CENSUS_CASES.append(
+    (
         "a registered corpus's per-kind count typed beside a count noun",
         lambda root: append(
             root,
@@ -1120,6 +1144,198 @@ def every_claim_label() -> tuple[str, ...]:
     return tuple(sorted({claim.label for claim in gate.claims(gate.load_sources())}))
 
 
+def octal_escape_failures() -> list[str]:
+    """A POSIX octal escape is masked whole, and the same digits bare are not.
+
+    In process, against the census masks, so it holds whatever the live totals
+    are: `\\303\\251` must leave no digit for the census to read, and `303 251`
+    must leave both integers, or the mask is hiding counts it was not written for.
+    """
+    gate = load_gate(REPO_ROOT)
+    import countcensus as cc
+
+    failures: list[str] = []
+    escaped = "U+007F is `\\177` and U+00E9 is `\\303\\251`"
+    left = re.findall(r"\d+", cc.mask(gate.CENSUS, escaped))
+    if left:
+        failures.append(f"octal escapes: the census still reads {left} in {escaped!r}")
+    bare = "the run killed 303 and kept 251"
+    kept = re.findall(r"\d+", cc.mask(gate.CENSUS, bare))
+    if kept != ["303", "251"]:
+        failures.append(f"octal escapes: the mask took bare integers, leaving {kept} of {bare!r}")
+    return failures
+
+
+def date_and_encoding_failures() -> list[str]:
+    """Dates and encoding names are masked; the same digits written bare are not.
+
+    In process, against the census masks, so it holds whatever the live totals
+    are: the staged case above only shows the gate quiet, which it also is on a
+    day when no figure equals 29, 32 or 16. Here the dates and encoding names
+    must leave no digit for the census to read, and the same integers written as
+    counts must all stay.
+    """
+    gate = load_gate(REPO_ROOT)
+    import countcensus as cc
+
+    failures: list[str] = []
+    shaped = "Measured 29 Nov 2026 and 1 December 2026; it refuses UTF-32, UTF8 and utf-16-le."
+    left = re.findall(r"\d+", cc.mask(gate.CENSUS, shaped))
+    if left:
+        failures.append(f"dates and encodings: the census still reads {left} in {shaped!r}")
+    bare = "the run kept 29 of 32 cases and 16 of 8 readers"
+    kept = re.findall(r"\d+", cc.mask(gate.CENSUS, bare))
+    if kept != ["29", "32", "16", "8"]:
+        failures.append(
+            f"dates and encodings: the mask took bare integers, leaving {kept} of {bare!r}"
+        )
+    return failures
+
+
+def _attack_expect(failures: list[str], digits: Digits) -> Expect:
+    """Return the checker every attack family shares: digits left must equal the wanted ones."""
+
+    def expect(family: str, text: str, want: list[str]) -> None:
+        got = digits(text)
+        if got != want:
+            failures.append(f"attack {family}: {text!r} leaves {got}, wanted {want}")
+
+    return expect
+
+
+def _attack_encoding_case(expect: Expect) -> None:
+    """Any case of an encoding name, with or without the hyphen, is masked.
+
+    The mask's stated rule is that the digit in an encoding name is a width or a
+    version of a name and never a quantity, so UTF-1 and UTF-7 are masked like
+    UTF-8, in either case. A width the mask does not know is read as a count,
+    which fails closed.
+    """
+    for text in ("UTF-32", "utf-32", "Utf-16-LE", "UTF8", "uTf-8", "UTF-16-be"):
+        expect("encoding-case", text, [])
+    for text in ("UTF-1", "utf-1", "UTF-7", "utf-7", "Utf-7", "UTF7", "utf7", "UTF-8", "utf-8"):
+        expect("encoding-case", text, [])
+    expect("encoding-case", "utf-2", ["2"])
+
+
+def _attack_whitespace_separators(expect: Expect) -> None:
+    """Tab, no-break space and newlines between date fields are the same date.
+
+    A space inside the encoding name is not the name, and a zero-width space
+    inside a date is not the date.
+    """
+    for text in ("29\tNov\t2026", "29 Nov 2026", "29 \n Nov 2026", "29\xa0Nov 2026"):
+        expect("whitespace-separators", text, [])
+    expect("whitespace-separators", "UTF - 32", ["32"])
+    expect("whitespace-separators", "UTF - 7", ["7"])
+    expect("whitespace-separators", "29 Nov\u200b 2026", ["29", "2026"])
+
+
+def _attack_order_duplicates(expect: Expect) -> None:
+    """Repeated names mask each, and a bare integer after a masked form still counts.
+
+    The reversed date order is not the masked shape.
+    """
+    expect("order-duplicates", "UTF-8 UTF-8 UTF-16", [])
+    expect("order-duplicates", "UTF-7 UTF-7 utf-7", [])
+    expect("order-duplicates", "29 Nov 2026 29", ["29"])
+    expect("order-duplicates", "UTF-32-32", ["32"])
+    expect("order-duplicates", "Nov 29 2026", ["29", "2026"])
+
+
+def _attack_limits_integer_time(expect: Expect, gate: Any, failures: list[str]) -> None:
+    """The day is one or two digits and the year is four.
+
+    A third day digit, a fifth year digit or a longer integer is not a date, so
+    the date mask on its own never takes a longer integer. In the census as a
+    whole an integer of seven or more digits is taken by the digest mask (a run
+    of hex digits, which a long decimal run cannot be told from); it is never a
+    corpus count, and the six-digit case below shows the date mask leaves it be.
+    """
+    expect("limits-integer-time", "100 Nov 2026", ["100", "2026"])
+    expect("limits-integer-time", "999999 Nov 2026", ["999999", "2026"])
+    expect("limits-integer-time", "29 Nov 20266", ["29", "20266"])
+    expect("limits-integer-time", "99 Nov 2026", [])
+    expect("limits-integer-time", "1 Nov 2026", [])
+    date_masks = [p for p in gate.CENSUS.masks if "Jan|Feb" in p.pattern]
+    if len(date_masks) != 1:
+        failures.append(f"attack limits-integer-time: {len(date_masks)} date masks, wanted 1")
+        return
+    for run in ("9" * 3, "9" * 7, "9" * 40):
+        taken = date_masks[0].search(f"{run} Nov 2026")
+        if taken is not None:
+            failures.append(f"attack limits-integer-time: the date mask took {taken.group(0)!r}")
+    expect("limits-integer-time", "9" * 7 + " Nov 2026", ["2026"])
+    expect("limits-integer-time", "9" * 40 + " Nov 2026", ["2026"])
+
+
+def _attack_concurrency_crash(cc: Any, gate: Any, digits: Digits, failures: list[str]) -> None:
+    """The mask is a pure function of its text.
+
+    Eight threads over one text agree with a single call, and an empty text, a
+    lone surrogate and a long text neither raise nor leak a digit.
+    """
+    sample = "Measured 29 Nov 2026 and UTF-32; kept 251."
+    want = cc.mask(gate.CENSUS, sample)
+    seen: list[str] = []
+    workers = [
+        threading.Thread(target=lambda: seen.append(cc.mask(gate.CENSUS, sample))) for _ in range(8)
+    ]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join()
+    if seen != [want] * 8:
+        failures.append("attack concurrency-crash: the mask differs between threads")
+    for text in ("", "\ud800 29 Nov 2026", "29 Nov 2026 " * 8000):
+        try:
+            if digits(text):
+                failures.append(f"attack concurrency-crash: digits left in {text[:30]!r}")
+        except Exception as error:  # a crash is the finding
+            failures.append(f"attack concurrency-crash: {type(error).__name__} on {text[:30]!r}")
+
+
+def _attack_second_reader(digits: Digits, failures: list[str]) -> None:
+    """The gate run end to end, a second reader of the same masks, takes the sentence."""
+    sentence = "Measured 29 Nov 2026, the reader refuses UTF-32, utf-16-le and utf-7."
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "tree"
+        root.mkdir()
+        stage(root)
+        append(root, "BUILD-NOTES.md", f"\n{sentence}\n")
+        code, output = run(root)
+    if digits(sentence) or code != 0:
+        failures.append(
+            f"attack second-reader: the mask leaves {digits(sentence)} and the gate "
+            f"exits {code} on {sentence!r}:\n{output}"
+        )
+
+
+def date_and_encoding_attack_failures() -> list[str]:
+    """Attack the date and encoding masks, one family per helper.
+
+    Every family checks the direction that would hide a count (a mask that takes a
+    bare integer) as well as the one that would raise a false alarm. A shape the
+    mask leaves alone is read as a count and reported, which fails closed.
+    """
+    gate = load_gate(REPO_ROOT)
+    import countcensus as cc
+
+    failures: list[str] = []
+
+    def digits(text: str) -> list[str]:
+        return re.findall(r"\d+", cc.mask(gate.CENSUS, text))
+
+    expect = _attack_expect(failures, digits)
+    _attack_encoding_case(expect)
+    _attack_whitespace_separators(expect)
+    _attack_order_duplicates(expect)
+    _attack_limits_integer_time(expect, gate, failures)
+    _attack_concurrency_crash(cc, gate, digits, failures)
+    _attack_second_reader(digits, failures)
+    return failures
+
+
 def measure_scope_failures() -> list[str]:
     """On the tree as it stands, a measure context takes out no counted integer.
 
@@ -1231,6 +1447,15 @@ ACCEPT_CASES: list[Case] = [
         ("are accounted for",),
     ),
     (
+        "an ordered-list marker numbering a named check is a position, not a count",
+        lambda root: append(
+            root,
+            "BUILD-NOTES.md",
+            f"\n{REGISTERED_COUNT}. `attestation_digest_mismatch`: the vectors disagree.\n",
+        ),
+        ("are accounted for",),
+    ),
+    (
         "an issue number in a GitHub URL is an identifier, not a count",
         lambda root: append(
             root,
@@ -1246,6 +1471,33 @@ ACCEPT_CASES: list[Case] = [
             root,
             "BUILD-NOTES.md",
             f"\nUpstream pull request {REGISTERED_COUNT} reworded the sentence.\n",
+        ),
+        ("are accounted for",),
+    ),
+    (
+        "a slash chain of three integers is a list of positions, not a ratio",
+        lambda root: append(
+            root,
+            "BUILD-NOTES.md",
+            f"\nThe sample digest covers records 1/{TOTAL}/4 of the log.\n",
+        ),
+        ("are accounted for",),
+    ),
+    (
+        "a length in code points is a measurement, not a count",
+        lambda root: append(
+            root,
+            "BUILD-NOTES.md",
+            f"\nThe title is exactly {TOTAL} code points long.\n",
+        ),
+        ("are accounted for",),
+    ),
+    (
+        "the number of a numbered section in a heading is a position, not a count",
+        lambda root: append(
+            root,
+            "BUILD-NOTES.md",
+            f"\n## {TOTAL}. Members that change verdict\n",
         ),
         ("are accounted for",),
     ),
@@ -1299,6 +1551,15 @@ ACCEPT_CASES: list[Case] = [
         ("are accounted for",),
     ),
     (
+        "a day of the month and a text-encoding width count nothing",
+        lambda root: append(
+            root,
+            "BUILD-NOTES.md",
+            "\nMeasured 29 Nov 2026, the reader refuses UTF-32 and utf-16-le.\n",
+        ),
+        ("are accounted for",),
+    ),
+    (
         "an exponent and a span of days count nothing",
         lambda root: append(
             root,
@@ -1343,6 +1604,72 @@ def workers() -> int:
     return max(1, min(4, len(os.sched_getaffinity(0))))
 
 
+def sparse_checkout_failures(full_output: str) -> list[str]:
+    """The gate, run in a sparse checkout, says what it says in a full one.
+
+    A lane worktree is sparse: only the paths it edits are on disk, and every
+    other tracked file is in the index and absent from the working tree. The
+    gate once imported a module from the working tree, so it died on its first
+    line in every such checkout and a lane could not run it where it worked. The
+    staged cases above cannot see that, because each is a complete copy. This
+    one clones the repository without a checkout, materialises only scripts/,
+    and runs the clone's own gate. It fails when the run exits nonzero, when the
+    tree is not sparse after all (a test that proved nothing), or when the
+    output differs from the complete tree's: the same integers, the same files.
+    The working tree's scripts/ are laid over the clone, so an edit not yet
+    committed is the code under test.
+    """
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    with tempfile.TemporaryDirectory() as raw:
+        clone = Path(raw) / "sparse"
+        for command in (
+            ["git", "clone", "--quiet", "--no-checkout", "--local", str(REPO_ROOT), str(clone)],
+            ["git", "-C", str(clone), "sparse-checkout", "set", "--no-cone", "/scripts/"],
+            ["git", "-C", str(clone), "checkout", "--quiet", "HEAD"],
+        ):
+            proc = subprocess.run(command, capture_output=True, text=True, check=False, env=env)
+            if proc.returncode != 0:
+                shown = " ".join(command[:4])
+                return [f"sparse: `{shown}` exited {proc.returncode}: {proc.stderr}"]
+        listed = subprocess.run(
+            ["git", "-C", str(clone), "ls-files", "scripts"],
+            capture_output=True,
+            text=True,
+            check=True,
+            env=env,
+        ).stdout.split()
+        for rel in listed:
+            if (REPO_ROOT / rel).is_file():
+                shutil.copyfile(REPO_ROOT / rel, clone / rel)
+        tracked = subprocess.run(
+            ["git", "-C", str(clone), "ls-files", "vectors/gen_manifest.py"],
+            capture_output=True,
+            text=True,
+            check=True,
+            env=env,
+        ).stdout.split()
+        owner = clone / "vectors" / "gen_manifest.py"
+        if tracked != ["vectors/gen_manifest.py"] or owner.exists():
+            return ["sparse: the clone is not sparse (gen_manifest.py is on disk or untracked)"]
+        proc = subprocess.run(
+            [sys.executable, str(clone / "scripts" / "count-gate.py")],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=clone,
+            env=env,
+        )
+        output = proc.stdout + proc.stderr
+        if proc.returncode != 0:
+            return [f"sparse: the gate exited {proc.returncode} in a sparse checkout:\n{output}"]
+        if output != full_output:
+            return [
+                "sparse: the gate's report differs between a sparse checkout and the complete "
+                f"tree.\nsparse:   {output!r}\ncomplete: {full_output!r}"
+            ]
+    return []
+
+
 def judge(case: Case, want_refusal: bool, root: Path, template: Path) -> str | None:
     """Run one case in its own copy and return its failure, or None if it holds."""
     name, mutate, phrases = case
@@ -1378,6 +1705,15 @@ def main() -> int:
         template = tmp / "template"
         template.mkdir()
         stage(template)
+        # Every case reads a tree that differs from the template in one file, and masking and
+        # tokenizing the rest was most of a case's 22 seconds. The census keeps what it computes
+        # from a file's bytes in this directory (scripts/countcensus.py, CACHE_ENV, named by the
+        # bytes and the masks, so an edited file is never served a stale result); one run on the
+        # template fills it before the cases start, so no two of them fill it at once.
+        os.environ[CACHE_ENV] = str(tmp / "census-cache")
+        primed, output = run(template)
+        if primed != 0:
+            raise SystemExit(f"the gate refuses the staged tree it is about to mutate:\n{output}")
         # Every case is submitted, and every result is collected in submission
         # order, so the report reads the same as the serial run did. A case that
         # raises (a rig that no longer matches its file) re-raises here when its
@@ -1398,8 +1734,12 @@ def main() -> int:
     # The one case that reads the real tree rather than a staged copy: no integer
     # a measure context removes is one the tree accounts for as a count.
     failures.extend(measure_scope_failures())
+    failures.extend(octal_escape_failures())
+    failures.extend(sparse_checkout_failures(output))
+    failures.extend(date_and_encoding_failures())
+    failures.extend(date_and_encoding_attack_failures())
     accepting = sum(len(cases) for _, cases, want_refusal in groups if not want_refusal)
-    total = staged + 1
+    total = staged + 5
     if failures:
         print(f"FAIL: {len(failures)} of {total} case(s) do not hold:", file=sys.stderr)
         for failure in failures:

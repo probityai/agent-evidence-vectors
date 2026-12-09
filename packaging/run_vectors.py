@@ -81,8 +81,11 @@ corpus digest verifies, record bindings equal the derived binding), which
 machine-checks the suite's single-fault discipline.
 
 Outputs a gate-by-vector coverage report: a human table on stdout plus
-``conformance-report.json`` (all paths repo-relative).  Exit status: 0 all
-checks pass, 1 any check fails, 2 usage or suite-not-found.
+``conformance-report.json`` (all paths repo-relative), written to the working
+directory unless ``--report`` names another path.  The report committed at
+``packaging/conformance-report.json`` is replaced only by a run that names that
+path, and a defaulted run standing in ``packaging/`` is refused.  Exit status: 0
+all checks pass, 1 any check fails, 2 usage or suite-not-found.
 
 TEST KEYS ONLY: the harness re-derives the suite's Ed25519 test keys from
 the published recipe ``seed(role) = SHA-256("in-toto-aee-test-key/<role>/v1")``.
@@ -104,6 +107,7 @@ import os
 import re
 import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -129,50 +133,78 @@ from typing import Any, NamedTuple, TypeGuard
 # that contract instead of being refused.
 from agent_evidence_vectors import (
     a2ajcs,
+    actormarker,
     admission,
     agenticprocess,
+    agentidentity,
+    agentrequestproof,
     aggregateaccounting,
     anchoredchain,
     approvalbinding,
+    assertiongrade,
     auditrecord,
     authoritydispatch,
     badgevc,
+    budgetlineage,
+    capabilityrequirement,
+    cardmandate,
     cardreceipt,
+    catalogtrust,
+    cborreceiptchain,
     changeadmission,
     chunkedexport,
     completionconfirmation,
     connectorscope,
     containmentjournal,
     convertedargs,
+    credreach,
     decisionclient,
+    delegationchain,
     delegationlifecycle,
     delegatorright,
     dispatchfence,
     donerun,
+    emptyinterval,
     evidencecell,
     evidencestate,
+    executionbilling,
     gradefloor,
+    htxcases,
     identitybinding,
+    keydirectory,
+    keyrevocation,
+    lifecyclebinding,
     mcpowasp,
     monitorcoverage,
+    oasfrecord,
     observedeffect,
     openweight,
     paymentmandate,
+    physicalcompletion,
+    principalaction,
+    principalbinding,
+    printwitness,
     propagationstep,
     receiptchainend,
     receiptsignature,
     recorded,
     refundconnected,
     refusalreason,
+    responsibilityescalation,
+    rsadigestinfo,
     selfreportedrecord,
     signaturecoverage,
     sourcecoverage,
     starhint,
+    statusreceipt,
     strictjson,
+    telemetryevidence,
     traceanchor,
     uncertaineffect,
     w3cintake,
     w3creport,
+    x402binding,
+    x402join,
 )
 
 AEE_PREDICATE_TYPE = "https://in-toto.io/attestation/adversarial-execution-evidence/v0.7"
@@ -3110,6 +3142,8 @@ def external_record(
 # ---------------------------------------------------------------------------
 
 GATE_NAMES = ("gate0", "gate1", "recompute", "tier", "self-check")
+# Width of the vector-id column in the stdout coverage table: a layout width, not a count.
+VECTOR_ID_WIDTH = 42
 
 
 def load_manifest(suite_dir: str) -> dict[str, Any] | None:
@@ -3909,14 +3943,22 @@ def _run_non_reference_suite(
         auditrecord.SUITE,
         sourcecoverage.SUITE,
         anchoredchain.SUITE,
+        principalbinding.SUITE,
+        printwitness.SUITE,
+        assertiongrade.SUITE,
+        emptyinterval.SUITE,
+        keyrevocation.SUITE,
         openweight.SUITE,
         receiptchainend.SUITE,
         identitybinding.SUITE,
+        keydirectory.SUITE,
+        statusreceipt.SUITE,
         authoritydispatch.SUITE,
         approvalbinding.SUITE,
         dispatchfence.SUITE,
         refundconnected.SUITE,
         aggregateaccounting.SUITE,
+        budgetlineage.SUITE,
         uncertaineffect.SUITE,
         monitorcoverage.SUITE,
         signaturecoverage.SUITE,
@@ -3925,10 +3967,28 @@ def _run_non_reference_suite(
         propagationstep.SUITE,
         containmentjournal.SUITE,
         decisionclient.SUITE,
+        capabilityrequirement.SUITE,
         refusalreason.SUITE,
+        responsibilityescalation.SUITE,
+        htxcases.SUITE,
+        telemetryevidence.SUITE,
+        lifecyclebinding.SUITE,
+        rsadigestinfo.SUITE,
+        executionbilling.SUITE,
+        agentrequestproof.SUITE,
+        physicalcompletion.SUITE,
+        principalaction.SUITE,
+        actormarker.SUITE,
+        credreach.SUITE,
+        cborreceiptchain.SUITE,
+        cardmandate.SUITE,
         *cardreceipt.SUITES,
+        agentidentity.SUITE,
+        catalogtrust.SUITE,
         convertedargs.SUITE,
         delegatorright.SUITE,
+        oasfrecord.SUITE,
+        delegationchain.SUITE,
         badgevc.SUITE,
         delegationlifecycle.SUITE,
         completionconfirmation.SUITE,
@@ -3938,6 +3998,8 @@ def _run_non_reference_suite(
         gradefloor.SUITE,
         connectorscope.SUITE,
         paymentmandate.SUITE,
+        x402join.SUITE,
+        x402binding.SUITE,
         recorded.SUITE,
         changeadmission.SUITE,
         agenticprocess.SUITE,
@@ -3959,14 +4021,22 @@ def _run_non_reference_suite(
     # contract their README states, so every case is answered or the run fails.
     full_reader = {
         anchoredchain.SUITE: anchoredchain.run,
+        principalbinding.SUITE: principalbinding.run,
+        printwitness.SUITE: printwitness.run,
+        assertiongrade.SUITE: assertiongrade.run,
+        emptyinterval.SUITE: emptyinterval.run,
+        keyrevocation.SUITE: keyrevocation.run,
         openweight.SUITE: openweight.run,
         receiptchainend.SUITE: receiptchainend.run,
         identitybinding.SUITE: identitybinding.run,
+        keydirectory.SUITE: keydirectory.run,
+        statusreceipt.SUITE: statusreceipt.run,
         authoritydispatch.SUITE: authoritydispatch.run,
         approvalbinding.SUITE: approvalbinding.run,
         dispatchfence.SUITE: dispatchfence.run,
         refundconnected.SUITE: refundconnected.run,
         aggregateaccounting.SUITE: aggregateaccounting.run,
+        budgetlineage.SUITE: budgetlineage.run,
         uncertaineffect.SUITE: uncertaineffect.run,
         monitorcoverage.SUITE: monitorcoverage.run,
         signaturecoverage.SUITE: signaturecoverage.run,
@@ -3975,10 +4045,28 @@ def _run_non_reference_suite(
         propagationstep.SUITE: propagationstep.run,
         containmentjournal.SUITE: containmentjournal.run,
         decisionclient.SUITE: decisionclient.run,
+        capabilityrequirement.SUITE: capabilityrequirement.run,
         refusalreason.SUITE: refusalreason.run,
+        responsibilityescalation.SUITE: responsibilityescalation.run,
+        htxcases.SUITE: htxcases.run,
+        telemetryevidence.SUITE: telemetryevidence.run,
+        lifecyclebinding.SUITE: lifecyclebinding.run,
+        rsadigestinfo.SUITE: rsadigestinfo.run,
+        executionbilling.SUITE: executionbilling.run,
+        agentrequestproof.SUITE: agentrequestproof.run,
+        physicalcompletion.SUITE: physicalcompletion.run,
+        principalaction.SUITE: principalaction.run,
+        actormarker.SUITE: actormarker.run,
+        credreach.SUITE: credreach.run,
+        cborreceiptchain.SUITE: cborreceiptchain.run,
+        cardmandate.SUITE: cardmandate.run,
         **{suite: cardreceipt.runner(suite) for suite in cardreceipt.SUITES},
+        agentidentity.SUITE: agentidentity.run,
+        catalogtrust.SUITE: catalogtrust.runner(catalogtrust.SUITE),
         convertedargs.SUITE: convertedargs.run,
         delegatorright.SUITE: delegatorright.run,
+        oasfrecord.SUITE: oasfrecord.run,
+        delegationchain.SUITE: delegationchain.run,
         badgevc.SUITE: badgevc.run,
         completionconfirmation.SUITE: completionconfirmation.run,
         chunkedexport.SUITE: chunkedexport.run,
@@ -3987,6 +4075,8 @@ def _run_non_reference_suite(
         gradefloor.SUITE: gradefloor.run,
         connectorscope.SUITE: connectorscope.run,
         paymentmandate.SUITE: paymentmandate.run,
+        x402join.SUITE: x402join.run,
+        x402binding.SUITE: x402binding.run,
         recorded.SUITE: recorded.run,
         changeadmission.SUITE: changeadmission.run,
         agenticprocess.SUITE: agenticprocess.run,
@@ -3995,12 +4085,19 @@ def _run_non_reference_suite(
     }.get(suite)
     if full_reader is not None:
         return full_reader(suite_dir, external_cmd, report_path, rail_note)
-    if external_cmd is not None and suite == receiptsignature.SUITE:
-        return receiptsignature.run_external(suite_dir, external_cmd, report_path, rail_note)
-    # The admission corpus writes down a contract of its own: the policy path in
-    # AEE_CONSUMER_POLICY, and exit 0 exactly when the statement is admitted.
-    if external_cmd is not None and suite == admission.SUITE:
-        return admission.run_external(suite_dir, external_cmd, report_path, rail_note)
+    # These corpora write a contract of their own for a named verifier: the
+    # receipt-signature corpus its external-verifier contract, the admission
+    # corpus the policy path in AEE_CONSUMER_POLICY and exit 0 exactly when the
+    # statement is admitted, and the agent audit record corpus, in its README,
+    # one member file per call, a verdict, the codes, and the tier, set and
+    # dating results its members declare.
+    own_contract = {
+        receiptsignature.SUITE: receiptsignature.run_external,
+        admission.SUITE: admission.run_external,
+        auditrecord.SUITE: auditrecord.run_external,
+    }.get(suite)
+    if external_cmd is not None and own_contract is not None:
+        return own_contract(suite_dir, external_cmd, report_path, rail_note)
     if external_cmd is not None:
         return refuse_verifier(
             f"the verifier {shlex.join(external_cmd)!r} {DID_NOT_RUN}: the corpus "
@@ -4144,8 +4241,35 @@ def run_suite(args: argparse.Namespace) -> int:
         max(suite_refusals, 0), executed,
     )
     args.report_written = report_path
-    _run_print_table(report, rows_out, suite_notes, rail_note, report_path, report_base)
-    return _run_exit_status(failures, executed)
+    shown = getattr(args, "report_shown", None) or report_path
+    status = _run_exit_status(failures, executed)
+    _run_print_summary(report, rows_out, suite_notes, rail_note, shown, report_base)
+    return status
+
+
+def _run_print_summary(
+    report: dict[str, Any],
+    rows_out: list[dict[str, Any]],
+    suite_notes: list[str],
+    rail_note: str,
+    report_path: str,
+    report_base: str,
+) -> None:
+    """Print the summary table, and report on stderr a console that cannot take it.
+
+    The verdict and the report are decided before this runs. Printing the summary
+    is presentation, so a console that cannot take it (a closed pipe, a code page
+    that cannot encode a character, a report path on another drive) must not turn
+    a clean replay into exit 1.
+    """
+    try:
+        _run_print_table(report, rows_out, suite_notes, rail_note, report_path, report_base)
+    except (OSError, UnicodeError, ValueError) as exc:
+        _say_stderr(
+            "agent-evidence-vectors: the summary table could not be printed "
+            f"({type(exc).__name__}: {exc}); the report was written and the exit "
+            "status is the replay's"
+        )
 
 
 def _run_exit_status(failures: int, executed: int | None) -> int:
@@ -4988,11 +5112,298 @@ def stamp_report(path: str, suite_dir: str, before: tuple[int, int] | None) -> b
     return True
 
 
-def _report_path(args: argparse.Namespace) -> str:
-    """Where the report goes: --report, else beside this file."""
-    return str(args.report) if args.report else os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "conformance-report.json"
+REPORT_NAME = "conformance-report.json"
+
+#: The flag a run passes to replace a file the harness's own checkout tracks.
+REPLACE_RECORD_FLAG = "--replace-record"
+
+
+def _output_path(value: str) -> str:
+    """argparse type for an output path: an empty value is a usage error, never the default."""
+    if not value.strip():
+        raise argparse.ArgumentTypeError("an output path may not be empty")
+    return value
+
+
+def harness_checkout_root() -> str | None:
+    """The checkout this harness file sits in, or None when it runs from a wheel.
+
+    Read from the real path of this file, so a symlink to the harness resolves to
+    the checkout behind it, and from the checkout's own registry rather than from
+    the wheel-layout test, so a stray ``corpora/`` beside the harness cannot turn
+    the guard off.
+    """
+    here = os.path.dirname(os.path.realpath(__file__))
+    root = os.path.dirname(here)
+    if os.path.basename(here) != "packaging":
+        return None
+    if not os.path.isfile(os.path.join(root, "corpora", "REGISTRY.toml")):
+        return None
+    return root
+
+
+def _entry(path: str) -> str:
+    """The directory entry a write replaces: the real directory plus the final name.
+
+    A report is written by renaming a staged file onto this entry, so a symlink or
+    a hard link standing at the destination is replaced, never written through.
+    """
+    absolute = os.path.abspath(path)
+    return os.path.join(os.path.realpath(os.path.dirname(absolute)), os.path.basename(absolute))
+
+
+def _tracked(root: str, entry: str) -> bool | None:
+    """Whether git tracks ``entry`` in ``root``: True, False, or None when git cannot say."""
+    rel = os.path.relpath(entry, root)
+    try:
+        proc = subprocess.run(
+            ["git", "-C", root, "ls-files", "--error-unmatch", "--", rel],
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode == 0:
+        return True
+    if proc.returncode == 1:
+        return False
+    return None
+
+
+#: Whether the platform can open a directory and rename inside it by descriptor.
+HAVE_DIR_FD = os.open in os.supports_dir_fd and os.rename in os.supports_dir_fd
+
+
+class Destination:
+    """The directory a report is published into, bound before any check on it.
+
+    The directory is opened once, and the entry checked against the tracked-record
+    rule is the one this descriptor names (``os.path.samestat`` confirms it), so a
+    later swap of the path for a symlink cannot redirect the publish. Where the
+    platform cannot rename by descriptor, the parent is compared again at publish
+    and the publish is refused when it changed.
+    """
+
+    def __init__(self, path: str) -> None:
+        self.entry = _entry(path)
+        self.name = os.path.basename(self.entry)
+        self.directory = os.path.dirname(self.entry)
+        self.fd: int | None = None
+        flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_CLOEXEC", 0)
+        if HAVE_DIR_FD:
+            self.fd = os.open(self.directory, flags)
+            bound = os.fstat(self.fd)
+        else:
+            bound = os.stat(self.directory)
+        self.stat = bound
+        if not os.path.samestat(os.stat(self.directory), bound):
+            self.close()
+            raise OSError(f"{self.directory} changed while it was being bound")
+
+    def close(self) -> None:
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+
+    def _unchanged(self) -> bool:
+        """The parent still resolves to the directory bound at the start (no-descriptor path)."""
+        try:
+            same = os.path.samestat(os.stat(self.directory), self.stat)
+            return same and os.path.realpath(self.directory) == self.directory
+        except OSError:
+            return False
+
+    def _is_special(self) -> bool:
+        """Whether the entry is a device, pipe or socket: a sink, never a record to replace."""
+        try:
+            if self.fd is not None:
+                mode = os.stat(self.name, dir_fd=self.fd, follow_symlinks=False).st_mode
+            else:
+                mode = os.lstat(self.entry).st_mode
+        except OSError:
+            return False
+        return not (stat.S_ISREG(mode) or stat.S_ISLNK(mode) or stat.S_ISDIR(mode))
+
+    def _write_sink(self, data: bytes) -> None:
+        """Write straight into a device or pipe (``--report /dev/null``).
+
+        A rename cannot reach such an entry.
+
+        The entry is opened without following a link and without creating it. If it is a
+        regular file by the time it opens, it was swapped in after the check: nothing is written.
+        """
+        flags = os.O_WRONLY | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0)
+        if self.fd is not None:
+            handle = os.open(self.name, flags, dir_fd=self.fd)
+        elif self._unchanged():
+            handle = os.open(self.entry, flags)
+        else:
+            raise OSError(f"{self.directory} changed after it was checked; nothing was written")
+        with os.fdopen(handle, "wb") as out:
+            if stat.S_ISREG(os.fstat(out.fileno()).st_mode):
+                raise OSError(
+                    f"{self.entry} became a regular file after it was checked; nothing was written"
+                )
+            out.write(data)
+            out.flush()
+
+    def write(self, data: bytes) -> None:
+        """Create a fresh file in the bound directory, then rename it onto the entry."""
+        if self._is_special():
+            self._write_sink(data)
+            return
+        tmp = f".aev-report-{os.getpid()}-{os.urandom(6).hex()}"
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_CLOEXEC", 0)
+        if self.fd is not None:
+            handle = os.open(tmp, flags, 0o666, dir_fd=self.fd)
+        elif self._unchanged():
+            handle = os.open(os.path.join(self.directory, tmp), flags, 0o666)
+        else:
+            raise OSError(f"{self.directory} changed after it was checked; nothing was written")
+        try:
+            with os.fdopen(handle, "wb") as out:
+                out.write(data)
+                out.flush()
+                os.fsync(out.fileno())
+            if self.fd is not None:
+                os.replace(tmp, self.name, src_dir_fd=self.fd, dst_dir_fd=self.fd)
+            elif self._unchanged():
+                os.replace(os.path.join(self.directory, tmp), self.entry)
+            else:
+                raise OSError(f"{self.directory} changed before the publish; nothing was written")
+        except BaseException:
+            try:
+                if self.fd is not None:
+                    os.unlink(tmp, dir_fd=self.fd)
+                else:
+                    os.unlink(os.path.join(self.directory, tmp))
+            except OSError:
+                pass
+            raise
+
+
+def record_refusal(entry: str, flag: str, replace: bool) -> str | None:
+    """Why this run may not write ``entry``, or None when it may.
+
+    ``entry`` is the resolved entry of a bound :class:`Destination`, so the path
+    checked here is the one the run publishes onto.
+
+    A run is an observation. It never replaces a file the harness's own checkout
+    tracks unless the caller passes the replace flag, whether the path came from
+    the default or from ``flag``. When git cannot answer, any existing file named
+    like a report inside the checkout counts as a record, so an unknown is refused.
+    """
+    if replace:
+        return None
+    beside = os.path.join(os.path.dirname(os.path.realpath(__file__)), REPORT_NAME)
+    if not installed_layout() and entry == beside:
+        # Outside the wheel the report beside the harness is the committed one,
+        # whether or not a checkout or git can be found around it (a vendored copy).
+        return (
+            f"agent-evidence-vectors: refusing to write {entry} ({flag}): it is the "
+            f"report committed beside the harness, and this run did not ask to replace "
+            f"it. Pass {flag} with another path, or add {REPLACE_RECORD_FLAG}"
+        )
+    root = harness_checkout_root()
+    if root is None or os.path.commonpath([entry, root]) != root:
+        return None
+    tracked = _tracked(root, entry)
+    if tracked is None:
+        tracked = os.path.lexists(entry) and os.path.basename(entry) == REPORT_NAME and (
+            entry != os.path.join(root, REPORT_NAME)
+        )
+    if not tracked:
+        return None
+    return (
+        f"agent-evidence-vectors: refusing to write {entry} ({flag}): this checkout "
+        f"tracks it as a record, and this run did not ask to replace it. Pass {flag} "
+        f"with another path, or add {REPLACE_RECORD_FLAG} to replace the record"
     )
+
+
+def _report_path(args: argparse.Namespace) -> str:
+    """Where the report goes: --report, else conformance-report.json in the working directory."""
+    return str(args.report) if args.report is not None else REPORT_NAME
+
+
+def _bind_outputs(args: argparse.Namespace) -> tuple[Destination, Destination | None]:
+    """Bind the report's directory, and the v0.1 report's, before any check on them."""
+    report = Destination(_report_path(args))
+    try:
+        w3c = None if args.emit_w3c_report is None else Destination(args.emit_w3c_report)
+    except OSError:
+        report.close()
+        raise
+    return report, w3c
+
+
+def _output_refusal(
+    args: argparse.Namespace, report: Destination, w3c: Destination | None
+) -> str | None:
+    """The first output of this run that would replace a tracked record, as a refusal."""
+    outputs = [(report, "--report")]
+    if w3c is not None:
+        outputs.append((w3c, "--emit-w3c-report"))
+    for destination, flag in outputs:
+        refusal = record_refusal(destination.entry, flag, args.replace_record)
+        if refusal is not None:
+            return refusal
+    return None
+
+
+def _run_staged(args: argparse.Namespace, report: Destination) -> int:
+    """Replay with the report staged privately, then publish it onto the bound destination."""
+    args.report_written = None
+    args.report_data = b""
+    args.report_shown = _report_path(args)
+    staged = StagedReport(report)
+    args.report = staged.path
+    try:
+        status = run_suite(args)
+    finally:
+        try:
+            published = staged.publish(os.path.abspath(args.vectors))
+            args.report_data = staged.data
+        except OSError as exc:
+            print(f"agent-evidence-vectors: the report was not published: {exc}", file=sys.stderr)
+            published = False
+            args.report_failed = True
+        args.report = args.report_shown
+    if getattr(args, "report_failed", False):
+        return status or 1
+    args.report_written = args.report_shown if published and args.report_written else None
+    return status
+
+
+class StagedReport:
+    """A per-run private path every report writer writes to, then published onto the destination.
+
+    The staging directory is private and outside the checkout. Concurrent runs
+    never share a file: each stamps only the report it wrote, and the publish
+    creates a fresh file in the bound destination directory and renames it onto
+    the entry, so nothing is ever written through a link standing at the entry.
+    """
+
+    def __init__(self, destination: Destination) -> None:
+        self.destination = destination
+        self.directory = tempfile.mkdtemp(prefix="aev-report-")
+        self.path = os.path.join(self.directory, REPORT_NAME)
+        self.data = b""
+
+    def publish(self, suite_dir: str) -> bool:
+        """Stamp and publish the staged report; False when this run wrote none."""
+        try:
+            if not os.path.isfile(self.path):
+                return False
+            # A report the header cannot be added to is still this run's report.
+            stamp_report(self.path, suite_dir, None)
+            with open(self.path, "rb") as handle:
+                self.data = handle.read()
+            self.destination.write(self.data)
+            return True
+        finally:
+            shutil.rmtree(self.directory, ignore_errors=True)
 
 
 def _run_write_report(
@@ -5080,12 +5491,12 @@ def _run_print_table(
     # stdout coverage table (gate x vector)
     print(f"rail: {report['rail']}  ({rail_note})")
     gate_cols = " ".join(f"{g:<10}" for g in GATE_NAMES)
-    header = f"{'vector':<42} {'status':<6} {gate_cols}"
+    header = f"{'vector':<{VECTOR_ID_WIDTH}} {'status':<6} {gate_cols}"
     print(header)
     print("-" * len(header))
     for r in rows_out:
         row_gates = " ".join(f"{r['gates'][g]:<10}" for g in GATE_NAMES)
-        print(f"{r['id'][:42]:<42} {r['status']:<6} {row_gates}")
+        print(f"{r['id'][:VECTOR_ID_WIDTH]:<{VECTOR_ID_WIDTH}} {r['status']:<6} {row_gates}")
         if r["status"] == "FAIL":
             for reason in r["reasons"]:
                 print(f"    ! {reason}")
@@ -5506,8 +5917,37 @@ def shown_path(path: str, base: str) -> str:
     in the working directory is a chain of `..` from there, so a path that
     would leave the base is printed as given.
     """
-    rel = os.path.relpath(path, base)
+    try:
+        rel = os.path.relpath(path, base)
+    except ValueError:
+        # Windows: a path and its base on different drives have no relative form.
+        return path
     return path if rel.startswith(os.pardir) else rel
+
+
+def _say_stderr(message: str) -> None:
+    """Write one line to stderr, and drop it when stderr cannot take it."""
+    try:
+        print(message, file=sys.stderr)
+    except (OSError, UnicodeError, ValueError):
+        pass
+
+
+def tolerate_unencodable_output() -> None:
+    """Make stdout and stderr escape a character their encoding lacks instead of raising.
+
+    A Windows console on a legacy code page (gbk, cp1252) cannot encode every
+    character a vector's reason or path may hold. A stream that cannot be
+    reconfigured keeps its own behaviour.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(errors="backslashreplace")
+        except (OSError, ValueError):
+            continue
 
 
 def installed_layout() -> bool:
@@ -5606,6 +6046,7 @@ def print_corpora(form: str) -> int:
 
 
 def main() -> int:
+    tolerate_unencodable_output()
     if len(sys.argv) > 1 and sys.argv[1] == "produced":
         # Producer mode: check the records a project emits with the pinned reader
         # for their class, rather than replaying a corpus against a verifier.
@@ -5627,25 +6068,121 @@ def main() -> int:
         # Drive a runtime, rather than a verifier, through a corpus that defines
         # a runtime contract: today the uncertain-effect scenarios.
         return runtime_main(sys.argv[2:])
+    if len(sys.argv) > 1 and sys.argv[1] == "corpus":
+        # One verdict line per member of every named corpus, in the shared
+        # verdict-line format every verifier's corpus mode prints.
+        return corpus_main(sys.argv[2:])
+    if len(sys.argv) > 1 and sys.argv[1] == "verdict-lines":
+        # Check verdict lines against the schema and the manifests, or compare
+        # several verifiers' lines member by member.
+        from agent_evidence_vectors import verdictlines
+
+        return verdictlines.main(sys.argv[2:])
     if len(sys.argv) > 1 and sys.argv[1] == "recorded":
         # Recorded sets: retained bytes against their publisher's digest list.
         return recorded.main(sys.argv[2:])
     return rail_main()
 
 
-def runtime_main(argv: list[str]) -> int:
-    """Run a runtime adapter through the scenarios of a corpus with a runtime contract."""
+#: The corpora the reference rail answers in corpus mode, by suite. Every other
+#: suite handed in is answered not-applicable, member by member.
+VERDICT_LINE_CORPORA = ("vectors", "vectors-approval-binding", "vectors-uncertain-effect")
+
+
+def rail_version() -> str:
+    """This rail's version: the installed release, or the checkout's declared version."""
+    release = _installed_release()
+    if release is not None:
+        return release
+    with open(os.path.join(corpora_root(), "pyproject.toml"), "rb") as handle:
+        return f"{tomllib.load(handle)['project']['version']}+checkout"
+
+
+def corpus_verdict_lines(path: str, verifier: tuple[str, str]) -> list[dict[str, Any]]:
+    """The reference rail's verdict line for every member of the corpus at ``path``.
+
+    The AEE corpus is replayed through the reference rail with no consumer key
+    policy, the column anyone can reproduce; the verdict and, on an accepted
+    statement, the result token are the manifest's normative surface, and the
+    first detected code is the reason. The approval-binding and uncertain-effect
+    corpora are answered by their packaged readers. A suite this rail has no
+    reader for is answered not-applicable for each member, never skipped.
+    """
     from pathlib import Path
 
+    from agent_evidence_vectors import verdictlines
+
+    corpus = verdictlines.load_corpus(path)
+    with open(os.path.join(path, "MANIFEST.json"), encoding="utf-8") as handle:
+        entries = {e["id"]: e for e in strictjson.load(handle)["vectors"]}
+    lines = []
+    bare = ReferenceVerifier([])
+    readers = {approvalbinding.SUITE: approvalbinding, uncertaineffect.SUITE: uncertaineffect}
+    for vid, entry in entries.items():
+        line = verdictlines.make_line
+        try:
+            if corpus.suite == REFERENCE_SUITE:
+                with open(os.path.join(path, entry["file"]), "rb") as handle:
+                    raw = handle.read(MAX_STATEMENT_BYTES + 1)
+                if len(raw) > MAX_STATEMENT_BYTES:
+                    raise ValueError(f"statement exceeds {MAX_STATEMENT_BYTES} bytes")
+                outcome = bare.verify(_load_statement(raw)[0], raw)
+                if outcome.verdict == "valid":
+                    lines.append(line(corpus, vid, "accept", None, verifier, outcome.result))
+                else:
+                    lines.append(line(corpus, vid, "reject", outcome.codes[0], verifier))
+            elif corpus.suite in readers:
+                answer = readers[corpus.suite].verify(Path(path) / entry["path"] / "record.json")
+                verdict = "accept" if answer["decision"] == "allow" else "reject"
+                lines.append(line(corpus, vid, verdict, answer["reason"], verifier))
+            else:
+                lines.append(line(corpus, vid, "not-applicable", "suite-not-implemented", verifier))
+        except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
+            lines.append(line(corpus, vid, "error", f"{type(exc).__name__}: {exc}", verifier))
+    return lines
+
+
+def corpus_main(argv: list[str]) -> int:
+    """Print one verdict line per member of each named corpus (default: the three answered here)."""
+    from agent_evidence_vectors import verdictlines
+
+    parser = argparse.ArgumentParser(
+        prog="agent-evidence-vectors corpus",
+        description="print one verdict line (vectors/verdict-line.schema.json) per corpus member",
+    )
+    parser.add_argument("--corpus", action="append", default=None, metavar="NAME",
+                        help="a shipped corpus name (repeatable; default: "
+                        + ", ".join(VERDICT_LINE_CORPORA) + ")")
+    parser.add_argument("--vectors", action="append", default=None, metavar="DIR",
+                        help="a corpus directory (repeatable; overrides --corpus)")
+    args = parser.parse_args(argv)
+    dirs = args.vectors or [corpus_dir(n) for n in (args.corpus or VERDICT_LINE_CORPORA)]
+    verifier = (DISTRIBUTION_NAME, rail_version())
+    try:
+        for path in dirs:
+            for line in corpus_verdict_lines(path, verifier):
+                print(verdictlines.dumps(line))
+    except verdictlines.CorpusError as exc:
+        print(f"agent-evidence-vectors corpus: NOT RUN: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
+def runtime_main(argv: list[str]) -> int:
+    """Run a runtime adapter through the scenarios of a corpus with a runtime contract."""
     from agent_evidence_vectors import (
         decisionclient,
         decisionclient_runtime,
+        executionbilling,
+        executionbilling_runtime,
         uncertaineffect_runtime,
     )
 
     runners = {
         uncertaineffect.SUITE: uncertaineffect_runtime.run_runtime,
         decisionclient.SUITE: decisionclient_runtime.run_runtime,
+        executionbilling.SUITE: executionbilling_runtime.run_runtime,
+        actormarker.SUITE: actormarker.run_runtime,
     }
     parser = argparse.ArgumentParser(
         prog="agent-evidence-vectors runtime",
@@ -5655,8 +6192,36 @@ def runtime_main(argv: list[str]) -> int:
     parser.add_argument("--corpus", default="vectors-uncertain-effect")
     parser.add_argument("--vectors", default=None, help="corpus directory (overrides --corpus)")
     parser.add_argument("--runtime", required=True, help="adapter command line")
-    parser.add_argument("--report", default="conformance-report.json")
+    parser.add_argument(
+        "--report",
+        default=None,
+        type=_output_path,
+        help="output path for conformance-report.json (default: the working directory)",
+    )
+    parser.add_argument(REPLACE_RECORD_FLAG, action="store_true", dest="replace_record")
     args = parser.parse_args(argv)
+    args.report = _report_path(args)
+    try:
+        destination = Destination(args.report)
+    except OSError as exc:
+        print(f"agent-evidence-vectors: cannot write {args.report}: {exc}", file=sys.stderr)
+        return 2
+    try:
+        return _runtime_publish(args, destination, runners)
+    finally:
+        destination.close()
+
+
+def _runtime_publish(
+    args: argparse.Namespace, destination: Destination, runners: dict[str, Any]
+) -> int:
+    """Replay a runtime into a staged report and publish it onto the bound destination."""
+    from pathlib import Path
+
+    refusal = record_refusal(destination.entry, "--report", args.replace_record)
+    if refusal is not None:
+        print(refusal, file=sys.stderr)
+        return 2
     root = args.vectors or corpus_dir(args.corpus)
     manifest = _read_manifest_suite(root)
     runner = runners.get(manifest or "")
@@ -5667,9 +6232,13 @@ def runtime_main(argv: list[str]) -> int:
             file=sys.stderr,
         )
         return 2
-    report_before = _report_stat(args.report)
-    status = runner(args.runtime, args.report, Path(root))
-    stamp_report(args.report, os.path.abspath(root), report_before)
+    staged = StagedReport(destination)
+    status: int = runner(args.runtime, staged.path, Path(root))
+    try:
+        staged.publish(os.path.abspath(root))
+    except OSError as exc:
+        print(f"agent-evidence-vectors: the report was not published: {exc}", file=sys.stderr)
+        return status or 1
     return status
 
 
@@ -5730,7 +6299,16 @@ def rail_main() -> int:
     parser.add_argument(
         "--report",
         default=None,
-        help="output path for conformance-report.json",
+        type=_output_path,
+        help="output path for conformance-report.json (default: the working "
+        "directory). A file this checkout tracks is replaced only with "
+        f"{REPLACE_RECORD_FLAG}",
+    )
+    parser.add_argument(
+        REPLACE_RECORD_FLAG,
+        action="store_true",
+        dest="replace_record",
+        help="allow --report or --emit-w3c-report to replace a file this checkout tracks",
     )
     parser.add_argument(
         "--self-test",
@@ -5740,6 +6318,7 @@ def rail_main() -> int:
     parser.add_argument(
         "--emit-w3c-report",
         default=None,
+        type=_output_path,
         metavar="PATH",
         help="after the replay, also write the v0.1 per-check report of the W3C "
         "public-agent-conformance group, crosswalked from conformance-report.json",
@@ -5765,16 +6344,27 @@ def rail_main() -> int:
         return self_test()
     if args.vectors is None:
         args.vectors = corpus_dir(args.corpus)
-    if args.report is None and installed_layout():
-        # Beside this file is site-packages when the wheel is installed, and a
-        # report written there is one nobody finds. The working directory is
-        # where a relying party's CI looks for it.
-        args.report = "conformance-report.json"
-    args.report_written = None
-    report_before = _report_stat(_report_path(args))
-    status = run_suite(args)
-    stamp_report(_report_path(args), os.path.abspath(args.vectors), report_before)
-    if args.emit_w3c_report is not None:
+    try:
+        report, w3c = _bind_outputs(args)
+    except OSError as exc:
+        print(f"agent-evidence-vectors: cannot write the report: {exc}", file=sys.stderr)
+        return 2
+    try:
+        return _run_and_emit(args, report, w3c)
+    finally:
+        report.close()
+        if w3c is not None:
+            w3c.close()
+
+
+def _run_and_emit(args: argparse.Namespace, report: Destination, w3c: Destination | None) -> int:
+    """Check the outputs, replay, publish the report, then the v0.1 report when asked."""
+    refusal = _output_refusal(args, report, w3c)
+    if refusal is not None:
+        print(refusal, file=sys.stderr)
+        return 2
+    status = _run_staged(args, report)
+    if w3c is not None:
         if args.report_written is None:
             # Reading whatever report sits at the path would emit a v0.1 report
             # for a run that never happened, from a file an earlier run left.
@@ -5784,19 +6374,17 @@ def rail_main() -> int:
                 file=sys.stderr,
             )
             return status or 2
-        _emit_w3c(args)
+        _emit_w3c(args, w3c)
     if status == 0:
         starhint.maybe_print_hint()
     return status
 
 
-def _emit_w3c(args: argparse.Namespace) -> None:
+def _emit_w3c(args: argparse.Namespace, destination: Destination) -> None:
     """Write the v0.1 report beside the harness report, from the harness report."""
-    with open(args.report_written, encoding="utf-8") as handle:
-        harness = strictjson.load(handle)
-    with open(args.emit_w3c_report, "w", encoding="utf-8") as handle:
-        json.dump(w3creport.emit(harness), handle, indent=2, sort_keys=True)
-        handle.write("\n")
+    harness = strictjson.loads(args.report_data)
+    text = json.dumps(w3creport.emit(harness), indent=2, sort_keys=True) + "\n"
+    destination.write(text.encode("utf-8"))
     print(f"v0.1 per-check report written to {args.emit_w3c_report}")
 
 

@@ -114,10 +114,91 @@ SUBJECT_MAX_LEN = 72
 # tolerating a long machine-written subject. All other rules still apply.
 LENGTH_EXEMPT_PREFIXES = ('Merge ', 'Revert "', "fixup! ", "squash! ")
 
+# Authors whose subject a program writes and nothing can shorten. Exempt from the
+# LENGTH rule only, in the range lint, where the author is read from the commit.
+# Dependabot titles its pull request "bump X from A to B in /dir" and no setting
+# shortens it (commit-message.prefix changes only the first words); the merge
+# queue squashes with that title and accepts no hand-written subject, so a deep
+# directory made every Dependabot pull request fail every merge group behind it
+# (18 Nov 2026: 582, 583, 586 and 587 at 85 to 108 characters). All other rules
+# still apply to these commits.
+LENGTH_EXEMPT_AUTHORS = ("49699333+dependabot[bot]@users.noreply.github.com",)
+
 # Any code point outside 0x00-0x7F. Lone surrogates appear here too, because
 # the message is decoded with surrogateescape so that invalid UTF-8 is
 # reported as a violation instead of crashing the hook.
 NON_ASCII = re.compile(r"[^\x00-\x7f]")
+
+# Git ends a message line at "\n" and nowhere else. `str.splitlines` also ends
+# one at VT, FF, a lone CR, FS, GS, RS, NEL (U+0085) and the Unicode line and
+# paragraph separators (U+2028, U+2029), and drops the character it cut at. A
+# hook that split with it read `fix: one<U+2028>two (#5)` as the subject
+# `fix: one`: the separator never reached the ASCII rule, a 101-character
+# subject holding one passed the length rule as two short lines, and a part
+# after one that began with `#` was dropped as a comment before the jargon
+# rules read it. So every reader here splits with `message_lines`, and every
+# control or separator character git would keep inside a line is refused by
+# name. TAB is the one control character a line may hold: bodies quote
+# indented output with it, and it ends no line anywhere.
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f  ]")
+
+CONTROL_NAMES = {
+    0x00: "NULL",
+    0x08: "BACKSPACE",
+    0x0B: "LINE TABULATION",
+    0x0C: "FORM FEED",
+    0x0D: "CARRIAGE RETURN",
+    0x1B: "ESCAPE",
+    0x1C: "FILE SEPARATOR",
+    0x1D: "GROUP SEPARATOR",
+    0x1E: "RECORD SEPARATOR",
+    0x1F: "UNIT SEPARATOR",
+    0x7F: "DELETE",
+    0x85: "NEXT LINE",
+    0x2028: "LINE SEPARATOR",
+    0x2029: "PARAGRAPH SEPARATOR",
+}
+
+
+def message_lines(text: str) -> list[str]:
+    """`text` cut where git cuts it: at "\\n" alone, one trailing "\\r" dropped.
+
+    The trailing CR is a CRLF line ending, which git's cleanup strips with the
+    rest of a line's trailing whitespace. Any other CR stays in its line, where
+    the control rule names it. A final "\\n" ends the last line and opens none,
+    as with `str.splitlines`.
+    """
+    lines = text.split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    return [line[:-1] if line.endswith("\r") else line for line in lines]
+
+
+def describe_control(char: str) -> str:
+    """`U+XXXX (NAME)` for a character CONTROL matched."""
+    point = ord(char)
+    return f"U+{point:04X} ({CONTROL_NAMES.get(point, 'a control character')})"
+
+
+def sidecar_lines(text: str, origin: str) -> list[str]:
+    """A sidecar's lines, split as a message is, refusing any control character.
+
+    A sidecar is read by the reviewer as a diff and by this hook as rules, so
+    the two must cut it at the same places. `# note<FF><hex><TAB><regex>` in the
+    permitted-paths file reads as one comment line in a diff and was, under
+    `str.splitlines`, a comment and a live permit. TAB is the field separator
+    and stays allowed.
+    """
+    lines = message_lines(text)
+    for number, line in enumerate(lines, start=1):
+        match = CONTROL.search(line)
+        if match:
+            raise ValueError(
+                f"{origin}:{number}: control or separator character "
+                f"{describe_control(match.group(0))}; a sidecar line ends at a "
+                "newline alone"
+            )
+    return lines
 
 # Project-internal identifier families that take a `PREFIX-<suffix>` shape.
 _AUDIT_FAMILIES = (
@@ -280,9 +361,14 @@ def load_imported_tips() -> list[str]:
     path = Path(__file__).resolve().parent / IMPORTED_TIPS_FILENAME
     if not path.is_file():
         return []
+    try:
+        lines = sidecar_lines(path.read_text(encoding="utf-8"), str(path))
+    except ValueError as exc:
+        print(f"commit-msg: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
     tips = [
         line.strip()
-        for line in path.read_text(encoding="utf-8").splitlines()
+        for line in lines
         if line.strip() and not line.lstrip().startswith("#")
     ]
     for tip in tips:
@@ -309,9 +395,14 @@ def load_baseline() -> str | None:
     path = Path(__file__).resolve().parent / BASELINE_FILENAME
     if not path.is_file():
         return None
+    try:
+        lines = sidecar_lines(path.read_text(encoding="utf-8"), str(path))
+    except ValueError as exc:
+        print(f"commit-msg: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
     revisions = [
         line.strip()
-        for line in path.read_text(encoding="utf-8").splitlines()
+        for line in lines
         if line.strip() and not line.lstrip().startswith("#")
     ]
     if len(revisions) != 1:
@@ -358,7 +449,7 @@ def load_extra_patterns() -> list[tuple[re.Pattern[str], str]]:
 
 def parse_extra_patterns(text: str, origin: str) -> list[tuple[re.Pattern[str], str]]:
     patterns: list[tuple[re.Pattern[str], str]] = []
-    for number, raw in enumerate(text.splitlines(), start=1):
+    for number, raw in enumerate(sidecar_lines(text, origin), start=1):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
@@ -398,7 +489,7 @@ def parse_forbidden_words(
     salt = ""
     widths: dict[str, list[int]] = {"i": [], "s": []}
     table: dict[str, str] = {}
-    for number, raw in enumerate(text.splitlines(), start=1):
+    for number, raw in enumerate(sidecar_lines(text, origin), start=1):
         line = raw.strip()
         if not line:
             continue
@@ -474,7 +565,7 @@ def parse_permitted_paths(text: str, origin: str) -> list[re.Pattern[str]]:
     exists not to be.
     """
     permits: list[re.Pattern[str]] = []
-    for number, raw in enumerate(text.splitlines(), start=1):
+    for number, raw in enumerate(sidecar_lines(text, origin), start=1):
         if not raw.strip() or raw.lstrip().startswith("#"):
             continue
         fields = raw.split("\t")
@@ -557,20 +648,36 @@ def forbidden_word_errors(
 
 # `git commit --verbose` appends the staged diff after this marker. Git strips
 # it after the hook has run, so the hook must strip it too, or a non-ASCII
-# byte in the diff would be reported as a message violation.
-SCISSORS = re.compile(r"^\s*#\s*-+\s*>8\s*-+")
+# byte in the diff would be reported as a message violation. Git cuts only at
+# this exact line, so nothing looser is read as one: the pattern this replaced
+# (`^\s*#\s*-+\s*>8\s*-+`) let `\s` match a leading U+2028, FS or NEL, and
+# every line after such a line went unread while git kept it.
+SCISSORS = "# ------------------------ >8 ------------------------"
+
+# The whitespace a blank line holds, and the only whitespace stripped from a
+# line's ends here. `str.strip()` also strips FS, GS, RS, NEL and U+2028, so a
+# last line of one U+2028 read as blank and was dropped before any rule saw it.
+BLANK = " \t"
 
 
-def strip_noise(message: str) -> list[str]:
-    """Return the message lines git will actually keep."""
+def strip_noise(message: str, verbatim: bool = False) -> list[str]:
+    """Return the message lines git will actually keep.
+
+    The hook reads the message before git's cleanup, so it drops what cleanup
+    drops: comment lines and everything from the scissors line on. A message
+    git has already stored is read `verbatim`: cleanup is behind it, and a line
+    that begins with `#` in a stored message is published text (`git commit
+    -m` keeps one), so it is checked like any other.
+    """
     lines: list[str] = []
-    for line in message.splitlines():
-        if SCISSORS.match(line):
-            break
-        if line.startswith("#"):
-            continue
+    for line in message_lines(message):
+        if not verbatim:
+            if line == SCISSORS:
+                break
+            if line.startswith("#"):
+                continue
         lines.append(line)
-    while lines and not lines[-1].strip():
+    while lines and not lines[-1].strip(BLANK):
         lines.pop()
     return lines
 
@@ -597,16 +704,22 @@ def lint(
     extra: list[tuple[re.Pattern[str], str]] | None = None,
     forbidden: tuple[str, list[int], list[int], dict[str, str]] | None = None,
     permits: list[re.Pattern[str]] | None = None,
+    length_exempt: bool = False,
+    verbatim: bool = False,
 ) -> list[str]:
-    """Return a list of human-readable violations; empty means the message passes."""
-    lines = strip_noise(message)
-    if not any(line.strip() for line in lines):
+    """Return a list of human-readable violations; empty means the message passes.
+
+    ``length_exempt`` drops the subject-length rule alone (LENGTH_EXEMPT_AUTHORS).
+    ``verbatim`` reads a message git has already stored (see `strip_noise`).
+    """
+    lines = strip_noise(message, verbatim)
+    if not any(line.strip(BLANK) for line in lines):
         return ["empty commit message"]
 
     errors: list[str] = []
     subject = lines[0]
 
-    if len(subject) > SUBJECT_MAX_LEN and not subject.startswith(
+    if not length_exempt and len(subject) > SUBJECT_MAX_LEN and not subject.startswith(
         LENGTH_EXEMPT_PREFIXES
     ):
         errors.append(
@@ -614,6 +727,14 @@ def lint(
         )
 
     for idx, line in enumerate(lines, start=1):
+        control = CONTROL.search(line)
+        if control:
+            errors.append(
+                f"line {idx}: control or separator character "
+                f"{describe_control(control.group(0))}; git ends a line at a "
+                "newline alone, and a message line may hold no other control "
+                "character than a tab"
+            )
         match = NON_ASCII.search(line)
         if match:
             char = match.group(0)
@@ -739,6 +860,26 @@ SELFTEST_CASES: list[tuple[str, str | None]] = [
         "diff --git a/x b/x\n+café\n",
         None,
     ),
+    # A line ends at a newline alone, as git ends it. Each other character
+    # `str.splitlines` ends a line at is refused by name, and the text on both
+    # sides of it still reaches every other rule.
+    ("fix: one\u2028two (#5)", "U+2028 (LINE SEPARATOR)"),
+    ("fix: one\u2028two (#5)", "non-ASCII"),
+    ("fix: one\x0btwo", "U+000B (LINE TABULATION)"),
+    ("fix: " + "a" * 40 + "\x0c" + "b" * 55, "subject line is 101 chars"),
+    ("fix: tidy the runner\x1c# close CR-9", "audit identifier"),
+    ("fix: tidy the runner\n\nok\rclose CR-9", "U+000D (CARRIAGE RETURN)"),
+    ("fix: tidy the runner\n\u0085", "U+0085 (NEXT LINE)"),
+    # Only git's own scissors line ends the read; a look-alike does not.
+    (
+        "fix: tidy the runner\n"
+        "\u2028# ------------------------ >8 ------------------------\n"
+        "close CR-9\n",
+        "audit identifier",
+    ),
+    # A CRLF line ending and a tab in the body stay accepted.
+    ("fix: tidy the runner\r\n\r\nWith a body line.\r\n", None),
+    ("fix: tidy the runner\n\n\tindented output", None),
 ]
 
 
@@ -945,7 +1086,7 @@ def selftest() -> int:
 
     for message, expected in SELFTEST_CASES:
         errors = lint(message)
-        label = message.splitlines()[0][:58] if message.strip() else "<empty>"
+        label = message_lines(message)[0][:58] if message.strip() else "<empty>"
         if expected is None:
             check(not errors, f"expected-pass: {label!r} -> {errors}")
         else:
@@ -954,6 +1095,29 @@ def selftest() -> int:
                 f"expected {expected!r}: {label!r} -> {errors}",
             )
 
+    # A program-written subject: exempt from the length rule alone, and only
+    # when the caller says the author is on LENGTH_EXEMPT_AUTHORS.
+    bot_subject = "build(deps): bump hono from 4.13.13 to 4.13.18 in /interop/mcp-sdks/typescript (#582)"
+    check(any("max is" in e for e in lint(bot_subject)),
+          "length-exempt author: a long subject is refused without the exemption")
+    check(not lint(bot_subject, length_exempt=True),
+          "length-exempt author: the same subject passes with the exemption")
+    check(any("non-ASCII" in e or "0x" in e or "U+" in e
+              for e in lint(bot_subject + " \u00e9", length_exempt=True)),
+          "length-exempt author: every other rule still applies")
+    # A stored message is read verbatim: a line that begins with `#` is
+    # published text there, while the hook, which runs before git's cleanup,
+    # still drops it as a comment.
+    stored = "fix: tidy the runner\n\n# close CR-9"
+    check(any("audit identifier" in e for e in lint(stored, verbatim=True)),
+          "verbatim: a stored line that begins with # was not read")
+    check(not lint(stored), "hook mode: a comment line was read as message text")
+    # A sidecar is cut where a message is cut, and refuses a control character.
+    check(
+        raises(parse_permitted_paths,
+               f"# note\x0c{fixture_owner.encode('ascii').hex()}\t/a\n", "<fixture>"),
+        "permitted-paths: a permit hidden after a form feed in a comment was accepted",
+    )
     if failures:
         print(f"commit-msg selftest: {failures}/{checks} checks FAILED", file=sys.stderr)
         return 1
@@ -1029,12 +1193,18 @@ def check_range(rev_range: str) -> int:
     bad = 0
     for revision in revisions:
         shown = subprocess.run(
-            ["git", "show", "-s", "--format=%B", revision],
+            ["git", "show", "-s", "--format=%ae%x00%B", revision],
             capture_output=True,
             check=True,
         )
-        message = shown.stdout.decode("utf-8", errors="surrogateescape")
-        errors = lint(message, extra, forbidden, permits)
+        author, _, message = shown.stdout.decode(
+            "utf-8", errors="surrogateescape"
+        ).partition("\x00")
+        errors = lint(
+            message, extra, forbidden, permits,
+            length_exempt=author.strip() in LENGTH_EXEMPT_AUTHORS,
+            verbatim=True,
+        )
         if errors:
             bad += 1
             report(errors, f"commit {revision[:12]}")

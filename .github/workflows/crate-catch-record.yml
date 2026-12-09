@@ -1,0 +1,45 @@
+name: crate-catch-record
+
+# Every check of crates/catch-record. parts.yml calls this when a change touches
+# crates/catch-record, or crates/jcs-admit or crates/dsse, which it reads through
+# path dependencies. The one step runs the crate's proof script, the same script
+# a cluster or a laptop runs, so the proof and CI cannot drift apart: format,
+# clippy and rustdoc with warnings as errors, every test on stable and on the
+# rust-version, the name scan over the files a package would ship, and the
+# vector file equal to its generator's output (rfc8785 and cryptography from the
+# dev extra in uv.lock).
+#
+# The name scan reads its refused list, as SHA-256 digests, from the
+# DSSE_FORBIDDEN_SHA256 secret. A pull request from a fork gets no secrets, so
+# the list is required only on pushes and on pull requests from this repository.
+
+on:
+  workflow_call:
+    secrets:
+      DSSE_FORBIDDEN_SHA256:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DSSE_FORBIDDEN_SHA256: ${{ secrets.DSSE_FORBIDDEN_SHA256 }}
+      DSSE_REQUIRE_FORBIDDEN_LIST: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          version: "0.12.8"
+          enable-cache: false
+      - name: Install the stable toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+      - name: The catch-record proof
+        run: bash crates/catch-record/vectors/generate/proof.sh catch-record

@@ -60,6 +60,7 @@ so a record cannot drift from the checker, the corpus or the run.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import functools
 import hashlib
 import importlib.util
@@ -70,6 +71,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -88,12 +90,59 @@ REPOSITORY = "https://github.com/probityai/agent-evidence-vectors"
 GO_RUNTIME = "1.26"
 PYTHON_RUNTIME = (3, 13)
 
-#: The Go checker's source: the binary's package, every package it imports from
-#: this module, and the module file. The module is stdlib-only, so there is no
-#: go.sum; go.work decides which modules a build in this tree resolves.
-GO_SOURCE = ["aee", "cmd/aee-verify", "corpusreaders", "go.mod"]
+#: The most corpora checked at once; a hosted runner has four cores.
+JOBS_MAX = 8
+
+#: The Go checker's packages: the binary's package and every package it imports
+#: from this module. The module is stdlib-only, so there is no go.sum; go.work
+#: decides which modules a build in this tree resolves. regenerate-derived-test.py
+#: compares this list with `go list -deps ./cmd/aee-verify`.
+GO_PACKAGES = ["aee", "cmd/aee-verify", "corpusreaders", "internal/identifiers", "observedeffect"]
+
+
+def go_source(root: Path = REPO) -> list[str]:
+    """The files `go build ./cmd/aee-verify` compiles, plus go.mod, as record paths.
+
+    A record's revision pins the code that ran. The build named in the record
+    compiles a package's .go files and never its _test.go files, a testdata
+    directory, or a name starting with "_" or "." (the go command ignores all
+    three), so those bytes cannot change a verdict the record reports. Listing
+    whole directories pinned them anyway: every test added to a reader made
+    every record stale without changing one byte of what aee-verify does, and a
+    stale record reached CI twice in one pull request that way. The listing is
+    now the compiled files, named one by one, so a reader recomputes it from the
+    paths exactly as before.
+    """
+    found: list[str] = []
+    for package in GO_PACKAGES:
+        for current, dirs, files in os.walk(root / package):
+            dirs[:] = sorted(d for d in dirs
+                             if d != "testdata" and not d.startswith(("_", ".")))
+            for name in files:
+                if (name.endswith(".go") and not name.endswith("_test.go")
+                        and not name.startswith(("_", "."))):
+                    found.append(Path(current, name).relative_to(root).as_posix())
+    return sorted(found) + ["go.mod"]
+
+
 GO_DEPENDENCIES = ["go.mod", "go.work"]
 SCITT = "vectors-scitt-cose"
+DELEGATION = "vectors-delegation-chain"
+REGISTRATION = "vectors-agent-registration-classification"
+#: Corpora whose checker is a Python script in the corpus directory, not aee-verify.
+HOLDER_BOUND = "vectors-holder-bound-credential"
+ASSURANCE = "vectors-identity-assurance"
+DESTINATION_EXCHANGE = "vectors-destination-narrowed-exchange"
+PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, HOLDER_BOUND, ASSURANCE, DESTINATION_EXCHANGE)
+#: Python checkers whose text run prints one "answered N of M cases" line, with the
+#: manifest count keys that name their accept and reject totals. A missing key is a
+#: malformed manifest and stops the run; it is never read as zero cases.
+ANSWERED_LINE_CHECKERS = {
+    DELEGATION: ("allow", "deny"),
+    HOLDER_BOUND: ("accept", "reject"),
+    ASSURANCE: ("accept", "reject"),
+    DESTINATION_EXCHANGE: ("accept", "reject"),
+}
 PYTHON_DEPENDENCIES = ["pyproject.toml", "uv.lock"]
 
 REFUSAL_VERDICTS = ["contradicted", "failed", "must-reject", "reject", "rejected"]
@@ -146,7 +195,15 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+@functools.cache
 def read(rel: str) -> bytes:
+    """A tracked file's bytes, read once per run.
+
+    Nothing this script reads is written while it runs (a swap writes into a
+    scratch copy, never into the repository), and the consumption test asks for
+    the same corpus files once per artifact, so a second read is a second
+    trip to the disk for the same bytes.
+    """
     return (REPO / rel).read_bytes()
 
 
@@ -172,8 +229,8 @@ def where(corpus: str) -> str:
             from None
 
 
-def scitt_script() -> str:
-    return where(SCITT) + "/check_vectors.py"
+def python_script(directory: str) -> str:
+    return where(directory) + "/check_vectors.py"
 
 
 def corpora() -> list[tuple[str, str, str]]:
@@ -206,17 +263,25 @@ def owner(directory: str) -> str:
     return rel
 
 
+ROUTINE_LOCK = threading.Lock()
+
+
 @functools.cache
 def corpus_routine(directory: str) -> Any:
-    """The corpus digest routine, loaded from the repository's own file by path."""
-    path = REPO / owner(directory)
-    spec = importlib.util.spec_from_file_location(f"routine_{path.parent.name}", path)
-    if spec is None or spec.loader is None:
-        raise SystemExit(f"FAIL: {path} could not be loaded")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
+    """The corpus digest routine, loaded from the repository's own file by path.
+
+    One load at a time: corpora run in threads, and a module executes and is
+    entered in sys.modules under a name its directory gives it.
+    """
+    with ROUTINE_LOCK:
+        path = REPO / owner(directory)
+        spec = importlib.util.spec_from_file_location(f"routine_{path.parent.name}", path)
+        if spec is None or spec.loader is None:
+            raise SystemExit(f"FAIL: {path} could not be loaded")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        return module
 
 
 def corpus_digest_of(directory: str, root: Path, manifest: dict[str, Any]) -> str:
@@ -323,9 +388,9 @@ def go_runs(binary: str, directory: str) -> tuple[Run, Run, Run]:
     return first, second, text
 
 
-def scitt_runs() -> tuple[Run, Run, Run]:
+def python_runs(directory: str) -> tuple[Run, Run, Run]:
     env = dict(os.environ, PYTHONHASHSEED="0")
-    script = scitt_script()
+    script = python_script(directory)
     shown = f"PYTHONHASHSEED=0 python {script}"
     first = Run(shown + " --json", [sys.executable, script, "--json"], env)
     second = Run(shown + " --json", [sys.executable, script, "--json"], env)
@@ -341,11 +406,20 @@ def scitt_runs() -> tuple[Run, Run, Run]:
 # --------------------------------------------------------------------------
 
 
-def tracked(directory: str) -> list[str]:
-    """The files git tracks under a corpus directory, which is what a tag publishes."""
+@functools.cache
+def _tracked(directory: str) -> tuple[str, ...]:
     listed = subprocess.run(["git", "-C", str(REPO), "ls-files", "-z", where(directory) + "/"],
                             capture_output=True, check=True)
-    return sorted(p for p in listed.stdout.decode("utf-8").split("\0") if p)
+    return tuple(sorted(p for p in listed.stdout.decode("utf-8").split("\0") if p))
+
+
+def tracked(directory: str) -> list[str]:
+    """The files git tracks under a corpus directory, which is what a tag publishes.
+
+    Listed once per corpus: the swap test asks for the list once per artifact,
+    and the list does not change while the run does.
+    """
+    return list(_tracked(directory))
 
 
 def artifact_paths(directory: str, pop: dict[str, Any]) -> list[str]:
@@ -416,9 +490,9 @@ def native_result(run: Run) -> dict[str, Any]:
 
 
 def checker_run(directory: str, binary: str, cwd: Path) -> Run:
-    if directory == SCITT:
+    if directory in PYTHON_CHECKERS:
         env = dict(os.environ, PYTHONHASHSEED="0")
-        argv = [sys.executable, scitt_script(), "--json"]
+        argv = [sys.executable, python_script(directory), "--json"]
         return Run("", argv, env, cwd)
     return Run("", [binary, "-json", where(directory)], None, cwd)
 
@@ -432,13 +506,13 @@ def repin(farm: Farm, rel: str, old: bytes, new: bytes) -> tuple[list[str], str]
     """
     directory = farm.directory
     changed: list[str] = []
+    pin, moved_pin = sha(old).encode("ascii"), sha(new).encode("ascii")
     for other in tracked(directory):
         if other == rel:
             continue
         body = read(other)
-        moved = body.replace(sha(old).encode("ascii"), sha(new).encode("ascii"))
-        if moved != body:
-            farm.write(other, moved)
+        if pin in body:
+            farm.write(other, body.replace(pin, moved_pin))
             changed.append(other)
     manifest_rel = f"{where(directory)}/MANIFEST.json"
     manifest_body = (farm.root / manifest_rel).read_bytes()
@@ -504,11 +578,44 @@ def refused_by(document: dict[str, Any], farm: Farm) -> None:
         item["evidence"]["refused-by"] = found
 
 
+DELEGATION_LINE = re.compile(r"^answered (\d+) of (\d+) cases$")
+REGISTRATION_LINE = re.compile(r"^CLASSIFICATION_PASS (\d+) generated cases; ")
 SCITT_LINE = re.compile(r"^OK (\d+) accept, (\d+) reject, (\d+) indeterminate, ")
+
+
+def _answered_aggregate(directory: str, output: str) -> dict[str, Any]:
+    line = output.rstrip("\n")
+    match = DELEGATION_LINE.match(line)
+    if match is None:
+        raise SystemExit(f"FAIL: {directory} printed no summary line: {output!r}")
+    declared = json.loads(read(f"{where(directory)}/MANIFEST.json"))["counts"]
+    accept_key, reject_key = ANSWERED_LINE_CHECKERS[directory]
+    if accept_key not in declared or reject_key not in declared:
+        raise SystemExit(f"FAIL: {directory} manifest counts lack {accept_key!r} or "
+                         f"{reject_key!r}: {declared!r}")
+    counts = {"accept": declared[accept_key], "reject": declared[reject_key]}
+    if int(match[1]) != sum(counts.values()):
+        raise SystemExit(f"FAIL: {directory} summary counts {match[1]} cases, "
+                         f"its manifest declares {sum(counts.values())}")
+    return {"line": line, "total": int(match[1]), "counts": counts}
 
 
 def aggregate_of(directory: str, text: Run) -> dict[str, Any]:
     output = text.stdout.decode("utf-8")
+    if directory in ANSWERED_LINE_CHECKERS:
+        return _answered_aggregate(directory, output)
+    if directory == REGISTRATION:
+        line = output.rstrip("\n")
+        match = REGISTRATION_LINE.match(line)
+        if match is None:
+            raise SystemExit(f"FAIL: {REGISTRATION} printed no summary line: {output!r}")
+        declared = json.loads(read(f"{where(REGISTRATION)}/MANIFEST.json"))["counts"]
+        counts = {"accept": declared["registration_credit"],
+                  "reject": declared["no_registration_credit"]}
+        if int(match[1]) != sum(counts.values()):
+            raise SystemExit(f"FAIL: {REGISTRATION} summary counts {match[1]} cases, "
+                             f"its manifest declares {sum(counts.values())}")
+        return {"line": line, "total": int(match[1]), "counts": counts}
     if directory == SCITT:
         line = output.rstrip("\n")
         match = SCITT_LINE.match(line)
@@ -534,14 +641,14 @@ def listing(paths: list[str]) -> str:
 
 
 def checker(directory: str, runs: tuple[Run, Run, Run]) -> dict[str, Any]:
-    if directory == SCITT:
-        source, deps = [scitt_script()], PYTHON_DEPENDENCIES
-        name, runtime = scitt_script(), {
+    if directory in PYTHON_CHECKERS:
+        source, deps = [python_script(directory)], PYTHON_DEPENDENCIES
+        name, runtime = python_script(directory), {
             "name": "cpython", "version": ".".join(map(str, PYTHON_RUNTIME)),
         }
         build = "uv sync --locked --extra generators"
     else:
-        source, deps = GO_SOURCE, GO_DEPENDENCIES
+        source, deps = go_source(), GO_DEPENDENCIES
         name, runtime = "aee-verify", {"name": "go", "version": GO_RUNTIME}
         build = "go build -o aee-verify ./cmd/aee-verify"
     return {
@@ -662,7 +769,12 @@ def record(
     for run in runs:
         if run.stderr:
             raise SystemExit(f"FAIL: {run.shown} wrote to stderr: {run.stderr[:200]!r}")
-    native = json.loads(first.stdout)
+    try:
+        native = json.loads(first.stdout)
+    except ValueError as error:
+        raise SystemExit(
+            f"FAIL: {first.shown} exited {first.code} and its stdout is not JSON ({error}); "
+            f"stdout began {first.stdout[:200]!r}") from error
     manifest_path = f"{where(directory)}/MANIFEST.json"
     manifest = json.loads(read(manifest_path))
     if manifest.get("corpusDigest") != digest:
@@ -695,8 +807,8 @@ def record(
                              "inputs": [f"member:{check['check']}", f"check:{check['check']}"]})
     member_paths = [(f["path"], f["sha256"]) for m in pop["members"] for f in m["files"]]
     manifest_sha = sha(read(manifest_path))
-    is_scitt = directory == SCITT
-    name = scitt_script() if is_scitt else "aee-verify"
+    is_scitt = directory in PYTHON_CHECKERS
+    name = python_script(directory) if is_scitt else "aee-verify"
     nonauthor = non_author_runs(directory, digest)
     covered = any(r["covers-these-bytes"] for r in nonauthor)
     observations: list[dict[str, Any]] = [
@@ -761,6 +873,42 @@ def render(document: dict[str, Any]) -> bytes:
     return (json.dumps(document, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
+def corpus_files(binary: str, directory: str, suite: str, digest: str,
+                 paths: list[str]) -> dict[str, bytes]:
+    """Every file one corpus's record is made of: the record and its native outputs.
+
+    Reads only the repository and writes only into this corpus's own scratch
+    copy, so corpora can run side by side.
+    """
+    if directory in PYTHON_CHECKERS:
+        runs = python_runs(directory)
+    else:
+        runs = go_runs(binary, directory)
+    natives = {f"{NATIVE}/{directory}.json": runs[0].stdout,
+               f"{NATIVE}/{directory}.txt": runs[2].stdout}
+    farm = Farm(directory, natives)
+    try:
+        artifacts = consumption(directory, binary, farm, runs[0], paths)
+        document, files = record(directory, suite, digest, runs, artifacts)
+        refused_by(document, farm)
+    finally:
+        farm.close()
+    return {f"{OUT}/{directory}.intake.json": render(document), **files}
+
+
+def workers(corpora_count: int) -> int:
+    """How many corpora run at once: one per core this process may use, at most JOBS_MAX.
+
+    The run is one checker process after another (2365 on the 3 Dec 2026 tree)
+    and the corpora share nothing, so the cores a run is given decide how long
+    it takes. INTAKE_JOBS=1 gives the serial run back, for a caller that already
+    owns the machine's parallelism.
+    """
+    asked = os.environ.get("INTAKE_JOBS")
+    width = int(asked) if asked else min(os.process_cpu_count() or 1, JOBS_MAX)
+    return max(1, min(width, corpora_count))
+
+
 def build() -> dict[str, bytes]:
     if sys.version_info[:2] != PYTHON_RUNTIME:
         raise SystemExit(f"FAIL: run under CPython {PYTHON_RUNTIME[0]}.{PYTHON_RUNTIME[1]}; "
@@ -772,22 +920,24 @@ def build() -> dict[str, bytes]:
     try:
         binary = os.path.join(scratch, "aee-verify")
         subprocess.run(["go", "build", "-o", binary, "./cmd/aee-verify"], cwd=REPO, check=True)
-        out: dict[str, bytes] = {}
-        for directory, suite, digest in corpora():
-            runs = scitt_runs() if directory == SCITT else go_runs(binary, directory)
+        listed = corpora()
+        plans = []
+        for directory, suite, digest in listed:
             manifest = json.loads(read(f"{where(directory)}/MANIFEST.json"))
             paths = artifact_paths(directory, population(directory, manifest))
-            natives = {f"{NATIVE}/{directory}.json": runs[0].stdout,
-                       f"{NATIVE}/{directory}.txt": runs[2].stdout}
-            farm = Farm(directory, natives)
-            try:
-                artifacts = consumption(directory, binary, farm, runs[0], paths)
-                document, files = record(directory, suite, digest, runs, artifacts)
-                refused_by(document, farm)
-            finally:
-                farm.close()
-            out[f"{OUT}/{directory}.intake.json"] = render(document)
-            out.update(files)
+            # A digest routine is loaded, as it always was, in corpus order and by the corpora that
+            # swap an artifact: a routine puts its own directory on sys.path, so the order it loads
+            # in is part of what it imports, and threads must not decide it.
+            if paths:
+                corpus_routine(directory)
+            plans.append((directory, suite, digest, paths))
+        out: dict[str, bytes] = {}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers(len(plans))) as pool:
+            futures = [pool.submit(corpus_files, binary, *plan) for plan in plans]
+            # Joined in list order, so the first refusal reported is the first corpus's, as in a
+            # serial run.
+            for future in futures:
+                out.update(future.result())
         return out
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

@@ -3,19 +3,26 @@
 The vocabulary term ``evidence_state`` orders what responders can observe about
 one system at one time into nine codes, from silence (``ES0``) to a requested
 restart (``ES8``). Each code has an observable entry condition, and a record's
-state is the highest code whose condition its observations meet:
+state is the highest code whose condition its observations meet. The table is
+the term's ``entry_conditions`` in the vocabulary registry, word for word; the
+corpus tests hold the two equal:
 
 ====  ==================================================================
-ES8   containment is recorded and a restart is requested
-ES7   effects outside the organisation are confirmed
-ES6   the scope is bounded and containment is verified
-ES5   the propagation pathway is identified
-ES4   propagation is observed
-ES3   the recorded anomalies have crossed a declared change-detection threshold
-ES2   at least one anomaly is recorded
-ES1   no anomaly is recorded and monitor coverage was measured
-ES0   no anomaly is recorded and monitor coverage was not measured
+ES8   Containment is recorded and a restart is requested.
+ES7   Effects outside the organisation are confirmed.
+ES6   The scope is bounded and containment is verified.
+ES5   The propagation pathway is identified.
+ES4   Propagation from one component or agent to another is observed.
+ES3   A change-detection threshold is declared and the count of recorded anomalies meets it.
+ES2   At least one anomaly is recorded.
+ES1   The coverage of the monitors that would have recorded an anomaly was measured.
+ES0   None: every record meets it, so a record that meets no other code's condition is ES0.
 ====  ==================================================================
+
+A condition is not the state it admits. A record in ``ES2`` has an anomaly
+recorded and has also met no declared threshold, because ``ES3``'s
+condition would otherwise hold; the registry's ``value_definitions`` describe
+those states.
 
 A record carries the code it declares, ``evidenceState``, beside the
 observations. The reader derives the code from the observations and checks, in
@@ -67,9 +74,10 @@ from typing import Any
 from agent_evidence_vectors import monitorcoverage as _shared
 
 from . import strictjson
+from .identifiers import identifier, same_identifier
 
 SUITE = "evidence-state/v1"
-CONTRACT_ID = "https://probityai.github.io/agent-evidence-vectors/predicate/v1/evidence-state"
+CONTRACT_ID = identifier("agent-evidence-vectors/predicate/v1/evidence-state")
 TERM_URI = "https://w3id.org/agent-evidence/vocab/v1/evidence_state"
 ALLOW, DENY = "allow", "deny"
 ALLOWED_REASON = "state_supported"
@@ -162,7 +170,8 @@ def _first_failure(record: Record, skip: frozenset[str]) -> str | None:
 
     failures: dict[str, Callable[[], bool]] = {
         "contract_id_missing": lambda: "contractId" not in record,
-        "contract_id_unknown": lambda: record.get("contractId", CONTRACT_ID) != CONTRACT_ID,
+        "contract_id_unknown": lambda: not same_identifier(
+            record.get("contractId", CONTRACT_ID), CONTRACT_ID),
         "record_malformed": lambda: _malformed(record),
         "evidence_state_unregistered": lambda: declared() not in STATES,
         "observations_inconsistent": lambda: _inconsistent(record["observations"]),

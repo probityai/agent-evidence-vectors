@@ -17,7 +17,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from importlib import resources
 from urllib.parse import urlsplit
 
@@ -141,6 +142,115 @@ def identity_provider(issuer: str, declared: str | None = None,
     if declared is not None and declared != "other":
         return Judgement(OK, declared, "declared for a custom-domain issuer, not derived", meaning=declared)
     return Judgement(OK, "other", "derived from the issuer", meaning="other")
+
+
+#: The signer_stake values, strongest first: the strongest that holds is the value.
+SIGNER_STAKES = ("self", "partner", "none")
+#: The outcome when no value can be derived. It is not a value of the term: it never satisfies a requirement and is
+#: never reported as none.
+UNDETERMINED = "undetermined"
+#: The longest party reference compared, in characters.
+MAX_REFERENCE = 2048
+
+
+def _reference(value: object) -> bool:
+    return isinstance(value, str) and 0 < len(value) <= MAX_REFERENCE
+
+
+def _references(value: object) -> bool:
+    return isinstance(value, frozenset) and all(_reference(ref) for ref in value)
+
+
+@dataclass(frozen=True)
+class StakeTable:
+    """The relying party's own record of who has a stake in what, fixed before any record arrives.
+
+    ``own``: parties that issue for subjects they deploy themselves. ``partners``: party to the parties it has a
+    commercial stake with; a pair listed from either side is the same partnership. ``independent``: parties the
+    relying party has found to have no stake, the only source of ``none``. ``aliases``: party to the other references
+    it goes by; after it, references compare exactly. A table in which one party could be independent under one
+    reference and staked under another raises ``ValueError`` when it is built.
+    """
+
+    own: frozenset[str] = frozenset()
+    partners: Mapping[str, frozenset[str]] = field(default_factory=dict)
+    independent: frozenset[str] = frozenset()
+    aliases: Mapping[str, frozenset[str]] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if not _references(self.own) or not _references(self.independent):
+            raise ValueError("own and independent are frozensets of references of 1 to 2048 characters")
+        for name, table in (("partners", self.partners), ("aliases", self.aliases)):
+            if not isinstance(table, Mapping) or not all(_reference(k) and _references(v) for k, v in table.items()):
+                raise ValueError(f"{name} maps references to frozensets of references of 1 to 2048 characters")
+        seen: set[str] = set()
+        for others in self.aliases.values():
+            for other in others:
+                if other in self.aliases or other in seen:
+                    raise ValueError(f"alias {other!r} is a party of the alias table, or the alias of two")
+                seen.add(other)
+        if not self.independent.isdisjoint(seen):
+            raise ValueError("an independent party is the alias of another party")
+        independent = {self.party_of(ref) for ref in self.independent}
+        own = {self.party_of(ref) for ref in self.own}
+        linked = {self.party_of(ref) for name, others in self.partners.items() for ref in (name, *others)}
+        if independent & own or independent & linked:
+            raise ValueError("an independent party is also own, or a partner of some party")
+
+    def party_of(self, ref: str) -> str:
+        """The party a reference names: the party it is an alias of, else the reference itself."""
+        for name, others in self.aliases.items():
+            if ref in others:
+                return name
+        return ref
+
+    def linked(self, one: str, other: str) -> bool:
+        """Whether the table lists the two parties as partners, from either side."""
+        for name, others in self.partners.items():
+            group = {self.party_of(ref) for ref in others}
+            if (self.party_of(name) == one and other in group) or (self.party_of(name) == other and one in group):
+                return True
+        return False
+
+
+def signer_stake(signer: str | None, parties: Sequence[str | None], *, host_named: bool,
+                 table: StakeTable | None = None, declared: str | None = None) -> Judgement:
+    """Judge the signer_stake of the party that signed a record.
+
+    ``signer`` is the party the relying party bound to the signer's key (None: it bound none). ``parties`` are the
+    references the record names as building, selling or hosting the subject; None, or anything that is not a
+    reference of 1 to 2048 characters, is a party named in a form the verifier cannot compare. ``host_named`` is
+    whether the record names who hosts the subject. ``self`` holds when the signer is a named party or an own issuer;
+    otherwise any party that cannot be compared leaves the stake undetermined; otherwise ``partner`` when the table
+    links the signer to a named party; otherwise ``none`` only when the table lists the signer as independent and the
+    host is named. A declared value outside the three, or other than the derived one, is malformed; undetermined with
+    no declared value is the outcome ``UNDETERMINED``, never a value.
+    """
+    if declared is not None and declared not in SIGNER_STAKES:
+        return Judgement(MALFORMED, declared, "declared value is not a registered signer_stake")
+    if signer is not None and not _reference(signer):
+        raise ValueError("the signer is None or a reference of 1 to 2048 characters")
+    table = table if table is not None else StakeTable()
+    derived = UNDETERMINED
+    if signer is not None:
+        me = table.party_of(signer)
+        named = {table.party_of(ref) for ref in parties if _reference(ref)}
+        hidden = any(not _reference(ref) for ref in parties)
+        if me in {table.party_of(ref) for ref in table.own} or me in named:
+            derived = "self"
+        elif hidden:
+            derived = UNDETERMINED
+        elif any(table.linked(me, party) for party in named):
+            derived = "partner"
+        elif me in {table.party_of(ref) for ref in table.independent} and host_named:
+            derived = "none"
+    if derived == UNDETERMINED:
+        if declared is not None:
+            return Judgement(MALFORMED, declared, f"declared {declared} while the stake is undetermined")
+        return Judgement(UNDETERMINED, UNDETERMINED, "no stake can be derived from the relying party's table")
+    if declared is not None and declared != derived:
+        return Judgement(MALFORMED, declared, f"declared {declared} contradicts {derived}, derived from the table")
+    return Judgement(OK, derived, "derived from the relying party's table", meaning=derived)
 
 
 # ---------------------------------------------------------------- decision_receipt
@@ -590,9 +700,25 @@ def payment_scope_v1(scope: dict, payment: dict) -> tuple[str, str | None]:
     return "within", None
 
 
+#: The host an evaluator's identifiers are written under, and the hosts they are read under.
+#: A local copy of agent_evidence_vectors.identifiers (spec/identifiers/HOSTS.md), so this
+#: package keeps no dependency; tests/test_identifier_hosts.py holds the two equal.
+IDENTIFIER_HOST = "probityai.github.io"
+RECOGNISED_HOSTS = ("probityai.github.io", "probityai.org")
+
+
+def canonical_identifier(value: object) -> object:
+    """``value`` with a recognised host spelled as ``IDENTIFIER_HOST``; anything else as it was."""
+    if isinstance(value, str):
+        for host in RECOGNISED_HOSTS:
+            if value.startswith(f"https://{host}/"):
+                return f"https://{IDENTIFIER_HOST}/{value[len(host) + 9:]}"
+    return value
+
+
 #: name -> (function from recorded inputs to a verdict, the verdicts the function can return)
 EVALUATORS = {
-    "https://probityai.github.io/agent-evidence-vectors/evaluator/payment-scope/v1":
+    f"https://{IDENTIFIER_HOST}/agent-evidence-vectors/evaluator/payment-scope/v1":
         (lambda inputs: payment_scope_v1(inputs["scope"], inputs["payment"])[0], ("within", "outside")),
 }
 
@@ -620,6 +746,8 @@ def asserted_verdict(record: dict, evaluators: dict | None = None) -> Derived:
     name = record.get("evaluator")
     if name is not None and not _absolute_https(name):
         return _refuse(term, "evaluator-not-an-https-uri")
+    # A name under either recognised host is looked up as the one identifier it names.
+    name = canonical_identifier(name)
     if name not in known:
         return Derived(term, "evaluator_unknown", False, "no evaluator the verifier holds")
     function, outputs = known[name]
@@ -839,3 +967,114 @@ def time_bounds(issued_at: int, check_time: int, anchor_time: int | None, profil
     if anchor_time is not None and anchor_time + profile["anchor_early_allowance"] < issued_at:
         return _refuse("anchor_early_allowance", "anchor-before-issuance")
     return Derived(term, "in-bounds", False, "inside every bound")
+
+
+_RFC3339 = re.compile(
+    r"\A(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:(Z)|([+-])([01]\d|2[0-3]):([0-5]\d))?\Z",
+    re.ASCII)
+#: The range a known_from window must lie in, in Unix seconds: from 0001-01-01T00:00:00Z, inclusive, to
+#: 10000-01-01T00:00:00Z, the end of year 9999, which a window may end at and not pass.
+KNOWN_FROM_FIRST_SECOND = -62135596800
+KNOWN_FROM_END = 253402300800
+KNOWN_FROM_PRECISIONS = ("second", "minute", "hour", "day", "month", "year")
+_KNOWN_FROM_MEMBERS = frozenset({"party", "at", "precision", "datedBy"})
+
+
+@dataclass(frozen=True)
+class KnowledgeLags:
+    """Each party's knowledge lag in seconds, as (at_least, less_than), or the reason the record is refused."""
+
+    lags: dict[str, tuple[int, int]]
+    refused: bool
+    reason: str
+
+
+def _days(year: int, month: int, day: int) -> int:
+    """Days from 1970-01-01 to the given date of the proleptic Gregorian calendar, for any year from 0 on."""
+    year -= month <= 2
+    era = year // 400
+    of_era = year - era * 400
+    of_year = (153 * (month + (-3 if month > 2 else 9)) + 2) // 5 + day - 1
+    of_era_days = of_era * 365 + of_era // 4 - of_era // 100 + of_year
+    return era * 146097 + of_era_days - 719468
+
+
+def _month_days(year: int, month: int) -> int:
+    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    return (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[month - 1]
+
+
+def _window(at: object, precision: object) -> tuple[int, int] | str:
+    """(start, end) in Unix seconds of the window ``at`` and ``precision`` name, or a refusal reason.
+
+    ``at`` is an RFC 3339 timestamp in whole seconds with an upper-case T, written with Z or a numeric
+    offset, hours 00 to 23, minutes and seconds 00 to 59 (no leap second) and offsets up to 23:59;
+    any other spelling, fractional seconds and lower-case t or z included, and a date the proleptic
+    Gregorian calendar does not have, is time-malformed. An offset of -00:00 is refused, with the reason
+    time-without-offset, as a spelling this term does not use: RFC 9557 section 2 gives Z the meaning
+    RFC 3339 section 4.3 gave -00:00 and says Z should be used in its place, so Z is the one spelling of it. The start of the window's unit is
+    judged in the timestamp's own offset. A window that starts before 0001-01-01T00:00:00Z or ends
+    after 10000-01-01T00:00:00Z, both read in UTC, is time-out-of-range: year 0000 read in UTC is out
+    of range whatever year the time spells in its own offset, and a window may end exactly at the end
+    of year 9999.
+    """
+    shape = _RFC3339.match(at) if isinstance(at, str) else None
+    if shape is None:
+        return "time-malformed"
+    year, month, day, hour, minute, second = (int(shape.group(n)) for n in range(1, 7))
+    if shape.group(7) is None and (shape.group(8) is None or shape.group(8) + shape.group(9) + shape.group(10) == "-0000"):
+        return "time-without-offset"
+    if precision not in KNOWN_FROM_PRECISIONS:
+        return "precision-unregistered"
+    if not 1 <= month <= 12 or not 1 <= day <= _month_days(year, month):
+        return "time-malformed"
+    fields = (second, minute, hour, day, month)
+    zero = (0, 0, 0, 1, 1)
+    if fields[:KNOWN_FROM_PRECISIONS.index(precision)] != zero[:KNOWN_FROM_PRECISIONS.index(precision)]:
+        return "time-not-at-the-start-of-its-unit"
+    offset = 0
+    if shape.group(8) is not None:
+        offset = (1 if shape.group(8) == "+" else -1) * (int(shape.group(9)) * 3600 + int(shape.group(10)) * 60)
+    start = _days(year, month, day) * 86400 + hour * 3600 + minute * 60 + second - offset
+    if precision == "year":
+        end = _days(year + 1, 1, 1) * 86400 - offset
+    elif precision == "month":
+        end = _days(year + month // 12, month % 12 + 1, 1) * 86400 - offset
+    else:
+        end = start + {"second": 1, "minute": 60, "hour": 3600, "day": 86400}[str(precision)]
+    if start < KNOWN_FROM_FIRST_SECOND or end > KNOWN_FROM_END:
+        return "time-out-of-range"
+    return start, end
+
+
+def knowledge_lags(occurred: dict, entries: list) -> KnowledgeLags:
+    """Derive each named party's knowledge lag from its known_from entry and the event's occurred time.
+
+    ``occurred`` carries at and precision; each entry carries party, at, precision and datedBy. A refusal
+    names the first defect: in the occurred time (reasons prefixed ``occurred-``), then entry by entry.
+    """
+    if not isinstance(occurred, dict) or set(occurred) != {"at", "precision"}:
+        return KnowledgeLags({}, True, "occurred-malformed")
+    happened = _window(occurred["at"], occurred["precision"])
+    if isinstance(happened, str):
+        return KnowledgeLags({}, True, f"occurred-{happened}")
+    if not isinstance(entries, list) or not entries:
+        return KnowledgeLags({}, True, "no-known-from")
+    lags: dict[str, tuple[int, int]] = {}
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != _KNOWN_FROM_MEMBERS:
+            return KnowledgeLags({}, True, "known-from-malformed")
+        party, dated_by = entry["party"], entry["datedBy"]
+        if not isinstance(party, str) or not party.strip():
+            return KnowledgeLags({}, True, "party-missing")
+        if not isinstance(dated_by, str) or not dated_by.strip():
+            return KnowledgeLags({}, True, "dated-by-missing")
+        known = _window(entry["at"], entry["precision"])
+        if isinstance(known, str):
+            return KnowledgeLags({}, True, known)
+        if party in lags:
+            return KnowledgeLags({}, True, "party-repeated")
+        if known[1] <= happened[0]:
+            return KnowledgeLags({}, True, "known-before-occurred")
+        lags[party] = (max(0, known[0] - happened[1]), known[1] - happened[0])
+    return KnowledgeLags(lags, False, "every party's lag derived")

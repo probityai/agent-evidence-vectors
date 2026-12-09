@@ -28,7 +28,15 @@ from agent_evidence_vectors import identitybinding  # noqa: E402
 # Members whose DSSE signature verifies under the key the envelope names, and
 # which a verifier must still reject: the binding, not the signature, decides.
 SIGNED_REJECTS = {"subject-swap", "web-key-rotated-out", "wba-deactivated-before-signing",
-                  "wba-fingerprint-mismatch", "key-not-in-authentication"}
+                  "wba-fingerprint-mismatch", "key-not-in-authentication",
+                  "web-backdated-after-rotation", "wba-deactivated-after-signing",
+                  "web-signing-time-unproven", "web-forward-dated",
+                  "web-history-observed-before-transfer", "web-history-observed-unstated"}
+# Members a verifier that trusts a DID history however long ago it was observed accepts.
+STALE_HISTORY_ACCEPTS = {"web-history-observed-before-transfer", "web-history-observed-unstated"}
+# Members a verifier that judges the key only at the signer-asserted signedAt accepts.
+SIGNED_AT_ONLY_ACCEPTS = {"web-backdated-after-rotation", "wba-deactivated-after-signing",
+                          "web-signing-time-unproven", "web-forward-dated"}
 
 
 def _stub(tmp_path: Path, skip: tuple[str, ...]) -> str:
@@ -103,6 +111,35 @@ class TestIdentityBindingCorpus:
             _, errors = corpus.check(_stub(tmp_path, skip))
             assert SIGNED_REJECTS <= _failed(errors)
 
+        def test_a_verifier_trusting_a_stale_history_is_refused(self, tmp_path: Path) -> None:
+            """A reader that never asks when the history was observed admits the former holder
+            of a did:web domain signing after the domain changed hands."""
+            _, errors = corpus.check(_stub(tmp_path, ("history_unobserved",)))
+            assert _failed(errors) == STALE_HISTORY_ACCEPTS
+
+        def test_a_verifier_trusting_the_signers_clock_is_refused(self, tmp_path: Path) -> None:
+            """A reader that judges the key only at signedAt admits a signature backdated to
+            before a rotation or a deactivation; the proven-time members refuse it."""
+            script = tmp_path / "signed_at_only.py"
+            script.write_text(
+                "import json, sys\n"
+                f"sys.path.insert(0, {str(ROOT.parents[1] / 'packaging')!r})\n"
+                "import run_vectors\n"
+                "from pathlib import Path\n"
+                "from agent_evidence_vectors import identitybinding as m\n"
+                "c = m._load(Path(sys.argv[1]))\n"
+                "c = m._Case(c.envelope, c.subject, c.signed_at, c.keyid, c.signer, c.resolution,"
+                " c.signed_at)\n"
+                "f = m._first_failure(c, frozenset())\n"
+                "a = {'decision': 'rejected', 'reason': f} if f else "
+                "{'decision': 'verified', 'reason': 'subject_bound'}\n"
+                "print(json.dumps(a))\n"
+                "sys.exit(m.EXIT_FOR[a['decision']])\n",
+                encoding="ascii",
+            )
+            _, errors = corpus.check(f"{sys.executable} {script}")
+            assert _failed(errors) == SIGNED_AT_ONLY_ACCEPTS
+
         @pytest.mark.parametrize("name", identitybinding.CHECKS)
         def test_every_check_is_forced_by_some_case(self, name: str) -> None:
             _, errors = corpus.check(skip=frozenset({name}))
@@ -158,3 +195,18 @@ class TestIdentityBindingCorpus:
         ])
         def test_well_formed_did_strings_are_accepted(self, did: str) -> None:
             assert identitybinding.well_formed(did)
+
+        @pytest.mark.parametrize("resolution,proven", [
+            (None, None),
+            ({"versions": []}, None),
+            ({"versions": []}, "2026-01-01T00:00:00Z"),
+            ({"versions": [], "observedAt": 5}, "2026-01-01T00:00:00Z"),
+            ({"versions": [], "observedAt": "not a time"}, "2026-01-01T00:00:00Z"),
+        ])
+        def test_missing_observation_refuses_instead_of_raising(self, resolution, proven) -> None:  # type: ignore[no-untyped-def]
+            when = identitybinding._when
+            case = identitybinding._Case(
+                envelope={}, subject="did:web:example.com", signed_at=when("2025-01-01T00:00:00Z"),
+                keyid="k", signer="did:web:example.com", resolution=resolution,
+                proven_at=when(proven) if proven else None)
+            assert identitybinding._history_unobserved(case) is True

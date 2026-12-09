@@ -28,7 +28,7 @@ defaults:
 
 env:
   CARGO_TERM_COLOR: always
-  # The checkout root go.work (go 1.26.0) would capture this crate's Go modules.
+  # The checkout root go.work (go 1.26.4) would capture this crate's Go modules.
   GOWORK: "off"
   MSRV: "1.74"
   UV_VERSION: "0.12.8"
@@ -161,7 +161,7 @@ jobs:
       - run: rustup default stable
       - run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" cargo build --locked --example a2a_jcs
       - name: replay the published a2a-jcs-v01 corpus, rfc8785 target
-        uses: probityai/agent-evidence-vectors@ab72f6d69e9a544aebcae1f0ea47b7672558a908 # v0.35.0
+        uses: probityai/agent-evidence-vectors@87eae0bddf217e242c1d85c25c6271c5725f819f # v0.39.0
         env:
           A2A_JCS_TARGET: rfc8785
         with:
@@ -186,7 +186,7 @@ jobs:
           ref: 19d51d7fe467d4706a3ff08adf8a748f29fc21e0
           path: crates/jcs-admit/interop/go-jcs/upstream
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
           cache: false
@@ -249,14 +249,14 @@ jobs:
           ref: 19d51d7fe467d4706a3ff08adf8a748f29fc21e0
           path: crates/jcs-admit/interop/go-jcs/upstream
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
           cache: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
       - run: rustup toolchain install stable --profile minimal -c rustfmt -c clippy
       - name: qualify installed original records and refusal controls
         run: |
@@ -306,7 +306,7 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal -c rustfmt -c clippy
           rustup default stable
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with:
           version: ${{ env.UV_VERSION }}
           python-version: ${{ matrix.python }}
@@ -332,6 +332,9 @@ jobs:
         run: grep -qx "rust-version = \"$BINDING_MSRV\"" Cargo.toml
       - run: rustup toolchain install "$BINDING_MSRV" --profile minimal
       - run: cargo "+$BINDING_MSRV" check --locked
+      - name: every wheel the build makes is tested on its own platform
+        working-directory: .
+        run: python3 scripts/jcs-admit-python-wheel-coverage-test.py && python3 scripts/jcs-admit-python-wheel-coverage.py
 
   python-build:
     uses: ./.github/workflows/jcs-admit-python-build.yml
@@ -343,7 +346,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"}]' || '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.10"},{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"},{"wheel":"manylinux-aarch64","runner":"ubuntu-24.04-arm","python":"3.14"},{"wheel":"macos-aarch64","runner":"macos-latest","python":"3.14"},{"wheel":"windows-x86_64","runner":"windows-latest","python":"3.14"}]') }}
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"}]' || '[{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.10"},{"wheel":"manylinux-x86_64","runner":"ubuntu-latest","python":"3.14"},{"wheel":"manylinux-aarch64","runner":"ubuntu-24.04-arm","python":"3.14"},{"wheel":"macos-aarch64","runner":"macos-latest","python":"3.14"},{"wheel":"windows-x86_64","runner":"windows-latest","python":"3.14"},{"wheel":"macos-x86_64","runner":"macos-15-intel","python":"3.14"},{"wheel":"musllinux-x86_64","runner":"ubuntu-latest","python":"3.14","image":"python:3.14-alpine@sha256:9585527f17c3a40b81ccc6ddaedf7c50752e761dab54968009f7a4b634d4cc67"},{"wheel":"musllinux-aarch64","runner":"ubuntu-24.04-arm","python":"3.14","image":"python:3.14-alpine@sha256:9585527f17c3a40b81ccc6ddaedf7c50752e761dab54968009f7a4b634d4cc67"}]') }}
     defaults:
       run:
         shell: bash
@@ -360,7 +363,7 @@ jobs:
         with:
           name: python-sdist
           path: built
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with:
           version: ${{ env.UV_VERSION }}
           python-version: ${{ matrix.python }}
@@ -372,12 +375,31 @@ jobs:
           echo "JCS_PY_VERSION=$version" >> "$GITHUB_ENV"
           wheels=(built/jcs_admit-"$version"-cp310-abi3-*.whl)
           test "${#wheels[@]}" -eq 1 && test -f "${wheels[0]}"
+      - name: the whole suite against the installed musllinux wheel, in an Alpine container
+        # The runner's own node does not run in an Alpine container, so docker runs the
+        # steps and the container holds nothing but the image, the built files and the tests.
+        if: ${{ matrix.image != '' }}
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          docker run --rm --env JCS_PY_VERSION --volume "$PWD":/work --workdir /work "$IMAGE" sh -ec '
+            # The tests read the corpus of each bound crate through cargo metadata, which compiles
+            # nothing, so cargo alone is enough: no compiler and no toolchain.
+            apk add --no-cache cargo
+            python -m venv /tmp/venv
+            /tmp/venv/bin/pip install --no-index --only-binary :all: --find-links built "jcs-admit==$JCS_PY_VERSION"
+            /tmp/venv/bin/pip install pytest==9.1.1
+            /tmp/venv/bin/python -c "import jcs_admit, pathlib; p = pathlib.Path(jcs_admit.__file__).resolve(); assert \"site-packages\" in p.parts, p; print(p)"
+            /tmp/venv/bin/python -m pytest crates/jcs-admit/python/tests -p no:cacheprovider
+          '
       - name: install the built files only, with nothing from the source tree
+        if: ${{ matrix.image == '' }}
         run: |
           uv venv --python "${{ matrix.python }}" "$RUNNER_TEMP/venv"
           uv pip install --python "$RUNNER_TEMP/venv" --no-index --only-binary :all: --find-links built "jcs-admit==$JCS_PY_VERSION"
           sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv pip install --python "$RUNNER_TEMP/venv" pytest==9.1.1
       - name: the whole suite against the installed wheel
+        if: ${{ matrix.image == '' }}
         run: |
           py="$RUNNER_TEMP/venv/bin/python"
           [ -x "$py" ] || py="$RUNNER_TEMP/venv/Scripts/python.exe"

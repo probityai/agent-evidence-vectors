@@ -99,7 +99,7 @@ func TestAuditRecordConsumptionSentencesAreLoadBearing(t *testing.T) {
 		"settled-terms":  "CS45,CS46",
 		"settled-source": "CS47",
 
-		"zero-settled-transaction":  "CS50,CS53,CS54",
+		"zero-settled-transaction":  "CS50,CS53,CS54,CS55",
 		"empty-transaction-nonzero": "CS51",
 		"zero-settled-deadline":     "CS52",
 	} {
@@ -124,12 +124,12 @@ func TestAuditRecordConsumptionSentencesAreLoadBearing(t *testing.T) {
 // fails CS17, the control that proves the check keys on the operation key.
 func TestAuditRecordSetRulesAreLoadBearing(t *testing.T) {
 	for _, c := range []struct{ drop, want string }{
-		{"", "CS7,CS8,CS17,CS20,CS21,CS30,CS31,CS32,CS38,CS39,CS49,CS53"},
+		{"", "CS7,CS8,CS17,CS20,CS21,CS30,CS31,CS32,CS38,CS39,CS49,CS53,CS55"},
 		{"stale-revision", "CS7,CS17,CS21"},
 		{"release-unshown", "CS8,CS20,CS30"},
 		{"asset-mismatch", "CS38,CS39"},
 		{"settled-uncounted", "CS49"},
-		{"unexpired-hold", "CS53"},
+		{"unexpired-hold", "CS53,CS55"},
 	} {
 		if got := arWeakened(t, arDropSetRule(c.drop)); got != c.want {
 			t.Errorf("dropping set check %q: failing %q, want %q", c.drop, got, c.want)
@@ -137,7 +137,7 @@ func TestAuditRecordSetRulesAreLoadBearing(t *testing.T) {
 	}
 	byDigest := func() func() {
 		saved := arSetRules
-		arSetRules = append([]arSetRule{{"stale-revision", "consumption-set-stale-revision", arStaleByDigest}}, saved[1:]...)
+		arSetRules = append([]arSetRule{{"stale-revision", "consumption-set-stale-revision", arTextFree(arStaleByDigest)}}, saved[1:]...)
 		return func() { arSetRules = saved }
 	}
 	if got := arWeakened(t, byDigest); got != "CS17" {
@@ -244,7 +244,7 @@ func arMutated(t *testing.T, change func(pred map[string]any)) arReport {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return arVerify(raw, manifest.PredicateType, manifest.Keys.Observer.PublicKey, "signature")
+		return arVerify(raw, manifest.PredicateType, manifest.Keys.Observer.PublicKey, arTextPublished, "signature")
 	}
 	t.Fatal("no CS1 member")
 	return arReport{}
@@ -311,12 +311,12 @@ func TestAuditRecordSetRefusals(t *testing.T) {
 	manifest, bodies := arLoad(t)
 	key := manifest.Keys.Observer.PublicKey
 	for name, raw := range map[string]string{"not json": "{", "no records": `{}`} {
-		got := arVerifySet([]byte(raw), manifest.PredicateType, key, "")
+		got := arVerifySet([]byte(raw), manifest.PredicateType, key, arTextPublished, "")
 		if got.joint.verdict != "malformed" || got.joint.codes[0] != "set-unreadable" {
 			t.Errorf("%s: got %v, want set-unreadable", name, got.joint)
 		}
 	}
-	if got := arVerifySet([]byte(`{"records":[]}`), manifest.PredicateType, key, ""); got.joint.verdict != "valid" {
+	if got := arVerifySet([]byte(`{"records":[]}`), manifest.PredicateType, key, arTextPublished, ""); got.joint.verdict != "valid" {
 		t.Errorf("an empty set judges valid, got %v", got.joint)
 	}
 	for _, v := range manifest.Vectors {
@@ -324,7 +324,7 @@ func TestAuditRecordSetRefusals(t *testing.T) {
 			continue
 		}
 		raw := `{"records":[` + string(bodies[v.ID]) + `,{"payload":"@@"}]}`
-		got := arVerifySet([]byte(raw), manifest.PredicateType, key, "")
+		got := arVerifySet([]byte(raw), manifest.PredicateType, key, arTextPublished, "")
 		if got.joint.verdict != "malformed" || got.joint.codes[0] != "set-record-malformed" {
 			t.Errorf("a malformed record: got %v, want set-record-malformed", got.joint)
 		}
@@ -347,15 +347,41 @@ func TestAuditRecordSettledReadingIsLoadBearing(t *testing.T) {
 	}
 }
 
-// TestAuditRecordDeadlineReadingIsLoadBearing: a zero settlement's hold that a
-// record dated exactly at the deadline does not end refuses CS54 and nothing
-// else, so the corpus reads the hold as ending at or after the deadline.
+// TestAuditRecordDeadlineReadingIsLoadBearing: under the published text a
+// zero settlement's hold that a record dated exactly at the deadline does not
+// end refuses CS54 and nothing else; under the proposed text a hold that such a
+// record does end refuses CS55 and nothing else. Each text's boundary is read
+// by its own members.
 func TestAuditRecordDeadlineReadingIsLoadBearing(t *testing.T) {
-	strict := func() func() {
-		arDeadlineInclusive = false
-		return func() { arDeadlineInclusive = true }
+	flip := func(text string) func() func() {
+		return func() func() {
+			arDeadlineInclusive[text] = !arDeadlineInclusive[text]
+			return func() { arDeadlineInclusive[text] = !arDeadlineInclusive[text] }
+		}
 	}
-	if got := arWeakened(t, strict); got != "CS54" {
-		t.Errorf("a hold ended only after the deadline: failing %q, want CS54", got)
+	if got := arWeakened(t, flip(arTextPublished)); got != "CS54" {
+		t.Errorf("a published hold ended only after the deadline: failing %q, want CS54", got)
+	}
+	if got := arWeakened(t, flip(arTextProposed05)); got != "CS55" {
+		t.Errorf("a proposed hold ended at the deadline: failing %q, want CS55", got)
+	}
+}
+
+// TestAuditRecordFreshnessBoundaryIsLoadBearing: under the published text an
+// age equal to maxAge read as stale refuses FR2 and nothing else (PS1b stays
+// inside its readings); under the proposed text the same age read as fresh
+// refuses FR24, FR28 and PS1c and nothing else.
+func TestAuditRecordFreshnessBoundaryIsLoadBearing(t *testing.T) {
+	flip := func(text string) func() func() {
+		return func() func() {
+			arStaleAtMaxAge[text] = !arStaleAtMaxAge[text]
+			return func() { arStaleAtMaxAge[text] = !arStaleAtMaxAge[text] }
+		}
+	}
+	if got := arWeakened(t, flip(arTextPublished)); got != "FR2" {
+		t.Errorf("the published boundary read as stale: failing %q, want FR2", got)
+	}
+	if got := arWeakened(t, flip(arTextProposed05)); got != "FR24,FR28,PS1c" {
+		t.Errorf("the proposed boundary read as fresh: failing %q, want FR24,FR28,PS1c", got)
 	}
 }

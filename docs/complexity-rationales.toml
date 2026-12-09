@@ -176,3 +176,144 @@ Each is a separate fault domain that must report on its own, so the branches
 are independent rather than nested. A shared helper would couple checks that
 the manifest records separately.
 """
+
+["packaging/agent_evidence_vectors/principalaction.py::check_principal"]
+complexity = 21
+rationale = """
+check_principal is the per-principal check list in specification order
+(members, issuer, member shapes, key, thumbprint, kid, declared provider, pin,
+lifetime, trusted issuer, pinned key, act, ID-JAG), first failure wins, each
+check skippable for the load-bearing sweep. The branch count is the clause
+count; the Go reader mirrors it.
+"""
+
+["packaging/agent_evidence_vectors/principalaction.py::_decide"]
+complexity = 18
+rationale = """
+_decide is the ordered rule table of principal-action/v1: envelope, signature
+under the producer key, statement shape, each principal in turn, then the act
+chain naming the agent. Each step ends in its own rejection reason and the order
+is the rule, so it is a decision list rather than tangled control flow.
+"""
+
+["packaging/agent_evidence_vectors/cborreceiptchain.py::_item"]
+complexity = 14
+rationale = """
+_item reads one CBOR data item: it dispatches over the major types and the
+additional-information length encodings RFC 8949 defines, with the depth and
+size budget refusals. One branch per item kind is the grammar itself; splitting
+it would only spread the dispatch across helpers.
+"""
+
+["packaging/agent_evidence_vectors/cborreceiptchain.py::judge_stream"]
+complexity = 22
+rationale = """
+judge_stream runs the seven checks of cbor-receipt-chain/v1 in their stated
+order (shape, signature, pinned signer, duplicate, single use, chain order,
+head anchor), first failure wins, then picks among three not-established
+outcomes. Each check can be skipped for the load-bearing sweep. The order is
+the rule, and the Go reader mirrors it arm for arm.
+"""
+
+["scripts/workflow-python-env-gate.py::_word"]
+complexity = 18
+rationale = """
+_word reads one shell word the way bash does: backslash escapes, line
+continuations, single quotes, double quotes with their own escapes, $-expansions,
+backquotes and glob characters. Each is one branch of the shell's quoting grammar;
+splitting them apart would scatter one grammar across helpers that share the cursor.
+"""
+
+["scripts/workflow-python-env-gate.py::parse_shell"]
+complexity = 27
+rationale = """
+parse_shell turns a run block's tokens into simple commands in order: separators,
+subshell parentheses, redirections and their targets, heredocs that end at the next
+newline, and case patterns. Each branch is one construct of the shell grammar the
+gate must follow so a cd, a heredoc or a substitution lands on the right command.
+"""
+
+["scripts/workflow-python-env-gate.py::_eval"]
+complexity = 21
+rationale = """
+_eval computes the path a small expression names: Path(__file__), .parent,
+.parents[n], the / operator, os.path.join, dirname, abspath and names bound at
+module level. Each branch is one path-building form scripts use for sys.path inserts
+and launches; anything else is None, so the branch count is the list of forms.
+"""
+
+["scripts/workflow-python-env-gate.py::_scan"]
+complexity = 16
+rationale = """
+_scan reads one file's imports in one pass: it marks optional imports (guarded by a
+handler that binds a fallback, or under TYPE_CHECKING), imports inside functions,
+literal and computed importlib imports, and sys.path inserts. Each branch is one
+import form the gate must classify; splitting the pass would walk the tree twice
+for the same classification.
+"""
+
+["scripts/workflow-python-env-gate.py::_launches"]
+complexity = 13
+rationale = """
+_launches finds the scripts and modules a file starts with sys.executable: the
+interpreter flags it skips, a `-m` module at module level or in a function, a
+literal or computed script path, and the paths a helper may launch. Each branch is
+one shape of a launch list.
+"""
+
+["scripts/workflow-python-env-gate.py::reach"]
+complexity = 26
+rationale = """
+reach walks everything one process loads: relative and absolute imports resolved on
+the process's own sys.path, submodules named by from-imports, the sys.path inserts
+the reached files make (walked again until they stop adding paths), and the scripts
+and modules it launches as new processes. The branches are the ways Python loads
+code; the loop structure is the fixed point over sys.path.
+"""
+
+["scripts/workflow-python-env-gate.py::command"]
+complexity = 30
+rationale = """
+command dispatches one simple shell command to what it means for the environment:
+cd, pushd and popd, export and unset, activate, writes to GITHUB_PATH and GITHUB_ENV,
+bash -c bodies, uv, pip, virtualenv, Python interpreters, pytest, shebang scripts,
+inert commands and wrappers the gate does not model. Each branch is one command
+family; the dispatch table is the list of commands that change or run Python.
+"""
+
+["scripts/workflow-python-env-gate.py::unwrap"]
+complexity = 14
+rationale = """
+unwrap drops the prefixes that run another command (env with its options and
+assignments, timeout with its signal and duration, nice, sudo, stdbuf, exec, time,
+command) and NAME=value words. Each prefix has its own option grammar, one branch
+apiece.
+"""
+
+["scripts/workflow-python-env-gate.py::uv_run"]
+complexity = 13
+rationale = """
+uv_run models what `uv run` executes and in which environment: its flags before the
+command, `-m`, a script given directly, --no-project, --script and PEP 723 metadata,
+--isolated, and the project sync otherwise. Each branch is one uv run mode with its
+own environment rule.
+"""
+
+["scripts/workflow-python-env-gate.py::python"]
+complexity = 21
+rationale = """
+python reads a Python command line the way the interpreter does: flags that take a
+value, -I, -E and -P, --version, -c, -m, `-` and stdin from a heredoc or a
+redirection, and a script path that may be computed, outside the checkout or made by
+an earlier step. Each branch is one interpreter entry mode or one way the script
+cannot be judged.
+"""
+
+["scripts/workflow-python-env-gate.py::pytest"]
+complexity = 18
+rationale = """
+pytest reads a pytest command line: the plugins its flags need, flags that take a
+value, node ids, the rootdir and its testpaths, python_files and pythonpath, test
+directories and the conftest files above each test. Each branch is one part of
+pytest's collection rules that decides which files the run imports.
+"""
