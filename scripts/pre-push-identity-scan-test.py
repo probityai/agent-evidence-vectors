@@ -474,6 +474,87 @@ ENCODED_PERMITTED = (
 )
 
 
+CENSUS = HERE / "scan-census-1208.tsv"
+CENSUS_REASONS = HERE / "scan-census-reasons.toml"
+CENSUS_HEADER = ["case", "kind", "root", "vocabulary", "admission", "reason"]
+# The attack words of scripts/scan-census-1208.py, each run in every carrier.
+CENSUS_ATTACK_WORDS = ("host", "product", "home", "dossier", "glued-path", "glued-report",
+                       "org-home")
+VERDICTS = {"pass", "refuse", "error"}
+
+
+def _census_row_findings(row: list[str], known: dict, used: set[str], bad: list[str]) -> int:
+    """One census row: 1 when a retired scanner refused what the root passed, else 0."""
+    case, _kind, root, vocabulary, admission, reason = row
+    if root == "error":
+        bad.append(f"{case}: the root scanner could not read it")
+    if "refuse" in (vocabulary, admission) and root != "refuse":
+        if reason not in known:
+            bad.append(
+                f"{case}: a retired scanner refused it, the root passed it, and "
+                f"{reason!r} is no reason in {CENSUS_REASONS.name}"
+            )
+        else:
+            used.add(reason)
+        return 1
+    if reason:
+        bad.append(f"{case}: carries reason {reason!r} though no retired scanner refused alone")
+    return 0
+
+
+@case
+def census_every_package_refusal_is_a_root_refusal_or_has_a_written_reason(
+) -> tuple[int, list[str]]:
+    """Every case a retired package scanner refused is refused by the root, or has a reason line."""
+    bad: list[str] = []
+    for needed in (CENSUS, CENSUS_REASONS):
+        if not needed.is_file():
+            return 1, [f"{needed.name} is not committed, so nothing was compared"]
+    import csv
+    import tomllib
+
+    with CENSUS.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.reader(handle, delimiter="\t"))
+    reasons = tomllib.loads(CENSUS_REASONS.read_text(encoding="utf-8"))
+    known = reasons.get("reason", {})
+    if rows[:1] != [CENSUS_HEADER]:
+        return 1, [f"the census header is {rows[:1]}, expected {CENSUS_HEADER}"]
+    used: set[str] = set()
+    pairs = 0
+    for number, row in enumerate(rows[1:], start=2):
+        if len(row) != len(CENSUS_HEADER) or not set(row[2:5]) <= VERDICTS:
+            bad.append(f"census line {number} is not a row of verdicts: {row}")
+            continue
+        pairs += _census_row_findings(row, known, used, bad)
+    stale = sorted(set(known) - used)
+    if stale:
+        bad.append(f"reasons no row uses: {stale}")
+    # The census must hold every case the tables and the attack words name today: a row
+    # added to a table after the census was built is a case nobody compared.
+    held = {row[0] for row in rows[1:]}
+    wanted = {f"table-{kind}-{number:02d}"
+              for kind, table in (("permitted", PERMITTED), ("refused", REFUSED),
+                                  ("history-refused", HISTORY_REFUSED),
+                                  ("encoded-refused", ENCODED_REFUSED),
+                                  ("encoded-permitted", ENCODED_PERMITTED))
+              for number in range(len(table))}
+    wanted |= {f"attack-{word}-plain-line" for word in CENSUS_ATTACK_WORDS}
+    absent = sorted(wanted - held)
+    if absent:
+        bad.append(f"the census lacks {len(absent)} case(s) the tables name, first {absent[:3]}; "
+                   "rebuild it with scripts/scan-census-1208.sh build")
+    for name, entry in known.items():
+        if len(str(entry.get("text", ""))) < 40:
+            bad.append(f"reason {name!r} does not say why in a sentence")
+    before = reasons.get("before", {})
+    wasted = before.get("retired_refuse_root_pass")
+    print(
+        f"ok   census     {len(rows) - 1} cases; {pairs} refused by a retired scanner and passed "
+        f"by the root, each with a reason; before this change: {wasted}"
+    )
+    return len(rows), bad
+
+
 def _material_cases() -> tuple[int, list[str]]:
     """The rule-material exemption covers the declared spans and nothing beside.
 
