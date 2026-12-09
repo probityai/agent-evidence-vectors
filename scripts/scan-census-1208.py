@@ -148,6 +148,10 @@ def run_scanner(scanner: Path, repo: Path, rev_range: str) -> str:
         text=True,
         check=False,
     )
+    if os.environ.get("CENSUS_EXPLAIN") and done.returncode != 0 and rev_range != "HEAD~1..HEAD":
+        # A diagnostic for the person reading the job log: what a reader that refused or failed
+        # said about a real range. Never written to the census file.
+        print(f"EXPLAIN {scanner.parts[-3]} {rev_range}: {done.stdout[:1500]}", file=sys.stderr)
     return verdict(done.returncode)
 
 
