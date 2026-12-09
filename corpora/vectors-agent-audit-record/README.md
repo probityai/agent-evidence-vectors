@@ -14,7 +14,7 @@ bind consumption state with an operation key, then the rows written for
 revision 02: `A21` (an `api-key` agent authentication), `SQ1` to `SQ5` (the
 `sequence` member and record identity) and `R10` to `R16` (OpenTimestamps
 anchors and the delegation root), then the rows written for revision 03:
-`IS1` and `IS2`, a record issued before its interval was sealed, and `PS1` and `PS2`, principal standing under the `v2` predicate type URI (below), then the rows written for revision 04: `CS41` to `CS49`, the payee and the settled terms of a paid call, and `PR1` to `PR27`, the authenticated principal, its identity provider and its issuer key pin ([proposed text](../../docs/proposals/audit-record-04-principal.md)), and `DS1` to `DS10`, whose data a call touched and for what purpose ([proposed text](../../docs/proposals/audit-record-04-data-subject.md)), and `PS3` to `PS5`, principal standing established from a published commitment (below). Each carries `draftRevision` and the
+`IS1` and `IS2`, a record issued before its interval was sealed, and `PS1` and `PS2`, principal standing under the `v2` predicate type URI (below), then the rows written for revision 04: `CS41` to `CS49`, the payee and the settled terms of a paid call, and `PR1` to `PR27`, the authenticated principal, its identity provider and its issuer key pin ([proposed text](../../docs/proposals/audit-record-04-principal.md)), and `DS1` to `DS10`, whose data a call touched and for what purpose ([proposed text](../../docs/proposals/audit-record-04-data-subject.md)), and `PS3` to `PS5`, principal standing established from a published commitment (below), with `PS6` beside them for a sentence of Section 5.4 of -04 that Appendix B has no row for. Each carries `draftRevision` and the
 identifier the draft prints. After them come `X1` to `X18`, each an existing member with one field changed that reaches a refusal code no earlier member produced: the JSON profile (`X1`, `X2`), `issuedAt` without an offset (`X3`), the statement and predicate types (`X4`, `X5`), consumption shape and the operation key (`X6`, `X7`), the first subject (`X8`), an envelope and a statement that cannot be read (`X9`, `X10`), a retention entry that is malformed or names another envelope or an unexpected or unreadable delegation root (`X11` to `X14`), a retained member whose record or entry cannot be read (`X15`, `X16`), and a set that cannot be read or whose records are malformed (`X17`, `X18`). [`INDEX.md`](INDEX.md) lists every member beside its
 file.
 
@@ -32,7 +32,7 @@ to `X16` are -03 members that -04 prints). A proposed member carries
 `proposed`, naming the next revision its rule is proposed for and the proposed
 text under [`docs/proposals/`](../../docs/proposals/), and no `draftRevision`,
 because no published revision states the rule it tests. `textCounts` gives the
-split: 235 published and 27 proposed at this commit. The reference readers (Python
+split: 236 published and 30 proposed at this commit. The reference readers (Python
 and Go) judge a published member under the latest published text and a proposed
 member under the proposed text, and the generator refuses a published member
 whose declared verdict is not the one the latest published text prints: its
@@ -69,7 +69,8 @@ the row, and a proposed member whose text is missing.
 
 | Release | Draft revision the corpus tests | Members |
 | --- | --- | --- |
-| v0.38.0 | `draft-gilda-audit-agent-audit-record-04` | all 235 members: every member the row below lists, with the 68 rows -04 first prints labelled -04 |
+| After v0.38.0 | `draft-gilda-audit-agent-audit-record-04` | all 236 members: every member the row below lists, and `PS6`, labelled -04 from Section 5.4 |
+| v0.38.0 | `draft-gilda-audit-agent-audit-record-04` | 235 members: every member the row below lists, with the 68 rows -04 first prints labelled -04 |
 | After v0.28.0, before v0.38.0 | `draft-gilda-audit-agent-audit-record-03`, and rows of `-04` | every member the v0.28.0 row lists, rows `IS1`, `IS2`, `PS1` and `PS2` of -03 and the open member `PS1b` beside them, and rows `CS41` to `CS54` written for -04 |
 | v0.28.0 | `draft-gilda-audit-agent-audit-record-02` | the 99 Appendix B rows of -00, 7 Section 5.4 members, 22 rows of -01 and 13 rows of -02 |
 | v0.27.0 | `draft-gilda-audit-agent-audit-record-00`, and 22 rows of `-01` | the 99 Appendix B rows, 7 Section 5.4 members and 22 rows of -01 |
@@ -88,7 +89,7 @@ digests of member bytes and moved where a member gained its inputs.
 v0.18.1, v0.25.0, v0.26.0, v0.27.0 and v0.28.0 and says what changed.
 
 Each member is a DSSE envelope whose payload is an in-toto Statement carrying one
-agent audit record, except `R1` to `R25`: each of those is a retained record, a
+agent audit record, except `R1` to `R28`: each of those is a retained record, a
 JSON object carrying the `envelope` beside its `retention` entry (Section 4.7).
 What a conforming verifier must reach is in the manifest, never in the file, so
 a member cannot be scored without being read.
@@ -110,7 +111,7 @@ uv run --extra generators python vectors-agent-audit-record/check_vectors.py
 To score your own verifier, run it over each `statements/<id>.json` with the
 observer public key from `keys.observer.publicKey`, configured to accept the
 manifest's `predicateType`, or the member's own `predicateType` where the member
-carries one (`PS1`, `PS1b` and `PS3` to `PS5` carry the `v2` URI), then score each verdict:
+carries one (`PS1`, `PS1b` and `PS3` to `PS6` carry the `v2` URI), then score each verdict:
 
 - an accept or reject member conforms when your verdict equals
   `expected.verdict`;
@@ -123,7 +124,7 @@ carries one (`PS1`, `PS1b` and `PS3` to `PS5` carry the `v2` URI), then score ea
   takes `valid`. `N1` had two readings under revision 02; -00 gives it one,
   `valid`, because the anchor in `correlation.externalAnchor` dates nothing by
   itself;
-- a retained member (`R1` to `R25`) is scored twice: the envelope's verdict
+- a retained member (`R1` to `R28`) is scored twice: the envelope's verdict
   against `expected.verdict`, and your dating check against `expected.dating`
   (below).
 
@@ -547,9 +548,9 @@ generator reproduces his bytes and file identifiers.
 
 `check_vectors.py` holds both sides: a reader that applies the extended set
 under the `v1` URI as well fails exactly `PS2`, and a reader that accepts the
-`v2` URI with the `v1` set fails exactly `PS1` and `PS3` to `PS5` (below).
+`v2` URI with the `v1` set fails exactly `PS1` and `PS3` to `PS6` (below).
 
-## Principal standing from a published commitment: `PS3` to `PS5`
+## Principal standing from a published commitment: `PS3` to `PS6`
 
 Some deployments establish principal standing without a lookup by identifier:
 the source publishes a signed standing commitment, the presenter proves standing
@@ -577,13 +578,29 @@ built on `PS1` and judged under the `v2` URI.
   record says why a decision denied, so `PS5` differs from `PS4` in the case it
   states and in its own `recordId`, not in the shape a verifier checks.
 
+`PS6` tests the paragraph of Section 5.4 of -04 that the three rows follow,
+under which the relying party pins the publisher. Appendix B has no row for it,
+so it carries `draftSection` 5.4. It comes from
+[#402](https://github.com/probityai/agent-evidence-vectors/issues/402) and is
+built on `PS5`.
+
+- `PS6`: the presenter proves standing against a commitment from a publisher
+  outside the relying party's pin. That commitment is never an input: the entry
+  carries the as-of time of the pinned publisher's commitment the decision point
+  held, and the record is `evaluated` with `deny`, as `PS5`. Holding no
+  commitment from the pinned publisher is `PS3`. No entry member names a
+  publisher, so `PS6` differs from `PS5` only in the case it states and in its
+  own `recordId`. If a later revision adds an entry member that names the
+  publisher, an entry naming a publisher outside the pin becomes the reject
+  companion of `PS6`.
+
 `check_vectors.py` holds `PS3` to the sentence that a `lastResult` of `none` is
 never established, beside `A18`, `A20` and `FR4`.
 
 ## Retained records and the dating check: Section 4.7
 
-A signature says who signed a record and nothing about when. `R1` to `R25` are
-the record `A1` (or, for `R13` to `R15` and `R25`, `A1` carrying `delegation.rootDigest`) beside the retention entry a retaining party keeps for it. The
+A signature says who signed a record and nothing about when. `R1` to `R28` are
+the record `A1` (or, for `R13` to `R15` and `R25` to `R28`, `A1` carrying `delegation.rootDigest`) beside the retention entry a retaining party keeps for it. The
 envelope is valid in every one, and what each row tests is the dating check of
 Section 4.7.1, which the manifest carries in `expected.dating` beside the
 verdict and which never changes it:
@@ -637,7 +654,7 @@ root (`R13`), an omitted element leaves it `not-established` and never a pass
 
 An established root says the verifier held the key the record names, and
 nothing about whom that key belongs to. A key set (`application/jwk-set+json`)
-whose keys carry no certificate gives the key and its algorithm family and names
+whose keys carry no certificate gives the key and the curve its JWK names, and names
 no party, so `delegationRoot` reports the key's RFC 7638 `keyThumbprint` beside
 `algorithm` and the key's `binding` to a party as `not-established`, never as a
 pass: `R13` for an Ed25519 key, and `R25` for a P-256 key with no `x5c`, built
@@ -646,6 +663,16 @@ proposed for the next revision
 ([proposed text](../../docs/proposals/audit-record-05-delegation-root-binding.md)).
 A verifier that reports the binding established for a key set disagrees with
 the corpus, and `check_vectors.py` refuses a scoring that lets it pass.
+
+`delegationRoot.algorithm` is the key's JWK `crv` value exactly as the key carries
+it: `Ed25519` or `Ed448` for an `OKP` key, `P-256`, `P-384` or `P-521` for an `EC`
+key. It is never the key's `alg` member, a JOSE algorithm identifier such as
+`ES256` or `EdDSA`, or a composed name such as `ECDSA-P-256`, so `R13` reports
+`Ed25519` and `R25` reports `P-256`. A key set whose digest equals
+`delegation.rootDigest` but which names no single one of those five curves makes
+the entry malformed (`entry-delegation-root-unreadable`) and leaves the root
+`not-established`: one X25519 key (`R26`), an Ed25519 key beside a P-256 key
+(`R27`), and no key (`R28`). `R26` to `R28` test the same proposed text as `R25`.
 
 ## The sequence member and record identity: `SQ1` to `SQ5`
 

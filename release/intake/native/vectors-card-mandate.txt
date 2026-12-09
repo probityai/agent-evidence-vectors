@@ -1,0 +1,7 @@
+suite: card-mandate/v1
+members: 18
+  accept: 5
+  refuse: 10
+  retry: 1
+  unreadable: 2
+verdict: every member behaves as MANIFEST.json declares

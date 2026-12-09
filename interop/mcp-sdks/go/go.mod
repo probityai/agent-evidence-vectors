@@ -2,7 +2,7 @@ module mcpsdks/harness
 
 go 1.25.0
 
-require github.com/modelcontextprotocol/go-sdk v1.8.0
+require github.com/modelcontextprotocol/go-sdk v1.9.0
 
 require (
 	github.com/segmentio/asm v1.1.3 // indirect

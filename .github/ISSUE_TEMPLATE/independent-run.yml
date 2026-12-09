@@ -125,6 +125,7 @@ body:
         - "corpora/vectors-agent-registration-classification/"
         - "corpora/vectors-assertion-grade/"
         - "corpora/vectors-decision-record/"
+        - "corpora/vectors-card-mandate/"
     validations:
       required: true
   - type: input

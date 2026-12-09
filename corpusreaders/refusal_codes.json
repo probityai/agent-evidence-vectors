@@ -2163,6 +2163,60 @@
    "uri": "https://probityai.github.io/agent-evidence-vectors/refusal-code/v1/revocation_handle_invalid"
   },
   {
+   "code": "revocation_head_behind",
+   "check": "revocation.head",
+   "meaning": "a revocation head names a later list than the state holds",
+   "uri": "https://probityai.github.io/agent-evidence-vectors/refusal-code/v1/revocation_head_behind"
+  },
+  {
+   "code": "revocation_head_expired",
+   "check": "revocation.head",
+   "meaning": "the reader's time plus the clock skew is at or past the end of the revocation head's window",
+   "uri": "https://probityai.github.io/agent-evidence-vectors/refusal-code/v1/revocation_head_expired"
+  },
+  {
+   "code": "revocation_head_fork",
+   "check": "revocation.head",
+   "meaning": "a revocation head names the state's seq with another digest",
+   "uri": "https://probityai.github.io/agent-evidence-vectors/refusal-code/v1/revocation_head_fork"
+  },
+  {
+   "code": "revocation_head_from_future",
+   "check": "revocation.head",
+   "meaning": "a revocation head was issued more than the clock skew after the reader's time",
+   "uri": "https://probityai.github.io/agent-evidence-vectors/refusal-code/v1/revocation_head_from_future"
+  },
+  {
+   "code": "revocation_head_other_chain",
+   "check": "revocation.head",
+   "meaning": "a revocation head names another chain of lists than the one the reader pins",
+   "uri": "https://probityai.github.io/agent-evidence-vectors/refusal-code/v1/revocation_head_other_chain"
+  },
+  {
+   "code": "revocation_head_shape",
+   "check": "revocation.head",
+   "meaning": "a revocation head is not exactly the format",
+   "uri": "https://probityai.github.io/agent-evidence-vectors/refusal-code/v1/revocation_head_shape"
+  },
+  {
+   "code": "revocation_head_signature_unverified",
+   "check": "revocation.head",
+   "meaning": "a revocation head's signature does not verify under its issuer key and the head domain",
+   "uri": "https://probityai.github.io/agent-evidence-vectors/refusal-code/v1/revocation_head_signature_unverified"
+  },
+  {
+   "code": "revocation_head_signer_not_a_root",
+   "check": "revocation.head",
+   "meaning": "a revocation head is signed by a key that is not a root of the state it is judged against",
+   "uri": "https://probityai.github.io/agent-evidence-vectors/refusal-code/v1/revocation_head_signer_not_a_root"
+  },
+  {
+   "code": "revocation_head_stale",
+   "check": "revocation.head",
+   "meaning": "a revocation head names an earlier list than the state holds",
+   "uri": "https://probityai.github.io/agent-evidence-vectors/refusal-code/v1/revocation_head_stale"
+  },
+  {
    "code": "revocation_list_digest_mismatch",
    "check": "mesh.revocation",
    "meaning": "a cited list digest is not the list in force",
@@ -2605,6 +2659,12 @@
    "check": "marker.chain",
    "meaning": "a token carries a critical attribute the hop ignored",
    "uri": "https://probityai.github.io/agent-evidence-vectors/refusal-code/v1/unknown_critical_attribute_ignored"
+  },
+  {
+   "code": "unknown_revocation_kind",
+   "check": "revocation.query",
+   "meaning": "a revocation query names a subject kind the list format does not define",
+   "uri": "https://probityai.github.io/agent-evidence-vectors/refusal-code/v1/unknown_revocation_kind"
   },
   {
    "code": "vote_by_proposer",

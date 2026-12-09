@@ -1,0 +1,259 @@
+{
+  "checks": [
+    "card_mandate_unsupported",
+    "card_mandate_unavailable",
+    "card_mandate_invalid",
+    "card_mandate_digest_mismatch",
+    "card_mandate_merchant_mismatch",
+    "card_mandate_exceeded",
+    "card_mandate_expired",
+    "capture_exceeds_authorization"
+  ],
+  "corpusDigest": "7d1819ad5b8c5a6bd8966a9d010b6bd4668f5f2a5559d7fcb67f459d3326c1a8",
+  "counts": {
+    "accept": 5,
+    "refuse": 10,
+    "retry": 1,
+    "unreadable": 2
+  },
+  "mandateType": "urn:example:card-mandate:ed25519-jcs:v1",
+  "source": {
+    "branch": "feat/auth-capture-card",
+    "commit": "f458d9e5194a747b7c27693721d7302ea303da65",
+    "file": "specs/schemes/auth-capture/scheme_auth_capture_card.md",
+    "repository": "https://github.com/x402-foundation/x402"
+  },
+  "suite": "card-mandate/v1",
+  "vectors": [
+    {
+      "edit": "control: the mandate covers the merchant, the hold and the capture, and the hold is placed before the expiry",
+      "expected": {
+        "decision": "accept",
+        "reason": "authorized"
+      },
+      "files": {
+        "case.json": "0f02e466aa398c7a92e0dde93b7de39016964d8f6e7e876eb4449d439153dbca"
+      },
+      "id": "accept-within-limits",
+      "path": "cases/accept-within-limits"
+    },
+    {
+      "edit": "control: evidence is a reference the facilitator resolves to the signed record",
+      "expected": {
+        "decision": "accept",
+        "reason": "authorized"
+      },
+      "files": {
+        "case.json": "3e4d1efa6ad66102e9a98c40ef2cd114592088d7f5acc08761e15f65de37f4da"
+      },
+      "id": "accept-reference-resolved",
+      "path": "cases/accept-reference-resolved"
+    },
+    {
+      "edit": "control: the hold and the capture equal the limit exactly",
+      "expected": {
+        "decision": "accept",
+        "reason": "authorized"
+      },
+      "files": {
+        "case.json": "ec79c463253dd4050d8d3e3435cd9e0d124b44f020aa8b7d52d01776d4a1de56"
+      },
+      "id": "accept-amount-at-limit",
+      "path": "cases/accept-amount-at-limit"
+    },
+    {
+      "edit": "control: the hold is placed one nanosecond before the expiry",
+      "expected": {
+        "decision": "accept",
+        "reason": "authorized"
+      },
+      "files": {
+        "case.json": "da76bd5af65b9cf207d2f9bfae782cfda3dcaac78fe6c0d2eac2237408f2cd2a"
+      },
+      "id": "accept-last-nanosecond",
+      "path": "cases/accept-last-nanosecond"
+    },
+    {
+      "edit": "control: the hold is inside the mandate and the capture, at the hold's amount, comes one hour after the mandate expired; a capture is judged against the hold",
+      "expected": {
+        "decision": "accept",
+        "reason": "authorized"
+      },
+      "files": {
+        "case.json": "3b65ca839d24b987186af7fb0d8e0cbb580af29d6c7facb440739b10e71f0ced"
+      },
+      "id": "accept-capture-after-mandate-expiry",
+      "path": "cases/accept-capture-after-mandate-expiry"
+    },
+    {
+      "edit": "the facilitator's /supported entry lists another mandate type",
+      "expected": {
+        "decision": "refuse",
+        "reason": "card_mandate_unsupported"
+      },
+      "files": {
+        "case.json": "2856b1cc743afb9466733d935e318d38b257ed21a44f17c58a9c5145d6e96c8a"
+      },
+      "id": "type-unlisted",
+      "path": "cases/type-unlisted",
+      "twin": "accept-within-limits"
+    },
+    {
+      "edit": "the reference does not resolve yet: the resolver timed out, so the answer is retry, never accept",
+      "expected": {
+        "decision": "retry",
+        "reason": "card_mandate_unavailable"
+      },
+      "files": {
+        "case.json": "267b152dffc14c6bb79e0ae30e289db7269c34e66c2abccbe6bfdcfaedb21b70"
+      },
+      "id": "reference-unresolved",
+      "path": "cases/reference-unresolved",
+      "twin": "accept-reference-resolved"
+    },
+    {
+      "edit": "the record bytes are intact and the signature is by a key the facilitator does not pin, under the pinned key's id",
+      "expected": {
+        "decision": "refuse",
+        "reason": "card_mandate_invalid"
+      },
+      "files": {
+        "case.json": "6004cbccb12de6510283bf38bb67aad64835afe2446e7bfe219a77147dbf3021"
+      },
+      "id": "issuer-signature-other-key",
+      "path": "cases/issuer-signature-other-key",
+      "twin": "accept-within-limits"
+    },
+    {
+      "edit": "payload.mandate.digest differs from the record's digest in one bit",
+      "expected": {
+        "decision": "refuse",
+        "reason": "card_mandate_digest_mismatch"
+      },
+      "files": {
+        "case.json": "d8b1d7c94d49fab3546feb84df66b8c9d28d20d42e79cdb2d6913b33534f0e5c"
+      },
+      "id": "digest-one-bit",
+      "path": "cases/digest-one-bit",
+      "twin": "accept-within-limits"
+    },
+    {
+      "edit": "payTo differs from the mandated merchant in its last byte",
+      "expected": {
+        "decision": "refuse",
+        "reason": "card_mandate_merchant_mismatch"
+      },
+      "files": {
+        "case.json": "96d6c444e360e6b7903cdf5e4d04a6934a05b3c6d673044f705aae78a04ac335"
+      },
+      "id": "merchant-one-byte",
+      "path": "cases/merchant-one-byte",
+      "twin": "accept-within-limits"
+    },
+    {
+      "edit": "the hold is one minor unit over the limit, so a capture of it would be too",
+      "expected": {
+        "decision": "refuse",
+        "reason": "card_mandate_exceeded"
+      },
+      "files": {
+        "case.json": "9a112ad9adcdd265621300422bfb80599954eebf8838ad98693c0540a07c06e6"
+      },
+      "id": "amount-one-unit-over",
+      "path": "cases/amount-one-unit-over",
+      "twin": "accept-amount-at-limit"
+    },
+    {
+      "edit": "the limit is in EUR and the requirement in USD",
+      "expected": {
+        "decision": "refuse",
+        "reason": "card_mandate_exceeded"
+      },
+      "files": {
+        "case.json": "1add708b570e0d1a42f11c17297a95e37318a4a1aa621c4754060ad6fb06ef59"
+      },
+      "id": "currency-differs",
+      "path": "cases/currency-differs",
+      "twin": "accept-within-limits"
+    },
+    {
+      "edit": "the hold is placed at the expiry instant, written in another zone",
+      "expected": {
+        "decision": "refuse",
+        "reason": "card_mandate_expired"
+      },
+      "files": {
+        "case.json": "fb4fd5590feac4c1c2ee2820f7befb7a7b83bcc4a559a3550a442024f1df835d"
+      },
+      "id": "authorized-at-expiry",
+      "path": "cases/authorized-at-expiry",
+      "twin": "accept-last-nanosecond"
+    },
+    {
+      "edit": "the hold is placed one nanosecond after the expiry",
+      "expected": {
+        "decision": "refuse",
+        "reason": "card_mandate_expired"
+      },
+      "files": {
+        "case.json": "816f2a0673ce54717cba8c3cc846b5fa16d934c4a00809030a4a9a73af400b22"
+      },
+      "id": "authorized-one-nanosecond-after",
+      "path": "cases/authorized-one-nanosecond-after",
+      "twin": "accept-last-nanosecond"
+    },
+    {
+      "edit": "the capture is one minor unit over the hold and still under the mandate's limit",
+      "expected": {
+        "decision": "refuse",
+        "reason": "capture_exceeds_authorization"
+      },
+      "files": {
+        "case.json": "2766ae7bf75ca44dc7ce221967d80528c03647a704c88e70bc0a03241dfcf7c5"
+      },
+      "id": "capture-over-hold",
+      "path": "cases/capture-over-hold",
+      "twin": "accept-capture-after-mandate-expiry"
+    },
+    {
+      "edit": "the digest is one bit off and the hold is over the limit: the earlier check is named",
+      "expected": {
+        "decision": "refuse",
+        "reason": "card_mandate_digest_mismatch"
+      },
+      "files": {
+        "case.json": "b907439c041518fdda3ecfe973ab11cfc6d0f6245c9a4bd9f95dedd97d9d9929"
+      },
+      "id": "order-digest-before-limit",
+      "path": "cases/order-digest-before-limit",
+      "twin": "accept-within-limits"
+    },
+    {
+      "edit": "the requirement's amount is a JSON number, not a decimal string",
+      "expected": {
+        "decision": "unreadable",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "7bfefa329f207aead617ddf3fefe6f3c053c2d05352ec8fb7f3860efcf15eab4"
+      },
+      "id": "malformed-amount-number",
+      "path": "cases/malformed-amount-number",
+      "twin": "accept-within-limits"
+    },
+    {
+      "edit": "payload.mandate carries no digest",
+      "expected": {
+        "decision": "unreadable",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "0f5fef9efb7e8e9255f575b9bb396c668a884c5c46fa1e71aa9dfe516d025dd5"
+      },
+      "id": "malformed-digest-absent",
+      "path": "cases/malformed-digest-absent",
+      "twin": "accept-within-limits"
+    }
+  ],
+  "verifierContract": "verifier case.json --json; exit 0 accept, 1 refuse, 75 retry, 65 unreadable"
+}

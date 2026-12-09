@@ -861,15 +861,47 @@ def case_a_runtime_replay_is_counted_by_scenario(work: Path) -> None:
 
 AUDIT = ROOT / "corpora" / "vectors-agent-audit-record"
 #: Members the corpus lists, read from its manifest so the cases below hold a derived count.
-MEMBERS = len(json.loads((AUDIT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
+LISTED = json.loads((AUDIT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"]
+MEMBERS = len(LISTED)
 #: The report the audit record suite wrote in a hosted run of the v0.40.0 action
 #: (the mi-24 conformance workflow, artifact mi24-audit-record-report), with the
-#: `controls` and `reference` blocks the action adds afterwards taken out.
+#: `controls` and `reference` blocks the action adds afterwards taken out. The
+#: file is a recording, so it names the members the corpus listed that day.
 AUDIT_REPORT = FIXTURES / "audit-record-report.json"
 
 
 def _audit_report() -> dict[str, Any]:
-    return json.loads(AUDIT_REPORT.read_text(encoding="utf-8"))
+    """The recorded report, plus a passing row for each member the corpus has gained since.
+
+    The cases below score a report against the corpus on disk, which grows
+    with each member a draft revision adds. Reading the recording alone would
+    leave every later member unscored and fail the cases on the count; each
+    gained member is therefore added as the row a conforming replay writes,
+    and the totals follow, so the report always names every listed member.
+    """
+    report = json.loads(AUDIT_REPORT.read_text(encoding="utf-8"))
+    scored = {row["id"] for row in report["rows"]}
+    for member in LISTED:
+        if member["id"] in scored:
+            continue
+        report["rows"].append(
+            {
+                "conformance": "conform",
+                "conformanceReasons": [],
+                "draftId": member["draftId"],
+                "id": member["id"],
+                "kind": member["kind"],
+                "reasonParityFindings": [],
+                "status": "pass",
+                "text": "proposed" if "proposed" in member else "published",
+            }
+        )
+        text = report["rows"][-1]["text"]
+        report["totals"]["vectors"] += 1
+        report["totals"]["conform"] += 1
+        report["totals"][text] += 1
+        report["verifier"]["vectorsExecuted"] += 1
+    return report
 
 
 def _totals_only(report: dict[str, Any], answered: int | None) -> dict[str, Any]:
@@ -909,7 +941,7 @@ def case_a_rows_report_keeps_its_failures_and_profile_split(work: Path) -> None:
     report = _audit_report()
     bad = report["rows"][0]
     bad.update(status="fail", conformance="fail", conformanceReasons=["wrong verdict"])
-    report["totals"]["fail"], report["totals"]["conform"] = 1, 261
+    report["totals"]["fail"], report["totals"]["conform"] = 1, MEMBERS - 1
     got = summarize(work, report, "1", CORPUS_DIR=str(AUDIT))
     assert got["result"] == "fail", got
     table = (work / "summary.md").read_text()
@@ -917,7 +949,7 @@ def case_a_rows_report_keeps_its_failures_and_profile_split(work: Path) -> None:
     split = action_checks.split_by_profile(
         report, {}, {"name": "x", "excludes": frozenset(), "ids": frozenset()}
     )
-    assert split["inProfile"] == {"vectors": 262, "pass": 261, "fail": 1}, split
+    assert split["inProfile"] == {"vectors": MEMBERS, "pass": MEMBERS - 1, "fail": 1}, split
     assert split["inProfileFailures"] == [bad["id"]], split
     outside = action_checks.split_by_profile(
         report, {}, {"name": "x", "excludes": frozenset(), "ids": frozenset({bad["id"]})}
@@ -940,21 +972,21 @@ def case_the_pass_count_is_never_a_missing_number_read_as_zero(work: Path) -> No
 
 
 def case_a_report_with_no_rows_is_counted_from_its_totals(work: Path) -> None:
-    whole = _totals_only(_audit_report(), 262)
+    whole = _totals_only(_audit_report(), MEMBERS)
     got = summarize(work, whole, "0", CORPUS_DIR=str(AUDIT))
     assert got["result"] == "pass" and got["missing-cases"] == "0", got
     assert got["discriminates"] == "", "a report with no member kind showed it discriminates"
     assert "counted from its totals" in (work / "summary.md").read_text()
-    short = _totals_only(_audit_report(), 261)
+    short = _totals_only(_audit_report(), MEMBERS - 1)
     got = summarize(work, short, "0", CORPUS_DIR=str(AUDIT))
     assert got["result"] == "fail" and got["missing-cases"] == "1", got
     unsaid = action_checks.count_cases(AUDIT, {"totals": {}, "verifier": {"command": "x"}})
-    assert unsaid["reportGap"] == 262 and unsaid["missingFromReport"] == [], unsaid
+    assert unsaid["reportGap"] == MEMBERS and unsaid["missingFromReport"] == [], unsaid
     # Two counts, and the smaller one decides.
-    split = _totals_only(_audit_report(), 262)
+    split = _totals_only(_audit_report(), MEMBERS)
     split["verifier"]["vectorsExecuted"] = 200
     got = summarize(work, split, "0", CORPUS_DIR=str(AUDIT))
-    assert got["result"] == "fail" and got["missing-cases"] == "62", got
+    assert got["result"] == "fail" and got["missing-cases"] == str(MEMBERS - 200), got
 
 
 def case_the_v0400_row_reader_goes_red_on_the_audit_record_report(work: Path) -> None:
