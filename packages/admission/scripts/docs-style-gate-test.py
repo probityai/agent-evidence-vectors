@@ -37,7 +37,7 @@ assert _spec is not None and _spec.loader is not None
 gate = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gate)
 
-KEY = "-".join(("Co", "authored", "by"))
+KEY = bytes.fromhex("436f2d617574686f7265642d6279").decode()
 ASSISTANT = "".join(chr(c) for c in (67, 108, 97, 117, 100, 101))
 VENDOR = "".join(chr(c) for c in (97, 110, 116, 104, 114, 111, 112, 105, 99))
 NOREPLY = ".".join(("users", "noreply", "github", "com"))
