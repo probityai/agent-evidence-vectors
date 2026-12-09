@@ -68,17 +68,17 @@ def _records() -> dict[str, dict]:  # type: ignore[type-arg]
 # readRecord in Go), each spliced into a committed record as raw bytes.
 GRAMMAR_FAULTS = [
     b"[" * 129 + b"]" * 129,
-    b'"\ud800"',
-    b'{"\udc00": 1}',
-    b'"\ufdd0"',
+    rb'"\ud800"',
+    rb'{"\udc00": 1}',
+    rb'"\ufdd0"',
     '"\uffff"'.encode(),
-    b'"\ud83f\udffe"',
+    rb'"\ud83f\udffe"',
     b"1e400",
     b"1" + b"0" * 5000,
     b"1" + b"0" * 400,
     b'"\xff"',
     b'"\xed\xa0\x80"',
-    b'{"\ud800": 1, "\udc00": 2}',
+    rb'{"\ud800": 1, "\udc00": 2}',
     b'{"a": 1, "a": 2}',
 ]
 
