@@ -178,7 +178,10 @@ def count_cases(
     scores only the members that target owns, so for it the count gap is given
     and no member is named. ``filesOnDisk`` counts every file under the
     directory, so a directory with files and no MANIFEST.json is never read as
-    an empty one.
+    an empty one. ``notAttempted`` counts the members the report names as
+    outside its run (``not_attempted``), which are not missing; when that list
+    is refused, ``notAttemptedRefused`` says why and those members count as
+    missing.
     """
     manifest = manifest_of(corpus_dir)
     disk = files_on_disk(corpus_dir) if os.path.isdir(corpus_dir) else set()
@@ -192,6 +195,8 @@ def count_cases(
             "missingFromReport": [],
             "reportGap": 0,
             "rowsCarried": report is None or report_rows(report) is not None,
+            "notAttempted": 0,
+            "notAttemptedRefused": [],
             "os": os.name,
         }
     members = listed_members(manifest)
@@ -199,6 +204,8 @@ def count_cases(
     missing_report: list[str] = []
     gap = 0
     rows_carried = True
+    excluded: set[str] = set()
+    refusals: list[str] = []
     if report is not None:
         rows = report_rows(report)
         rows_carried = rows is not None
@@ -210,13 +217,15 @@ def count_cases(
             if isinstance(declared, int):
                 gap = max(declared - answered, 0)
         else:
+            excluded, refusals = not_attempted(report, members, scored)
             expected = _report_units(members, report.get("unit"))
             if rows is None:
                 # No member is named, so none can be named missing: the gap is
                 # the listed members the report's own counts leave unanswered.
                 gap = max(len(expected) - answered, 0)
             else:
-                missing_report = sorted(i for i in expected if i not in scored)
+                left = scored | excluded
+                missing_report = sorted(i for i in expected if i not in left)
                 gap = len(missing_report)
     return {
         "manifest": True,
@@ -227,6 +236,8 @@ def count_cases(
         "missingFromReport": missing_report,
         "reportGap": gap,
         "rowsCarried": rows_carried,
+        "notAttempted": len(excluded),
+        "notAttemptedRefused": refusals,
         "os": os.name,
     }
 
@@ -249,6 +260,55 @@ def _answered_without_rows(report: dict[str, Any]) -> int:
         if isinstance(value, int) and not isinstance(value, bool)
     ]
     return max(min(counts), 0) if counts else 0
+
+
+def not_attempted(
+    report: dict[str, Any], members: list[dict[str, Any]], scored: set[str]
+) -> tuple[set[str], list[str]]:
+    """The members a report names as outside its run, and why that list was refused.
+
+    A reader whose contract asks a verifier about a selection of the corpus (the
+    v0.1 report corpus asks about its section 10 members) lists the rest under
+    ``notAttempted``, each entry as ``{"reason", "members", "ids"}``. Those
+    members are not missing cases. The list is taken only whole: every id must
+    be a listed member, appear once, and not also be scored, and each entry's
+    ``members`` must equal the number of its ids. One fault refuses the whole
+    list, so every member it named counts as missing again; an entry with no
+    ``ids`` excludes nothing.
+    """
+    entries = report.get("notAttempted")
+    if entries is None:
+        return set(), []
+    listed = {m["id"] for m in members}
+    seen: set[str] = set()
+    faults: list[str] = []
+    if not isinstance(entries, list):
+        return set(), ["notAttempted is not a list"]
+    for entry in entries:
+        ids = entry.get("ids") if isinstance(entry, dict) else None
+        if ids is None:
+            continue
+        if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+            faults.append("an entry's ids is not a list of member ids")
+            continue
+        if entry.get("members") != len(ids):
+            faults.append(f"an entry counts {entry.get('members')!r} members and names {len(ids)}")
+        faults.extend(_id_faults(ids, listed, scored, seen))
+    return (set(), faults) if faults else (seen, [])
+
+
+def _id_faults(ids: list[str], listed: set[str], scored: set[str], seen: set[str]) -> list[str]:
+    """Why each id of one ``notAttempted`` entry cannot be excluded; adds them to ``seen``."""
+    faults: list[str] = []
+    for member_id in ids:
+        if member_id not in listed:
+            faults.append(f"`{member_id}` is not a listed member")
+        elif member_id in scored:
+            faults.append(f"`{member_id}` is both scored and not attempted")
+        elif member_id in seen:
+            faults.append(f"`{member_id}` is named twice")
+        seen.add(member_id)
+    return faults
 
 
 def _member_on_disk(member: dict[str, Any], disk: set[str]) -> bool:

@@ -202,8 +202,37 @@ def case_own_reader_corpora(work: Path) -> list[str]:
     """Corpora judged only by a built-in reader refuse a named verifier."""
     rail = write_script(work, "any", "exit 0")
     errors: list[str] = []
-    for corpus in ("vectors-w3c-report", "vectors-observed-effect"):
+    for corpus in ("vectors-observed-effect", "vectors-w3c-intake"):
         errors += refused(f"own-reader {corpus}", harness(work, str(rail), "--corpus", corpus))
+    return errors
+
+
+def case_w3c_report_runs_the_named_verifier(work: Path) -> list[str]:
+    """The v0.1 report corpus has a contract of its own, so a named verifier runs.
+
+    It is asked about every section 10 member. One that exits 0 and says nothing
+    started on every member and answered none: every member is errored, the run
+    exits 1, and the output never calls it a verifier that did not run.
+    """
+    rail = write_script(work, "silent", "exit 0")
+    run = harness(work, str(rail), "--corpus", "vectors-w3c-report")
+    label = "w3c-report"
+    if run.report is None:
+        return [f"{label}: no report for a verifier that started on every member"]
+    errors: list[str] = []
+    if run.code != 1:
+        errors.append(f"{label}: exit {run.code}, expected 1 (every member errored)")
+    if DID_NOT_RUN in run.out:
+        errors.append(f"{label}: a verifier that started on every member is called unstarted")
+    totals = run.report.get("totals") or {}
+    selected = totals.get("vectors")
+    if not selected or totals.get("errored") != selected or totals.get("pass") != 0:
+        errors.append(f"{label}: expected every selected member errored, got {totals}")
+    verifier = run.report.get("verifier") or {}
+    if verifier.get("vectorsExecuted") != selected or verifier.get("vectorsAnswered") != 0:
+        errors.append(f"{label}: expected {selected} calls and no answer, got {verifier}")
+    if run.report.get("rail") != "external":
+        errors.append(f"{label}: rail {run.report.get('rail')!r}, expected external")
     return errors
 
 
@@ -416,6 +445,7 @@ FULL: list[Callable[[Path], list[str]]] = [
     case_path_command_runs,
     case_stops_running_partway,
     case_own_reader_corpora,
+    case_w3c_report_runs_the_named_verifier,
     case_no_w3c_report_from_a_stale_file,
     case_action_summary,
     case_no_rail_judges_a_suite_it_does_not_implement,

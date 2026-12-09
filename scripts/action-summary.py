@@ -272,7 +272,19 @@ def _gates(report: dict[str, Any], corpus_dir: str) -> tuple[dict[str, Any], lis
 def _count_gate(gates: _Gates, counted: dict[str, Any]) -> None:
     gates.rows.append(_count_line(counted) + "\n\n")
     gates.outputs.append(f"vectors-found={counted['present']}\n")
-    missing = counted["missingOnDisk"] + counted["missingFromReport"]
+    if counted.get("notAttempted"):
+        gates.rows.append(
+            f"**Outside the run:** {counted['notAttempted']} listed members the report "
+            "names under `notAttempted`, with the reason for each; they are not scored "
+            "and not counted as missing.\n\n"
+        )
+    refused = counted.get("notAttemptedRefused") or []
+    if refused:
+        gates.rows.append(
+            "**The report's `notAttempted` list was refused,** so its members count as "
+            "missing: " + "; ".join(refused[:MAX_ROWS]) + ".\n\n"
+        )
+    missing =counted["missingOnDisk"] + counted["missingFromReport"]
     gates.outputs.append(f"missing-cases={len(counted['missingOnDisk']) + counted['reportGap']}\n")
     if not (missing or counted["reportGap"]):
         return

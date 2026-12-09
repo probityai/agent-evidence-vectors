@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from . import strictjson
+from . import boundedrun, strictjson
 
 SUITE = "principal-action/v1"
 PREDICATE_TYPE = "https://w3id.org/agent-evidence/predicate/v1/principal-action"
@@ -503,7 +503,7 @@ def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
 
 def _external_answer(command: list[str], case_path: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, str(case_path), "--json"],
             capture_output=True,
             text=True,

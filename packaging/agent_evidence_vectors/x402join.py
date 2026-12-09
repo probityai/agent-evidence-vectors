@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from agent_evidence_vectors import strictjson
+from agent_evidence_vectors import boundedrun, strictjson
 
 SUITE = "x402-evidence-join/v1"
 ACCEPTED, REJECTED, INDETERMINATE = "accepted", "rejected", "indeterminate"
@@ -260,7 +260,7 @@ def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
 
 def _external_answer(command: list[str], case_path: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, str(case_path), "--json"],
             capture_output=True,
             text=True,
