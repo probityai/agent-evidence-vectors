@@ -21,13 +21,23 @@ schema, evaluator or verifiers. Each must be one of:
 * a negative vector and listed in ``spec/identifiers-unresolved.txt``: an identifier a test
   case names to be refused as unknown, which must never resolve.
 
-A listed line that no tracked file names is refused as stale, unless it reads
-``<uri>  # pending until YYYY-MM-DD: <the sibling pull request>``. That is the order-independent
-form: the listing may merge before the sibling pull request that names the identifier, and a
-pending line past its date fails like any stale one, so none outlives its pull request.
+Both listings are read by one parser (``read_listings``). A line is blank, a comment (its first
+non-blank character is ``#``; the whole line is ignored), or an entry: one identifier in its
+canonical spelling, then optionally spaces or tabs, ``#`` and a comment. An entry spelled any
+other way (another recognised host, a trailing slash or dot) is refused with its canonical
+spelling, and an identifier on two entry lines is refused naming both.
+
+A listed identifier that no tracked file names is refused as stale, unless its comment is exactly
+``pending until YYYY-MM-DD: <the sibling pull request>``. That is the order-independent form: the
+listing may merge before the sibling pull request that names the identifier. A pending entry
+passes until the end of its date (UTC) and is refused from the next day unless a tracked file of
+some checkout names it by then, so none outlives its pull request; its date may be at most
+``PENDING_HORIZON_DAYS`` days ahead, so no marker makes a line permanent. A comment that mentions
+``pending`` in any other form, or a date that is not a calendar date, is refused by name.
 
 ``--live`` (after a Pages deploy) fetches every one: served identifiers must answer 200, negative
-vectors 404. The listings are the review point: a new identifier that is in neither file fails here.
+vectors 404, pending or not. The listings are the review point: a new identifier that is in
+neither file fails here.
 
     python3 scripts/identifier-pages-gate.py
     python3 scripts/identifier-pages-gate.py --also ../probity
@@ -46,11 +56,12 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packaging"))
@@ -79,6 +90,15 @@ UNRESOLVED = ROOT / "spec" / "identifiers-unresolved.txt"
 TRANSIENT = frozenset({429, 500, 502, 503, 504})
 #: Seconds waited before each further request for an address that gave a transient answer.
 RETRY_DELAYS = (2.0, 5.0, 10.0)
+#: The furthest a pending marker's date may lie after today: the time one pull request stays open.
+PENDING_HORIZON_DAYS = 60
+#: An entry line: an identifier, then optionally spaces or tabs and a ``#`` comment.
+ENTRY_RE = re.compile(r"[ \t]*(?P<uri>[^ \t#]+)[ \t]*(?:#(?P<comment>.*))?")
+#: The one spelling of a pending marker, read from the comment after ``#`` and any spaces or tabs.
+MARKER_RE = re.compile(
+    r"pending until ([0-9]{4})-([0-9]{2})-([0-9]{2}):[ \t]+(\S.*)", re.ASCII
+)
+MARKER_FORM = "# pending until YYYY-MM-DD: <the sibling pull request>"
 
 
 def tracked_files(root: Path) -> list[Path]:
@@ -152,30 +172,132 @@ def referenced(roots: list[Path]) -> dict[str, list[str]]:
     return refs
 
 
-def listed(path: Path) -> set[str]:
-    """The identifiers one listing file names, one per line; ``#`` starts a comment."""
-    lines = path.read_text(encoding="utf-8").splitlines()
-    return {ln.split("#", 1)[0].strip() for ln in lines if ln.split("#", 1)[0].strip()}
+def shown(path: Path) -> str:
+    """A listing's path as a reviewer finds it: relative to the tree when it is inside it."""
+    try:
+        return path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
 
 
-PENDING_RE = re.compile(r"#.*?\bpending until (\d{4}-\d{2}-\d{2})\b")
+class Entry(NamedTuple):
+    """One entry line of a listing, as the one parser read it."""
+
+    uri: str
+    path: Path
+    line: int
+    #: The pending marker's date, or None for an entry with no marker (or a refused one).
+    until: datetime.date | None
+    #: The sibling reference after the marker's colon, or None.
+    sibling: str | None
+    #: The line already carries a refusal (spelling or marker), so nothing more is judged on it.
+    refused: bool
+
+    @property
+    def where(self) -> str:
+        return f"{shown(self.path)}:{self.line}"
 
 
-def pending(path: Path) -> dict[str, datetime.date]:
-    """The listed identifiers that declare a sibling pull request will name them, and by when.
+class Listings(NamedTuple):
+    """Both listings, read once: entries, refusals of lines, and whether one is unreadable."""
 
-    A listing line reads ``<uri>  # pending until 2026-12-31: probity PR 520``. The identifier is
-    listed here before the sibling change that names it merges, which is the order a pair of pull
-    requests that need each other must be able to land in: the line may then name no tracked file
-    until the date, and not after it, so a pending line cannot outlive its pull request.
+    served: list[Entry]
+    unresolved: list[Entry]
+    problems: list[str]
+    unreadable: bool
+
+
+def spelling_problem(uri: str) -> str | None:
+    """Why an entry's identifier is not in its one canonical spelling, else None.
+
+    The canonical spelling is the form ``uris_in`` gives the identifier a tracked file names, so an
+    entry that is not canonical would never compare equal to the reference it stands for.
     """
-    found: dict[str, datetime.date] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        uri = line.split("#", 1)[0].strip()
-        match = PENDING_RE.search(line)
-        if uri and match:
-            found[uri] = datetime.date.fromisoformat(match.group(1))
-    return found
+    prefix = URI_RE.match(uri)
+    if prefix is None:
+        return f"{uri!r} is not an identifier under a recognised host"
+    canonical = canonical_identifier(clean(prefix.group(0)))
+    if uri != canonical or URI_RE.fullmatch(uri) is None:
+        return f"{uri!r} is not the canonical spelling of its identifier; write {canonical}"
+    return None
+
+
+def marker(comment: str) -> tuple[datetime.date | None, str | None, str | None]:
+    """(the pending date, the sibling reference, None) for a comment that is a pending marker;
+    (None, None, why) for one that mentions ``pending`` in any other form or names no calendar
+    date; (None, None, None) for any other comment, which is free text."""
+    text = comment.lstrip(" \t")
+    match = MARKER_RE.fullmatch(text)
+    if match is None:
+        if "pending" in unicodedata.normalize("NFKC", text).casefold():
+            shown_comment = "#" + comment
+            why = f"malformed pending marker {shown_comment!r}; the form is `{MARKER_FORM}`"
+            return None, None, why
+        return None, None, None
+    year, month, day, sibling = match.groups()
+    try:
+        until = datetime.date(int(year), int(month), int(day))
+    except ValueError:
+        return None, None, f"pending until {year}-{month}-{day} is not a calendar date"
+    return until, sibling, None
+
+
+def parse_line(path: Path, number: int, line: str) -> tuple[Entry | None, list[str]]:
+    """The entry one listing line holds, if any, and the refusals the line earns."""
+    if not line.strip(" \t") or line.lstrip(" \t").startswith("#"):
+        return None, []
+    where = f"{shown(path)}:{number}"
+    match = ENTRY_RE.fullmatch(line)
+    if match is None:
+        return None, [
+            f"{where}: {line!r} is not a listing line; write one identifier, "
+            "optionally followed by spaces or tabs and a `#` comment"
+        ]
+    uri = match["uri"]
+    problems = []
+    spelling = spelling_problem(uri)
+    if spelling:
+        problems.append(f"{where}: {spelling}")
+    until, sibling, malformed = marker(match["comment"] or "")
+    if malformed:
+        problems.append(f"{where}: {malformed}")
+    return Entry(uri, path, number, until, sibling, bool(problems)), problems
+
+
+def parse_listing(path: Path) -> tuple[list[Entry], list[str], bool]:
+    """(entries, refusals, unreadable) of one listing: the one parser both readers use.
+
+    Lines end at LF, with one CR before it dropped; no other character ends a line, so a form
+    feed or a line separator stays inside the line it is on and fails the line's grammar.
+    """
+    try:
+        text = path.read_bytes().decode("utf-8")
+    except FileNotFoundError:
+        return [], [f"{shown(path)}: the listing is missing"], True
+    except UnicodeDecodeError as err:
+        return [], [f"{shown(path)}: the listing is not UTF-8 (byte {err.start})"], True
+    except OSError as err:
+        return [], [f"{shown(path)}: the listing cannot be read ({err.strerror or err})"], True
+    entries: list[Entry] = []
+    problems: list[str] = []
+    for number, line in enumerate(text.split("\n"), start=1):
+        entry, refused = parse_line(path, number, line.removesuffix("\r"))
+        problems.extend(refused)
+        if entry is not None:
+            entries.append(entry)
+    return entries, problems, False
+
+
+def read_listings() -> Listings:
+    """Both listings through the one parser; hermetic() and live() read nothing else of them."""
+    served, served_problems, served_unreadable = parse_listing(SERVED_ELSEWHERE)
+    unresolved, unresolved_problems, unresolved_unreadable = parse_listing(UNRESOLVED)
+    return Listings(
+        served,
+        unresolved,
+        served_problems + unresolved_problems,
+        served_unreadable or unresolved_unreadable,
+    )
 
 
 def own_path(uri: str) -> str | None:
@@ -196,76 +318,156 @@ def pages_dir_serves(uri: str) -> bool:
     return (ROOT / "pages" / uri.removeprefix(prefix) / "index.html").is_file()
 
 
-def stale_listings(listed_uris: set[str], named: set[str], today: datetime.date) -> list[str]:
-    """The listed identifiers no tracked file names, except those pending until a later date."""
-    awaiting = {**pending(SERVED_ELSEWHERE), **pending(UNRESOLVED)}
+def utc_now() -> datetime.datetime:
+    """The clock a pending date is held to: UTC, so no verdict depends on the runner's zone."""
+    return datetime.datetime.now(datetime.UTC)
+
+
+def utc_today(clock: Callable[[], datetime.datetime]) -> datetime.date:
+    """The UTC date of ``clock``'s time, which must carry its offset."""
+    now = clock()
+    if now.utcoffset() is None:
+        raise ValueError("the clock gave a time with no offset, so its UTC date is unknown")
+    return now.astimezone(datetime.UTC).date()
+
+
+def by_line(entry: Entry) -> tuple[str, int]:
+    return shown(entry.path), entry.line
+
+
+def stale_listings(
+    entries: list[Entry],
+    named: set[str],
+    today: datetime.date | None = None,
+    clock: Callable[[], datetime.datetime] = utc_now,
+) -> list[str]:
+    """Each listed identifier no tracked file names, unless its pending date is today or later,
+    and each pending date more than PENDING_HORIZON_DAYS after today, named or not.
+
+    ``today`` is the date given on the command line, else the UTC date of ``clock``. An entry the
+    parser already refused is not judged again.
+    """
+    today = today if today is not None else utc_today(clock)
+    horizon = today + datetime.timedelta(days=PENDING_HORIZON_DAYS)
     failures = []
-    for uri in sorted(listed_uris - named):
-        until = awaiting.get(uri)
-        if until is None:
-            failures.append(f"{uri} is listed but no tracked file names it; delete the line")
-        elif until < today:
+    for entry in sorted(entries, key=by_line):
+        if entry.refused:
+            continue
+        if entry.until is not None and entry.until > horizon:
             failures.append(
-                f"{uri} was listed as pending until {until} and still no tracked file names it; "
-                "delete the line, or move the date if the sibling pull request is still open"
+                f"{entry.where}: {entry.uri} is pending until {entry.until}, more than "
+                f"{PENDING_HORIZON_DAYS} days after {today}; a pending line waits for one open "
+                f"pull request, so give a date no later than {horizon}"
+            )
+        elif entry.uri in named:
+            continue
+        elif entry.until is None:
+            failures.append(
+                f"{entry.uri} is listed but no tracked file names it; delete the line "
+                f"({entry.where})"
+            )
+        elif entry.until < today:
+            failures.append(
+                f"{entry.uri} was listed as pending until {entry.until} and still no tracked "
+                f"file names it ({entry.where}); delete the line, or move the date if the "
+                "sibling pull request is still open"
             )
     return failures
 
 
-def hermetic(roots: list[Path], today: datetime.date | None = None) -> list[str]:
-    today = today or datetime.date.today()
-    refs = referenced(roots)
-    if not refs:
-        return ["no identifier under the Pages host was found at all; the scan is broken"]
-    elsewhere = listed(SERVED_ELSEWHERE)
-    unresolved = listed(UNRESOLVED)
+def duplicate_listings(entries: list[Entry]) -> list[str]:
+    """One refusal per identifier on two or more entry lines, naming every line, in line order."""
+    lines: dict[str, list[Entry]] = {}
+    for entry in entries:
+        lines.setdefault(canonical_identifier(clean(entry.uri)), []).append(entry)
     failures = []
-    with tempfile.TemporaryDirectory() as tmp:
-        build = subprocess.run(
-            [sys.executable, str(ROOT / "docs" / "site" / "build.py"), "--out", tmp],
-            capture_output=True,
-            text=True,
-            check=False,
+    for uri, group in sorted(lines.items()):
+        if len(group) < 2:
+            continue
+        where = ", ".join(entry.where for entry in sorted(group, key=by_line))
+        if len({entry.path for entry in group}) > 1:
+            failures.append(f"{uri} is listed as both served and unresolved ({where}); keep one")
+        else:
+            failures.append(f"{uri} is listed {len(group)} times ({where}); keep one line")
+    return failures
+
+
+def judge_listings(
+    listings: Listings,
+    named: set[str],
+    today: datetime.date | None = None,
+    clock: Callable[[], datetime.datetime] = utc_now,
+) -> list[str]:
+    """Every refusal of the listings themselves: line grammar, spelling, markers, duplicates and
+    stale or overdue entries."""
+    entries = listings.served + listings.unresolved
+    return [
+        *listings.problems,
+        *duplicate_listings(entries),
+        *stale_listings(entries, named, today, clock),
+    ]
+
+
+def build_site(out: str) -> str | None:
+    """Build the site into ``out``: the tail of the build's error output if it fails, else None."""
+    build = subprocess.run(
+        [sys.executable, str(ROOT / "docs" / "site" / "build.py"), "--out", out],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return None if build.returncode == 0 else build.stderr.strip()[-400:]
+
+
+def page_failure(
+    uri: str, where: list[str], listed_uris: set[str], site: Path
+) -> str | None:
+    """Why an identifier a tracked file names has no page, else None."""
+    if uri in listed_uris or pages_dir_serves(uri):
+        return None
+    rel = own_path(uri)
+    if rel is None:
+        return (
+            f"{uri} is named in {len(where)} file(s) ({', '.join(where[:3])}) on a host "
+            "this site does not serve and is in neither "
+            "spec/identifiers-served-elsewhere.txt nor "
+            "spec/identifiers-unresolved.txt"
         )
-        if build.returncode != 0:
-            return [f"the site build failed: {build.stderr.strip()[-400:]}"]
-        for uri, where in sorted(refs.items()):
-            if uri in unresolved:
-                continue
-            if uri in elsewhere:
-                continue
-            if pages_dir_serves(uri):
-                continue
-            rel = own_path(uri)
-            if rel is None:
-                failures.append(
-                    f"{uri} is named in {len(where)} file(s) ({', '.join(where[:3])}) on a host "
-                    "this site does not serve and is in neither "
-                    "spec/identifiers-served-elsewhere.txt nor "
-                    "spec/identifiers-unresolved.txt"
-                )
-                continue
-            # A family listing (predicate/v1) is a directory page; an identifier has both routings.
-            routes = (
-                (f"{rel}/index.html",)
-                if rel.count("/") < 2
-                else (f"{rel}.html", f"{rel}/index.html")
+    # A family listing (predicate/v1) is a directory page; an identifier has both routings.
+    routes = (f"{rel}/index.html",) if rel.count("/") < 2 else (f"{rel}.html", f"{rel}/index.html")
+    for route in routes:
+        if not (site / route).is_file():
+            return (
+                f"{uri} is named in {len(where)} file(s) ({', '.join(where[:3])}) and "
+                f"the site build writes no {route}, so the identifier returns 404; "
+                "register it "
+                "(predicates: spec/predicates/REGISTRY.md; schemas: spec/schemas/; "
+                "contracts: "
+                "a corpus manifest contractId) or list it as a negative vector in "
+                "spec/identifiers-unresolved.txt"
             )
-            for route in routes:
-                if not (Path(tmp) / route).is_file():
-                    failures.append(
-                        f"{uri} is named in {len(where)} file(s) ({', '.join(where[:3])}) and "
-                        f"the site build writes no {route}, so the identifier returns 404; "
-                        "register it "
-                        "(predicates: spec/predicates/REGISTRY.md; schemas: spec/schemas/; "
-                        "contracts: "
-                        "a corpus manifest contractId) or list it as a negative vector in "
-                        "spec/identifiers-unresolved.txt"
-                    )
-                    break
-    failures.extend(stale_listings(elsewhere | unresolved, set(refs), today))
-    both = sorted(elsewhere & unresolved)
-    failures.extend(f"{uri} is listed as both served and unresolved" for uri in both)
+    return None
+
+
+def hermetic(roots: list[Path], today: datetime.date | None = None) -> list[str]:
+    listings = read_listings()
+    if listings.unreadable:
+        return listings.problems
+    refs = referenced(roots)
+    failures = judge_listings(listings, set(refs), today)
+    if not refs:
+        broken = "no identifier under the Pages host was found at all; the scan is broken"
+        return [*failures, broken]
+    elsewhere = {entry.uri for entry in listings.served}
+    unresolved = {entry.uri for entry in listings.unresolved}
+    with tempfile.TemporaryDirectory() as tmp:
+        build_error = build_site(tmp)
+        if build_error is not None:
+            return [*failures, f"the site build failed: {build_error}"]
+        for uri, where in sorted(refs.items()):
+            failure = page_failure(uri, where, elsewhere | unresolved, Path(tmp))
+            if failure:
+                failures.append(failure)
     print(
         f"{len(refs)} identifier(s) named in tracked files of {len(roots)} checkout(s); "
         f"{len(unresolved)} negative vector(s), {len(elsewhere)} served by the organisation site"
@@ -279,7 +481,9 @@ def status(url: str) -> int | str:
             return int(response.status)
     except urllib.error.HTTPError as err:
         return err.code
-    except (urllib.error.URLError, TimeoutError) as err:
+    except (urllib.error.URLError, TimeoutError, ValueError) as err:
+        # ValueError: a listing line the parser refused may hold no fetchable URL at all; the
+        # live check names it rather than dying on it.
         return f"the request did not complete ({err})"
 
 
@@ -302,26 +506,32 @@ def settled_status(
 def built_identifiers() -> set[str]:
     """Every identifier-family URL in the sitemap of the site this tree builds."""
     with tempfile.TemporaryDirectory() as tmp:
-        build = subprocess.run(
-            [sys.executable, str(ROOT / "docs" / "site" / "build.py"), "--out", tmp],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if build.returncode != 0:
-            raise SystemExit(f"FAIL: the site build failed: {build.stderr.strip()[-400:]}")
+        build_error = build_site(tmp)
+        if build_error is not None:
+            raise SystemExit(f"FAIL: the site build failed: {build_error}")
         sitemap = (Path(tmp) / "sitemap.xml").read_text(encoding="utf-8")
     family = "|".join(FAMILIES)
     pattern = re.escape(f"{ORIGIN}/{SITE}/") + rf"(?:{family})/[^<\s]+"
     return {clean(u.rstrip("/")) for u in re.findall(pattern, sitemap)}
 
 
-def live(roots: list[Path]) -> list[str]:
-    failures = []
-    unresolved = listed(UNRESOLVED)
-    wanted = set(referenced(roots)) | listed(SERVED_ELSEWHERE) | unresolved | built_identifiers()
+def live(
+    roots: list[Path],
+    fetch: Callable[[str], int | str] = status,
+    sleep: Callable[[float], None] = time.sleep,
+    built: Callable[[], set[str]] = built_identifiers,
+) -> list[str]:
+    """Fetch every identifier the tree names, every entry of both listings (pending or not, read by
+    the one parser hermetic() reads them with) and every identifier page the site builds."""
+    listings = read_listings()
+    failures = list(listings.problems)
+    if listings.unreadable:
+        return failures
+    unresolved = {entry.uri for entry in listings.unresolved}
+    listed_uris = {entry.uri for entry in listings.served} | unresolved
+    wanted = set(referenced(roots)) | listed_uris | built()
     for uri in sorted(wanted):
-        got = settled_status(uri)
+        got = settled_status(uri, fetch, sleep)
         want = 404 if uri in unresolved else 200
         print(f"{got} {uri}")
         if isinstance(got, str):
@@ -343,7 +553,9 @@ def main(argv: list[str]) -> int:
         "--today",
         type=datetime.date.fromisoformat,
         default=None,
-        help="the date a pending listing line is held to (default: today); for tests",
+        help=(
+            "the date a pending listing line is held to (default: today's UTC date); for tests"
+        ),
     )
     args = parser.parse_args(argv)
     roots = [ROOT, *[p.resolve() for p in args.also]]

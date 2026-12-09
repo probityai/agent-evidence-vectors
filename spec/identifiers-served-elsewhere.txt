@@ -1,6 +1,13 @@
 # Identifiers served by the organisation site (https://probityai.github.io/<path>), not by this site's
 # build: the observer's contract pages and the verifier pages of the public probity repository. The live
 # check expects 200 for each. One identifier per line; a new one needs a page in probityai.github.io first.
+#
+# An entry is one identifier in its canonical spelling, then optionally spaces or tabs and a `#` comment;
+# a line whose first non-blank character is `#` is a comment. An entry may be listed before the sibling
+# pull request that names it lands, with the comment written exactly as
+#   # pending until YYYY-MM-DD: <the sibling pull request>
+# It passes until the end of that date (UTC), at most 60 days ahead, and is refused from the next day
+# unless a tracked file names the identifier by then. scripts/identifier-pages-gate.py holds the rules.
 https://probityai.github.io/agent-evidence-observer/contract/aggregate-accounting/v1
 https://probityai.github.io/agent-evidence-observer/contract/authority-at-dispatch/v1
 https://probityai.github.io/agent-evidence-observer/contract/budget-lineage/v1
