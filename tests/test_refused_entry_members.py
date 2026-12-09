@@ -18,10 +18,13 @@ Two guards hold the Python readers to that, beside the Go tests in corpusreaders
 from __future__ import annotations
 
 import ast
+import importlib
 import json
+import shutil
 import subprocess
 import sys
 from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +37,9 @@ EDITS = REPO / "corpusreaders" / "testdata" / "refused-entry-edits.json"
 sys.path.insert(0, str(REPO / "packaging"))
 
 STATE_WORDS = frozenset({"refused", "withheld", "dropped", "denied", "suppressed", "blocked"})
+READ_PARENTS = (ast.Compare, ast.Subscript, ast.Call, ast.MatchValue, ast.keyword)
+SEQUENCES = (ast.Tuple, ast.List, ast.Set)
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
 def _state_literal(node: ast.AST) -> bool:
@@ -55,49 +61,54 @@ def _bool_shaped(node: ast.AST) -> bool:
             and node.func.id in {"bool", "any", "all", "isinstance"})
 
 
+def _literal_reads(node: ast.AST, parent: ast.AST | None, binding: bool) -> bool:
+    """Whether a state literal reads a state where it sits. In a binding (a name's value) a
+    state word as an element of a sequence or a key of a dict makes a table of states."""
+    if parent is None or isinstance(parent, READ_PARENTS):
+        return True
+    if isinstance(parent, SEQUENCES):
+        return binding
+    if isinstance(parent, ast.Dict):
+        return binding and any(key is node for key in parent.keys)
+    return False
+
+
+def _called(node: ast.Call) -> str:
+    if isinstance(node.func, ast.Name):
+        return node.func.id
+    return node.func.attr if isinstance(node.func, ast.Attribute) else ""
+
+
 class _Scope:
     """What reads an entry state where a condition sits.
 
-    ``names`` are the package's module-level names bound to a state read (constants such as
-    ``REFUSED = "refused"`` and tables such as ``NEVER_EXAMINED``), ``helpers`` the functions
-    whose yes-or-no answer reads one, and ``local`` the enclosing function's own names.
+    ``names`` are the module's names bound to a state read (constants such as
+    ``REFUSED = "refused"`` and tables such as ``NEVER_EXAMINED``, its own or imported),
+    ``helpers`` the functions whose yes-or-no answer reads one, and ``local`` the enclosing
+    function's own names.
     """
 
     def __init__(self, names: set[str], helpers: set[str], local: set[str] | None = None):
         self.names, self.helpers, self.local = names, helpers, local or set()
 
     def reads(self, node: ast.AST | None, binding: bool = False) -> bool:
-        if node is None:
-            return False
-        return self._walk(node, None, binding)
+        return node is not None and self._walk(node, None, binding)
 
     def _walk(self, node: ast.AST, parent: ast.AST | None, binding: bool) -> bool:
-        if isinstance(node, (ast.Lambda, ast.FunctionDef, ast.AsyncFunctionDef)):
+        if isinstance(node, (ast.Lambda, *FUNCTIONS)):
             return False
         if _state_literal(node):
-            if parent is None or isinstance(parent, (ast.Compare, ast.Subscript, ast.Call,
-                                                     ast.MatchValue, ast.keyword)):
-                return True
-            if isinstance(parent, (ast.Tuple, ast.List, ast.Set)):
-                return binding
-            if isinstance(parent, ast.Dict):
-                return binding and any(k is node for k in parent.keys)
-            return False
+            return _literal_reads(node, parent, binding)
         if isinstance(node, ast.Name):
             return node.id in self.local or node.id in self.names
         if isinstance(node, ast.Attribute):
-            if node.attr in STATE_WORDS:
-                return True
-            return self._walk(node.value, node, binding)
-        if isinstance(node, ast.Call):
-            func = node.func
-            name = func.id if isinstance(func, ast.Name) else func.attr if isinstance(func, ast.Attribute) else ""
-            if name in self.helpers:
-                return True
-        if isinstance(node, ast.Compare):
-            for side in [node.left, *node.comparators]:
-                if isinstance(side, (ast.Tuple, ast.List, ast.Set)) and any(map(_state_literal, side.elts)):
-                    return True
+            return node.attr in STATE_WORDS or self._walk(node.value, node, binding)
+        if isinstance(node, ast.Call) and _called(node) in self.helpers:
+            return True
+        if isinstance(node, ast.Compare) and any(
+                isinstance(side, SEQUENCES) and any(map(_state_literal, side.elts))
+                for side in [node.left, *node.comparators]):
+            return True
         return any(self._walk(child, node, binding) for child in ast.iter_child_nodes(node))
 
 
@@ -111,27 +122,33 @@ def _targets(target: ast.AST) -> list[str]:
     return []
 
 
+def _binding(node: ast.AST) -> tuple[list[str], ast.AST] | None:
+    if isinstance(node, ast.Assign):
+        return [n for t in node.targets for n in _targets(t)], node.value
+    if isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)) and node.value is not None:
+        return _targets(node.target), node.value
+    if isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+        return _targets(node.target), node.iter
+    return None
+
+
 def _bindings(body: ast.AST) -> list[tuple[list[str], ast.AST]]:
     """Every name bound in a function body (not inside nested functions) with its value."""
     out: list[tuple[list[str], ast.AST]] = []
     stack = list(ast.iter_child_nodes(body))
     while stack:
         node = stack.pop()
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
+        if isinstance(node, (*FUNCTIONS, ast.Lambda, ast.ClassDef)):
             continue
-        if isinstance(node, ast.Assign):
-            out.append(([n for t in node.targets for n in _targets(t)], node.value))
-        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)) and node.value is not None:
-            out.append((_targets(node.target), node.value))
-        elif isinstance(node, ast.NamedExpr):
-            out.append((_targets(node.target), node.value))
-        elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
-            out.append((_targets(node.target), node.iter))
+        found = _binding(node)
+        if found is not None:
+            out.append(found)
         stack.extend(ast.iter_child_nodes(node))
     return out
 
 
 def _locals(scope: _Scope, function: ast.AST) -> set[str]:
+    """The fixpoint of a function's names bound to a state read."""
     local: set[str] = set()
     pairs = _bindings(function)
     changed = True
@@ -139,50 +156,78 @@ def _locals(scope: _Scope, function: ast.AST) -> set[str]:
         changed = False
         inner = _Scope(scope.names, scope.helpers, local)
         for names, value in pairs:
-            if inner.reads(value, binding=True) and not set(names) <= local:
+            if not set(names) <= local and inner.reads(value, binding=True):
                 local |= set(names)
                 changed = True
     return local
 
 
-def _functions(tree: ast.AST):
+def _functions(tree: ast.AST, prefix: str = "") -> Iterator[tuple[str, ast.AST]]:
     """Every function of a module with its qualified name."""
-    def visit(node: ast.AST, prefix: str):
-        for child in ast.iter_child_nodes(node):
-            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                name = f"{prefix}{child.name}"
-                yield name, child
-                yield from visit(child, f"{name}.")
-            elif isinstance(child, ast.ClassDef):
-                yield from visit(child, f"{prefix}{child.name}.")
-            else:
-                yield from visit(child, prefix)
-    yield from visit(tree, "")
+    for child in ast.iter_child_nodes(tree):
+        if isinstance(child, FUNCTIONS):
+            yield f"{prefix}{child.name}", child
+            yield from _functions(child, f"{prefix}{child.name}.")
+        elif isinstance(child, ast.ClassDef):
+            yield from _functions(child, f"{prefix}{child.name}.")
+        else:
+            yield from _functions(child, prefix)
+
+
+def _import_base(file: str, node: ast.ImportFrom) -> tuple[Path, list[str]] | None:
+    if node.level:
+        base = Path(file).parent
+        for _ in range(node.level - 1):
+            base = base.parent
+        return base, (node.module or "").split(".") if node.module else []
+    if (node.module or "").startswith("agent_evidence_vectors"):
+        return Path("."), (node.module or "").split(".")[1:]
+    return None
 
 
 def _imports(file: str, tree: ast.Module, files: set[str]) -> dict[str, tuple[str, str]]:
     """The names a module imports from another module of the package: alias -> (file, name)."""
     out: dict[str, tuple[str, str]] = {}
-    here = Path(file).parent
     for node in ast.walk(tree):
-        if not isinstance(node, ast.ImportFrom):
+        found = _import_base(file, node) if isinstance(node, ast.ImportFrom) else None
+        if found is None:
             continue
-        if node.level:
-            base = here
-            for _ in range(node.level - 1):
-                base = base.parent
-            parts = (node.module or "").split(".") if node.module else []
-        elif (node.module or "").startswith("agent_evidence_vectors"):
-            base, parts = Path("."), (node.module or "").split(".")[1:]
-        else:
-            continue
-        stem = base.joinpath(*parts) if parts else base
-        for candidate in (f"{stem.as_posix()}.py", f"{stem.as_posix()}/__init__.py"):
-            target = candidate[2:] if candidate.startswith("./") else candidate
+        stem = found[0].joinpath(*found[1]).as_posix()
+        for target in (f"{stem}.py", f"{stem}/__init__.py"):
+            target = target.removeprefix("./")
             if target in files:
-                for alias in node.names:
-                    out[alias.asname or alias.name] = (target, alias.name)
+                out.update({a.asname or a.name: (target, a.name) for a in node.names})
     return out
+
+
+def _module_names(tree: ast.Module, own: set[str], helpers: set[str]) -> bool:
+    """Add the module-level names a state read is bound to; whether any was added."""
+    scope = _Scope(own, helpers)
+    grew = False
+    for node in tree.body:
+        found = _binding(node) if isinstance(node, (ast.Assign, ast.AnnAssign)) else None
+        if found and not set(found[0]) <= own and scope.reads(found[1], binding=True):
+            own |= set(found[0])
+            grew = True
+    return grew
+
+
+def _module_helpers(tree: ast.Module, own: set[str], helpers: set[str]) -> bool:
+    """Add the functions whose yes-or-no answer reads a state; whether any was added."""
+    scope = _Scope(own, helpers)
+    grew = False
+    for name, function in _functions(tree):
+        short = name.rsplit(".", 1)[-1]
+        if short in helpers:
+            continue
+        returns_bool = isinstance(function.returns, ast.Name) and function.returns.id == "bool"
+        inner = _Scope(own, helpers, _locals(scope, function))
+        if any(isinstance(node, ast.Return) and node.value is not None
+               and (returns_bool or _bool_shaped(node.value)) and inner.reads(node.value)
+               for node in ast.walk(function)):
+            helpers.add(short)
+            grew = True
+    return grew
 
 
 def _package_scope(trees: dict[str, ast.Module]) -> tuple[dict[str, set[str]], set[str]]:
@@ -195,38 +240,63 @@ def _package_scope(trees: dict[str, ast.Module]) -> tuple[dict[str, set[str]], s
         changed = False
         for file, tree in trees.items():
             own = names[file]
-            for alias, (source, name) in imports[file].items():
-                if name in names[source] and alias not in own:
-                    own.add(alias)
-                    changed = True
-            scope = _Scope(own, helpers)
-            for node in tree.body:
-                targets: list[str] = []
-                value = None
-                if isinstance(node, ast.Assign):
-                    targets, value = [n for t in node.targets for n in _targets(t)], node.value
-                elif isinstance(node, ast.AnnAssign) and node.value is not None:
-                    targets, value = _targets(node.target), node.value
-                if value is not None and not set(targets) <= own and scope.reads(value, binding=True):
-                    own |= set(targets)
-                    changed = True
-            for name, function in _functions(tree):
-                short = name.rsplit(".", 1)[-1]
-                if short in helpers:
-                    continue
-                returns_bool = isinstance(function.returns, ast.Name) and function.returns.id == "bool"
-                inner = _Scope(own, helpers, _locals(scope, function))
-                for node in ast.walk(function):
-                    if (isinstance(node, ast.Return) and node.value is not None
-                            and (returns_bool or _bool_shaped(node.value)) and inner.reads(node.value)):
-                        helpers.add(short)
-                        changed = True
-                        break
+            imported = {alias for alias, (src, name) in imports[file].items() if name in names[src]}
+            if not imported <= own:
+                own |= imported
+                changed = True
+            changed = _module_names(tree, own, helpers) or changed
+            changed = _module_helpers(tree, own, helpers) or changed
     return names, helpers
 
 
 def _source(node: ast.AST) -> str:
     return " ".join(ast.unparse(node).split())
+
+
+TEST_KINDS = {ast.If: "if", ast.While: "while", ast.IfExp: "if-expression", ast.Assert: "assert"}
+
+
+def _match_branches(node: ast.Match, inner: _Scope, seen: set[int]) -> Iterator[tuple[str, str]]:
+    seen.update(id(n) for n in ast.walk(node.subject))
+    subject = inner.reads(node.subject)
+    for case in node.cases:
+        for part in (case.pattern, case.guard):
+            if part is not None:
+                seen.update(id(n) for n in ast.walk(part))
+        if subject or inner.reads(case.pattern) or inner.reads(case.guard):
+            guard = f" if {_source(case.guard)}" if case.guard else ""
+            yield "case", f"{_source(node.subject)} case {_source(case.pattern)}{guard}"
+
+
+def _branch(node: ast.AST, inner: _Scope, seen: set[int]) -> Iterator[tuple[str, str]]:
+    """The branches one node is, when its condition reads an entry state. A boolean operator
+    inside a condition already counted is part of that condition, not a branch of its own."""
+    if isinstance(node, tuple(TEST_KINDS)):
+        seen.update(id(n) for n in ast.walk(node.test))
+        if inner.reads(node.test):
+            yield TEST_KINDS[type(node)], _source(node.test)
+    elif isinstance(node, ast.comprehension):
+        for test in node.ifs:
+            seen.update(id(n) for n in ast.walk(test))
+            if inner.reads(test):
+                yield "filter", _source(test)
+    elif isinstance(node, ast.Match):
+        yield from _match_branches(node, inner, seen)
+    elif isinstance(node, ast.BoolOp) and id(node) not in seen:
+        seen.update(id(n) for n in ast.walk(node))
+        if inner.reads(node):
+            yield "boolean", _source(node)
+
+
+def _unit_branches(unit: ast.AST, inner: _Scope) -> Iterator[tuple[str, str]]:
+    seen: set[int] = set()
+    queue = list(ast.iter_child_nodes(unit))
+    while queue:
+        node = queue.pop(0)
+        if isinstance(node, (*FUNCTIONS, ast.ClassDef)):
+            continue
+        yield from _branch(node, inner, seen)
+        queue.extend(ast.iter_child_nodes(node))
 
 
 def census(trees: dict[str, ast.Module]) -> list[dict[str, Any]]:
@@ -235,49 +305,11 @@ def census(trees: dict[str, ast.Module]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for file, tree in sorted(trees.items()):
         scope = _Scope(names[file], helpers)
-        units: list[tuple[str, ast.AST]] = [("<module>", tree), *_functions(tree)]
-        for name, unit in units:
-            inner = _Scope(scope.names, scope.helpers, _locals(scope, unit))
-            seen: set[int] = set()
-
-            def add(kind: str, condition: str) -> None:
+        for name, unit in [("<module>", tree), *_functions(tree)]:
+            inner = _Scope(scope.names, helpers, _locals(scope, unit))
+            for kind, condition in _unit_branches(unit, inner):
                 out.append({"language": "python", "file": file, "function": name, "kind": kind,
                             "condition": condition, "nth": 0})
-
-            def mark(node: ast.AST | None) -> None:
-                if node is not None:
-                    seen.update(id(n) for n in ast.walk(node))
-
-            stack = list(ast.iter_child_nodes(unit))
-            while stack:
-                node = stack.pop(0)
-                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                    continue
-                if isinstance(node, (ast.If, ast.While, ast.IfExp, ast.Assert)):
-                    mark(node.test)
-                    if inner.reads(node.test):
-                        kind = {ast.If: "if", ast.While: "while", ast.IfExp: "if-expression",
-                                ast.Assert: "assert"}[type(node)]
-                        add(kind, _source(node.test))
-                elif isinstance(node, ast.comprehension):
-                    for test in node.ifs:
-                        mark(test)
-                        if inner.reads(test):
-                            add("filter", _source(test))
-                elif isinstance(node, ast.Match):
-                    mark(node.subject)
-                    subject = inner.reads(node.subject)
-                    for case in node.cases:
-                        mark(case.pattern)
-                        mark(case.guard)
-                        if subject or inner.reads(case.pattern) or inner.reads(case.guard):
-                            guard = f" if {_source(case.guard)}" if case.guard else ""
-                            add("case", f"{_source(node.subject)} case {_source(case.pattern)}{guard}")
-                elif isinstance(node, ast.BoolOp) and id(node) not in seen:
-                    mark(node)
-                    if inner.reads(node):
-                        add("boolean", _source(node))
-                stack.extend(ast.iter_child_nodes(node))
     return _numbered(out)
 
 
@@ -285,9 +317,8 @@ def _numbered(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows.sort(key=lambda r: (r["file"], r["function"]))
     counts: Counter = Counter()
     for row in rows:
-        key = (row["language"], row["file"], row["function"], row["kind"], row["condition"])
-        counts[key] += 1
-        row["nth"] = counts[key]
+        counts[(row["file"], row["function"], row["kind"], row["condition"])] += 1
+        row["nth"] = counts[(row["file"], row["function"], row["kind"], row["condition"])]
     return rows
 
 
@@ -300,7 +331,8 @@ def _parse_package() -> dict[str, ast.Module]:
 
 
 def _key(row: dict[str, Any]) -> tuple:
-    return (row["language"], row["file"], row["function"], row["kind"], row["condition"], row["nth"])
+    return (row["language"], row["file"], row["function"], row["kind"], row["condition"],
+            row["nth"])
 
 
 def _audit() -> dict[str, Any]:
@@ -308,6 +340,20 @@ def _audit() -> dict[str, Any]:
     audit = json.loads(AUDIT.read_text(encoding="utf-8"))
     assert audit["schema"] == "refused-entry-audit/v1"
     return audit
+
+
+def _row_problem(row: dict[str, Any]) -> str | None:
+    if row["disposition"] not in {"checked", "effect-only", "not-entry-state"}:
+        return "disposition is not checked, effect-only or not-entry-state"
+    if row["disposition"] == "checked" and "::" not in row.get("test", ""):
+        return "checked row names no test id"
+    if row["disposition"] != "checked" and len(row.get("reason", "").split()) < 8:
+        return "row gives no reason"
+    if not row.get("twin"):
+        return "row names no twin"
+    if row["disposition"] != "not-entry-state" and not row.get("states"):
+        return "row lists no member the entry states"
+    return None
 
 
 PLANTED = '''
@@ -413,7 +459,7 @@ def planted_while(entries):
 
 
 def planted_if_expression(e):
-    return "" if e.get("refused") else "checked"
+    return "" if e.get(" Refused ") else "checked"
 
 
 def planted_filter(entries):
@@ -465,23 +511,20 @@ def not_state_output(out, code):
 '''
 
 
-def test_every_python_refused_entry_branch_is_in_the_audit_table_and_a_planted_one_is_found() -> None:
+def test_every_python_refused_entry_branch_is_in_the_audit_table_and_a_planted_one_is_found(
+) -> None:
     planted = ast.parse(PLANTED)
     found = {row["function"] for row in census({"planted.py": planted})}
-    wanted = {name for name, _ in _functions(planted) if name.rsplit(".", 1)[-1].startswith("planted_")}
-    assert wanted - found == set(), f"the census does not find the planted branches of {sorted(wanted - found)}"
+    wanted = {name for name, _ in _functions(planted)
+              if name.rsplit(".", 1)[-1].startswith("planted_")}
+    assert wanted - found == set(), f"the census misses planted {sorted(wanted - found)}"
     assert len(wanted) >= 18
     clean = census({"clean.py": ast.parse(NOT_PLANTED)})
     assert clean == [], f"the census reads as entry state what is not: {clean}"
 
     rows = [row for row in _audit()["rows"] if row["language"] == "python"]
-    for row in rows:
-        assert row["disposition"] in {"checked", "effect-only", "not-entry-state"}, row
-        if row["disposition"] == "checked":
-            assert "::" in row.get("test", ""), f"checked row names no test id: {row}"
-        else:
-            assert len(row.get("reason", "").split()) >= 8, f"row gives no reason: {row}"
-        assert row.get("twin"), f"row names no twin: {row}"
+    problems = [(row, _row_problem(row)) for row in rows if _row_problem(row)]
+    assert problems == [], problems
     want = Counter(_key(row) for row in rows)
     have = Counter(_key(row) for row in census(_parse_package()))
     missing = sorted(have - want)
@@ -492,5 +535,102 @@ def test_every_python_refused_entry_branch_is_in_the_audit_table_and_a_planted_o
 
 def test_the_audit_document_is_generated_from_the_table() -> None:
     script = REPO / "scripts" / "gen-refused-entry-audit.py"
-    result = subprocess.run([sys.executable, str(script), "--check"], capture_output=True, text=True, check=False)
+    result = subprocess.run([sys.executable, str(script), "--check"], capture_output=True,
+                            text=True, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+# ---- the twin: the Python reader gives the Go code on every shared edit ----------------------
+
+
+def _edits() -> list[dict[str, Any]]:
+    table = json.loads(EDITS.read_text(encoding="utf-8"))
+    assert table["schema"] == "refused-entry-edits/v1"
+    return [edit for edit in table["edits"] if edit["twin"].endswith(".py")]
+
+
+def _parent(doc: Any, path: list) -> tuple[Any, Any]:
+    for step in path[:-1]:
+        doc = doc[step]
+    return doc, path[-1]
+
+
+def _apply(doc: dict[str, Any], op: dict[str, Any]) -> None:
+    entries = doc.get("entries")
+    if op["op"] == "set":
+        parent, last = _parent(doc, op["path"])
+        parent[last] = json.loads(json.dumps(op["value"]))
+    elif op["op"] == "copy":
+        source, key = _parent(doc, op["from"])
+        parent, last = _parent(doc, op["path"])
+        parent[last] = json.loads(json.dumps(source[key]))
+    elif op["op"] == "delete":
+        parent, last = _parent(doc, op["path"])
+        del parent[last]
+    elif op["op"] == "move":
+        moved = entries.pop(op["from"][1])
+        entries.insert(op["path"][1], moved)
+        moved["at"] = entries[op["path"][1] - 1]["at"]
+    elif op["op"] == "repeat":
+        index = op["path"][1]
+        entries.insert(index + 1, json.loads(json.dumps(entries[index])))
+    else:
+        raise AssertionError(f"unknown op {op['op']}")
+
+
+def _rechain(module: Any, record: dict[str, Any], receipt: dict[str, Any] | None) -> None:
+    entries = record["entries"]
+    for index, entry in enumerate(entries):
+        entry["seq"] = index
+        if index:
+            entry["prev"] = module.digest(entries[index - 1])
+    if receipt is not None:
+        receipt["journal"]["head"] = module.digest(entries[-1])
+        receipt["journal"]["entries"] = len(entries)
+
+
+def _stage(edit: dict[str, Any], module: Any, tmp_path: Path) -> Path:
+    source = REPO / "corpora" / edit["corpus"]
+    member = tmp_path / edit["corpus"] / "cases" / edit["member"]
+    shutil.copytree(source / "cases" / edit["member"], member)
+    for top in source.iterdir():  # a reader may read the manifest or a registry beside it
+        if top.is_file():
+            shutil.copy2(top, tmp_path / edit["corpus"] / top.name)
+    doc = json.loads((member / edit["file"]).read_text(encoding="utf-8"))
+    for op in edit["ops"]:
+        _apply(doc, op)
+    receipt_path = member / "receipt.json"
+    receipt = None
+    if edit["file"] == "record.json" and receipt_path.is_file():
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    if edit.get("cut"):
+        doc["entries"] = doc["entries"][: edit["cut"]]
+        receipt_path.unlink(missing_ok=True)
+        receipt = None
+    if edit["rechain"] == "containment-journal":
+        _rechain(module, doc, receipt)
+    (member / edit["file"]).write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    if receipt is not None:
+        receipt_path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    return member / "record.json"
+
+
+def _wants(want: str, got: str) -> bool:
+    return got.startswith(want[:-1]) if want.endswith("/*") else got == want
+
+
+@pytest.mark.parametrize("edit", _edits(), ids=lambda edit: edit["id"])
+def test_the_python_twin_gives_the_go_code_on_every_shared_edit(
+        edit: dict[str, Any], tmp_path: Path) -> None:
+    module = importlib.import_module(f"agent_evidence_vectors.{Path(edit['twin']).stem}")
+    answer = module.verify(_stage(edit, module, tmp_path))
+    got = f"{answer['decision']}/{answer['reason']}"
+    assert _wants(edit["want"], got), f"{edit['id']}: Go gives {edit['want']}, Python {got}"
+
+
+def test_every_shared_edit_has_a_python_twin() -> None:
+    table = json.loads(EDITS.read_text(encoding="utf-8"))
+    lonely = [edit["id"] for edit in table["edits"] if not edit["twin"].endswith(".py")
+              and not edit["twin"].startswith("none: ")]
+    assert lonely == [], f"edits naming neither a Python twin nor why there is none: {lonely}"
+    assert len(_edits()) >= 10
