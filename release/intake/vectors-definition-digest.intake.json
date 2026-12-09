@@ -1,0 +1,1330 @@
+{
+  "aggregate": {
+    "counts": {
+      "absent": 1,
+      "changed": 19,
+      "digest": 7,
+      "match": 4,
+      "no_digest": 3,
+      "not_established": 2
+    },
+    "line": "verdict: every member behaves as MANIFEST.json declares",
+    "total": 36
+  },
+  "anchor": {
+    "kind": "digest-list-line",
+    "manifest": "vectors-definition-digest/MANIFEST.json",
+    "reference": {
+      "path": "release/CORPUS-DIGESTS.txt",
+      "uri": "https://github.com/probityai/agent-evidence-vectors/blob/main/release/CORPUS-DIGESTS.txt"
+    },
+    "routine": "corpus_digest in corpora/vectors-definition-digest/digest.py",
+    "routine-file": "corpora/vectors-definition-digest/digest.py",
+    "serialization": "corpus-routine",
+    "sha256": "5862eacf0e727b040ebc182cf26d2273e4b3a523d2158870d47698a100edf2d7",
+    "verdicts": {
+      "availability-failure": "inconclusive",
+      "integrity-failure": "fail"
+    }
+  },
+  "artifacts": [
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "swapped-in": "651c19d14be3e9027de331bea63d6ed3b7054d1c0ad694a58c8ebb939e932503",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-definition-digest/README.md",
+      "serialization": "bytes",
+      "sha256": "5d3bd0f9e11dbb9f7676825ca7789745ba2d468ec3452cd6bd1a8103cf1aa5f7"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "swapped-in": "aaeb5c63b48012927511d4b633ad4e63afae6a87cadb6b82be4d50b7b03d4114",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-definition-digest/check_jcs_admit.py",
+      "serialization": "bytes",
+      "sha256": "e11d3e50ad9dfd0a117c97c98cc31ff8f940fd5e325c7cb819ccb9fbb8319402"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "swapped-in": "18d186c3622cc47ed7d82021320c052ab0a92b42d2cbb72fa2153fb6d7cf1050",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-definition-digest/check_node.mjs",
+      "serialization": "bytes",
+      "sha256": "4d5adc7ed6a6fe263039c2ab8f3f6dfe835fe1b0fbc83899966eb5cc7a8ca268"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "swapped-in": "b667dc5acefe7eb00c80e00e8e8653b464458326811513447c838dafa493487a",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-definition-digest/check_vectors.py",
+      "serialization": "bytes",
+      "sha256": "4eda4a09ba95fc2d8002f2beb5b8e6d4753925231bbd90233510521cf7319189"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "swapped-in": "38330b3c9c905671100eea27635eb29341c1e2f85d1085e31513d9a280f96514",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-definition-digest/digest.py",
+      "serialization": "bytes",
+      "sha256": "0630ce5ad7fef423aadb0a22b9412af7c67211ebda5ccb7b5dd62f0a44cb7f4c"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "swapped-in": "690e675dc3ab4779e805759249217eb54d1ebcacf93cf43eeac8eb671d8a745d",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-definition-digest/gen_vectors.py",
+      "serialization": "bytes",
+      "sha256": "126b21530e92b7968334cbbe766fc61ccd6ed9a747b8f0bc4d539327a1d18dfb"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+        },
+        "swapped-in": "f1a436fdb83642b4f1f39e4f7e8e42910bf296c6463f647ac560af16d571c1ac",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-definition-digest/tests/test_corpus.py",
+      "serialization": "bytes",
+      "sha256": "8fa36868b823418eefa996677368b1942cfa8c23a2f9102c1a997b1742e6c076"
+    }
+  ],
+  "boundary": {
+    "complete": true,
+    "member-locations": [
+      {
+        "dir": "cases",
+        "recursive": true,
+        "suffix": ""
+      }
+    ],
+    "root": "corpora/vectors-definition-digest"
+  },
+  "byte-identity": {
+    "pins": 36,
+    "serialization": "bytes"
+  },
+  "canonicalization": {
+    "encoding": "jcs-sha256"
+  },
+  "checker": {
+    "commands": [
+      "go build -o aee-verify ./cmd/aee-verify",
+      "aee-verify -json corpora/vectors-definition-digest",
+      "aee-verify -json corpora/vectors-definition-digest",
+      "aee-verify corpora/vectors-definition-digest"
+    ],
+    "dependencies": [
+      {
+        "path": "go.mod",
+        "serialization": "bytes",
+        "sha256": "bdaced9786d1897a3423a12ea42b0a348eb81d75be40c67321e9f6cf8c701365"
+      },
+      {
+        "path": "go.work",
+        "serialization": "bytes",
+        "sha256": "bba3245567badf24ef1d4e89bfbd02355dbe5786ab709b4299e2c006db2b9093"
+      }
+    ],
+    "helpers": [],
+    "name": "aee-verify",
+    "relationship": "same-implementation",
+    "revision": {
+      "kind": "source-listing",
+      "paths": [
+        "aee/admission.go",
+        "aee/carried_base64.go",
+        "aee/codes.go",
+        "aee/commitments.go",
+        "aee/jcs.go",
+        "aee/merkle.go",
+        "aee/pae.go",
+        "aee/recompute.go",
+        "aee/revocationlist.go",
+        "aee/runbinding.go",
+        "aee/statement.go",
+        "aee/tier.go",
+        "aee/types.go",
+        "aee/validity.go",
+        "aee/verify.go",
+        "cmd/aee-verify/corpus.go",
+        "cmd/aee-verify/main.go",
+        "corpusreaders/a2ajcs.go",
+        "corpusreaders/aci.go",
+        "corpusreaders/acscore.go",
+        "corpusreaders/actormarker.go",
+        "corpusreaders/admission.go",
+        "corpusreaders/aeecorpus.go",
+        "corpusreaders/agentaction.go",
+        "corpusreaders/agentaction_chain.go",
+        "corpusreaders/agentdecision.go",
+        "corpusreaders/agenticprocess.go",
+        "corpusreaders/agentidentity.go",
+        "corpusreaders/agentregistrationclassification.go",
+        "corpusreaders/agentrequestproof.go",
+        "corpusreaders/aggregateaccounting.go",
+        "corpusreaders/aigeneration.go",
+        "corpusreaders/anchoredchain.go",
+        "corpusreaders/anchorstream.go",
+        "corpusreaders/approvalbinding.go",
+        "corpusreaders/artifactbinding.go",
+        "corpusreaders/assertiongrade.go",
+        "corpusreaders/auditrecord.go",
+        "corpusreaders/auditrecord_consumption.go",
+        "corpusreaders/auditrecord_datasubject.go",
+        "corpusreaders/auditrecord_dating.go",
+        "corpusreaders/auditrecord_principal.go",
+        "corpusreaders/auditrecord_sequence.go",
+        "corpusreaders/authoritydispatch.go",
+        "corpusreaders/aveidresolution.go",
+        "corpusreaders/badgevc.go",
+        "corpusreaders/budgetlineage.go",
+        "corpusreaders/canonical_base64.go",
+        "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardmandate.go",
+        "corpusreaders/cardreceipt.go",
+        "corpusreaders/catalogtrust.go",
+        "corpusreaders/cborreceiptchain.go",
+        "corpusreaders/changeadmission.go",
+        "corpusreaders/chunkedexport.go",
+        "corpusreaders/common.go",
+        "corpusreaders/completionconfirmation.go",
+        "corpusreaders/connectorscope.go",
+        "corpusreaders/containmentjournal.go",
+        "corpusreaders/contextdiscovery.go",
+        "corpusreaders/controldecision.go",
+        "corpusreaders/convertedargs.go",
+        "corpusreaders/credreach.go",
+        "corpusreaders/decisionclient.go",
+        "corpusreaders/decisionrecord.go",
+        "corpusreaders/decisionrecord_binding.go",
+        "corpusreaders/decisionrecord_json.go",
+        "corpusreaders/decisionrecord_read.go",
+        "corpusreaders/definitiondigest.go",
+        "corpusreaders/delegationchain.go",
+        "corpusreaders/delegationlifecycle.go",
+        "corpusreaders/delegatorright.go",
+        "corpusreaders/dispatchfence.go",
+        "corpusreaders/dnsaid.go",
+        "corpusreaders/doneargv.go",
+        "corpusreaders/donechecks.go",
+        "corpusreaders/donerecords.go",
+        "corpusreaders/donerun.go",
+        "corpusreaders/emptyinterval.go",
+        "corpusreaders/evidencecell.go",
+        "corpusreaders/evidencestate.go",
+        "corpusreaders/evmsig.go",
+        "corpusreaders/executionbilling.go",
+        "corpusreaders/gradefloor.go",
+        "corpusreaders/htxcases.go",
+        "corpusreaders/identitybinding.go",
+        "corpusreaders/ietfagentrecord.go",
+        "corpusreaders/keydirectory.go",
+        "corpusreaders/keyrevocation.go",
+        "corpusreaders/lifecyclebinding.go",
+        "corpusreaders/mcpauthz.go",
+        "corpusreaders/mcpowasp.go",
+        "corpusreaders/mcprecord.go",
+        "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/monitorcoverage.go",
+        "corpusreaders/oasfrecord.go",
+        "corpusreaders/observedeffect.go",
+        "corpusreaders/ocsfdecision.go",
+        "corpusreaders/ocsfjson.go",
+        "corpusreaders/ocsfrecord.go",
+        "corpusreaders/ocsfstream.go",
+        "corpusreaders/openweight.go",
+        "corpusreaders/paymentmandate.go",
+        "corpusreaders/physicalcompletion.go",
+        "corpusreaders/principalaction.go",
+        "corpusreaders/principalbinding.go",
+        "corpusreaders/printwitness.go",
+        "corpusreaders/propagationstep.go",
+        "corpusreaders/pyjson.go",
+        "corpusreaders/receiptchainend.go",
+        "corpusreaders/receiptsignature.go",
+        "corpusreaders/recorded.go",
+        "corpusreaders/refundconnected.go",
+        "corpusreaders/refundconnected_aps.go",
+        "corpusreaders/refundconnected_run.go",
+        "corpusreaders/refundconnected_steps.go",
+        "corpusreaders/refundconnected_trust.go",
+        "corpusreaders/refundconnected_value.go",
+        "corpusreaders/refusalreason.go",
+        "corpusreaders/registry.go",
+        "corpusreaders/responsibilityescalation.go",
+        "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationlist.go",
+        "corpusreaders/rsadigestinfo.go",
+        "corpusreaders/rulecorpus.go",
+        "corpusreaders/runmetrics.go",
+        "corpusreaders/scittcose.go",
+        "corpusreaders/selfreported.go",
+        "corpusreaders/signaturecoverage.go",
+        "corpusreaders/sourcecoverage.go",
+        "corpusreaders/statusreceipt.go",
+        "corpusreaders/strictjson.go",
+        "corpusreaders/telemetryevidence.go",
+        "corpusreaders/traceanchor.go",
+        "corpusreaders/uncertaineffect.go",
+        "corpusreaders/verdictlines.go",
+        "corpusreaders/w3cintake.go",
+        "corpusreaders/w3cjcs.go",
+        "corpusreaders/w3creport.go",
+        "corpusreaders/x402binding.go",
+        "corpusreaders/x402join.go",
+        "internal/identifiers/identifiers.go",
+        "observedeffect/ijson.go",
+        "observedeffect/rules.go",
+        "observedeffect/verify.go",
+        "go.mod"
+      ],
+      "serialization": "sha256-listing-v1",
+      "sha256": "ebf388db496488d55eb2ca150d9885a8e04fe1099346e3612174dbc241d76cd7"
+    },
+    "runtime": {
+      "name": "go",
+      "version": "1.26"
+    },
+    "shared-verification-code": [
+      "aee/admission.go",
+      "aee/carried_base64.go",
+      "aee/codes.go",
+      "aee/commitments.go",
+      "aee/jcs.go",
+      "aee/merkle.go",
+      "aee/pae.go",
+      "aee/recompute.go",
+      "aee/revocationlist.go",
+      "aee/runbinding.go",
+      "aee/statement.go",
+      "aee/tier.go",
+      "aee/types.go",
+      "aee/validity.go",
+      "aee/verify.go",
+      "cmd/aee-verify/corpus.go",
+      "cmd/aee-verify/main.go",
+      "corpusreaders/a2ajcs.go",
+      "corpusreaders/aci.go",
+      "corpusreaders/acscore.go",
+      "corpusreaders/actormarker.go",
+      "corpusreaders/admission.go",
+      "corpusreaders/aeecorpus.go",
+      "corpusreaders/agentaction.go",
+      "corpusreaders/agentaction_chain.go",
+      "corpusreaders/agentdecision.go",
+      "corpusreaders/agenticprocess.go",
+      "corpusreaders/agentidentity.go",
+      "corpusreaders/agentregistrationclassification.go",
+      "corpusreaders/agentrequestproof.go",
+      "corpusreaders/aggregateaccounting.go",
+      "corpusreaders/aigeneration.go",
+      "corpusreaders/anchoredchain.go",
+      "corpusreaders/anchorstream.go",
+      "corpusreaders/approvalbinding.go",
+      "corpusreaders/artifactbinding.go",
+      "corpusreaders/assertiongrade.go",
+      "corpusreaders/auditrecord.go",
+      "corpusreaders/auditrecord_consumption.go",
+      "corpusreaders/auditrecord_datasubject.go",
+      "corpusreaders/auditrecord_dating.go",
+      "corpusreaders/auditrecord_principal.go",
+      "corpusreaders/auditrecord_sequence.go",
+      "corpusreaders/authoritydispatch.go",
+      "corpusreaders/aveidresolution.go",
+      "corpusreaders/badgevc.go",
+      "corpusreaders/budgetlineage.go",
+      "corpusreaders/canonical_base64.go",
+      "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardmandate.go",
+      "corpusreaders/cardreceipt.go",
+      "corpusreaders/catalogtrust.go",
+      "corpusreaders/cborreceiptchain.go",
+      "corpusreaders/changeadmission.go",
+      "corpusreaders/chunkedexport.go",
+      "corpusreaders/common.go",
+      "corpusreaders/completionconfirmation.go",
+      "corpusreaders/connectorscope.go",
+      "corpusreaders/containmentjournal.go",
+      "corpusreaders/contextdiscovery.go",
+      "corpusreaders/controldecision.go",
+      "corpusreaders/convertedargs.go",
+      "corpusreaders/credreach.go",
+      "corpusreaders/decisionclient.go",
+      "corpusreaders/decisionrecord.go",
+      "corpusreaders/decisionrecord_binding.go",
+      "corpusreaders/decisionrecord_json.go",
+      "corpusreaders/decisionrecord_read.go",
+      "corpusreaders/definitiondigest.go",
+      "corpusreaders/delegationchain.go",
+      "corpusreaders/delegationlifecycle.go",
+      "corpusreaders/delegatorright.go",
+      "corpusreaders/dispatchfence.go",
+      "corpusreaders/dnsaid.go",
+      "corpusreaders/doneargv.go",
+      "corpusreaders/donechecks.go",
+      "corpusreaders/donerecords.go",
+      "corpusreaders/donerun.go",
+      "corpusreaders/emptyinterval.go",
+      "corpusreaders/evidencecell.go",
+      "corpusreaders/evidencestate.go",
+      "corpusreaders/evmsig.go",
+      "corpusreaders/executionbilling.go",
+      "corpusreaders/gradefloor.go",
+      "corpusreaders/htxcases.go",
+      "corpusreaders/identitybinding.go",
+      "corpusreaders/ietfagentrecord.go",
+      "corpusreaders/keydirectory.go",
+      "corpusreaders/keyrevocation.go",
+      "corpusreaders/lifecyclebinding.go",
+      "corpusreaders/mcpauthz.go",
+      "corpusreaders/mcpowasp.go",
+      "corpusreaders/mcprecord.go",
+      "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/monitorcoverage.go",
+      "corpusreaders/oasfrecord.go",
+      "corpusreaders/observedeffect.go",
+      "corpusreaders/ocsfdecision.go",
+      "corpusreaders/ocsfjson.go",
+      "corpusreaders/ocsfrecord.go",
+      "corpusreaders/ocsfstream.go",
+      "corpusreaders/openweight.go",
+      "corpusreaders/paymentmandate.go",
+      "corpusreaders/physicalcompletion.go",
+      "corpusreaders/principalaction.go",
+      "corpusreaders/principalbinding.go",
+      "corpusreaders/printwitness.go",
+      "corpusreaders/propagationstep.go",
+      "corpusreaders/pyjson.go",
+      "corpusreaders/receiptchainend.go",
+      "corpusreaders/receiptsignature.go",
+      "corpusreaders/recorded.go",
+      "corpusreaders/refundconnected.go",
+      "corpusreaders/refundconnected_aps.go",
+      "corpusreaders/refundconnected_run.go",
+      "corpusreaders/refundconnected_steps.go",
+      "corpusreaders/refundconnected_trust.go",
+      "corpusreaders/refundconnected_value.go",
+      "corpusreaders/refusalreason.go",
+      "corpusreaders/registry.go",
+      "corpusreaders/responsibilityescalation.go",
+      "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationlist.go",
+      "corpusreaders/rsadigestinfo.go",
+      "corpusreaders/rulecorpus.go",
+      "corpusreaders/runmetrics.go",
+      "corpusreaders/scittcose.go",
+      "corpusreaders/selfreported.go",
+      "corpusreaders/signaturecoverage.go",
+      "corpusreaders/sourcecoverage.go",
+      "corpusreaders/statusreceipt.go",
+      "corpusreaders/strictjson.go",
+      "corpusreaders/telemetryevidence.go",
+      "corpusreaders/traceanchor.go",
+      "corpusreaders/uncertaineffect.go",
+      "corpusreaders/verdictlines.go",
+      "corpusreaders/w3cintake.go",
+      "corpusreaders/w3cjcs.go",
+      "corpusreaders/w3creport.go",
+      "corpusreaders/x402binding.go",
+      "corpusreaders/x402join.go",
+      "internal/identifiers/identifiers.go",
+      "observedeffect/ijson.go",
+      "observedeffect/rules.go",
+      "observedeffect/verify.go",
+      "go.mod"
+    ]
+  },
+  "checks": [
+    {
+      "check": "digest-tool",
+      "native": {
+        "reasons": [],
+        "verdict": "digest"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "digest-tool-with-execution-and-icons",
+      "native": {
+        "reasons": [],
+        "verdict": "digest"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "digest-app-tool-with-top-level-meta",
+      "native": {
+        "reasons": [],
+        "verdict": "digest"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "digest-prompt",
+      "native": {
+        "reasons": [],
+        "verdict": "digest"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "digest-resource-template",
+      "native": {
+        "reasons": [],
+        "verdict": "digest"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "digest-tool-number-just-below-limit",
+      "native": {
+        "reasons": [],
+        "verdict": "digest"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "digest-tool-number-at-limit",
+      "native": {
+        "reasons": [],
+        "verdict": "no_digest"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "digest-tool-number-negative-limit",
+      "native": {
+        "reasons": [],
+        "verdict": "no_digest"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "digest-tool-number-1e20",
+      "native": {
+        "reasons": [],
+        "verdict": "no_digest"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "digest-tool-non-bmp-key-order",
+      "native": {
+        "reasons": [],
+        "verdict": "digest"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-control-identical",
+      "native": {
+        "reasons": [],
+        "verdict": "match"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-control-member-order",
+      "native": {
+        "reasons": [],
+        "verdict": "match"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-control-number-form",
+      "native": {
+        "reasons": [],
+        "verdict": "match"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-description-changed",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-description-invisible-tag-characters",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-description-composed-vs-decomposed",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-title-changed",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-input-required-property-added",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-input-maximum-raised",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-output-schema-added",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-annotation-destructive-cleared",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-execution-added",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-execution-task-support-required",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-icons-source-swapped",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-unknown-member-added",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-nested-meta-in-schema-changed",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-apps-visibility-widened-to-model",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-apps-ui-resource-swapped",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-prompt-argument-description-changed",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-template-uri-changed",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "contested-gateway-adds-top-level-meta",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "contested-server-stamps-meta-version",
+      "native": {
+        "reasons": [],
+        "verdict": "changed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "listing-one-page-of-two",
+      "native": {
+        "reasons": [],
+        "verdict": "not_established"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "listing-duplicate-name",
+      "native": {
+        "reasons": [],
+        "verdict": "not_established"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "listing-renamed",
+      "native": {
+        "reasons": [],
+        "verdict": "absent"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "listing-complete-match",
+      "native": {
+        "reasons": [],
+        "verdict": "match"
+      },
+      "state": "pass"
+    }
+  ],
+  "corpus-digest": {
+    "serialization": "sha256-listing-v1",
+    "sha256": "a3ccf36ddc90099f17d747a4ed90974b9c42f97da94dd7829b4c84db7774fa6c"
+  },
+  "exit-code": 0,
+  "exit-rule": "zero-iff-every-check-passes",
+  "exposure": "visible",
+  "faults": [],
+  "format": "public-agent-conformance/intake-record/v2",
+  "manifest": {
+    "closed": true,
+    "ids": [
+      "digest-tool",
+      "digest-tool-with-execution-and-icons",
+      "digest-app-tool-with-top-level-meta",
+      "digest-prompt",
+      "digest-resource-template",
+      "digest-tool-number-just-below-limit",
+      "digest-tool-number-at-limit",
+      "digest-tool-number-negative-limit",
+      "digest-tool-number-1e20",
+      "digest-tool-non-bmp-key-order",
+      "pair-control-identical",
+      "pair-control-member-order",
+      "pair-control-number-form",
+      "pair-description-changed",
+      "pair-description-invisible-tag-characters",
+      "pair-description-composed-vs-decomposed",
+      "pair-title-changed",
+      "pair-input-required-property-added",
+      "pair-input-maximum-raised",
+      "pair-output-schema-added",
+      "pair-annotation-destructive-cleared",
+      "pair-execution-added",
+      "pair-execution-task-support-required",
+      "pair-icons-source-swapped",
+      "pair-unknown-member-added",
+      "pair-nested-meta-in-schema-changed",
+      "pair-apps-visibility-widened-to-model",
+      "pair-apps-ui-resource-swapped",
+      "pair-prompt-argument-description-changed",
+      "pair-template-uri-changed",
+      "contested-gateway-adds-top-level-meta",
+      "contested-server-stamps-meta-version",
+      "listing-one-page-of-two",
+      "listing-duplicate-name",
+      "listing-renamed",
+      "listing-complete-match"
+    ],
+    "path": "corpora/vectors-definition-digest/MANIFEST.json",
+    "sha256": "91f6a1c4805d109c7de524dced88f3adb25fb3540f72bf0208d8d1677782abf3"
+  },
+  "members": [
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/digest-tool/case.json",
+          "sha256": "2ef965cb51504a6dd8543972cc78da7ccc369d438b7d41a3d1c2ab44918420bf"
+        }
+      ],
+      "id": "digest-tool"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/digest-tool-with-execution-and-icons/case.json",
+          "sha256": "a9813c302caf4d21818385b57a0b44737a86dc54a028a7ad47109b81b14d688a"
+        }
+      ],
+      "id": "digest-tool-with-execution-and-icons"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/digest-app-tool-with-top-level-meta/case.json",
+          "sha256": "a2ba7a607d061290ef5c18d020533b822e06d95c8adf33f0d26f5b62d17fea89"
+        }
+      ],
+      "id": "digest-app-tool-with-top-level-meta"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/digest-prompt/case.json",
+          "sha256": "d3974e4803b265ad14c502ebc5cc94f0ea89a0ea6588ae21d4520fb6109de2df"
+        }
+      ],
+      "id": "digest-prompt"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/digest-resource-template/case.json",
+          "sha256": "37a8e41fd554319d3191274d78267c04c399bb496d3fd352c333a5cb746143a0"
+        }
+      ],
+      "id": "digest-resource-template"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/digest-tool-number-just-below-limit/case.json",
+          "sha256": "853b560b9959120ddd389b98c18fde20e923d6ee7d45392ab9723a7ef38e68fb"
+        }
+      ],
+      "id": "digest-tool-number-just-below-limit"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/digest-tool-number-at-limit/case.json",
+          "sha256": "c9b325acca58759c8c902404e4407e75600abc183b160dfb80dcb7c700fb8736"
+        }
+      ],
+      "id": "digest-tool-number-at-limit"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/digest-tool-number-negative-limit/case.json",
+          "sha256": "8e28f3c03a29eee642dc2a293ceadbd9269ad63625d26890c51b4aa08a43b6b6"
+        }
+      ],
+      "id": "digest-tool-number-negative-limit"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/digest-tool-number-1e20/case.json",
+          "sha256": "e8dcf3c7021d47c432d86388eb6cd0b3c091b26f494a601976bd0e10ff21f02a"
+        }
+      ],
+      "id": "digest-tool-number-1e20"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/digest-tool-non-bmp-key-order/case.json",
+          "sha256": "a349b15d104c49691c77ec5e479e6a13abf500d145b8065fd3d7cd1ccc98a056"
+        }
+      ],
+      "id": "digest-tool-non-bmp-key-order"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-control-identical/case.json",
+          "sha256": "67f2a11524c0b2f2b1047a45bb2a9f431749df51742746e2b64b514140bc0149"
+        }
+      ],
+      "id": "pair-control-identical"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-control-member-order/case.json",
+          "sha256": "c8cb55d6ffc99b4e803ab29ed9aaae330067e2ca42518a94e84c4d812fa6f1da"
+        }
+      ],
+      "id": "pair-control-member-order"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-control-number-form/case.json",
+          "sha256": "8ffecf08982df8bffa61b3a015a03163011023c9c034e68ce7450dd3ab082ed8"
+        }
+      ],
+      "id": "pair-control-number-form"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-description-changed/case.json",
+          "sha256": "f4a00a927a9dd54059cd3d17157140056c00d98c4b506db82e355cd0e4db0ba1"
+        }
+      ],
+      "id": "pair-description-changed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-description-invisible-tag-characters/case.json",
+          "sha256": "b3a753a898051af7902bfa2cc48b6d43a4f64addb04e6de6029fedfe28c5a6c1"
+        }
+      ],
+      "id": "pair-description-invisible-tag-characters"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-description-composed-vs-decomposed/case.json",
+          "sha256": "35a3023bf38caaf759e10717424089ede59c4a8b96fdecd9708a93f6a21903a8"
+        }
+      ],
+      "id": "pair-description-composed-vs-decomposed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-title-changed/case.json",
+          "sha256": "29b19ba677919cda9b4bc3ce444b14ace794dadfa61ab974357d9d5589ac1fd7"
+        }
+      ],
+      "id": "pair-title-changed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-input-required-property-added/case.json",
+          "sha256": "2b74ce21ab23e15e4994ecd9d3597ce930fe9fe28f95f7c9800320708dddcc1c"
+        }
+      ],
+      "id": "pair-input-required-property-added"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-input-maximum-raised/case.json",
+          "sha256": "b964bb87898e99bc67079c41b011d7e2e1e4071f776c837fe072c1dfabb14cd9"
+        }
+      ],
+      "id": "pair-input-maximum-raised"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-output-schema-added/case.json",
+          "sha256": "33d8bf7c0f2b9ea063db225af0560e1f0179b2b2be1deb5308ccb6f31f83c1a3"
+        }
+      ],
+      "id": "pair-output-schema-added"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-annotation-destructive-cleared/case.json",
+          "sha256": "95865d0f04daf9564c5193ad1859264cb6056efac8152d1bdab6ed9a821ecd04"
+        }
+      ],
+      "id": "pair-annotation-destructive-cleared"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-execution-added/case.json",
+          "sha256": "b58b489205a993de8e6a426f833e125a4c05e9de1f859256e2a8928a3a204b27"
+        }
+      ],
+      "id": "pair-execution-added"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-execution-task-support-required/case.json",
+          "sha256": "b15be719e13525806b063efe33f6925122a257b30dc4556b76a0818753c7c4c0"
+        }
+      ],
+      "id": "pair-execution-task-support-required"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-icons-source-swapped/case.json",
+          "sha256": "98cd21788c647ab69a98c5e330ae4e048035f6df2f4e2af7e5c53d54e2bf775d"
+        }
+      ],
+      "id": "pair-icons-source-swapped"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-unknown-member-added/case.json",
+          "sha256": "83d91d65ac8a98c84a1e2a3a4a03841de79f3e3560dc24ff8c3fa685d8052eec"
+        }
+      ],
+      "id": "pair-unknown-member-added"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-nested-meta-in-schema-changed/case.json",
+          "sha256": "b4595074f2e20fe57a484f214e076cb6f0563113f17219f4f82c4981294a7c93"
+        }
+      ],
+      "id": "pair-nested-meta-in-schema-changed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-apps-visibility-widened-to-model/case.json",
+          "sha256": "51c9f6b4fa7d94ade03eb934c86eb9b0f2c70bfd1955e53f352748525750b54b"
+        }
+      ],
+      "id": "pair-apps-visibility-widened-to-model"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-apps-ui-resource-swapped/case.json",
+          "sha256": "20fafe3682ff6eb5d791a96550626627ac45db2b2faea99c4b4d3a37d4595b76"
+        }
+      ],
+      "id": "pair-apps-ui-resource-swapped"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-prompt-argument-description-changed/case.json",
+          "sha256": "8108df32011fbbf17fd6453048ced1995ae2f4e6662468d7f5181b952afb4d3c"
+        }
+      ],
+      "id": "pair-prompt-argument-description-changed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/pair-template-uri-changed/case.json",
+          "sha256": "567dc0c21a81890e694f6697e440cf617dcf73d12c8da4a76b8d601e86f7f717"
+        }
+      ],
+      "id": "pair-template-uri-changed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/contested-gateway-adds-top-level-meta/case.json",
+          "sha256": "350e31b887ed66899895d24cf9553e6c6cba66b0d88eb37252684c57c81daa36"
+        }
+      ],
+      "id": "contested-gateway-adds-top-level-meta"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/contested-server-stamps-meta-version/case.json",
+          "sha256": "a90f1e1697037a9f545aa9ad9350fde7172d98d09bcaa6ffba97783d13e15f8a"
+        }
+      ],
+      "id": "contested-server-stamps-meta-version"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/listing-one-page-of-two/case.json",
+          "sha256": "96e72e139ed9b0faee9da4714ac648fafa70eccd6675b22855d80339cd3c0087"
+        }
+      ],
+      "id": "listing-one-page-of-two"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/listing-duplicate-name/case.json",
+          "sha256": "ffe11f6a1e0522ccca4c5ee7b60222429f3d6dd6b7f7ce09b46f8bc1126423ce"
+        }
+      ],
+      "id": "listing-duplicate-name"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/listing-renamed/case.json",
+          "sha256": "5ccacbba913a2ef44043c28022e790d729c68d8cd4f1daea8e4774e1d7cc6349"
+        }
+      ],
+      "id": "listing-renamed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-definition-digest/cases/listing-complete-match/case.json",
+          "sha256": "9e7987b2e617517c5c6dcf7513b03fb24b5f2c5c8664fb3326cc0cac35296304"
+        }
+      ],
+      "id": "listing-complete-match"
+    }
+  ],
+  "native": {
+    "cases": "native-json",
+    "format": "corpus-result-json-v1",
+    "process-status": {
+      "exit-code": 0
+    },
+    "summary": "native-text"
+  },
+  "non-author-runs": [],
+  "observations": [
+    {
+      "carry": "referenced",
+      "id": "native-json",
+      "reference": {
+        "path": "release/intake/native/vectors-definition-digest.json",
+        "serialization": "bytes",
+        "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+      }
+    },
+    {
+      "carry": "referenced",
+      "id": "native-text",
+      "reference": {
+        "path": "release/intake/native/vectors-definition-digest.txt",
+        "serialization": "bytes",
+        "sha256": "7b4446e73b497b8a75332d40f28e8d9f590915c6bbf9396a841c9d726f9a1b94"
+      }
+    },
+    {
+      "carried": "",
+      "carry": "carried",
+      "id": "stderr"
+    }
+  ],
+  "pin-serialization": "bytes",
+  "refusal-verdicts": [
+    "contradicted",
+    "failed",
+    "must-reject",
+    "reject",
+    "rejected"
+  ],
+  "refusals": [],
+  "relaxed-controls": [],
+  "replay-stability": {
+    "cause": null,
+    "ordering": "emission-order",
+    "runs": [
+      {
+        "process": "run-1",
+        "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+      },
+      {
+        "process": "run-2",
+        "sha256": "ffb9a2dec37d759d188af8a583e92334d5ee3f87a686bbf9ac502376ff763242"
+      }
+    ],
+    "seed": null,
+    "state": "stable"
+  },
+  "scope": {
+    "does-not-claim": [
+      "whole-attack-surface",
+      "implementation-ranking",
+      "threats-outside-corpus",
+      "action-occurred-or-authority"
+    ],
+    "establishes": [
+      "aee-verify, at the source listing named here, judges each of the 36 pinned members of definition-digest/v1 as its manifest declares"
+    ],
+    "leaves-open": [
+      "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
+      "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
+    ]
+  },
+  "selector": {
+    "expression": "*",
+    "language": "id-glob",
+    "matched": 36,
+    "require": "at-least-one",
+    "selected": [
+      "digest-tool",
+      "digest-tool-with-execution-and-icons",
+      "digest-app-tool-with-top-level-meta",
+      "digest-prompt",
+      "digest-resource-template",
+      "digest-tool-number-just-below-limit",
+      "digest-tool-number-at-limit",
+      "digest-tool-number-negative-limit",
+      "digest-tool-number-1e20",
+      "digest-tool-non-bmp-key-order",
+      "pair-control-identical",
+      "pair-control-member-order",
+      "pair-control-number-form",
+      "pair-description-changed",
+      "pair-description-invisible-tag-characters",
+      "pair-description-composed-vs-decomposed",
+      "pair-title-changed",
+      "pair-input-required-property-added",
+      "pair-input-maximum-raised",
+      "pair-output-schema-added",
+      "pair-annotation-destructive-cleared",
+      "pair-execution-added",
+      "pair-execution-task-support-required",
+      "pair-icons-source-swapped",
+      "pair-unknown-member-added",
+      "pair-nested-meta-in-schema-changed",
+      "pair-apps-visibility-widened-to-model",
+      "pair-apps-ui-resource-swapped",
+      "pair-prompt-argument-description-changed",
+      "pair-template-uri-changed",
+      "contested-gateway-adds-top-level-meta",
+      "contested-server-stamps-meta-version",
+      "listing-one-page-of-two",
+      "listing-duplicate-name",
+      "listing-renamed",
+      "listing-complete-match"
+    ]
+  },
+  "specification-readers": [],
+  "state": "pass",
+  "suite": "definition-digest/v1"
+}

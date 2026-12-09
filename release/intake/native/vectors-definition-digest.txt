@@ -1,0 +1,9 @@
+suite: definition-digest/v1
+members: 36
+  absent: 1
+  changed: 19
+  digest: 7
+  match: 4
+  no_digest: 3
+  not_established: 2
+verdict: every member behaves as MANIFEST.json declares
