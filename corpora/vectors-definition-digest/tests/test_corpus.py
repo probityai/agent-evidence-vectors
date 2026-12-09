@@ -247,11 +247,12 @@ def test_the_jcs_admit_probe_runs_in_the_directory_it_is_given(tmp_path: Path) -
     script.write_text(
         "import os, sys\n"
         "sys.stdin.read()\n"
-        f"print('OK e30=\\tOK e30=' if os.getcwd() == {str(here.resolve())!r} else 'wrong dir')\n",
+        f"here = os.getcwd() == {str(here.resolve())!r}\n"
+        "print('OK e30=\\tOK e30=' if here else 'ERR dir\\tERR dir')\n",
         encoding="utf-8",
     )
-    with pytest.raises(RuntimeError):
-        jcs_admit_path.run_probe([sys.executable, str(script)], ["{}"], tmp_path)
+    elsewhere = jcs_admit_path.run_probe([sys.executable, str(script)], ["{}"], tmp_path)
+    assert elsewhere == {"{}": ("ERR dir", "ERR dir")}
     assert jcs_admit_path.run_probe([sys.executable, str(script)], ["{}"], here) == {
         "{}": ("OK e30=", "OK e30=")
     }
