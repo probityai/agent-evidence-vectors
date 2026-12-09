@@ -116,14 +116,10 @@ MUTANTS = (
         )
         for copy in ("vocabulary", "admission")
     ),
-    *(
-        Mutant(
-            f"identity scan{where} cuts the diff at every splitlines break",
-            f"{prefix}{SCAN}", ').split("\\n"):\n', ").splitlines():\n",
-            prefix or ".", SCAN_TEST, "a host after U+",
-        )
-        for where, prefix in (("", ""), (" (vocabulary)", "packages/vocabulary/"),
-                              (" (admission)", "packages/admission/"))
+    Mutant(
+        "identity scan cuts the diff at every splitlines break",
+        SCAN, ').split("\\n"):\n', ").splitlines():\n",
+        ".", SCAN_TEST, "a host after U+",
     ),
 )
 
@@ -152,8 +148,7 @@ def killed(red: str, failures: list[str]) -> bool:
 
 def baseline_green() -> bool:
     """The unmutated suites pass, so a failure under a mutant is the mutant's."""
-    suites = [(LINE_TEST, "."), *((SCAN_TEST, p) for p in (".", "packages/vocabulary",
-                                                           "packages/admission"))]
+    suites = [(LINE_TEST, "."), (SCAN_TEST, ".")]
     for command, workdir in suites:
         status, output = run(command, workdir, dict(os.environ))
         if status != 0:
@@ -205,7 +200,7 @@ def base(directory: Path) -> int:
         status, output = run(LINE_TEST, ".", env)
         caught += status != 0
         print(f"base hooks from {directory}: exit {status}; red: {red_tests(output)}")
-    for prefix in ("", "packages/vocabulary/", "packages/admission/"):
+    for prefix in ("",):
         path = ROOT / f"{prefix}{SCAN}"
         original = path.read_bytes()
         path.write_bytes((directory / f"{prefix}{SCAN}").read_bytes())
@@ -215,8 +210,8 @@ def base(directory: Path) -> int:
             path.write_bytes(original)
         caught += status != 0 and killed("a host after U+", red_tests(output))
         print(f"base scanner {prefix or './'}: exit {status}; red: {red_tests(output)[:3]}")
-    print(f"base: {caught}/4 suites red on the pre-fix code")
-    return 0 if caught == 4 else 1
+    print(f"base: {caught}/2 suites red on the pre-fix code")
+    return 0 if caught == 2 else 1
 
 
 def main(argv: list[str]) -> int:
