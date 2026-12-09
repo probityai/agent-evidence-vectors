@@ -133,7 +133,7 @@ jobs:
           python3 scripts/changed-cases.py semver --version "${GITHUB_REF_NAME#v}" --to "${GITHUB_SHA:?}"
 
       - name: sync toolchain
-        run: uv sync --extra dev
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --extra dev
 
       # The offline half, and the half that decides the run: the digest list is
       # what the corpora on disk produce, the published key is the shape the
@@ -372,7 +372,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/hf-venv"
-          "$RUNNER_TEMP/hf-venv/bin/python" -m pip install --quiet --require-hashes --only-binary :all: \
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" "$RUNNER_TEMP/hf-venv/bin/python" -m pip install --quiet --require-hashes --only-binary :all: \
             -r scripts/hf-publish-requirements.txt
           echo "$RUNNER_TEMP/hf-venv/bin" >> "$GITHUB_PATH"
       # Built and checked before anything is published, so a dataset that cannot

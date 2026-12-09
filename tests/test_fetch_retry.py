@@ -33,9 +33,7 @@ def run(
     counter.write_text("0")
     fake = tmp_path / "fetch.sh"
     fake.write_text(
-        "#!/bin/sh\n"
-        f'n=$(cat "{counter}"); n=$((n + 1)); echo $n > "{counter}"\n'
-        f"{body}\n"
+        f'#!/bin/sh\nn=$(cat "{counter}"); n=$((n + 1)); echo $n > "{counter}"\n{body}\n'
     )
     fake.chmod(0o755)
     env = dict(os.environ)
@@ -131,9 +129,9 @@ def test_no_command_is_a_usage_error() -> None:
 
 
 RUNNERS = re.compile(
-    r"fetch-retry(?:\.sh)?\"?\s+(?:\S+\s+)*?"
-    r"(pytest|go test|cargo test|npm test|npm run test|vitest|jest|mvn test|gradle test"
-    r"|driver\.py)\b"
+    r"fetch-retry(?:\.sh)?\"?[ \t]+(?:\S+=\S+[ \t]+)*"
+    r"(?:\S*/)?(?:pytest|go test|cargo test|npm test|npm run test|vitest|jest|mvn test"
+    r"|gradle test|\S+ -m pytest|python3? \S*driver\.py)\b"
 )
 
 

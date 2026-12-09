@@ -36,7 +36,7 @@ jobs:
       # this file would be free to drift from the one the checker reads, and the
       # site would then be built by a renderer nothing had type-checked against.
       - name: sync the toolchain
-        run: uv sync --extra dev
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --extra dev
       - name: check page routes and links
         run: uv run --extra dev python -m pytest -q scripts/test_site_navigation.py
       # pages/ holds the identifier pages imported from agent-evidence, which
