@@ -1,6 +1,6 @@
 suite: x402-identity-wg-use-cases/v1
-members: 27
+members: 29
   accepted: 4
-  indeterminate: 6
+  indeterminate: 8
   rejected: 17
 verdict: every member behaves as MANIFEST.json declares

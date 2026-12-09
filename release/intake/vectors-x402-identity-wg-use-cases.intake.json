@@ -2,11 +2,11 @@
   "aggregate": {
     "counts": {
       "accepted": 4,
-      "indeterminate": 6,
+      "indeterminate": 8,
       "rejected": 17
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 27
+    "total": 29
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -18,7 +18,7 @@
     "routine": "corpus_digest in corpora/vectors-x402-identity-wg-use-cases/gen_vectors.py",
     "routine-file": "corpora/vectors-x402-identity-wg-use-cases/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "14a44ea96851fc10640b2cd297f3f54a87d84b45305f25ccfd8c6f2e4982e59b",
+    "sha256": "8b02bd57ace9f11cbf02e84f7a8d3addd9abb4e2429bc884de8fac4c7293a7e4",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -30,7 +30,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -39,21 +39,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "swapped-in": "d3b13f5d69220b567812ae305cbd9e6d693e733748c7acd8e8231be95c543156",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-x402-identity-wg-use-cases/CHANGES.md",
       "serialization": "bytes",
-      "sha256": "389b4cb0fe76ea6e918beded0b0565a873683f2bd63293308b4905b9f594dcbc"
+      "sha256": "cc0c6bf4ade8f001381eb86f67d96bcb2090b821a374d9e406726f9a013bde91"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -62,21 +62,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "swapped-in": "c89df9ddffa5e9a2fffa9a419723692a14bb1ad593ffbc9180eb7fd6710b1cd2",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-x402-identity-wg-use-cases/INDEX.md",
       "serialization": "bytes",
-      "sha256": "aa82b301d166d911209755c4dbd494eb183c3efe6ea0802292cf09404587dc15"
+      "sha256": "d117184cb0041aeacfeded45fa1aa2cf764b1f1f2717787023f92c9f30b8d580"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -85,21 +85,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "swapped-in": "324d43e88271e8caf59d45f8bc75835d289594a735b561af6597dfbb4e463bdd",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-x402-identity-wg-use-cases/README.md",
       "serialization": "bytes",
-      "sha256": "e1e4d40c781ac1ee6e15009c3a8869d3cd88c2964fbcae24b2fd7ffaf32a6f9f"
+      "sha256": "d21ea447bf97342bfa03c3d33785219bc33edd5afb8fb2db4792b719b604649c"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -108,7 +108,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "swapped-in": "ab7752248608d40429575e67b8ce0bc36b884e38d28eb0f8398258ceada0ca9c",
         "test": "swap-and-re-pin"
@@ -122,7 +122,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -131,21 +131,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "swapped-in": "252e4623c231e699f40c9de2aef4dce1f789d711dcf8ac141e3f74a3d6e118d8",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-x402-identity-wg-use-cases/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "5eff2575b24f5c97f4f6fa7bf35c2a5382e76451c071944145a1770885513f74"
+      "sha256": "615ffd2d0a0ccdaac82cb5fda31bfd4cf5099812659e057a6ac5997abc241815"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -154,7 +154,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "swapped-in": "05d7fc83358506edb3e299184abd1f460b8a1d1157ee8e09355a314391f8561b",
         "test": "swap-and-re-pin"
@@ -168,7 +168,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -177,14 +177,60 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "swapped-in": "ac7bd0cad5f156690bbd71e848caad4f9bb37e78c9b35c4c5e4e76ef1b931b31",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-x402-identity-wg-use-cases/perturbations.py",
+      "serialization": "bytes",
+      "sha256": "c10076005da3754c3638e805e1d47f22aeef8b1c015d1ad2733fdf0a65f5b84c"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "swapped-in": "e6bb897b086ab166ff6578ac55222d2d07635082b4ae42ea957e55b3caef1d0d",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-x402-identity-wg-use-cases/tests/perturbations.json",
+      "serialization": "bytes",
+      "sha256": "8bb4ff983e677edd8fe933ade21657b2e9aa928d5a4df11129b0c39304dfea54"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
         },
         "swapped-in": "89f59a084f9102e433897cab1036dd376dbeeffe9199c4cfb1860cadebdff02c",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-x402-identity-wg-use-cases/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "a962671ff5cb635cfe221c6220e518118ffdde1e9f28ba23197a05166efaf0e4"
+      "sha256": "63bc4f2df0aa68899ed4e7486f4f42531b0b2a55bae74f53503c67452a468549"
     }
   ],
   "boundary": {
@@ -199,7 +245,7 @@
     "root": "corpora/vectors-x402-identity-wg-use-cases"
   },
   "byte-identity": {
-    "pins": 53,
+    "pins": 57,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -378,7 +424,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "d62d7c165bf481953b347ecec1b4b4508900953706a21b1bab209199464fdac0"
+      "sha256": "f40929a800c3aa4ef7b4bacc1531890ed4a54beefefbba48712082ac21660514"
     },
     "runtime": {
       "name": "go",
@@ -671,6 +717,14 @@
       "state": "pass"
     },
     {
+      "check": "order-employment-record-absent",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
       "check": "order-key-history-absent",
       "native": {
         "reasons": [],
@@ -727,6 +781,14 @@
       "state": "pass"
     },
     {
+      "check": "demonstration-claim-time-absent",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
       "check": "demonstration-issuer-signed-only",
       "native": {
         "reasons": [],
@@ -753,7 +815,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "4990e2bf0c4ddacb9bc9c12aeb5f83ba757e855fdcb9ae95188495a649e3c967"
+    "sha256": "3965179a23b7c3bc2592d3ba5059909ae63fd7d2036dfa87540102a4e27bcde5"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -780,6 +842,7 @@
       "order-agent-scope-exceeds-person",
       "order-bytes-differ-from-approval",
       "order-signing-key-expired-before-signing",
+      "order-employment-record-absent",
       "order-key-history-absent",
       "order-link-verification-absent",
       "demonstration-independent-and-complete",
@@ -787,12 +850,13 @@
       "demonstration-completeness-by-counterparty",
       "demonstration-binding-unmarked",
       "demonstration-state-read-after-transaction",
+      "demonstration-claim-time-absent",
       "demonstration-issuer-signed-only",
       "demonstration-completeness-uncommitted",
       "demonstration-legal-identity-key-only"
     ],
     "path": "corpora/vectors-x402-identity-wg-use-cases/MANIFEST.json",
-    "sha256": "3ebda99a6e2a8be5d948382ad440eee6755af8efbe614d76de787de2fc0ac69c"
+    "sha256": "0ae23e59390e81272c47bdf4746d88f713af5b21c50c5bb0863a716a05143035"
   },
   "members": [
     {
@@ -938,7 +1002,7 @@
       "files": [
         {
           "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-chain-names-no-business/authority.json",
-          "sha256": "f91520df13d3c42fea571f7e58b81ed330b0fd61c318c4eb393715f20aaecc20"
+          "sha256": "b11833f01da62d5fe8c7def3ce2268a144c6add7e5bd4aa390ed12cf6d6cc1b7"
         },
         {
           "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-chain-names-no-business/case.json",
@@ -955,7 +1019,7 @@
       "files": [
         {
           "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-grant-expired-before-transaction/authority.json",
-          "sha256": "bc196271cc0e77f8680135d99ad27526322d3860b218cd1d78d2e771f929f89b"
+          "sha256": "cec54955252ffca42c85b2c661bb5146719bbbf3ebce90bfd71e9329a460ea75"
         },
         {
           "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-grant-expired-before-transaction/case.json",
@@ -972,7 +1036,7 @@
       "files": [
         {
           "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-status-evidence-stale/authority.json",
-          "sha256": "2e0d41320ef9a0735ddf31b14d24b50e035e058d9459ac9e13e998e1be4c6261"
+          "sha256": "2db3d3ecab59a9da473e8cd41ba0f91c65980a83e460679e58a70b2c69c88149"
         },
         {
           "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-status-evidence-stale/case.json",
@@ -989,7 +1053,7 @@
       "files": [
         {
           "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-agent-scope-exceeds-person/authority.json",
-          "sha256": "3efb150a93994e14da5309968c27ff0ae86d1965f2ae76d42d1a38773d59ec30"
+          "sha256": "6a2f361a0c5ce7ab466585f7cc1e96765ed28f5c80912a101cba2742c27f2039"
         },
         {
           "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-agent-scope-exceeds-person/case.json",
@@ -1035,6 +1099,23 @@
         }
       ],
       "id": "order-signing-key-expired-before-signing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-employment-record-absent/authority.json",
+          "sha256": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-employment-record-absent/case.json",
+          "sha256": "b57daab1dd7295a793664414c79452b98c29817c4e6ab02e717ff61e80618ec7"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-employment-record-absent/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-employment-record-absent"
     },
     {
       "files": [
@@ -1118,6 +1199,15 @@
     {
       "files": [
         {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/demonstration-claim-time-absent/case.json",
+          "sha256": "01a038b318fcc4386629a406409a5abbbee2fcfb94842d246193cdc25219d850"
+        }
+      ],
+      "id": "demonstration-claim-time-absent"
+    },
+    {
+      "files": [
+        {
           "path": "corpora/vectors-x402-identity-wg-use-cases/cases/demonstration-issuer-signed-only/case.json",
           "sha256": "9f9a0dcd4d2a95f09779dac62fea0d49a27a19bf381a24a231fe3fd4dad6767d"
         }
@@ -1159,7 +1249,7 @@
       "reference": {
         "path": "release/intake/native/vectors-x402-identity-wg-use-cases.json",
         "serialization": "bytes",
-        "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+        "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
       }
     },
     {
@@ -1168,7 +1258,7 @@
       "reference": {
         "path": "release/intake/native/vectors-x402-identity-wg-use-cases.txt",
         "serialization": "bytes",
-        "sha256": "3cabdd19bc0985cd7cf5f2fa21b3e5f68c91e2f783be498e3d744624c95d7e47"
+        "sha256": "a9e12d3744c1dfe6b7b9b5636859e85f1a2c45e13b69faaa49e6de8a071d0f92"
       }
     },
     {
@@ -1330,11 +1420,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+        "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
       },
       {
         "process": "run-2",
-        "sha256": "4c192a5969754f06845862bd5dc0fad24ddedb01520a4c5acd0bdf17bd732a5a"
+        "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
       }
     ],
     "seed": null,
@@ -1348,7 +1438,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 27 pinned members of x402-identity-wg-use-cases/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 29 pinned members of x402-identity-wg-use-cases/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -1359,7 +1449,7 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 27,
+    "matched": 29,
     "require": "at-least-one",
     "selected": [
       "pair-one-attestation",
@@ -1379,6 +1469,7 @@
       "order-agent-scope-exceeds-person",
       "order-bytes-differ-from-approval",
       "order-signing-key-expired-before-signing",
+      "order-employment-record-absent",
       "order-key-history-absent",
       "order-link-verification-absent",
       "demonstration-independent-and-complete",
@@ -1386,6 +1477,7 @@
       "demonstration-completeness-by-counterparty",
       "demonstration-binding-unmarked",
       "demonstration-state-read-after-transaction",
+      "demonstration-claim-time-absent",
       "demonstration-issuer-signed-only",
       "demonstration-completeness-uncommitted",
       "demonstration-legal-identity-key-only"
