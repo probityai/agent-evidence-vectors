@@ -245,7 +245,9 @@ def run_order_cases(label: str, base: tuple[str, ...]) -> list[str]:
     for what, line, today, named, want_code, want_text in order_cases():
         code, out = listed_before_naming(line, today=today, named=named, base=base)
         if code != want_code or want_text not in out:
-            failures.append(f"{label}: {what}: exit {code}, wanted {want_code} and {want_text!r}:\n{out}")
+            failures.append(
+                f"{label}: {what}: exit {code}, wanted {want_code} and {want_text!r}:\n{out}"
+            )
         else:
             print(f"PASS {label}: {what}")
     return failures
