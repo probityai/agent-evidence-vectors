@@ -286,7 +286,7 @@ def read_source(rel: str) -> str:
 
 
 def corpus_files(rel_dir: str, suffix: str) -> set[str]:
-    """Names of the ``suffix`` files held directly in ``rel_dir``, on disk or left off it by sparsity.
+    """Names of the ``suffix`` files held directly in ``rel_dir``, on disk or off it by sparsity.
 
     A tracked file missing from disk is one of two things. A sparse checkout
     left it off on purpose, which git marks with the skip-worktree bit, and it
