@@ -126,11 +126,8 @@ _sidecar = scan.Sidecar()
 
 
 def refused(line: str) -> bool:
-    """Whether the scanner would report this as an added line."""
-    scanned = scan.permit("+" + line)
-    if any(rule.search(scanned) for _, rule in scan.RULES):
-        return True
-    return bool(_sidecar.labels(scanned[1:]))
+    """Whether the scanner would report this as an added line, read by its own functions."""
+    return bool(scan.rule_labels("+" + line, scan.RULES) or _sidecar.labels(line))
 
 
 PERMITTED = (
@@ -228,16 +225,17 @@ def _pattern_cases() -> tuple[int, list[str]]:
     """
     bad: list[str] = []
     ran = 0
-    names = [*REFUSED, HISTORY_REFUSED[-1]]
+    names = [*REFUSED, *(row for row in HISTORY_REFUSED if THIRD_PRODUCT in row[1])]
+    identity = (("first-party product name", scan.IDENTITY),)
     for what, line in names:
         ran += 1
-        if scan.IDENTITY.search(scan.permit(line)):
+        if scan.rule_labels(line, identity):
             print(f"ok   refused    {what} (history scanner's own list)")
         else:
             bad.append(f"{what} (history scanner's own list): PASSED, the list lost a word")
     for what, line in PERMITTED:
         ran += 1
-        if scan.IDENTITY.search(scan.permit(line)):
+        if scan.rule_labels(line, identity):
             bad.append(
                 f"{what} (history scanner's own list): refused, but this shape is not a finding"
             )

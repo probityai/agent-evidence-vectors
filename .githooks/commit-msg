@@ -597,18 +597,24 @@ def parse_permitted_paths(text: str, origin: str) -> list[re.Pattern[str]]:
     return permits
 
 
-def permit(text: str, permits: list[re.Pattern[str]]) -> str:
-    """Blank every permitted owner-qualified path, preserving every offset.
+def permitted_spans(text: str, permits: list[re.Pattern[str]]) -> list[tuple[int, int]]:
+    """The (start, end) of every permit match in `text`, one span per match.
 
-    The filler is the same length as what it replaces, so a hash window that
-    starts inside the masked span can no longer match a rule, while a second
-    mention on the same line that is NOT owner-qualified still reaches every
-    rule unchanged. That asymmetry is the whole permit: the path passes, the
-    bare name does not.
+    The rules read the message as written, and a permit drops a hit only when ONE
+    of these spans covers all of it. Blanking the spans before the rules ran, as
+    this hook once did, changed the text beside them: a forbidden name glued to a
+    permitted one lost the part inside the span and the rest matched nothing. So a
+    permitted path passes, the bare name does not, and neither does a name that
+    starts left of a permitted span or runs on past its end.
     """
-    for pattern in permits:
-        text = pattern.sub(lambda match: "." * len(match.group(0)), text)
-    return text
+    return [
+        match.span() for pattern in permits for match in pattern.finditer(text)
+        if match.end() > match.start()
+    ]
+
+
+def covered(start: int, end: int, spans: list[tuple[int, int]]) -> bool:
+    return any(low <= start and end <= high for low, high in spans)
 
 
 def forbidden_word_errors(
@@ -617,6 +623,7 @@ def forbidden_word_errors(
     nocase_lengths: list[int],
     cased_lengths: list[int],
     table: dict[str, str],
+    permits: list[re.Pattern[str]] | None = None,
 ) -> list[str]:
     """Report every forbidden word occurring anywhere in `text`.
 
@@ -635,12 +642,15 @@ def forbidden_word_errors(
     errors: list[str] = []
     seen: set[str] = set()
     for haystack, lengths in ((text.lower(), nocase_lengths), (text, cased_lengths)):
+        # Taken on the string the windows slide over: lowering can change a length.
+        spans = permitted_spans(haystack, permits or [])
         for width in lengths:
             for start in range(0, len(haystack) - width + 1):
                 window = haystack[start : start + width]
                 digest = hashlib.sha256((salt + window).encode("utf-8")).hexdigest()
                 label = table.get(digest)
-                if label is not None and digest not in seen:
+                if (label is not None and digest not in seen
+                        and not covered(start, start + width, spans)):
                     seen.add(digest)
                     errors.append(
                         f"forbidden {label} (word withheld; see the sidecar)"
@@ -684,20 +694,45 @@ def strip_noise(message: str, verbatim: bool = False) -> list[str]:
     return lines
 
 
-def rule_errors(
-    patterns: list[tuple[re.Pattern[str], str]], text: str
-) -> list[str]:
-    """Every hit of every pattern in `text`, reported with what matched.
+def uncovered_matches(
+    pattern: re.Pattern[str], text: str, spans: list[tuple[int, int]]
+) -> list[re.Match[str]]:
+    """Every match of `pattern` in `text` that no single permitted span covers.
 
-    Split out of `lint` because the two rule families are now handed DIFFERENT
-    text -- the hygiene rules read the message as written, the configured rules
-    read it with permitted paths masked -- and inlining both loops put a
-    branch-heavy function further over the ceiling for no reading benefit.
+    With no covered match this is exactly `finditer`. After a covered match the
+    search restarts one character later, so a match overlapping it is still found.
     """
+    found: list[re.Match[str]] = []
+    position = 0
+    while position <= len(text):
+        match = pattern.search(text, position)
+        if match is None:
+            break
+        if covered(match.start(), match.end(), spans):
+            position = match.start() + 1
+            continue
+        found.append(match)
+        position = match.end() if match.end() > match.start() else match.start() + 1
+    return found
+
+
+def rule_errors(
+    patterns: list[tuple[re.Pattern[str], str]],
+    text: str,
+    permits: list[re.Pattern[str]] | None = None,
+) -> list[str]:
+    """Every hit of every pattern in `text` outside the permits, reported with what matched.
+
+    Split out of `lint` because the two rule families are handed DIFFERENT permits
+    -- the hygiene rules read the message with none, the configured rules with the
+    permitted paths -- and inlining both loops put a branch-heavy function further
+    over the ceiling for no reading benefit.
+    """
+    spans = permitted_spans(text, permits or [])
     return [
         f"forbidden {label}: {match.group(0).strip()!r}"
         for pattern, label in patterns
-        for match in pattern.finditer(text)
+        for match in uncovered_matches(pattern, text, spans)
     ]
 
 
@@ -751,18 +786,17 @@ def lint(
             )
 
     full = "\n".join(lines)
-    # The permit masks owner-qualified repository paths, and it is applied to the
+    # The permit covers owner-qualified repository paths, and it is applied to the
     # two DATA-DRIVEN rule surfaces only. Those are the surfaces a repository
     # uses to refuse its own names, so they are the surfaces a repository needs a
     # way to name its own URLs through. The jargon and attribution rules are
-    # about message hygiene and cannot fire on a path of this shape, so masking
-    # anything for them could only ever hide a real hit.
-    permitted = permit(full, permits or [])
+    # about message hygiene and cannot fire on a path of this shape, so a permit
+    # for them could only ever hide a real hit.
     errors.extend(rule_errors(JARGON_PATTERNS + ATTRIBUTION_PATTERNS, full))
-    errors.extend(rule_errors(extra or [], permitted))
+    errors.extend(rule_errors(extra or [], full, permits))
 
     salt, nocase, cased, table = forbidden or ("", [], [], {})
-    errors.extend(forbidden_word_errors(permitted, salt, nocase, cased, table))
+    errors.extend(forbidden_word_errors(full, salt, nocase, cased, table, permits))
 
     return errors
 
