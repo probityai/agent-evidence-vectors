@@ -40,7 +40,7 @@ _spec.loader.exec_module(gate)
 KEY = "-".join(("Co", "authored", "by"))
 ASSISTANT = "".join(chr(c) for c in (67, 108, 97, 117, 100, 101))
 VENDOR = "".join(chr(c) for c in (97, 110, 116, 104, 114, 111, 112, 105, 99))
-NOREPLY = "https://users.noreply.github.com"[8:]
+NOREPLY = ".".join(("users", "noreply", "github", "com"))
 PERSON = f"{KEY}: Alex Example <alex@example.invalid>"
 HUMAN_REAL_SHAPE = f"{KEY}: Sam Sample <12345678+samsample@{NOREPLY}>"
 DEPENDENCY_BOT = f"{KEY}: dependabot[bot] <49699333+dependabot[bot]@{NOREPLY}>"
@@ -73,8 +73,9 @@ def a_two_author_squash_passes_and_every_assistant_form_refuses() -> tuple[int, 
     passes = {
         "a person alone": message(PERSON),
         "a person in the shape GitHub writes": message(HUMAN_REAL_SHAPE),
-        "the squash of origin/main 15a6da055: a person and three bots":
-            message(PERSON, DEPENDENCY_BOT, PIN_BOT, WORKFLOW_BOT),
+        "the squash of origin/main 15a6da055: a person and three bots": message(
+            PERSON, DEPENDENCY_BOT, PIN_BOT, WORKFLOW_BOT
+        ),
         "the squash of origin/main ec9ff76cf: the workflow bot": message(WORKFLOW_BOT),
         "the dependency bot": message(DEPENDENCY_BOT),
         "the pin-refresh bot": message(PIN_BOT),
@@ -83,18 +84,23 @@ def a_two_author_squash_passes_and_every_assistant_form_refuses() -> tuple[int, 
         "an assistant as co-author": message(f"{KEY}: {ASSISTANT} <noreply@{VENDOR}.com>"),
         "an assistant beside a person": message(PERSON, f"{KEY}: {ASSISTANT} <x@example.invalid>"),
         "an assistant name inside a display name": message(
-            f"{KEY}: Alex {ASSISTANT} Example <alex@example.invalid>"),
+            f"{KEY}: Alex {ASSISTANT} Example <alex@example.invalid>"
+        ),
         "an assistant name inside an address": message(
-            f"{KEY}: Alex Example <{ASSISTANT.lower()}@example.invalid>"),
+            f"{KEY}: Alex Example <{ASSISTANT.lower()}@example.invalid>"
+        ),
         "a vendor name in an address": message(f"{KEY}: Alex Example <alex@{VENDOR}.com>"),
         "a lookalike bot": message(f"{KEY}: dependab0t[bot] <49699333+dependab0t[bot]@{NOREPLY}>"),
         "the dependency bot with another address": message(
-            f"{KEY}: dependabot[bot] <someone@example.invalid>"),
+            f"{KEY}: dependabot[bot] <someone@example.invalid>"
+        ),
         "the workflow bot with another address": message(
-            f"{KEY}: github-actions[bot] <41898282+github-actions[bot]@example.invalid>"),
+            f"{KEY}: github-actions[bot] <41898282+github-actions[bot]@example.invalid>"
+        ),
         "a bot name without the bracket": message(f"{KEY}: dependabot bot <x@example.invalid>"),
         "a mark in the body beside a person trailer": message(
-            PERSON, body=f"reviewed by {ASSISTANT} before landing"),
+            PERSON, body=f"reviewed by {ASSISTANT} before landing"
+        ),
     }
     for what, text in passes.items():
         check(bad, f"passes   {what}", not marks(text))
@@ -131,11 +137,17 @@ def a_mark_in_a_co_author_line_is_refused_in_any_case_and_encoding() -> tuple[in
             check(bad, f"refuses  {what} in the {where}", marks(message(line)))
     for what, key in (("upper-case key", KEY.upper()), ("lower-case key", KEY.lower())):
         ran += 1
-        check(bad, f"refuses  {what} with an assistant", marks(
-            message(f"{key}: {ASSISTANT} <x@example.invalid>")))
+        check(
+            bad,
+            f"refuses  {what} with an assistant",
+            marks(message(f"{key}: {ASSISTANT} <x@example.invalid>")),
+        )
     ran += 1
-    check(bad, "passes   a person under the upper-case key",
-          not marks(message(f"{KEY.upper()}: Alex Example <alex@example.invalid>")))
+    check(
+        bad,
+        "passes   a person under the upper-case key",
+        not marks(message(f"{KEY.upper()}: Alex Example <alex@example.invalid>")),
+    )
     return ran, bad
 
 
@@ -178,7 +190,10 @@ def a_person_trailer_among_marked_trailers_clears_none_of_them() -> tuple[int, l
         "bots around an assistant": (DEPENDENCY_BOT, assistant, WORKFLOW_BOT),
         "person then a folded trailer": (PERSON, folded),
         "an allowed line cannot join words across a removed line": (
-            f"{ASSISTANT[:3]}", PERSON, f"{ASSISTANT[3:]}"),
+            f"{ASSISTANT[:3]}",
+            PERSON,
+            f"{ASSISTANT[3:]}",
+        ),
     }
     for what, trailers in orders.items():
         text = message(*trailers)
@@ -204,9 +219,14 @@ def _tree(raw: str) -> Path:
 
 
 def git(repo: Path, *args: str) -> str:
-    done = subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True,
-                          env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull,
-                               "GIT_CONFIG_SYSTEM": os.devnull})
+    done = subprocess.run(
+        ["git", *args],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull},
+    )
     return done.stdout.strip()
 
 
@@ -218,17 +238,32 @@ def commit(repo: Path, name: str, text: str, message_text: str) -> str:
     return git(repo, "rev-parse", "HEAD")
 
 
-def run_gate(tree: Path, *args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
-    base = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
-            "PR_BASE": "", "PR_BASE_REF": "", "PUSH_BEFORE": "", "DEFAULT_BRANCH": "main"}
+def run_gate(
+    tree: Path, *args: str, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
+    base = {
+        **os.environ,
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_SYSTEM": os.devnull,
+        "PR_BASE": "",
+        "PR_BASE_REF": "",
+        "PUSH_BEFORE": "",
+        "DEFAULT_BRANCH": "main",
+    }
     return subprocess.run(
         [sys.executable, str(tree / "packages" / "admission" / "scripts" / GATE_PATH.name), *args],
-        cwd=tree / "packages" / "admission", env={**base, **(env or {})}, capture_output=True,
-        text=True, check=False, timeout=300)
+        cwd=tree / "packages" / "admission",
+        env={**base, **(env or {})},
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=300,
+    )
 
 
-def range_mode_reads_only_the_commits_the_change_lands_and_full_mode_reads_all(
-) -> tuple[int, list[str]]:
+def range_mode_reads_only_the_commits_the_change_lands_and_full_mode_reads_all() -> tuple[
+    int, list[str]
+]:
     """A mark on an unrelated branch is not read by range mode and is read by full mode."""
     bad: list[str] = []
     marked = f"chore: sign\n\n{KEY}: {ASSISTANT} <noreply@{VENDOR}.com>\n"
@@ -242,16 +277,28 @@ def range_mode_reads_only_the_commits_the_change_lands_and_full_mode_reads_all(
         env = {"PUSH_BEFORE": base}
         ranged = run_gate(tree, "--history", env=env)
         full = run_gate(tree, "--history", "--full", env=env)
-        check(bad, f"range mode passes with a mark on another branch (exit {ranged.returncode})",
-              ranged.returncode == 0)
-        check(bad, f"full mode reads every ref and refuses it (exit {full.returncode})",
-              full.returncode == 1)
+        check(
+            bad,
+            f"range mode passes with a mark on another branch (exit {ranged.returncode})",
+            ranged.returncode == 0,
+        )
+        check(
+            bad,
+            f"full mode reads every ref and refuses it (exit {full.returncode})",
+            full.returncode == 1,
+        )
         commit(tree, "d.txt", "again\n", marked)
         landed = run_gate(tree, "--history", env=env)
-        check(bad, f"range mode refuses a mark in a commit the change lands (exit {landed.returncode})",
-              landed.returncode == 1)
-        check(bad, "range mode names the number of commits it read",
-              re.search(r"\b\d+ commit", ranged.stdout + landed.stdout) is not None)
+        check(
+            bad,
+            f"range mode refuses a mark in a commit the change lands (exit {landed.returncode})",
+            landed.returncode == 1,
+        )
+        check(
+            bad,
+            "range mode names the number of commits it read",
+            re.search(r"\b\d+ commit", ranged.stdout + landed.stdout) is not None,
+        )
     return 4, bad
 
 
@@ -284,13 +331,22 @@ def the_weekly_workflow_runs_the_full_mark_check() -> tuple[int, list[str]]:
     weekly = (workflows / "package-admission-history.yml").read_text(encoding="utf-8")
     hygiene = (workflows / "package-admission.yml").read_text(encoding="utf-8")
     call = re.compile(r"docs-style-gate\.py\s+--history(?P<rest>[^\n]*)")
-    check(bad, "the weekly workflow runs --history --full",
-          any("--full" in m.group("rest") for m in call.finditer(weekly)))
+    check(
+        bad,
+        "the weekly workflow runs --history --full",
+        any("--full" in m.group("rest") for m in call.finditer(weekly)),
+    )
     ranged = [m.group("rest") for m in call.finditer(hygiene)]
-    check(bad, "the hygiene job runs --history and never --full",
-          bool(ranged) and not any("--full" in rest for rest in ranged))
-    check(bad, "the weekly workflow still runs the identity audit of the root",
-          "history-identity-audit.py" in weekly)
+    check(
+        bad,
+        "the hygiene job runs --history and never --full",
+        bool(ranged) and not any("--full" in rest for rest in ranged),
+    )
+    check(
+        bad,
+        "the weekly workflow still runs the identity audit of the root",
+        "history-identity-audit.py" in weekly,
+    )
     return 3, bad
 
 

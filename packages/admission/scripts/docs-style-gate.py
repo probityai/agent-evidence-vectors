@@ -57,7 +57,8 @@ HERE = Path(__file__).resolve().parent.parent
 # attribution trailers, the phrases a generated document announces itself with,
 # and the internal names the derivation removed. Add one with:
 #
-#   python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.argv[1].encode()).hexdigest())' '<the run>'
+#   python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.argv[1].encode())
+#   .hexdigest())' '<the run>'
 #
 # and never commit the run itself, here or in a message.
 # The organization word is permitted, as the identity scanner specifies. The
@@ -207,8 +208,8 @@ def tracked_files() -> list[str]:
 # A client product that the allowlist generator writes managed settings for is named
 # in prose, in its identifier and in a generated path. The name is spelled from
 # character codes, as the self-test does, so this file does not carry it. Only the
-# two-word product name, its identifier forms and its documentation host are permitted: the bare word still
-# refuses, and so does every use in a commit message, which is never stripped.
+# two-word product name, its identifier forms and its documentation host are permitted: the
+# bare word still refuses, and so does every use in a commit message, which is never stripped.
 CLIENT_PRODUCT_RE = re.compile(
     "".join(chr(c) for c in (99, 108, 97, 117, 100, 101))
     + r"[\s_-]+"
@@ -282,7 +283,9 @@ CO_AUTHOR_LINE = re.compile(
 BOT_WORD = re.compile(r"(?i)\[bot\]|\bbot\b")
 BOT_ACCOUNTS = {
     "dependabot[bot]": re.compile(r"49699333\+dependabot\[bot\]@users\.noreply\.github\.com"),
-    "github-actions[bot]": re.compile(r"41898282\+github-actions\[bot\]@users\.noreply\.github\.com"),
+    "github-actions[bot]": re.compile(
+        r"41898282\+github-actions\[bot\]@users\.noreply\.github\.com"
+    ),
     "probityai-pin-refresh[bot]": re.compile(
         r"[0-9]+\+probityai-pin-refresh\[bot\]@users\.noreply\.github\.com"
     ),
@@ -556,7 +559,7 @@ def check_history_in(full: bool) -> int:
             cannot("a commit record did not split into message and identities")
         read += 1
         if message_marks(parts[1]) or marks_in(f"{parts[2]}\n{parts[3]}"):
-            print(f"commit {parts[0][:12]}: a commit message or an identity carries an authorship mark")
+            print(f"commit {parts[0][:12]}: a message or an identity carries an authorship mark")
             failures += 1
     print(f"docs-style-gate: {'full' if full else 'range'} mode read {read} of {reached} commit(s) "
           f"that touch this package")
@@ -575,7 +578,8 @@ def selftest() -> int:
     probe = "".join(chr(c) for c in (99, 108, 97, 117, 100, 101))
     if not marks_in(f"reviewed by {probe} before landing"):
         cannot("the mark table did not fire on its own positive control")
-    if marks_in(CLIENT_PRODUCT_RE.sub(" ", f"managed settings for {probe} code and {probe}-code/x")):
+    prose = f"managed settings for {probe} code and {probe}-code/x"
+    if marks_in(CLIENT_PRODUCT_RE.sub(" ", prose)):
         cannot("the client product name was refused in prose")
     if not marks_in(CLIENT_PRODUCT_RE.sub(" ", f"written by {probe} alone")):
         cannot("the bare mark was permitted by the client product rule")
@@ -584,8 +588,12 @@ def selftest() -> int:
     # The published organization and package names are not authorship marks.
     # Match the identity scanner's website rule instead of refusing its bare
     # organization word inside a source contract or an installed namespace.
-    for published in ("Probity", "probityai/agent-evidence-vectors",
-                      "probity_policy_vocabulary_reader", "probity_policy_vocabulary_reader/cli.py"):
+    for published in (
+        "Probity",
+        "probityai/agent-evidence-vectors",
+        "probity_policy_vocabulary_reader",
+        "probity_policy_vocabulary_reader/cli.py",
+    ):
         if marks_in(published):
             cannot("the mark table refused a published organization or package name")
     # Both website spellings and both private products stay refused. The
@@ -651,7 +659,7 @@ def selftest() -> int:
                   f"{bot} {assistant}"):
         if not message_marks(f"chore: x\n\n{bot}\n{person}\n{other}\n"):
             cannot("the co-author rule passed a line that is not an allowed whole clean line")
-    print("selftest: the mark table, the word table, the heading rule and the trailer rule all fire")
+    print("selftest: the mark table, the word table, the heading and trailer rules all fire")
     return 0
 
 

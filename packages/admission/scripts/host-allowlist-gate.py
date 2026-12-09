@@ -288,14 +288,16 @@ def main(argv: list[str]) -> int:
         read_names.add(name)
         for lineno, line in enumerate(text.splitlines(), start=1):
             stripped = NOT_A_HOST.sub(" ", line)
-            hosts = {m.group(1).replace("\\", "").split(":")[0].lower() for m in URL_RE.finditer(line)}
+            hosts = {
+                m.group(1).replace("\\", "").split(":")[0].lower() for m in URL_RE.finditer(line)
+            }
             hosts |= {m.group(1).lower() for m in BARE_HOST_RE.finditer(stripped)}
             hosts |= {m.group("host").lower() for m in SSH_REMOTE_RE.finditer(line)}
             marked = MARKER in line
             if marked:
                 marked_lines[name] += 1
                 if name != MARKER_FILE:
-                    problems.append(f"{name}:{lineno}: the marker is honoured in {MARKER_FILE} only")
+                    problems.append(f"{name}:{lineno}: the marker counts in {MARKER_FILE} only")
             for host in hosts:
                 seen[host] += 1
                 if host in ALLOWED_HOSTS:
@@ -328,7 +330,9 @@ def main(argv: list[str]) -> int:
         print(f"host-allowlist-gate: per-line marker: {honoured} marked line(s) in {MARKER_FILE} "
               f"(pinned: {MARKER_COUNT})")
         if honoured != MARKER_COUNT:
-            problems.append(f"{MARKER_FILE}: {honoured} marked line(s), the pinned count is {MARKER_COUNT}")
+            problems.append(
+                f"{MARKER_FILE}: {honoured} marked line(s), the pinned count is {MARKER_COUNT}"
+            )
 
     if args.list:
         for host, count in sorted(seen.items(), key=lambda kv: (-kv[1], kv[0])):

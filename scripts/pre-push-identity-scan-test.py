@@ -978,7 +978,9 @@ def _scanners() -> list[Path]:
 
 
 def _label(scanner: Path) -> str:
-    return "root scanner" if scanner == SCANNER else f"copy under {scanner.relative_to(TOP).parts[1]}"
+    if scanner == SCANNER:
+        return "root scanner"
+    return f"copy under {scanner.relative_to(TOP).parts[1]}"
 
 
 def _git_out(repo: Path, *args: str) -> str:
@@ -1032,7 +1034,8 @@ def _expect(bad: list[str], scanner: Path, what: str, done: subprocess.Completed
     if done.returncode == wanted:
         print(f"ok   attack     {where}")
     else:
-        bad.append(f"{where}: exit {done.returncode}, expected {wanted}: {done.stderr.strip()[-200:]}")
+        tail = done.stderr.strip()[-200:]
+        bad.append(f"{where}: exit {done.returncode}, expected {wanted}: {tail}")
 
 
 def _forms(text: str) -> list[tuple[str, str]]:
@@ -1063,7 +1066,11 @@ def encoded_identity_forms_are_each_refused_by_the_one_scanner() -> tuple[int, l
             for where, files, message in (
                 ("an added line", {"fixture.json": json.dumps({"note": form}) + "\n"},
                  "add a fixture"),
-                ("a commit message", {"fixture.txt": "harmless\n"}, f"add a fixture\n\nnote: {form}"),
+                (
+                    "a commit message",
+                    {"fixture.txt": "harmless\n"},
+                    f"add a fixture\n\nnote: {form}",
+                ),
             ):
                 ran += 1
                 _expect(bad, scanner, f"{name} in {where}", _one_commit(scanner, files, message), 1)
@@ -1222,6 +1229,7 @@ def a_missing_or_malformed_sidecar_exits_two() -> tuple[int, list[str]]:
     real = words.read_text(encoding="utf-8")
     digest = next(line for line in real.splitlines() if line and not line.startswith("#"))
     decoder_text = DECODER.read_text(encoding="utf-8")
+    raising = "\n\ndef views(*args, **kwargs):\n    raise RuntimeError('x')\n"
     breakages: dict[str, Callable[[Path], None]] = {
         "the word sidecar is missing": lambda tree: (tree / ".githooks" / words.name).unlink(),
         "the word sidecar is empty": lambda tree: (tree / ".githooks" / words.name).write_text(""),
@@ -1239,8 +1247,9 @@ def a_missing_or_malformed_sidecar_exits_two() -> tuple[int, list[str]]:
         "a permit pattern does not compile": lambda tree: (tree / ".githooks" / permits.name
             ).write_text("61\t(\n"),
         "the decoder file is missing": lambda tree: (tree / "scripts" / "_decoding.py").unlink(),
-        "the decoder raises when it is called": lambda tree: (tree / "scripts" / "_decoding.py"
-            ).write_text(decoder_text + "\n\ndef views(*args, **kwargs):\n    raise RuntimeError('x')\n"),
+        "the decoder raises when it is called": lambda tree: (
+            tree / "scripts" / "_decoding.py"
+        ).write_text(decoder_text + raising),
     }
     for what, break_it in breakages.items():
         with tempfile.TemporaryDirectory() as raw:
@@ -1288,8 +1297,8 @@ def _workflow_references(text: str) -> list[tuple[str, str]]:
         head, _, body = job.partition("steps:")
         job_default = re.search(r"working-directory:\s*(\S+)", head)
         default = (job_default or file_default).group(1) if (job_default or file_default) else "."
-        for step in re.split(r"(?m)^\s*- (?=(?:name|uses|run|id|if|env|with|shell|working-directory):)",
-                             body):
+        step_start = r"(?m)^\s*- (?=(?:name|uses|run|id|if|env|with|shell|working-directory):)"
+        for step in re.split(step_start, body):
             own = re.search(r"(?m)^\s*(?:- )?working-directory:\s*(\S+)", step)
             directory = own.group(1) if own else default
             for match in SCANNER_REFERENCE.finditer(step):
@@ -1298,7 +1307,7 @@ def _workflow_references(text: str) -> list[tuple[str, str]]:
 
 
 def no_package_holds_a_scanner_copy_and_no_workflow_runs_one() -> tuple[int, list[str]]:
-    """No file under packages/ shares a name with a root scanner, and every workflow reference resolves."""
+    """No file under packages/ shares a root scanner's name; every workflow reference resolves."""
     bad: list[str] = []
     ran = 1
     copies = [name for name in _tracked("packages/")
@@ -1315,11 +1324,17 @@ def no_package_holds_a_scanner_copy_and_no_workflow_runs_one() -> tuple[int, lis
             if target.startswith("packages/"):
                 bad.append(f"{workflow.name} runs {written} from {directory}, which is {target}")
             elif target not in tracked:
-                bad.append(f"{workflow.name} names {written} from {directory}: {target} is not a tracked file")
+                bad.append(
+                    f"{workflow.name} names {written} from {directory}: {target} is not tracked"
+                )
             else:
                 print(f"ok   one-owner  {workflow.name} runs {target}")
-    for name in ("pre-push-identity-scan.py", "pre-push-identity-scan-test.py", "forbidden-word-scan.py",
-                 "push-scan-range.py"):
+    for name in (
+        "pre-push-identity-scan.py",
+        "pre-push-identity-scan-test.py",
+        "forbidden-word-scan.py",
+        "push-scan-range.py",
+    ):
         ran += 1
         if _tracked(f"scripts/{name}") != [f"scripts/{name}"]:
             bad.append(f"the root owner scripts/{name} is not tracked")
@@ -1373,7 +1388,7 @@ def the_range_resolver_has_one_copy_and_a_pull_request_scans_what_it_adds_to_its
 
 
 def a_merge_named_like_an_import_hides_nothing() -> tuple[int, list[str]]:
-    """A side history merged under an import-style subject is scanned, and refused when it holds the host."""
+    """A side history merged under an import-style subject is scanned, and refused on a host."""
     bad: list[str] = []
     ran = 0
     subjects = (
@@ -1403,7 +1418,7 @@ def a_merge_named_like_an_import_hides_nothing() -> tuple[int, list[str]]:
 
 
 def the_window_memo_answers_only_the_line_and_table_it_was_built_for() -> tuple[int, list[str]]:
-    """Two tables in one process never share an answer, and a hit is printed at each place it occurs."""
+    """Two tables in one process never share an answer; a hit prints at each place it occurs."""
     bad: list[str] = []
     ran = 0
     salt = "memo-test-salt"
@@ -1422,7 +1437,9 @@ def the_window_memo_answers_only_the_line_and_table_it_was_built_for() -> tuple[
             shutil.copy(DECODER, tree / "scripts" / DECODER.name)
             shutil.copy(TOP / ".githooks" / "commit-msg.permitted-paths", tree / ".githooks")
             (tree / ".githooks" / "commit-msg.forbidden-words").write_text(body, encoding="utf-8")
-            spec = importlib.util.spec_from_file_location(f"memo_{name}", tree / "scripts" / SCANNER.name)
+            spec = importlib.util.spec_from_file_location(
+                f"memo_{name}", tree / "scripts" / SCANNER.name
+            )
             assert spec is not None and spec.loader is not None
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
@@ -1450,7 +1467,7 @@ def the_window_memo_answers_only_the_line_and_table_it_was_built_for() -> tuple[
         if done.returncode == 1 and len(printed) >= 2:
             print("ok   memo       the same line in two files is printed at both places")
         else:
-            bad.append(f"the same line in two files: exit {done.returncode}, {len(printed)} hit line(s)")
+            bad.append(f"the same line in two files: exit {done.returncode}, {len(printed)} hits")
     return ran, bad
 
 
@@ -1472,7 +1489,7 @@ def _sidecar_shape(path: Path) -> tuple[dict[str, list[int]], dict[str, int]]:
 
 def the_root_sidecar_covers_every_length_and_label_a_retired_table_declared(
 ) -> tuple[int, list[str]]:
-    """The root word table declares every length and as many entries per label as a retired table did."""
+    """The root word table declares every length and as many entries per label as a retired one."""
     bad: list[str] = []
     ran = 0
     root_lengths, root_labels = _sidecar_shape(TOP / ".githooks" / "commit-msg.forbidden-words")
@@ -1492,7 +1509,7 @@ def the_root_sidecar_covers_every_length_and_label_a_retired_table_declared(
                 bad.append(f"{retired.relative_to(TOP).parts[1]}: {count} entries labelled "
                            f"{label!r}, the root table holds {root_labels.get(label, 0)}")
             else:
-                print(f"ok   coverage   the root table holds {count} or more entries labelled {label!r}")
+                print(f"ok   coverage   the root table holds {count} or more entries of {label!r}")
     if ran == 0:
         print("ok   coverage   no retired word table remains to compare")
     return ran, bad
@@ -1504,13 +1521,32 @@ CENSUS_HEADER = ["case", "kind", "root", "vocabulary", "admission", "reason"]
 VERDICTS = {"pass", "refuse", "error"}
 
 
+def _census_row_findings(row: list[str], known: dict, used: set[str], bad: list[str]) -> int:
+    """One census row: 1 when a retired scanner refused what the root passed, else 0."""
+    case, _kind, root, vocabulary, admission, reason = row
+    if root == "error":
+        bad.append(f"{case}: the root scanner could not read it")
+    if "refuse" in (vocabulary, admission) and root != "refuse":
+        if reason not in known:
+            bad.append(
+                f"{case}: a retired scanner refused it, the root passed it, and "
+                f"{reason!r} is no reason in {CENSUS_REASONS.name}"
+            )
+        else:
+            used.add(reason)
+        return 1
+    if reason:
+        bad.append(f"{case}: carries reason {reason!r} though no retired scanner refused alone")
+    return 0
+
+
 def census_every_package_refusal_is_a_root_refusal_or_has_a_written_reason(
 ) -> tuple[int, list[str]]:
     """Every case a retired package scanner refused is refused by the root, or has a reason line."""
     bad: list[str] = []
     for needed in (CENSUS, CENSUS_REASONS):
         if not needed.is_file():
-            return 1, [f"{needed.name} is not committed, so the retired readers were never compared"]
+            return 1, [f"{needed.name} is not committed, so nothing was compared"]
     import csv
     import tomllib
 
@@ -1526,18 +1562,7 @@ def census_every_package_refusal_is_a_root_refusal_or_has_a_written_reason(
         if len(row) != len(CENSUS_HEADER) or not set(row[2:5]) <= VERDICTS:
             bad.append(f"census line {number} is not a row of verdicts: {row}")
             continue
-        case, _kind, root, vocabulary, admission, reason = row
-        if root == "error":
-            bad.append(f"{case}: the root scanner could not read it")
-        if "refuse" in (vocabulary, admission) and root != "refuse":
-            pairs += 1
-            if reason not in known:
-                bad.append(f"{case}: a retired scanner refused it, the root passed it, and "
-                           f"{reason!r} is no reason in {CENSUS_REASONS.name}")
-            else:
-                used.add(reason)
-        elif reason:
-            bad.append(f"{case}: carries reason {reason!r} though no retired scanner refused alone")
+        pairs += _census_row_findings(row, known, used, bad)
     stale = sorted(set(known) - used)
     if stale:
         bad.append(f"reasons no row uses: {stale}")
@@ -1545,8 +1570,11 @@ def census_every_package_refusal_is_a_root_refusal_or_has_a_written_reason(
         if len(str(entry.get("text", ""))) < 40:
             bad.append(f"reason {name!r} does not say why in a sentence")
     before = reasons.get("before", {})
-    print(f"ok   census     {len(rows) - 1} cases; {pairs} refused by a retired scanner and passed by "
-          f"the root, each with a reason; before this change: {before.get('retired_refuse_root_pass')}")
+    wasted = before.get("retired_refuse_root_pass")
+    print(
+        f"ok   census     {len(rows) - 1} cases; {pairs} refused by a retired scanner and passed "
+        f"by the root, each with a reason; before this change: {wasted}"
+    )
     return len(rows), bad
 
 

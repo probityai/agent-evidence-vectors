@@ -33,7 +33,9 @@ GIT_ENV = {
     "GIT_COMMITTER_NAME": "t",
     "GIT_COMMITTER_EMAIL": "t@example.invalid",
 }
-PUBLIC_KEY = "Ob6mHCtjckbIra26o4A/wgoaPfjBID6naeJBKAYZc5E="
+# In the URL-safe alphabet on purpose: the pinned gitleaks does not report the standard-alphabet
+# spelling of this value at all, so a case built on it would pass with no allowlist in the config.
+PUBLIC_KEY = "Ob6mHCtjckbIra26o4A_wgoaPfjBID6naeJBKAYZc5E="
 # The producer public key of the principal-action cases, kept as 64 hex characters so that no
 # base64 key literal sits in this file. .gitleaks.toml pins this one line of this one file.
 PRODUCER_KEY_HEX = "a566e22954e9af7e0f45999600f3fda371187d53af1af449d3da82e032f1f5ec"
@@ -41,6 +43,7 @@ PRODUCER_KEY = base64.b64encode(bytes.fromhex(PRODUCER_KEY_HEX)).decode()
 EMPTY_JWT = "eyJhbGciOiJub25lIn0.e30."
 # A high-entropy 256-bit value that is not a published test key (a stand-in for a real secret).
 REAL_B64 = base64.b64encode(bytes((i * 37 + 11) % 256 for i in range(2 * 16))).decode()
+REAL_B64URL = REAL_B64.replace("+", "-").replace("/", "_")
 # Built here so no secret-shaped literal sits in the file.
 REAL_JWT = ".".join(
     [
@@ -145,7 +148,7 @@ def test_the_fixture_shapes_scan_clean(tmp_path: Path, relpath: str, text: str) 
     [
         (CTX, f'{{\n  "issuerKey": "{base64.b64encode(PRIVATE_64).decode()}"\n}}\n'),
         (CTX, f'{{\n  "public{KEY.title()}": "{PRIVATE_64.hex()}"\n}}\n'),
-        (CTX, f'{{\n  "issuerKey": "{REAL_B64[:-2]}B="\n}}\n'),
+        (CTX, f'{{\n  "issuerKey": "{REAL_B64URL[:-2]}B="\n}}\n'),
         (CTX, f'{{\n  "private{KEY.title()}": "{REAL_B64}"\n}}\n'),
         (CTX, f'{{\n  "issuer_{KEY}": "{REAL_B64}"\n}}\n'),
         (CTX, f'{{\n  "seed_public_{KEY}": "{REAL_B64}"\n}}\n'),

@@ -30,7 +30,9 @@ gate = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gate)
 
 AT = "@"
-ORG_ADDRESS = "noreply" + AT + "".join(chr(c) for c in (97, 110, 116, 104, 114, 111, 112, 105, 99)) + ".com"
+ORG_ADDRESS = (
+    "noreply" + AT + "".join(chr(c) for c in (97, 110, 116, 104, 114, 111, 112, 105, 99)) + ".com"
+)
 ALLOWED_REMOTE = "git" + AT + "github.com:owner/repo.git"
 OTHER_HOST = "".join(("corp-", "internal.", "io"))
 OTHER_REMOTE = "git" + AT + OTHER_HOST + ":team/repo.git"
@@ -99,23 +101,46 @@ def an_ssh_remote_is_a_host_and_never_a_mail_address() -> tuple[int, list[str]]:
     status, shown = run({"a.md": f"clone {ALLOWED_REMOTE} to start\n"})
     check(bad, f"an SSH remote to an allowed host passes (exit {status})", status == 0, shown)
     status, shown = run({"a.md": f"clone {RESERVED_REMOTE} to start\n"})
-    check(bad, f"an SSH remote to a reserved name passes and is counted (exit {status})",
-          status == 0 and "host.example.invalid" in shown, shown)
+    check(
+        bad,
+        f"an SSH remote to a reserved name passes and is counted (exit {status})",
+        status == 0 and "host.example.invalid" in shown,
+        shown,
+    )
     status, shown = run({"a.md": f"clone {OTHER_REMOTE} to start\n"})
-    check(bad, f"an SSH remote to any other host refuses, as a host (exit {status})",
-          status == 1 and f"host {OTHER_HOST!r} is not allowed" in shown and "mail address" not in shown,
-          shown)
+    check(
+        bad,
+        f"an SSH remote to any other host refuses, as a host (exit {status})",
+        status == 1
+        and f"host {OTHER_HOST!r} is not allowed" in shown
+        and "mail address" not in shown,
+        shown,
+    )
     status, shown = run({"a.md": f"clone {ALLOWED_REMOTE} or write {ORG_ADDRESS}\n"})
-    check(bad, f"an organisational address beside an SSH remote still refuses (exit {status})",
-          status == 1 and "mail address" in shown, shown)
+    check(
+        bad,
+        f"an organisational address beside an SSH remote still refuses (exit {status})",
+        status == 1 and "mail address" in shown,
+        shown,
+    )
     status, shown = run({"a.md": f"write to {ORG_ADDRESS}\n"})
-    check(bad, f"an organisational address alone refuses (exit {status})",
-          status == 1 and "mail address" in shown, shown)
+    check(
+        bad,
+        f"an organisational address alone refuses (exit {status})",
+        status == 1 and "mail address" in shown,
+        shown,
+    )
     status, shown = run({"a.md": f"clone git{AT}github.com : owner/repo.git\n"})
-    check(bad, f"spaces around the colon make it a mail address, which refuses (exit {status})",
-          status == 1, shown)
+    check(
+        bad,
+        f"spaces around the colon make it a mail address, which refuses (exit {status})",
+        status == 1,
+        shown,
+    )
     status, shown = run({"a.md": f"mail ops{AT}{OTHER_HOST}:thanks\n"})
-    check(bad, f"an address followed by a colon is still refused (exit {status})", status == 1, shown)
+    check(
+        bad, f"an address followed by a colon is still refused (exit {status})", status == 1, shown
+    )
     return 7, bad
 
 
@@ -127,28 +152,62 @@ def the_marker_is_pinned_to_one_file_and_one_printed_count() -> tuple[int, list[
     unmarked = f"x = '{ORG_ADDRESS}'\n"
     lines = lambda n: "".join(marked for _ in range(n))  # noqa: E731
     status, shown = run({file: lines(count)})
-    check(bad, f"the pinned count of marked lines in the pinned file passes (exit {status})",
-          status == 0, shown)
-    check(bad, "the run prints the file and the count it honoured",
-          f"{count} marked line(s) in {file}" in shown, shown)
+    check(
+        bad,
+        f"the pinned count of marked lines in the pinned file passes (exit {status})",
+        status == 0,
+        shown,
+    )
+    check(
+        bad,
+        "the run prints the file and the count it honoured",
+        f"{count} marked line(s) in {file}" in shown,
+        shown,
+    )
     status, shown = run({file: unmarked})
-    check(bad, f"the address in the pinned file, unmarked, still refuses (exit {status})",
-          status == 1 and "mail address" in shown, shown)
+    check(
+        bad,
+        f"the address in the pinned file, unmarked, still refuses (exit {status})",
+        status == 1 and "mail address" in shown,
+        shown,
+    )
     status, shown = run({file: lines(count + 1)})
-    check(bad, f"one marked line more than the pinned count fails (exit {status})",
-          status == 1 and "pinned" in shown, shown)
+    check(
+        bad,
+        f"one marked line more than the pinned count fails (exit {status})",
+        status == 1 and "pinned" in shown,
+        shown,
+    )
     status, shown = run({file: ""})
-    check(bad, f"the pinned file without its marked line fails the count (exit {status})",
-          status == 1 and "pinned" in shown, shown)
+    check(
+        bad,
+        f"the pinned file without its marked line fails the count (exit {status})",
+        status == 1 and "pinned" in shown,
+        shown,
+    )
     status, shown = run({"other.md": marked.replace("x = ", "see ")})
-    check(bad, f"a marker in any other file is refused (exit {status})",
-          status == 1 and "marker" in shown, shown)
-    status, shown = run({file: lines(count) + "y = 'https://" + OTHER_HOST + "/x'  # " + marker + "\n"})
-    check(bad, f"the marker does not excuse a host on the same line (exit {status})",
-          status == 1, shown)
+    check(
+        bad,
+        f"a marker in any other file is refused (exit {status})",
+        status == 1 and "marker" in shown,
+        shown,
+    )
+    status, shown = run(
+        {file: lines(count) + "y = 'https://" + OTHER_HOST + "/x'  # " + marker + "\n"}
+    )
+    check(
+        bad,
+        f"the marker does not excuse a host on the same line (exit {status})",
+        status == 1,
+        shown,
+    )
     status, shown = run({file: lines(count), "b.md": f"write {ORG_ADDRESS}\n"})
-    check(bad, f"the marker does not excuse an address in another file (exit {status})",
-          status == 1, shown)
+    check(
+        bad,
+        f"the marker does not excuse an address in another file (exit {status})",
+        status == 1,
+        shown,
+    )
     return 8, bad
 
 
