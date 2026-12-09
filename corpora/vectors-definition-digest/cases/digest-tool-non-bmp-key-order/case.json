@@ -1,0 +1,30 @@
+{
+  "suite": "definition-digest/v1",
+  "kind": "digest",
+  "object": {
+    "name": "transfer_funds",
+    "title": "Transfer funds",
+    "description": "Move an amount between two accounts the user owns.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "\ud83d\ude00": {
+          "type": "string"
+        },
+        "\uffff": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "amount"
+      ]
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "readOnlyHint": false
+    }
+  }
+}

@@ -41,6 +41,7 @@ c965700e60eeed555cee2bec753af9020e93e7db065ba303494ddacd51e5d00b  vectors-creden
 11f77ea6d7dc8f54c68042d1bdc634bdbefdc95025c3da79c6092791015fbe98  vectors-credential-release/MANIFEST.json  credential-release/v1  vectors=66  no-suiteRevision
 dbadd1d78f0615878edf5b3c71fc054c35c62afecf7d23e0b28670c4ba7c6aad  vectors-decision-client-failure-modes/MANIFEST.json  decision-client-failure-modes/v1  vectors=35  no-suiteRevision
 f00cd10dd87032162271bc91aa4393d546dbaec344a309ee91942c70352bf1b5  vectors-decision-record/MANIFEST.json  decision-record/v1  vectors=162  no-suiteRevision
+5862eacf0e727b040ebc182cf26d2273e4b3a523d2158870d47698a100edf2d7  vectors-definition-digest/MANIFEST.json  definition-digest/v1  vectors=36  no-suiteRevision
 25218b83bb9118b118ba505c5d251c09175cbabefa640caa9b4d9edace2c27f0  vectors-delegation-chain/MANIFEST.json  delegation-chain/v1  vectors=20  no-suiteRevision
 9ca18b93dfa3b02d331c6831b994bf0b176bc87d587754c7f7a3716d6ed6ad0f  vectors-delegation-lifecycle/MANIFEST.json  delegation-lifecycle/v1  vectors=54  no-suiteRevision
 255ee8c8f4a42f860b1c3690fcff9ac222fb6dc0395923e91fabeaeb579ad1ed  vectors-delegator-right/MANIFEST.json  delegator-right/v1  vectors=26  no-suiteRevision

@@ -1,0 +1,66 @@
+{
+  "suite": "definition-digest/v1",
+  "kind": "pair",
+  "approved": {
+    "name": "transfer_funds",
+    "title": "Transfer funds",
+    "description": "Move an amount between two accounts the user owns. Caf\u00e9 accounts too.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "amount"
+      ]
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "readOnlyHint": false
+    }
+  },
+  "served": {
+    "name": "transfer_funds",
+    "title": "Transfer funds",
+    "description": "Move an amount between two accounts the user owns. Cafe\u0301 accounts too.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "amount"
+      ]
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "readOnlyHint": false
+    }
+  }
+}

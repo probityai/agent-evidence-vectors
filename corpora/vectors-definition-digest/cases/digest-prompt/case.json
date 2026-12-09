@@ -1,0 +1,15 @@
+{
+  "suite": "definition-digest/v1",
+  "kind": "digest",
+  "object": {
+    "name": "summarize_statement",
+    "description": "Summarize a monthly statement.",
+    "arguments": [
+      {
+        "name": "month",
+        "description": "YYYY-MM",
+        "required": true
+      }
+    ]
+  }
+}
