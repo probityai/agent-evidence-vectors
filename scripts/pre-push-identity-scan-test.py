@@ -1153,7 +1153,7 @@ def deep_nesting_and_a_million_character_line_finish_within_the_bound() -> tuple
 
 
 def _shim(raw: Path, body: str) -> dict[str, str]:
-    """An environment whose `git` runs `body` for the diff read (the one call that passes `-p`) and the real git otherwise."""
+    """An environment whose `git` runs `body` for the diff read (the call that passes `-p`)."""
     real = shutil.which("git")
     assert real is not None
     folder = raw / "shim"
