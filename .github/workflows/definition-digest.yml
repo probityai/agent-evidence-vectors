@@ -1,0 +1,47 @@
+name: definition-digest
+
+# The definition-digest corpus holds the digest of an MCP definition under one rule. The Python
+# reader and the Go reader judge it in ci.yml. This workflow computes the same digests through two
+# paths that share no code with either: plain Node with no package, and the jcs-admit
+# canonicalizer built from the pinned crate in interop/mcp-sdks/jcs-admit. A path that disagrees
+# on any case, including 10000 against 10000.0, is a red check.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    name: digests through plain Node
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: the Node path agrees with every digest and verdict the manifest holds
+        run: node corpora/vectors-definition-digest/check_node.mjs
+
+  jcs-admit:
+    name: digests through jcs-admit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: install the Rust toolchain the jcs-admit probe builds with
+        run: |
+          rustup toolchain install 1.90.0 --profile minimal
+          echo "RUSTUP_TOOLCHAIN=1.90.0" >> "$GITHUB_ENV"
+      - name: the jcs-admit path agrees with the reader on every case and on the number domain
+        run: python3 corpora/vectors-definition-digest/check_jcs_admit.py --probe "sh run.sh" --probe-dir interop/mcp-sdks/jcs-admit
