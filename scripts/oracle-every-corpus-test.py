@@ -103,6 +103,7 @@ RUNS_A_VERIFIER = (
     "vectors-delegation-chain",
     "vectors-holder-bound-credential",
     "vectors-destination-narrowed-exchange",
+    "vectors-identity-assurance",
     "vectors-receipt-chain-end",
     "vectors-receipt-signature",
     "vectors-scitt-cose",

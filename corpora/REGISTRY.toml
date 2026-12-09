@@ -829,6 +829,18 @@ standards = []
 shapes = ["missing-binding", "scope-overreach"]
 
 [[corpus]]
+id = "vectors-identity-assurance"
+path = "corpora/vectors-identity-assurance"
+wheel = true
+sdist = true
+title = "Identity assurance levels"
+summary = "A verifier must grade an agent identity at the highest level whose test and every lower test pass, never outvote a refusal, and refuse a finding set it cannot read."
+record_class = "record"
+domains = ["identity", "authority"]
+standards = []
+shapes = ["self-report", "missing-binding", "malformed-input"]
+
+[[corpus]]
 id = "vectors-identity-binding"
 path = "corpora/vectors-identity-binding"
 wheel = true
