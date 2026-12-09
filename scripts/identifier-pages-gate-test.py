@@ -155,7 +155,9 @@ def in_process_checks() -> list[str]:
     return failures
 
 
-NEW_URI = "https://probityai.github.io/agent-evidence/predicate/v1/listed-before-its-pull-request"
+#: Built from parts: a whole identifier in this file would be one the tracked tree names, and the
+#: gate would refuse the tree for naming it.
+NEW_URI = f"{HOST.rsplit('/', 1)[0]}/agent-evidence/predicate/v1/listed-before-its-pull-request"
 LISTING = Path("spec") / "identifiers-served-elsewhere.txt"
 
 
