@@ -75,7 +75,7 @@ REV04 = "draft-gilda-audit-agent-audit-record-04"
 # The text findings the manifest records: members the published text states, and members
 # proposed for revision 05 by docs/proposals/audit-record-04-evaluated-at.md.
 REV05 = "draft-gilda-audit-agent-audit-record-05"
-PUBLISHED_TEXT_FINDINGS = 236
+PUBLISHED_TEXT_FINDINGS = 239
 PROPOSED_TEXT_FINDINGS = 30
 #: Every proposed member is proposed for revision 05, by the proposal that states its rule.
 PROPOSED_BY_TEXT = collections.Counter(
@@ -111,9 +111,9 @@ def _check_labels(manifest: dict, failures: list[str]) -> None:
         if by_id[draft_id].get("draftRevision") != REV04:
             failures.append(f"{draft_id} tests text revision 04 publishes and is not labelled -04")
     labelled04 = sorted(d for d, e in by_id.items() if e.get("draftRevision") == REV04)
-    if len(labelled04) != 69:
+    if len(labelled04) != 72:
         failures.append(
-            f"-04 first states the rules of its 68 rows and PS6, read {len(labelled04)} members"
+            f"-04 first states the rules of its 68 rows, PS6 and X19 to X21, read {len(labelled04)} members"
         )
     if by_id["PS6"].get("draftSection") != "5.4":
         failures.append("PS6 tests a sentence of Section 5.4 of -04, which prints no row for it")
