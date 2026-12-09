@@ -39,7 +39,6 @@ import ast
 import importlib
 import importlib.util
 import json
-import os
 import posixpath
 import re
 import shlex
@@ -311,18 +310,19 @@ def python_checkers_from_source(root: Path) -> list[str]:
         raise SourceError(
             f"{GENERATOR.as_posix()}: PYTHON_CHECKERS is not one plain tuple or list assignment"
         )
-    ids: list[str] = []
-    for element in first.value.elts:
-        if isinstance(element, ast.Name) and element.id in constants:
-            ids.append(constants[element.id])
-        elif isinstance(element, ast.Constant) and isinstance(element.value, str):
-            ids.append(element.value)
-        else:
-            raise SourceError(
-                f"{GENERATOR.as_posix()}: PYTHON_CHECKERS holds {ast.unparse(element)}, "
-                "which is no string or string constant"
-            )
-    return ids
+    return [_checker_id(element, constants) for element in first.value.elts]
+
+
+def _checker_id(element: ast.expr, constants: dict[str, str]) -> str:
+    """One element of the PYTHON_CHECKERS literal: a string, or a name bound to one above it."""
+    if isinstance(element, ast.Name) and element.id in constants:
+        return constants[element.id]
+    if isinstance(element, ast.Constant) and isinstance(element.value, str):
+        return element.value
+    raise SourceError(
+        f"{GENERATOR.as_posix()}: PYTHON_CHECKERS holds {ast.unparse(element)}, "
+        "which is no string or string constant"
+    )
 
 
 def python_checkers_at_run_time(root: Path) -> object:
@@ -391,23 +391,209 @@ def replay_branches(root: Path) -> set[str]:
 
 
 # --- the CI steps that run a checker ----------------------------------------------------------
+#
+# A step counts as running a checker only when the reader can tell, from the step's text alone,
+# that the checker runs and that its failure fails the job. The reader is fail-closed: a
+# spelling it cannot read by the grammar below is no run, never a guess.
+#
+# * The step and its job carry no `if` the reader cannot tell is live, and no
+#   `continue-on-error` other than false; the shell is `bash` or `sh` (both start with errexit
+#   on), named by the step, else by `defaults.run.shell` of the job, else of the workflow, else
+#   the runner's default, which is `bash -e` only on a runner the job names literally and that
+#   is not Windows; no working directory other than the root; no env key the shell or the
+#   interpreter starts from; and no earlier `run` step of the job writes $GITHUB_ENV or
+#   $GITHUB_PATH.
+# * The run is one line that is exactly one simple command (an ending `;` allowed):
+#   `[uv run <uv option>... [--]] [.venv/bin/]<python|python3|python3.N> <python option>...
+#   <script> ...`,
+#   where every word after `uv run` up to the interpreter is a known option of `uv run` or its
+#   argument, and <script> is the registered path byte for byte. A subshell, a group, a
+#   substitution, an operator, a redirection or a wrapper word on that line makes it no run.
+# * Every line before it keeps the shell as it was: each of its commands is an external
+#   program or a builtin that changes no shell state, or `set` turning options on; no subshell,
+#   group, substitution, heredoc, open quote or trailing operator that could hold the next
+#   line. A line that breaks this ends the reading of the step: no run after it counts.
+#
+# The reader judges the text that runs the checker, not the checker's bytes at run time: a
+# step that rewrites the script before running it is sabotage, which review catches, not a
+# missed registration, which this test exists to catch.
 
 WORKFLOW = Path(".github") / "workflows" / "ci.yml"
-INTERPRETERS = {"python", "python3"}
-#: Control operators that end one simple command; the operator after a command decides
-#: whether its failure fails the line.
-SEPARATORS = {";", "&&", "||", "|", "&", ";;", "|&", "(", ")"}
-#: A command followed by one of these does not fail the step when it fails.
-SWALLOWED = {"||", "|", "&", "|&"}
-PYTHON_OPTIONS_WITH_ARGUMENT = {"-X", "-W"}
-
-
-def _literal(value: object, word: str) -> bool:
-    if isinstance(value, bool):
-        return value is (word == "true")
-    return isinstance(value, str) and bool(
-        re.fullmatch(rf"\s*(?:{word}|\$\{{\{{\s*{word}\s*\}}\}})\s*", value)
+#: The interpreter by name on PATH, or the repository's own environment that ci__python
+#: creates and calls as `.venv/bin/python`; any other path is a program the reader cannot tell.
+INTERPRETER_RE = re.compile(r"(?:\.venv/bin/)?python(?:3(?:\.[0-9]+)?)?")
+#: Options of `uv run` that take no argument and change neither the directory nor the command.
+UV_RUN_FLAGS = frozenset(
+    {
+        "--active",
+        "--all-extras",
+        "--all-groups",
+        "--compile-bytecode",
+        "--dev",
+        "--exact",
+        "--frozen",
+        "--isolated",
+        "--locked",
+        "--no-cache",
+        "--no-config",
+        "--no-default-groups",
+        "--no-dev",
+        "--no-editable",
+        "--no-progress",
+        "--no-project",
+        "--no-sync",
+        "--offline",
+        "--quiet",
+        "--refresh",
+        "--reinstall",
+        "--verbose",
+        "-q",
+        "-v",
+    }
+)
+#: Options of `uv run` that take one argument (as the next word or after `=`) and change
+#: neither the directory nor the command. --directory, --project and --env-file are not here.
+UV_RUN_OPTIONS = frozenset(
+    {
+        "--default-index",
+        "--exclude-newer",
+        "--extra",
+        "--extra-index-url",
+        "--group",
+        "--index",
+        "--index-url",
+        "--no-extra",
+        "--no-group",
+        "--only-group",
+        "--package",
+        "--prerelease",
+        "--python",
+        "--resolution",
+        "--with",
+        "--with-editable",
+        "--with-requirements",
+        "-p",
+    }
+)
+PYTHON_FLAGS_RE = re.compile(r"-[BEIOPSbqsuv]+")
+PYTHON_OPTIONS_WITH_ARGUMENT = frozenset({"-X", "-W"})
+#: Operators that end one command of a line. Every other token made only of operator
+#: characters (a subshell, a group, a heredoc, a case arm) is beyond the grammar.
+COMMAND_OPERATORS = frozenset({";", "&&", "||", "|", "|&", "&"})
+REDIRECTIONS = frozenset({">", ">>", "<", ">&", "<&", "&>", "&>>", ">|", "<>"})
+OPERATOR_CHARS = frozenset("();<>|&")
+#: Bash builtins and reserved words. A command named by one of them may change the shell the
+#: next line runs in, unless it is in HARMLESS_BUILTINS or is `set` turning options on.
+SHELL_BUILTINS = frozenset(
+    re.split(
+        r"\s+",
+        """
+        ! . : [ [[ ]] { } alias bg bind break builtin caller case cd command compgen complete
+        compopt continue coproc declare dirs disown do done echo elif else enable esac eval exec
+        exit export false fc fg fi for function getopts hash help history if in jobs kill let
+        local logout mapfile popd printf pushd pwd read readarray readonly return select set
+        shift shopt source suspend test then time times trap true type typeset ulimit umask
+        unalias unset until wait while
+        """.strip(),
     )
+)
+#: Not printf: `printf -v PATH ...` assigns a variable.
+HARMLESS_BUILTINS = frozenset({":", "[", "[[", "echo", "pwd", "test", "true", "type"})
+SET_OPTIONS = frozenset({"errexit", "nounset", "pipefail", "verbose", "xtrace"})
+#: Environment keys the shell or the interpreter starts from: each can make a command word or
+#: an import mean something other than what the line says.
+STARTUP_ENV = frozenset(
+    {
+        "BASHOPTS",
+        "BASH_ENV",
+        "ENV",
+        "PATH",
+        "PYTHONHOME",
+        "PYTHONPATH",
+        "PYTHONSTARTUP",
+        "SHELLOPTS",
+    }
+)
+CONTEXTS_RE = re.compile(
+    r"\b(?:env|github|inputs|job|jobs|matrix|needs|runner|secrets|steps|strategy|vars)\s*[.\[]"
+)
+#: An `if` the reader cannot tell is live: a falsy or null literal, a negation, a number, an
+#: empty string, a status function other than success() and always(), or a call on literals.
+DEAD_IF_RE = re.compile(
+    r"\bfalse\b|\bnull\b|![^=]|!$|\b[0-9]|''|\bfailure\s*\(|\bcancelled\s*\("
+    r"|\b(?!success\b|always\b)\w+\s*\(\s*(?:'s'\s*(?:,\s*'s'\s*)*)?\)"
+)
+
+
+def _live_if(scope: dict[str, object]) -> bool:
+    """Whether a step's or a job's `if` leaves it live, as far as its text tells."""
+    if "if" not in scope:
+        return True
+    value = scope["if"]
+    if value is True:
+        return True
+    if not isinstance(value, str):
+        return False
+    text = value.strip()
+    wrapped = re.fullmatch(r"\$\{\{(.*)\}\}", text, re.DOTALL)
+    expression = (wrapped.group(1) if wrapped else text).strip()
+    if "${{" in expression or "}}" in expression:
+        return False
+    if expression in ("true", "success()", "always()"):
+        return True
+    # Each non-empty string literal becomes 's', so a word inside one is no operand.
+    operands = re.sub(r"'(?:[^']|'')+'", "'s'", expression)
+    return bool(CONTEXTS_RE.search(operands)) and not DEAD_IF_RE.search(operands)
+
+
+def _run_defaults(scope: object) -> dict[str, object]:
+    defaults = scope.get("defaults") if isinstance(scope, dict) else None
+    run = defaults.get("run") if isinstance(defaults, dict) else None
+    return run if isinstance(run, dict) else {}
+
+
+def _literal_runner(job: dict[str, object]) -> bool:
+    """Whether the job names its runner literally as a Linux or macOS image (whose default
+    shell is `bash -e`), and no label of it is Windows (whose default shell is pwsh)."""
+    labels = job.get("runs-on")
+    labels = [labels] if isinstance(labels, str) else labels
+    if not isinstance(labels, list) or not all(isinstance(label, str) for label in labels):
+        return False
+    names = [label.casefold() for label in labels]
+    return all("${{" not in name and "windows" not in name for name in names) and any(
+        re.match(r"(?:ubuntu|macos)-|linux$", name) for name in names
+    )
+
+
+def _runs_here(step: dict[str, object], job: object = None, workflow: object = None) -> bool:
+    """Whether a step's run text runs as written: live, not allowed to fail, in the
+    repository root, under a POSIX shell with errexit on, from a clean environment."""
+    job = job if isinstance(job, dict) else {}
+    workflow = workflow if isinstance(workflow, dict) else {}
+    for scope in (step, job):
+        if not _live_if(scope):
+            return False
+        if scope.get("continue-on-error", False) not in (False, "false", "${{ false }}"):
+            return False
+    for scope in (step, job, workflow):
+        env = scope.get("env", {})
+        if not isinstance(env, dict) or STARTUP_ENV & set(map(str, env)):
+            return False
+    for directory in (
+        step.get("working-directory"),
+        _run_defaults(job).get("working-directory"),
+        _run_defaults(workflow).get("working-directory"),
+    ):
+        if directory not in (None, ".", "./"):
+            return False
+    for shell in (
+        step.get("shell"),
+        _run_defaults(job).get("shell"),
+        _run_defaults(workflow).get("shell"),
+    ):
+        if shell is not None:
+            return shell in ("bash", "sh")
+    return _literal_runner(job)
 
 
 def _shell_lines(run: str) -> Iterator[str]:
@@ -423,63 +609,114 @@ def _shell_lines(run: str) -> Iterator[str]:
         yield pending
 
 
-def _commands(line: str) -> Iterator[tuple[list[str], str]]:
-    """Each simple command of one line as words, with the operator that follows it."""
-    lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
+def _tokens(line: str) -> list[str] | None:
+    """The shell words and operators of one code line, or None for a line the reader cannot
+    split: an open quote, a backtick, an ANSI-C quote, or a ``#`` the comment strip left."""
+    code = shell_code(line)
+    if "`" in code or "$'" in code:
+        return None
+    lexer = shlex.shlex(code, posix=True, punctuation_chars=True)
     lexer.whitespace_split = True
+    lexer.commenters = ""
     try:
-        tokens = list(lexer)
-    except ValueError:  # a heredoc body or unbalanced quotes: no command this test can read
-        return
-    words: list[str] = []
+        return list(lexer)
+    except ValueError:
+        return None
+
+
+def _is_operator(token: str) -> bool:
+    return bool(token) and set(token) <= OPERATOR_CHARS
+
+
+def _commands(tokens: list[str]) -> list[list[str]] | None:
+    """The simple commands of one line, or None when the line holds a token beyond the
+    grammar (a subshell, a group, a heredoc) or ends in an operator that joins the next line."""
+    commands: list[list[str]] = [[]]
     for token in tokens:
-        if token in SEPARATORS:
-            yield words, token
-            words = []
+        if token in COMMAND_OPERATORS:
+            commands.append([])
+        elif _is_operator(token) and token not in REDIRECTIONS:
+            return None
         else:
-            words.append(token)
-    yield words, ""
+            commands[-1].append(token)
+    if tokens and tokens[-1] in COMMAND_OPERATORS - {";", "&"}:
+        return None
+    return [words for words in commands if words]
+
+
+def _keeps_the_shell(words: list[str]) -> bool:
+    """Whether one command leaves the shell the next line runs in as it was."""
+    head = words[0]
+    if _is_operator(head) or head.isdigit() or head.startswith("{"):
+        return False  # a command that opens with a redirection: its name is further on
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\+?=.*", head):
+        return len(words) > 1 and _keeps_the_shell(words[1:])
+    if re.search(r"[$*?\[\]{}()\\]", head) and head not in ("[", "[["):
+        return False  # a name the reader cannot resolve to one command
+    if head == "set":
+        return _turns_options_on(words[1:])
+    return head not in SHELL_BUILTINS or head in HARMLESS_BUILTINS
+
+
+def _turns_options_on(args: list[str]) -> bool:
+    i = 0
+    while i < len(args):
+        if not re.fullmatch(r"-[euvxo]+", args[i]):
+            return False
+        if "o" in args[i]:
+            if args[i].count("o") != 1 or i + 1 >= len(args) or args[i + 1] not in SET_OPTIONS:
+                return False
+            i += 1
+        i += 1
+    return bool(args)
 
 
 def _script_of(words: list[str]) -> str | None:
-    """The script a simple command runs with a Python interpreter, or None."""
-    while words and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", words[0]):
-        words = words[1:]
+    """The script one simple command runs with a Python interpreter, or None."""
     if words[:2] == ["uv", "run"]:
-        words = words[2:]
-        while words and os.path.basename(words[0]) not in INTERPRETERS:
-            words = words[1:]
-    if not words or os.path.basename(words[0]) not in INTERPRETERS:
+        rest = words[2:]
+        while rest and rest[0].startswith("-") and rest[0] != "--":
+            word = rest[0]
+            if word in UV_RUN_FLAGS or ("=" in word and word.split("=", 1)[0] in UV_RUN_OPTIONS):
+                rest = rest[1:]
+            elif word in UV_RUN_OPTIONS and len(rest) > 1:
+                rest = rest[2:]
+            else:
+                return None
+        words = rest[1:] if rest[:1] == ["--"] else rest
+    if not words or not INTERPRETER_RE.fullmatch(words[0]):
         return None
     rest = words[1:]
     while rest and rest[0].startswith("-"):
-        if rest[0] in ("-m", "-c"):
+        word = rest[0]
+        if word in PYTHON_OPTIONS_WITH_ARGUMENT:
+            rest = rest[2:]
+        elif word[:2] in PYTHON_OPTIONS_WITH_ARGUMENT or PYTHON_FLAGS_RE.fullmatch(word):
+            rest = rest[1:]
+        else:
             return None
-        rest = rest[2:] if rest[0] in PYTHON_OPTIONS_WITH_ARGUMENT else rest[1:]
     return rest[0] if rest else None
 
 
-def _runs_here(step: dict[str, object], *scopes: object) -> bool:
-    """Whether a step's run text runs as written: not disabled, not allowed to fail, in the
-    repository root, under a POSIX shell."""
-    for scope in (step, *scopes):
-        if not isinstance(scope, dict):
+def step_scripts(run: str) -> set[str]:
+    """The scripts one live step's run text runs for certain, read line by line."""
+    scripts: set[str] = set()
+    for line in _shell_lines(run):
+        tokens = _tokens(line)
+        if tokens is None:
+            break
+        if not tokens:
             continue
-        if _literal(scope.get("if"), "false") or _literal(scope.get("continue-on-error"), "true"):
-            return False
-    if step.get("working-directory") not in (None, ".", "./"):
-        return False
-    for scope in scopes:
-        defaults = scope.get("defaults") if isinstance(scope, dict) else None
-        run_defaults = defaults.get("run") if isinstance(defaults, dict) else None
-        if isinstance(run_defaults, dict) and run_defaults.get("working-directory") not in (
-            None,
-            ".",
-            "./",
-        ):
-            return False
-    shell = step.get("shell")
-    return shell is None or (isinstance(shell, str) and shell.split()[0] in ("bash", "sh"))
+        words = tokens[:-1] if tokens[-1] == ";" else tokens
+        if words and not any(_is_operator(t) for t in words):
+            script = _script_of(words)
+            if script is not None:
+                scripts.add(script)
+                continue
+        commands = _commands(tokens)
+        if commands is None or not all(_keeps_the_shell(words) for words in commands):
+            break
+    return scripts
 
 
 def workflow_runs(root: Path) -> tuple[int, set[str]]:
@@ -498,19 +735,18 @@ def workflow_runs(root: Path) -> tuple[int, set[str]]:
     steps_with_run, scripts = 0, set()
     for job in jobs.values():
         steps = job.get("steps", []) if isinstance(job, dict) else []
+        environment_written = False
         for step in steps if isinstance(steps, list) else []:
             if not isinstance(step, dict) or "run" not in step:
                 continue
             steps_with_run += 1
-            if not _runs_here(step, job, document):
+            run = step["run"]
+            if not isinstance(run, str):
                 continue
-            for line in _shell_lines(str(step["run"])):
-                if line.lstrip().startswith("#"):
-                    continue
-                for words, after in _commands(line):
-                    script = _script_of(words)
-                    if script is not None and after not in SWALLOWED:
-                        scripts.add(script)
+            if not environment_written and _runs_here(step, job, document):
+                scripts |= step_scripts(run)
+            # A later step starts from what this one writes there; the reader cannot tell what.
+            environment_written |= "GITHUB_ENV" in run or "GITHUB_PATH" in run
     return steps_with_run, scripts
 
 
@@ -531,7 +767,10 @@ def python_checked_findings(
     if not (root / script).is_file():
         found.append(f"{corpus}: is in PYTHON_CHECKERS but {script} does not exist")
     elif script not in scripts:
-        found.append(f"{corpus}: no step of .github/workflows/ci.yml runs {script}")
+        found.append(
+            f"{corpus}: no step of .github/workflows/ci.yml runs {script} in a form this "
+            "test can tell runs it and fails the job (the grammar is above workflow_runs)"
+        )
     return found
 
 
@@ -593,7 +832,13 @@ def pending_findings(
     and a corpus no checker entry names (an exemption nothing uses)."""
     admitted: set[str] = set()
     found: list[str] = []
-    names = [entry.corpus for entry in pending if isinstance(entry, Pending)]
+    # Only a string corpus is counted: a malformed one is refused by name below, and an
+    # unhashable or non-string one must not crash the count before that refusal is made.
+    names = [
+        entry.corpus
+        for entry in pending
+        if isinstance(entry, Pending) and isinstance(entry.corpus, str)
+    ]
     for entry in pending:
         if not isinstance(entry, Pending):
             found.append(f"PENDING_CORPORA: {entry!r} is no Pending record")
@@ -696,21 +941,65 @@ def is_case_manifest(manifest: object) -> bool:
     )
 
 
+BLOCKS = ("body", "orelse", "finalbody")
+
+
+def _module_scope(body: list[ast.stmt]) -> Iterator[ast.stmt]:
+    """Every statement that runs in module scope: the top level and the blocks of its
+    ``if``, ``try``, ``with``, ``for``, ``while`` and ``match``, not a def or class body."""
+    for node in body:
+        yield node
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        for block in BLOCKS:
+            yield from _module_scope(getattr(node, block, []))
+        for part in [*getattr(node, "handlers", []), *getattr(node, "cases", [])]:
+            yield from _module_scope(part.body)
+
+
+def _header(node: ast.stmt) -> Iterator[ast.AST]:
+    """The nodes of one statement outside its blocks: its targets, items and tests."""
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return
+    for field, value in ast.iter_fields(node):
+        if field in (*BLOCKS, "handlers", "cases"):
+            continue
+        for child in value if isinstance(value, list) else [value]:
+            if isinstance(child, ast.AST):
+                yield from ast.walk(child)
+
+
 def binds_verify(tree: ast.Module) -> bool:
-    """Whether a module binds ``verify`` at top level: a def, an assignment or an import."""
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "verify":
-            return True
-        if isinstance(node, (ast.Import, ast.ImportFrom)) and any(
-            (alias.asname or alias.name.split(".")[0]) == "verify" for alias in node.names
+    """Whether a module may bind ``verify`` in module scope: a def or class, an assignment, a
+    loop, ``with`` or ``except`` target, a walrus, an import of that name or a star import,
+    at top level or in a module-level block. A ``verify`` named as a string or by ``global``
+    may be bound at run time (``globals()["verify"]``), so it counts too: the census imports
+    the module and reads what it really binds."""
+    for node in _module_scope(tree.body):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if node.name == "verify":
+                return True
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            if any(
+                alias.name == "*" or (alias.asname or alias.name.split(".")[0]) == "verify"
+                for alias in node.names
+            ):
+                return True
+        elif isinstance(node, (ast.Try, ast.TryStar)) and any(
+            handler.name == "verify" for handler in node.handlers
         ):
             return True
-        targets = node.targets if isinstance(node, ast.Assign) else []
-        if isinstance(node, (ast.AnnAssign, ast.AugAssign)):
-            targets = [node.target]
-        if any(isinstance(n, ast.Name) and n.id == "verify" for t in targets for n in ast.walk(t)):
+        if any(
+            isinstance(n, ast.Name) and n.id == "verify" and isinstance(n.ctx, ast.Store)
+            for n in _header(node)
+        ):
             return True
-    return False
+    return any(
+        (isinstance(n, ast.Constant) and n.value == "verify")
+        or (isinstance(n, ast.Global) and "verify" in n.names)
+        or (isinstance(n, (ast.MatchAs, ast.MatchStar)) and n.name == "verify")
+        for n in ast.walk(tree)
+    )
 
 
 def _served_from(module: ModuleType, tree: Path) -> str | None:
@@ -1101,12 +1390,7 @@ def _lines(*lines: str) -> str:
         (_workflow(f"        run: {STEP}\n"), True),
         (_workflow(f"        run: |\n          set -e\n          {STEP}\n"), True),
         (_workflow("        run: python3 corpora/vectors-new/check_vectors.py\n"), True),
-        (
-            _workflow(
-                "        run: cd . && uv run --extra x python corpora/vectors-new/check_vectors.py\n"
-            ),
-            False,
-        ),
+        (_workflow(f"        run: cd . && uv run --extra x python {SCRIPT}\n"), False),
         (
             _workflow(
                 "        run: |\n          uv run python \\\n"
@@ -1131,11 +1415,18 @@ def _lines(*lines: str) -> str:
         ),
         (_workflow(f"        run: uv run --extra=x -- python {SCRIPT} --json\n"), True),
         (_workflow(f"        run: python3 -I -X utf8 {SCRIPT}\n"), True),
+        (_workflow(f"        run: .venv/bin/python -B {SCRIPT}\n"), True),
         (_lines("set -euo pipefail", 'echo "start $(date)"', STEP), True),
         (_lines("set -o errexit", "uv sync --locked > sync.log", STEP), True),
         (_workflow(f"        shell: bash\n        run: {STEP}\n"), True),
         (_workflow(f"        shell: sh\n        run: {STEP}\n"), True),
-        (_workflow(f"        run: {STEP}\n", job=RUNS_ON + "    defaults:\n      run:\n        shell: bash\n"), True),
+        (
+            _workflow(
+                f"        run: {STEP}\n",
+                job=RUNS_ON + "    defaults:\n      run:\n        shell: bash\n",
+            ),
+            True,
+        ),
         (_workflow(f"        if: success()\n        run: {STEP}\n"), True),
         (_workflow(f"        if: true\n        run: {STEP}\n"), True),
         (
@@ -1186,10 +1477,18 @@ def _lines(*lines: str) -> str:
         # MEDIUM 1: the shell the step runs under, from the step, the job or the workflow.
         (_workflow(f"        shell: bash {{0}}\n        run: {STEP}\n"), False),
         (_workflow(f"        shell: pwsh\n        run: {STEP}\n"), False),
-        (_workflow(f"        run: {STEP}\n", job=RUNS_ON + "    defaults:\n      run:\n        shell: pwsh\n"), False),
+        (
+            _workflow(
+                f"        run: {STEP}\n",
+                job=RUNS_ON + "    defaults:\n      run:\n        shell: pwsh\n",
+            ),
+            False,
+        ),
         (_workflow(f"        run: {STEP}\n", top="defaults:\n  run:\n    shell: pwsh\n"), False),
         (_workflow(f"        run: {STEP}\n", job="    runs-on: windows-2025\n"), False),
         (_workflow(f"        run: {STEP}\n", job="    runs-on: ${{ matrix.os }}\n"), False),
+        (_workflow(f"        run: {STEP}\n", job="    runs-on: [self-hosted]\n"), False),
+        (_lines("printf -v PATH /tmp/x", STEP), False),
         # MEDIUM 1: an `if` that is falsy or that the reader cannot tell is live.
         (_workflow(f"        if: 0\n        run: {STEP}\n"), False),
         (_workflow(f"        if: ${{{{ 0 }}}}\n        run: {STEP}\n"), False),
@@ -1199,14 +1498,22 @@ def _lines(*lines: str) -> str:
         (_workflow(f"        if: ${{{{ fromJSON('false') }}}}\n        run: {STEP}\n"), False),
         (_workflow(f"        if: ${{{{ !needs.a.outputs.x }}}}\n        run: {STEP}\n"), False),
         (
-            _workflow(f"        if: ${{{{ needs.a.result == 'success' && false }}}}\n        run: {STEP}\n"),
+            _workflow(
+                f"        if: ${{{{ needs.a.result == 'x' && false }}}}\n        run: {STEP}\n"
+            ),
             False,
         ),
         (_workflow(f"        run: {STEP}\n", job=RUNS_ON + "    if: 0\n"), False),
-        (_workflow(f"        continue-on-error: ${{{{ matrix.x }}}}\n        run: {STEP}\n"), False),
+        (
+            _workflow(f"        continue-on-error: ${{{{ matrix.x }}}}\n        run: {STEP}\n"),
+            False,
+        ),
         # The environment the shell and the interpreter start from.
         (_workflow(f"        env:\n          PATH: /tmp/x\n        run: {STEP}\n"), False),
-        (_workflow(f"        run: {STEP}\n", job=RUNS_ON + "    env:\n      BASH_ENV: x.sh\n"), False),
+        (
+            _workflow(f"        run: {STEP}\n", job=RUNS_ON + "    env:\n      BASH_ENV: x.sh\n"),
+            False,
+        ),
         (_workflow(f"        run: {STEP}\n", top="env:\n  PYTHONPATH: x\n"), False),
         (
             _workflow(
@@ -1221,10 +1528,10 @@ def _lines(*lines: str) -> str:
         (_workflow(f"        run: echo {STEP}\n"), False),
         (_workflow(f"        if: false\n        run: {STEP}\n"), False),
         (_workflow(f"        if: ${{{{ false }}}}\n        run: {STEP}\n"), False),
-        (_workflow(f"        run: {STEP}\n", job="    if: ${{ false }}\n"), False),
-        (_workflow(f"        run: {STEP}\n", job="    if: false\n"), False),
+        (_workflow(f"        run: {STEP}\n", job=RUNS_ON + "    if: ${{ false }}\n"), False),
+        (_workflow(f"        run: {STEP}\n", job=RUNS_ON + "    if: false\n"), False),
         (_workflow(f"        continue-on-error: true\n        run: {STEP}\n"), False),
-        (_workflow(f"        run: {STEP}\n", job="    continue-on-error: true\n"), False),
+        (_workflow(f"        run: {STEP}\n", job=RUNS_ON + "    continue-on-error: true\n"), False),
         (_workflow(f"        run: {STEP} || true\n"), False),
         (_workflow(f"        run: {STEP} &\n"), False),
         (_workflow(f"        run: {STEP} | tee log\n"), False),
@@ -1234,7 +1541,13 @@ def _lines(*lines: str) -> str:
         ),
         (_workflow("        run: python -m pytest corpora/vectors-new/check_vectors.py\n"), False),
         (_workflow(f"        working-directory: sub\n        run: {STEP}\n"), False),
-        (_workflow(f"        shell: pwsh\n        run: {STEP}\n"), False),
+        (
+            _workflow(
+                f"        run: {STEP}\n",
+                job=RUNS_ON + "    defaults:\n      run:\n        working-directory: sub\n",
+            ),
+            False,
+        ),
     ],
 )
 def test_a_commented_disabled_or_echoed_checker_step_is_not_a_run(
@@ -1553,13 +1866,18 @@ IMPL = {"_impl": "def verify(path):\n    return {}\n"}
         ("ROOT_HERE\nverify, other = (len, 1)\n", {}),
         # LOW 3 of round 4: a binding under a module-level block, or by a star import.
         (
-            "ROOT_HERE\ntry:\n    def verify(path):\n        return {}\n"
-            "except ImportError:\n    raise\n",
+            (
+                "ROOT_HERE\ntry:\n    def verify(path):\n        return {}\n"
+                "except ImportError:\n    raise\n"
+            ),
             {},
         ),
         ("ROOT_HERE\nif True:\n    def verify(path):\n        return {}\n", {}),
         ("ROOT_HERE\nif False:\n    pass\nelse:\n    verify = len\n", {}),
-        ("ROOT_HERE\nimport contextlib\nwith contextlib.nullcontext(len) as verify:\n    pass\n", {}),
+        (
+            "ROOT_HERE\nimport contextlib\nwith contextlib.nullcontext(len) as verify:\n    pass\n",
+            {},
+        ),
         ("ROOT_HERE\nfor verify in (len,):\n    pass\n", {}),
         ("ROOT_HERE\n(verify := len)\n", {}),
         ("ROOT_HERE\nclass verify:\n    def __init__(self, path):\n        pass\n", {}),
