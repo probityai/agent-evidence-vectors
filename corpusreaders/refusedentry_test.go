@@ -218,9 +218,10 @@ func reApply(t *testing.T, doc any, op reOp) {
 			delete(m, last.(string))
 			return
 		}
-		entries := reEntries(t, doc)
+		list := op.Path[:len(op.Path)-1]
+		items := reGet(t, doc, list).([]any)
 		i := reIndex(t, last)
-		doc.(map[string]any)["entries"] = append(entries[:i:i], entries[i+1:]...)
+		reSet(t, doc, list, append(items[:i:i], items[i+1:]...))
 	case "move":
 		entries := reEntries(t, doc)
 		from, to := reIndex(t, op.From[1]), reIndex(t, op.Path[1])
@@ -230,10 +231,10 @@ func reApply(t *testing.T, doc any, op reOp) {
 		moved.(map[string]any)["at"] = out[to-1].(map[string]any)["at"]
 		doc.(map[string]any)["entries"] = out
 	case "repeat":
-		entries := reEntries(t, doc)
-		i := reIndex(t, op.Path[1])
-		out := append(append(append([]any{}, entries[:i+1]...), reCopy(t, entries[i])), entries[i+1:]...)
-		doc.(map[string]any)["entries"] = out
+		list := op.Path[:len(op.Path)-1]
+		items := reGet(t, doc, list).([]any)
+		i := reIndex(t, op.Path[len(op.Path)-1])
+		reSet(t, doc, list, append(append(append([]any{}, items[:i+1]...), reCopy(t, items[i])), items[i+1:]...))
 	default:
 		t.Fatalf("unknown op %q", op.Op)
 	}
@@ -585,30 +586,23 @@ func TestAnUnreadableChainOrMissingEntryBehindARefusedEntryIsRefusedNeverAllowed
 }
 
 // TestEveryPublishedCaseKeepsItsDerivedOutcomeAfterTheStatedMemberChecks judges
-// every published corpus and requires each member to behave as its manifest
-// declares. It logs the sha256 over every member's id, derived kind and result
-// (one line each, sorted) as a record of the run. It pins no digest: a digest
-// of the whole published corpus would turn red on every later corpus change on
-// main, which is not a change this item makes.
+// every published corpus through reCorpusProblems (refusedentry_rules_test.go)
+// and requires each member to behave as its manifest declares. It logs the
+// sha256 over every member's id, derived kind and result (one line each,
+// sorted) as a record of the run. It pins no digest: a digest of the whole
+// published corpus would turn red on every later corpus change on main, which
+// is not a change this item makes.
 func TestEveryPublishedCaseKeepsItsDerivedOutcomeAfterTheStatedMemberChecks(t *testing.T) {
-	manifests, err := filepath.Glob(filepath.Join("..", "corpora", "*", ManifestName))
-	if err != nil || len(manifests) < 20 {
-		t.Fatalf("corpora not found: %v (%d)", err, len(manifests))
+	workflow, err := os.ReadFile(filepath.Join("..", ".github", "workflows", "ci.yml"))
+	if err != nil {
+		t.Fatalf("the CI workflow cannot be read: %v", err)
 	}
-	var lines []string
-	for _, manifest := range manifests {
-		dir := filepath.Dir(manifest)
-		result, err := Judge(dir)
-		if err != nil {
-			lines = append(lines, fmt.Sprintf("%s ! %v", filepath.Base(dir), err))
-			continue
-		}
-		for _, m := range result.Members {
-			lines = append(lines, fmt.Sprintf("%s %s %s %v", filepath.Base(dir), m.ID, m.Kind, m.OK()))
-			if !m.OK() {
-				t.Errorf("%s %s does not behave as declared: %v", filepath.Base(dir), m.ID, m.Findings)
-			}
-		}
+	problems, lines, corpora := reCorpusProblems(filepath.Join("..", "corpora"), string(workflow))
+	if corpora < 20 {
+		t.Fatalf("corpora not found (%d)", corpora)
+	}
+	for _, p := range problems {
+		t.Error(p)
 	}
 	sort.Strings(lines)
 	sum := sha256.Sum256([]byte(strings.Join(lines, "\n")))
