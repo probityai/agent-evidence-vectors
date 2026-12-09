@@ -1002,6 +1002,10 @@ jobs:
       # the merge resolution that replaces hand-editing generated records.
       - name: derived files are marked, checked together and resolved by regeneration
         run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived-test.py
+      # The intake generator reads a Python checker's summary line and takes the counts
+      # from the corpus manifest; this holds that reading to the one exact line.
+      - name: the intake generator reads a Python checker's summary line exactly
+        run: uv run --locked --extra generators python scripts/gen-intake-records-test.py
       # The a2a-jcs-v01 corpus is judged by a Go reader in aee-verify and the
       # Python reader other projects import as agent_evidence_vectors.a2ajcs,
       # each with its own canonicalizer. This holds the two to the same failing
@@ -1998,6 +2002,10 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-propagation-step/tests -q
       - name: containment-journal cases regenerate, force every check and refuse a cut edge that still delivers
         run: uv run --extra dev pytest corpora/vectors-containment-journal/tests -q
+      - name: gateway-revocation-replay cases regenerate, force every face and refuse a forward after a list was taken up
+        run: uv run --extra dev pytest corpora/vectors-gateway-revocation-replay/tests -q
+      - name: the gateway-revocation-replay corpus is judged by its own checker
+        run: uv run --extra generators python corpora/vectors-gateway-revocation-replay/check_vectors.py
       - name: decision-client cases regenerate, force every check and fail a client that reads a fault as an allow
         run: uv run --extra dev pytest corpora/vectors-decision-client-failure-modes/tests -q
       - name: refusal-reason-priority cases regenerate, force every check and refuse a checker that scores any applicable value

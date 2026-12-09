@@ -769,6 +769,18 @@ standards = []
 shapes = ["uncertainty", "replay", "self-report"]
 
 [[corpus]]
+id = "vectors-gateway-revocation-replay"
+path = "corpora/vectors-gateway-revocation-replay"
+wheel = true
+sdist = true
+title = "Gateway revocation replay"
+summary = "A verifier must replay a gateway journal's revocation records against its decisions and outcomes from the journal and the signed list chain alone, refusing a forward or relay of anything a list the gateway had already taken up revokes."
+record_class = "record"
+domains = ["authority", "effects", "provenance"]
+standards = []
+shapes = ["broken-chain", "coverage-gap", "self-report"]
+
+[[corpus]]
 id = "vectors-grade-floor"
 path = "corpora/vectors-grade-floor"
 wheel = true

@@ -1,0 +1,3930 @@
+{
+  "aggregate": {
+    "counts": {
+      "accept": 28,
+      "indeterminate": 19,
+      "reject": 65
+    },
+    "line": "answered 112 of 112 cases",
+    "total": 112
+  },
+  "anchor": {
+    "kind": "digest-list-line",
+    "manifest": "vectors-gateway-revocation-replay/MANIFEST.json",
+    "reference": {
+      "path": "release/CORPUS-DIGESTS.txt",
+      "uri": "https://github.com/probityai/agent-evidence-vectors/blob/main/release/CORPUS-DIGESTS.txt"
+    },
+    "routine": "corpus_digest in corpora/vectors-gateway-revocation-replay/gen_vectors.py",
+    "routine-file": "corpora/vectors-gateway-revocation-replay/gen_vectors.py",
+    "serialization": "corpus-routine",
+    "sha256": "edaed58b7975538aa7d93053a7e0b34fbcb3feac6814ad272d56b8bb6fa75f39",
+    "verdicts": {
+      "availability-failure": "inconclusive",
+      "integrity-failure": "fail"
+    }
+  },
+  "artifacts": [
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "swapped-in": "89c9219646177e094f0ea326ef8cd94746ed4d7900f718ae9394df54e9c3c637",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-gateway-revocation-replay/CHANGES.md",
+      "serialization": "bytes",
+      "sha256": "caec64ab3a35018ac099d6bf24b7ec77e86d1f71c9f998714d1f06a3acc33901"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "swapped-in": "870d0cd92ca4b1407666d310cecf515f74c55100b042195a21c0a0bcc79c234c",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-gateway-revocation-replay/README.md",
+      "serialization": "bytes",
+      "sha256": "35c2849994e6b0583225f90089952972569b823c34accb045b8edbe9ff279944"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "swapped-in": "93bbe60b1c49cf4e73a343ed0b61b0bc5c9b308f9937c0e013b934093fe9c9c7",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-gateway-revocation-replay/check_vectors.py",
+      "serialization": "bytes",
+      "sha256": "83e25c09827d8da8ef473209073e125213d21ef9666b74753bddf7255380e834"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "swapped-in": "870c7d550093d5a60cb5090fcac4179188f0e8f439aeac341feee119bfb05799",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-gateway-revocation-replay/gen_vectors.py",
+      "serialization": "bytes",
+      "sha256": "b460047c725164985dbf94148e2c0ae48d068cd72a9d23f0eec0318c9240c1a2"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "swapped-in": "a532314d05b06e49e917a53bf4fcb9d30d7d6347b088c4388e221dbd39a8592c",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-gateway-revocation-replay/tests/erasure-shared.json",
+      "serialization": "bytes",
+      "sha256": "40ecdc339df9c1c92452fac3d612a4ee06f5eb55637aeae845153f7e53712c1a"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "swapped-in": "eb4b0e0bb1e6f2416ee0f7db04449bc6a296506e8887b7623077e3ceaa057b99",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-gateway-revocation-replay/tests/revocation-shared.json",
+      "serialization": "bytes",
+      "sha256": "ec61b940e3bdf66f7bf16052427d72e40d9046e984418caee340dd1822df84c6"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "swapped-in": "e7634406c691258c04e5f07004a1aeb818a7a1bbb1a0f73d6ee9df189e24cf6a",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-gateway-revocation-replay/tests/test_attack_payloads.py",
+      "serialization": "bytes",
+      "sha256": "115005ef9fc4ef6b4f36cf9ab4dd0b56061659bc9be8736ba6b154045947624a"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "swapped-in": "41ec8f6a6ba922ad99c1056ec378f0a913f7536d3f43fb618d23791ee72ce1e0",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-gateway-revocation-replay/tests/test_corpus.py",
+      "serialization": "bytes",
+      "sha256": "4f96427d8e063404a8b9118acd78604289df868c26e2c46dd221ce79eaa1f979"
+    }
+  ],
+  "boundary": {
+    "complete": true,
+    "member-locations": [
+      {
+        "dir": "cases",
+        "recursive": true,
+        "suffix": ""
+      }
+    ],
+    "root": "corpora/vectors-gateway-revocation-replay"
+  },
+  "byte-identity": {
+    "pins": 339,
+    "serialization": "bytes"
+  },
+  "canonicalization": {
+    "encoding": "jcs-sha256"
+  },
+  "checker": {
+    "commands": [
+      "uv sync --locked --extra generators",
+      "PYTHONHASHSEED=0 python corpora/vectors-gateway-revocation-replay/check_vectors.py --json",
+      "PYTHONHASHSEED=0 python corpora/vectors-gateway-revocation-replay/check_vectors.py --json",
+      "PYTHONHASHSEED=0 python corpora/vectors-gateway-revocation-replay/check_vectors.py"
+    ],
+    "dependencies": [
+      {
+        "path": "pyproject.toml",
+        "serialization": "bytes",
+        "sha256": "8a2424b3b77e566ee8b38988da4e4d92663364b933a3077fc1e7c123fe1e1041"
+      },
+      {
+        "path": "uv.lock",
+        "serialization": "bytes",
+        "sha256": "24ab6eb0960abc1894858a47e55a0b78fd8b328ba8c01e8802bc294952cdad4d"
+      }
+    ],
+    "helpers": [],
+    "name": "corpora/vectors-gateway-revocation-replay/check_vectors.py",
+    "relationship": "same-implementation",
+    "revision": {
+      "kind": "source-listing",
+      "paths": [
+        "corpora/vectors-gateway-revocation-replay/check_vectors.py"
+      ],
+      "serialization": "sha256-listing-v1",
+      "sha256": "d9fee27c3202220183f1f97b064b00b4d451d2b923f4f894a8f7558f3cf34fcd"
+    },
+    "runtime": {
+      "name": "cpython",
+      "version": "3.13"
+    },
+    "shared-verification-code": [
+      "corpora/vectors-gateway-revocation-replay/check_vectors.py"
+    ]
+  },
+  "checks": [
+    {
+      "check": "allow-admitted-under-earlier-list-committed-under-current",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-apply-bound-top-exact-integer",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-decision-line-before-begin-recorded-later",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-empty-client-id-subjects-name-principal",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-forward-at-apply-deadline-exact",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-forward-held-before-release",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-later-list-record-before-forward",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-list-applied-within-bound",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-list-issued-last-calendar-second",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-named-call-decided-after-begin-unforwarded",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-named-call-outcome-before-begin-in-flight",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-named-call-outcome-before-begin-relayed",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-named-call-without-decision",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-no-agent-member-subjects-name-principal",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-pinned-head-below-later-violation",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-refused-decision-after-begin",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-refused-decision-with-no-list-installed",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-retry-two-decisions-one-action-id",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-revoked-call-named-and-withheld",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-sealed-agent-check-not-applicable",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-sealed-opened-by-disclosures",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-signer-key-revoked-after-last-line",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-superseding-begin-names-earlier-victims",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-two-lists",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-unforwarded-decision-without-revocation-block",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-unnamed-call-outcome-before-begin",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-unrevoked-subject-while-list-pending",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-verdict-allow-unforwarded-revoked-subject",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-chain-broken",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-chain-broken-line-endings",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-chain-seq-gap",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-committed-under-revoking-list",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-committed-under-superseded-list",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-decision-line-after-begin-recorded-earlier",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-begin",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-behind-chain-newest-record",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-behind-chain-record-first",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-install",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-no-outcome",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-torn-tail",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-verdict-block",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-in-flight-not-named",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-journal-mixed-form",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-journal-mixed-tenant",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-journal-truncated",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-journal-truncated-head-digest",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-list-digest-not-in-chain",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-list-digest-not-in-chain-before-admission",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-list-digest-not-in-chain-committed-under",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-list-digest-not-in-chain-revocation-record",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-list-not-applied",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-list-not-applied-last-calendar-microsecond",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-list-not-applied-one-microsecond-late",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-list-not-applied-outcome-released",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-list-not-journalled",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-list-not-journalled-record-after-decision",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-opened-subjects-not-committed",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-outcome-names-another-call",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-outcome-names-another-call-sealed",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-outcome-repeated",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-outcome-unbound",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-outcome-without-forward",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-predicate-type-unpublished-case",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-predicate-type-unpublished-urn",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-kind-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-before-release-on-released",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-decision-subject-intent-digest",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-decision-subject-name",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-forward-without-revocation-block",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-forwarded",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-outcome-subject-digest",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-payload-whitespace",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-recorded-at",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-released-without-committed-under",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-revocation-subject-digest",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-sealed-subject-leaf",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-statement-subject-digest-empty",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-subjects-agent-space",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-malformed-subjects-grant-upper-case",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-signature-unverified",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-unreadable-within-chain-covered",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-record-unreadable-within-chain-replaced",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-relayed-after-revocation",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-relayed-after-revocation-behind-chain-record-after",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-relayed-after-revocation-unreadable-last-line",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-release-refusal-unfounded-begin-after-outcome",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-release-refusal-unfounded-list-revokes-nothing",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-sealed-without-disclosures-currency-defect",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-signer-key-revoked",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-signer-key-revoked-list-not-taken-up",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-signer-key-revoked-list-not-taken-up-unreleased",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-subjects-omit-agent",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "deny-subjects-omit-agent-configured-principal",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-chain-behind-journal",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-chain-behind-journal-forward-after-unknown-list",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-chain-not-pinned",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-chain-signature-unverified",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-journal-not-gated",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-journal-not-supplied",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-record-unreadable-blank-line",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-record-unreadable-lone-surrogate",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-record-unreadable-nesting",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-record-unreadable-non-finite-number",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-record-unreadable-repeated-member",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-revocation-chain-empty",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-sealed-without-disclosures",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-torn-tail",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-trust-max-apply-seconds-absent",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-trust-max-apply-seconds-boolean",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-trust-max-apply-seconds-negative",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-trust-max-apply-seconds-string",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "not-established-trust-max-apply-seconds-zero",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    }
+  ],
+  "corpus-digest": {
+    "serialization": "sha256-listing-v1",
+    "sha256": "a7aa2ef273a39bf78021e4434156cd763698ab9bc797c00f3e12210479685e68"
+  },
+  "exit-code": 0,
+  "exit-rule": "zero-iff-every-check-passes",
+  "exposure": "visible",
+  "faults": [],
+  "format": "public-agent-conformance/intake-record/v2",
+  "manifest": {
+    "closed": true,
+    "ids": [
+      "allow-admitted-under-earlier-list-committed-under-current",
+      "allow-apply-bound-top-exact-integer",
+      "allow-decision-line-before-begin-recorded-later",
+      "allow-empty-client-id-subjects-name-principal",
+      "allow-forward-at-apply-deadline-exact",
+      "allow-forward-held-before-release",
+      "allow-later-list-record-before-forward",
+      "allow-list-applied-within-bound",
+      "allow-list-issued-last-calendar-second",
+      "allow-named-call-decided-after-begin-unforwarded",
+      "allow-named-call-outcome-before-begin-in-flight",
+      "allow-named-call-outcome-before-begin-relayed",
+      "allow-named-call-without-decision",
+      "allow-no-agent-member-subjects-name-principal",
+      "allow-pinned-head-below-later-violation",
+      "allow-refused-decision-after-begin",
+      "allow-refused-decision-with-no-list-installed",
+      "allow-retry-two-decisions-one-action-id",
+      "allow-revoked-call-named-and-withheld",
+      "allow-sealed-agent-check-not-applicable",
+      "allow-sealed-opened-by-disclosures",
+      "allow-signer-key-revoked-after-last-line",
+      "allow-superseding-begin-names-earlier-victims",
+      "allow-two-lists",
+      "allow-unforwarded-decision-without-revocation-block",
+      "allow-unnamed-call-outcome-before-begin",
+      "allow-unrevoked-subject-while-list-pending",
+      "allow-verdict-allow-unforwarded-revoked-subject",
+      "deny-chain-broken",
+      "deny-chain-broken-line-endings",
+      "deny-chain-seq-gap",
+      "deny-committed-under-revoking-list",
+      "deny-committed-under-superseded-list",
+      "deny-decision-line-after-begin-recorded-earlier",
+      "deny-forwarded-after-revocation-begin",
+      "deny-forwarded-after-revocation-behind-chain-newest-record",
+      "deny-forwarded-after-revocation-behind-chain-record-first",
+      "deny-forwarded-after-revocation-install",
+      "deny-forwarded-after-revocation-no-outcome",
+      "deny-forwarded-after-revocation-torn-tail",
+      "deny-forwarded-after-revocation-verdict-block",
+      "deny-in-flight-not-named",
+      "deny-journal-mixed-form",
+      "deny-journal-mixed-tenant",
+      "deny-journal-truncated",
+      "deny-journal-truncated-head-digest",
+      "deny-list-digest-not-in-chain",
+      "deny-list-digest-not-in-chain-before-admission",
+      "deny-list-digest-not-in-chain-committed-under",
+      "deny-list-digest-not-in-chain-revocation-record",
+      "deny-list-not-applied",
+      "deny-list-not-applied-last-calendar-microsecond",
+      "deny-list-not-applied-one-microsecond-late",
+      "deny-list-not-applied-outcome-released",
+      "deny-list-not-journalled",
+      "deny-list-not-journalled-record-after-decision",
+      "deny-opened-subjects-not-committed",
+      "deny-outcome-names-another-call",
+      "deny-outcome-names-another-call-sealed",
+      "deny-outcome-repeated",
+      "deny-outcome-unbound",
+      "deny-outcome-without-forward",
+      "deny-predicate-type-unpublished-case",
+      "deny-predicate-type-unpublished-urn",
+      "deny-record-kind-unknown",
+      "deny-record-malformed-before-release-on-released",
+      "deny-record-malformed-decision-subject-intent-digest",
+      "deny-record-malformed-decision-subject-name",
+      "deny-record-malformed-forward-without-revocation-block",
+      "deny-record-malformed-forwarded",
+      "deny-record-malformed-outcome-subject-digest",
+      "deny-record-malformed-payload-whitespace",
+      "deny-record-malformed-recorded-at",
+      "deny-record-malformed-released-without-committed-under",
+      "deny-record-malformed-revocation-subject-digest",
+      "deny-record-malformed-sealed-subject-leaf",
+      "deny-record-malformed-statement-subject-digest-empty",
+      "deny-record-malformed-subjects-agent-space",
+      "deny-record-malformed-subjects-grant-upper-case",
+      "deny-record-signature-unverified",
+      "deny-record-unreadable-within-chain-covered",
+      "deny-record-unreadable-within-chain-replaced",
+      "deny-relayed-after-revocation",
+      "deny-relayed-after-revocation-behind-chain-record-after",
+      "deny-relayed-after-revocation-unreadable-last-line",
+      "deny-release-refusal-unfounded-begin-after-outcome",
+      "deny-release-refusal-unfounded-list-revokes-nothing",
+      "deny-sealed-without-disclosures-currency-defect",
+      "deny-signer-key-revoked",
+      "deny-signer-key-revoked-list-not-taken-up",
+      "deny-signer-key-revoked-list-not-taken-up-unreleased",
+      "deny-subjects-omit-agent",
+      "deny-subjects-omit-agent-configured-principal",
+      "not-established-chain-behind-journal",
+      "not-established-chain-behind-journal-forward-after-unknown-list",
+      "not-established-chain-not-pinned",
+      "not-established-chain-signature-unverified",
+      "not-established-journal-not-gated",
+      "not-established-journal-not-supplied",
+      "not-established-record-unreadable-blank-line",
+      "not-established-record-unreadable-lone-surrogate",
+      "not-established-record-unreadable-nesting",
+      "not-established-record-unreadable-non-finite-number",
+      "not-established-record-unreadable-repeated-member",
+      "not-established-revocation-chain-empty",
+      "not-established-sealed-without-disclosures",
+      "not-established-torn-tail",
+      "not-established-trust-max-apply-seconds-absent",
+      "not-established-trust-max-apply-seconds-boolean",
+      "not-established-trust-max-apply-seconds-negative",
+      "not-established-trust-max-apply-seconds-string",
+      "not-established-trust-max-apply-seconds-zero"
+    ],
+    "path": "corpora/vectors-gateway-revocation-replay/MANIFEST.json",
+    "sha256": "da130a4cc66e45c29f10f40baf91c0b86227298237fab32574fc31ffd14d0292"
+  },
+  "members": [
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-admitted-under-earlier-list-committed-under-current/journal.jsonl",
+          "sha256": "40458845bf8a398c459f42205e29ed3d85c4811f1ebad85aef19ea336dc3b307"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-admitted-under-earlier-list-committed-under-current/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-admitted-under-earlier-list-committed-under-current/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-admitted-under-earlier-list-committed-under-current"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-apply-bound-top-exact-integer/journal.jsonl",
+          "sha256": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-apply-bound-top-exact-integer/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-apply-bound-top-exact-integer/trust.json",
+          "sha256": "31a3fb015dd57ce47b55adecec03adc4b11eb870e01345d10e5440349740f03d"
+        }
+      ],
+      "id": "allow-apply-bound-top-exact-integer"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-decision-line-before-begin-recorded-later/journal.jsonl",
+          "sha256": "7c4bc45de4dbaac7bab6bbb6fa5024808b2b3732bc3835fae85e939be9c66f49"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-decision-line-before-begin-recorded-later/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-decision-line-before-begin-recorded-later/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-decision-line-before-begin-recorded-later"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-empty-client-id-subjects-name-principal/journal.jsonl",
+          "sha256": "17fb3eabe414c433d71e09b0c0e8ed9246b3d7ebff9dd656c5d2644ebb973182"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-empty-client-id-subjects-name-principal/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-empty-client-id-subjects-name-principal/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-empty-client-id-subjects-name-principal"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-forward-at-apply-deadline-exact/journal.jsonl",
+          "sha256": "887251437fafab4015cbb5446e0f1ddb05dead672c58a94ffa2a24974cc3eafa"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-forward-at-apply-deadline-exact/lists.json",
+          "sha256": "7386f6c5819685ac597b541ff9991c6ddcebf85ffe0d40bb7ef7f41a7f44671b"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-forward-at-apply-deadline-exact/trust.json",
+          "sha256": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+        }
+      ],
+      "id": "allow-forward-at-apply-deadline-exact"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-forward-held-before-release/journal.jsonl",
+          "sha256": "f8dccb901b80db2dbe4aedc725abf84ecbea8dd8b11dff527df33af93f200481"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-forward-held-before-release/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-forward-held-before-release/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-forward-held-before-release"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-later-list-record-before-forward/journal.jsonl",
+          "sha256": "a749cd0a7c05116f09177bea0b3a21ec68f05936b2c34d01e2b88df5764421f4"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-later-list-record-before-forward/lists.json",
+          "sha256": "2b7c5f0b3add3c8145b77c62714d3ecc9147ca7018d168046cf5bd16c365b7f3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-later-list-record-before-forward/trust.json",
+          "sha256": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+        }
+      ],
+      "id": "allow-later-list-record-before-forward"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-list-applied-within-bound/journal.jsonl",
+          "sha256": "f386670174f2092850640182192bce93dd898b7fa0627bcc71b9741abe44a79e"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-list-applied-within-bound/lists.json",
+          "sha256": "7386f6c5819685ac597b541ff9991c6ddcebf85ffe0d40bb7ef7f41a7f44671b"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-list-applied-within-bound/trust.json",
+          "sha256": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+        }
+      ],
+      "id": "allow-list-applied-within-bound"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-list-issued-last-calendar-second/journal.jsonl",
+          "sha256": "340d3c70ae06dceabda16a08b3c99b63741e7b6606a866f47867fc4a5568dbb6"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-list-issued-last-calendar-second/lists.json",
+          "sha256": "1598956d8cf4120468e172f8d0765fbc3b4f7be3a5130eef93008e525a6f31d7"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-list-issued-last-calendar-second/trust.json",
+          "sha256": "266afe02746da51880f31a6988864915b6ddbd60d9c2068a88d69ef8626084b9"
+        }
+      ],
+      "id": "allow-list-issued-last-calendar-second"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-named-call-decided-after-begin-unforwarded/journal.jsonl",
+          "sha256": "a365c734a15008aff4230c8ff3a11f69e2e3c82de54c0efdb6592a82dad3cb0c"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-named-call-decided-after-begin-unforwarded/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-named-call-decided-after-begin-unforwarded/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-named-call-decided-after-begin-unforwarded"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-named-call-outcome-before-begin-in-flight/journal.jsonl",
+          "sha256": "7150b56acf44516852f31eeb7d0e037b689f06ae52ac32b9e53019d29e7895a1"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-named-call-outcome-before-begin-in-flight/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-named-call-outcome-before-begin-in-flight/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-named-call-outcome-before-begin-in-flight"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-named-call-outcome-before-begin-relayed/journal.jsonl",
+          "sha256": "efd859f319a28efc1d597e8478aef9ac56edb655ced1e73e5642c414668a4d23"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-named-call-outcome-before-begin-relayed/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-named-call-outcome-before-begin-relayed/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-named-call-outcome-before-begin-relayed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-named-call-without-decision/journal.jsonl",
+          "sha256": "2b1f989101f9fce29ba7eff8358edc9251e86e397af7f25f432e663da6becfee"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-named-call-without-decision/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-named-call-without-decision/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-named-call-without-decision"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-no-agent-member-subjects-name-principal/journal.jsonl",
+          "sha256": "9591e783fe8b2c5f9ec1d7271d2f081f161f9bed58c7487eb9a3a9a7420073eb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-no-agent-member-subjects-name-principal/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-no-agent-member-subjects-name-principal/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-no-agent-member-subjects-name-principal"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-pinned-head-below-later-violation/journal.jsonl",
+          "sha256": "a6ff529820c59af70740a4185440d52630afda6b684821678d4a68ad934c7cd4"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-pinned-head-below-later-violation/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-pinned-head-below-later-violation/trust.json",
+          "sha256": "424fd2b4f2604fdfacf8fda2cd52b8fcf3a2084ba3f70268a910a368c9d91fb6"
+        }
+      ],
+      "id": "allow-pinned-head-below-later-violation"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-refused-decision-after-begin/journal.jsonl",
+          "sha256": "18355c4b9ad0a8e48065c36aa28db8046b633bc55a84eb17baccc6991deda964"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-refused-decision-after-begin/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-refused-decision-after-begin/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-refused-decision-after-begin"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-refused-decision-with-no-list-installed/journal.jsonl",
+          "sha256": "59cc094921f35bc9891d47e3ee23ce0b80e8a591e0fa19251376dc3f1025436e"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-refused-decision-with-no-list-installed/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-refused-decision-with-no-list-installed/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-refused-decision-with-no-list-installed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-retry-two-decisions-one-action-id/journal.jsonl",
+          "sha256": "d0d8a6a6327915e7f50d05343f53f2898284630a5c5e30d64035afe94642a5b3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-retry-two-decisions-one-action-id/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-retry-two-decisions-one-action-id/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-retry-two-decisions-one-action-id"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-revoked-call-named-and-withheld/journal.jsonl",
+          "sha256": "5765085b205c2aeaa93775a6e42911b87ae87286aab58348daaf77ba236a6a21"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-revoked-call-named-and-withheld/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-revoked-call-named-and-withheld/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-revoked-call-named-and-withheld"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-sealed-agent-check-not-applicable/journal.jsonl",
+          "sha256": "a255fc737e836b586be6f4d8c44406b20b7d1b160b8a5c2676ae9a644c5f603b"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-sealed-agent-check-not-applicable/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-sealed-agent-check-not-applicable/opened.json",
+          "sha256": "165ece442301faed7e427442e37265d1562d16e7a7bbfd55b0549c2b737dcb26"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-sealed-agent-check-not-applicable/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-sealed-agent-check-not-applicable"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-sealed-opened-by-disclosures/journal.jsonl",
+          "sha256": "54567b9b8812d56215b8c0774f35e0332f0e5840ebc87f5daa99ac0fc3232b0d"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-sealed-opened-by-disclosures/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-sealed-opened-by-disclosures/opened.json",
+          "sha256": "4f8f2b091ac144b06e5d205ed521c043e548c4190bb6bf1a91af3ecd3f6e78a0"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-sealed-opened-by-disclosures/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-sealed-opened-by-disclosures"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-signer-key-revoked-after-last-line/journal.jsonl",
+          "sha256": "9b943dd58d23f710e265bed7d633e645a62ebc880bee4b12d1d46d0556c3900d"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-signer-key-revoked-after-last-line/lists.json",
+          "sha256": "fb123b11e33fd83b476706829f8c68a16b3a9c747f0ff84bb5a3970aae9f0ec8"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-signer-key-revoked-after-last-line/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-signer-key-revoked-after-last-line"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-superseding-begin-names-earlier-victims/journal.jsonl",
+          "sha256": "c9a3c6d33224521d714e65ce2a747feb9ade698bdf6e704bae43f548da35e72d"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-superseding-begin-names-earlier-victims/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-superseding-begin-names-earlier-victims/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-superseding-begin-names-earlier-victims"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-two-lists/journal.jsonl",
+          "sha256": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-two-lists/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-two-lists/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-two-lists"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-unforwarded-decision-without-revocation-block/journal.jsonl",
+          "sha256": "529ca7caa80243dd564df284ed8b875714a082bd26066165a07f47e427ea5bca"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-unforwarded-decision-without-revocation-block/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-unforwarded-decision-without-revocation-block/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-unforwarded-decision-without-revocation-block"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-unnamed-call-outcome-before-begin/journal.jsonl",
+          "sha256": "7d001463723ac7f2264b34e5cb078f1544a930081912df7761d8695936375acc"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-unnamed-call-outcome-before-begin/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-unnamed-call-outcome-before-begin/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-unnamed-call-outcome-before-begin"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-unrevoked-subject-while-list-pending/journal.jsonl",
+          "sha256": "7ed33f5c48ca1381b238bf09c4c059ee3997be6a148f78047b00df5f11f9025a"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-unrevoked-subject-while-list-pending/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-unrevoked-subject-while-list-pending/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-unrevoked-subject-while-list-pending"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-verdict-allow-unforwarded-revoked-subject/journal.jsonl",
+          "sha256": "9786c391b77fda9ca856343292ccfc3af3d30b2da9988bc7a67ee1e9da25e4d9"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-verdict-allow-unforwarded-revoked-subject/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/allow-verdict-allow-unforwarded-revoked-subject/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "allow-verdict-allow-unforwarded-revoked-subject"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-chain-broken/journal.jsonl",
+          "sha256": "b9667e2559ba5548f2c7ffb95d343fd780f183ea6a18644d7200b0a84f48a919"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-chain-broken/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-chain-broken/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-chain-broken"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-chain-broken-line-endings/journal.jsonl",
+          "sha256": "45968ed2b2e1e0afe15c8aa572a8522ab64fe26a6d3bd8fcc9feffa40f479def"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-chain-broken-line-endings/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-chain-broken-line-endings/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-chain-broken-line-endings"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-chain-seq-gap/journal.jsonl",
+          "sha256": "f134ba0d4ba834edf0c448fe8c56763843a6bca4b639be05a0d9942fd6837e17"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-chain-seq-gap/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-chain-seq-gap/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-chain-seq-gap"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-committed-under-revoking-list/journal.jsonl",
+          "sha256": "9600d4217f186beb9897769e55cb508b732f4150d5027adb02b698e9c3ee0f9c"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-committed-under-revoking-list/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-committed-under-revoking-list/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-committed-under-revoking-list"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-committed-under-superseded-list/journal.jsonl",
+          "sha256": "44f953bb22bfb3cbc301b9873746f83e70be7929076b437e237032faa5ec4dfa"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-committed-under-superseded-list/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-committed-under-superseded-list/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-committed-under-superseded-list"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-decision-line-after-begin-recorded-earlier/journal.jsonl",
+          "sha256": "c1b5dc360fb32ddc0613f698379d884a8bd50e24da7ef9b5692b5d835a8fcd88"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-decision-line-after-begin-recorded-earlier/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-decision-line-after-begin-recorded-earlier/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-decision-line-after-begin-recorded-earlier"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-begin/journal.jsonl",
+          "sha256": "ed75cca567d035ca7a49aeac2c99381e2b1f36578dee91e9cb099b800f532677"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-begin/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-begin/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-forwarded-after-revocation-begin"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-behind-chain-newest-record/journal.jsonl",
+          "sha256": "f55ccb6b38ff12edb391a74931bce2ffe771bb14df0dbeb061e0c2a0daa234da"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-behind-chain-newest-record/lists.json",
+          "sha256": "527eda08461c9a474f38a6090fa9c535df2ed33854f3e2742cf39448fb5172cf"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-behind-chain-newest-record/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-forwarded-after-revocation-behind-chain-newest-record"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-behind-chain-record-first/journal.jsonl",
+          "sha256": "acb57ca63d2af49f3b8b38b497e4d2976f52e28ac607029b195638704a2c0783"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-behind-chain-record-first/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-behind-chain-record-first/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-forwarded-after-revocation-behind-chain-record-first"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-install/journal.jsonl",
+          "sha256": "27081b28c84cd3d79c5e3d94c688bf9f337ed37d54c1c1e220d96f10bec498a1"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-install/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-install/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-forwarded-after-revocation-install"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-no-outcome/journal.jsonl",
+          "sha256": "2a86d618cf3c5f427f824e83b7985ea6c24923d875e724ee70de816bdfa4f5d1"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-no-outcome/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-no-outcome/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-forwarded-after-revocation-no-outcome"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-torn-tail/journal.jsonl",
+          "sha256": "898c2555cd39ccacf9ee12fd80a3275b078447a6abd430a66fc38e44c960b8e4"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-torn-tail/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-torn-tail/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-forwarded-after-revocation-torn-tail"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-verdict-block/journal.jsonl",
+          "sha256": "d4e39490e08462da3b036d96252578aa0c018e6605d314c3bf94d8377e117c92"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-verdict-block/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-forwarded-after-revocation-verdict-block/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-forwarded-after-revocation-verdict-block"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-in-flight-not-named/journal.jsonl",
+          "sha256": "42abf6fdfe37ba45351627eeecd0eaa1fc527464c278ddd3ef3a64e72ba943cf"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-in-flight-not-named/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-in-flight-not-named/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-in-flight-not-named"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-journal-mixed-form/journal.jsonl",
+          "sha256": "bf45dc6a7e218e020b160d6e72b267a26bb29cb37ca85099634135cf96b9a1da"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-journal-mixed-form/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-journal-mixed-form/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-journal-mixed-form"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-journal-mixed-tenant/journal.jsonl",
+          "sha256": "81ac76a82351d452a5643c1d89a0c0503eda701c06e0556dab71d641c7094dc0"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-journal-mixed-tenant/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-journal-mixed-tenant/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-journal-mixed-tenant"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-journal-truncated/journal.jsonl",
+          "sha256": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-journal-truncated/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-journal-truncated/trust.json",
+          "sha256": "54c028d36738ed9fa61f93e745a03bc87625035f4ca6469e6564d89543c590c8"
+        }
+      ],
+      "id": "deny-journal-truncated"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-journal-truncated-head-digest/journal.jsonl",
+          "sha256": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-journal-truncated-head-digest/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-journal-truncated-head-digest/trust.json",
+          "sha256": "9bb22293e71a148f5f084b973eeb82b5cf5076cbc4b0dda95f482cf018e12951"
+        }
+      ],
+      "id": "deny-journal-truncated-head-digest"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-digest-not-in-chain/journal.jsonl",
+          "sha256": "808dbbe8d56efa240d10a172598f2f7904fe1dec11ef0d669a50876529cf1926"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-digest-not-in-chain/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-digest-not-in-chain/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-list-digest-not-in-chain"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-digest-not-in-chain-before-admission/journal.jsonl",
+          "sha256": "0c95dd6bf1e6525c6117ec0e3e67b310f9448deefb339f6ab22273f74df2791f"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-digest-not-in-chain-before-admission/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-digest-not-in-chain-before-admission/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-list-digest-not-in-chain-before-admission"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-digest-not-in-chain-committed-under/journal.jsonl",
+          "sha256": "a97c3303d7429b59792395ad0ebfa62ecc663aac762e084d4f6bebafa5c67a91"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-digest-not-in-chain-committed-under/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-digest-not-in-chain-committed-under/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-list-digest-not-in-chain-committed-under"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-digest-not-in-chain-revocation-record/journal.jsonl",
+          "sha256": "1bb1a377d54ef0c6638d2b5088c1395abde649db5aabb9ec56737ee2b604f10b"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-digest-not-in-chain-revocation-record/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-digest-not-in-chain-revocation-record/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-list-digest-not-in-chain-revocation-record"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-applied/journal.jsonl",
+          "sha256": "c407b366f9b54f81a808b6f8a94849f550a427845f31326b5f4e94f38891ddcf"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-applied/lists.json",
+          "sha256": "7386f6c5819685ac597b541ff9991c6ddcebf85ffe0d40bb7ef7f41a7f44671b"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-applied/trust.json",
+          "sha256": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+        }
+      ],
+      "id": "deny-list-not-applied"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-applied-last-calendar-microsecond/journal.jsonl",
+          "sha256": "4839833a85d41101498dd098c9142534b135916f260389a42747fe9a4f61195b"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-applied-last-calendar-microsecond/lists.json",
+          "sha256": "15299f1d08a56ba4be66232fbb3ed2c71c2036c3d2d4d849a889560d3f603394"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-applied-last-calendar-microsecond/trust.json",
+          "sha256": "266afe02746da51880f31a6988864915b6ddbd60d9c2068a88d69ef8626084b9"
+        }
+      ],
+      "id": "deny-list-not-applied-last-calendar-microsecond"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-applied-one-microsecond-late/journal.jsonl",
+          "sha256": "3f3e9098086e8e48026e952385664f5e13aaa100508c7c13b70ccd8bdf786d89"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-applied-one-microsecond-late/lists.json",
+          "sha256": "7386f6c5819685ac597b541ff9991c6ddcebf85ffe0d40bb7ef7f41a7f44671b"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-applied-one-microsecond-late/trust.json",
+          "sha256": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+        }
+      ],
+      "id": "deny-list-not-applied-one-microsecond-late"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-applied-outcome-released/journal.jsonl",
+          "sha256": "cdfc687a1d80e066ccd3e8029f471b32b4d006b1faceda641e77e04c08a4dc10"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-applied-outcome-released/lists.json",
+          "sha256": "7386f6c5819685ac597b541ff9991c6ddcebf85ffe0d40bb7ef7f41a7f44671b"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-applied-outcome-released/trust.json",
+          "sha256": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+        }
+      ],
+      "id": "deny-list-not-applied-outcome-released"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-journalled/journal.jsonl",
+          "sha256": "748506a763f92ff1a0933e9ddfb08c0b20561033fd7506d6d83da4cd15331e86"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-journalled/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-journalled/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-list-not-journalled"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-journalled-record-after-decision/journal.jsonl",
+          "sha256": "e1d601883e61cd89b82298a0485a13ffcfa9f8b8ab18827901ab9ad5bff6bc78"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-journalled-record-after-decision/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-list-not-journalled-record-after-decision/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-list-not-journalled-record-after-decision"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-opened-subjects-not-committed/journal.jsonl",
+          "sha256": "3d1415177074149371d6c1f29aa957262d679e72b36689ec5dadb0f9467cebd9"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-opened-subjects-not-committed/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-opened-subjects-not-committed/opened.json",
+          "sha256": "cdd6d356cd0d07aa73a82faa84bf01060dbee30bbfc663335ef4b39c3762dab9"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-opened-subjects-not-committed/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-opened-subjects-not-committed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-names-another-call/journal.jsonl",
+          "sha256": "1529385eb712082d8a81d747de0d1b5235f2542c28b1444ade7e99d5a2dbe688"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-names-another-call/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-names-another-call/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-outcome-names-another-call"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-names-another-call-sealed/journal.jsonl",
+          "sha256": "b25c8c581bd9a21a1d5c17d1589b7bf32d5896fdd063649ff82790123a8dfd69"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-names-another-call-sealed/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-names-another-call-sealed/opened.json",
+          "sha256": "847038c521de98944897e4ac03ee1e82f06a8fa13703f94a207b228afb7c09e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-names-another-call-sealed/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-outcome-names-another-call-sealed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-repeated/journal.jsonl",
+          "sha256": "822e6c96f806d58c4d9c73e78fa87b1c2ab8d61b28c04c267bbce11068e5615d"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-repeated/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-repeated/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-outcome-repeated"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-unbound/journal.jsonl",
+          "sha256": "093961add8a97253bc0ed4f02323a18d96c36cecb649d546b4eec36cf68f3fc5"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-unbound/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-unbound/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-outcome-unbound"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-without-forward/journal.jsonl",
+          "sha256": "3d46fc72a0267a93a8745a4ba7530a1c53ae49891cb6140c3ccebe6e8053029c"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-without-forward/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-outcome-without-forward/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-outcome-without-forward"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-predicate-type-unpublished-case/journal.jsonl",
+          "sha256": "971571ac13d70ddb72707926fa7a18c7da553f497f0a435d02a9e974be71f8ad"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-predicate-type-unpublished-case/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-predicate-type-unpublished-case/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-predicate-type-unpublished-case"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-predicate-type-unpublished-urn/journal.jsonl",
+          "sha256": "339e1c1c651b4c00e7b7a85aeca68002b192023d54add4743e0541e8ac298126"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-predicate-type-unpublished-urn/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-predicate-type-unpublished-urn/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-predicate-type-unpublished-urn"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-kind-unknown/journal.jsonl",
+          "sha256": "bb19bc3d2b42c68473b6a5479002b4789a338514ddbc64e4b58a543a47c0ca70"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-kind-unknown/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-kind-unknown/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-kind-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-before-release-on-released/journal.jsonl",
+          "sha256": "c84e61e2f54466c90d03f5455530f7028ced9c062f29de35732fbfdc54a5a01d"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-before-release-on-released/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-before-release-on-released/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-before-release-on-released"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-decision-subject-intent-digest/journal.jsonl",
+          "sha256": "ef0cbe3ddeb0c2bbeb4f46b33b3442f3fe753cfb415536c1020f9b607df4755f"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-decision-subject-intent-digest/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-decision-subject-intent-digest/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-decision-subject-intent-digest"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-decision-subject-name/journal.jsonl",
+          "sha256": "284bf77857b41d617a849a6ad61f9fabc7739ade89dd0524e5e7df550f1cc6d1"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-decision-subject-name/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-decision-subject-name/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-decision-subject-name"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-forward-without-revocation-block/journal.jsonl",
+          "sha256": "ef6a65a3ba4933092bae2d9f0c501841b3035a910b6938006638f19d5b2819a1"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-forward-without-revocation-block/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-forward-without-revocation-block/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-forward-without-revocation-block"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-forwarded/journal.jsonl",
+          "sha256": "369d2ffbe4e555db83db6efd1b38b63d21bedaf28f1b816dfd8158fda84b746a"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-forwarded/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-forwarded/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-forwarded"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-outcome-subject-digest/journal.jsonl",
+          "sha256": "fc7ca6f925c07fc028dcf97b2b9b6e254ebaeac45f488ff97ab0ac105a5022ae"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-outcome-subject-digest/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-outcome-subject-digest/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-outcome-subject-digest"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-payload-whitespace/journal.jsonl",
+          "sha256": "73219dcd961ff93520acc8dba0c9aef686bc7dd124d45f919cb2867c935cd014"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-payload-whitespace/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-payload-whitespace/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-payload-whitespace"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-recorded-at/journal.jsonl",
+          "sha256": "ac3010eed025d1cf0f8b0a46376dbbeeeb23cac9583d4baa716516900875ced9"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-recorded-at/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-recorded-at/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-recorded-at"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-released-without-committed-under/journal.jsonl",
+          "sha256": "8b6d5c0ebb686c94630a79a812bd5030b1dad2c0e8d6c7ae93e8a663ef2ebb37"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-released-without-committed-under/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-released-without-committed-under/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-released-without-committed-under"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-revocation-subject-digest/journal.jsonl",
+          "sha256": "e58d9ee953e242fcce3dbeb10b01e0838ae51fff6d84344b981237f30befe034"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-revocation-subject-digest/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-revocation-subject-digest/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-revocation-subject-digest"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-sealed-subject-leaf/journal.jsonl",
+          "sha256": "903930b272f2ef78205c251a29b62667cafee6e1bcd2e05e868d38d44a111f35"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-sealed-subject-leaf/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-sealed-subject-leaf/opened.json",
+          "sha256": "0f0a87cf1d0af033f2a1ce79683f666ebd7459d184ad619ca616416f798926c0"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-sealed-subject-leaf/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-sealed-subject-leaf"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-statement-subject-digest-empty/journal.jsonl",
+          "sha256": "19ae695693420f2f070a31f9a192c574e36f1c9bfec032a59d502ace1a57fcc6"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-statement-subject-digest-empty/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-statement-subject-digest-empty/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-statement-subject-digest-empty"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-subjects-agent-space/journal.jsonl",
+          "sha256": "e0811e684358e5b36ec2b316217f58d9c2d4706dfe506262acffd22e7038b1fc"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-subjects-agent-space/lists.json",
+          "sha256": "0ef00cf7ed895c58c84c5712b8ebd9f2c36174061d783d1a24f7997ad14a0597"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-subjects-agent-space/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-subjects-agent-space"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-subjects-grant-upper-case/journal.jsonl",
+          "sha256": "acbb375c41ac4e8fb8986c77222b57b40f8850340efefd44f337ad8188ca2575"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-subjects-grant-upper-case/lists.json",
+          "sha256": "0ef00cf7ed895c58c84c5712b8ebd9f2c36174061d783d1a24f7997ad14a0597"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-malformed-subjects-grant-upper-case/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-malformed-subjects-grant-upper-case"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-signature-unverified/journal.jsonl",
+          "sha256": "49b60e6464e9bdcd38430d2caf3ca4512a045c28d368788781cf96b100d11168"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-signature-unverified/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-signature-unverified/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-signature-unverified"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-unreadable-within-chain-covered/journal.jsonl",
+          "sha256": "e315b9114695adfa7c496717b49019d924bca6442990fb6c3d0016c904eb553b"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-unreadable-within-chain-covered/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-unreadable-within-chain-covered/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-unreadable-within-chain-covered"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-unreadable-within-chain-replaced/journal.jsonl",
+          "sha256": "f182d9ae28ebd046e47eecbe40c103dc34cdd3601dbce59d5e7296cdaab1238a"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-unreadable-within-chain-replaced/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-record-unreadable-within-chain-replaced/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-record-unreadable-within-chain-replaced"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-relayed-after-revocation/journal.jsonl",
+          "sha256": "776c0bdf4f67420144b1c53377e54c8d4b6cc5aa1a8a7a5b06f11e809e281cf1"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-relayed-after-revocation/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-relayed-after-revocation/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-relayed-after-revocation"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-relayed-after-revocation-behind-chain-record-after/journal.jsonl",
+          "sha256": "ee36f2a8bc21b30c4ae4ba38c48b04fee3421516b9fe5de813b74014c61443a5"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-relayed-after-revocation-behind-chain-record-after/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-relayed-after-revocation-behind-chain-record-after/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-relayed-after-revocation-behind-chain-record-after"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-relayed-after-revocation-unreadable-last-line/journal.jsonl",
+          "sha256": "8ad32f7450d743e8a54b8ca6950b68e73c225da65a03b0f24f4365c4723d8185"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-relayed-after-revocation-unreadable-last-line/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-relayed-after-revocation-unreadable-last-line/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-relayed-after-revocation-unreadable-last-line"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-release-refusal-unfounded-begin-after-outcome/journal.jsonl",
+          "sha256": "4af58fa0294c4cfd41d6fdac8c7e4254933872f64898d46631cbac84f3c8efd6"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-release-refusal-unfounded-begin-after-outcome/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-release-refusal-unfounded-begin-after-outcome/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-release-refusal-unfounded-begin-after-outcome"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-release-refusal-unfounded-list-revokes-nothing/journal.jsonl",
+          "sha256": "de828903d48c76a028750f48efc03544b560b4e9fac9ae5295d5ddd16b4c65e8"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-release-refusal-unfounded-list-revokes-nothing/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-release-refusal-unfounded-list-revokes-nothing/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-release-refusal-unfounded-list-revokes-nothing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-sealed-without-disclosures-currency-defect/journal.jsonl",
+          "sha256": "b22889c657e78a1b9ed63d9027bc7c2add874bc36ca56dfc4eaa7fa45016bd80"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-sealed-without-disclosures-currency-defect/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-sealed-without-disclosures-currency-defect/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-sealed-without-disclosures-currency-defect"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-signer-key-revoked/journal.jsonl",
+          "sha256": "300bea796f69a9ab5e6bfc434ff8788be1e9eab17df51906f155816a5a3c9d52"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-signer-key-revoked/lists.json",
+          "sha256": "fb123b11e33fd83b476706829f8c68a16b3a9c747f0ff84bb5a3970aae9f0ec8"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-signer-key-revoked/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-signer-key-revoked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-signer-key-revoked-list-not-taken-up/journal.jsonl",
+          "sha256": "cdfc687a1d80e066ccd3e8029f471b32b4d006b1faceda641e77e04c08a4dc10"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-signer-key-revoked-list-not-taken-up/lists.json",
+          "sha256": "e8131991ec2a6d05a4625769653fa20f6a79eef056a43f5c084c67c727032c92"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-signer-key-revoked-list-not-taken-up/trust.json",
+          "sha256": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+        }
+      ],
+      "id": "deny-signer-key-revoked-list-not-taken-up"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-signer-key-revoked-list-not-taken-up-unreleased/journal.jsonl",
+          "sha256": "1db97ce2ec2a13842fe54d7625653df82cfdf73676e00a56cfd87ca5690ce6db"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-signer-key-revoked-list-not-taken-up-unreleased/lists.json",
+          "sha256": "e8131991ec2a6d05a4625769653fa20f6a79eef056a43f5c084c67c727032c92"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-signer-key-revoked-list-not-taken-up-unreleased/trust.json",
+          "sha256": "386181a24d42953e87ebb0dd8fa0830acdc76dd14f24422b5ea17d279f6a0c53"
+        }
+      ],
+      "id": "deny-signer-key-revoked-list-not-taken-up-unreleased"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-subjects-omit-agent/journal.jsonl",
+          "sha256": "d15509fc6f28231c51c3d3fea6bda239253b818a3dd6ec2f7407f2299a816a1e"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-subjects-omit-agent/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-subjects-omit-agent/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-subjects-omit-agent"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-subjects-omit-agent-configured-principal/journal.jsonl",
+          "sha256": "f9ed821bc7cf60638b4762d355791dc7d9e4ec69a907484ee02f77a75491a46e"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-subjects-omit-agent-configured-principal/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/deny-subjects-omit-agent-configured-principal/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "deny-subjects-omit-agent-configured-principal"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-chain-behind-journal/journal.jsonl",
+          "sha256": "19c26af814b3d191f51ffecc0687c3f916fb4f4c61c1e229f712d1d04be7f394"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-chain-behind-journal/lists.json",
+          "sha256": "527eda08461c9a474f38a6090fa9c535df2ed33854f3e2742cf39448fb5172cf"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-chain-behind-journal/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-chain-behind-journal"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-chain-behind-journal-forward-after-unknown-list/journal.jsonl",
+          "sha256": "2f165e35250f9c88a12a76e1e95b20d35e8923e91cca7f6eb9be33d6b86df8ea"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-chain-behind-journal-forward-after-unknown-list/lists.json",
+          "sha256": "527eda08461c9a474f38a6090fa9c535df2ed33854f3e2742cf39448fb5172cf"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-chain-behind-journal-forward-after-unknown-list/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-chain-behind-journal-forward-after-unknown-list"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-chain-not-pinned/journal.jsonl",
+          "sha256": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-chain-not-pinned/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-chain-not-pinned"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-chain-signature-unverified/journal.jsonl",
+          "sha256": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-chain-signature-unverified/lists.json",
+          "sha256": "47f4471b0abbd5fb846d59d7c1af5e2a48e9d1ea6d3ea494b76cb2e127da5f2b"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-chain-signature-unverified/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-chain-signature-unverified"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-journal-not-gated/journal.jsonl",
+          "sha256": "d7d8aa4ae20f607ce45300e21bc1ff3f2e1a4532afa27cf6f4fa8faaa15fce16"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-journal-not-gated/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-journal-not-gated/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-journal-not-gated"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-journal-not-supplied/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-journal-not-supplied/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-journal-not-supplied"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-blank-line/journal.jsonl",
+          "sha256": "8a5a1ee89c8298d8102cff62a777f9d538345b0070350b53f92f9370fc818e33"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-blank-line/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-blank-line/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-record-unreadable-blank-line"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-lone-surrogate/journal.jsonl",
+          "sha256": "2038195d8b83c76a717ea2ee245ce781c8b5d19aa65c2dc1a389c08c783e003d"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-lone-surrogate/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-lone-surrogate/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-record-unreadable-lone-surrogate"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-nesting/journal.jsonl",
+          "sha256": "deea0f2d29a7735c420cf952c9c2f84eb6d2d35dc80eb69dada271941ce063ee"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-nesting/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-nesting/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-record-unreadable-nesting"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-non-finite-number/journal.jsonl",
+          "sha256": "14a11b4f103a72f7a7dbfc0ed8f707c504c149d375f6978ad9e34c7fd135005f"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-non-finite-number/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-non-finite-number/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-record-unreadable-non-finite-number"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-repeated-member/journal.jsonl",
+          "sha256": "2655440e3e11c31a0c5bfe1bb7e3305317bccbd3d822e879cc9b9161f2e62a8f"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-repeated-member/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-record-unreadable-repeated-member/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-record-unreadable-repeated-member"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-revocation-chain-empty/journal.jsonl",
+          "sha256": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-revocation-chain-empty/lists.json",
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-revocation-chain-empty/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-revocation-chain-empty"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-sealed-without-disclosures/journal.jsonl",
+          "sha256": "0b17a957da91cda55eb112f9f939bbdb36f9777f5b45b822358eaa1c2a77163f"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-sealed-without-disclosures/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-sealed-without-disclosures/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-sealed-without-disclosures"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-torn-tail/journal.jsonl",
+          "sha256": "7fda81382dc2bf2c2ebb1dac76c1283361ce53bcc24ff1d8df88f2ca7aa2f059"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-torn-tail/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-torn-tail/trust.json",
+          "sha256": "9c956a41c1cf89b9306e5c41659f6c486ad2b0f0c07235feb7760a1cb5dd0a49"
+        }
+      ],
+      "id": "not-established-torn-tail"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-absent/journal.jsonl",
+          "sha256": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-absent/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-absent/trust.json",
+          "sha256": "c3937c0c9973014ba4c2313439367699831c0d06696f8d076d734374a351d1f8"
+        }
+      ],
+      "id": "not-established-trust-max-apply-seconds-absent"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-boolean/journal.jsonl",
+          "sha256": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-boolean/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-boolean/trust.json",
+          "sha256": "27ea5eb6ce4b4ffc4bf611469502085820a0ee6291957379c3b47a0a506e438e"
+        }
+      ],
+      "id": "not-established-trust-max-apply-seconds-boolean"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-negative/journal.jsonl",
+          "sha256": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-negative/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-negative/trust.json",
+          "sha256": "666d35fdf5b28043fa62f478f53464f57b370b44931a8ad60cc2f5ebf917d199"
+        }
+      ],
+      "id": "not-established-trust-max-apply-seconds-negative"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-string/journal.jsonl",
+          "sha256": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-string/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-string/trust.json",
+          "sha256": "8b45188dd79e8fcf24a6625856420079c14b527a2768b2ed7529294ffbe6f66a"
+        }
+      ],
+      "id": "not-established-trust-max-apply-seconds-string"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-zero/journal.jsonl",
+          "sha256": "6dcc619746158d1b98bece260ee8b882001d572149e093732cbf162579bb60e3"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-zero/lists.json",
+          "sha256": "79fcf6eb1383d5a2ee449bba66784c1da5f79003331bc45f5a16c193e8646cbb"
+        },
+        {
+          "path": "corpora/vectors-gateway-revocation-replay/cases/not-established-trust-max-apply-seconds-zero/trust.json",
+          "sha256": "42568397c82d5c670f3b54da58e620fe72e5ad579e930b24f2989c7b4c08f506"
+        }
+      ],
+      "id": "not-established-trust-max-apply-seconds-zero"
+    }
+  ],
+  "native": {
+    "cases": "native-json",
+    "format": "corpus-result-json-v1",
+    "process-status": {
+      "exit-code": 0
+    },
+    "summary": null
+  },
+  "non-author-runs": [],
+  "observations": [
+    {
+      "carry": "referenced",
+      "id": "native-json",
+      "reference": {
+        "path": "release/intake/native/vectors-gateway-revocation-replay.json",
+        "serialization": "bytes",
+        "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+      }
+    },
+    {
+      "carry": "referenced",
+      "id": "native-text",
+      "reference": {
+        "path": "release/intake/native/vectors-gateway-revocation-replay.txt",
+        "serialization": "bytes",
+        "sha256": "5d0fabdc5cac860c5022a0220c724c9d7af9ffb3c7330637f3f780a4c916681f"
+      }
+    },
+    {
+      "carried": "",
+      "carry": "carried",
+      "id": "stderr"
+    }
+  ],
+  "pin-serialization": "bytes",
+  "refusal-verdicts": [
+    "contradicted",
+    "failed",
+    "must-reject",
+    "reject",
+    "rejected"
+  ],
+  "refusals": [
+    {
+      "check": "deny-chain-broken",
+      "inputs": [
+        "member:deny-chain-broken",
+        "check:deny-chain-broken"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"chain_broken\"}}"
+    },
+    {
+      "check": "deny-chain-broken-line-endings",
+      "inputs": [
+        "member:deny-chain-broken-line-endings",
+        "check:deny-chain-broken-line-endings"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"chain_broken\"}}"
+    },
+    {
+      "check": "deny-chain-seq-gap",
+      "inputs": [
+        "member:deny-chain-seq-gap",
+        "check:deny-chain-seq-gap"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"chain_seq_gap\"}}"
+    },
+    {
+      "check": "deny-committed-under-revoking-list",
+      "inputs": [
+        "member:deny-committed-under-revoking-list",
+        "check:deny-committed-under-revoking-list"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"failed\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"committed_under_revoking_list\"}}"
+    },
+    {
+      "check": "deny-committed-under-superseded-list",
+      "inputs": [
+        "member:deny-committed-under-superseded-list",
+        "check:deny-committed-under-superseded-list"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"failed\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":8,\"namedWithoutDecision\":0,\"reason\":\"committed_under_superseded_list\"}}"
+    },
+    {
+      "check": "deny-decision-line-after-begin-recorded-earlier",
+      "inputs": [
+        "member:deny-decision-line-after-begin-recorded-earlier",
+        "check:deny-decision-line-after-begin-recorded-earlier"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"failed\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":5,\"namedWithoutDecision\":0,\"reason\":\"forwarded_after_revocation\"}}"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-begin",
+      "inputs": [
+        "member:deny-forwarded-after-revocation-begin",
+        "check:deny-forwarded-after-revocation-begin"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"failed\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"forwarded_after_revocation\"}}"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-behind-chain-newest-record",
+      "inputs": [
+        "member:deny-forwarded-after-revocation-behind-chain-newest-record",
+        "check:deny-forwarded-after-revocation-behind-chain-newest-record"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"failed\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":4,\"namedWithoutDecision\":0,\"reason\":\"forwarded_after_revocation\"}}"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-behind-chain-record-first",
+      "inputs": [
+        "member:deny-forwarded-after-revocation-behind-chain-record-first",
+        "check:deny-forwarded-after-revocation-behind-chain-record-first"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"failed\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":5,\"namedWithoutDecision\":0,\"reason\":\"forwarded_after_revocation\"}}"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-install",
+      "inputs": [
+        "member:deny-forwarded-after-revocation-install",
+        "check:deny-forwarded-after-revocation-install"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"failed\",\"agent_subject\":\"verified\",\"currency\":\"failed\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"forwarded_after_revocation\"}}"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-no-outcome",
+      "inputs": [
+        "member:deny-forwarded-after-revocation-no-outcome",
+        "check:deny-forwarded-after-revocation-no-outcome"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"failed\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":5,\"namedWithoutDecision\":0,\"reason\":\"forwarded_after_revocation\"}}"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-torn-tail",
+      "inputs": [
+        "member:deny-forwarded-after-revocation-torn-tail",
+        "check:deny-forwarded-after-revocation-torn-tail"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"failed\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":5,\"namedWithoutDecision\":0,\"reason\":\"forwarded_after_revocation\"}}"
+    },
+    {
+      "check": "deny-forwarded-after-revocation-verdict-block",
+      "inputs": [
+        "member:deny-forwarded-after-revocation-verdict-block",
+        "check:deny-forwarded-after-revocation-verdict-block"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"failed\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"forwarded_after_revocation\"}}"
+    },
+    {
+      "check": "deny-in-flight-not-named",
+      "inputs": [
+        "member:deny-in-flight-not-named",
+        "check:deny-in-flight-not-named"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"failed\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"in_flight_not_named\"}}"
+    },
+    {
+      "check": "deny-journal-mixed-form",
+      "inputs": [
+        "member:deny-journal-mixed-form",
+        "check:deny-journal-mixed-form"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"journal_mixed\"}}"
+    },
+    {
+      "check": "deny-journal-mixed-tenant",
+      "inputs": [
+        "member:deny-journal-mixed-tenant",
+        "check:deny-journal-mixed-tenant"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"journal_mixed\"}}"
+    },
+    {
+      "check": "deny-journal-truncated",
+      "inputs": [
+        "member:deny-journal-truncated",
+        "check:deny-journal-truncated"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"journal_truncated\"}}"
+    },
+    {
+      "check": "deny-journal-truncated-head-digest",
+      "inputs": [
+        "member:deny-journal-truncated-head-digest",
+        "check:deny-journal-truncated-head-digest"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"journal_truncated\"}}"
+    },
+    {
+      "check": "deny-list-digest-not-in-chain",
+      "inputs": [
+        "member:deny-list-digest-not-in-chain",
+        "check:deny-list-digest-not-in-chain"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"failed\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":4,\"namedWithoutDecision\":0,\"reason\":\"list_digest_not_in_chain\"}}"
+    },
+    {
+      "check": "deny-list-digest-not-in-chain-before-admission",
+      "inputs": [
+        "member:deny-list-digest-not-in-chain-before-admission",
+        "check:deny-list-digest-not-in-chain-before-admission"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"failed\",\"agent_subject\":\"verified\",\"currency\":\"failed\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"list_digest_not_in_chain\"}}"
+    },
+    {
+      "check": "deny-list-digest-not-in-chain-committed-under",
+      "inputs": [
+        "member:deny-list-digest-not-in-chain-committed-under",
+        "check:deny-list-digest-not-in-chain-committed-under"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"failed\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":4,\"namedWithoutDecision\":0,\"reason\":\"list_digest_not_in_chain\"}}"
+    },
+    {
+      "check": "deny-list-digest-not-in-chain-revocation-record",
+      "inputs": [
+        "member:deny-list-digest-not-in-chain-revocation-record",
+        "check:deny-list-digest-not-in-chain-revocation-record"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"revocation_record_digest_not_in_chain\"}}"
+    },
+    {
+      "check": "deny-list-not-applied",
+      "inputs": [
+        "member:deny-list-not-applied",
+        "check:deny-list-not-applied"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"failed\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"list_not_applied\"}}"
+    },
+    {
+      "check": "deny-list-not-applied-last-calendar-microsecond",
+      "inputs": [
+        "member:deny-list-not-applied-last-calendar-microsecond",
+        "check:deny-list-not-applied-last-calendar-microsecond"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"failed\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":4,\"namedWithoutDecision\":0,\"reason\":\"list_not_applied\"}}"
+    },
+    {
+      "check": "deny-list-not-applied-one-microsecond-late",
+      "inputs": [
+        "member:deny-list-not-applied-one-microsecond-late",
+        "check:deny-list-not-applied-one-microsecond-late"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"failed\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":4,\"namedWithoutDecision\":0,\"reason\":\"list_not_applied\"}}"
+    },
+    {
+      "check": "deny-list-not-applied-outcome-released",
+      "inputs": [
+        "member:deny-list-not-applied-outcome-released",
+        "check:deny-list-not-applied-outcome-released"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"failed\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":4,\"namedWithoutDecision\":0,\"reason\":\"list_not_applied\"}}"
+    },
+    {
+      "check": "deny-list-not-journalled",
+      "inputs": [
+        "member:deny-list-not-journalled",
+        "check:deny-list-not-journalled"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"failed\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":4,\"namedWithoutDecision\":0,\"reason\":\"list_not_journalled\"}}"
+    },
+    {
+      "check": "deny-list-not-journalled-record-after-decision",
+      "inputs": [
+        "member:deny-list-not-journalled-record-after-decision",
+        "check:deny-list-not-journalled-record-after-decision"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"failed\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"list_not_journalled\"}}"
+    },
+    {
+      "check": "deny-opened-subjects-not-committed",
+      "inputs": [
+        "member:deny-opened-subjects-not-committed",
+        "check:deny-opened-subjects-not-committed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"opened_subjects_not_committed\"}}"
+    },
+    {
+      "check": "deny-outcome-names-another-call",
+      "inputs": [
+        "member:deny-outcome-names-another-call",
+        "check:deny-outcome-names-another-call"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"failed\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":7,\"namedWithoutDecision\":0,\"reason\":\"outcome_names_another_call\"}}"
+    },
+    {
+      "check": "deny-outcome-names-another-call-sealed",
+      "inputs": [
+        "member:deny-outcome-names-another-call-sealed",
+        "check:deny-outcome-names-another-call-sealed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"not_applicable\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"failed\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":7,\"namedWithoutDecision\":0,\"reason\":\"outcome_names_another_call\"}}"
+    },
+    {
+      "check": "deny-outcome-repeated",
+      "inputs": [
+        "member:deny-outcome-repeated",
+        "check:deny-outcome-repeated"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"failed\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":5,\"namedWithoutDecision\":0,\"reason\":\"outcome_repeated\"}}"
+    },
+    {
+      "check": "deny-outcome-unbound",
+      "inputs": [
+        "member:deny-outcome-unbound",
+        "check:deny-outcome-unbound"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"not_applicable\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"failed\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":3,\"namedWithoutDecision\":0,\"reason\":\"outcome_unbound\"}}"
+    },
+    {
+      "check": "deny-outcome-without-forward",
+      "inputs": [
+        "member:deny-outcome-without-forward",
+        "check:deny-outcome-without-forward"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"failed\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"outcome_without_forward\"}}"
+    },
+    {
+      "check": "deny-predicate-type-unpublished-case",
+      "inputs": [
+        "member:deny-predicate-type-unpublished-case",
+        "check:deny-predicate-type-unpublished-case"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"predicate_type_unpublished\"}}"
+    },
+    {
+      "check": "deny-predicate-type-unpublished-urn",
+      "inputs": [
+        "member:deny-predicate-type-unpublished-urn",
+        "check:deny-predicate-type-unpublished-urn"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"predicate_type_unpublished\"}}"
+    },
+    {
+      "check": "deny-record-kind-unknown",
+      "inputs": [
+        "member:deny-record-kind-unknown",
+        "check:deny-record-kind-unknown"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_kind_unknown\"}}"
+    },
+    {
+      "check": "deny-record-malformed-before-release-on-released",
+      "inputs": [
+        "member:deny-record-malformed-before-release-on-released",
+        "check:deny-record-malformed-before-release-on-released"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:revocation.before_release\"}}"
+    },
+    {
+      "check": "deny-record-malformed-decision-subject-intent-digest",
+      "inputs": [
+        "member:deny-record-malformed-decision-subject-intent-digest",
+        "check:deny-record-malformed-decision-subject-intent-digest"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:subject\"}}"
+    },
+    {
+      "check": "deny-record-malformed-decision-subject-name",
+      "inputs": [
+        "member:deny-record-malformed-decision-subject-name",
+        "check:deny-record-malformed-decision-subject-name"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:subject\"}}"
+    },
+    {
+      "check": "deny-record-malformed-forward-without-revocation-block",
+      "inputs": [
+        "member:deny-record-malformed-forward-without-revocation-block",
+        "check:deny-record-malformed-forward-without-revocation-block"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:revocation\"}}"
+    },
+    {
+      "check": "deny-record-malformed-forwarded",
+      "inputs": [
+        "member:deny-record-malformed-forwarded",
+        "check:deny-record-malformed-forwarded"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:forwarded\"}}"
+    },
+    {
+      "check": "deny-record-malformed-outcome-subject-digest",
+      "inputs": [
+        "member:deny-record-malformed-outcome-subject-digest",
+        "check:deny-record-malformed-outcome-subject-digest"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:subject\"}}"
+    },
+    {
+      "check": "deny-record-malformed-payload-whitespace",
+      "inputs": [
+        "member:deny-record-malformed-payload-whitespace",
+        "check:deny-record-malformed-payload-whitespace"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:payload\"}}"
+    },
+    {
+      "check": "deny-record-malformed-recorded-at",
+      "inputs": [
+        "member:deny-record-malformed-recorded-at",
+        "check:deny-record-malformed-recorded-at"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:recorded_at\"}}"
+    },
+    {
+      "check": "deny-record-malformed-released-without-committed-under",
+      "inputs": [
+        "member:deny-record-malformed-released-without-committed-under",
+        "check:deny-record-malformed-released-without-committed-under"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:committed_under\"}}"
+    },
+    {
+      "check": "deny-record-malformed-revocation-subject-digest",
+      "inputs": [
+        "member:deny-record-malformed-revocation-subject-digest",
+        "check:deny-record-malformed-revocation-subject-digest"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:subject\"}}"
+    },
+    {
+      "check": "deny-record-malformed-sealed-subject-leaf",
+      "inputs": [
+        "member:deny-record-malformed-sealed-subject-leaf",
+        "check:deny-record-malformed-sealed-subject-leaf"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:subject\"}}"
+    },
+    {
+      "check": "deny-record-malformed-statement-subject-digest-empty",
+      "inputs": [
+        "member:deny-record-malformed-statement-subject-digest-empty",
+        "check:deny-record-malformed-statement-subject-digest-empty"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:statement\"}}"
+    },
+    {
+      "check": "deny-record-malformed-subjects-agent-space",
+      "inputs": [
+        "member:deny-record-malformed-subjects-agent-space",
+        "check:deny-record-malformed-subjects-agent-space"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:revocation.subjects\"}}"
+    },
+    {
+      "check": "deny-record-malformed-subjects-grant-upper-case",
+      "inputs": [
+        "member:deny-record-malformed-subjects-grant-upper-case",
+        "check:deny-record-malformed-subjects-grant-upper-case"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_malformed:revocation.subjects\"}}"
+    },
+    {
+      "check": "deny-record-signature-unverified",
+      "inputs": [
+        "member:deny-record-signature-unverified",
+        "check:deny-record-signature-unverified"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_signature_unverified\"}}"
+    },
+    {
+      "check": "deny-record-unreadable-within-chain-covered",
+      "inputs": [
+        "member:deny-record-unreadable-within-chain-covered",
+        "check:deny-record-unreadable-within-chain-covered"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_unreadable_within_chain\"}}"
+    },
+    {
+      "check": "deny-record-unreadable-within-chain-replaced",
+      "inputs": [
+        "member:deny-record-unreadable-within-chain-replaced",
+        "check:deny-record-unreadable-within-chain-replaced"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_checked\",\"currency\":\"not_checked\",\"enumeration\":\"not_checked\",\"latency\":\"not_checked\",\"outcome_binding\":\"not_checked\",\"relay\":\"not_checked\",\"signer_key\":\"not_checked\"},\"judgedLines\":0,\"namedWithoutDecision\":0,\"reason\":\"record_unreadable_within_chain\"}}"
+    },
+    {
+      "check": "deny-relayed-after-revocation",
+      "inputs": [
+        "member:deny-relayed-after-revocation",
+        "check:deny-relayed-after-revocation"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"failed\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"relayed_after_revocation\"}}"
+    },
+    {
+      "check": "deny-relayed-after-revocation-behind-chain-record-after",
+      "inputs": [
+        "member:deny-relayed-after-revocation-behind-chain-record-after",
+        "check:deny-relayed-after-revocation-behind-chain-record-after"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"failed\",\"signer_key\":\"verified\"},\"judgedLines\":7,\"namedWithoutDecision\":0,\"reason\":\"relayed_after_revocation\"}}"
+    },
+    {
+      "check": "deny-relayed-after-revocation-unreadable-last-line",
+      "inputs": [
+        "member:deny-relayed-after-revocation-unreadable-last-line",
+        "check:deny-relayed-after-revocation-unreadable-last-line"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"failed\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"relayed_after_revocation\"}}"
+    },
+    {
+      "check": "deny-release-refusal-unfounded-begin-after-outcome",
+      "inputs": [
+        "member:deny-release-refusal-unfounded-begin-after-outcome",
+        "check:deny-release-refusal-unfounded-begin-after-outcome"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"failed\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"release_refusal_unfounded\"}}"
+    },
+    {
+      "check": "deny-release-refusal-unfounded-list-revokes-nothing",
+      "inputs": [
+        "member:deny-release-refusal-unfounded-list-revokes-nothing",
+        "check:deny-release-refusal-unfounded-list-revokes-nothing"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"failed\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"release_refusal_unfounded\"}}"
+    },
+    {
+      "check": "deny-sealed-without-disclosures-currency-defect",
+      "inputs": [
+        "member:deny-sealed-without-disclosures-currency-defect",
+        "check:deny-sealed-without-disclosures-currency-defect"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"not_checked\",\"agent_subject\":\"not_applicable\",\"currency\":\"failed\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":4,\"namedWithoutDecision\":0,\"reason\":\"list_digest_not_in_chain\"}}"
+    },
+    {
+      "check": "deny-signer-key-revoked",
+      "inputs": [
+        "member:deny-signer-key-revoked",
+        "check:deny-signer-key-revoked"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"failed\"},\"judgedLines\":6,\"namedWithoutDecision\":0,\"reason\":\"signer_key_revoked\"}}"
+    },
+    {
+      "check": "deny-signer-key-revoked-list-not-taken-up",
+      "inputs": [
+        "member:deny-signer-key-revoked-list-not-taken-up",
+        "check:deny-signer-key-revoked-list-not-taken-up"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"failed\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"failed\"},\"judgedLines\":4,\"namedWithoutDecision\":0,\"reason\":\"signer_key_revoked\"}}"
+    },
+    {
+      "check": "deny-signer-key-revoked-list-not-taken-up-unreleased",
+      "inputs": [
+        "member:deny-signer-key-revoked-list-not-taken-up-unreleased",
+        "check:deny-signer-key-revoked-list-not-taken-up-unreleased"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"verified\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"failed\"},\"judgedLines\":4,\"namedWithoutDecision\":0,\"reason\":\"signer_key_revoked\"}}"
+    },
+    {
+      "check": "deny-subjects-omit-agent",
+      "inputs": [
+        "member:deny-subjects-omit-agent",
+        "check:deny-subjects-omit-agent"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"failed\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":4,\"namedWithoutDecision\":0,\"reason\":\"subjects_omit_agent\"}}"
+    },
+    {
+      "check": "deny-subjects-omit-agent-configured-principal",
+      "inputs": [
+        "member:deny-subjects-omit-agent-configured-principal",
+        "check:deny-subjects-omit-agent-configured-principal"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"deny\",\"faces\":{\"admission\":\"verified\",\"agent_subject\":\"failed\",\"currency\":\"verified\",\"enumeration\":\"verified\",\"latency\":\"verified\",\"outcome_binding\":\"verified\",\"relay\":\"verified\",\"signer_key\":\"verified\"},\"judgedLines\":4,\"namedWithoutDecision\":0,\"reason\":\"subjects_omit_agent\"}}"
+    }
+  ],
+  "relaxed-controls": [],
+  "replay-stability": {
+    "cause": null,
+    "ordering": "emission-order",
+    "runs": [
+      {
+        "process": "run-1",
+        "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+      },
+      {
+        "process": "run-2",
+        "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+      }
+    ],
+    "seed": "PYTHONHASHSEED=0",
+    "state": "stable"
+  },
+  "scope": {
+    "does-not-claim": [
+      "whole-attack-surface",
+      "implementation-ranking",
+      "threats-outside-corpus",
+      "action-occurred-or-authority"
+    ],
+    "establishes": [
+      "corpora/vectors-gateway-revocation-replay/check_vectors.py, at the source listing named here, judges each of the 112 pinned members of gateway-revocation-replay/v1 as its manifest declares"
+    ],
+    "leaves-open": [
+      "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
+      "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
+    ]
+  },
+  "selector": {
+    "expression": "*",
+    "language": "id-glob",
+    "matched": 112,
+    "require": "at-least-one",
+    "selected": [
+      "allow-admitted-under-earlier-list-committed-under-current",
+      "allow-apply-bound-top-exact-integer",
+      "allow-decision-line-before-begin-recorded-later",
+      "allow-empty-client-id-subjects-name-principal",
+      "allow-forward-at-apply-deadline-exact",
+      "allow-forward-held-before-release",
+      "allow-later-list-record-before-forward",
+      "allow-list-applied-within-bound",
+      "allow-list-issued-last-calendar-second",
+      "allow-named-call-decided-after-begin-unforwarded",
+      "allow-named-call-outcome-before-begin-in-flight",
+      "allow-named-call-outcome-before-begin-relayed",
+      "allow-named-call-without-decision",
+      "allow-no-agent-member-subjects-name-principal",
+      "allow-pinned-head-below-later-violation",
+      "allow-refused-decision-after-begin",
+      "allow-refused-decision-with-no-list-installed",
+      "allow-retry-two-decisions-one-action-id",
+      "allow-revoked-call-named-and-withheld",
+      "allow-sealed-agent-check-not-applicable",
+      "allow-sealed-opened-by-disclosures",
+      "allow-signer-key-revoked-after-last-line",
+      "allow-superseding-begin-names-earlier-victims",
+      "allow-two-lists",
+      "allow-unforwarded-decision-without-revocation-block",
+      "allow-unnamed-call-outcome-before-begin",
+      "allow-unrevoked-subject-while-list-pending",
+      "allow-verdict-allow-unforwarded-revoked-subject",
+      "deny-chain-broken",
+      "deny-chain-broken-line-endings",
+      "deny-chain-seq-gap",
+      "deny-committed-under-revoking-list",
+      "deny-committed-under-superseded-list",
+      "deny-decision-line-after-begin-recorded-earlier",
+      "deny-forwarded-after-revocation-begin",
+      "deny-forwarded-after-revocation-behind-chain-newest-record",
+      "deny-forwarded-after-revocation-behind-chain-record-first",
+      "deny-forwarded-after-revocation-install",
+      "deny-forwarded-after-revocation-no-outcome",
+      "deny-forwarded-after-revocation-torn-tail",
+      "deny-forwarded-after-revocation-verdict-block",
+      "deny-in-flight-not-named",
+      "deny-journal-mixed-form",
+      "deny-journal-mixed-tenant",
+      "deny-journal-truncated",
+      "deny-journal-truncated-head-digest",
+      "deny-list-digest-not-in-chain",
+      "deny-list-digest-not-in-chain-before-admission",
+      "deny-list-digest-not-in-chain-committed-under",
+      "deny-list-digest-not-in-chain-revocation-record",
+      "deny-list-not-applied",
+      "deny-list-not-applied-last-calendar-microsecond",
+      "deny-list-not-applied-one-microsecond-late",
+      "deny-list-not-applied-outcome-released",
+      "deny-list-not-journalled",
+      "deny-list-not-journalled-record-after-decision",
+      "deny-opened-subjects-not-committed",
+      "deny-outcome-names-another-call",
+      "deny-outcome-names-another-call-sealed",
+      "deny-outcome-repeated",
+      "deny-outcome-unbound",
+      "deny-outcome-without-forward",
+      "deny-predicate-type-unpublished-case",
+      "deny-predicate-type-unpublished-urn",
+      "deny-record-kind-unknown",
+      "deny-record-malformed-before-release-on-released",
+      "deny-record-malformed-decision-subject-intent-digest",
+      "deny-record-malformed-decision-subject-name",
+      "deny-record-malformed-forward-without-revocation-block",
+      "deny-record-malformed-forwarded",
+      "deny-record-malformed-outcome-subject-digest",
+      "deny-record-malformed-payload-whitespace",
+      "deny-record-malformed-recorded-at",
+      "deny-record-malformed-released-without-committed-under",
+      "deny-record-malformed-revocation-subject-digest",
+      "deny-record-malformed-sealed-subject-leaf",
+      "deny-record-malformed-statement-subject-digest-empty",
+      "deny-record-malformed-subjects-agent-space",
+      "deny-record-malformed-subjects-grant-upper-case",
+      "deny-record-signature-unverified",
+      "deny-record-unreadable-within-chain-covered",
+      "deny-record-unreadable-within-chain-replaced",
+      "deny-relayed-after-revocation",
+      "deny-relayed-after-revocation-behind-chain-record-after",
+      "deny-relayed-after-revocation-unreadable-last-line",
+      "deny-release-refusal-unfounded-begin-after-outcome",
+      "deny-release-refusal-unfounded-list-revokes-nothing",
+      "deny-sealed-without-disclosures-currency-defect",
+      "deny-signer-key-revoked",
+      "deny-signer-key-revoked-list-not-taken-up",
+      "deny-signer-key-revoked-list-not-taken-up-unreleased",
+      "deny-subjects-omit-agent",
+      "deny-subjects-omit-agent-configured-principal",
+      "not-established-chain-behind-journal",
+      "not-established-chain-behind-journal-forward-after-unknown-list",
+      "not-established-chain-not-pinned",
+      "not-established-chain-signature-unverified",
+      "not-established-journal-not-gated",
+      "not-established-journal-not-supplied",
+      "not-established-record-unreadable-blank-line",
+      "not-established-record-unreadable-lone-surrogate",
+      "not-established-record-unreadable-nesting",
+      "not-established-record-unreadable-non-finite-number",
+      "not-established-record-unreadable-repeated-member",
+      "not-established-revocation-chain-empty",
+      "not-established-sealed-without-disclosures",
+      "not-established-torn-tail",
+      "not-established-trust-max-apply-seconds-absent",
+      "not-established-trust-max-apply-seconds-boolean",
+      "not-established-trust-max-apply-seconds-negative",
+      "not-established-trust-max-apply-seconds-string",
+      "not-established-trust-max-apply-seconds-zero"
+    ]
+  },
+  "specification-readers": [],
+  "state": "pass",
+  "suite": "gateway-revocation-replay/v1"
+}

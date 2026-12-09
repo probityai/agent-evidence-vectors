@@ -1,7 +1,7 @@
 {
   "verifier": "https://probityai.github.io/probity/verifiers/agent-evidence-verify",
   "checked": 734,
-  "total": 4526,
+  "total": 4638,
   "corpora": [
     {
       "id": "vectors",
@@ -325,6 +325,12 @@
       "id": "vectors-execution-billing-finality",
       "checked": 0,
       "total": 32,
+      "disagreements": 0
+    },
+    {
+      "id": "vectors-gateway-revocation-replay",
+      "checked": 0,
+      "total": 112,
       "disagreements": 0
     },
     {
