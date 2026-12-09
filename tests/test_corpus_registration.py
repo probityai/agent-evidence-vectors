@@ -481,6 +481,9 @@ PYTHON_OPTIONS_WITH_ARGUMENT = frozenset({"-X", "-W"})
 #: characters (a subshell, a group, a heredoc, a case arm) is beyond the grammar.
 COMMAND_OPERATORS = frozenset({";", "&&", "||", "|", "|&", "&"})
 REDIRECTIONS = frozenset({">", ">>", "<", ">&", "<&", "&>", "&>>", ">|", "<>"})
+#: Characters Python's splitlines() breaks on and bash does not: a line holding one is a line
+#: the two read differently, so the reader refuses it.
+OTHER_LINE_BREAKS = frozenset("\r\x0b\x0c\x1c\x1d\x1e\x85  ")
 OPERATOR_CHARS = frozenset("();<>|&")
 #: Bash builtins and reserved words. A command named by one of them may change the shell the
 #: next line runs in, unless it is in HARMLESS_BUILTINS or is `set` turning options on.
@@ -597,11 +600,13 @@ def _runs_here(step: dict[str, object], job: object = None, workflow: object = N
 
 
 def _shell_lines(run: str) -> Iterator[str]:
-    """The logical lines of one ``run`` text: backslash continuations joined."""
+    """The logical lines of one ``run`` text as bash reads them: split on newline only, and
+    a backslash-newline deleted (not turned into a space), so `ex\\` + `it 0` is `exit 0`."""
     pending = ""
-    for line in run.splitlines():
-        if line.endswith("\\"):
-            pending += line[:-1] + " "
+    for line in run.split("\n"):
+        trailing = len(line) - len(line.rstrip("\\"))
+        if trailing % 2:
+            pending += line[:-1]
             continue
         yield pending + line
         pending = ""
@@ -613,7 +618,10 @@ def _tokens(line: str) -> list[str] | None:
     """The shell words and operators of one code line, or None for a line the reader cannot
     split: an open quote, a backtick, an ANSI-C quote, or a ``#`` the comment strip left."""
     code = shell_code(line)
-    if "`" in code or "$'" in code:
+    if "`" in code or "$'" in code or any(ch in code for ch in OTHER_LINE_BREAKS):
+        return None
+    # An expansion or substitution left open here goes on over the next line in bash.
+    if code.count("${") > code.count("}") or code.count("$(") > code.count(")"):
         return None
     lexer = shlex.shlex(code, posix=True, punctuation_chars=True)
     lexer.whitespace_split = True
@@ -1436,18 +1444,18 @@ def _lines(*lines: str) -> str:
             ),
             True,
         ),
-        # MEDIUM 1 of round 4: words after `uv run` that are no option of it.
+        # Words after `uv run` that are no option of it.
         (_workflow(f"        run: uv run echo python {SCRIPT}\n"), False),
         (_workflow(f"        run: uv run true python {SCRIPT}\n"), False),
         (_workflow(f"        run: uv run --directory sub python {SCRIPT}\n"), False),
         (_workflow(f"        run: uv run --env-file x.env python {SCRIPT}\n"), False),
         (_workflow(f"        run: uv run ./bin/python {SCRIPT}\n"), False),
         (_workflow(f"        run: PATH=/tmp/x uv run python {SCRIPT}\n"), False),
-        # LOW 8 of round 4, decided by the same rule: a wrapper word is no option of uv run,
+        # Decided by the same rule: a wrapper word is no option of uv run,
         # and the script is its registered path byte for byte.
         (_workflow(f"        run: timeout 600 uv run python {SCRIPT}\n"), False),
         (_workflow(f"        run: uv run python ./{SCRIPT}\n"), False),
-        # MEDIUM 1: a run inside a subshell, a group or a substitution, or joined to another
+        # A run inside a subshell, a group or a substitution, or joined to another
         # command by an operator, may be swallowed or never run.
         (_workflow(f"        run: ( {STEP} ) || true\n"), False),
         (_workflow(f"        run: ( {STEP} )\n"), False),
@@ -1459,7 +1467,7 @@ def _lines(*lines: str) -> str:
         (_workflow(f"        run: true || {STEP}\n"), False),
         (_lines("false &&", STEP), False),
         (_lines("if false; then", STEP, "fi"), False),
-        # MEDIUM 1: a line before the run that ends the script, turns errexit off, changes the
+        # A line before the run that ends the script, turns errexit off, changes the
         # directory or the meaning of a command word, or opens a heredoc whose body holds it.
         (_lines("exit 0", STEP), False),
         (_lines("echo a#b; exit 0", STEP), False),
@@ -1473,8 +1481,17 @@ def _lines(*lines: str) -> str:
         (_lines("alias uv=true", STEP), False),
         (_lines("PATH=/tmp/x", STEP), False),
         (_lines("cat <<EOF", STEP, "EOF"), False),
+        # Lines as bash reads them: a backslash-newline is deleted, an expansion left open
+        # goes on over the next line, and only a newline ends a line.
+        (_lines("ex\\", "it 0", STEP), False),
+        (_lines("se\\", "t +e", STEP), False),
+        (_lines("echo ${x:-", STEP, "}"), False),
+        (_lines("echo $(true", STEP, ")"), False),
+        (_workflow(f'        run: "echo hi \\r{STEP}"\n'), False),
+        (_workflow(f'        run: "echo hi \\u2028{STEP}"\n'), False),
+        (_lines("echo \\\\", STEP), True),
         (_lines('echo "', STEP, '"'), False),
-        # MEDIUM 1: the shell the step runs under, from the step, the job or the workflow.
+        # The shell the step runs under, from the step, the job or the workflow.
         (_workflow(f"        shell: bash {{0}}\n        run: {STEP}\n"), False),
         (_workflow(f"        shell: pwsh\n        run: {STEP}\n"), False),
         (
@@ -1489,7 +1506,7 @@ def _lines(*lines: str) -> str:
         (_workflow(f"        run: {STEP}\n", job="    runs-on: ${{ matrix.os }}\n"), False),
         (_workflow(f"        run: {STEP}\n", job="    runs-on: [self-hosted]\n"), False),
         (_lines("printf -v PATH /tmp/x", STEP), False),
-        # MEDIUM 1: an `if` that is falsy or that the reader cannot tell is live.
+        # An `if` that is falsy or that the reader cannot tell is live.
         (_workflow(f"        if: 0\n        run: {STEP}\n"), False),
         (_workflow(f"        if: ${{{{ 0 }}}}\n        run: {STEP}\n"), False),
         (_workflow(f"        if:\n        run: {STEP}\n"), False),
@@ -1864,7 +1881,7 @@ IMPL = {"_impl": "def verify(path):\n    return {}\n"}
         ("ROOT_HERE\ndef _verify(path):\n    return {}\nverify: object = _verify\n", {}),
         ("ROOT_HERE\nfrom json import loads as verify\n", {}),
         ("ROOT_HERE\nverify, other = (len, 1)\n", {}),
-        # LOW 3 of round 4: a binding under a module-level block, or by a star import.
+        # A binding under a module-level block, by a star import or by name at run time.
         (
             (
                 "ROOT_HERE\ntry:\n    def verify(path):\n        return {}\n"
