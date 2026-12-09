@@ -123,6 +123,7 @@ REFUSES_A_VERIFIER = (
     "vectors-decision-record",
     "vectors-agent-registration-classification",
     "vectors-ai-generation",
+    "vectors-identity-assurance",
     "vectors-anchor-stream",
     "vectors-artifact-binding",
     "vectors-delegation-lifecycle",
