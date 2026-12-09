@@ -129,7 +129,10 @@ MUTANTS: list[tuple[str, str, Callable[[str], str]]] = [
     (
         "the pull request read is not asked again",
         ".github/scripts/dco-check.sh",
-        sub('pr_json=$(retry_net gh api "repos/$repo/pulls/$pr")', 'pr_json=$(gh api "repos/$repo/pulls/$pr")'),
+        sub(
+            'pr_json=$(retry_net gh api "repos/$repo/pulls/$pr")',
+            'pr_json=$(gh api "repos/$repo/pulls/$pr")',
+        ),
     ),
     (
         "the fetch is not asked again",
