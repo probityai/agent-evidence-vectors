@@ -1,16 +1,16 @@
 {
-  "corpusDigest": "787d9edabc2f19a78a53fb7ca7368df78a8494524c1ae6462611309768c83de8",
+  "corpusDigest": "7010add1ebb27fdee0076a2baee0f02c77df77f5ba44203d2ed285e6c51d5dc0",
   "counts": {
     "authorization": {
       "contradicted": 1,
       "indeterminate": 4,
-      "verified": 16
+      "verified": 27
     },
     "settlement": {
-      "contradicted": 5,
-      "indeterminate": 12,
+      "contradicted": 7,
+      "indeterminate": 19,
       "not_evaluated": 1,
-      "verified": 3
+      "verified": 5
     }
   },
   "schema": "x402-payment-binding-record/v1",
@@ -20,7 +20,9 @@
       "binding-values": "https://github.com/x402-foundation/wg-identity/issues/37#issuecomment-7044162063",
       "case-c": "https://github.com/x402-foundation/wg-identity/issues/37#issuecomment-7107019973",
       "chain-read-reasons": "https://github.com/x402-foundation/tsc/issues/21#issuecomment-7107032958",
+      "lagging-read-pair": "https://github.com/x402-foundation/tsc/issues/21#issuecomment-7167500525",
       "network-alias": "https://github.com/x402-foundation/wg-identity/issues/37#issuecomment-7059013079",
+      "pairing-reading": "https://github.com/x402-foundation/tsc/issues/21#issuecomment-7196828031",
       "test-pair-a-b": "https://github.com/x402-foundation/wg-identity/issues/37#issuecomment-7045346617",
       "two-verdicts": "https://github.com/x402-foundation/tsc/issues/21#issuecomment-7130535657"
     },
@@ -463,7 +465,238 @@
       "path": "cases/binding-without-asset",
       "rationale": "An EIP-3009 nonce is unique to its authorizer on one contract, so payer and nonce without the asset and network do not identify one authorization.",
       "twin": "c-confirmed-single-transfer"
+    },
+    {
+      "description": "the record names the block that carries its settlement; the read's head is that block and shows AuthorizationUsed and one Transfer",
+      "expected": {
+        "authorization": {
+          "reason": "authorization_identified",
+          "state": "verified"
+        },
+        "settlement": {
+          "reason": "transfer_identified",
+          "state": "verified"
+        }
+      },
+      "files": {
+        "case.json": "ad62322dc1a42c5f7cf3044a695ddb4acedc1e0f800af4b37df2d3e0eb049b56"
+      },
+      "id": "c-read-at-claimed-block-settled",
+      "path": "cases/c-read-at-claimed-block-settled",
+      "rationale": "The accepted half of XFuel-Lab's lagging-read pair (tsc#21): a read that reached the named block identifies the settlement as before. The block number is a claim about how far a read must reach, never compared with a log."
+    },
+    {
+      "description": "the record names block 30000001; the read's head is 30000000 and shows nothing",
+      "expected": {
+        "authorization": {
+          "reason": "authorization_identified",
+          "state": "verified"
+        },
+        "settlement": {
+          "reason": "chain_read_behind_settlement",
+          "state": "indeterminate"
+        }
+      },
+      "files": {
+        "case.json": "6c2a6e30dd191af8921ac3ddff78d548baea0f18dd22faff86ffb406a88b5a5f"
+      },
+      "id": "c-read-behind-claimed-block",
+      "path": "cases/c-read-behind-claimed-block",
+      "rationale": "XFuel-Lab's lagging-read pair (tsc#21): a read taken from a node that has not reached the named block cannot say the settlement is absent. Same state as not found, its own reason.",
+      "twin": "c-read-at-claimed-block-settled"
+    },
+    {
+      "description": "the same record read at the named block: the head is 30000001 and shows nothing",
+      "expected": {
+        "authorization": {
+          "reason": "authorization_identified",
+          "state": "verified"
+        },
+        "settlement": {
+          "reason": "authorization_not_yet_used",
+          "state": "indeterminate"
+        }
+      },
+      "files": {
+        "case.json": "f563bb7d881ea1580bc7aa2ffcb9331ff68e631f782563a5f747ba6055245a8a"
+      },
+      "id": "c-read-at-claimed-block-not-found",
+      "path": "cases/c-read-at-claimed-block-not-found",
+      "rationale": "The other half of XFuel-Lab's pair: a head at the named block has reached it, so the not-found rules decide.",
+      "twin": "c-read-at-claimed-block-settled"
+    },
+    {
+      "description": "the read lags the named block, but its head is finalized past validBefore and unused",
+      "expected": {
+        "authorization": {
+          "reason": "authorization_identified",
+          "state": "verified"
+        },
+        "settlement": {
+          "reason": "authorization_expired_unused",
+          "state": "contradicted"
+        }
+      },
+      "files": {
+        "case.json": "21fe7291d7217490a49f3ae0d7da39f978cc5ed131eea2307561a50334d955b4"
+      },
+      "id": "c-read-behind-claimed-block-expired",
+      "path": "cases/c-read-behind-claimed-block-expired",
+      "rationale": "Decided here, from EIP-3009: block time never decreases, a finalized head stays, and the transfer reverts at or past validBefore, so no later block can carry the settlement. Lag does not weaken a contradiction read from state.",
+      "twin": "c-read-at-claimed-block-settled"
+    },
+    {
+      "description": "the read lags the named block, but authorizationState says used",
+      "expected": {
+        "authorization": {
+          "reason": "authorization_identified",
+          "state": "verified"
+        },
+        "settlement": {
+          "reason": "authorization_use_not_read",
+          "state": "indeterminate"
+        }
+      },
+      "files": {
+        "case.json": "6c828305b6bcfc41762c556ea57b16d1ae04ccce1d34c5ec4bc7fa8a38fc620d"
+      },
+      "id": "c-read-behind-claimed-block-state-used",
+      "path": "cases/c-read-behind-claimed-block-state-used",
+      "rationale": "A state read that says used has reached the use, so lag is not the explanation; the missing AuthorizationUsed log decides.",
+      "twin": "c-read-at-claimed-block-settled"
+    },
+    {
+      "description": "the named block is the string 0x1c9c380, the head's own number in hex",
+      "expected": {
+        "authorization": {
+          "reason": "authorization_identified",
+          "state": "verified"
+        },
+        "settlement": {
+          "reason": "chain_read_behind_settlement",
+          "state": "indeterminate"
+        }
+      },
+      "files": {
+        "case.json": "522b6cf52ebac44a181bb7cee2624e177fa20c79d5196b8621de69fa0da8ff93"
+      },
+      "id": "c-claimed-block-hex-string",
+      "path": "cases/c-claimed-block-hex-string",
+      "rationale": "A block number counts only as a JSON integer. A reader that parses the hex string sees the head at the block and answers not found.",
+      "twin": "c-read-at-claimed-block-settled"
+    },
+    {
+      "description": "the record names a block; the read's head carries no number",
+      "expected": {
+        "authorization": {
+          "reason": "authorization_identified",
+          "state": "verified"
+        },
+        "settlement": {
+          "reason": "chain_read_behind_settlement",
+          "state": "indeterminate"
+        }
+      },
+      "files": {
+        "case.json": "7583fea4b7299339ae3665cbb3491261ddf093a0f6c802c546f14990930a4afb"
+      },
+      "id": "c-read-head-without-number",
+      "path": "cases/c-read-head-without-number",
+      "rationale": "A read that does not say how far it reached is not shown to have reached the block.",
+      "twin": "c-read-at-claimed-block-settled"
+    },
+    {
+      "description": "the named block and the head are both 2^63, one past the largest block number",
+      "expected": {
+        "authorization": {
+          "reason": "authorization_identified",
+          "state": "verified"
+        },
+        "settlement": {
+          "reason": "chain_read_behind_settlement",
+          "state": "indeterminate"
+        }
+      },
+      "files": {
+        "case.json": "8969b64dfd74b4e308fb8213daa02ceae78e168872cc1ae7250afe9cba97d430"
+      },
+      "id": "c-claimed-block-past-int64",
+      "path": "cases/c-claimed-block-past-int64",
+      "rationale": "Both readers bound block numbers to 0..2^63-1, so a 64-bit reader and an unbounded one agree. A reader that skips the bound sees the two equal and answers not found.",
+      "twin": "c-read-at-claimed-block-settled"
+    },
+    {
+      "description": "no log index; the settling transaction carries a second token's Transfer with the same from, to and value, listed before the asset's",
+      "expected": {
+        "authorization": {
+          "reason": "authorization_identified",
+          "state": "verified"
+        },
+        "settlement": {
+          "reason": "transfer_identified",
+          "state": "verified"
+        }
+      },
+      "files": {
+        "case.json": "07ec66696ee1eef17b255b0f4625786c475203ac07a3d04064b2a7c5017356c9"
+      },
+      "id": "c-second-token-transfer-in-settling-transaction",
+      "path": "cases/c-second-token-transfer-in-settling-transaction",
+      "rationale": "The pairing reading an independent run had to infer (tsc#21): only logs of the bound asset contract pair with the authorization, so the transaction carries one Transfer that counts."
+    },
+    {
+      "description": "the log index names the second token's Transfer",
+      "expected": {
+        "authorization": {
+          "reason": "authorization_identified",
+          "state": "verified"
+        },
+        "settlement": {
+          "reason": "transfer_not_authorization_terms",
+          "state": "contradicted"
+        }
+      },
+      "files": {
+        "case.json": "9e0852a0d3c2bb76a0b3dbc6ad70f859617aa9c54d92b08faeadfbed717bfbd7"
+      },
+      "id": "c-log-index-names-second-token-transfer",
+      "path": "cases/c-log-index-names-second-token-transfer",
+      "rationale": "A log index names one log; it must be a Transfer of the bound asset on the authorization's terms, and another token's is not.",
+      "twin": "c-second-token-transfer-in-settling-transaction"
+    },
+    {
+      "description": "an AuthorizationUsed with the same payer and nonce, emitted by another contract; no state read",
+      "expected": {
+        "authorization": {
+          "reason": "authorization_identified",
+          "state": "verified"
+        },
+        "settlement": {
+          "reason": "authorization_use_not_read",
+          "state": "indeterminate"
+        }
+      },
+      "files": {
+        "case.json": "c0ae26a39ada1810d32b359d46406b29a056285ee0861fdf2a77a5bced0acab9"
+      },
+      "id": "c-authorization-used-on-other-token",
+      "path": "cases/c-authorization-used-on-other-token",
+      "rationale": "An EIP-3009 nonce is unique to its authorizer on one contract, so another contract's event says nothing about this authorization.",
+      "twin": "c-confirmed-single-transfer"
     }
   ],
+  "verdictLine": {
+    "findings": [
+      "authorization",
+      "settlement"
+    ],
+    "schema": "https://probityai.github.io/agent-evidence-vectors/schema/verdict-line/v2",
+    "states": [
+      "verified",
+      "contradicted",
+      "indeterminate",
+      "not_evaluated"
+    ]
+  },
   "verifierContract": "verifier case.json --json"
 }

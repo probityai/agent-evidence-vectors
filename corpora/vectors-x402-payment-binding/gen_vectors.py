@@ -9,7 +9,7 @@ chain read identifies the transfer that settled it. A single-verdict answer
 cannot pass: case C identifies the authorization while its settlement stays
 indeterminate, and case A identifies neither.
 
-Three accepted members and eighteen twins, each one mutation away from the
+Five accepted members and twenty-seven twins, each one mutation away from the
 accepted member it names. Every case, the manifest, the index and the profile
 map are functions of this file alone. The fixtures are synthetic: no real
 payer, payee, asset contract, nonce or transaction appears in them.
@@ -30,6 +30,14 @@ SCHEMA = "x402-payment-binding-record/v1"
 VERIFIED, CONTRADICTED = "verified", "contradicted"
 INDETERMINATE, NOT_EVALUATED = "indeterminate", "not_evaluated"
 AUTH_OK, SETTLE_OK = "authorization_identified", "transfer_identified"
+#: The verdict-line shape a verifier's corpus mode answers this suite in: one {state, reason}
+#: per finding. Declared, never inferred from the expected keys, so a misspelt finding in one
+#: member is refused instead of read as a new finding.
+VERDICT_LINE = {
+    "schema": "https://probityai.github.io/agent-evidence-vectors/schema/verdict-line/v2",
+    "findings": ["authorization", "settlement"],
+    "states": [VERIFIED, CONTRADICTED, INDETERMINATE, NOT_EVALUATED],
+}
 
 WG37 = "https://github.com/x402-foundation/wg-identity/issues/37"
 TSC21 = "https://github.com/x402-foundation/tsc/issues/21"
@@ -41,6 +49,8 @@ SOURCES = {
     "a-and-c-distinct": f"{WG37}#issuecomment-7123441470",
     "chain-read-reasons": f"{TSC21}#issuecomment-7107032958",
     "two-verdicts": f"{TSC21}#issuecomment-7130535657",
+    "lagging-read-pair": f"{TSC21}#issuecomment-7167500525",
+    "pairing-reading": f"{TSC21}#issuecomment-7196828031",
 }
 
 
@@ -124,13 +134,34 @@ V1_NETWORKS: dict[str, str] = {
     }.items()
 }
 
+#: How a Transfer is paired with its authorization; profile.json carries it verbatim.
+PAIRING_NOTE = (
+    "Pairing a Transfer with its authorization: only logs emitted by the bound asset "
+    "contract count, for AuthorizationUsed, AuthorizationCanceled and Transfer alike. With "
+    "no log index, the settling transaction must carry exactly one Transfer of the bound "
+    "asset; a Transfer of any other token in it is ignored. A log index names one log of the "
+    "transaction, and it must be a Transfer of the bound asset on the authorization's terms. "
+    "No verifier pairs logs by their position."
+)
+
+#: The lagging-read rule (chain_read_behind_settlement); profile.json carries it verbatim.
+LAG_NOTE = (
+    "A record may name the block that carries its settlement (binding.settlement.block_number, "
+    "an integer). A read whose head has not reached that block, or whose head number is "
+    "missing, cannot say the settlement is absent: unless the authorization was read as used "
+    "or canceled, or expired unused at a finalized head, the settlement is indeterminate with "
+    "chain_read_behind_settlement. At or past the block, the not-found rules decide. The field "
+    "is optional and the suite stays x402-payment-binding/v1: a record that names no block is "
+    "judged as before."
+)
+
 PROFILE = {
     "suite": SUITE,
     "note": (
         "Maps what binds an x402 evidence record to one payment, and what a chain read "
         "must show, to the record fields this suite checks. Two verdicts per case, each "
         "in the four states of the Evidence Chain RFP: verified, contradicted, "
-        "indeterminate, not_evaluated."
+        "indeterminate, not_evaluated. " + PAIRING_NOTE + " " + LAG_NOTE
     ),
     "map": {
         "accepted option the buyer acted on (served form kept)": "offer.accepted",
@@ -139,9 +170,13 @@ PROFILE = {
             "binding.kind"
         ),
         "authorization scope: network, asset contract, payer, nonce": "binding.authorization",
-        "settlement reference: network, transaction, log index": "binding.settlement",
+        "settlement reference: network, transaction, log index, block number": (
+            "binding.settlement"
+        ),
         "chain read of the bound network": "chain_read.network, chain_read.status",
-        "the head the read was taken at, and whether it is final": "chain_read.head",
+        "the head the read was taken at (number and time), and whether it is final": (
+            "chain_read.head"
+        ),
         "authorizationState(payer, nonce) at that head": "chain_read.authorization_state",
         "AuthorizationUsed, AuthorizationCanceled and Transfer logs read": "chain_read.logs",
     },
@@ -175,6 +210,7 @@ PROFILE = {
 }
 
 ASSET = "0x" + "a5" * 20
+OTHER_ASSET = "0x" + "a7" * 20
 PAY_TO = "0x" + "b0" * 20
 PAYER = "0x" + "c1" * 20
 OTHER = "0x" + "f4" * 20
@@ -186,6 +222,10 @@ OTHER_TX = "0x" + "d9" * 32
 VALID_AFTER, VALID_BEFORE = "1794999000", "1795000000"
 HEAD_BEFORE, HEAD_AFTER = 1794999500, 1795000100
 AMOUNT = "10000"
+#: The block a record names as carrying its settlement, and the head one block behind it.
+CLAIMED_BLOCK, HEAD_BEHIND = 30000001, 30000000
+#: One past the largest block number either reader accepts (2^63 - 1).
+PAST_INT64 = 2**63
 
 
 def _offer(network: str) -> dict[str, Any]:
@@ -288,10 +328,37 @@ def _single(network: str) -> dict[str, Any]:
     }
 
 
+def _settled_at_claimed_block() -> dict[str, Any]:
+    """One payment whose record names the block that carries it; the read's head is that block."""
+    r = _single("eip155:8453")
+    r["binding"]["settlement"] = {
+        "network": "eip155:8453",
+        "transaction": SINGLE_TX,
+        "block_number": CLAIMED_BLOCK,
+    }
+    r["chain_read"]["head"]["number"] = CLAIMED_BLOCK
+    return r
+
+
+def _second_token_in_settling_transaction() -> dict[str, Any]:
+    """No log index; the settling transaction also carries a second token's Transfer.
+
+    The second token's Transfer has the same from, to and value and is listed before the
+    asset's, so a verifier that pairs by position or ignores the emitting contract fails it.
+    """
+    r = _single("eip155:8453")
+    other = _transfer(SINGLE_TX, 6)
+    other["address"] = OTHER_ASSET
+    r["chain_read"]["logs"] = [_used(SINGLE_TX, 5, NONCE_1), other, _transfer(SINGLE_TX, 7)]
+    return r
+
+
 BASES: dict[str, Callable[[], dict[str, Any]]] = {
     "b-batch-log-index-names-transfer": _batch,
     "c-confirmed-single-transfer": lambda: _single("eip155:8453"),
     "c-confirmed-network-served-as-base": lambda: _single("base"),
+    "c-read-at-claimed-block-settled": _settled_at_claimed_block,
+    "c-second-token-transfer-in-settling-transaction": _second_token_in_settling_transaction,
 }
 
 
@@ -381,6 +448,51 @@ def _binding_other_nonce(r: dict[str, Any]) -> None:
 
 def _binding_without_asset(r: dict[str, Any]) -> None:
     del r["binding"]["authorization"]["asset"]
+
+
+def _read_behind(r: dict[str, Any], number: Any = HEAD_BEHIND) -> None:
+    """The read lags: a head before the claimed block, not final, before validBefore."""
+    _not_used(r, HEAD_BEFORE, finalized=False)
+    r["chain_read"]["head"]["number"] = number
+
+
+def _read_at_claimed_block_not_found(r: dict[str, Any]) -> None:
+    _read_behind(r, CLAIMED_BLOCK)
+
+
+def _read_behind_expired(r: dict[str, Any]) -> None:
+    _not_used(r, HEAD_AFTER)
+    r["chain_read"]["head"]["number"] = HEAD_BEHIND
+
+
+def _read_behind_state_used(r: dict[str, Any]) -> None:
+    _read_behind(r)
+    r["chain_read"]["authorization_state"]["used"] = True
+
+
+def _claimed_block_hex_string(r: dict[str, Any]) -> None:
+    _read_behind(r)
+    r["binding"]["settlement"]["block_number"] = hex(HEAD_BEHIND)
+
+
+def _read_head_without_number(r: dict[str, Any]) -> None:
+    _read_behind(r)
+    del r["chain_read"]["head"]["number"]
+
+
+def _claimed_block_past_int64(r: dict[str, Any]) -> None:
+    _read_behind(r, PAST_INT64)
+    r["binding"]["settlement"]["block_number"] = PAST_INT64
+
+
+def _log_index_names_second_token(r: dict[str, Any]) -> None:
+    settlement = {"network": "eip155:8453", "transaction": SINGLE_TX, "log_index": 6}
+    r["binding"]["settlement"] = settlement
+
+
+def _used_on_other_token(r: dict[str, Any]) -> None:
+    r["chain_read"]["logs"][0]["address"] = OTHER_ASSET
+    r["chain_read"]["authorization_state"] = None
 
 
 def _v(state: str, reason: str) -> dict[str, str]:
@@ -505,6 +617,67 @@ MEMBERS: tuple[Member, ...] = (
      "the binding names payer and nonce but no asset contract",
      "An EIP-3009 nonce is unique to its authorizer on one contract, so payer and nonce "
      "without the asset and network do not identify one authorization."),
+    ("c-read-at-claimed-block-settled", "", None, OK_AUTH, _v(VERIFIED, SETTLE_OK),
+     "the record names the block that carries its settlement; the read's head is that block "
+     "and shows AuthorizationUsed and one Transfer",
+     "The accepted half of XFuel-Lab's lagging-read pair (tsc#21): a read that reached the "
+     "named block identifies the settlement as before. The block number is a claim about how "
+     "far a read must reach, never compared with a log."),
+    ("c-read-behind-claimed-block", "c-read-at-claimed-block-settled", _read_behind, OK_AUTH,
+     _v(INDETERMINATE, "chain_read_behind_settlement"),
+     "the record names block 30000001; the read's head is 30000000 and shows nothing",
+     "XFuel-Lab's lagging-read pair (tsc#21): a read taken from a node that has not reached "
+     "the named block cannot say the settlement is absent. Same state as not found, its own "
+     "reason."),
+    ("c-read-at-claimed-block-not-found", "c-read-at-claimed-block-settled",
+     _read_at_claimed_block_not_found, OK_AUTH, _v(INDETERMINATE, "authorization_not_yet_used"),
+     "the same record read at the named block: the head is 30000001 and shows nothing",
+     "The other half of XFuel-Lab's pair: a head at the named block has reached it, so the "
+     "not-found rules decide."),
+    ("c-read-behind-claimed-block-expired", "c-read-at-claimed-block-settled",
+     _read_behind_expired, OK_AUTH, _v(CONTRADICTED, "authorization_expired_unused"),
+     "the read lags the named block, but its head is finalized past validBefore and unused",
+     "Decided here, from EIP-3009: block time never decreases, a finalized head stays, and "
+     "the transfer reverts at or past validBefore, so no later block can carry the "
+     "settlement. Lag does not weaken a contradiction read from state."),
+    ("c-read-behind-claimed-block-state-used", "c-read-at-claimed-block-settled",
+     _read_behind_state_used, OK_AUTH, _v(INDETERMINATE, "authorization_use_not_read"),
+     "the read lags the named block, but authorizationState says used",
+     "A state read that says used has reached the use, so lag is not the explanation; the "
+     "missing AuthorizationUsed log decides."),
+    ("c-claimed-block-hex-string", "c-read-at-claimed-block-settled", _claimed_block_hex_string,
+     OK_AUTH, _v(INDETERMINATE, "chain_read_behind_settlement"),
+     "the named block is the string 0x1c9c380, the head's own number in hex",
+     "A block number counts only as a JSON integer. A reader that parses the hex string sees "
+     "the head at the block and answers not found."),
+    ("c-read-head-without-number", "c-read-at-claimed-block-settled", _read_head_without_number,
+     OK_AUTH, _v(INDETERMINATE, "chain_read_behind_settlement"),
+     "the record names a block; the read's head carries no number",
+     "A read that does not say how far it reached is not shown to have reached the block."),
+    ("c-claimed-block-past-int64", "c-read-at-claimed-block-settled", _claimed_block_past_int64,
+     OK_AUTH, _v(INDETERMINATE, "chain_read_behind_settlement"),
+     "the named block and the head are both 2^63, one past the largest block number",
+     "Both readers bound block numbers to 0..2^63-1, so a 64-bit reader and an unbounded one "
+     "agree. A reader that skips the bound sees the two equal and answers not found."),
+    ("c-second-token-transfer-in-settling-transaction", "", None, OK_AUTH,
+     _v(VERIFIED, SETTLE_OK),
+     "no log index; the settling transaction carries a second token's Transfer with the same "
+     "from, to and value, listed before the asset's",
+     "The pairing reading an independent run had to infer (tsc#21): only logs of the bound "
+     "asset contract pair with the authorization, so the transaction carries one Transfer "
+     "that counts."),
+    ("c-log-index-names-second-token-transfer", "c-second-token-transfer-in-settling-transaction",
+     _log_index_names_second_token, OK_AUTH,
+     _v(CONTRADICTED, "transfer_not_authorization_terms"),
+     "the log index names the second token's Transfer",
+     "A log index names one log; it must be a Transfer of the bound asset on the "
+     "authorization's terms, and another token's is not."),
+    ("c-authorization-used-on-other-token", "c-confirmed-single-transfer", _used_on_other_token,
+     OK_AUTH, _v(INDETERMINATE, "authorization_use_not_read"),
+     "an AuthorizationUsed with the same payer and nonce, emitted by another contract; no "
+     "state read",
+     "An EIP-3009 nonce is unique to its authorizer on one contract, so another contract's "
+     "event says nothing about this authorization."),
 )  # fmt: skip
 
 _ACCEPT_IDS = {m[0] for m in MEMBERS if m[2] is None}
@@ -579,6 +752,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         "vectors": entries,
         "specification": SPECIFICATION,
         "verifierContract": "verifier case.json --json",
+        "verdictLine": VERDICT_LINE,
         "corpusDigest": digest,
     }
     counts: dict[str, dict[str, int]] = {}

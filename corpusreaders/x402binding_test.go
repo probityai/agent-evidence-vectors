@@ -15,7 +15,7 @@ func TestX402PaymentBindingCommittedCorpusIsClean(t *testing.T) {
 		t.Fatalf("corpus findings: %v %v", result.Findings, result.Members)
 	}
 	counts := result.CountsByVerdict()
-	if counts["verified/verified"] != 3 || len(result.Members) != 21 {
+	if counts["verified/verified"] != 5 || len(result.Members) != 32 {
 		t.Fatalf("counts: %v", counts)
 	}
 	if counts["verified/indeterminate"] == 0 || counts["indeterminate/indeterminate"] == 0 {
