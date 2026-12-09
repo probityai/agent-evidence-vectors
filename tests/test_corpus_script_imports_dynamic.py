@@ -68,9 +68,12 @@ PROBE = textwrap.dedent(
 )
 
 
-def probe(script: Path, cwd: Path, extra_path: tuple[Path, ...] = ()) -> subprocess.CompletedProcess[str]:
+def probe(
+    script: Path, cwd: Path, extra_path: tuple[Path, ...] = ()
+) -> subprocess.CompletedProcess[str]:
     """Run one script's module body with no installed package and no PYTHONPATH."""
-    body = PROBE.replace("sys.meta_path.insert", "sys.path.extend(%r)\nsys.meta_path.insert" % ([str(p) for p in extra_path],), 1)
+    extend = f"sys.path.extend({[str(p) for p in extra_path]!r})\nsys.meta_path.insert"
+    body = PROBE.replace("sys.meta_path.insert", extend, 1)
     return subprocess.run(
         [sys.executable, "-E", "-s", "-c", body, str(script)],
         cwd=cwd,
@@ -121,7 +124,8 @@ BAD = {
         "import sys\nfor _ in range(1):\n    import agent_evidence_vectors\n" + INSERT
     ),
     "an import in a match arm above the insert": (
-        "import sys\nmatch 1:\n    case 1:\n        from agent_evidence_vectors import marker\n" + INSERT
+        "import sys\nmatch 1:\n    case 1:\n"
+        "        from agent_evidence_vectors import marker\n" + INSERT
     ),
     "an import in a class body above the insert": (
         "import sys\nclass Holder:\n    import agent_evidence_vectors\n" + INSERT
