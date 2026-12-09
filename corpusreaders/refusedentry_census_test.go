@@ -1,4 +1,4 @@
-package corpusreaders_test
+package corpusreaders
 
 // An entry of a record can say it did not take effect: refused, withheld,
 // dropped, denied, suppressed or blocked. It still states members: who wrote it,
@@ -98,8 +98,10 @@ func rsJSONTagged(files []*ast.File) map[string]bool {
 				}
 			}
 			for _, id := range field.Names {
+				// A field with no tag says the state by its own name, exported
+				// (the decoder fills it from that key) or not (a parser sets it).
 				key := name
-				if key == "" && id.IsExported() {
+				if key == "" {
 					key = strings.ToLower(id.Name)
 				}
 				if rsStateWord(key) {
@@ -131,6 +133,108 @@ type rsScope struct {
 	// binding is set while a variable's initializer is read: there a state
 	// word as an element or key of a set or table binds the variable as well.
 	binding bool
+	// vocab is, per member name, the closed vocabulary a file compares it with,
+	// kept only when it holds a state word: a comparison with any of its words
+	// reads that state.
+	vocab map[string]map[string]bool
+}
+
+// rsMemberName is the member an expression reads: a field, a literal map key or
+// a local name, through a type assertion or parentheses.
+func rsMemberName(e ast.Expr) string {
+	switch t := e.(type) {
+	case *ast.ParenExpr:
+		return rsMemberName(t.X)
+	case *ast.TypeAssertExpr:
+		return rsMemberName(t.X)
+	case *ast.SelectorExpr:
+		return strings.ToLower(t.Sel.Name)
+	case *ast.Ident:
+		return strings.ToLower(t.Name)
+	case *ast.IndexExpr:
+		if lit, ok := t.Index.(*ast.BasicLit); ok && lit.Kind == token.STRING {
+			if s, err := strconv.Unquote(lit.Value); err == nil {
+				return strings.ToLower(s)
+			}
+		}
+	}
+	return ""
+}
+
+// rsWord is a string literal's lower-cased, trimmed text, or "".
+func rsWord(e ast.Expr) string {
+	lit, ok := e.(*ast.BasicLit)
+	if !ok || lit.Kind != token.STRING {
+		return ""
+	}
+	s, err := strconv.Unquote(lit.Value)
+	if err != nil {
+		return ""
+	}
+	return strings.ToLower(strings.TrimSpace(s))
+}
+
+// rsVocabulary collects, per member name, the words a file compares it with
+// (==, != and switch cases) and keeps the vocabularies that hold a state word.
+func rsVocabulary(f *ast.File) map[string]map[string]bool {
+	vocab := map[string]map[string]bool{}
+	add := func(member ast.Expr, word string) {
+		if name := rsMemberName(member); name != "" && word != "" {
+			if vocab[name] == nil {
+				vocab[name] = map[string]bool{}
+			}
+			vocab[name][word] = true
+		}
+	}
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch t := n.(type) {
+		case *ast.BinaryExpr:
+			if t.Op == token.EQL || t.Op == token.NEQ {
+				add(t.X, rsWord(t.Y))
+				add(t.Y, rsWord(t.X))
+			}
+		case *ast.SwitchStmt:
+			if t.Tag != nil {
+				for _, stmt := range t.Body.List {
+					for _, e := range stmt.(*ast.CaseClause).List {
+						add(t.Tag, rsWord(e))
+					}
+				}
+			}
+		}
+		return true
+	})
+	for name, words := range vocab {
+		state := false
+		for w := range words {
+			state = state || rsStateWord(w)
+		}
+		if !state {
+			delete(vocab, name)
+		}
+	}
+	return vocab
+}
+
+// rsVocabularyRead is whether member compared with word reads a state through
+// the member's closed state vocabulary.
+func (s rsScope) rsVocabularyRead(member, word ast.Expr) bool {
+	w := rsWord(word)
+	return w != "" && s.vocab[rsMemberName(member)][w]
+}
+
+// rsHoldsStateWord is whether a table literal holds a state word as an
+// element or a key.
+func rsHoldsStateWord(c *ast.CompositeLit) bool {
+	for _, elt := range c.Elts {
+		if kv, ok := elt.(*ast.KeyValueExpr); ok {
+			elt = kv.Key
+		}
+		if lit, ok := elt.(*ast.BasicLit); ok && rsStateLiteral(lit) {
+			return true
+		}
+	}
+	return false
 }
 
 // rsLocal is the innermost local declaration of a name in scope at pos, or nil
@@ -205,6 +309,20 @@ func (s rsScope) reads(e ast.Node) bool {
 			found = s.tagged[t.Sel.Name]
 			walk(t.X, t)
 			return
+		case *ast.BinaryExpr:
+			if (t.Op == token.EQL || t.Op == token.NEQ) && (s.rsVocabularyRead(t.X, t.Y) || s.rsVocabularyRead(t.Y, t.X)) {
+				found = true
+				return
+			}
+		case *ast.CompositeLit:
+			// A table literal read in place: indexed, or handed to a call.
+			switch parent.(type) {
+			case *ast.IndexExpr, *ast.CallExpr:
+				if rsTableLiteral(t) && rsHoldsStateWord(t) {
+					found = true
+					return
+				}
+			}
 		case *ast.CallExpr:
 			if s.helpers[rsCalled(t)] {
 				found = true
@@ -368,11 +486,12 @@ func rsFuncName(d *ast.FuncDecl) string {
 	return d.Name.Name
 }
 
-// rsReturnsBool is whether a function returns exactly one bool: the shape of a
-// helper that answers whether an entry took effect.
+// rsReturnsBool is whether a function's first result is a bool: the shape of a
+// helper that answers whether an entry took effect, with or without an error
+// beside it or a name.
 func rsReturnsBool(d *ast.FuncDecl) bool {
 	res := d.Type.Results
-	if res == nil || len(res.List) != 1 || len(res.List[0].Names) > 1 {
+	if res == nil || len(res.List) == 0 || len(res.List[0].Names) > 1 {
 		return false
 	}
 	id, ok := res.List[0].Type.(*ast.Ident)
@@ -386,6 +505,7 @@ func rsPackageScope(files []*ast.File) rsScope {
 	for changed := true; changed; {
 		changed = false
 		for _, f := range files {
+			s.vocab = rsVocabulary(f)
 			for _, decl := range f.Decls {
 				switch d := decl.(type) {
 				case *ast.GenDecl:
@@ -412,6 +532,11 @@ func rsPackageScope(files []*ast.File) rsScope {
 						ret, ok := n.(*ast.ReturnStmt)
 						if !ok || s.helpers[d.Name.Name] {
 							return !ok
+						}
+						if named := d.Type.Results.List[0].Names; len(ret.Results) == 0 && len(named) == 1 {
+							if r := inner.rsLocal(named[0].Name, ret.Pos()); r != nil && r.stateBound {
+								s.helpers[d.Name.Name], changed = true, true
+							}
 						}
 						for _, r := range ret.Results {
 							if inner.reads(r) {
@@ -453,6 +578,7 @@ func rsCensus(fset *token.FileSet, files []*ast.File, names []string) []rsBranch
 	pkg := rsPackageScope(files)
 	var out []rsBranch
 	for i, f := range files {
+		pkg.vocab = rsVocabulary(f)
 		for _, decl := range f.Decls {
 			d, ok := decl.(*ast.FuncDecl)
 			if !ok || d.Body == nil {
@@ -500,7 +626,7 @@ func rsCensus(fset *token.FileSet, files []*ast.File, names []string) []rsBranch
 						parts := []string{}
 						for _, e := range cc.List {
 							mark(e)
-							caseReads = caseReads || s.reads(e)
+							caseReads = caseReads || s.reads(e) || (t.Tag != nil && s.rsVocabularyRead(t.Tag, e))
 							parts = append(parts, rsSource(fset, e))
 						}
 						if !tagReads && !caseReads {
@@ -582,6 +708,8 @@ type rsAuditRow struct {
 	Test        string   `json:"test,omitempty"`
 	Reason      string   `json:"reason,omitempty"`
 	Twin        string   `json:"twin"`
+	Basis       string   `json:"basis,omitempty"`
+	TwinDiffers string   `json:"twin_differs,omitempty"`
 	// Exceptions are the members of a checked row's entry that a refused entry
 	// leaves unchecked because the check reads an effect only a run produces.
 	Exceptions []rsException `json:"exceptions,omitempty"`
@@ -596,6 +724,8 @@ type rsException struct {
 type rsAudit struct {
 	Schema string       `json:"schema"`
 	Rows   []rsAuditRow `json:"rows"`
+	// FamilyNA says, per reader and input family, why no edit can reach it.
+	FamilyNA map[string]map[string]string `json:"family_na,omitempty"`
 }
 
 func rsReadAudit(t *testing.T) rsAudit {
@@ -677,190 +807,17 @@ func rsCompare(found []rsBranch, rows []rsAuditRow, language string) (missing, s
 	return missing, stale
 }
 
-// rsPlanted is one reader file holding one refused-entry branch of each form the
-// census reads. Each function's name says the form; every one must be found.
-const rsPlanted = `package planted
-
-import "strings"
-
-type untagged struct {
-	Withheld bool
-}
-
-type decision struct {
-	Blocked bool ` + "`json:\"blocked\"`" + `
-	Value   string
-}
-
-const stateWord = " Suppressed "
-
-var neverRan = map[string]bool{"denied": true}
-
-var tableOfMembers = []struct{ name, kind string }{{"withheld", "bool"}}
-
-func get(m map[string]any, k string) any { return m[k] }
-
-func isRefused(e map[string]any) bool { return e["refused"] == true }
-
-func plantedMapIndex(e map[string]any) string {
-	if e["refused"] == true {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedHelperKey(e map[string]any) string {
-	if get(e, "withheld") == true {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedJSONTag(d decision) string {
-	if d.Blocked {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedComparison(e map[string]any) string {
-	if get(e, "state") == "dropped" {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedDottedKey(e map[string]any) string {
-	if get(e, "outcome.denied") != nil {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedSwitchCase(e map[string]any) string {
-	switch get(e, "state") {
-	case "refused":
-		return ""
-	}
-	return "checked"
-}
-
-func plantedTaglessCase(e map[string]any) string {
-	switch {
-	case e["withheld"] == true:
-		return ""
-	}
-	return "checked"
-}
-
-func plantedLocalVariable(e map[string]any) string {
-	gone, _ := e["dropped"].(bool)
-	if gone {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedIfInit(e map[string]any) string {
-	if gone, _ := e["dropped"].(bool); gone {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedBoolHelper(e map[string]any) string {
-	if isRefused(e) {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedConstant(e map[string]any) string {
-	if get(e, "state") == stateWord {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedTable(e map[string]any, state string) string {
-	if neverRan[state] {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedTableLoop(e map[string]any) string {
-	for _, m := range tableOfMembers {
-		if e[m.name] == true {
-			return ""
-		}
-	}
-	return "checked"
-}
-
-func plantedLoopGuard(entries []map[string]any) int {
-	i := 0
-	for i < len(entries) && entries[i]["blocked"] != true {
-		i++
-	}
-	return i
-}
-
-func plantedShortCircuit(e map[string]any) bool {
-	return e["refused"] != true && e["value"] == "ok"
-}
-
-func plantedUntaggedField(d untagged) string {
-	if d.Withheld {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedSeparatorColon(verdict string) string {
-	if strings.HasPrefix(verdict, "REFUSED:") {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedSeparatorUnderscore(e map[string]any) string {
-	if e["refused_at"] != nil {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedSeparatorHyphen(e map[string]any) string {
-	if get(e, "withheld-by") != nil {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedSeparatorSpace(e map[string]any) string {
-	if get(e, "state") == "denied by policy" {
-		return ""
-	}
-	return "checked"
-}
-
-func plantedFuncLit(entries []map[string]any) func() string {
-	return func() string {
-		for _, e := range entries {
-			if e["suppressed"] == true {
-				continue
-			}
-		}
-		return "checked"
-	}
-}
-`
-
+// testdata/refused-entry-planted.go.txt is one reader file holding one refused-entry
+// branch of each form the census reads. Each function's name says the form; every
+// one must be found.
 func TestEveryGoRefusedEntryBranchIsInTheAuditTableAndAPlantedOneIsFound(t *testing.T) {
 	t.Run("planted", func(t *testing.T) {
 		fset := token.NewFileSet()
-		planted, err := parser.ParseFile(fset, "planted.go", rsPlanted, parser.SkipObjectResolution)
+		src, err := os.ReadFile(filepath.Join("testdata", "refused-entry-planted.go.txt"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		planted, err := parser.ParseFile(fset, "planted.go", src, parser.SkipObjectResolution)
 		if err != nil {
 			t.Fatal(err)
 		}
