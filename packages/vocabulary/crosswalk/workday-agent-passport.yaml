@@ -1,0 +1,27 @@
+system: Workday Agent Passport
+system_url: https://newsroom.workday.com/2026-06-02-Workday-Launches-Agent-Passport-to-Test,-Verify,-and-Continuously-Monitor-Every-AI-Agent-in-the-Enterprise
+crosswalk_version: "0.1.0"
+vocabulary_version_targeted: "0.10.0"
+
+maintainer:
+  github: probityai
+  third_party_authored: true
+
+summary_of_system: >
+  A record per AI agent in Workday that holds the results of security tests run before production
+  and monitoring after it, each result tied to a public standard and signed by the partner that ran
+  the test, starting with a launch partner. This filing is written from outside the project from
+  the announcement of 2 June 2026 (capture SHA-256
+  bed4e9351d9511c1802f2b367b95887d1f434c73be99a10d072f3098c9bc8ca5 of its text,
+  8176f342a48e1f9317c1bf3bc95d6d0be4942ed72c318bf10af2c31afba6d42e of the page) and promotes
+  nothing. No record format is published, so every row is asserted from the announcement.
+
+principal_identity:
+  signer_stake:
+    match: partial
+    evidence: asserted
+    source_path: https://newsroom.workday.com/2026-06-02-Workday-Launches-Agent-Passport-to-Test,-Verify,-and-Continuously-Monitor-Every-AI-Agent-in-the-Enterprise
+    notes: "Each test result is signed by the partner that performed it, and the announcement names the first attestor as Workday's launch partner. Under the registered definition that signer's stake is partner: a commercial partner of the platform that hosts the agents it tests. The announcement calls the record independent; the registry derives the stake from who the relying party knows the signer to be, never from that label."
+    divergences:
+      - "The announcement publishes no record format, so no member names the signer's party or the parties that build or host the agent; a verifier cannot derive the value from a record and reads it as undetermined until a relying party's own table lists the attestor."
+      - "The first layer of each record, the areas of trust, is defined and kept current by the platform itself, a self stake that the partner's signature over the third layer does not cover."
