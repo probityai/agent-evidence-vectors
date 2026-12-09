@@ -174,7 +174,9 @@ def listed_before_naming(line: str, *, today: str, named: bool) -> tuple[int, st
                 f"The sibling names {NEW_URI}.\n", encoding="utf-8"
             )
         commit_all(repo)
-        return gate(repo, "--today", today)
+        also = os.environ.get("IDENTIFIER_GATE_ALSO")
+        sibling = ("--also", str(ROOT / also)) if also else ()
+        return gate(repo, "--today", today, *sibling)
 
 
 def order_independence_checks() -> list[str]:
