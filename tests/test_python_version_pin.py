@@ -1,4 +1,4 @@
-"""The interpreter a bare `uv run` or a cluster job uses is the one the repository is checked against.
+"""The interpreter a bare `uv run` or a cluster job uses is the one the repository is checked on.
 
 `uv` and the cluster runner both read `.python-version`; with none, the runner took the floor
 of `requires-python`, and a job that regenerates the derived files died at once on the
