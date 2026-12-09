@@ -12,7 +12,7 @@
  },
  "jwks_url": "https://dns-aid.example.com/.well-known/dns-aid-jwks.json",
  "key_authority": {
-  "jwks_fingerprint": "GxXN0GXH4jzK1C-li4-pLdtufD7kCXTVdLXtwp6tGUk",
+  "jwks_fingerprint": "1vrVuV2BjeKyQrWDZ85lxYdO4ZAw9BCEruSwU-nuSSU",
   "kind": "pin"
  },
  "now": 1790000000,
