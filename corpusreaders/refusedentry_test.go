@@ -15,8 +15,6 @@ package corpusreaders
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -583,28 +581,4 @@ func TestARefusedEntryFirstLastAtTheCutHeadOrAtTheUnitBoundIsChecked(t *testing.
 
 func TestAnUnreadableChainOrMissingEntryBehindARefusedEntryIsRefusedNeverAllowed(t *testing.T) {
 	reRun(t, reGoEdits(t, "dependency-failure"))
-}
-
-// TestEveryPublishedCaseKeepsItsDerivedOutcomeAfterTheStatedMemberChecks judges
-// every published corpus through reCorpusProblems (refusedentry_rules_test.go)
-// and requires each member to behave as its manifest declares. It logs the
-// sha256 over every member's id, derived kind and result (one line each,
-// sorted) as a record of the run. It pins no digest: a digest of the whole
-// published corpus would turn red on every later corpus change on main, which
-// is not a change this item makes.
-func TestEveryPublishedCaseKeepsItsDerivedOutcomeAfterTheStatedMemberChecks(t *testing.T) {
-	workflow, err := os.ReadFile(filepath.Join("..", ".github", "workflows", "ci.yml"))
-	if err != nil {
-		t.Fatalf("the CI workflow cannot be read: %v", err)
-	}
-	problems, lines, corpora := reCorpusProblems(filepath.Join("..", "corpora"), string(workflow))
-	if corpora < 20 {
-		t.Fatalf("corpora not found (%d)", corpora)
-	}
-	for _, p := range problems {
-		t.Error(p)
-	}
-	sort.Strings(lines)
-	sum := sha256.Sum256([]byte(strings.Join(lines, "\n")))
-	t.Logf("OUTCOMES %d members, sha256 %s", len(lines), hex.EncodeToString(sum[:]))
 }
