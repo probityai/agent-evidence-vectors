@@ -528,6 +528,17 @@ class TestX402IdentityWgUseCases:
                     wrong.append((row["id"], row["expected"], got))
             assert wrong == []
 
+        def test_the_digest_row_keeps_its_escaped_solidus_and_raw_line_separator(self) -> None:
+            # The Go digest test holds the same row to the same literals, so a table writer that
+            # rewrites the row's text (an escape resolved or one added) fails on both sides.
+            row = next(r for r in _rows("digest") if r["id"] == "digest--escapes-and-non-ascii")
+            text = row["edits"][0]["text"]
+            assert "\\/" in text
+            assert " " in text
+            assert "\\u2028" not in text
+            digest = "810723dbbd75f39bcc12dcfd5e5f0c6b59c86bb4a5011e027a27293db67dbf24"
+            assert f'"digest":"{digest}"' in text
+
         def test_missing_verifier_does_not_count_as_answered(self, tmp_path: Path) -> None:
             answered, errors = reader.check(str(tmp_path / "no-such-verifier"))
             assert answered == 0

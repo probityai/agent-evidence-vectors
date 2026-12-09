@@ -778,12 +778,15 @@ def _chain_prefix(t: _Table) -> None:
 
 
 # The decision record the Go reader's digest test carries with its digest as a literal:
-# non-ASCII text, <, >, &, U+2028 and an escaped solidus, written as JSON source.
+# non-ASCII text, <, >, &, a raw U+2028 (the Python escape below makes the character itself, so the
+# record text carries it unescaped, which is what a canonicaliser must not touch), an escaped
+# solidus and escaped non-ASCII, written as JSON source. The Go digest test checks the text for
+# the raw U+2028 and the escaped solidus, and the Python test of the same name for both.
 DIGEST_TEXT_DECISION = (
     '{"actionTime":"2026-11-03T14:00:00Z","attestation":{"jti":"att-7c1e",'
     '"keyId":"key:agent-signer-1"},"decision":"permit","digest":"%s",'
     '"policy":{"runningState":"enforcing","version":"politique-été <a> & b'
-    '\\u2028c\\/d \\u00e9 \U0001f600"},"revocationState":{"checkedAt":"2026-11-03T13:59:58Z",'
+    '\u2028c\\/d \\u00e9 \U0001f600"},"revocationState":{"checkedAt":"2026-11-03T13:59:58Z",'
     '"listVersion":"rl-2026-11-03-0412"},"type":"authorisation-decision"}'
 )
 
