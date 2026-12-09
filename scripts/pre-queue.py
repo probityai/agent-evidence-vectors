@@ -16,6 +16,17 @@ its job and its step name, so the pre-queue run and the batch run cannot drift a
 A renamed or removed step is refused here and in scripts/pre-queue-test.py, never
 skipped.
 
+Three kinds of check run beside those steps, because no step of ci.yml carries them:
+
+- the per-package hygiene gate (packages/<name>/scripts/docs-style-gate.py), whose step is
+  declared in that package's own workflow (.github/workflows/package-<name>.yml) and found
+  there by name and working directory, so it cannot drift from the batch either. One spelling
+  in a package's prose took PR 784 out of the merge queue on 4 December 2026 (run 47256307375)
+  because no plain-pull-request check ran it;
+- scripts/crate-lock-gate.py, which refuses a Cargo.lock that lists a path crate at a version
+  its manifest no longer has (the 2 December 2026 jcs-admit bump that turned a merge group red);
+- the corpusreaders Go tests, which a batch lane opened PR 720 without running.
+
 One check is run in its lenient form. The batch step refuses any derived file that
 is not what a run writes now; here the same command runs with `--stale-ok` in place
 of `--check`, which passes a derived file that is only stale (with a notice) and
@@ -38,7 +49,7 @@ import shlex
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import yaml
 
@@ -64,6 +75,58 @@ CHECKS: tuple[tuple[str, str, str, str | None], ...] = (
         None,
     ),
 )
+
+
+#: The hygiene gate every package may carry: the script under packages/<name>/, then the job and
+#: the step of .github/workflows/package-<name>.yml that runs it for the batch.
+PACKAGE_GATE_SCRIPT = "scripts/docs-style-gate.py"
+PACKAGE_GATE_JOB = "hygiene"
+PACKAGE_GATE_STEP = "no prose carries an authorship mark or a banned form"
+
+
+class Direct(NamedTuple):
+    """A check that is not a step of a workflow: a label, an argv, and where it runs."""
+
+    label: str
+    argv: tuple[str, ...]
+    cwd: Path
+
+
+def direct_checks(root: Path = ROOT) -> tuple[Direct, ...]:
+    """The checks no ci.yml step carries (see the module docstring)."""
+    return (
+        Direct("crate locks", (sys.executable, "scripts/crate-lock-gate.py"), root),
+        Direct("corpusreaders", ("go", "test", "./corpusreaders/...", "-count=1"), root),
+    )
+
+
+def working_directory(document: dict[str, Any], job: dict[str, Any]) -> str:
+    """The `defaults.run.working-directory` a job runs its steps in, else the workflow's."""
+    for scope in (job, document):
+        found = ((scope.get("defaults") or {}).get("run") or {}).get("working-directory")
+        if found:
+            return str(found)
+    return "."
+
+
+def package_checks(root: Path = ROOT) -> list[Direct]:
+    """One check per package that carries the hygiene gate, run as its own workflow runs it."""
+    plans: list[Direct] = []
+    for script in sorted(root.glob("packages/*/" + PACKAGE_GATE_SCRIPT)):
+        package = script.parent.parent
+        workflow = root / ".github" / "workflows" / f"package-{package.name}.yml"
+        if not workflow.is_file():
+            raise MissingStep(
+                f"{package.name}: carries {PACKAGE_GATE_SCRIPT} but has no {workflow.name}"
+            )
+        document = yaml.safe_load(workflow.read_text(encoding="utf-8"))
+        jobs: dict[str, Any] = document["jobs"]
+        command = find_command(jobs, PACKAGE_GATE_JOB, PACKAGE_GATE_STEP, None)
+        cwd = (root / working_directory(document, jobs[PACKAGE_GATE_JOB])).resolve()
+        if cwd != package.resolve():
+            raise MissingStep(f"{workflow.name}: the step runs in {cwd}, not in {package}")
+        plans.append(Direct(f"docs style ({package.name})", ("bash", "-e", "-c", command), package))
+    return plans
 
 
 #: Dependabot writes its own pull request title, which runs past 72 characters, and its
@@ -148,17 +211,55 @@ def run_checks(jobs: dict[str, Any], env: dict[str, str] | None = None) -> list[
     return results
 
 
+def run_direct(checks: list[Direct], env: dict[str, str] | None = None) -> list[tuple[str, int]]:
+    """Run each direct check past failures; a command that cannot start fails with status 2."""
+    results: list[tuple[str, int]] = []
+    for check in checks:
+        print(f"::group::pre-queue: {check.label}", flush=True)
+        try:
+            status = subprocess.run(
+                list(check.argv), cwd=check.cwd, env=env, stdin=subprocess.DEVNULL
+            ).returncode
+        except OSError as exc:
+            print(f"pre-queue: {check.label}: cannot run {check.argv[0]}: {exc}", file=sys.stderr)
+            status = 2
+        print("::endgroup::", flush=True)
+        print(
+            f"pre-queue: {check.label}: {'ok' if status == 0 else f'FAILED (exit {status})'}",
+            flush=True,
+        )
+        results.append((check.label, status))
+    return results
+
+
+def all_direct(root: Path = ROOT) -> tuple[list[Direct], list[tuple[str, int]]]:
+    """The direct checks to run, and a failed result for each package gate that cannot be found."""
+    unresolved: list[tuple[str, int]] = []
+    checks: list[Direct] = []
+    try:
+        checks += package_checks(root)
+    except MissingStep as exc:
+        print(f"pre-queue: package hygiene: {exc}", file=sys.stderr)
+        unresolved.append(("package hygiene", 2))
+    return checks + list(direct_checks(root)), unresolved
+
+
 def main(argv: list[str]) -> int:
     jobs = load_jobs()
     if argv == ["--list"]:
         for label, job, step, only in CHECKS:
             lenient = f" ({STRICT} run as --stale-ok)" if label == DERIVED_CHECK else ""
             print(f"{label}: {job} / {step}" + (f" (lines with {only})" if only else "") + lenient)
-        return 0
+        checks, unresolved = all_direct()
+        for check in checks:
+            print(f"{check.label}: {' '.join(check.argv)[:100]} (in {check.cwd.relative_to(ROOT)})")
+        return 1 if unresolved else 0
     if argv:
         print(__doc__, file=sys.stderr)
         return 1
     results = run_checks(jobs, dict(os.environ))
+    checks, unresolved = all_direct()
+    results += unresolved + run_direct(checks, dict(os.environ))
     failed = [label for label, status in results if status]
     print(
         f"pre-queue: {len(results) - len(failed)} of {len(results)} checks passed"

@@ -196,6 +196,122 @@ def test_wiring_into_the_required_aggregator() -> None:
     )
 
 
+def package_tree(
+    root: Path, exit_status: int, workdir: str = "packages/foo", step: str | None = None
+) -> None:
+    """A scratch repository whose package foo carries the hygiene gate and its workflow."""
+    script = root / "packages" / "foo" / "scripts" / "docs-style-gate.py"
+    script.parent.mkdir(parents=True)
+    script.write_text(f"import sys\nsys.exit({exit_status})\n", encoding="utf-8")
+    name = step or pre_queue.PACKAGE_GATE_STEP
+    workflow = {
+        "name": "package-foo",
+        "defaults": {"run": {"working-directory": workdir}},
+        "jobs": {
+            pre_queue.PACKAGE_GATE_JOB: {
+                "steps": [{"name": name, "run": "python3 scripts/docs-style-gate.py"}]
+            }
+        },
+    }
+    target = root / ".github" / "workflows" / "package-foo.yml"
+    target.parent.mkdir(parents=True)
+    target.write_text(yaml.safe_dump(workflow), encoding="utf-8")
+
+
+def test_package_hygiene_gate_runs_on_a_plain_pull_request() -> None:
+    plans = pre_queue.package_checks()
+    labels = [p.label for p in plans]
+    check(
+        "docs style (admission)" in labels,
+        "the admission package's docs-style gate is a pre-queue check",
+    )
+    found = sorted(
+        p.parent.parent.name for p in ROOT.glob("packages/*/" + pre_queue.PACKAGE_GATE_SCRIPT)
+    )
+    check(
+        found and labels == [f"docs style ({n})" for n in found],
+        "every package that carries the gate has a pre-queue check, and none is invented",
+    )
+    admission = next(p for p in plans if p.label == "docs style (admission)")
+    check(
+        admission.cwd == ROOT / "packages" / "admission"
+        and "scripts/docs-style-gate.py" in admission.argv[-1],
+        "the check runs the workflow's own step from the package directory",
+    )
+    check(
+        pre_queue.all_direct()[1] == []
+        and any(c.label == "docs style (admission)" for c in pre_queue.all_direct()[0]),
+        "the real tree resolves every package gate",
+    )
+
+
+def test_a_failing_package_gate_fails_and_a_passing_one_passes() -> None:
+    for status in (1, 0):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package_tree(root, status)
+            results = pre_queue.run_direct(pre_queue.package_checks(root), dict(os.environ))
+            check(
+                results == [("docs style (foo)", status)],
+                f"a package gate that exits {status} makes its pre-queue check exit {status}",
+            )
+
+
+def test_a_package_gate_that_cannot_be_found_is_a_failure_not_a_skip() -> None:
+    cases = {
+        "the step was renamed": dict(exit_status=0, step="renamed"),
+        "the step runs elsewhere": dict(exit_status=0, workdir="packages/bar"),
+    }
+    for what, kwargs in cases.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package_tree(root, **kwargs)  # type: ignore[arg-type]
+            try:
+                pre_queue.package_checks(root)
+                check(False, f"{what}: refused")
+            except pre_queue.MissingStep:
+                check(True, f"{what}: refused")
+            check(
+                pre_queue.all_direct(root)[1] == [("package hygiene", 2)],
+                f"{what}: the run fails with status 2",
+            )
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        package_tree(root, 0)
+        (root / ".github" / "workflows" / "package-foo.yml").unlink()
+        try:
+            pre_queue.package_checks(root)
+            check(False, "a package with the gate and no workflow is refused")
+        except pre_queue.MissingStep:
+            check(True, "a package with the gate and no workflow is refused")
+
+
+def test_direct_checks_cover_the_crate_locks_and_corpusreaders() -> None:
+    by_label = {c.label: c for c in pre_queue.direct_checks()}
+    check(
+        set(by_label) == {"crate locks", "corpusreaders"},
+        "the direct checks are the crate locks and corpusreaders",
+    )
+    check(
+        (ROOT / by_label["crate locks"].argv[-1]).is_file(),
+        "the crate-lock check names a script that exists",
+    )
+    check(
+        by_label["corpusreaders"].argv[:3] == ("go", "test", "./corpusreaders/...")
+        and (ROOT / "corpusreaders").is_dir(),
+        "the corpusreaders check runs the Go tests of that directory",
+    )
+
+
+def test_a_direct_command_that_cannot_start_fails() -> None:
+    gone = pre_queue.Direct("gone", ("no-such-program-for-pre-queue",), ROOT)
+    ok = pre_queue.Direct("ok", (sys.executable, "-c", "pass"), ROOT)
+    check(
+        pre_queue.run_direct([gone, ok], dict(os.environ)) == [("gone", 2), ("ok", 0)],
+        "a direct check whose program is absent fails with status 2 and the next one still runs",
+    )
+
+
 #: The stand-in generator committed in the scratch repository, at the path the real
 #: one has. out.txt upper-cases in.txt line by line and ends with a flag that reads
 #: the x and y lines together, so two clean edits on different lines can merge into an
@@ -400,6 +516,11 @@ def main() -> int:
     test_regenerated_then_merged_main_passes()
     test_hand_resolved_merge_fails()
     test_pull_request_runs_the_lenient_form_and_the_batch_the_strict()
+    test_package_hygiene_gate_runs_on_a_plain_pull_request()
+    test_a_failing_package_gate_fails_and_a_passing_one_passes()
+    test_a_package_gate_that_cannot_be_found_is_a_failure_not_a_skip()
+    test_direct_checks_cover_the_crate_locks_and_corpusreaders()
+    test_a_direct_command_that_cannot_start_fails()
     print(f"pre-queue-test: {len(FAILURES)} failed")
     return 1 if FAILURES else 0
 
