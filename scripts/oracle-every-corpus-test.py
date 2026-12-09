@@ -101,6 +101,7 @@ RUNS_A_VERIFIER = (
     "vectors-key-directory-observation",
     "vectors-status-receipt-binding",
     "vectors-delegation-chain",
+    "vectors-holder-bound-credential",
     "vectors-receipt-chain-end",
     "vectors-receipt-signature",
     "vectors-scitt-cose",
