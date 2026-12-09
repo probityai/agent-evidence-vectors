@@ -133,7 +133,11 @@ DELEGATION = "vectors-delegation-chain"
 REGISTRATION = "vectors-agent-registration-classification"
 GATEWAY = "vectors-gateway-revocation-replay"
 #: Corpora whose checker is a Python script in the corpus directory, not aee-verify.
-PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, GATEWAY)
+HOLDER_BOUND = "vectors-holder-bound-credential"
+ASSURANCE = "vectors-identity-assurance"
+DESTINATION_EXCHANGE = "vectors-destination-narrowed-exchange"
+PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, GATEWAY, HOLDER_BOUND, ASSURANCE,
+                   DESTINATION_EXCHANGE)
 PYTHON_DEPENDENCIES = ["pyproject.toml", "uv.lock"]
 
 REFUSAL_VERDICTS = ["contradicted", "failed", "must-reject", "reject", "rejected"]
@@ -585,6 +589,9 @@ MANIFEST_COUNTED: dict[str, tuple[re.Pattern[str], dict[str, str]]] = {
                              "indeterminate": "not_established"}),
     REGISTRATION: (REGISTRATION_LINE, {"accept": "registration_credit",
                                        "reject": "no_registration_credit"}),
+    HOLDER_BOUND: (DELEGATION_LINE, {"accept": "accept", "reject": "reject"}),
+    ASSURANCE: (DELEGATION_LINE, {"accept": "accept", "reject": "reject"}),
+    DESTINATION_EXCHANGE: (DELEGATION_LINE, {"accept": "accept", "reject": "reject"}),
 }
 
 
@@ -602,6 +609,9 @@ def manifest_counted(directory: str, output: str) -> dict[str, Any]:
     pattern, verdicts = MANIFEST_COUNTED[directory]
     line, match = summary_line(directory, pattern, output)
     declared = json.loads(read(f"{where(directory)}/MANIFEST.json"))["counts"]
+    missing = [name for name in verdicts.values() if name not in declared]
+    if missing:
+        raise SystemExit(f"FAIL: {directory} manifest counts lack {missing!r}: {declared!r}")
     counts = {verdict: declared[name] for verdict, name in verdicts.items()}
     if int(match[1]) != sum(counts.values()):
         raise SystemExit(f"FAIL: {directory} summary counts {match[1]} cases, "
@@ -765,7 +775,12 @@ def record(
     for run in runs:
         if run.stderr:
             raise SystemExit(f"FAIL: {run.shown} wrote to stderr: {run.stderr[:200]!r}")
-    native = json.loads(first.stdout)
+    try:
+        native = json.loads(first.stdout)
+    except ValueError as error:
+        raise SystemExit(
+            f"FAIL: {first.shown} exited {first.code} and its stdout is not JSON ({error}); "
+            f"stdout began {first.stdout[:200]!r}") from error
     manifest_path = f"{where(directory)}/MANIFEST.json"
     manifest = json.loads(read(manifest_path))
     if manifest.get("corpusDigest") != digest:
