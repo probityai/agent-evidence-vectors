@@ -42,6 +42,11 @@ CASE_READERS = (
     "gradefloor", "identitybinding", "monitorcoverage", "openweight", "paymentmandate",
     "propagationstep", "receiptchainend", "refusalreason", "signaturecoverage",
     "actormarker", "statusreceipt", "traceanchor", "uncertaineffect",
+    "agentrequestproof", "assertiongrade", "budgetlineage", "capabilityrequirement",
+    "cardmandate", "cborreceiptchain", "delegationchain", "emptyinterval", "executionbilling",
+    "htxcases", "keydirectory", "keyrevocation", "lifecyclebinding", "oasfrecord",
+    "physicalcompletion", "principalaction", "principalbinding", "printwitness",
+    "responsibilityescalation", "rsadigestinfo", "telemetryevidence", "x402join",
 )
 ACCEPTING = {"accepted", "allow", "verified", "supported", "anchored", "conformant", "exempt"}
 HOSTILE = ("repeated-member", "non-finite-member", "first-number-nan")
