@@ -297,8 +297,10 @@ def python_checkers(root: Path) -> tuple[list[str], list[str]]:
     value = python_checkers_at_run_time(root)
     if not isinstance(value, (tuple, list)) or list(value) != ids:
         return ids, [
-            f"{GENERATOR.as_posix()}: PYTHON_CHECKERS read from source is {ids}, but the "
-            f"generator's own value is {value!r} (a later binding the source read misses)"
+            (
+                f"{GENERATOR.as_posix()}: PYTHON_CHECKERS read from source is {ids}, but the "
+                f"generator's own value is {value!r} (a later binding the source read misses)"
+            )
         ]
     return ids, []
 
@@ -507,8 +509,11 @@ def row_findings(
         return [f"{corpus}: {path}/MANIFEST.json is missing, so no reader selects it"]
     if not (suite and suite.encode("utf-8") in literals) and corpus not in checkers:
         return [
-            f"{corpus}: suite {suite!r} is no Go string literal in corpusreaders and the corpus "
-            "is not in PYTHON_CHECKERS of scripts/gen-intake-records.py: judged by nothing"
+            (
+                f"{corpus}: suite {suite!r} is no Go string literal in corpusreaders and the "
+                "corpus is not in PYTHON_CHECKERS of scripts/gen-intake-records.py: "
+                "judged by nothing"
+            )
         ]
     return []
 
@@ -641,7 +646,9 @@ def case_readers(root: Path, package: str = PACKAGE) -> tuple[set[str], list[str
                 continue
             try:
                 module = importlib.import_module(f"{package}.{source.stem}")
-            except (Exception, SystemExit) as error:
+            # Any failure of a reader's import is a finding that names it, never a crash that
+            # stops the census before the other readers are read.
+            except (Exception, SystemExit) as error:  # noqa: BLE001
                 findings.append(f"{source.stem}: binds verify and fails on import ({error!r})")
                 continue
             elsewhere = _served_from(module, tree)
