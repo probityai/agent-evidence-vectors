@@ -114,6 +114,7 @@ RUNS_A_VERIFIER = (
 #: package's), whose expectations the external contract cannot carry.
 REFUSES_A_VERIFIER = (
     "vectors-restart-records",
+    "vectors-holder-bound-credential",
     "vectors-revocation-list",
     "vectors-aci",
     "vectors-acs-core",
