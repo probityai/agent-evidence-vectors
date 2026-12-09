@@ -1,0 +1,18 @@
+{
+  "schema": "refused-entry-outcome-changes/v1",
+  "entries": [
+    {
+      "path": "packaging/agent_evidence_vectors/invocation_axes/corpus/cases.json",
+      "kind": "members",
+      "reason": "publishes the refused dispatch whose independent observation shows the declared change, appended after every existing case",
+      "added": [
+        "refused_dispatch_change_observed"
+      ]
+    },
+    {
+      "path": "packaging/agent_evidence_vectors/invocation_axes/corpus/manifest.json",
+      "kind": "digests",
+      "reason": "the digest of cases.json follows the published case it adds"
+    }
+  ]
+}
