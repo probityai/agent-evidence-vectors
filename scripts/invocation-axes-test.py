@@ -228,3 +228,19 @@ def test_cli_reports_a_wrong_expectation(tmp_path: Path) -> None:
         ["--corpus", str(copy_root), "--output", str(out), "--implementation-revision", "b" * 40]
     )
     assert code == 1
+
+
+def test_a_published_case_holds_a_refused_dispatch_whose_change_was_observed() -> None:
+    ids = [case["id"] for case in CASES]
+    assert "refused_dispatch_change_observed" in ids, (
+        "no published case holds a refused dispatch whose independent observation shows the change"
+    )
+    # Appended after every existing case: the shared edits table addresses cases by position.
+    assert ids[-1] == "refused_dispatch_change_observed"
+    assert ids.index("deny_and_not_dispatched") == 15
+    case = BY_ID["refused_dispatch_change_observed"]
+    assert case["execution"]["dispatch"]["outcome"] == reader.REFUSED
+    effect = evaluate(INVOCATION, case)["observed_effect"]
+    assert (effect["result"], effect["reason"]) == (
+        "CONTRADICTED", "effect_observed_without_dispatch")
+    assert case["expected"]["observed_effect"] == "CONTRADICTED"

@@ -85,6 +85,87 @@ def _literal_reads(node: ast.AST, parent: ast.AST | None, binding: bool) -> bool
     return False
 
 
+def _words(node: ast.AST | None, tables: dict[str, set[str]] | None = None) -> set[str]:
+    """The lower-cased strings a literal, a literal sequence, set or dict (its keys), a call of
+    frozenset, set, tuple, list or dict.fromkeys on one, or a module table names."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return {node.value.strip().casefold()}
+    if isinstance(node, SEQUENCES):
+        return {w for elt in node.elts for w in _words(elt)}
+    if isinstance(node, ast.Dict):
+        return {w for key in node.keys if key is not None for w in _words(key)}
+    if (isinstance(node, ast.Call) and len(node.args) == 1
+            and _called(node) in {"frozenset", "set", "tuple", "list", "fromkeys"}):
+        return _words(node.args[0], tables)
+    if isinstance(node, ast.Name) and tables is not None:
+        return tables.get(node.id, set())
+    return set()
+
+
+def _member_name(node: ast.AST) -> tuple[str, str] | None:
+    """The member a value reads, keyed by the form of its owner: ``("key", name)`` for a
+    subscript or .get key of a record and for a bare name, ``("attribute", name)`` for an
+    attribute of an object. A record's ``kind`` key and a finding object's ``kind``
+    attribute are two members whatever they are spelled, so the vocabulary one is compared
+    with never makes the other a state read."""
+    if isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Constant):
+        return "key", str(node.slice.value).casefold()
+    if (isinstance(node, ast.Call) and _called(node) == "get" and node.args
+            and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):
+        return "key", node.args[0].value.casefold()
+    if isinstance(node, ast.Attribute):
+        return "attribute", node.attr.casefold()
+    if isinstance(node, ast.Name):
+        return "key", node.id.casefold()
+    return None
+
+
+VOCABULARY_OPS = (ast.Eq, ast.NotEq, ast.In, ast.NotIn)
+
+
+def _vocabulary(tree: ast.AST) -> dict[tuple[str, str], set[str]]:
+    """Per member (its owner's form and name), the closed vocabulary a module compares it
+    with, kept only when it holds a state word: then a comparison with any of its words reads
+    that state."""
+    tables = {}
+    for node in getattr(tree, "body", []):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(
+                node.targets[0], ast.Name) and _words(node.value):
+            tables[node.targets[0].id] = _words(node.value)
+    vocab: dict[tuple[str, str], set[str]] = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Compare):
+            continue
+        sides = [node.left, *node.comparators]
+        for op, left, right in zip(node.ops, sides[:-1], sides[1:], strict=True):
+            if not isinstance(op, VOCABULARY_OPS):
+                continue
+            for member, other in ((left, right), (right, left)):
+                name, words = _member_name(member), _words(other, tables)
+                if name and words and not _words(member):
+                    vocab.setdefault(name, set()).update(words)
+    return {name: words for name, words in vocab.items() if any(map(_state_word, words))}
+
+
+def _vocabulary_read(node: ast.Compare, vocab: dict[tuple[str, str], set[str]]) -> bool:
+    sides = [node.left, *node.comparators]
+    for op, left, right in zip(node.ops, sides[:-1], sides[1:], strict=True):
+        if isinstance(op, VOCABULARY_OPS):
+            for member, other in ((left, right), (right, left)):
+                name = _member_name(member)
+                if name in vocab and _words(other) & vocab[name]:
+                    return True
+    return False
+
+
+def _direct_key_read(node: ast.AST) -> bool:
+    """A value that is itself a state member: a subscript or .get of a state-word key."""
+    if isinstance(node, ast.Subscript):
+        return _state_literal(node.slice)
+    return (isinstance(node, ast.Call) and _called(node) in {"get", "pop"} and bool(node.args)
+            and _state_literal(node.args[0]))
+
+
 def _called(node: ast.Call) -> str:
     if isinstance(node.func, ast.Name):
         return node.func.id
@@ -100,8 +181,10 @@ class _Scope:
     function's own names.
     """
 
-    def __init__(self, names: set[str], helpers: set[str], local: set[str] | None = None):
+    def __init__(self, names: set[str], helpers: set[str], local: set[str] | None = None,
+                 vocab: dict[tuple[str, str], set[str]] | None = None):
         self.names, self.helpers, self.local = names, helpers, local or set()
+        self.vocab = vocab or {}
 
     def reads(self, node: ast.AST | None, binding: bool = False) -> bool:
         return node is not None and self._walk(node, None, binding)
@@ -114,12 +197,15 @@ class _Scope:
         if isinstance(node, ast.Name):
             return node.id in self.local or node.id in self.names
         if isinstance(node, ast.Attribute):
-            return node.attr in STATE_WORDS or self._walk(node.value, node, binding)
+            return _state_word(node.attr.casefold()) or self._walk(node.value, node, binding)
         if isinstance(node, ast.Call) and _called(node) in self.helpers:
             return True
-        if isinstance(node, ast.Compare) and any(
-                isinstance(side, SEQUENCES) and any(map(_state_literal, side.elts))
-                for side in [node.left, *node.comparators]):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and _state_literal(node.func.value)):
+            return _literal_reads(node, parent, binding)
+        if isinstance(node, ast.Compare) and (any(
+                not isinstance(side, ast.Constant) and any(map(_state_word, _words(side)))
+                for side in [node.left, *node.comparators]) or _vocabulary_read(node, self.vocab)):
             return True
         return any(self._walk(child, node, binding) for child in ast.iter_child_nodes(node))
 
@@ -166,7 +252,7 @@ def _locals(scope: _Scope, function: ast.AST) -> set[str]:
     changed = True
     while changed:
         changed = False
-        inner = _Scope(scope.names, scope.helpers, local)
+        inner = _Scope(scope.names, scope.helpers, local, scope.vocab)
         for names, value in pairs:
             if not set(names) <= local and inner.reads(value, binding=True):
                 local |= set(names)
@@ -214,7 +300,7 @@ def _imports(file: str, tree: ast.Module, files: set[str]) -> dict[str, tuple[st
 
 def _module_names(tree: ast.Module, own: set[str], helpers: set[str]) -> bool:
     """Add the module-level names a state read is bound to; whether any was added."""
-    scope = _Scope(own, helpers)
+    scope = _Scope(own, helpers, vocab=_vocabulary(tree))
     grew = False
     for node in tree.body:
         found = _binding(node) if isinstance(node, (ast.Assign, ast.AnnAssign)) else None
@@ -226,16 +312,17 @@ def _module_names(tree: ast.Module, own: set[str], helpers: set[str]) -> bool:
 
 def _module_helpers(tree: ast.Module, own: set[str], helpers: set[str]) -> bool:
     """Add the functions whose yes-or-no answer reads a state; whether any was added."""
-    scope = _Scope(own, helpers)
+    scope = _Scope(own, helpers, vocab=_vocabulary(tree))
     grew = False
     for name, function in _functions(tree):
         short = name.rsplit(".", 1)[-1]
         if short in helpers:
             continue
         returns_bool = isinstance(function.returns, ast.Name) and function.returns.id == "bool"
-        inner = _Scope(own, helpers, _locals(scope, function))
+        inner = _Scope(own, helpers, _locals(scope, function), scope.vocab)
         if any(isinstance(node, ast.Return) and node.value is not None
-               and (returns_bool or _bool_shaped(node.value)) and inner.reads(node.value)
+               and (((returns_bool or _bool_shaped(node.value)) and inner.reads(node.value))
+                    or _direct_key_read(node.value))
                for node in ast.walk(function)):
             helpers.add(short)
             grew = True
@@ -265,6 +352,7 @@ def _source(node: ast.AST) -> str:
     return " ".join(ast.unparse(node).split())
 
 
+FILTERS = frozenset({"filter", "filterfalse", "takewhile", "dropwhile"})
 TEST_KINDS = {ast.If: "if", ast.While: "while", ast.IfExp: "if-expression", ast.Assert: "assert"}
 
 
@@ -278,6 +366,12 @@ def _match_branches(node: ast.Match, inner: _Scope, seen: set[int]) -> Iterator[
         if subject or inner.reads(case.pattern) or inner.reads(case.guard):
             guard = f" if {_source(case.guard)}" if case.guard else ""
             yield "case", f"{_source(node.subject)} case {_source(case.pattern)}{guard}"
+
+
+def _lambda_filter(fn: ast.Lambda, inner: _Scope, seen: set[int]) -> Iterator[tuple[str, str]]:
+    seen.update(id(n) for n in ast.walk(fn.body))
+    if inner.reads(fn.body):
+        yield "filter", _source(fn.body)
 
 
 def _branch(node: ast.AST, inner: _Scope, seen: set[int]) -> Iterator[tuple[str, str]]:
@@ -294,6 +388,9 @@ def _branch(node: ast.AST, inner: _Scope, seen: set[int]) -> Iterator[tuple[str,
                 yield "filter", _source(test)
     elif isinstance(node, ast.Match):
         yield from _match_branches(node, inner, seen)
+    elif (isinstance(node, ast.Call) and _called(node) in FILTERS and node.args
+          and isinstance(node.args[0], ast.Lambda)):
+        yield from _lambda_filter(node.args[0], inner, seen)
     elif isinstance(node, ast.BoolOp) and id(node) not in seen:
         seen.update(id(n) for n in ast.walk(node))
         if inner.reads(node):
@@ -316,9 +413,9 @@ def census(trees: dict[str, ast.Module]) -> list[dict[str, Any]]:
     names, helpers = _package_scope(trees)
     out: list[dict[str, Any]] = []
     for file, tree in sorted(trees.items()):
-        scope = _Scope(names[file], helpers)
+        scope = _Scope(names[file], helpers, vocab=_vocabulary(tree))
         for name, unit in [("<module>", tree), *_functions(tree)]:
-            inner = _Scope(scope.names, helpers, _locals(scope, unit))
+            inner = _Scope(scope.names, helpers, _locals(scope, unit), scope.vocab)
             for kind, condition in _unit_branches(unit, inner):
                 out.append({"language": "python", "file": file, "function": name, "kind": kind,
                             "condition": condition, "nth": 0})
@@ -632,8 +729,8 @@ def _apply(doc: dict[str, Any], op: dict[str, Any]) -> None:
         entries.insert(op["path"][1], moved)
         moved["at"] = entries[op["path"][1] - 1]["at"]
     elif op["op"] == "repeat":
-        index = op["path"][1]
-        entries.insert(index + 1, json.loads(json.dumps(entries[index])))
+        parent, index = _parent(doc, op["path"])
+        parent.insert(index + 1, json.loads(json.dumps(parent[index])))
     else:
         raise AssertionError(f"unknown op {op['op']}")
 
@@ -692,7 +789,8 @@ def _answer(edit: dict[str, Any], corpus: Path) -> str:
     """The Python reader's decision and reason for the edited member, in the Go test's form."""
     reader = _python_row(edit)
     path = corpus / edit["file"]
-    if reader in {"containmentjournal.py", "aggregateaccounting.py", "acs_outage/reader.py"}:
+    if reader in {"containmentjournal.py", "aggregateaccounting.py", "budgetlineage.py",
+                  "acs_outage/reader.py"}:
         module = importlib.import_module(
             "agent_evidence_vectors." + reader.removesuffix(".py").replace("/", "."))
         answer = module.verify(path)
@@ -706,12 +804,18 @@ def _answer(edit: dict[str, Any], corpus: Path) -> str:
         from agent_evidence_vectors.invocation_axes import reader as axes
 
         invocation = json.loads((corpus / "invocation.json").read_text(encoding="utf-8"))
-        answer = axes.evaluate(invocation, _case(corpus, edit))[edit["axis"]]
+        try:
+            answer = axes.evaluate(invocation, _case(corpus, edit))[edit["axis"]]
+        except axes.MalformedInput as exc:
+            return f"MalformedInput/{exc}"
         return f"{answer['result']}/{answer['reason']}"
     if reader == "building_effect/reader.py":
         from agent_evidence_vectors.building_effect import reader as building
 
-        return building.evaluate(_case(corpus, edit)["trail"])[edit["axis"]]
+        try:
+            return building.evaluate(_case(corpus, edit)["trail"])[edit["axis"]]
+        except building.MalformedInput as exc:
+            return f"MalformedInput/{exc}"
     raise AssertionError(f"{edit['id']}: no runner for the Python reader {reader}")
 
 
