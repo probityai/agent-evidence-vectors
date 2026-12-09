@@ -21,6 +21,11 @@ schema, evaluator or verifiers. Each must be one of:
 * a negative vector and listed in ``spec/identifiers-unresolved.txt``: an identifier a test
   case names to be refused as unknown, which must never resolve.
 
+A listed line that no tracked file names is refused as stale, unless it reads
+``<uri>  # pending until YYYY-MM-DD: <the sibling pull request>``. That is the order-independent
+form: the listing may merge before the sibling pull request that names the identifier, and a
+pending line past its date fails like any stale one, so none outlives its pull request.
+
 ``--live`` (after a Pages deploy) fetches every one: served identifiers must answer 200, negative
 vectors 404. The listings are the review point: a new identifier that is in neither file fails here.
 
@@ -34,6 +39,7 @@ from __future__ import annotations
 import argparse
 import base64
 import binascii
+import datetime
 import json
 import re
 import subprocess
@@ -152,6 +158,26 @@ def listed(path: Path) -> set[str]:
     return {ln.split("#", 1)[0].strip() for ln in lines if ln.split("#", 1)[0].strip()}
 
 
+PENDING_RE = re.compile(r"#.*?\bpending until (\d{4}-\d{2}-\d{2})\b")
+
+
+def pending(path: Path) -> dict[str, datetime.date]:
+    """The listed identifiers that declare a sibling pull request will name them, and by when.
+
+    A listing line reads ``<uri>  # pending until 2026-12-31: probity PR 520``. The identifier is
+    listed here before the sibling change that names it merges, which is the order a pair of pull
+    requests that need each other must be able to land in: the line may then name no tracked file
+    until the date, and not after it, so a pending line cannot outlive its pull request.
+    """
+    found: dict[str, datetime.date] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        uri = line.split("#", 1)[0].strip()
+        match = PENDING_RE.search(line)
+        if uri and match:
+            found[uri] = datetime.date.fromisoformat(match.group(1))
+    return found
+
+
 def own_path(uri: str) -> str | None:
     """The path of an identifier under this site, else None."""
     prefix = f"{ORIGIN}/{SITE}/"
@@ -170,7 +196,24 @@ def pages_dir_serves(uri: str) -> bool:
     return (ROOT / "pages" / uri.removeprefix(prefix) / "index.html").is_file()
 
 
-def hermetic(roots: list[Path]) -> list[str]:
+def stale_listings(listed_uris: set[str], named: set[str], today: datetime.date) -> list[str]:
+    """The listed identifiers no tracked file names, except those pending until a later date."""
+    awaiting = {**pending(SERVED_ELSEWHERE), **pending(UNRESOLVED)}
+    failures = []
+    for uri in sorted(listed_uris - named):
+        until = awaiting.get(uri)
+        if until is None:
+            failures.append(f"{uri} is listed but no tracked file names it; delete the line")
+        elif until < today:
+            failures.append(
+                f"{uri} was listed as pending until {until} and still no tracked file names it; "
+                "delete the line, or move the date if the sibling pull request is still open"
+            )
+    return failures
+
+
+def hermetic(roots: list[Path], today: datetime.date | None = None) -> list[str]:
+    today = today or datetime.date.today()
     refs = referenced(roots)
     if not refs:
         return ["no identifier under the Pages host was found at all; the scan is broken"]
@@ -220,10 +263,7 @@ def hermetic(roots: list[Path]) -> list[str]:
                         "spec/identifiers-unresolved.txt"
                     )
                     break
-    stale = sorted((elsewhere | unresolved) - set(refs))
-    failures.extend(
-        f"{uri} is listed but no tracked file names it; delete the line" for uri in stale
-    )
+    failures.extend(stale_listings(elsewhere | unresolved, set(refs), today))
     both = sorted(elsewhere & unresolved)
     failures.extend(f"{uri} is listed as both served and unresolved" for uri in both)
     print(
@@ -299,9 +339,15 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--also", type=Path, action="append", default=[], help="another checkout to scan"
     )
+    parser.add_argument(
+        "--today",
+        type=datetime.date.fromisoformat,
+        default=None,
+        help="the date a pending listing line is held to (default: today); for tests",
+    )
     args = parser.parse_args(argv)
     roots = [ROOT, *[p.resolve() for p in args.also]]
-    failures = live(roots) if args.live else hermetic(roots)
+    failures = live(roots) if args.live else hermetic(roots, args.today)
     for failure in failures:
         print(f"FAIL: {failure}")
     if not failures:
