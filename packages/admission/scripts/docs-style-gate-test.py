@@ -324,6 +324,41 @@ def a_range_that_cannot_be_read_exits_two_never_zero() -> tuple[int, list[str]]:
     return 3, bad
 
 
+def commit_verbatim(repo: Path, name: str, message_text: str) -> None:
+    """Commit with the message stored byte for byte, as `--cleanup=verbatim -F` keeps it."""
+    (repo / "packages" / "admission" / name).write_text("change\n", encoding="utf-8")
+    (repo / ".message").write_bytes(message_text.encode("utf-8"))
+    git(repo, "add", "packages")
+    git(repo, "commit", "-q", "--cleanup=verbatim", "-F", ".message")
+
+
+def a_message_holding_the_record_separators_cannot_hide_a_mark() -> tuple[int, list[str]]:
+    """A message holding the bytes a reader of git log cuts on is read in full, in both modes."""
+    bad: list[str] = []
+    ran = 0
+    mark = f"{KEY}: {ASSISTANT} <noreply@{VENDOR}.com>"
+    forged = "0" * 40
+    bodies = {
+        "a record separator before the mark": f"chore: one\n\nx\x1e{mark}\n",
+        "a field separator before the mark": f"chore: one\n\nx\x1f{mark}\n",
+        "a forged record of four fields": f"s\x1fa\x1fb\x1e{mark}\x1fq\n",
+        "a forged record that opens with a full commit id":
+            f"chore: one\n\nx\x1e{forged}\x1f{mark}\x1fa b\x1fc d\x1e\n",
+        "the bytes the identity scanner once cut on": f"chore: one\n\nx\x01y\x02{mark}\n",
+    }
+    for what, body in bodies.items():
+        with tempfile.TemporaryDirectory() as raw:
+            tree = _tree(raw)
+            base = commit(tree, "a.txt", "base\n", "chore: add a base commit")
+            commit_verbatim(tree, "b.txt", body)
+            for mode in ((), ("--full",)):
+                ran += 1
+                done = run_gate(tree, "--history", *mode, env={"PUSH_BEFORE": base})
+                check(bad, f"{what}, {'full' if mode else 'range'} mode refuses "
+                           f"(exit {done.returncode})", done.returncode == 1)
+    return ran, bad
+
+
 def the_weekly_workflow_runs_the_full_mark_check() -> tuple[int, list[str]]:
     """The schedule runs the full reading; the hygiene job of a change runs range mode only."""
     bad: list[str] = []
@@ -357,6 +392,7 @@ CASES: tuple[Callable[[], tuple[int, list[str]]], ...] = (
     a_person_trailer_among_marked_trailers_clears_none_of_them,
     range_mode_reads_only_the_commits_the_change_lands_and_full_mode_reads_all,
     a_range_that_cannot_be_read_exits_two_never_zero,
+    a_message_holding_the_record_separators_cannot_hide_a_mark,
     the_weekly_workflow_runs_the_full_mark_check,
 )
 

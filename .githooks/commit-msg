@@ -1132,6 +1132,20 @@ def selftest() -> int:
         != [],
         "permitted-paths: the extra-pattern surface stopped refusing the bare name",
     )
+    # A permit drops a hit only when the permitted span covers all of it. A name that
+    # starts left of a permitted span, or runs on past its end, is a hit on both rule
+    # surfaces: a reader that blanked the span first read only the part left outside.
+    for what, prefix, expression, probe in (
+        ("starts left of", "get", "/thing\\b", f"feat: bump {fixture_word}/thing"),
+        ("runs past the end of", fixture_owner, "/wid", f"feat: bump {fixture_owner}/{fixture_word}"),
+    ):
+        straddled = parse_permitted_paths(f"{prefix.encode('ascii').hex()}\t{expression}\n",
+                                          "<fixture>")
+        for surface, extra, table in (("digest", None, hashed), ("pattern", extra_identity, None)):
+            check(
+                [e for e in lint(probe, extra, table, straddled) if "product name" in e] != [],
+                f"permitted-paths: a name that {what} a permitted span passed ({surface} rule)",
+            )
     for bad_permit, why in (
         (f"{fixture_owner.encode('ascii').hex()}\t/a\tlabel\n", "a third field accepted"),
         (f"{fixture_owner.encode('ascii').hex()}\n", "a line with no pattern accepted"),

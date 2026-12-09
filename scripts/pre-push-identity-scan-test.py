@@ -183,7 +183,22 @@ REFUSED = (
     ("the website with its first letter as an HTML entity", f"see {ESCAPED_HTML_HOST}"),
     ("another first-party product", f"the {OTHER} runtime"),
     ("another first-party product as an identifier", f"{OTHER.upper()}_EOF"),
+    # A permit names a span of text that is not a finding. It never makes the text
+    # BESIDE it a finding or not: each name below is the website's name with a
+    # permitted name glued to its right, and a reader that blanked the permitted
+    # span first read only the three letters left over. Appended, never inserted:
+    # the census names each row by its place in this table.
+    *(("the website name glued to " + what, line) for what, line in (
+        ("the verifier report", f"see get{REPORT_NAME} for the run"),
+        ("an owner-qualified verifier path", f"get{OWNER}/{VERIFIER_REPO}"),
+        ("an owner-qualified crate path", f"get{OWNER}/jcs-admit"),
+        ("the other crate path", f"get{OWNER}/dsse"),
+        ("an owner-qualified vectors path", f"get{OWNER}/agent-evidence-vectors"),
+        ("the pages host", f"https://get{OWNER}.github.io/agent-evidence-vectors/x"),
+        ("the verifier CLI", f"uv run get{VERIFIER_REPO}"),
+    )),
 )
+GLUED = REFUSED[-7:]
 
 # The private-path rules live in the history scanner alone. The content scanner
 # and the commit-message gate rule on the salted words, and the tree scan in CI
@@ -192,7 +207,14 @@ HISTORY_REFUSED = (
     ("an absolute home path", f"see {HOME_PATH}"),
     ("a private dossier name", f"see {DOSSIER_PATH}/notes.md"),
     ("a private product name only the history scanner lists", f"the {THIRD_PRODUCT} runner"),
+    # A home directory whose user is the organisation's account, followed by a
+    # permitted repository name: the permit covers the tail, never the home part.
+    *(("a home path under the organisation's account" + what, line) for what, line in (
+        ("", "/".join(("", "home", OWNER, VERIFIER_REPO, "out.log"))),
+        (" on macOS", "/".join(("", "Users", OWNER, "agent-evidence-vectors", "notes.md"))),
+    )),
 )
+ORG_HOMES = HISTORY_REFUSED[-2:]
 
 
 def _pattern_cases() -> tuple[int, list[str]]:
@@ -1112,6 +1134,120 @@ def duplicate_json_keys_are_each_read_in_either_order() -> tuple[int, list[str]]
     return ran, bad
 
 
+def _carriers(line: str) -> list[tuple[str, dict[str, str | bytes], str]]:
+    """(where, files, message): `line` in a file, in a message, and base64 in each."""
+    encoded = base64.b64encode(line.encode("utf-8")).decode("ascii")
+    return [
+        ("a file line", {"fixture.txt": line + "\n"}, "add a fixture"),
+        ("a commit message", {"fixture.txt": "harmless\n"}, f"add a fixture\n\nnote: {line}"),
+        ("a base64 payload in a file",
+         {"statement.json": json.dumps({"payload": encoded}) + "\n"}, "add a fixture"),
+        ("a base64 payload in a commit message", {"fixture.txt": "harmless\n"},
+         f"add a fixture\n\nnote: {encoded}"),
+    ]
+
+
+def _straddle_cases() -> tuple[int, list[str]]:
+    """The permit rule in one process: a hit is dropped only when one permit covers all of it."""
+    bad: list[str] = []
+    rule = re.compile("widget")
+    cases = (
+        ("a hit wholly inside the permitted span", "acme/widget-repo", [(0, 16)], False),
+        ("a hit that starts left of the permitted span", "widget/thing", [(3, 12)], True),
+        ("a hit that ends right of the permitted span", "acme/widget", [(0, 8)], True),
+        ("a hit that only touches the end of the span", "acme/widget", [(0, 5)], True),
+        ("a hit covered by two spans together and by neither alone", "widget", [(0, 3), (3, 6)],
+         True),
+        ("a covered hit and an uncovered one on the same line", "acme/widget widget",
+         [(0, 11)], True),
+        ("a hit overlapping a covered one", "widgetwidget", [(0, 6)], True),
+    )
+    for what, text, spans, wanted in cases:
+        got = scan.uncovered(rule, text, spans)
+        if got == wanted:
+            print(f"ok   permit     {what}")
+        else:
+            bad.append(f"{what}: answered {got}, expected {wanted}")
+    return len(cases), bad
+
+
+def a_permitted_name_never_blanks_a_name_glued_to_its_left() -> tuple[int, list[str]]:
+    """The website's name glued to a permitted name refuses in every carrier and every reader."""
+    ran, bad = _straddle_cases()
+    for scanner in _scanners():
+        for what, line in GLUED:
+            for where, files, message in _carriers(line):
+                ran += 1
+                _expect(bad, scanner, f"{what}, in {where}", _one_commit(scanner, files, message), 1)
+    if CONTENT_SCANNER.exists():
+        for what, line in GLUED:
+            encoded = json.dumps({"payload": base64.b64encode(line.encode()).decode()})
+            ran += 1
+            if content_refuses(encoded):
+                print(f"ok   refused    {what}, base64 (content scanner)")
+            else:
+                bad.append(f"{what}, base64 (content scanner): PASSED")
+    return ran, bad
+
+
+def a_home_path_under_the_org_account_refuses_though_its_tail_is_permitted(
+) -> tuple[int, list[str]]:
+    """A permit covering a path's tail does not hide the home directory the path sits in."""
+    bad: list[str] = []
+    ran = 0
+    controls = (
+        ("the same repository path outside a home directory",
+         f"see https://github.com/{OWNER}/{VERIFIER_REPO}/blob/main/x"),
+        ("the same repository path under a CI home directory",
+         "/".join(("", "home", "runner", "work", OWNER, VERIFIER_REPO, "out.log"))),
+    )
+    for scanner in _scanners():
+        for what, line in ORG_HOMES:
+            for where, files, message in _carriers(line):
+                ran += 1
+                _expect(bad, scanner, f"{what}, in {where}", _one_commit(scanner, files, message), 1)
+        for what, line in controls:
+            for where, files, message in _carriers(line):
+                ran += 1
+                _expect(bad, scanner, f"{what}, in {where}", _one_commit(scanner, files, message), 0)
+    return ran, bad
+
+
+def _commit_verbatim(repo: Path, message: bytes) -> None:
+    """Commit with `message` stored byte for byte, as `git commit --cleanup=verbatim -F` keeps it."""
+    (repo / "fixture.txt").write_text("harmless\n", encoding="utf-8")
+    (repo / ".message").write_bytes(message)
+    _git_out(repo, "add", "fixture.txt")
+    _git_out(repo, "commit", "-q", "--cleanup=verbatim", "-F", ".message")
+
+
+# The bytes a reader of `git log` output has used to cut records and fields apart.
+SEPARATOR_BYTES = ("\x01", "\x02", "\x1e", "\x1f")
+
+
+def a_message_holding_a_record_separator_hides_nothing_from_the_scanner() -> tuple[int, list[str]]:
+    """A commit message that holds a separator byte, or a forged record, is read in full."""
+    bad: list[str] = []
+    ran = 0
+    forged = "0" * 40
+    for scanner in _scanners():
+        for sep in SEPARATOR_BYTES:
+            shown = f"U+{ord(sep):04X}"
+            for what, body in (
+                (f"{shown} before the host", f"subject\n\nx{sep}see {SITE}\n"),
+                (f"{shown} and a forged commit id before the host",
+                 f"subject\n\n{sep}{forged}{sep}see {SITE}\n"),
+            ):
+                ran += 1
+                with tempfile.TemporaryDirectory() as raw:
+                    repo = _new_repo(raw)
+                    _commit(repo, {"base.txt": "base\n"}, "add a base commit")
+                    _commit_verbatim(repo, body.encode("utf-8"))
+                    _expect(bad, scanner, f"a message with {what}",
+                            _run(scanner, repo, "--range", "HEAD~1..HEAD"), 1)
+    return ran, bad
+
+
 def deep_nesting_and_a_million_character_line_finish_within_the_bound() -> tuple[int, list[str]]:
     """Hostile sizes finish inside a stated time and never raise."""
     bad: list[str] = []
@@ -1398,26 +1534,29 @@ def the_window_memo_answers_only_the_line_and_table_it_was_built_for() -> tuple[
     word = "zzzzzz"
     digest = hashlib.sha256((salt + word).encode("utf-8")).hexdigest()
     with tempfile.TemporaryDirectory() as raw:
-        trees = []
-        for name, body in (
-            ("with", f"# salt: {salt}\n# lengths-s: {len(word)}\n{digest}\ta memo label\n"),
-            ("without", f"# salt: {salt}\n# lengths-s: {len(word)}\n{'0' * 64}\tanother label\n"),
-        ):
-            tree = Path(raw) / name
-            (tree / "scripts").mkdir(parents=True)
-            (tree / ".githooks").mkdir()
-            shutil.copy(SCANNER, tree / "scripts" / SCANNER.name)
-            shutil.copy(DECODER, tree / "scripts" / DECODER.name)
-            shutil.copy(TOP / ".githooks" / "commit-msg.permitted-paths", tree / ".githooks")
-            (tree / ".githooks" / "commit-msg.forbidden-words").write_text(body, encoding="utf-8")
-            spec = importlib.util.spec_from_file_location(
-                f"memo_{name}", tree / "scripts" / SCANNER.name
-            )
-            assert spec is not None and spec.loader is not None
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
-            trees.append(module.Sidecar())
-        holding, other = trees
+        tree = Path(raw) / "tree"
+        (tree / "scripts").mkdir(parents=True)
+        (tree / ".githooks").mkdir()
+        shutil.copy(SCANNER, tree / "scripts" / SCANNER.name)
+        shutil.copy(DECODER, tree / "scripts" / DECODER.name)
+        shutil.copy(TOP / ".githooks" / "commit-msg.permitted-paths", tree / ".githooks")
+        holding_table = tree / ".githooks" / "commit-msg.forbidden-words"
+        holding_table.write_text(
+            f"# salt: {salt}\n# lengths-s: {len(word)}\n{digest}\ta memo label\n", encoding="utf-8")
+        other_table = Path(raw) / "other-table"
+        other_table.write_text(
+            f"# salt: {salt}\n# lengths-s: {len(word)}\n{'0' * 64}\tanother label\n",
+            encoding="utf-8")
+        spec = importlib.util.spec_from_file_location("memo_tree", tree / "scripts" / SCANNER.name)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        # Both tables in ONE module, so a memo kept at module or class scope, which two
+        # separately loaded modules would each hold apart, is shared here and caught.
+        holding = module.Sidecar()
+        module.SIDECAR = other_table
+        other = module.Sidecar()
+        module.SIDECAR = holding_table
         line = f"see {word} here"
         order = (("the table that holds the word", holding, ["a memo label"]),
                  ("the table that does not", other, []),
@@ -1431,13 +1570,16 @@ def the_window_memo_answers_only_the_line_and_table_it_was_built_for() -> tuple[
                 print(f"ok   memo       {what}")
             else:
                 bad.append(f"{what}: answered {got}, expected {wanted}")
+        # The memo answers the sidecar words, so the two-place check uses one: the same
+        # line in two files must print at both places, not once from the memo.
         repo = _new_repo(raw, "work")
         _commit(repo, {"base.txt": "base\n"}, "add a base commit")
-        _commit(repo, {"one.txt": f"see {SITE}\n", "two.txt": f"see {SITE}\n"}, "add two files")
+        _commit(repo, {"one.txt": f"see {word} here\n", "two.txt": f"see {word} here\n"},
+                "add two files")
         ran += 1
-        done = _run(SCANNER, repo, "--range", "HEAD~1..HEAD")
-        printed = [text for text in done.stdout.splitlines() if "first-party product name" in text]
-        if done.returncode == 1 and len(printed) >= 2:
+        done = _run(tree / "scripts" / SCANNER.name, repo, "--range", "HEAD~1..HEAD")
+        printed = [text for text in done.stdout.splitlines() if "a memo label" in text]
+        if done.returncode == 1 and len(printed) == 2:
             print("ok   memo       the same line in two files is printed at both places")
         else:
             bad.append(f"the same line in two files: exit {done.returncode}, {len(printed)} hits")
@@ -1568,6 +1710,9 @@ def main() -> int:
                   encoded_identity_forms_are_each_refused_by_the_one_scanner,
                   permit_shapes_with_whitespace_and_separator_variants_stay_refused,
                   duplicate_json_keys_are_each_read_in_either_order,
+                  a_permitted_name_never_blanks_a_name_glued_to_its_left,
+                  a_home_path_under_the_org_account_refuses_though_its_tail_is_permitted,
+                  a_message_holding_a_record_separator_hides_nothing_from_the_scanner,
                   deep_nesting_and_a_million_character_line_finish_within_the_bound,
                   git_failing_mid_range_exits_two_never_zero,
                   a_missing_or_malformed_sidecar_exits_two,
@@ -1577,7 +1722,11 @@ def main() -> int:
                   the_window_memo_answers_only_the_line_and_table_it_was_built_for,
                   the_root_sidecar_covers_every_length_and_label_a_retired_table_declared,
                   census_every_package_refusal_is_a_root_refusal_or_has_a_written_reason):
-        more, bad = cases()
+        # A case that raises is a failure of that case, and the cases after it still run.
+        try:
+            more, bad = cases()
+        except Exception as exc:  # noqa: BLE001 - reported as a failure, never swallowed
+            more, bad = 1, [f"{cases.__name__} raised {type(exc).__name__}: {exc}"]
         total += more
         failures += bad
     if HOOK.exists():

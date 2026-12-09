@@ -39,19 +39,22 @@ OTHER_REMOTE = "git" + AT + OTHER_HOST + ":team/repo.git"
 RESERVED_REMOTE = "git" + AT + "host.example.invalid:team/repo.git"
 
 
-def tree(files: dict[str, str]) -> Path:
+def tree(files: dict[str, str | bytes]) -> Path:
     raw = Path(tempfile.mkdtemp())
     env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=raw, check=True, env=env)
     for name, text in files.items():
         target = raw / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8")
+        if isinstance(text, bytes):
+            target.write_bytes(text)
+        else:
+            target.write_text(text, encoding="utf-8")
     subprocess.run(["git", "add", "-A"], cwd=raw, check=True, env=env)
     return raw
 
 
-def run(files: dict[str, str]) -> tuple[int, str]:
+def run(files: dict[str, str | bytes]) -> tuple[int, str]:
     """The gate's exit status and everything it printed, over a throwaway tree."""
     root = tree(files)
     saved = gate.HERE
@@ -144,6 +147,40 @@ def an_ssh_remote_is_a_host_and_never_a_mail_address() -> tuple[int, list[str]]:
     return 7, bad
 
 
+def a_person_at_an_allowed_host_with_a_colon_is_a_mail_address() -> tuple[int, list[str]]:
+    """Only git@<host>:<owner>/<repo>(.git) is an SSH remote; any other user@host:text is mail."""
+    bad: list[str] = []
+    # The organisation's own domain, which the allowlist holds as a host.
+    org_domain = bytes.fromhex("70726f626974796169").decode() + ".org"
+    refused = {
+        "a person at an allowed host before a word": f"write jane{AT}github.com:security",
+        "a person at an allowed host before an owner/repo path":
+            f"write jane{AT}github.com:owner/repo.git",
+        "the git user before a word, not a path": f"write git{AT}github.com:security",
+        "the git user before a path one level too deep":
+            f"write git{AT}github.com:owner/repo/more",
+        "the git user before an owner with no repository": f"write git{AT}github.com:owner",
+        "the git user glued to a longer user name": f"write agit{AT}github.com:owner/repo.git",
+        "a person at the organisation's domain before a word": f"write jane{AT}{org_domain}:hello",
+        "a person at the organisation's domain before a path":
+            f"write jane{AT}{org_domain}:team/repo.git",
+    }
+    for what, line in refused.items():
+        status, shown = run({"a.md": line + "\n"})
+        check(bad, f"{what} refuses as a mail address (exit {status})",
+              status == 1 and "mail address" in shown, shown)
+    passed = {
+        "the git user before owner/repo.git": f"clone git{AT}github.com:owner/repo.git now",
+        "the git user before owner/repo": f"clone git{AT}github.com:owner/repo now",
+        "the git user before owner/repo at the end of a sentence":
+            f"clone git{AT}github.com:owner/repo.git.",
+    }
+    for what, line in passed.items():
+        status, shown = run({"a.md": line + "\n"})
+        check(bad, f"{what} passes as an SSH remote (exit {status})", status == 0, shown)
+    return len(refused) + len(passed), bad
+
+
 def the_marker_is_pinned_to_one_file_and_one_printed_count() -> tuple[int, list[str]]:
     """The marker is honoured in one file, exactly the pinned number of times, and printed."""
     bad: list[str] = []
@@ -208,12 +245,28 @@ def the_marker_is_pinned_to_one_file_and_one_printed_count() -> tuple[int, list[
         status == 1,
         shown,
     )
-    return 8, bad
+    second = "ops" + AT + OTHER_HOST
+    status, shown = run({file: f"x = '{ORG_ADDRESS}', '{second}'  # {marker}\n"})
+    check(
+        bad,
+        f"the marker excuses only the pinned address, not a second one beside it (exit {status})",
+        status == 1 and "mail address" in shown and ORG_ADDRESS not in shown,
+        shown,
+    )
+    status, shown = run({file: b"\xff\xfe" + marked.encode("utf-8")})
+    check(
+        bad,
+        f"the pinned file that cannot be read as text is refused, not skipped (exit {status})",
+        status == 1 and "cannot be read" in shown,
+        shown,
+    )
+    return 10, bad
 
 
 CASES: tuple[Callable[[], tuple[int, list[str]]], ...] = (
     git_ls_files_failing_is_a_refusal_not_an_empty_pass,
     an_ssh_remote_is_a_host_and_never_a_mail_address,
+    a_person_at_an_allowed_host_with_a_colon_is_a_mail_address,
     the_marker_is_pinned_to_one_file_and_one_printed_count,
 )
 
