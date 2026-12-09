@@ -266,6 +266,16 @@ def decodings(value: str) -> Iterator[tuple[str, str]]:
             yield name, decoded
 
 
+class _Members(list):
+    """A parsed JSON object as its (key, value) pairs, every pair kept.
+
+    `json.loads` into a dict keeps only the LAST value of a repeated key, so an
+    object holding the host under its first `k` and a harmless value under its
+    second was read as harmless. A reader that drops a member is a reader an actor
+    can hide a string from by repeating its key.
+    """
+
+
 def _json_strings(node: Any, path: str) -> Iterator[tuple[str, str]]:
     """Every string value in a parsed document, with its key path.
 
@@ -278,9 +288,8 @@ def _json_strings(node: Any, path: str) -> Iterator[tuple[str, str]]:
         current, where = stack.pop()
         if isinstance(current, str):
             yield where, current
-        elif isinstance(current, dict):
-            stack.extend(
-                (value, f"{where}.{key}") for key, value in reversed(list(current.items())))
+        elif isinstance(current, _Members):
+            stack.extend((value, f"{where}.{key}") for key, value in reversed(current))
         elif isinstance(current, list):
             stack.extend(
                 (value, f"{where}[{index}]") for index, value in reversed(list(enumerate(current))))
@@ -291,7 +300,7 @@ def _parsed(text: str) -> Any | None:
     if not stripped or stripped[0] not in "{[":
         return None
     try:
-        return json.loads(stripped)
+        return json.loads(stripped, object_pairs_hook=_Members)
     except (ValueError, RecursionError):
         return None
 
