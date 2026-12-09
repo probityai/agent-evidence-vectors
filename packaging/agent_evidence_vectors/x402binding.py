@@ -40,6 +40,8 @@ STATES = (VERIFIED, CONTRADICTED, INDETERMINATE, NOT_EVALUATED)
 AUTH_OK, SETTLE_OK = "authorization_identified", "transfer_identified"
 VERDICTS = ("authorization", "settlement")
 CAIP2 = re.compile(r"^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}$")
+#: The largest block number either reader accepts; Go's int64 bounds it, Python matches.
+MAX_BLOCK = 2**63 - 1
 _HERE = Path(__file__).resolve().parent
 ROOT = (
     _HERE / "corpora" / "vectors-x402-payment-binding"
@@ -236,6 +238,27 @@ def _past_valid_before(r: Any) -> bool:
     return _get(r, "chain_read.head.finalized") is True and head >= int(before)
 
 
+def _block_number(value: Any) -> int | None:
+    """A block number, or None: only a JSON integer from 0 to 2^63 - 1 counts.
+
+    A bool is an int in Python, so the test is on the exact type. A string (decimal or hex),
+    a fraction, an exponent form, a negative number or one past the bound is not a block.
+    """
+    return value if type(value) is int and 0 <= value <= MAX_BLOCK else None
+
+
+def _read_behind_settlement(r: Any) -> bool:
+    """The record names a block, nothing says the authorization was used, and the read is not
+    shown to have reached that block (either number invalid, or the head before it)."""
+    claimed = _get(r, "binding.settlement.block_number")
+    if claimed is None:
+        return False
+    if _event_for(r, "AuthorizationUsed") is not None or _state_used(r) is True:
+        return False
+    block, head = _block_number(claimed), _block_number(_get(r, "chain_read.head.number"))
+    return block is None or head is None or head < block
+
+
 def _identified_transfer(r: Any) -> dict[str, Any] | None:
     used = _event_for(r, "AuthorizationUsed") or {}
     tx = used.get("transaction")
@@ -285,6 +308,7 @@ SETTLEMENT_CHECKS: tuple[tuple[str, str, Callable[[Any, dict[str, str]], bool]],
     ("authorization_expired_unused", CONTRADICTED,
      lambda r, a: _event_for(r, "AuthorizationUsed") is None and _state_used(r) is False
      and _past_valid_before(r)),
+    ("chain_read_behind_settlement", INDETERMINATE, lambda r, a: _read_behind_settlement(r)),
     ("authorization_not_yet_used", INDETERMINATE,
      lambda r, a: _event_for(r, "AuthorizationUsed") is None and _state_used(r) is False),
     ("authorization_use_not_read", INDETERMINATE,
