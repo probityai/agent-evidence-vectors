@@ -71,7 +71,9 @@ SITE = "agent-evidence-vectors"
 FAMILIES = ("predicate", "contract", "schema", "evaluator", "verifiers")
 SEGMENT = r"[A-Za-z0-9][A-Za-z0-9._-]*"
 URI_RE = re.compile(
-    "https://(?:" + "|".join(re.escape(host) for host in RECOGNISED_HOSTS) + ")"
+    "https://(?:"
+    + "|".join(re.escape(host) for host in RECOGNISED_HOSTS)
+    + ")"
     + r"/(?:agent-evidence-vectors|agent-evidence-observer|agent-evidence|probity)/(?:"
     + "|".join(FAMILIES)
     + r")(?:/"
@@ -90,9 +92,7 @@ PENDING_HORIZON_DAYS = 60
 #: An entry line: an identifier, then optionally spaces or tabs and a ``#`` comment.
 ENTRY_RE = re.compile(r"[ \t]*(?P<uri>[^ \t#]+)[ \t]*(?:#(?P<comment>.*))?")
 #: The one spelling of a pending marker, read from the comment after ``#`` and any spaces or tabs.
-MARKER_RE = re.compile(
-    r"pending until ([0-9]{4})-([0-9]{2})-([0-9]{2}):[ \t]+(\S.*)", re.ASCII
-)
+MARKER_RE = re.compile(r"pending until ([0-9]{4})-([0-9]{2})-([0-9]{2}):[ \t]+(\S.*)", re.ASCII)
 MARKER_FORM = "# pending until YYYY-MM-DD: <the sibling pull request>"
 
 
@@ -414,9 +414,7 @@ def build_site(out: str) -> str | None:
     return None if build.returncode == 0 else build.stderr.strip()[-400:]
 
 
-def page_failure(
-    uri: str, where: list[str], listed_uris: set[str], site: Path
-) -> str | None:
+def page_failure(uri: str, where: list[str], listed_uris: set[str], site: Path) -> str | None:
     """Why an identifier a tracked file names has no page, else None."""
     if uri in listed_uris or pages_dir_serves(uri):
         return None
@@ -548,9 +546,7 @@ def main(argv: list[str]) -> int:
         "--today",
         type=datetime.date.fromisoformat,
         default=None,
-        help=(
-            "the date a pending listing line is held to (default: today's UTC date); for tests"
-        ),
+        help="the date a pending listing line is held to (default: today's UTC date); for tests",
     )
     args = parser.parse_args(argv)
     roots = [ROOT, *[p.resolve() for p in args.also]]

@@ -462,10 +462,13 @@ def stale_on(line: str, today: datetime.date | None, clock: Any = None) -> list[
     return result
 
 
-def at(*parts: int, hours: int = 0) -> Callable[[], datetime.datetime]:
+def at(
+    year: int, month: int, day: int, hour: int = 0, minute: int = 0, second: int = 0,
+    *, hours: int = 0,
+) -> Callable[[], datetime.datetime]:
     """A fixed clock at the given local time, ``hours`` east of UTC."""
     zone = datetime.timezone(datetime.timedelta(hours=hours))
-    moment = datetime.datetime(*parts, tzinfo=zone)
+    moment = datetime.datetime(year, month, day, hour, minute, second, tzinfo=zone)
     return lambda: moment
 
 
