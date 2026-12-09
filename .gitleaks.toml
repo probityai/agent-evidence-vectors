@@ -39,36 +39,29 @@ regexes = [
 ]
 
 [[allowlists]]
-description = "Ed25519 public keys in the revocation vectors: issuerKey and successor members hold canonical base64 of a raw 32-byte public key"
-targetRules = ["generic-api-key"]
-regexTarget = "match"
-regexes = [
-  '''(issuerKey|successor)"\s*:\s*"[A-Za-z0-9+/]{43}="''',
-]
-
-[[allowlists]]
-description = "Raw Ed25519 public keys, 32 bytes in standard base64 (44 characters), in the holderKey and issuerKey of a delegation-chain grant"
-# The keys come from fixed published seeds (vectors-delegation-chain/gen_vectors.py), so each is public by
-# construction. The shape is pinned to one 44-character value ending in "=", in these two field names only.
-targetRules = ["generic-api-key"]
-regexTarget = "match"
-regexes = ['''(holderKey|issuerKey)"\s*:\s*"[A-Za-z0-9+/]{43}="''']
-
-[[allowlists]]
 description = "RFC 7638 thumbprints of public JWKs: a SHA-256 digest in base64url, 43 characters (audit-record principal members)"
+# AND: only the audit-record corpus, the one place the 43-character value occurs.
 targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^(corpora/)?vectors-agent-audit-record/''']
 regexTarget = "match"
 regexes = ['''(keyThumbprint|pinnedThumbprint)"\s*:\s*"[A-Za-z0-9_-]{43}"''']
 
 [[allowlists]]
 description = "HKDF outputs from the ACS specification's published example secret (vectors-acs-core)"
+# AND: only the ACS corpus, which holds every derived_key_hex value.
 targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^(corpora/)?vectors-acs-core/''']
 regexTarget = "match"
 regexes = ['''derived_key_hex"\s*:\s*"[0-9a-f]{128}"''']
 
 [[allowlists]]
 description = "The IndexNow key: public by protocol, served as a text file at the site root so engines can fetch it"
+# AND: only the workflows, where the key is handed to the site build.
 targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^\.github/workflows/''']
 regexTarget = "match"
 regexes = ['''INDEXNOW_KEY:\s*[0-9a-f]{32}''']
 
@@ -187,7 +180,10 @@ paths = ['''^\.gitleaksignore$''']
 
 [[allowlists]]
 description = "SHA-256 digest of a retained keys file, keyed by its file name (vectors-refund-connected manifest)"
+# AND: only the refund-connected corpus, whose manifest holds the digest.
 targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^(corpora/)?vectors-refund-connected/''']
 regexTarget = "match"
 regexes = ['''keys\.json"\s*:\s*"[0-9a-f]{64}"''']
 
@@ -230,8 +226,9 @@ regexes = ['''eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*''']
 #      most one encoding suffix (hex, b64, b64u, base64, base64url, raw, bytes), or it
 #      is the exact JSON member issuerKey, which the agent-card-receipt,
 #      credential-release and revocation-list suites define as the issuer's Ed25519
-#      public key (ISSUER_KEY or issuer_key, which can as well name a signing key,
-#      still fire);
+#      public key, or holderKey, the delegation-chain grant's public key (ISSUER_KEY,
+#      issuer_key, IssuerKey or issuerkey, which can as well name a signing key, still
+#      fire);
 #   3. its size: the value decodes to exactly 32 bytes: 64 hex characters of one case,
 #      or 43 canonical base64 or base64url characters (the last one carries two zero
 #      pad bits, so it is one of AEIMQUYcgkosw048) with an optional single "=".
@@ -239,8 +236,9 @@ regexes = ['''eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*''']
 # any other length under these names still fire. A 32-byte seed has a public key's
 # size, which is why the name and the directory are required too. The target is the
 # match, so a credential under another field on the same line is still found. This
-# replaces the issuerKey entry that pinned one value: a new suite's issuer key passes
-# without a new pin.
+# replaces the issuerKey entry that pinned one value and the two entries that passed any
+# 44-character value under issuerKey, holderKey or successor in every path: a new suite's
+# issuer key passes without a new pin, and the same member outside these paths fires.
 [[allowlists]]
 description = "A 32-byte public key under a public-key field name in a corpus or fixture directory"
 targetRules = ["generic-api-key"]
@@ -248,8 +246,23 @@ condition = "AND"
 paths = ['''(?:^|/)(?:testdata|fixtures?|corpora|vectors(?:-[a-z0-9-]+)?)/|(?:^|/)[\w.-]*(?:corpus|vectors)[\w.-]*\.jsonl?$''']
 regexTarget = "match"
 regexes = [
-  '''^(?:[\w.-]*(?i:pub(?:lic)?[_.-]?key|verif(?:y|ying|ication)[_.-]?key)(?i:[_.-]?(?:hex|b64u?|base64(?:url)?|raw|bytes))?|issuerKey)["'\x60]?\s*(?::=|=>|:|=)\s*["'\x60]?(?:[0-9a-f]{64}|[0-9A-F]{64}|[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=?|[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]=?)(?:["'\x60;]|\s|\\[nr])?$''',
+  '''^(?:[\w.-]*(?i:pub(?:lic)?[_.-]?key|verif(?:y|ying|ication)[_.-]?key)(?i:[_.-]?(?:hex|b64u?|base64(?:url)?|raw|bytes))?|issuerKey|holderKey)["'\x60]?\s*(?::=|=>|:|=)\s*["'\x60]?(?:[0-9a-f]{64}|[0-9A-F]{64}|[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=?|[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]=?)(?:["'\x60;]|\s|\\[nr])?$''',
 ]
+
+[[allowlists]]
+description = "The deliberately non-canonical issuerKey of the revocation-list vectors, by path and value"
+# Case rl16 (and the aee reader's copy of the suite) hands the reader an issuer key whose
+# last base64 character carries non-zero pad bits, so the reader must refuse it. A
+# non-canonical value never passes the 32-byte entry above, so it is pinned here: AND,
+# only these two files, and only this one exact value. Any other value there still fires.
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^(corpora/)?vectors-revocation-list/cases/rl16-issuer-key-noncanonical-base64/list-01\.json$''',
+  '''^aee/testdata/revocation-list\.json$''',
+]
+regexTarget = "match"
+regexes = ['''^issuerKey"\s*:\s*"31J9Yt30rIbYE7BUMeLJwD\+WxLxznqGNkbouuyOQwwl="?$''']
 
 [[allowlists]]
 description = "A 32-byte key member of a TRUST.json trust root in a corpus or fixture directory"
@@ -356,20 +369,6 @@ condition = "AND"
 paths = ['''^corpora/vectors-status-receipt-binding/MANIFEST\.json$''']
 regexTarget = "match"
 regexes = ['''credential\.json"\s*:\s*"[0-9a-f]{64}"''']
-
-[[allowlists]]
-description = "Base64url Ed25519 public keys in the actor-marker-survival trust bundle"
-# TRUST.json gives the verifier each writer's public key under writers.<name>.key.
-# Each signing seed is the SHA-256 of "actor-marker-survival/v1 test key " plus the
-# writer's name (gen_vectors.py, key()), so the keys are public by construction.
-# A base64url shape cannot tell a public key from a 32-byte secret, so the eight
-# values are pinned: AND, only that one file, and only these exact members. A new
-# writer, a changed key or the same value anywhere else is still reported.
-targetRules = ["generic-api-key"]
-condition = "AND"
-paths = ['''^(corpora/)?vectors-actor-marker-survival/TRUST\.json$''']
-regexTarget = "match"
-regexes = ['''key"\s*:\s*"(6u-4h_FKsEp4zItPdJFa_DrmaHVAiVt4frww42pfudo|ojuNdiZ-Y96TCP8fLPW86JL89c2LQIFtm_bZoaJ1BJQ|eYH24yhsIF5f8QY2d_So64YHeJAx6grKd2TYcL9SLpQ|XIot846rHq3eno56PetnXmHJ3bsYDHeIPoNlkoFDFvg|mbrVmGamyI0XZ8R3fGQ8LYe5s5NwXhncyipcsliO21g|A1FDEw7pxa9CGhe1FAxhV9WrJliSRNgUl0SgL2_U3Ko|ywcgKBs8VG84u-mviUvpzfop7iadzd42m8A6ermMk1Y|Pu8FJnMUFaC6MDLFlZEgBsWHUPcyVcriltHq7UZTxuM)"''']
 
 [[allowlists]]
 description = "Published demo provenance keys in the ocsf-audit sample output"
