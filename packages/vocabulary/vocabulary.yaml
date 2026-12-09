@@ -2425,16 +2425,21 @@ incident_assessment:
       the system it observed. A log the agent could write to, a monitor that
       ran inside the sandbox it monitored, and the agent's own account of what
       it did all share the failure; an observer that depends on none of the
-      failed or alterable components is independent. It generalises
-      evidence_dimensions.observation_vantage beyond execution evidence: an
-      observation at the artifact vantage is shares_failure here and one at
-      the substrate vantage is independent, and the converse does not hold,
-      because an affected party or an outside researcher is independent
-      without being a substrate. It is not evidence_dimensions.independence_basis,
-      which says whether a guarantee was demonstrated by a party other than
-      the one it is about: a log the operator keeps is not supplied by the
-      agent and still shares its failure when the agent could write to it.
-      Closed and fail-closed.
+      failed or alterable components is independent. Relation to
+      evidence_dimensions.observation_vantage: an observation at the artifact
+      vantage is shares_failure here, and an observation at the substrate
+      vantage implies neither value, because the substrate rules out
+      alteration by the artifact but not a shared failure: the observer at
+      the substrate can be the component that failed, as a network control
+      that failed open observes its own failure. A verifier therefore infers
+      no value of this term from a substrate vantage, and an affected party
+      or an outside researcher can be independent without being at the
+      substrate. Relation to evidence_dimensions.independence_basis: the two
+      are orthogonal, and a verifier infers neither from the other. That term
+      says whether a guarantee was demonstrated by a party other than the one
+      it is about: a log the operator keeps is not supplied by the agent and
+      still shares its failure when the agent could write to it. Closed and
+      fail-closed.
     check: >
       A verifier refuses an observation with no value, and an observation
       whose observer_class is agent_report marked independent.

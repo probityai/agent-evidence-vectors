@@ -689,6 +689,7 @@
         "corpusreaders/budgetlineage.go",
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardmandate.go",
         "corpusreaders/cardreceipt.go",
         "corpusreaders/caseverdict.go",
         "corpusreaders/catalogtrust.go",
@@ -791,7 +792,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "102bf85a2a3ce923701d0e6113737cb27f835d7b6c0481d4bb514a35468e2288"
+      "sha256": "27e4cce7b7b958f42bfa11217c16c2f91d311750e8c51bd14731573ff7154c54"
     },
     "runtime": {
       "name": "go",
@@ -847,6 +848,7 @@
       "corpusreaders/budgetlineage.go",
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardmandate.go",
       "corpusreaders/cardreceipt.go",
       "corpusreaders/caseverdict.go",
       "corpusreaders/catalogtrust.go",
