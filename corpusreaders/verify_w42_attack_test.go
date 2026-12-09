@@ -1,10 +1,14 @@
+//go:build w42attack
+
 package corpusreaders
 
 // Attack tests of the W4-2 verifier: the Go readers against the Python readers as a
 // differential over every corpus member and thousands of mutated members. The Python side
 // (scripts/verify-w42-attack-gen.py) writes keys.jsonl, sigs.jsonl and records.jsonl into
 // the directory named by AEV_W42_ATTACK; this test fails when that variable is unset, so a
-// run that did not build the fixtures cannot pass. Records travel as hex, so the Go readers
+// run that did not build the fixtures cannot pass. The file is built only under the tag
+// w42attack, which the go job's attack step passes after it generates the fixtures, so the
+// plain go test run neither needs the fixtures nor reads them. Records travel as hex, so the Go readers
 // see exactly the bytes the Python readers judged, invalid UTF-8 and UTF-16 included, and
 // each side judges them through its reader's own bytes-to-decision entry: hbDecideBytes,
 // iaDecideBytes and deDecideBytes here, decide_bytes in Python. Neither side decodes a

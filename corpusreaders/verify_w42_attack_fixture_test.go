@@ -1,3 +1,5 @@
+//go:build w42attack
+
 package corpusreaders
 
 // The attack comparison of verify_w42_attack_test.go must refuse a damaged fixture rather
