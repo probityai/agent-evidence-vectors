@@ -1631,6 +1631,9 @@ def the_root_sidecar_covers_every_length_and_label_a_retired_table_declared(
 CENSUS = HERE / "scan-census-1208.tsv"
 CENSUS_REASONS = HERE / "scan-census-reasons.toml"
 CENSUS_HEADER = ["case", "kind", "root", "vocabulary", "admission", "reason"]
+# The attack words of scripts/scan-census-1208.py, each run in every carrier.
+CENSUS_ATTACK_WORDS = ("host", "product", "home", "dossier", "glued-path", "glued-report",
+                       "org-home")
 VERDICTS = {"pass", "refuse", "error"}
 
 
@@ -1679,6 +1682,20 @@ def census_every_package_refusal_is_a_root_refusal_or_has_a_written_reason(
     stale = sorted(set(known) - used)
     if stale:
         bad.append(f"reasons no row uses: {stale}")
+    # The census must hold every case the tables and the attack words name today: a row
+    # added to a table after the census was built is a case nobody compared.
+    held = {row[0] for row in rows[1:]}
+    wanted = {f"table-{kind}-{number:02d}"
+              for kind, table in (("permitted", PERMITTED), ("refused", REFUSED),
+                                  ("history-refused", HISTORY_REFUSED),
+                                  ("encoded-refused", ENCODED_REFUSED),
+                                  ("encoded-permitted", ENCODED_PERMITTED))
+              for number in range(len(table))}
+    wanted |= {f"attack-{word}-plain-line" for word in CENSUS_ATTACK_WORDS}
+    absent = sorted(wanted - held)
+    if absent:
+        bad.append(f"the census lacks {len(absent)} case(s) the tables name, first {absent[:3]}; "
+                   "rebuild it with scripts/scan-census-1208.sh build")
     for name, entry in known.items():
         if len(str(entry.get("text", ""))) < 40:
             bad.append(f"reason {name!r} does not say why in a sentence")
