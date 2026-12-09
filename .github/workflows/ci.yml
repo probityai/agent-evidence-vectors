@@ -1234,6 +1234,8 @@ jobs:
         run: uv run python scripts/release-timestamps-test.py
       - name: the sitemap dates each page by its sources and IndexNow gets only what moved
         run: uv run python -m pytest -q scripts/test_sitemap_dates.py
+      - name: a reworded cited sentence changes its anchor digest and a reflow does not
+        run: python3 scripts/test_spec_anchors.py
       - name: E2 compatibility tests in the shared development environment
         run: uv run python -m pytest -q interop/aps-priorseal-e2-2026-09-30/test_reproduction.py
       - name: WS4 prior witness candidate cases
