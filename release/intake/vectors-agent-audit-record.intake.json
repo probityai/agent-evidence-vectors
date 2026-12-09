@@ -161,7 +161,7 @@
       },
       "path": "corpora/vectors-agent-audit-record/check_vectors.py",
       "serialization": "bytes",
-      "sha256": "2a9299b935befb7d6b88d58c5e39480be6f99ef1abd7d2f84716c8e4faa708f7"
+      "sha256": "5ce088b05c02a204d07b653321f867445403b12b088ffd379f6171be2c635e8f"
     },
     {
       "consumed": "unconsumed",
@@ -2849,7 +2849,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "bcf2c98ec7f4368bd3f87a73586bc1b75c3d62b53eb2626dc55c8156e21cfc65"
+    "sha256": "01776c710ef53f2180f7c84be8d3b26c8437651ed2e9e092542ddd9c54d5b958"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
