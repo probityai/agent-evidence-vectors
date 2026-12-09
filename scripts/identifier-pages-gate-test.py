@@ -245,7 +245,7 @@ def run_order_cases(label: str, base: tuple[str, ...]) -> list[str]:
     for what, line, today, named, want_code, want_text in order_cases():
         code, out = listed_before_naming(line, today=today, named=named, base=base)
         if code != want_code or want_text not in out:
-            failures.append(f"{what}: exit {code}, wanted {want_code} and {want_text!r}:\n{out}")
+            failures.append(f"{label}: {what}: exit {code}, wanted {want_code} and {want_text!r}:\n{out}")
         else:
             print(f"PASS {label}: {what}")
     return failures
@@ -261,7 +261,24 @@ def staged_checks_hold_with_real_pending_lines_check() -> list[str]:
     due today and one at the horizon, give the verdicts they give without them."""
     horizon = datetime.timedelta(days=gate_module().PENDING_HORIZON_DAYS)
     base = (pending_line(FOURTH_URI, RUN_DAY), pending_line(FIFTH_URI, RUN_DAY + horizon))
-    return run_order_cases("control with real pending lines", base)
+    failures = run_order_cases("control with real pending lines", base)
+    # The base lines must have reached the staged listing: past the horizon both are refused.
+    code, out = listed_before_naming(
+        pending_line(NEW_URI, RUN_DAY), named=True, today=datetime.date.max, base=base
+    )
+    wanted = (
+        f"{FOURTH_URI} was listed as pending until {RUN_DAY}",
+        f"{FIFTH_URI} was listed as pending until {RUN_DAY + horizon}",
+    )
+    missing = [text for text in wanted if text not in out]
+    if code != 1 or missing:
+        failures.append(
+            f"control with real pending lines: the base lines did not reach the staged "
+            f"listing: exit {code}, missing {missing}:\n{out}"
+        )
+    else:
+        print("PASS control with real pending lines: both base lines reached the staged listing")
+    return failures
 
 
 # ---- the listing parser and judges, called in process ----
