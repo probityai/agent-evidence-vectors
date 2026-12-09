@@ -57,10 +57,12 @@ type arTreeHead struct {
 	height    uint64
 }
 
-// arRootResult is the delegation root's result (R13 to R15, R25). A key set
-// records the key the chain verifier held, its algorithm family and, for a set
+// arRootResult is the delegation root's result (R13 to R15, R25 to R28). A key
+// set records the key the chain verifier held, the curve its JWK "crv" names as
+// Algorithm (never "alg", a JOSE identifier or a composed name) and, for a set
 // of one key, its RFC 7638 thumbprint; it names no party, so Binding is
-// not-established for every key set.
+// not-established for every key set. A set naming no single curve of
+// arJWKAlgorithms is unreadable (R26 to R28).
 type arRootResult struct {
 	Result        string `json:"result"`
 	Algorithm     string `json:"algorithm,omitempty"`
