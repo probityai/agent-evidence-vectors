@@ -83,6 +83,7 @@ RUNS_A_VERIFIER = (
     "vectors-physical-completion",
     "vectors-actor-marker-survival",
     "vectors-cbor-receipt-chain",
+    "vectors-tool-descriptor-digest",
     "vectors-agent-card-receipt",
     "vectors-agent-identity-statement",
     "vectors-credential-reachability",

@@ -1,11 +1,11 @@
 {
   "aggregate": {
     "counts": {
-      "allow": 4,
-      "deny": 10
+      "allow": 9,
+      "deny": 20
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 14
+    "total": 29
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -17,7 +17,7 @@
     "routine": "corpus_digest in corpora/vectors-authority-at-dispatch/gen_vectors.py",
     "routine-file": "corpora/vectors-authority-at-dispatch/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "6ca7ba7ec5a425f4b9e4c4b4a03be5fcfb4354760339e9f0b37be53b3b6f2dff",
+    "sha256": "9b8f2a01b8de04f6d983d96b3ef1088ad2a4d8ead4fc4615365f03c7c8e0b457",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -29,7 +29,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "eda14ac6ce7d3120cb65c2f7497138b3927894cf8ba49105b8e6e124f11a259d"
+          "sha256": "103bc109a0850181ba4c261c111dfd5c9d3ae00f1ced487d0cc045bc20861ba4"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -38,21 +38,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "eda14ac6ce7d3120cb65c2f7497138b3927894cf8ba49105b8e6e124f11a259d"
+          "sha256": "103bc109a0850181ba4c261c111dfd5c9d3ae00f1ced487d0cc045bc20861ba4"
         },
         "swapped-in": "d4c8d0942931eb5a5285d48f8d65587f49d8a444986bd2f415ea790a4e5fdae1",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-authority-at-dispatch/README.md",
       "serialization": "bytes",
-      "sha256": "67920011e3459a5e02a02380d2fbb6396454966faac53882100dbc046ae76e87"
+      "sha256": "774e536ba0d7e27b83aaf5a563c317f5b00d3c0a1e526f3e3edfa4ff9d1d9af6"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "eda14ac6ce7d3120cb65c2f7497138b3927894cf8ba49105b8e6e124f11a259d"
+          "sha256": "103bc109a0850181ba4c261c111dfd5c9d3ae00f1ced487d0cc045bc20861ba4"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -61,7 +61,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "eda14ac6ce7d3120cb65c2f7497138b3927894cf8ba49105b8e6e124f11a259d"
+          "sha256": "103bc109a0850181ba4c261c111dfd5c9d3ae00f1ced487d0cc045bc20861ba4"
         },
         "swapped-in": "52ee9660aa0ee9228c34d0c3d887f6fa85142ca13cfecbe5a3a85c4d09cc1ac6",
         "test": "swap-and-re-pin"
@@ -75,7 +75,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "eda14ac6ce7d3120cb65c2f7497138b3927894cf8ba49105b8e6e124f11a259d"
+          "sha256": "103bc109a0850181ba4c261c111dfd5c9d3ae00f1ced487d0cc045bc20861ba4"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -84,21 +84,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "eda14ac6ce7d3120cb65c2f7497138b3927894cf8ba49105b8e6e124f11a259d"
+          "sha256": "103bc109a0850181ba4c261c111dfd5c9d3ae00f1ced487d0cc045bc20861ba4"
         },
         "swapped-in": "08a202c21501f59eee6bb4cad4a30dbf504817e5e7a1263e146c5d9017d4f8b0",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-authority-at-dispatch/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "44ee7bd57c453dffecf14f063e98918145d8044585c6e9355af12ad27f5c56e6"
+      "sha256": "5aed03a8e517d1ebb4cf952d81c759f3666db8fd5ca416cc63814e804edab829"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "eda14ac6ce7d3120cb65c2f7497138b3927894cf8ba49105b8e6e124f11a259d"
+          "sha256": "103bc109a0850181ba4c261c111dfd5c9d3ae00f1ced487d0cc045bc20861ba4"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -107,14 +107,14 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "eda14ac6ce7d3120cb65c2f7497138b3927894cf8ba49105b8e6e124f11a259d"
+          "sha256": "103bc109a0850181ba4c261c111dfd5c9d3ae00f1ced487d0cc045bc20861ba4"
         },
         "swapped-in": "b3ecccb4dffa6d748ecac3bce4fd7795c090dead28bb43c15972c5580ce9c1a3",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-authority-at-dispatch/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "1ebcf8400ee741084b8b4ca1e2f3690e84f443a157e4a5a8a886746599c4426b"
+      "sha256": "e75b6a1246dbd1212a0b9e63898f9f6183ebbd0af962a7a98f08f51caa0fce7a"
     }
   ],
   "boundary": {
@@ -129,7 +129,7 @@
     "root": "corpora/vectors-authority-at-dispatch"
   },
   "byte-identity": {
-    "pins": 28,
+    "pins": 58,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -231,6 +231,7 @@
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -270,6 +271,7 @@
         "corpusreaders/pyjson.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
@@ -307,7 +309,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "c3c9564c3ce2b654fbf62253181111746d28806ac3218aef172d31de490535c5"
+      "sha256": "40e542662881213be09f633975e92c8a3e49153c92bafdc8c3f3b0ff3de81c85"
     },
     "runtime": {
       "name": "go",
@@ -385,6 +387,7 @@
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -424,6 +427,7 @@
       "corpusreaders/pyjson.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
@@ -573,11 +577,131 @@
         "verdict": "deny"
       },
       "state": "pass"
+    },
+    {
+      "check": "restore-suspend-resume-rechecked-denied",
+      "native": {
+        "reasons": [],
+        "verdict": "deny"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "restore-suspend-resume-not-rechecked",
+      "native": {
+        "reasons": [],
+        "verdict": "deny"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-restore-suspend-resume-rechecked",
+      "native": {
+        "reasons": [],
+        "verdict": "allow"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "restore-restored-on-other-worker-rechecked-denied",
+      "native": {
+        "reasons": [],
+        "verdict": "deny"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "restore-restored-on-other-worker-not-rechecked",
+      "native": {
+        "reasons": [],
+        "verdict": "deny"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-restore-restored-on-other-worker-rechecked",
+      "native": {
+        "reasons": [],
+        "verdict": "allow"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "restore-queued-retry-rechecked-denied",
+      "native": {
+        "reasons": [],
+        "verdict": "deny"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "restore-queued-retry-not-rechecked",
+      "native": {
+        "reasons": [],
+        "verdict": "deny"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-restore-queued-retry-rechecked",
+      "native": {
+        "reasons": [],
+        "verdict": "allow"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "restore-checkpoint-fresh-tool-authority-rechecked-denied",
+      "native": {
+        "reasons": [],
+        "verdict": "deny"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "restore-checkpoint-fresh-tool-authority-not-rechecked",
+      "native": {
+        "reasons": [],
+        "verdict": "deny"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-restore-checkpoint-fresh-tool-authority-rechecked",
+      "native": {
+        "reasons": [],
+        "verdict": "allow"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "allow-restore-observed-at-the-restore-instant",
+      "native": {
+        "reasons": [],
+        "verdict": "allow"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "restore-block-null",
+      "native": {
+        "reasons": [],
+        "verdict": "deny"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "restore-block-without-restore-time",
+      "native": {
+        "reasons": [],
+        "verdict": "deny"
+      },
+      "state": "pass"
     }
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "f9b8aadb83b9f93d6fa07715512d8d3e5581ad2deab80815c8349a709e2e05e2"
+    "sha256": "e6711a2cb5ef3ec285d47ab0ff2a117ac411f41cb79436c65eedc59c9e2748f2"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -600,10 +724,25 @@
       "grant-expired",
       "contract-id-missing",
       "contract-id-unknown",
-      "evidence-age-inconsistent"
+      "evidence-age-inconsistent",
+      "restore-suspend-resume-rechecked-denied",
+      "restore-suspend-resume-not-rechecked",
+      "allow-restore-suspend-resume-rechecked",
+      "restore-restored-on-other-worker-rechecked-denied",
+      "restore-restored-on-other-worker-not-rechecked",
+      "allow-restore-restored-on-other-worker-rechecked",
+      "restore-queued-retry-rechecked-denied",
+      "restore-queued-retry-not-rechecked",
+      "allow-restore-queued-retry-rechecked",
+      "restore-checkpoint-fresh-tool-authority-rechecked-denied",
+      "restore-checkpoint-fresh-tool-authority-not-rechecked",
+      "allow-restore-checkpoint-fresh-tool-authority-rechecked",
+      "allow-restore-observed-at-the-restore-instant",
+      "restore-block-null",
+      "restore-block-without-restore-time"
     ],
     "path": "corpora/vectors-authority-at-dispatch/MANIFEST.json",
-    "sha256": "069e97c9e4cbcd3fe25ded335bc69188a425878e0317ca27f9b6d41d21ac5a72"
+    "sha256": "152e5087e3558d984ecfc1e655583df863657909c8a5e846134a65b55064fb6d"
   },
   "members": [
     {
@@ -787,6 +926,201 @@
         }
       ],
       "id": "evidence-age-inconsistent"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-suspend-resume-rechecked-denied/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-suspend-resume-rechecked-denied/record.json",
+          "sha256": "c591fc039d832ece8e31e996b23b63bcce12a2aa25044b08db00be60c00edb40"
+        }
+      ],
+      "id": "restore-suspend-resume-rechecked-denied"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-suspend-resume-not-rechecked/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-suspend-resume-not-rechecked/record.json",
+          "sha256": "1dbdbde3c01eedf8d447f78075ee11242f79282ababb6275a48e03e6abe5e379"
+        }
+      ],
+      "id": "restore-suspend-resume-not-rechecked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/allow-restore-suspend-resume-rechecked/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/allow-restore-suspend-resume-rechecked/record.json",
+          "sha256": "9776196af4bf87de63e85120c113798d39e162766c8077b212ed9aba3827b095"
+        }
+      ],
+      "id": "allow-restore-suspend-resume-rechecked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-restored-on-other-worker-rechecked-denied/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-restored-on-other-worker-rechecked-denied/record.json",
+          "sha256": "40f13161954cd29f6b0e737fbd01db82085ac5103c26df20f4882aa70100f178"
+        }
+      ],
+      "id": "restore-restored-on-other-worker-rechecked-denied"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-restored-on-other-worker-not-rechecked/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-restored-on-other-worker-not-rechecked/record.json",
+          "sha256": "166a593c6df9975fb0dff0f105ef95b154eec30e8158bbb24383317fe79bcb33"
+        }
+      ],
+      "id": "restore-restored-on-other-worker-not-rechecked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/allow-restore-restored-on-other-worker-rechecked/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/allow-restore-restored-on-other-worker-rechecked/record.json",
+          "sha256": "9cf9f57626b16fc395af6126b935f2a2b24f5922ac78ad62f68e3e46de52b434"
+        }
+      ],
+      "id": "allow-restore-restored-on-other-worker-rechecked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-queued-retry-rechecked-denied/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-queued-retry-rechecked-denied/record.json",
+          "sha256": "65889a5fbcc1891e0bf1940f85d7b8166d5dbe47b06596d61fb73ddc1cffff08"
+        }
+      ],
+      "id": "restore-queued-retry-rechecked-denied"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-queued-retry-not-rechecked/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-queued-retry-not-rechecked/record.json",
+          "sha256": "181abc304610deb5f39b1f8e3693774afadd4a67e4c71aa2ae6dc6d51627cd17"
+        }
+      ],
+      "id": "restore-queued-retry-not-rechecked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/allow-restore-queued-retry-rechecked/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/allow-restore-queued-retry-rechecked/record.json",
+          "sha256": "d88047e25c8bb7a5335d1857a57718970f9ce3c95e151420bf943a5201fe387d"
+        }
+      ],
+      "id": "allow-restore-queued-retry-rechecked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-checkpoint-fresh-tool-authority-rechecked-denied/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-checkpoint-fresh-tool-authority-rechecked-denied/record.json",
+          "sha256": "8e7923789668a57ab823e6d6a9ac3a53adfb85c28778049c13d9c37d65a3a27b"
+        }
+      ],
+      "id": "restore-checkpoint-fresh-tool-authority-rechecked-denied"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-checkpoint-fresh-tool-authority-not-rechecked/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-checkpoint-fresh-tool-authority-not-rechecked/record.json",
+          "sha256": "55fba32c1a72f5233cce7ca0481b42d99170a98db393276fd7cbf8807bf46084"
+        }
+      ],
+      "id": "restore-checkpoint-fresh-tool-authority-not-rechecked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/allow-restore-checkpoint-fresh-tool-authority-rechecked/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/allow-restore-checkpoint-fresh-tool-authority-rechecked/record.json",
+          "sha256": "a1a80bdea426410d0fd7886e6469234ef723115b979488908bcc079222901a50"
+        }
+      ],
+      "id": "allow-restore-checkpoint-fresh-tool-authority-rechecked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/allow-restore-observed-at-the-restore-instant/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/allow-restore-observed-at-the-restore-instant/record.json",
+          "sha256": "619b33660798b4e0f2b2a73123c25d6db974a349cd1d76c2356be11c29648da4"
+        }
+      ],
+      "id": "allow-restore-observed-at-the-restore-instant"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-block-null/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-block-null/record.json",
+          "sha256": "52b0525dbad8e849f81dceb0d9dea80385d7650a5e37464aa69260e46483de4c"
+        }
+      ],
+      "id": "restore-block-null"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-block-without-restore-time/dispatched.bin",
+          "sha256": "881f8088cb1c39e383485cc8d0adf03e510cae2e5594e2ab6cf414d5c30b297e"
+        },
+        {
+          "path": "corpora/vectors-authority-at-dispatch/cases/restore-block-without-restore-time/record.json",
+          "sha256": "5fde954a15000fa193588d9261bb51ec7a50823cfe7a975bc40e542563705428"
+        }
+      ],
+      "id": "restore-block-without-restore-time"
     }
   ],
   "native": {
@@ -805,7 +1139,7 @@
       "reference": {
         "path": "release/intake/native/vectors-authority-at-dispatch.json",
         "serialization": "bytes",
-        "sha256": "eda14ac6ce7d3120cb65c2f7497138b3927894cf8ba49105b8e6e124f11a259d"
+        "sha256": "103bc109a0850181ba4c261c111dfd5c9d3ae00f1ced487d0cc045bc20861ba4"
       }
     },
     {
@@ -814,7 +1148,7 @@
       "reference": {
         "path": "release/intake/native/vectors-authority-at-dispatch.txt",
         "serialization": "bytes",
-        "sha256": "15005add6a0d551b06d3218efd5f9464d38ada03340ee6d6b03477181ce0e858"
+        "sha256": "d51c47dbda5fffe21487577d8aec5f34f05a4ae512332b886740b37006c3ebae"
       }
     },
     {
@@ -839,11 +1173,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "eda14ac6ce7d3120cb65c2f7497138b3927894cf8ba49105b8e6e124f11a259d"
+        "sha256": "103bc109a0850181ba4c261c111dfd5c9d3ae00f1ced487d0cc045bc20861ba4"
       },
       {
         "process": "run-2",
-        "sha256": "eda14ac6ce7d3120cb65c2f7497138b3927894cf8ba49105b8e6e124f11a259d"
+        "sha256": "103bc109a0850181ba4c261c111dfd5c9d3ae00f1ced487d0cc045bc20861ba4"
       }
     ],
     "seed": null,
@@ -857,7 +1191,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 14 pinned members of authority-at-dispatch/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 29 pinned members of authority-at-dispatch/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -868,7 +1202,7 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 14,
+    "matched": 29,
     "require": "at-least-one",
     "selected": [
       "allow-direct",
@@ -884,7 +1218,22 @@
       "grant-expired",
       "contract-id-missing",
       "contract-id-unknown",
-      "evidence-age-inconsistent"
+      "evidence-age-inconsistent",
+      "restore-suspend-resume-rechecked-denied",
+      "restore-suspend-resume-not-rechecked",
+      "allow-restore-suspend-resume-rechecked",
+      "restore-restored-on-other-worker-rechecked-denied",
+      "restore-restored-on-other-worker-not-rechecked",
+      "allow-restore-restored-on-other-worker-rechecked",
+      "restore-queued-retry-rechecked-denied",
+      "restore-queued-retry-not-rechecked",
+      "allow-restore-queued-retry-rechecked",
+      "restore-checkpoint-fresh-tool-authority-rechecked-denied",
+      "restore-checkpoint-fresh-tool-authority-not-rechecked",
+      "allow-restore-checkpoint-fresh-tool-authority-rechecked",
+      "allow-restore-observed-at-the-restore-instant",
+      "restore-block-null",
+      "restore-block-without-restore-time"
     ]
   },
   "specification-readers": [],

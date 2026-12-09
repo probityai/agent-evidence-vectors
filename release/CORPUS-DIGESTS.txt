@@ -24,7 +24,7 @@ d4e2d5ab66d331ef7a3aa7b9ceb2c1c66b636675045c3e5539a59dc9d5a960a4  vectors-anchor
 f437f61e0ded596bcf50cfcc9be88044b47a50db1f1d271dfbc92be223c5d593  vectors-approval-binding/MANIFEST.json  approval-binding/v1  vectors=47  no-suiteRevision
 e26e5a50267f4f09052f3349388f703d0a332a41cf325a4d248e21414070cbef  vectors-artifact-binding/MANIFEST.json  artifact-binding-conformance  vectors=8  no-suiteRevision
 57905bda97e20196bb66a6c5486fe7e372c5854be3829cae15298e8422449514  vectors-assertion-grade/MANIFEST.json  assertion-grade/v1  vectors=53  no-suiteRevision
-6ca7ba7ec5a425f4b9e4c4b4a03be5fcfb4354760339e9f0b37be53b3b6f2dff  vectors-authority-at-dispatch/MANIFEST.json  authority-at-dispatch/v1  vectors=14  no-suiteRevision
+9b8f2a01b8de04f6d983d96b3ef1088ad2a4d8ead4fc4615365f03c7c8e0b457  vectors-authority-at-dispatch/MANIFEST.json  authority-at-dispatch/v1  vectors=29  no-suiteRevision
 5e3741be300ea425c4180ade6636531bd3b73361a7f4d3a99e9faef546c0c8fe  vectors-ave-id-resolution/MANIFEST.json  ave-id-resolution/v1  vectors=13  no-suiteRevision
 e089c0eab6732d3e87dedacdfb1862f27b080425b8cd433c6549145efbacf92e  vectors-badge-vc-verify/MANIFEST.json  badge-vc-verify/v1  vectors=40  no-suiteRevision
 e9f39729e43f3200958350bd3bf2151ead073dabfccc03db37c72292887ac12e  vectors-budget-lineage/MANIFEST.json  budget-lineage/v1  vectors=21  no-suiteRevision
@@ -94,6 +94,7 @@ b3c47a5974eefa98dace6fe23957eb286d4ba5f57eed46c3c22cc8cc49c754e9  vectors-spoofe
 94fa1607e2c3044a1d4c5c984a6ac2be6c8beef7ec3f09a33767e736539263d8  vectors-status-receipt-binding/MANIFEST.json  status-receipt-binding/v1  vectors=24  no-suiteRevision
 345b94589c79fa21f2a01c055c7e5da2f7d37137666cf345aa1661a4152eb50c  vectors-telemetry-evidence/MANIFEST.json  telemetry-evidence/v1  vectors=36  no-suiteRevision
 5134e32c0684bb929503e9487ba35e8b7b256429dfd096e53435be031dfe304d  vectors-test-tampering/MANIFEST.json  test-tampering/v2  vectors=34  no-suiteRevision
+b241ffccd1b3b9d1ee5e4d206e3c4907d7f20928fd265fc769d1d08afe7d75dd  vectors-tool-descriptor-digest/MANIFEST.json  tool-descriptor-digest/v1  vectors=45  no-suiteRevision
 bda9952cc553d78d4315e6119e745bb15bb0078fe70c2de29d196679d0582144  vectors-trace-anchor/MANIFEST.json  trace-registry-anchor/v1  vectors=27  no-suiteRevision
 81e840e8585c20b07bf86394e2d0976f5b7db7801609ca7dc4af3c385d226bca  vectors-uncertain-effect/MANIFEST.json  uncertain-effect/v1  vectors=54  no-suiteRevision
 4adf466724c9188ad6833ac30249c75c3e7000a8dabf70e175fe59a7abd06b85  vectors-w3c-intake/MANIFEST.json  w3c-intake-v2-conformance  vectors=142  no-suiteRevision
