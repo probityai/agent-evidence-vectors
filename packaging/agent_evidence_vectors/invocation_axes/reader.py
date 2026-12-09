@@ -241,6 +241,10 @@ def _dispatch_gate(
     if not dispatched:
         if report.get("status") == "success":
             return _result(CONTRADICTED, "success_reported_without_dispatch")
+        # A refused dispatch still carries the bundle's observation. An independent read that
+        # shows every declared field is a change that happened though the call never ran.
+        if _observation(bundle)["result"] == ESTABLISHED:
+            return _result(CONTRADICTED, "effect_observed_without_dispatch")
         return _result(NOT_ESTABLISHED, "not_dispatched")
     return None
 
@@ -254,6 +258,11 @@ def judge_effect(
     gate = _dispatch_gate(bundle, binding, correspondence)
     if gate is not None:
         return gate
+    return _observation(bundle)
+
+
+def _observation(bundle: dict[str, Any]) -> dict[str, Any]:
+    """Whether an independent observation shows the declared delta, whatever the dispatch."""
     declared = (bundle.get("postcondition") or {}).get("expected_fields") or {}
     if not declared:
         return _result(NOT_ESTABLISHED, "vacuous_postcondition")
