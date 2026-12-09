@@ -33,3 +33,18 @@ scripts/fixtures/** -text
 docs/status/reference-coverage.json derived
 assets/badges/reference-coverage.svg derived
 assets/status/reference/** derived
+# Files the levels corpus generators write (gen_vectors.py, reuse.py) and the reader vectors that
+# scripts/json-number-grammar-test.py --write and scripts/json-nesting-test.py --write write: each is a
+# function of its generator, so a change to them is read through it.
+corpora/vectors-holder-bound-credential/cases/** pr-bloat=generated
+corpora/vectors-holder-bound-credential/MANIFEST.json pr-bloat=generated
+corpora/vectors-identity-assurance/cases/** pr-bloat=generated
+corpora/vectors-identity-assurance/MANIFEST.json pr-bloat=generated
+corpora/vectors-destination-narrowed-exchange/cases/** pr-bloat=generated
+corpora/vectors-destination-narrowed-exchange/MANIFEST.json pr-bloat=generated
+corpora/vectors-destination-narrowed-exchange/TRUST.json pr-bloat=generated
+corpora/vectors-identity-assurance/reuse.json pr-bloat=generated
+corpusreaders/testdata/json-number-vectors.json pr-bloat=generated
+corpusreaders/testdata/json-number-fuzz.jsonl pr-bloat=generated
+corpusreaders/testdata/json-nesting-vectors.json pr-bloat=generated
+corpusreaders/testdata/json-nesting-fuzz.jsonl pr-bloat=generated
