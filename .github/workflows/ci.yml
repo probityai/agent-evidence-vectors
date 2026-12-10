@@ -1871,6 +1871,16 @@ jobs:
       # measurement, kept.
       - name: the shared JSON encoding table holds against the Python encoders
         run: python3 scripts/json-encoding-differential-test.py
+      # One number grammar, corpusreaders/JSON-NUMBERS.md, for every reader of a
+      # record. This script is its reference: it decides each token by exact
+      # arithmetic, refuses vectors that differ from that, and refuses a Python
+      # reader that differs from the vectors. The go job's
+      # corpusreaders/strictrecord_test.go holds the Go readers to the same
+      # file. A rule of one profile was once put into the other profile's
+      # decoder, and the readers of 1e400 parted; this is the check that would
+      # have named it.
+      - name: both number profiles hold against the grammar's vectors
+        run: python3 scripts/json-number-grammar-test.py
       # The corpus revision has one home, the newest heading in
       # vectors/CHANGES.md, and the manifest copies it. Before it was a field an
       # outside implementer read the suite NAME for it, because that was the only
@@ -1881,6 +1891,12 @@ jobs:
       # ambiguity.
       - name: the manifest's suite revision is the changelog's
         run: python3 scripts/manifest-revision-test.py
+      # corpusreaders/JSON-NESTING.md is the depth rule of the record readers.
+      # The script builds documents of known depth, refuses vectors or a Python
+      # reader that drifted, and the go job's strictnesting_test.go holds the Go
+      # reader to the same file.
+      - name: the nesting rule holds against its vectors
+        run: python3 scripts/json-nesting-test.py
       # Three members carry a Statement-layer verdict beside the AEE one: the
       # empty predicate, spelled three ways, is an invalid AEE statement and a
       # valid in-toto Statement. A verdict written into a manifest and never
@@ -2024,6 +2040,8 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-principal-action/tests -q
       - name: actor-marker-survival cases regenerate, force every check and replay the reference hop
         run: uv run --extra dev --extra generators pytest corpora/vectors-actor-marker-survival/tests -q
+      - name: destination-narrowed-exchange cases regenerate and force every check
+        run: uv run --extra dev --extra generators pytest corpora/vectors-destination-narrowed-exchange/tests -q
       - name: cbor-receipt-chain cases regenerate, force every check and refuse a verifier that checks signatures only
         run: uv run --extra dev pytest corpora/vectors-cbor-receipt-chain/tests -q
       - name: agent-card-receipt cases regenerate and force every check
@@ -2044,10 +2062,16 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-delegator-right/tests -q
       - name: oasf-record cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-oasf-record/tests -q
+      - name: holder-bound-credential cases regenerate, force every check and refuse a proof that chose its key
+        run: uv run --extra dev --extra generators pytest corpora/vectors-holder-bound-credential/tests -q
       - name: delegation-chain cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-delegation-chain/tests -q
+      - name: identity-assurance cases regenerate, force every check and refuse a skipped level
+        run: uv run --extra dev pytest corpora/vectors-identity-assurance/tests -q
       - name: the delegation-chain corpus is judged by its own checker
         run: uv run --extra generators python corpora/vectors-delegation-chain/check_vectors.py
+      - name: assurance vocabulary lint refuses each scale's word on the other's page
+        run: uv run --extra dev pytest scripts/lint-assurance-vocabulary-test.py -q && python3 scripts/lint-assurance-vocabulary.py
       - name: badge-vc-verify cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-badge-vc-verify/tests -q
       - name: catalog-trust-manifest cases regenerate, re-mint from a second generator and force every check
