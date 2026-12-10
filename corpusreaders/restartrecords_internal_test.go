@@ -21,6 +21,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/probityai/agent-evidence-vectors/internal/treecopy"
 )
 
 const rrCorpus = "../corpora/vectors-restart-records"
@@ -320,25 +322,7 @@ func rrStage(t *testing.T) string {
 
 func rrCopyTree(t *testing.T, from, to string) {
 	t.Helper()
-	err := filepath.Walk(from, func(source string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, err := filepath.Rel(from, source)
-		if err != nil {
-			return err
-		}
-		target := filepath.Join(to, rel)
-		if info.IsDir() {
-			return os.MkdirAll(target, 0o750)
-		}
-		body, err := os.ReadFile(source) // #nosec G304,G122 -- the repository's own committed tree
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(target, body, 0o600)
-	})
-	if err != nil {
+	if err := treecopy.Copy(from, to); err != nil {
 		t.Fatal(err)
 	}
 }
