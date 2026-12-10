@@ -113,8 +113,10 @@ THIS_FILE = "scripts/secret-scan-allowlist-test.py"
             "corpora/vectors-credential-release/cases/credential-carries-token-hash/statement.json",
             f'{{\n  "credential": {{\n    "tokenSha256": "{DIGEST}"\n  }}\n}}\n',
         ),
-        ("corpora/vectors-credential-release/gen_vectors.py",
-         f'cred = dict(token="{EMPTY_JWT}")\n'),
+        (
+            "corpora/vectors-credential-release/gen_vectors.py",
+            f'cred = dict(token="{EMPTY_JWT}")\n',
+        ),
         # issuerKey is the issuer's public key by the suites' definition: any 32-byte value
         # passes in a case file, so a new suite needs no new pin.
         (CTX, f'{{\n  "issuerKey": "{REAL_B64}",\n  "now": "2026-10-27T12:00:00Z"\n}}\n'),
@@ -133,11 +135,14 @@ THIS_FILE = "scripts/secret-scan-allowlist-test.py"
             f'{{"writers": {{"agent": {{\n  "{KEY}": "{B64URL_32}",\n  "role": "agent"}}}}}}\n',
         ),
         (JWS_PATH, AGREEMENT),
-        (DNS_AID,
-         f'{{\n "jwks": {{"keys": [{{"x": "{DNS_AID_X}"}}]}},\n'
-         f' "sig": "{DNS_AID_SIG}"\n}}\n'),
-        (PRINCIPAL,
-         f'{{\n  "producerKey": "{PRODUCER_KEY}",\n  "now": "2026-11-10T12:00:00Z"\n}}\n'),
+        (
+            DNS_AID,
+            f'{{\n "jwks": {{"keys": [{{"x": "{DNS_AID_X}"}}]}},\n "sig": "{DNS_AID_SIG}"\n}}\n',
+        ),
+        (
+            PRINCIPAL,
+            f'{{\n  "producerKey": "{PRODUCER_KEY}",\n  "now": "2026-11-10T12:00:00Z"\n}}\n',
+        ),
         # This file's own constant: the one published producer key, on its PRODUCER_KEY_HEX line.
         (THIS_FILE, f'PRODUCER_KEY_HEX = "{PRODUCER_KEY_HEX}"\n'),
     ],
@@ -150,36 +155,36 @@ def test_the_fixture_shapes_scan_clean(tmp_path: Path, relpath: str, text: str) 
 # test_every_still_fails_probe_fires_with_no_allowlist_at_all proves, so none of them can go
 # green by dodging an allowlist instead of meeting the one it is aimed at.
 STILL_FAILS = [
-        (CTX, f'{{\n  "issuerKey": "{base64.b64encode(PRIVATE_64).decode()}"\n}}\n'),
-        (CTX, f'{{\n  "public{KEY.title()}": "{PRIVATE_64.hex()}"\n}}\n'),
-        (CTX, f'{{\n  "issuerKey": "{REAL_B64[:-2]}B="\n}}\n'),
-        (CTX, f'{{\n  "issuerKey": "{REAL_B64URL[:-2]}B="\n}}\n'),
-        (CTX, f'{{\n  "private{KEY.title()}": "{REAL_B64}"\n}}\n'),
-        (CTX, f'{{\n  "issuer_{KEY}": "{REAL_B64}"\n}}\n'),
-        (CTX, f'{{\n  "seed_public_{KEY}": "{REAL_B64}"\n}}\n'),
-        (TRUST, f'{{\n  "{KEY}": "{base64.b64encode(PRIVATE_64).decode()}"\n}}\n'),
-        ("src/config.json", f'{{\n  "issuerKey": "{PUBLIC_KEY}"\n}}\n'),
-        ("src/config.json", f'{{\n  "issuerKey": "{PUBLIC_KEY_URL}"\n}}\n'),
-        ("src/config.json", f'{{\n  "holderKey": "{PUBLIC_KEY}"\n}}\n'),
-        ("src/config.json", f'{{\n  "holderKey": "{REAL_B64}"\n}}\n'),
-        ("src/client.py", f'cfg = {{"issuerKey": "{REAL_B64}"}}\n'),
-        ("src/config.json", f'{{\n  "verifying{KEY.title()}": "{B64URL_32}"\n}}\n'),
-        ("src/config.json", f'{{\n  "public{KEY.title()}": "{PRIVATE_64.hex()}"\n}}\n'),
-        ("src/config.json", f'{{\n  "public_{KEY}_seed": "{REAL_B64}"\n}}\n'),
-        ("src/client.py", f'signing_{KEY} = "{HEX_32}"\n'),
-        ("scripts/probe-test.py", f'OTHER_{KEY.upper()} = "{HEX_32}"\n'),
-        (STMT, f'{{\n  "credential": {{\n    "token": "{REAL_JWT}"\n  }}\n}}\n'),
-        ("src/client.py", f'cred = dict(token="{EMPTY_JWT}")\n'),
-        ("src/record.json", f'{{\n "sig": "{DNS_AID_SIG}"\n}}\n'),
-        ("src/client.py", 'api_key = "%s"\n' % ("ghp_" + "a1B2c3D4e5F6g7H8i9J0" * 2)),
-        (JWS_PATH, REAL_JWT + "\n"),
-        ("src/agreement.jws", AGREEMENT),
-        (PRINCIPAL, f'{{\n  "producerKey": "{REAL_B64}"\n}}\n'),
-        ("src/config.json", f'{{\n  "producerKey": "{PRODUCER_KEY}"\n}}\n'),
-        # The pin on this file's constant is one file and one value, never a pattern.
-        ("scripts/other-test.py", f'PRODUCER_KEY_HEX = "{PRODUCER_KEY_HEX}"\n'),
-        (THIS_FILE, f'PRODUCER_KEY_HEX = "{HEX_32}"\n'),
-        (THIS_FILE, f'SEED_KEY_HEX = "{PRODUCER_KEY_HEX}"\n'),
+    (CTX, f'{{\n  "issuerKey": "{base64.b64encode(PRIVATE_64).decode()}"\n}}\n'),
+    (CTX, f'{{\n  "public{KEY.title()}": "{PRIVATE_64.hex()}"\n}}\n'),
+    (CTX, f'{{\n  "issuerKey": "{REAL_B64[:-2]}B="\n}}\n'),
+    (CTX, f'{{\n  "issuerKey": "{REAL_B64URL[:-2]}B="\n}}\n'),
+    (CTX, f'{{\n  "private{KEY.title()}": "{REAL_B64}"\n}}\n'),
+    (CTX, f'{{\n  "issuer_{KEY}": "{REAL_B64}"\n}}\n'),
+    (CTX, f'{{\n  "seed_public_{KEY}": "{REAL_B64}"\n}}\n'),
+    (TRUST, f'{{\n  "{KEY}": "{base64.b64encode(PRIVATE_64).decode()}"\n}}\n'),
+    ("src/config.json", f'{{\n  "issuerKey": "{PUBLIC_KEY}"\n}}\n'),
+    ("src/config.json", f'{{\n  "issuerKey": "{PUBLIC_KEY_URL}"\n}}\n'),
+    ("src/config.json", f'{{\n  "holderKey": "{PUBLIC_KEY}"\n}}\n'),
+    ("src/config.json", f'{{\n  "holderKey": "{REAL_B64}"\n}}\n'),
+    ("src/client.py", f'cfg = {{"issuerKey": "{REAL_B64}"}}\n'),
+    ("src/config.json", f'{{\n  "verifying{KEY.title()}": "{B64URL_32}"\n}}\n'),
+    ("src/config.json", f'{{\n  "public{KEY.title()}": "{PRIVATE_64.hex()}"\n}}\n'),
+    ("src/config.json", f'{{\n  "public_{KEY}_seed": "{REAL_B64}"\n}}\n'),
+    ("src/client.py", f'signing_{KEY} = "{HEX_32}"\n'),
+    ("scripts/probe-test.py", f'OTHER_{KEY.upper()} = "{HEX_32}"\n'),
+    (STMT, f'{{\n  "credential": {{\n    "token": "{REAL_JWT}"\n  }}\n}}\n'),
+    ("src/client.py", f'cred = dict(token="{EMPTY_JWT}")\n'),
+    ("src/record.json", f'{{\n "sig": "{DNS_AID_SIG}"\n}}\n'),
+    ("src/client.py", 'api_key = "%s"\n' % ("ghp_" + "a1B2c3D4e5F6g7H8i9J0" * 2)),
+    (JWS_PATH, REAL_JWT + "\n"),
+    ("src/agreement.jws", AGREEMENT),
+    (PRINCIPAL, f'{{\n  "producerKey": "{REAL_B64}"\n}}\n'),
+    ("src/config.json", f'{{\n  "producerKey": "{PRODUCER_KEY}"\n}}\n'),
+    # The pin on this file's constant is one file and one value, never a pattern.
+    ("scripts/other-test.py", f'PRODUCER_KEY_HEX = "{PRODUCER_KEY_HEX}"\n'),
+    (THIS_FILE, f'PRODUCER_KEY_HEX = "{HEX_32}"\n'),
+    (THIS_FILE, f'SEED_KEY_HEX = "{PRODUCER_KEY_HEX}"\n'),
 ]
 
 
@@ -268,12 +273,18 @@ def _fired(work: Path, files: dict[str, str], config: str | None = None) -> set[
         target.write_text(text)
     git("add", ".")
     git("commit", "-q", "-m", "fixture")
-    done = subprocess.run(["bash", str(SCAN), "--repo", str(work), "--config", str(cfg)],
-                          capture_output=True, check=False)
+    done = subprocess.run(
+        ["bash", str(SCAN), "--repo", str(work), "--config", str(cfg)],
+        capture_output=True,
+        check=False,
+    )
     report = (done.stdout + done.stderr).decode()
-    assert done.returncode in (0, 1), f"the scan did not run (exit {done.returncode}): {report[-400:]}"
-    named = {line.split(":", 1)[1].strip() for line in report.splitlines()
-             if line.startswith("File:")}
+    assert done.returncode in (0, 1), (
+        f"the scan did not run (exit {done.returncode}): {report[-400:]}"
+    )
+    named = {
+        line.split(":", 1)[1].strip() for line in report.splitlines() if line.startswith("File:")
+    }
     assert (done.returncode == 1) == bool(named), f"exit {done.returncode} but files {named}"
     return named
 
@@ -297,9 +308,12 @@ def _realistic_spellings() -> dict[str, str]:
     std = base64.b64encode(raw).decode()
     url = base64.urlsafe_b64encode(raw).decode()
     return {
-        "std-padded": std, "std-unpadded": std.rstrip("="),
-        "url-padded": url, "url-unpadded": url.rstrip("="),
-        "hex-lower": raw.hex(), "hex-upper": raw.hex().upper(),
+        "std-padded": std,
+        "std-unpadded": std.rstrip("="),
+        "url-padded": url,
+        "url-unpadded": url.rstrip("="),
+        "hex-lower": raw.hex(),
+        "hex-upper": raw.hex().upper(),
     }
 
 
@@ -319,7 +333,9 @@ def test_a_realistic_key_fires_outside_fixtures_in_every_alphabet_and_case(tmp_p
     assert _fired(tmp_path / "scan", files) == set(files)
 
 
-def test_separator_and_quoting_variants_of_a_key_member_fire_outside_fixtures(tmp_path: Path) -> None:
+def test_separator_and_quoting_variants_of_a_key_member_fire_outside_fixtures(
+    tmp_path: Path,
+) -> None:
     value = REAL_B64
     shapes = {
         "spaces": ("src/a.json", f'{{\n  "issuerKey"  :   "{value}"\n}}\n'),
@@ -335,14 +351,20 @@ def test_separator_and_quoting_variants_of_a_key_member_fire_outside_fixtures(tm
     assert _fired(tmp_path / "scan", files) == set(files)
 
 
-def test_a_secret_beside_an_allowed_key_or_in_a_duplicate_member_still_fires(tmp_path: Path) -> None:
+def test_a_secret_beside_an_allowed_key_or_in_a_duplicate_member_still_fires(
+    tmp_path: Path,
+) -> None:
     secret = f'"private{KEY.title()}": "{REAL_B64URL}"'
     allowed = f'"issuerKey": "{PUBLIC_KEY}"'
     files = {
         "corpora/vectors-agent-card-receipt/cases/a/key-first.json": f"{{{allowed}, {secret}}}\n",
-        "corpora/vectors-agent-card-receipt/cases/a/secret-first.json": f"{{{secret}, {allowed}}}\n",
-        "corpora/vectors-delegation-chain/cases/a/duplicate.json":
-            f'{{\n  "holderKey": "{PUBLIC_KEY}",\n  "holderKey": "{base64.b64encode(PRIVATE_64).decode()}"\n}}\n',
+        "corpora/vectors-agent-card-receipt/cases/a/secret-first.json": (
+            f"{{{secret}, {allowed}}}\n"
+        ),
+        "corpora/vectors-delegation-chain/cases/a/duplicate.json": (
+            f'{{\n  "holderKey": "{PUBLIC_KEY}",\n'
+            f'  "holderKey": "{base64.b64encode(PRIVATE_64).decode()}"\n}}\n'
+        ),
     }
     assert _fired(tmp_path / "scan", files) == set(files)
     # The allowed key alone, on the same paths, passes: the finding above is the secret's.
@@ -366,8 +388,11 @@ def test_only_an_exactly_32_byte_canonical_value_passes_in_a_fixture(tmp_path: P
         "42-chars": canonical[:42],
         "45-chars": canonical[:43] + "==",
         "two-pads": canonical[:42] + "==",
-        **{f"final-{c}": canonical[:42] + c + "=" for c in alphabet
-           if c not in "AEIMQUYcgkosw048" and c not in "+/"},
+        **{
+            f"final-{c}": canonical[:42] + c + "="
+            for c in alphabet
+            if c not in "AEIMQUYcgkosw048" and c not in "+/"
+        },
     }
     files, passing = {}, {}
     for name in ("issuerKey", "holderKey"):
@@ -379,12 +404,17 @@ def test_only_an_exactly_32_byte_canonical_value_passes_in_a_fixture(tmp_path: P
     assert _fired(tmp_path / "good", passing) == set()
 
 
-def test_a_scan_that_cannot_run_is_exit_two_and_never_reads_as_clean_or_firing(tmp_path: Path) -> None:
+def test_a_scan_that_cannot_run_is_exit_two_and_never_reads_as_clean_or_firing(
+    tmp_path: Path,
+) -> None:
     work = tmp_path / "repo"
     work.mkdir()
     subprocess.run(["git", "-C", str(work), "init", "-q", "-b", "main"], check=True, env=GIT_ENV)
-    missing = subprocess.run(["bash", str(SCAN), "--repo", str(work), "--config",
-                              str(work / "absent.toml")], capture_output=True, check=False)
+    missing = subprocess.run(
+        ["bash", str(SCAN), "--repo", str(work), "--config", str(work / "absent.toml")],
+        capture_output=True,
+        check=False,
+    )
     assert missing.returncode == 2
     # A cached tarball that fails its pinned hash, with no route to download a good one.
     cache = tmp_path / "cache"
@@ -392,8 +422,9 @@ def test_a_scan_that_cannot_run_is_exit_two_and_never_reads_as_clean_or_firing(t
     (cache / "aev-gitleaks" / "8.30.1" / "gitleaks.tgz").write_bytes(b"not the pinned tarball")
     (work / ".gitleaks.toml").write_text((ROOT / ".gitleaks.toml").read_text())
     env = {**GIT_ENV, "XDG_CACHE_HOME": str(cache), "AEV_PYTHON": "false"}
-    tampered = subprocess.run(["bash", str(SCAN), "--repo", str(work)], capture_output=True,
-                              check=False, env=env)
+    tampered = subprocess.run(
+        ["bash", str(SCAN), "--repo", str(work)], capture_output=True, check=False, env=env
+    )
     assert tampered.returncode == 2
     # The helper every case reads refuses exit 2 in both directions.
     with pytest.raises(AssertionError, match="did not run"):
@@ -425,10 +456,12 @@ def test_every_still_fails_probe_fires_with_no_allowlist_at_all(tmp_path: Path) 
 # it may stay so. The table must equal the set of such entries: a new path-free entry fails here
 # until it is bounded or argued, and an entry bounded later must leave the table.
 UNBOUNDED_EXEMPT = {
-    "64-hex SHA-256 digests under a field whose name ends in digest or sha256, anywhere":
-        "the whole match is a digest-named member and exactly 64 lower-case hex characters",
-    "did:key identifiers (multibase public keys)":
-        "a did:key identifier is a public key by its method; no secret has that prefix",
+    "64-hex SHA-256 digests under a field whose name ends in digest or sha256, anywhere": (
+        "the whole match is a digest-named member and exactly 64 lower-case hex characters"
+    ),
+    "did:key identifiers (multibase public keys)": (
+        "a did:key identifier is a public key by its method; no secret has that prefix"
+    ),
     "Type annotation, not a value": "the match is a Python type name, which holds no value",
 }
 LITERAL = re.compile(r"^\^?(?:[^\\\[\](){}.*+?|^$]|\\[.+/\\-])+\$?$")
@@ -438,8 +471,11 @@ def _bounded(entry: dict) -> bool:
     if entry.get("paths") and (entry.get("condition") == "AND" or not entry.get("regexes")):
         return True
     regexes = entry.get("regexes", [])
-    return entry.get("regexTarget") == "secret" and bool(regexes) and all(
-        LITERAL.match(regex) for regex in regexes)
+    return (
+        entry.get("regexTarget") == "secret"
+        and bool(regexes)
+        and all(LITERAL.match(regex) for regex in regexes)
+    )
 
 
 def test_every_key_allowlist_entry_is_bounded_by_a_path_or_an_exact_value() -> None:
@@ -449,17 +485,22 @@ def test_every_key_allowlist_entry_is_bounded_by_a_path_or_an_exact_value() -> N
     unbounded = {entry["description"] for entry in entries if not _bounded(entry)}
     assert unbounded == set(UNBOUNDED_EXEMPT), (
         f"bound or argue: {sorted(unbounded - set(UNBOUNDED_EXEMPT))}; "
-        f"no longer unbounded: {sorted(set(UNBOUNDED_EXEMPT) - unbounded)}")
+        f"no longer unbounded: {sorted(set(UNBOUNDED_EXEMPT) - unbounded)}"
+    )
     assert all(len(reason) > 20 for reason in UNBOUNDED_EXEMPT.values())
 
 
 MEMBER = re.compile(r'"(issuerKey|holderKey)"\s*:\s*"([^"]*)"')
 FIXTURE_PATH = re.compile(r"(?:^|/)(?:testdata|fixtures?|corpora|vectors(?:-[a-z0-9-]+)?)/")
-CANONICAL_32 = re.compile(r"[0-9a-f]{64}|[0-9A-F]{64}|[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=?"
-                          r"|[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]=?")
+CANONICAL_32 = re.compile(
+    r"[0-9a-f]{64}|[0-9A-F]{64}|[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=?"
+    r"|[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]=?"
+)
 PINNED = {
-    ("corpora/vectors-revocation-list/cases/rl16-issuer-key-noncanonical-base64/list-01.json",
-     "31J9Yt30rIbYE7BUMeLJwD+WxLxznqGNkbouuyOQwwl="),
+    (
+        "corpora/vectors-revocation-list/cases/rl16-issuer-key-noncanonical-base64/list-01.json",
+        "31J9Yt30rIbYE7BUMeLJwD+WxLxznqGNkbouuyOQwwl=",
+    ),
     ("aee/testdata/revocation-list.json", "31J9Yt30rIbYE7BUMeLJwD+WxLxznqGNkbouuyOQwwl="),
 }
 
@@ -467,9 +508,23 @@ PINNED = {
 def test_every_issuer_and_holder_key_in_the_tree_is_a_bounded_fixture_or_a_pinned_vector(
     tmp_path: Path,
 ) -> None:
-    listed = subprocess.run(["git", "-C", str(ROOT), "grep", "-l", "-E", '"(issuerKey|holderKey)"',
-                             "--", ":!*.md", ":!scripts/secret-scan-allowlist-test.py"],
-                            capture_output=True, text=True, check=True).stdout.split()
+    listed = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(ROOT),
+            "grep",
+            "-l",
+            "-E",
+            '"(issuerKey|holderKey)"',
+            "--",
+            ":!*.md",
+            ":!scripts/secret-scan-allowlist-test.py",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
     assert listed, "no issuerKey or holderKey member in the tree: the census read nothing"
     files, outside, malformed = {}, [], {}
     for relpath in listed:
@@ -481,10 +536,13 @@ def test_every_issuer_and_holder_key_in_the_tree_is_a_bounded_fixture_or_a_pinne
             if not FIXTURE_PATH.search(relpath):
                 outside.append(f"{relpath}: {name} outside a fixture path")
             elif not CANONICAL_32.fullmatch(value):
-                malformed[f"{relpath.rsplit('.', 1)[0]}-{len(malformed)}.json"] = _member(name, value)
+                malformed[f"{relpath.rsplit('.', 1)[0]}-{len(malformed)}.json"] = _member(
+                    name, value
+                )
     assert outside == []
-    # A deliberately malformed value that is neither 32 canonical bytes nor pinned (a 31-byte
-    # key, a key with a line break) is one gitleaks never reports: it needs no allowlist at all.
+    # A deliberately malformed value that is neither a full-size canonical key nor pinned (a
+    # key one byte short, a key with a line break) is one gitleaks never reports: it needs no
+    # allowlist at all.
     bare = _no_allowlists((ROOT / ".gitleaks.toml").read_text())
     assert _fired(tmp_path / "malformed", malformed, config=bare) == set() if malformed else True
     # And the config agrees: every such file, at its own path, scans clean.
