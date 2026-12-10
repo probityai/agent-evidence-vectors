@@ -183,6 +183,7 @@ RECOMPUTERS: dict[str, Callable[[Path, dict[str, Any]], str]] = {
     "vectors-status-receipt-binding": _recompute_from_generator,
     "vectors-delegation-chain": _recompute_from_generator,
     "vectors-authority-at-dispatch": _recompute_from_generator,
+    "vectors-card-mandate": _recompute_from_generator,
     "vectors-approval-binding": _recompute_from_generator,
     "vectors-dispatch-fence": _recompute_from_generator,
     "vectors-dns-aid-sig-v01": _recompute_from_generator,

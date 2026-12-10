@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/probityai/agent-evidence-vectors/internal/treecopy"
 )
 
 const rcCorpusDir = "../corpora/vectors-refund-connected"
@@ -20,24 +22,7 @@ const rcCorpusDir = "../corpora/vectors-refund-connected"
 func rcCopyCorpus(t *testing.T) string {
 	t.Helper()
 	dst := t.TempDir()
-	err := filepath.WalkDir(rcCorpusDir, func(path string, d os.DirEntry, walkErr error) error {
-		if walkErr != nil {
-			return walkErr
-		}
-		rel, err := filepath.Rel(rcCorpusDir, path)
-		if err != nil {
-			return err
-		}
-		if d.IsDir() {
-			return os.MkdirAll(filepath.Join(dst, rel), 0o750)
-		}
-		body, err := os.ReadFile(path) // #nosec G304,G122 -- the corpus under test
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(filepath.Join(dst, rel), body, 0o600)
-	})
-	if err != nil {
+	if err := treecopy.Copy(rcCorpusDir, dst); err != nil {
 		t.Fatal(err)
 	}
 	return dst

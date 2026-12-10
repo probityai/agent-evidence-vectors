@@ -148,6 +148,7 @@ from agent_evidence_vectors import (
     badgevc,
     budgetlineage,
     capabilityrequirement,
+    cardmandate,
     cardreceipt,
     catalogtrust,
     cborreceiptchain,
@@ -3984,6 +3985,7 @@ def _run_non_reference_suite(
         actormarker.SUITE,
         credreach.SUITE,
         cborreceiptchain.SUITE,
+        cardmandate.SUITE,
         *cardreceipt.SUITES,
         agentidentity.SUITE,
         catalogtrust.SUITE,
@@ -4063,6 +4065,7 @@ def _run_non_reference_suite(
         actormarker.SUITE: actormarker.run,
         credreach.SUITE: credreach.run,
         cborreceiptchain.SUITE: cborreceiptchain.run,
+        cardmandate.SUITE: cardmandate.run,
         **{suite: cardreceipt.runner(suite) for suite in cardreceipt.SUITES},
         agentidentity.SUITE: agentidentity.run,
         catalogtrust.SUITE: catalogtrust.runner(catalogtrust.SUITE),
@@ -4245,8 +4248,34 @@ def run_suite(args: argparse.Namespace) -> int:
     )
     args.report_written = report_path
     shown = getattr(args, "report_shown", None) or report_path
-    _run_print_table(report, rows_out, suite_notes, rail_note, shown, report_base)
-    return _run_exit_status(failures, executed)
+    status = _run_exit_status(failures, executed)
+    _run_print_summary(report, rows_out, suite_notes, rail_note, shown, report_base)
+    return status
+
+
+def _run_print_summary(
+    report: dict[str, Any],
+    rows_out: list[dict[str, Any]],
+    suite_notes: list[str],
+    rail_note: str,
+    report_path: str,
+    report_base: str,
+) -> None:
+    """Print the summary table, and report on stderr a console that cannot take it.
+
+    The verdict and the report are decided before this runs. Printing the summary
+    is presentation, so a console that cannot take it (a closed pipe, a code page
+    that cannot encode a character, a report path on another drive) must not turn
+    a clean replay into exit 1.
+    """
+    try:
+        _run_print_table(report, rows_out, suite_notes, rail_note, report_path, report_base)
+    except (OSError, UnicodeError, ValueError) as exc:
+        _say_stderr(
+            "agent-evidence-vectors: the summary table could not be printed "
+            f"({type(exc).__name__}: {exc}); the report was written and the exit "
+            "status is the replay's"
+        )
 
 
 def _run_exit_status(failures: int, executed: int | None) -> int:
@@ -5894,8 +5923,37 @@ def shown_path(path: str, base: str) -> str:
     in the working directory is a chain of `..` from there, so a path that
     would leave the base is printed as given.
     """
-    rel = os.path.relpath(path, base)
+    try:
+        rel = os.path.relpath(path, base)
+    except ValueError:
+        # Windows: a path and its base on different drives have no relative form.
+        return path
     return path if rel.startswith(os.pardir) else rel
+
+
+def _say_stderr(message: str) -> None:
+    """Write one line to stderr, and drop it when stderr cannot take it."""
+    try:
+        print(message, file=sys.stderr)
+    except (OSError, UnicodeError, ValueError):
+        pass
+
+
+def tolerate_unencodable_output() -> None:
+    """Make stdout and stderr escape a character their encoding lacks instead of raising.
+
+    A Windows console on a legacy code page (gbk, cp1252) cannot encode every
+    character a vector's reason or path may hold. A stream that cannot be
+    reconfigured keeps its own behaviour.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(errors="backslashreplace")
+        except (OSError, ValueError):
+            continue
 
 
 def installed_layout() -> bool:
@@ -5994,6 +6052,7 @@ def print_corpora(form: str) -> int:
 
 
 def main() -> int:
+    tolerate_unencodable_output()
     if len(sys.argv) > 1 and sys.argv[1] == "produced":
         # Producer mode: check the records a project emits with the pinned reader
         # for their class, rather than replaying a corpus against a verifier.
