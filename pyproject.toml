@@ -738,6 +738,13 @@ pythonVersion = "3.13"
 # own directory. The self-reported-record corpus therefore gets its own
 # execution root, so its `from canonical import jcs` resolves to the module
 # beside it -- the one Python itself imports when the script runs.
+# The appendix tests import `matrix`, which is both a directory beside them and
+# the module matrix.py inside it. At run time the test puts that directory first
+# on sys.path, so the module wins; without this the checker picks the directory.
+[[tool.pyright.executionEnvironments]]
+root = "interop/w3c-v01-appendix/tests"
+extraPaths = ["interop/w3c-v01-appendix", "interop/w3c-v01-appendix/matrix"]
+
 [[tool.pyright.executionEnvironments]]
 root = "vectors-poc-evidence"
 extraPaths = ["vectors-poc-evidence/package", "vectors-poc-evidence/build/spec-93d0e28/impl", "vectors-poc-evidence/build/spec-93d0e28/schema"]
