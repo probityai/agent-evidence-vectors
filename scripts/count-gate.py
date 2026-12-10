@@ -1128,6 +1128,54 @@ def scitt_cose_counts() -> dict[str, int]:
     return {"total": len(entries), **tally}
 
 
+X402_IDENTITY = "corpora/vectors-x402-identity-wg-use-cases"
+
+
+def x402_identity_counts() -> dict[str, int]:
+    """The x402 identity use-case corpus counts, tallied from its entries' expected
+    decisions and checked against the counts object its manifest declares."""
+    payload = json.loads(read_source(f"{X402_IDENTITY}/MANIFEST.json"))
+    entries = payload["vectors"]
+    tally = {kind: 0 for kind in ("accepted", "rejected", "indeterminate")}
+    for position, entry in enumerate(entries, start=1):
+        expected = entry.get("expected") if isinstance(entry, dict) else None
+        decision = expected.get("decision") if isinstance(expected, dict) else None
+        if not isinstance(decision, str) or decision not in tally:
+            raise SystemExit(
+                f"FAIL: {X402_IDENTITY}/MANIFEST.json member {position} has unsupported "
+                f"decision {decision!r}; every member must be accepted, rejected or "
+                "indeterminate before its count can be claimed."
+            )
+        tally[decision] += 1
+    declared = payload.get("counts", {})
+    if not isinstance(declared, dict) or any(
+        isinstance(declared.get(kind), bool) or declared.get(kind) != tally[kind]
+        for kind in tally
+    ):
+        raise SystemExit(
+            f"FAIL: {X402_IDENTITY}/MANIFEST.json declares {declared} and carries {tally}. "
+            "The counts this gate claims for that corpus descend from this field, so it "
+            "may not disagree with the entries it counts."
+        )
+    return {"total": len(entries), **tally}
+
+
+def x402_identity_claims() -> tuple[Claim, ...]:
+    """The four figures of the change log's sentence on the corpus's members."""
+    counts = x402_identity_counts()
+    changes = f"{X402_IDENTITY}/CHANGES.md"
+    return (
+        Claim(changes, "the x402 identity corpus size", "Its ", " members are",
+              str(counts["total"])),
+        Claim(changes, "the x402 identity accepted members", " members are ", " accepted, ",
+              str(counts["accepted"])),
+        Claim(changes, "the x402 identity rejected members", " accepted, ", " rejected and",
+              str(counts["rejected"])),
+        Claim(changes, "the x402 identity indeterminate members", " rejected and ",
+              "\n  indeterminate", str(counts["indeterminate"])),
+    )
+
+
 def declared_claims(src: Sources) -> tuple[Claim, ...]:
     """The claim sites written out one at a time, each against its own sentence."""
     gemara = json.loads(read_source("interop/gemara-method-link/MANIFEST.json"))
@@ -1198,6 +1246,9 @@ def declared_claims(src: Sources) -> tuple[Claim, ...]:
             " members, ",
             str(scitt["total"]),
         ),
+        # The x402 identity use-case corpus states its size and split in its change
+        # log; each figure is claimed against a tally of its manifest's entries.
+        *x402_identity_claims(),
         Claim(
             "profiles/scitt-cose.md",
             "the SCITT/COSE accept count the profile states",

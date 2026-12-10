@@ -643,6 +643,7 @@
         "corpusreaders/w3cjcs.go",
         "corpusreaders/w3creport.go",
         "corpusreaders/x402binding.go",
+        "corpusreaders/x402identityusecases.go",
         "corpusreaders/x402join.go",
         "internal/identifiers/identifiers.go",
         "observedeffect/ijson.go",
@@ -651,7 +652,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "1ef278065f895e02e57312aa166ff45c6c50ee4ece1e19eaa829043d1aab64b7"
+      "sha256": "bb4e298f9ca9e72c2a78d3326da22112f7f94d4924a96e7d66c9b1d3397d5343"
     },
     "runtime": {
       "name": "go",
@@ -805,6 +806,7 @@
       "corpusreaders/w3cjcs.go",
       "corpusreaders/w3creport.go",
       "corpusreaders/x402binding.go",
+      "corpusreaders/x402identityusecases.go",
       "corpusreaders/x402join.go",
       "internal/identifiers/identifiers.go",
       "observedeffect/ijson.go",

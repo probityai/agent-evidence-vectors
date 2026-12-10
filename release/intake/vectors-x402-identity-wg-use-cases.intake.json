@@ -1,0 +1,1505 @@
+{
+  "aggregate": {
+    "counts": {
+      "accepted": 4,
+      "indeterminate": 8,
+      "rejected": 17
+    },
+    "line": "verdict: every member behaves as MANIFEST.json declares",
+    "total": 29
+  },
+  "anchor": {
+    "kind": "digest-list-line",
+    "manifest": "vectors-x402-identity-wg-use-cases/MANIFEST.json",
+    "reference": {
+      "path": "release/CORPUS-DIGESTS.txt",
+      "uri": "https://github.com/probityai/agent-evidence-vectors/blob/main/release/CORPUS-DIGESTS.txt"
+    },
+    "routine": "corpus_digest in corpora/vectors-x402-identity-wg-use-cases/gen_vectors.py",
+    "routine-file": "corpora/vectors-x402-identity-wg-use-cases/gen_vectors.py",
+    "serialization": "corpus-routine",
+    "sha256": "8b02bd57ace9f11cbf02e84f7a8d3addd9abb4e2429bc884de8fac4c7293a7e4",
+    "verdicts": {
+      "availability-failure": "inconclusive",
+      "integrity-failure": "fail"
+    }
+  },
+  "artifacts": [
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "swapped-in": "d3b13f5d69220b567812ae305cbd9e6d693e733748c7acd8e8231be95c543156",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-x402-identity-wg-use-cases/CHANGES.md",
+      "serialization": "bytes",
+      "sha256": "cc0c6bf4ade8f001381eb86f67d96bcb2090b821a374d9e406726f9a013bde91"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "swapped-in": "c89df9ddffa5e9a2fffa9a419723692a14bb1ad593ffbc9180eb7fd6710b1cd2",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-x402-identity-wg-use-cases/INDEX.md",
+      "serialization": "bytes",
+      "sha256": "d117184cb0041aeacfeded45fa1aa2cf764b1f1f2717787023f92c9f30b8d580"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "swapped-in": "324d43e88271e8caf59d45f8bc75835d289594a735b561af6597dfbb4e463bdd",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-x402-identity-wg-use-cases/README.md",
+      "serialization": "bytes",
+      "sha256": "49e077f1acebc071f8087a3a91676de2686721a5f49e51150c1cbd2b8faf88aa"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "swapped-in": "ab7752248608d40429575e67b8ce0bc36b884e38d28eb0f8398258ceada0ca9c",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-x402-identity-wg-use-cases/check_vectors.py",
+      "serialization": "bytes",
+      "sha256": "4bb20a21a1fcfc4f3eccd60816eebdb331c3c9c95a6945a0d0ba9861002ea766"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "swapped-in": "252e4623c231e699f40c9de2aef4dce1f789d711dcf8ac141e3f74a3d6e118d8",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-x402-identity-wg-use-cases/gen_vectors.py",
+      "serialization": "bytes",
+      "sha256": "615ffd2d0a0ccdaac82cb5fda31bfd4cf5099812659e057a6ac5997abc241815"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "swapped-in": "05d7fc83358506edb3e299184abd1f460b8a1d1157ee8e09355a314391f8561b",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-x402-identity-wg-use-cases/mutation_check.py",
+      "serialization": "bytes",
+      "sha256": "ef9dfc0f3635d702537ce1fb1010ab2ff91e184e53bac9359622552e68f92569"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "swapped-in": "ac7bd0cad5f156690bbd71e848caad4f9bb37e78c9b35c4c5e4e76ef1b931b31",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-x402-identity-wg-use-cases/perturbations.py",
+      "serialization": "bytes",
+      "sha256": "4500df9376af2d2dc01060dfc751fab96975af0b1ed8a18f55299e53b1cdff22"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "swapped-in": "e6bb897b086ab166ff6578ac55222d2d07635082b4ae42ea957e55b3caef1d0d",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-x402-identity-wg-use-cases/tests/perturbations.json",
+      "serialization": "bytes",
+      "sha256": "8e6321850b8bbbf9c2082a7e8de0a72ce8610f1714807dbb9ca3192bb7114a0b"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+        },
+        "swapped-in": "89f59a084f9102e433897cab1036dd376dbeeffe9199c4cfb1860cadebdff02c",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-x402-identity-wg-use-cases/tests/test_corpus.py",
+      "serialization": "bytes",
+      "sha256": "3b07049421de1a3fde16d280d43e485a7649bb6479a240a30a0951af3aaec392"
+    }
+  ],
+  "boundary": {
+    "complete": true,
+    "member-locations": [
+      {
+        "dir": "cases",
+        "recursive": true,
+        "suffix": ""
+      }
+    ],
+    "root": "corpora/vectors-x402-identity-wg-use-cases"
+  },
+  "byte-identity": {
+    "pins": 57,
+    "serialization": "bytes"
+  },
+  "canonicalization": {
+    "encoding": "jcs-sha256"
+  },
+  "checker": {
+    "commands": [
+      "go build -o aee-verify ./cmd/aee-verify",
+      "aee-verify -json corpora/vectors-x402-identity-wg-use-cases",
+      "aee-verify -json corpora/vectors-x402-identity-wg-use-cases",
+      "aee-verify corpora/vectors-x402-identity-wg-use-cases"
+    ],
+    "dependencies": [
+      {
+        "path": "go.mod",
+        "serialization": "bytes",
+        "sha256": "bdaced9786d1897a3423a12ea42b0a348eb81d75be40c67321e9f6cf8c701365"
+      },
+      {
+        "path": "go.work",
+        "serialization": "bytes",
+        "sha256": "bba3245567badf24ef1d4e89bfbd02355dbe5786ab709b4299e2c006db2b9093"
+      }
+    ],
+    "helpers": [],
+    "name": "aee-verify",
+    "relationship": "same-implementation",
+    "revision": {
+      "kind": "source-listing",
+      "paths": [
+        "aee/admission.go",
+        "aee/carried_base64.go",
+        "aee/codes.go",
+        "aee/commitments.go",
+        "aee/jcs.go",
+        "aee/merkle.go",
+        "aee/pae.go",
+        "aee/recompute.go",
+        "aee/revocationlist.go",
+        "aee/runbinding.go",
+        "aee/statement.go",
+        "aee/tier.go",
+        "aee/types.go",
+        "aee/validity.go",
+        "aee/verify.go",
+        "cmd/aee-verify/corpus.go",
+        "cmd/aee-verify/main.go",
+        "corpusreaders/a2ajcs.go",
+        "corpusreaders/aci.go",
+        "corpusreaders/acscore.go",
+        "corpusreaders/actormarker.go",
+        "corpusreaders/admission.go",
+        "corpusreaders/aeecorpus.go",
+        "corpusreaders/agentaction.go",
+        "corpusreaders/agentaction_chain.go",
+        "corpusreaders/agentdecision.go",
+        "corpusreaders/agenticprocess.go",
+        "corpusreaders/agentidentity.go",
+        "corpusreaders/agentregistrationclassification.go",
+        "corpusreaders/agentrequestproof.go",
+        "corpusreaders/aggregateaccounting.go",
+        "corpusreaders/aigeneration.go",
+        "corpusreaders/anchoredchain.go",
+        "corpusreaders/anchorstream.go",
+        "corpusreaders/approvalbinding.go",
+        "corpusreaders/artifactbinding.go",
+        "corpusreaders/assertiongrade.go",
+        "corpusreaders/auditrecord.go",
+        "corpusreaders/auditrecord_consumption.go",
+        "corpusreaders/auditrecord_datasubject.go",
+        "corpusreaders/auditrecord_dating.go",
+        "corpusreaders/auditrecord_principal.go",
+        "corpusreaders/auditrecord_sequence.go",
+        "corpusreaders/authoritydispatch.go",
+        "corpusreaders/authorityepoch.go",
+        "corpusreaders/aveidresolution.go",
+        "corpusreaders/badgevc.go",
+        "corpusreaders/budgetlineage.go",
+        "corpusreaders/canonical_base64.go",
+        "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardmandate.go",
+        "corpusreaders/cardreceipt.go",
+        "corpusreaders/caseverdict.go",
+        "corpusreaders/catalogtrust.go",
+        "corpusreaders/cborreceiptchain.go",
+        "corpusreaders/changeadmission.go",
+        "corpusreaders/chunkedexport.go",
+        "corpusreaders/common.go",
+        "corpusreaders/completionconfirmation.go",
+        "corpusreaders/connectorscope.go",
+        "corpusreaders/containmentjournal.go",
+        "corpusreaders/contextdiscovery.go",
+        "corpusreaders/controldecision.go",
+        "corpusreaders/convertedargs.go",
+        "corpusreaders/credreach.go",
+        "corpusreaders/decisionclient.go",
+        "corpusreaders/decisionrecord.go",
+        "corpusreaders/decisionrecord_binding.go",
+        "corpusreaders/decisionrecord_json.go",
+        "corpusreaders/decisionrecord_read.go",
+        "corpusreaders/delegationchain.go",
+        "corpusreaders/delegationlifecycle.go",
+        "corpusreaders/delegatorright.go",
+        "corpusreaders/dispatchfence.go",
+        "corpusreaders/dnsaid.go",
+        "corpusreaders/doneargv.go",
+        "corpusreaders/donechecks.go",
+        "corpusreaders/donerecords.go",
+        "corpusreaders/donerun.go",
+        "corpusreaders/ed25519key.go",
+        "corpusreaders/emptyinterval.go",
+        "corpusreaders/evidencecell.go",
+        "corpusreaders/evidencestate.go",
+        "corpusreaders/evmsig.go",
+        "corpusreaders/executionbilling.go",
+        "corpusreaders/gradefloor.go",
+        "corpusreaders/htxcases.go",
+        "corpusreaders/identitybinding.go",
+        "corpusreaders/ietfagentrecord.go",
+        "corpusreaders/keydirectory.go",
+        "corpusreaders/keyrevocation.go",
+        "corpusreaders/lifecyclebinding.go",
+        "corpusreaders/mcpauthz.go",
+        "corpusreaders/mcpowasp.go",
+        "corpusreaders/mcprecord.go",
+        "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/modelpreservation.go",
+        "corpusreaders/monitorcoverage.go",
+        "corpusreaders/oasfrecord.go",
+        "corpusreaders/observedeffect.go",
+        "corpusreaders/ocsfdecision.go",
+        "corpusreaders/ocsfjson.go",
+        "corpusreaders/ocsfrecord.go",
+        "corpusreaders/ocsfstream.go",
+        "corpusreaders/openweight.go",
+        "corpusreaders/ownerchecks.go",
+        "corpusreaders/paymentmandate.go",
+        "corpusreaders/physicalcompletion.go",
+        "corpusreaders/principalaction.go",
+        "corpusreaders/principalbinding.go",
+        "corpusreaders/printwitness.go",
+        "corpusreaders/propagationstep.go",
+        "corpusreaders/pyjson.go",
+        "corpusreaders/readin_other.go",
+        "corpusreaders/readin_unix.go",
+        "corpusreaders/receiptchainend.go",
+        "corpusreaders/receiptsignature.go",
+        "corpusreaders/recorded.go",
+        "corpusreaders/refundconnected.go",
+        "corpusreaders/refundconnected_aps.go",
+        "corpusreaders/refundconnected_run.go",
+        "corpusreaders/refundconnected_steps.go",
+        "corpusreaders/refundconnected_trust.go",
+        "corpusreaders/refundconnected_value.go",
+        "corpusreaders/refusalreason.go",
+        "corpusreaders/registry.go",
+        "corpusreaders/responsibilityescalation.go",
+        "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationfence.go",
+        "corpusreaders/revocationlist.go",
+        "corpusreaders/rsadigestinfo.go",
+        "corpusreaders/rulecorpus.go",
+        "corpusreaders/runmetrics.go",
+        "corpusreaders/scittcose.go",
+        "corpusreaders/selfreported.go",
+        "corpusreaders/signaturecoverage.go",
+        "corpusreaders/sourcecoverage.go",
+        "corpusreaders/statusreceipt.go",
+        "corpusreaders/strictjson.go",
+        "corpusreaders/telemetryevidence.go",
+        "corpusreaders/traceanchor.go",
+        "corpusreaders/uncertaineffect.go",
+        "corpusreaders/verdictlines.go",
+        "corpusreaders/w3cintake.go",
+        "corpusreaders/w3cjcs.go",
+        "corpusreaders/w3creport.go",
+        "corpusreaders/x402binding.go",
+        "corpusreaders/x402identityusecases.go",
+        "corpusreaders/x402join.go",
+        "internal/identifiers/identifiers.go",
+        "observedeffect/ijson.go",
+        "observedeffect/rules.go",
+        "observedeffect/verify.go",
+        "go.mod"
+      ],
+      "serialization": "sha256-listing-v1",
+      "sha256": "bb4e298f9ca9e72c2a78d3326da22112f7f94d4924a96e7d66c9b1d3397d5343"
+    },
+    "runtime": {
+      "name": "go",
+      "version": "1.26"
+    },
+    "shared-verification-code": [
+      "aee/admission.go",
+      "aee/carried_base64.go",
+      "aee/codes.go",
+      "aee/commitments.go",
+      "aee/jcs.go",
+      "aee/merkle.go",
+      "aee/pae.go",
+      "aee/recompute.go",
+      "aee/revocationlist.go",
+      "aee/runbinding.go",
+      "aee/statement.go",
+      "aee/tier.go",
+      "aee/types.go",
+      "aee/validity.go",
+      "aee/verify.go",
+      "cmd/aee-verify/corpus.go",
+      "cmd/aee-verify/main.go",
+      "corpusreaders/a2ajcs.go",
+      "corpusreaders/aci.go",
+      "corpusreaders/acscore.go",
+      "corpusreaders/actormarker.go",
+      "corpusreaders/admission.go",
+      "corpusreaders/aeecorpus.go",
+      "corpusreaders/agentaction.go",
+      "corpusreaders/agentaction_chain.go",
+      "corpusreaders/agentdecision.go",
+      "corpusreaders/agenticprocess.go",
+      "corpusreaders/agentidentity.go",
+      "corpusreaders/agentregistrationclassification.go",
+      "corpusreaders/agentrequestproof.go",
+      "corpusreaders/aggregateaccounting.go",
+      "corpusreaders/aigeneration.go",
+      "corpusreaders/anchoredchain.go",
+      "corpusreaders/anchorstream.go",
+      "corpusreaders/approvalbinding.go",
+      "corpusreaders/artifactbinding.go",
+      "corpusreaders/assertiongrade.go",
+      "corpusreaders/auditrecord.go",
+      "corpusreaders/auditrecord_consumption.go",
+      "corpusreaders/auditrecord_datasubject.go",
+      "corpusreaders/auditrecord_dating.go",
+      "corpusreaders/auditrecord_principal.go",
+      "corpusreaders/auditrecord_sequence.go",
+      "corpusreaders/authoritydispatch.go",
+      "corpusreaders/authorityepoch.go",
+      "corpusreaders/aveidresolution.go",
+      "corpusreaders/badgevc.go",
+      "corpusreaders/budgetlineage.go",
+      "corpusreaders/canonical_base64.go",
+      "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardmandate.go",
+      "corpusreaders/cardreceipt.go",
+      "corpusreaders/caseverdict.go",
+      "corpusreaders/catalogtrust.go",
+      "corpusreaders/cborreceiptchain.go",
+      "corpusreaders/changeadmission.go",
+      "corpusreaders/chunkedexport.go",
+      "corpusreaders/common.go",
+      "corpusreaders/completionconfirmation.go",
+      "corpusreaders/connectorscope.go",
+      "corpusreaders/containmentjournal.go",
+      "corpusreaders/contextdiscovery.go",
+      "corpusreaders/controldecision.go",
+      "corpusreaders/convertedargs.go",
+      "corpusreaders/credreach.go",
+      "corpusreaders/decisionclient.go",
+      "corpusreaders/decisionrecord.go",
+      "corpusreaders/decisionrecord_binding.go",
+      "corpusreaders/decisionrecord_json.go",
+      "corpusreaders/decisionrecord_read.go",
+      "corpusreaders/delegationchain.go",
+      "corpusreaders/delegationlifecycle.go",
+      "corpusreaders/delegatorright.go",
+      "corpusreaders/dispatchfence.go",
+      "corpusreaders/dnsaid.go",
+      "corpusreaders/doneargv.go",
+      "corpusreaders/donechecks.go",
+      "corpusreaders/donerecords.go",
+      "corpusreaders/donerun.go",
+      "corpusreaders/ed25519key.go",
+      "corpusreaders/emptyinterval.go",
+      "corpusreaders/evidencecell.go",
+      "corpusreaders/evidencestate.go",
+      "corpusreaders/evmsig.go",
+      "corpusreaders/executionbilling.go",
+      "corpusreaders/gradefloor.go",
+      "corpusreaders/htxcases.go",
+      "corpusreaders/identitybinding.go",
+      "corpusreaders/ietfagentrecord.go",
+      "corpusreaders/keydirectory.go",
+      "corpusreaders/keyrevocation.go",
+      "corpusreaders/lifecyclebinding.go",
+      "corpusreaders/mcpauthz.go",
+      "corpusreaders/mcpowasp.go",
+      "corpusreaders/mcprecord.go",
+      "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/modelpreservation.go",
+      "corpusreaders/monitorcoverage.go",
+      "corpusreaders/oasfrecord.go",
+      "corpusreaders/observedeffect.go",
+      "corpusreaders/ocsfdecision.go",
+      "corpusreaders/ocsfjson.go",
+      "corpusreaders/ocsfrecord.go",
+      "corpusreaders/ocsfstream.go",
+      "corpusreaders/openweight.go",
+      "corpusreaders/ownerchecks.go",
+      "corpusreaders/paymentmandate.go",
+      "corpusreaders/physicalcompletion.go",
+      "corpusreaders/principalaction.go",
+      "corpusreaders/principalbinding.go",
+      "corpusreaders/printwitness.go",
+      "corpusreaders/propagationstep.go",
+      "corpusreaders/pyjson.go",
+      "corpusreaders/readin_other.go",
+      "corpusreaders/readin_unix.go",
+      "corpusreaders/receiptchainend.go",
+      "corpusreaders/receiptsignature.go",
+      "corpusreaders/recorded.go",
+      "corpusreaders/refundconnected.go",
+      "corpusreaders/refundconnected_aps.go",
+      "corpusreaders/refundconnected_run.go",
+      "corpusreaders/refundconnected_steps.go",
+      "corpusreaders/refundconnected_trust.go",
+      "corpusreaders/refundconnected_value.go",
+      "corpusreaders/refusalreason.go",
+      "corpusreaders/registry.go",
+      "corpusreaders/responsibilityescalation.go",
+      "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationfence.go",
+      "corpusreaders/revocationlist.go",
+      "corpusreaders/rsadigestinfo.go",
+      "corpusreaders/rulecorpus.go",
+      "corpusreaders/runmetrics.go",
+      "corpusreaders/scittcose.go",
+      "corpusreaders/selfreported.go",
+      "corpusreaders/signaturecoverage.go",
+      "corpusreaders/sourcecoverage.go",
+      "corpusreaders/statusreceipt.go",
+      "corpusreaders/strictjson.go",
+      "corpusreaders/telemetryevidence.go",
+      "corpusreaders/traceanchor.go",
+      "corpusreaders/uncertaineffect.go",
+      "corpusreaders/verdictlines.go",
+      "corpusreaders/w3cintake.go",
+      "corpusreaders/w3cjcs.go",
+      "corpusreaders/w3creport.go",
+      "corpusreaders/x402binding.go",
+      "corpusreaders/x402identityusecases.go",
+      "corpusreaders/x402join.go",
+      "internal/identifiers/identifiers.go",
+      "observedeffect/ijson.go",
+      "observedeffect/rules.go",
+      "observedeffect/verify.go",
+      "go.mod"
+    ]
+  },
+  "checks": [
+    {
+      "check": "pair-one-attestation",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-jti-differs",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-verifying-key-differs",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-record-edited",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-revocation-checked-after-action",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "pair-revocation-state-absent",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-authority-holds-at-transaction",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-grant-revoked-before-transaction",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-status-read-at-dispute",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-link-verified-at-dispute",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-authorizer-left-before",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-chain-names-no-business",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-grant-expired-before-transaction",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-status-evidence-stale",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-agent-scope-exceeds-person",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-bytes-differ-from-approval",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-signing-key-expired-before-signing",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-employment-record-absent",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-key-history-absent",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "order-link-verification-absent",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "demonstration-independent-and-complete",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "demonstration-order-only-stated",
+      "native": {
+        "reasons": [],
+        "verdict": "accepted"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "demonstration-completeness-by-counterparty",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "demonstration-binding-unmarked",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "demonstration-state-read-after-transaction",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "demonstration-claim-time-absent",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "demonstration-issuer-signed-only",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "demonstration-completeness-uncommitted",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "demonstration-legal-identity-key-only",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    }
+  ],
+  "corpus-digest": {
+    "serialization": "sha256-listing-v1",
+    "sha256": "214976a1eb08115f7e9d94441e3319e29c1996b9eeb14c8f48d407b15ae5350f"
+  },
+  "exit-code": 0,
+  "exit-rule": "zero-iff-every-check-passes",
+  "exposure": "visible",
+  "faults": [],
+  "format": "public-agent-conformance/intake-record/v2",
+  "manifest": {
+    "closed": true,
+    "ids": [
+      "pair-one-attestation",
+      "pair-jti-differs",
+      "pair-verifying-key-differs",
+      "pair-record-edited",
+      "pair-revocation-checked-after-action",
+      "pair-revocation-state-absent",
+      "order-authority-holds-at-transaction",
+      "order-grant-revoked-before-transaction",
+      "order-status-read-at-dispute",
+      "order-link-verified-at-dispute",
+      "order-authorizer-left-before",
+      "order-chain-names-no-business",
+      "order-grant-expired-before-transaction",
+      "order-status-evidence-stale",
+      "order-agent-scope-exceeds-person",
+      "order-bytes-differ-from-approval",
+      "order-signing-key-expired-before-signing",
+      "order-employment-record-absent",
+      "order-key-history-absent",
+      "order-link-verification-absent",
+      "demonstration-independent-and-complete",
+      "demonstration-order-only-stated",
+      "demonstration-completeness-by-counterparty",
+      "demonstration-binding-unmarked",
+      "demonstration-state-read-after-transaction",
+      "demonstration-claim-time-absent",
+      "demonstration-issuer-signed-only",
+      "demonstration-completeness-uncommitted",
+      "demonstration-legal-identity-key-only"
+    ],
+    "path": "corpora/vectors-x402-identity-wg-use-cases/MANIFEST.json",
+    "sha256": "0ae23e59390e81272c47bdf4746d88f713af5b21c50c5bb0863a716a05143035"
+  },
+  "members": [
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/pair-one-attestation/case.json",
+          "sha256": "9323734e4a8232a53e9a31f4c7c48f78bc2e0ded6b64a1335ce6d95c1b4a3f90"
+        }
+      ],
+      "id": "pair-one-attestation"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/pair-jti-differs/case.json",
+          "sha256": "6f9fc6e7df09d643aaf05f569e3c7b5584bf477fbd7214bc74631f0a1b169b6f"
+        }
+      ],
+      "id": "pair-jti-differs"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/pair-verifying-key-differs/case.json",
+          "sha256": "908a167f608ffafca47db0e3271a6e8547d931fc84c0cd2def05335ed53c5be9"
+        }
+      ],
+      "id": "pair-verifying-key-differs"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/pair-record-edited/case.json",
+          "sha256": "e1f0a08746d6fdb7c4e1ee2e6f3ba591ecbb7bff3d148f633773435fba2a18bc"
+        }
+      ],
+      "id": "pair-record-edited"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/pair-revocation-checked-after-action/case.json",
+          "sha256": "85f51f754c92d9fc7569763a76563192b68e3021a91c9fed942ea9b380d665b2"
+        }
+      ],
+      "id": "pair-revocation-checked-after-action"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/pair-revocation-state-absent/case.json",
+          "sha256": "879e573fad9e661628ecdcca5622933a2e0ae1990f3b669f0024ff3c6f15256a"
+        }
+      ],
+      "id": "pair-revocation-state-absent"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-authority-holds-at-transaction/authority.json",
+          "sha256": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-authority-holds-at-transaction/case.json",
+          "sha256": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-authority-holds-at-transaction/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-authority-holds-at-transaction"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-grant-revoked-before-transaction/authority.json",
+          "sha256": "778f455e43db7b31e26a809f083facab29cc2439b43b2f51d02576647e8bbb05"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-grant-revoked-before-transaction/case.json",
+          "sha256": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-grant-revoked-before-transaction/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-grant-revoked-before-transaction"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-status-read-at-dispute/authority.json",
+          "sha256": "015e8d0fb0bd861ac11842247df488c533b391567bc148fe5e8d8f778a1cd3e8"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-status-read-at-dispute/case.json",
+          "sha256": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-status-read-at-dispute/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-status-read-at-dispute"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-link-verified-at-dispute/authority.json",
+          "sha256": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-link-verified-at-dispute/case.json",
+          "sha256": "fedced4e566c60f9e82f034c18a665b21208dd4eba304fbe7ac3a48c0e7b6c5d"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-link-verified-at-dispute/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-link-verified-at-dispute"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-authorizer-left-before/authority.json",
+          "sha256": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-authorizer-left-before/case.json",
+          "sha256": "70336e52a6458807952453ccbe8d4d8a506d658580bad980be3f7f37a54ae64e"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-authorizer-left-before/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-authorizer-left-before"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-chain-names-no-business/authority.json",
+          "sha256": "b11833f01da62d5fe8c7def3ce2268a144c6add7e5bd4aa390ed12cf6d6cc1b7"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-chain-names-no-business/case.json",
+          "sha256": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-chain-names-no-business/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-chain-names-no-business"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-grant-expired-before-transaction/authority.json",
+          "sha256": "cec54955252ffca42c85b2c661bb5146719bbbf3ebce90bfd71e9329a460ea75"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-grant-expired-before-transaction/case.json",
+          "sha256": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-grant-expired-before-transaction/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-grant-expired-before-transaction"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-status-evidence-stale/authority.json",
+          "sha256": "2db3d3ecab59a9da473e8cd41ba0f91c65980a83e460679e58a70b2c69c88149"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-status-evidence-stale/case.json",
+          "sha256": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-status-evidence-stale/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-status-evidence-stale"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-agent-scope-exceeds-person/authority.json",
+          "sha256": "6a2f361a0c5ce7ab466585f7cc1e96765ed28f5c80912a101cba2742c27f2039"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-agent-scope-exceeds-person/case.json",
+          "sha256": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-agent-scope-exceeds-person/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-agent-scope-exceeds-person"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-bytes-differ-from-approval/authority.json",
+          "sha256": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-bytes-differ-from-approval/case.json",
+          "sha256": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-bytes-differ-from-approval/dispatched.bin",
+          "sha256": "1b545df3a7ba10134386e181fccf89e1e3e61f85185b6ddf2f04750971960c78"
+        }
+      ],
+      "id": "order-bytes-differ-from-approval"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-signing-key-expired-before-signing/authority.json",
+          "sha256": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-signing-key-expired-before-signing/case.json",
+          "sha256": "c69a3ce7dc092f95607ad4c59c5fb485957d2e34a917a733927cf9721735841a"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-signing-key-expired-before-signing/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-signing-key-expired-before-signing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-employment-record-absent/authority.json",
+          "sha256": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-employment-record-absent/case.json",
+          "sha256": "b57daab1dd7295a793664414c79452b98c29817c4e6ab02e717ff61e80618ec7"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-employment-record-absent/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-employment-record-absent"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-key-history-absent/authority.json",
+          "sha256": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-key-history-absent/case.json",
+          "sha256": "5ebd3ea7499e809e06fa8998299aba2afe508c0e19a43ad8de4c561550bc447b"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-key-history-absent/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-key-history-absent"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-link-verification-absent/authority.json",
+          "sha256": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-link-verification-absent/case.json",
+          "sha256": "d5c9f04902cf9e1621b91973efda4f5dd40d9342246b8b6bbe9a12ef443a582f"
+        },
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/order-link-verification-absent/dispatched.bin",
+          "sha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+        }
+      ],
+      "id": "order-link-verification-absent"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/demonstration-independent-and-complete/case.json",
+          "sha256": "a94faf5abab231410c749fd574a89c61a20051e348f9aac25c596309d389432f"
+        }
+      ],
+      "id": "demonstration-independent-and-complete"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/demonstration-order-only-stated/case.json",
+          "sha256": "8ab030f0d042fb1788abc75efa43eba6080ea6835984737737d5534c7e93e5b5"
+        }
+      ],
+      "id": "demonstration-order-only-stated"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/demonstration-completeness-by-counterparty/case.json",
+          "sha256": "cd043d1c1b96703fcbebb165e001be3cab4a6f6d37a877d10e4ea85ef54929e4"
+        }
+      ],
+      "id": "demonstration-completeness-by-counterparty"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/demonstration-binding-unmarked/case.json",
+          "sha256": "da4f7ed113de3d55a305886003e45ab6a1eba5a385f2fd850b4578c20ea18d40"
+        }
+      ],
+      "id": "demonstration-binding-unmarked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/demonstration-state-read-after-transaction/case.json",
+          "sha256": "4c14d2979f9bba06d2c2cc3e07ad1f7d6c6b126f99d6a46d2ed1764db202e9e3"
+        }
+      ],
+      "id": "demonstration-state-read-after-transaction"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/demonstration-claim-time-absent/case.json",
+          "sha256": "01a038b318fcc4386629a406409a5abbbee2fcfb94842d246193cdc25219d850"
+        }
+      ],
+      "id": "demonstration-claim-time-absent"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/demonstration-issuer-signed-only/case.json",
+          "sha256": "9f9a0dcd4d2a95f09779dac62fea0d49a27a19bf381a24a231fe3fd4dad6767d"
+        }
+      ],
+      "id": "demonstration-issuer-signed-only"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/demonstration-completeness-uncommitted/case.json",
+          "sha256": "759f57eec188b1982f81543a75dfe90df5d470936e2349d7df083abb3d1fc6fe"
+        }
+      ],
+      "id": "demonstration-completeness-uncommitted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-x402-identity-wg-use-cases/cases/demonstration-legal-identity-key-only/case.json",
+          "sha256": "c4b99e92d3ba0aa973a29f22c599dc1a6f9928988b468e849e949c0b32e981d6"
+        }
+      ],
+      "id": "demonstration-legal-identity-key-only"
+    }
+  ],
+  "native": {
+    "cases": "native-json",
+    "format": "corpus-result-json-v1",
+    "process-status": {
+      "exit-code": 0
+    },
+    "summary": "native-text"
+  },
+  "non-author-runs": [],
+  "observations": [
+    {
+      "carry": "referenced",
+      "id": "native-json",
+      "reference": {
+        "path": "release/intake/native/vectors-x402-identity-wg-use-cases.json",
+        "serialization": "bytes",
+        "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+      }
+    },
+    {
+      "carry": "referenced",
+      "id": "native-text",
+      "reference": {
+        "path": "release/intake/native/vectors-x402-identity-wg-use-cases.txt",
+        "serialization": "bytes",
+        "sha256": "a9e12d3744c1dfe6b7b9b5636859e85f1a2c45e13b69faaa49e6de8a071d0f92"
+      }
+    },
+    {
+      "carried": "",
+      "carry": "carried",
+      "id": "stderr"
+    }
+  ],
+  "pin-serialization": "bytes",
+  "refusal-verdicts": [
+    "contradicted",
+    "failed",
+    "must-reject",
+    "reject",
+    "rejected"
+  ],
+  "refusals": [
+    {
+      "check": "pair-jti-differs",
+      "inputs": [
+        "member:pair-jti-differs",
+        "check:pair-jti-differs"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"attestation_not_shared\"}}"
+    },
+    {
+      "check": "pair-verifying-key-differs",
+      "inputs": [
+        "member:pair-verifying-key-differs",
+        "check:pair-verifying-key-differs"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"attestation_not_shared\"}}"
+    },
+    {
+      "check": "pair-record-edited",
+      "inputs": [
+        "member:pair-record-edited",
+        "check:pair-record-edited"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"record_digest_mismatch\"}}"
+    },
+    {
+      "check": "pair-revocation-checked-after-action",
+      "inputs": [
+        "member:pair-revocation-checked-after-action",
+        "check:pair-revocation-checked-after-action"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"status_read_after_transaction\"}}"
+    },
+    {
+      "check": "order-grant-revoked-before-transaction",
+      "inputs": [
+        "member:order-grant-revoked-before-transaction",
+        "check:order-grant-revoked-before-transaction"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"grant_revoked\"}}"
+    },
+    {
+      "check": "order-status-read-at-dispute",
+      "inputs": [
+        "member:order-status-read-at-dispute",
+        "check:order-status-read-at-dispute"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"status_read_after_transaction\"}}"
+    },
+    {
+      "check": "order-link-verified-at-dispute",
+      "inputs": [
+        "member:order-link-verified-at-dispute",
+        "check:order-link-verified-at-dispute"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"status_read_after_transaction\"}}"
+    },
+    {
+      "check": "order-authorizer-left-before",
+      "inputs": [
+        "member:order-authorizer-left-before",
+        "check:order-authorizer-left-before"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"authorizer_left_before_transaction\"}}"
+    },
+    {
+      "check": "order-chain-names-no-business",
+      "inputs": [
+        "member:order-chain-names-no-business",
+        "check:order-chain-names-no-business"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"chain_root_not_business\"}}"
+    },
+    {
+      "check": "order-grant-expired-before-transaction",
+      "inputs": [
+        "member:order-grant-expired-before-transaction",
+        "check:order-grant-expired-before-transaction"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"grant_expired\"}}"
+    },
+    {
+      "check": "order-status-evidence-stale",
+      "inputs": [
+        "member:order-status-evidence-stale",
+        "check:order-status-evidence-stale"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"authority_evidence_stale\"}}"
+    },
+    {
+      "check": "order-agent-scope-exceeds-person",
+      "inputs": [
+        "member:order-agent-scope-exceeds-person",
+        "check:order-agent-scope-exceeds-person"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"scope_amplified\"}}"
+    },
+    {
+      "check": "order-bytes-differ-from-approval",
+      "inputs": [
+        "member:order-bytes-differ-from-approval",
+        "check:order-bytes-differ-from-approval"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"dispatch_not_approved\"}}"
+    },
+    {
+      "check": "order-signing-key-expired-before-signing",
+      "inputs": [
+        "member:order-signing-key-expired-before-signing",
+        "check:order-signing-key-expired-before-signing"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"key_not_valid_at_signing\"}}"
+    },
+    {
+      "check": "demonstration-completeness-by-counterparty",
+      "inputs": [
+        "member:demonstration-completeness-by-counterparty",
+        "check:demonstration-completeness-by-counterparty"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"completeness_committed_by_party\"}}"
+    },
+    {
+      "check": "demonstration-binding-unmarked",
+      "inputs": [
+        "member:demonstration-binding-unmarked",
+        "check:demonstration-binding-unmarked"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"binding_basis_unmarked\"}}"
+    },
+    {
+      "check": "demonstration-state-read-after-transaction",
+      "inputs": [
+        "member:demonstration-state-read-after-transaction",
+        "check:demonstration-state-read-after-transaction"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"status_read_after_transaction\"}}"
+    }
+  ],
+  "relaxed-controls": [],
+  "replay-stability": {
+    "cause": null,
+    "ordering": "emission-order",
+    "runs": [
+      {
+        "process": "run-1",
+        "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+      },
+      {
+        "process": "run-2",
+        "sha256": "c3621a0e05e0a8e5f69608b1ed001010001996efbdc9c1fffd41e49df3bcde22"
+      }
+    ],
+    "seed": null,
+    "state": "stable"
+  },
+  "scope": {
+    "does-not-claim": [
+      "whole-attack-surface",
+      "implementation-ranking",
+      "threats-outside-corpus",
+      "action-occurred-or-authority"
+    ],
+    "establishes": [
+      "aee-verify, at the source listing named here, judges each of the 29 pinned members of x402-identity-wg-use-cases/v1 as its manifest declares"
+    ],
+    "leaves-open": [
+      "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
+      "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
+    ]
+  },
+  "selector": {
+    "expression": "*",
+    "language": "id-glob",
+    "matched": 29,
+    "require": "at-least-one",
+    "selected": [
+      "pair-one-attestation",
+      "pair-jti-differs",
+      "pair-verifying-key-differs",
+      "pair-record-edited",
+      "pair-revocation-checked-after-action",
+      "pair-revocation-state-absent",
+      "order-authority-holds-at-transaction",
+      "order-grant-revoked-before-transaction",
+      "order-status-read-at-dispute",
+      "order-link-verified-at-dispute",
+      "order-authorizer-left-before",
+      "order-chain-names-no-business",
+      "order-grant-expired-before-transaction",
+      "order-status-evidence-stale",
+      "order-agent-scope-exceeds-person",
+      "order-bytes-differ-from-approval",
+      "order-signing-key-expired-before-signing",
+      "order-employment-record-absent",
+      "order-key-history-absent",
+      "order-link-verification-absent",
+      "demonstration-independent-and-complete",
+      "demonstration-order-only-stated",
+      "demonstration-completeness-by-counterparty",
+      "demonstration-binding-unmarked",
+      "demonstration-state-read-after-transaction",
+      "demonstration-claim-time-absent",
+      "demonstration-issuer-signed-only",
+      "demonstration-completeness-uncommitted",
+      "demonstration-legal-identity-key-only"
+    ]
+  },
+  "specification-readers": [],
+  "state": "pass",
+  "suite": "x402-identity-wg-use-cases/v1"
+}

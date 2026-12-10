@@ -1,0 +1,55 @@
+{
+  "approvedAction": {
+    "approvedAt": "2026-11-03T13:55:00Z",
+    "payloadSha256": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff",
+    "target": "vendor/catalog-7731",
+    "tool": "order.place"
+  },
+  "attempt": {
+    "attemptId": "order-7731",
+    "runId": "run-2026-11-03"
+  },
+  "authorityEvidence": {
+    "evidenceAgeSeconds": 30,
+    "maxAgeSeconds": 180,
+    "observedAt": "2026-11-03T13:59:30Z",
+    "revision": "status-snapshot-88",
+    "revokedGrants": [
+      {
+        "grantId": "grant-1",
+        "revokedAt": "2026-11-13T10:00:00Z"
+      }
+    ],
+    "source": "signed-status-snapshot"
+  },
+  "contractId": "https://probityai.github.io/agent-evidence-observer/contract/authority-at-dispatch/v1",
+  "decisionTime": "2026-11-03T14:00:00Z",
+  "delegation": [
+    {
+      "expiresAt": "2026-12-31T00:00:00Z",
+      "grantId": "grant-1",
+      "grantee": "person:employee-41",
+      "grantor": "business:acme-procurement",
+      "notBefore": "2026-10-01T00:00:00Z",
+      "scope": [
+        "order.place",
+        "order.read"
+      ]
+    },
+    {
+      "expiresAt": "2026-12-31T00:00:00Z",
+      "grantId": "grant-2",
+      "grantee": "agent:purchasing",
+      "grantor": "person:employee-41",
+      "notBefore": "2026-10-01T00:00:00Z",
+      "scope": [
+        "order.place"
+      ]
+    }
+  ],
+  "dispatch": {
+    "payloadFile": "dispatched.bin",
+    "target": "vendor/catalog-7731",
+    "tool": "order.place"
+  }
+}
