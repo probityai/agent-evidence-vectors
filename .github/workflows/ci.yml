@@ -1785,6 +1785,12 @@ jobs:
         run: |
           .venv/bin/python -B scripts/workflow-python-env-gate.py
           .venv/bin/python -B scripts/workflow-python-env-gate-test.py
+      # A Windows job's default shell is PowerShell, which reads $GITHUB_WORKSPACE as an empty
+      # variable: the retry wrapper's path became /scripts/fetch-retry.sh and the step failed.
+      - name: every Windows step that uses a POSIX variable runs under bash
+        run: |
+          .venv/bin/python -B scripts/workflow-windows-shell-gate.py
+          .venv/bin/python -B scripts/workflow-windows-shell-gate-test.py
       # The release procedure runs the leak tier locally and leaves the proof to
       # this workflow. A procedure that asks for the full local mirror of these
       # jobs ran about 15 hours on one box and held v0.30.0 back.
@@ -5059,6 +5065,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
+        shell: bash
         run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0 hypothesis==6.168.3
       - name: Test frozen bytes and refusal paths on Windows
         run: python -m pytest -q scripts/remora-e7-reader-test.py
