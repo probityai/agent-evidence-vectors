@@ -45,36 +45,9 @@ func (e xbExpected) accepted() bool {
 	return e.Authorization.State == "verified" && e.Settlement.State == "verified"
 }
 
-var xbCAIP2 = regexp.MustCompile(`^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}$`)
-
 var xbInteger = regexp.MustCompile(`^-?[0-9]+$`)
 
 var xbDigits = regexp.MustCompile(`^[0-9]+$`)
-
-var xbV1ChainIDs = map[string]int{
-	"base": 8453, "base-sepolia": 84532, "ethereum": 1, "polygon": 137,
-	"polygon-amoy": 80002, "avalanche": 43114, "avalanche-fuji": 43113,
-	"abstract": 2741, "abstract-testnet": 11124, "iotex": 4689, "sei": 1329,
-	"sei-testnet": 1328, "peaq": 3338, "story": 1514, "educhain": 41923,
-	"skale-base-sepolia": 324705682, "megaeth": 4326, "monad": 143,
-	"monad-testnet": 10143, "stable": 988, "stable-testnet": 2201, "celo": 42220,
-	"flare": 14, "hemi": 43111, "hemi-testnet": 743111,
-}
-
-// xbNetwork is the chain a served identifier names, or "" when it names none.
-func xbNetwork(v any) string {
-	s, ok := v.(string)
-	if !ok {
-		return ""
-	}
-	if xbCAIP2.MatchString(s) {
-		return s
-	}
-	if chain, known := xbV1ChainIDs[s]; known {
-		return "eip155:" + strconv.Itoa(chain)
-	}
-	return ""
-}
 
 // xbSame is equality, with strings compared without regard to letter case.
 func xbSame(a, b any) bool {
@@ -139,8 +112,8 @@ func xbAssetLogs(r any, event string) []map[string]any {
 }
 
 func xbReadOfBoundNetwork(r any) bool {
-	bound := xbNetwork(xbBoundNetwork(r))
-	return bound != "" && bound == xbNetwork(rlGet(r, "chain_read.network"))
+	bound := caip2Network(xbBoundNetwork(r))
+	return bound != "" && bound == caip2Network(rlGet(r, "chain_read.network"))
 }
 
 func xbReadOK(r any) bool {
@@ -163,19 +136,19 @@ func xbScopeIncomplete(r any) bool {
 }
 
 func xbNetworkUnknown(r any) bool {
-	if xbNetwork(xbBoundNetwork(r)) == "" {
+	if caip2Network(xbBoundNetwork(r)) == "" {
 		return true
 	}
-	return rlGet(r, "binding.settlement") != nil && xbNetwork(rlGet(r, "binding.settlement.network")) == ""
+	return rlGet(r, "binding.settlement") != nil && caip2Network(rlGet(r, "binding.settlement.network")) == ""
 }
 
 func xbBindingNotRecordAuthorization(r any) bool {
 	if xbKind(r) != "authorization" {
 		return false
 	}
-	bound := xbNetwork(rlGet(r, "binding.authorization.network"))
+	bound := caip2Network(rlGet(r, "binding.authorization.network"))
 	pairs := [][2]any{
-		{bound, xbNetwork(rlGet(r, "offer.accepted.network"))},
+		{bound, caip2Network(rlGet(r, "offer.accepted.network"))},
 		{rlGet(r, "binding.authorization.asset"), rlGet(r, "offer.accepted.asset")},
 	}
 	if rlGet(r, "payment.authorization") != nil {
@@ -184,7 +157,7 @@ func xbBindingNotRecordAuthorization(r any) bool {
 			[2]any{rlGet(r, "binding.authorization.nonce"), rlGet(r, "payment.authorization.nonce")})
 	}
 	if rlGet(r, "binding.settlement") != nil {
-		pairs = append(pairs, [2]any{bound, xbNetwork(rlGet(r, "binding.settlement.network"))})
+		pairs = append(pairs, [2]any{bound, caip2Network(rlGet(r, "binding.settlement.network"))})
 	}
 	for _, p := range pairs {
 		if !xbSame(p[0], p[1]) {
