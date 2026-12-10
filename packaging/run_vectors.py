@@ -23,9 +23,14 @@ Rails
    that runs: when it cannot be started (not found, not executable, an
    empty or unparseable setting) the harness exits 2 saying it did NOT
    run, and it never substitutes the reference rail.  The report's
-   ``verifier.vectorsExecuted`` counts the vectors it answered, and a count
-   below the vector count fails the run.  Without ``--verifier`` the
-   reference rail below runs, so the suite is verifiable standalone.
+   ``verifier.vectorsExecuted`` counts the vectors on which it started and
+   exited under both key policies, whether or not it wrote a report line, and
+   a count below the vector count fails the run.  A vector the verifier left
+   without an answer on both passes (no report line, a timeout, or a start
+   that failed) is ``NOT-CHECKED`` rather than ``FAIL`` and is counted in
+   ``totals.notChecked``; the run still exits non-zero.  Without
+   ``--verifier`` the reference rail below runs, so the suite is verifiable
+   standalone.
 
    External-implementation contract: a third-party verifier is invoked as
    ``<cmd> <vector-file>``; exit 0 means valid, non-zero means invalid; and
@@ -2991,6 +2996,36 @@ def external_failure(errors: list[str]) -> dict[str, Any]:
     }
 
 
+#: The row status of a vector the named verifier never evaluated.
+NOT_CHECKED = "NOT-CHECKED"
+
+#: The invocation faults that mean the rail gave no answer at all: it wrote no
+#: report line, did not terminate, or could not be started. A broken report
+#: line is not among them, because a rail that wrote one answered and broke the
+#: contract doing it, which is a fail.
+NO_ANSWER_FAULTS = (
+    "external-output-absent:",
+    "external-verifier-timeout:",
+    "external-verifier-unrunnable:",
+)
+
+
+def not_checked(observed: dict[str, Any]) -> bool:
+    """Whether the named verifier answered neither key-policy pass of a vector.
+
+    Such a vector was presented and never evaluated, so it is reported as not
+    checked and kept out of the fail count. A vector with one pass answered is
+    evaluated, and an unanswered second pass fails it under its own name.
+    """
+    errors = observed.get("errors") or []
+    return (
+        observed.get("verdict") == "error"
+        and observed.get("verdict_without_key") == "error"
+        and bool(errors)
+        and all(e.split(": ", 1)[-1].startswith(NO_ANSWER_FAULTS) for e in errors)
+    )
+
+
 def run_external(
     cmd: list[str], vector_path: str, keys_path: str | None, label: str
 ) -> dict[str, Any]:
@@ -3572,7 +3607,9 @@ def family_coherence_failures(
     """
     families: dict[str, list[dict[str, Any]]] = {}
     for row in rows_out:
-        if row.get("kind") != "indeterminate":
+        # A member the rail never evaluated reported no condition, so it can
+        # neither support nor contradict a reading; its own row says why.
+        if row.get("kind") != "indeterminate" or row.get("status") == NOT_CHECKED:
             continue
         entry = idx.get(str(row["id"]))
         family = str(((entry or {}).get("expected") or {}).get("family") or "")
@@ -4228,7 +4265,7 @@ def run_suite(args: argparse.Namespace) -> int:
     suite_notes.extend(coherence_failures)
     if coherence_failures:
         for row in rows_out:
-            if row.get("kind") == "indeterminate":
+            if row.get("kind") == "indeterminate" and row["status"] != NOT_CHECKED:
                 row["status"] = "FAIL"
                 # Coherence is a normative property of the family, so it moves
                 # the conformance column with the status. A row whose status
@@ -4247,7 +4284,7 @@ def run_suite(args: argparse.Namespace) -> int:
     # right. Reported only through the exit status they produce a table reading
     # "0 fail" beside a non-zero exit, which is the shape of report this
     # repository exists to stop shipping.
-    suite_refusals = failures - sum(1 for r in rows_out if r["status"] == "FAIL")
+    suite_refusals = failures - sum(1 for r in rows_out if r["status"] in ("FAIL", NOT_CHECKED))
     report, report_path = _run_write_report(
         args, suite_dir, report_base, external_cmd, rail_note, suite_notes, rows_out,
         max(suite_refusals, 0), executed,
@@ -4559,11 +4596,16 @@ def _run_process_vector(
         self_check = second_fault_absence(stmt, exp_codes)
 
     ev = evaluate_vector_detailed(kind, entry, observed, self_check)
+    status = "PASS" if ev.ok else "FAIL"
+    if external_cmd is not None and not ev.ok and not_checked(observed):
+        # Still a failed vector for the exit status: a verdict that cannot be
+        # established is never a pass. It is only kept out of the fail count.
+        status = NOT_CHECKED
     row = {
         "id": vid,
         "file": rel,
         "kind": kind,
-        "status": "PASS" if ev.ok else "FAIL",
+        "status": status,
         # The manifest's own two figures, kept apart. "conformance" is the
         # sentence the manifest defines -- verdict, and for an accepted
         # statement its result -- plus the tier columns and behaviour assertions
@@ -5452,6 +5494,10 @@ def _run_write_report(
             "vectors": len(rows_out),
             "pass": sum(1 for r in rows_out if r["status"] == "PASS"),
             "fail": sum(1 for r in rows_out if r["status"] == "FAIL"),
+            # Vectors the named verifier never evaluated: no report line, no
+            # exit, or no start, on both key-policy passes. Not a fail, since
+            # nothing was judged, and never a pass.
+            "notChecked": sum(1 for r in rows_out if r["status"] == NOT_CHECKED),
             # The manifest's two figures, reported separately because the
             # manifest says to: a rail conforms on verdict and result, and a
             # differing reason code is a parity datum about two vocabularies.
@@ -5509,7 +5555,7 @@ def _run_print_table(
     for r in rows_out:
         row_gates = " ".join(f"{r['gates'][g]:<10}" for g in GATE_NAMES)
         print(f"{r['id'][:VECTOR_ID_WIDTH]:<{VECTOR_ID_WIDTH}} {r['status']:<6} {row_gates}")
-        if r["status"] == "FAIL":
+        if r["status"] in ("FAIL", NOT_CHECKED):
             for reason in r["reasons"]:
                 print(f"    ! {reason}")
     for note in suite_notes:
@@ -5524,9 +5570,10 @@ def _run_print_table(
             f"; {t['conform']} of {t['vectors']} conform, "
             f"{t['reasonParityMismatch']} reason-parity mismatch(es)"
         )
+    unchecked = f", {t['notChecked']} not checked" if t.get("notChecked") else ""
     print(
-        f"totals: {t['vectors']} vectors, {t['pass']} pass, {t['fail']} fail{refusals}"
-        f"{parity}; report written to {shown_path(report_path, report_base)}"
+        f"totals: {t['vectors']} vectors, {t['pass']} pass, {t['fail']} fail{unchecked}"
+        f"{refusals}{parity}; report written to {shown_path(report_path, report_base)}"
     )
     verifier = report.get("verifier")
     if verifier is not None:
