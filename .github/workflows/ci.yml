@@ -2006,6 +2006,8 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-decision-client-failure-modes/tests -q
       - name: refusal-reason-priority cases regenerate, force every check and refuse a checker that scores any applicable value
         run: uv run --extra dev pytest corpora/vectors-refusal-reason-priority/tests -q
+      - name: rttp-route-shard cases regenerate, force every check and refuse a checker that normalises, coerces or maps the authority
+        run: uv run --extra dev pytest corpora/vectors-rttp-route-shard/tests -q
       - name: responsibility-escalation cases regenerate, force every check and refuse a receiver that infers missing evidence
         run: uv run --extra dev pytest corpora/vectors-responsibility-escalation/tests -q
       - name: htx-cases cases regenerate, force every check and differ from their control by one field

@@ -222,6 +222,7 @@ only-include = [
     "corpora/vectors-revocation-fence",
     "corpora/vectors-revocation-list",
     "corpora/vectors-rsa-digestinfo",
+    "corpora/vectors-rttp-route-shard",
     "corpora/vectors-scitt-cose",
     "corpora/vectors-self-reported-record",
     "corpora/vectors-signature-coverage",
@@ -329,6 +330,7 @@ exclude = [
     "corpora/vectors-revocation-fence/**/*.py",
     "corpora/vectors-revocation-list/**/*.py",
     "corpora/vectors-rsa-digestinfo/**/*.py",
+    "corpora/vectors-rttp-route-shard/**/*.py",
     "corpora/vectors-scitt-cose/**/*.py",
     "corpora/vectors-self-reported-record/**/*.py",
     "corpora/vectors-signature-coverage/**/*.py",
@@ -435,6 +437,7 @@ exclude = [
 "corpora/vectors-revocation-fence" = "agent_evidence_vectors/corpora/vectors-revocation-fence"
 "corpora/vectors-revocation-list" = "agent_evidence_vectors/corpora/vectors-revocation-list"
 "corpora/vectors-rsa-digestinfo" = "agent_evidence_vectors/corpora/vectors-rsa-digestinfo"
+"corpora/vectors-rttp-route-shard" = "agent_evidence_vectors/corpora/vectors-rttp-route-shard"
 "corpora/vectors-scitt-cose" = "agent_evidence_vectors/corpora/vectors-scitt-cose"
 "corpora/vectors-self-reported-record" = "agent_evidence_vectors/corpora/vectors-self-reported-record"
 "corpora/vectors-signature-coverage" = "agent_evidence_vectors/corpora/vectors-signature-coverage"
@@ -616,6 +619,7 @@ only-include = [
     "corpora/vectors-revocation-fence",
     "corpora/vectors-revocation-list",
     "corpora/vectors-rsa-digestinfo",
+    "corpora/vectors-rttp-route-shard",
     "corpora/vectors-scitt-cose",
     "corpora/vectors-self-reported-record",
     "corpora/vectors-signature-coverage",

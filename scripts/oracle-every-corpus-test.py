@@ -75,6 +75,7 @@ RUNS_A_VERIFIER = (
     "vectors-capability-requirement",
     "vectors-decision-client-failure-modes",
     "vectors-refusal-reason-priority",
+    "vectors-rttp-route-shard",
     "vectors-responsibility-escalation",
     "vectors-htx-cases",
     "vectors-telemetry-evidence",

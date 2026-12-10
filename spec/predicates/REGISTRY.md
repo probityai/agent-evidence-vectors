@@ -71,6 +71,31 @@ seen, and reads a key the list does not cover as no statement.
 - Field semantics: defined here, as a proposal; the check order and reason tokens are this corpus's own.
 - Example: `corpora/vectors-key-revocation-list/cases/revoked-in-list/list.json`.
 
+### `predicate/v1/rttp-route-shard`
+
+- Document: `corpora/vectors-rttp-route-shard/README.md`
+- Corpus: `corpora/vectors-rttp-route-shard/`, suite `rttp-route-shard/v1`
+- Rails: `packaging/agent_evidence_vectors/routeshard.py`
+
+The predicate carries one client's derivation of the ROUTE_SHARD address of an rttp
+authority: for each authority the client was given, the string it was presented with, whether
+it refused, the exact string it hashed and the address it produced, and how it identified the
+subject downstream. The address is the first 16 octets of the SHA-256 of the lowercase
+US-ASCII authority alone, exactly three dot-separated labels; uppercase and non-ASCII input,
+a port, userinfo, a trailing dot and a trailing space are refused and never normalised,
+coerced or repaired; an A-label typed as given derives an address and a Unicode label is never mapped to
+one; the 8-hex display form is never the sole identifier. Records are from
+draft-li-rttp-iqa-addressing-02 sections 4.1, 4.2, 4.4, 9.1 and 13.
+
+- Envelope: a bare JSON record (`contractId`, `recordId`, `derivations`, optional `routing`), not an in-toto Statement.
+- Field semantics: the derivation and the canonical form are normative in draft-li-rttp-iqa-addressing-02
+  and draft-li-rttp-iqa-addressing-03 (every quoted sentence reads the same in both, except the
+  ABNF line of the root label in section 4.1, which -03 tightens with a leading-character rule), owned by
+  Aicent-com, who confirmed the A-label reading on 1 Dec 2026 in
+  [#760](https://github.com/probityai/agent-evidence-vectors/issues/760). A later revision that keeps
+  the derivation and the canonical form is a new confirmation; any change to either is a new URI.
+- Example: `corpora/vectors-rttp-route-shard/cases/conformant-section-4-1-example-derives-the-published-address/record.json`.
+
 ### `predicate/v1/revocation-fence`
 
 - Document: `corpora/vectors-revocation-fence/README.md`

@@ -59,7 +59,7 @@
     {
       "slug": "draft-li-rttp-iqa-addressing",
       "known_rev": "02",
-      "why": "corpora/vectors-refusal-reason-priority encodes this revision"
+      "why": "corpora/vectors-refusal-reason-priority and corpora/vectors-rttp-route-shard encode this revision"
     },
     {
       "slug": "draft-noa-scitt-ai-agent-receipt",

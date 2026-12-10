@@ -201,6 +201,7 @@ RECOMPUTERS: dict[str, Callable[[Path, dict[str, Any]], str]] = {
     "vectors-capability-requirement": _recompute_from_generator,
     "vectors-decision-client-failure-modes": _recompute_from_generator,
     "vectors-refusal-reason-priority": _recompute_from_generator,
+    "vectors-rttp-route-shard": _recompute_from_generator,
     "vectors-responsibility-escalation": _recompute_from_generator,
     "vectors-htx-cases": _recompute_from_generator,
     "vectors-execution-billing-finality": _recompute_from_generator,

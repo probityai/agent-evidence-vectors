@@ -1,0 +1,11 @@
+{
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/rttp-route-shard",
+  "derivations": [
+    {
+      "path": "typed",
+      "presented": "rttp://f3b2a1c4.pillar.example:443/vessel",
+      "refused": true
+    }
+  ],
+  "recordId": "record-conformant-authority-with-port-refused"
+}
