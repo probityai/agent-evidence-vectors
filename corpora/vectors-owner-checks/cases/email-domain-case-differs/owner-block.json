@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "firstVerifiedAt": "2026-03-01T00:00:00Z",
+      "kind": "domain",
+      "lastReadAt": "2026-09-01T00:00:00Z",
+      "principal": "owner.example.org"
+    },
+    {
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "firstVerifiedAt": "2026-03-01T00:00:00Z",
+      "kind": "email",
+      "lastReadAt": "2026-09-01T00:00:00Z",
+      "principal": "Owner.Name@OWNER.example.org"
+    },
+    {
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "firstVerifiedAt": "2026-03-01T00:00:00Z",
+      "kind": "github",
+      "lastReadAt": "2026-09-01T00:00:00Z",
+      "principal": {
+        "host": "github.com",
+        "id": 48213907,
+        "login": "owner-handle"
+      }
+    }
+  ],
+  "subject": {
+    "issuer": "https://agents.example.net",
+    "subject": "agent-7f3a"
+  }
+}

@@ -3,7 +3,9 @@ package corpusreaders
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -48,21 +50,55 @@ func vendoredRoot(dir, rel string) string {
 
 // readIn reads a corpus-relative path. Every path in a manifest is relative to
 // the corpus directory, so nothing here takes an absolute one.
-// #nosec G304,G703 -- the corpus directory is a path the operator named on the
-// command line and the relative part comes from that corpus's own manifest. No
-// privilege boundary is crossed by reading a file a corpus lists as its own
-// member, there is no allow-list a member path could be validated against, and
-// the one path shape that WOULD be a finding -- a member escaping its trial
-// directory -- is checked where it means something, in the artifact-binding
-// reader's artifact-path-unsafe code.
+//
+// It reads a regular file and nothing else (readRegular): the name is opened
+// without blocking, the open descriptor is checked to be a regular file, and the
+// bytes are read from that same descriptor. A FIFO would otherwise block the
+// open until a writer appeared, and a link to /dev/zero would read until memory
+// ran out; a corpus or case names its own files, and a hostile one can carry a
+// link. The Python twin is agent_evidence_vectors.regularfile.read_regular.
+//
+// The corpus directory is a path the operator named on the command line and the
+// relative part comes from that corpus's own manifest. No privilege boundary is
+// crossed by reading a file a corpus lists as its own member, there is no
+// allow-list a member path could be validated against, and the one path shape
+// that WOULD be a finding -- a member escaping its trial directory -- is checked
+// where it means something, in the artifact-binding reader's
+// artifact-path-unsafe code.
 func readIn(dir, rel string) ([]byte, error) {
-	return os.ReadFile(filepath.Join(dir, rel)) // #nosec G304,G703 -- see the comment above
+	return readRegular(filepath.Join(dir, rel))
 }
 
+// errNotRegular is the refusal readRegular gives for a name that resolves to a
+// directory, a FIFO, a device or a socket.
+var errNotRegular = errors.New("not a regular file")
+
+// readRegular reads path when, after following links, it is a regular file.
+// openNonBlocking (readin_unix.go, readin_other.go) opens it; an error from the
+// open is returned as it is, so os.IsNotExist and errors.Is see it.
+func readRegular(path string) ([]byte, error) {
+	file, err := openNonBlocking(path)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = file.Close() }()
+	info, err := file.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, &os.PathError{Op: "read", Path: path, Err: errNotRegular}
+	}
+	return io.ReadAll(file)
+}
+
+// existsIn reports whether a corpus-relative name is a regular file, after
+// following links: the predicate readIn reads under, and the one the Python
+// readers' Path.is_file asks. A FIFO, a device or a directory is not there.
 // #nosec G304,G703 -- as readIn above.
 func existsIn(dir, rel string) bool {
-	info, err := os.Stat(filepath.Join(dir, rel)) // #nosec G304,G703 -- see the comment above
-	return err == nil && !info.IsDir()
+	info, err := os.Stat(filepath.Join(dir, rel)) // #nosec G304,G703 -- see readIn
+	return err == nil && info.Mode().IsRegular()
 }
 
 // orderedCorpusDigest is the digest every corpus in this repository publishes:

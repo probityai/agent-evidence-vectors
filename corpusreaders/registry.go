@@ -138,7 +138,10 @@ func Judge(dir string) (*Result, error) {
 	if !info.IsDir() {
 		return nil, fmt.Errorf("%s is not a directory", dir)
 	}
-	raw, err := os.ReadFile(filepath.Join(dir, ManifestName)) // #nosec G304 -- the caller names the corpus by design
+	// The manifest is read as every member file is (readIn): a regular file only,
+	// opened without blocking, so a FIFO or a link to a device named MANIFEST.json
+	// is refused instead of hanging or exhausting the reader.
+	raw, err := readIn(dir, ManifestName)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, fmt.Errorf("%s: %w", dir, ErrNoManifest)
