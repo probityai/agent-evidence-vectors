@@ -1,0 +1,2578 @@
+{
+  "aggregate": {
+    "counts": {
+      "admit": 10,
+      "no_verdict": 8,
+      "refuse": 31
+    },
+    "line": "verdict: every member behaves as MANIFEST.json declares",
+    "total": 49
+  },
+  "anchor": {
+    "kind": "digest-list-line",
+    "manifest": "vectors-authority-epoch-fence/MANIFEST.json",
+    "reference": {
+      "path": "release/CORPUS-DIGESTS.txt",
+      "uri": "https://github.com/probityai/agent-evidence-vectors/blob/main/release/CORPUS-DIGESTS.txt"
+    },
+    "routine": "corpus_digest in corpora/vectors-authority-epoch-fence/gen_vectors.py",
+    "routine-file": "corpora/vectors-authority-epoch-fence/gen_vectors.py",
+    "serialization": "corpus-routine",
+    "sha256": "fd3eda3644ca6f3d5bc4980a4f42f379ab2f9cff16cb7aa2f6430011fe98f5d0",
+    "verdicts": {
+      "availability-failure": "inconclusive",
+      "integrity-failure": "fail"
+    }
+  },
+  "artifacts": [
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+        },
+        "swapped-in": "762e72dcabb5e1df9524d9ca0e1eb4542379de7a35e2cbe0971bfe194537cb65",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-authority-epoch-fence/README.md",
+      "serialization": "bytes",
+      "sha256": "9de38d75b7184c5b4f02641330750af2ed58d21550ea0628480e75f8e5539489"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+        },
+        "swapped-in": "0c12b9cadbca2f776f260d7418f249882e78f3d59ea123225365ba3d25f7c7b8",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-authority-epoch-fence/check_vectors.py",
+      "serialization": "bytes",
+      "sha256": "d83cccefeb4458b1230e0024409de56fb27a4f37ffc71a5827afd7c7ab19a575"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+        },
+        "swapped-in": "07fb46b934f81e7ba8f6923a20bda4841f152be725110796f153128ab2ef0a05",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-authority-epoch-fence/gen_vectors.py",
+      "serialization": "bytes",
+      "sha256": "91fbce0c22116a38d81cab6765caf16be672397d5f0fd656be2574b63598466d"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+        },
+        "swapped-in": "7c7da30288753fe33f2630b1bcff61a761ffb07cc08c9618bdb69016ca66f8a9",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-authority-epoch-fence/tests/test_corpus.py",
+      "serialization": "bytes",
+      "sha256": "5a6a38de8fb418afe9267fad174b87080d797f4e8535af799a76660bdc824be9"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+        },
+        "swapped-in": "c9245b2d76496149128ef9f360d4f754b342fb8ad58455b42f3e828c635378f9",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-authority-epoch-fence/tests/test_kill_cascade.py",
+      "serialization": "bytes",
+      "sha256": "aff3a731d9bfa8bdb7968935340cbfdcb7c73ab776f4f968911655841c09dc16"
+    }
+  ],
+  "boundary": {
+    "complete": true,
+    "member-locations": [
+      {
+        "dir": "cases",
+        "recursive": true,
+        "suffix": ""
+      }
+    ],
+    "root": "corpora/vectors-authority-epoch-fence"
+  },
+  "byte-identity": {
+    "pins": 311,
+    "serialization": "bytes"
+  },
+  "canonicalization": {
+    "encoding": "jcs-sha256"
+  },
+  "checker": {
+    "commands": [
+      "go build -o aee-verify ./cmd/aee-verify",
+      "aee-verify -json corpora/vectors-authority-epoch-fence",
+      "aee-verify -json corpora/vectors-authority-epoch-fence",
+      "aee-verify corpora/vectors-authority-epoch-fence"
+    ],
+    "dependencies": [
+      {
+        "path": "go.mod",
+        "serialization": "bytes",
+        "sha256": "bdaced9786d1897a3423a12ea42b0a348eb81d75be40c67321e9f6cf8c701365"
+      },
+      {
+        "path": "go.work",
+        "serialization": "bytes",
+        "sha256": "bba3245567badf24ef1d4e89bfbd02355dbe5786ab709b4299e2c006db2b9093"
+      }
+    ],
+    "helpers": [],
+    "name": "aee-verify",
+    "relationship": "same-implementation",
+    "revision": {
+      "kind": "source-listing",
+      "paths": [
+        "aee/admission.go",
+        "aee/carried_base64.go",
+        "aee/codes.go",
+        "aee/commitments.go",
+        "aee/jcs.go",
+        "aee/merkle.go",
+        "aee/pae.go",
+        "aee/recompute.go",
+        "aee/revocationlist.go",
+        "aee/runbinding.go",
+        "aee/statement.go",
+        "aee/tier.go",
+        "aee/types.go",
+        "aee/validity.go",
+        "aee/verify.go",
+        "cmd/aee-verify/corpus.go",
+        "cmd/aee-verify/main.go",
+        "corpusreaders/a2ajcs.go",
+        "corpusreaders/aci.go",
+        "corpusreaders/acscore.go",
+        "corpusreaders/actormarker.go",
+        "corpusreaders/admission.go",
+        "corpusreaders/aeecorpus.go",
+        "corpusreaders/agentaction.go",
+        "corpusreaders/agentaction_chain.go",
+        "corpusreaders/agentdecision.go",
+        "corpusreaders/agenticprocess.go",
+        "corpusreaders/agentidentity.go",
+        "corpusreaders/agentregistrationclassification.go",
+        "corpusreaders/agentrequestproof.go",
+        "corpusreaders/aggregateaccounting.go",
+        "corpusreaders/aigeneration.go",
+        "corpusreaders/anchoredchain.go",
+        "corpusreaders/anchorstream.go",
+        "corpusreaders/approvalbinding.go",
+        "corpusreaders/artifactbinding.go",
+        "corpusreaders/assertiongrade.go",
+        "corpusreaders/auditrecord.go",
+        "corpusreaders/auditrecord_consumption.go",
+        "corpusreaders/auditrecord_datasubject.go",
+        "corpusreaders/auditrecord_dating.go",
+        "corpusreaders/auditrecord_principal.go",
+        "corpusreaders/auditrecord_sequence.go",
+        "corpusreaders/authoritydispatch.go",
+        "corpusreaders/authorityepoch.go",
+        "corpusreaders/aveidresolution.go",
+        "corpusreaders/badgevc.go",
+        "corpusreaders/budgetlineage.go",
+        "corpusreaders/canonical_base64.go",
+        "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardmandate.go",
+        "corpusreaders/cardreceipt.go",
+        "corpusreaders/catalogtrust.go",
+        "corpusreaders/cborreceiptchain.go",
+        "corpusreaders/changeadmission.go",
+        "corpusreaders/chunkedexport.go",
+        "corpusreaders/common.go",
+        "corpusreaders/completionconfirmation.go",
+        "corpusreaders/connectorscope.go",
+        "corpusreaders/containmentjournal.go",
+        "corpusreaders/contextdiscovery.go",
+        "corpusreaders/controldecision.go",
+        "corpusreaders/convertedargs.go",
+        "corpusreaders/credreach.go",
+        "corpusreaders/decisionclient.go",
+        "corpusreaders/decisionrecord.go",
+        "corpusreaders/decisionrecord_binding.go",
+        "corpusreaders/decisionrecord_json.go",
+        "corpusreaders/decisionrecord_read.go",
+        "corpusreaders/delegationchain.go",
+        "corpusreaders/delegationlifecycle.go",
+        "corpusreaders/delegatorright.go",
+        "corpusreaders/dispatchfence.go",
+        "corpusreaders/dnsaid.go",
+        "corpusreaders/doneargv.go",
+        "corpusreaders/donechecks.go",
+        "corpusreaders/donerecords.go",
+        "corpusreaders/donerun.go",
+        "corpusreaders/emptyinterval.go",
+        "corpusreaders/evidencecell.go",
+        "corpusreaders/evidencestate.go",
+        "corpusreaders/evmsig.go",
+        "corpusreaders/executionbilling.go",
+        "corpusreaders/gradefloor.go",
+        "corpusreaders/htxcases.go",
+        "corpusreaders/identitybinding.go",
+        "corpusreaders/ietfagentrecord.go",
+        "corpusreaders/keydirectory.go",
+        "corpusreaders/keyrevocation.go",
+        "corpusreaders/lifecyclebinding.go",
+        "corpusreaders/mcpauthz.go",
+        "corpusreaders/mcpowasp.go",
+        "corpusreaders/mcprecord.go",
+        "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/monitorcoverage.go",
+        "corpusreaders/oasfrecord.go",
+        "corpusreaders/observedeffect.go",
+        "corpusreaders/ocsfdecision.go",
+        "corpusreaders/ocsfjson.go",
+        "corpusreaders/ocsfrecord.go",
+        "corpusreaders/ocsfstream.go",
+        "corpusreaders/openweight.go",
+        "corpusreaders/paymentmandate.go",
+        "corpusreaders/physicalcompletion.go",
+        "corpusreaders/principalaction.go",
+        "corpusreaders/principalbinding.go",
+        "corpusreaders/printwitness.go",
+        "corpusreaders/propagationstep.go",
+        "corpusreaders/pyjson.go",
+        "corpusreaders/receiptchainend.go",
+        "corpusreaders/receiptsignature.go",
+        "corpusreaders/recorded.go",
+        "corpusreaders/refundconnected.go",
+        "corpusreaders/refundconnected_aps.go",
+        "corpusreaders/refundconnected_run.go",
+        "corpusreaders/refundconnected_steps.go",
+        "corpusreaders/refundconnected_trust.go",
+        "corpusreaders/refundconnected_value.go",
+        "corpusreaders/refusalreason.go",
+        "corpusreaders/registry.go",
+        "corpusreaders/responsibilityescalation.go",
+        "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationfence.go",
+        "corpusreaders/revocationlist.go",
+        "corpusreaders/rsadigestinfo.go",
+        "corpusreaders/rulecorpus.go",
+        "corpusreaders/runmetrics.go",
+        "corpusreaders/scittcose.go",
+        "corpusreaders/selfreported.go",
+        "corpusreaders/signaturecoverage.go",
+        "corpusreaders/sourcecoverage.go",
+        "corpusreaders/statusreceipt.go",
+        "corpusreaders/strictjson.go",
+        "corpusreaders/telemetryevidence.go",
+        "corpusreaders/traceanchor.go",
+        "corpusreaders/uncertaineffect.go",
+        "corpusreaders/verdictlines.go",
+        "corpusreaders/w3cintake.go",
+        "corpusreaders/w3cjcs.go",
+        "corpusreaders/w3creport.go",
+        "corpusreaders/x402binding.go",
+        "corpusreaders/x402join.go",
+        "internal/identifiers/identifiers.go",
+        "observedeffect/ijson.go",
+        "observedeffect/rules.go",
+        "observedeffect/verify.go",
+        "go.mod"
+      ],
+      "serialization": "sha256-listing-v1",
+      "sha256": "7e3c5d727fdbe3adffa3bde40c22c9fd610c71094fef4e4e8b89ee3c3de72225"
+    },
+    "runtime": {
+      "name": "go",
+      "version": "1.26"
+    },
+    "shared-verification-code": [
+      "aee/admission.go",
+      "aee/carried_base64.go",
+      "aee/codes.go",
+      "aee/commitments.go",
+      "aee/jcs.go",
+      "aee/merkle.go",
+      "aee/pae.go",
+      "aee/recompute.go",
+      "aee/revocationlist.go",
+      "aee/runbinding.go",
+      "aee/statement.go",
+      "aee/tier.go",
+      "aee/types.go",
+      "aee/validity.go",
+      "aee/verify.go",
+      "cmd/aee-verify/corpus.go",
+      "cmd/aee-verify/main.go",
+      "corpusreaders/a2ajcs.go",
+      "corpusreaders/aci.go",
+      "corpusreaders/acscore.go",
+      "corpusreaders/actormarker.go",
+      "corpusreaders/admission.go",
+      "corpusreaders/aeecorpus.go",
+      "corpusreaders/agentaction.go",
+      "corpusreaders/agentaction_chain.go",
+      "corpusreaders/agentdecision.go",
+      "corpusreaders/agenticprocess.go",
+      "corpusreaders/agentidentity.go",
+      "corpusreaders/agentregistrationclassification.go",
+      "corpusreaders/agentrequestproof.go",
+      "corpusreaders/aggregateaccounting.go",
+      "corpusreaders/aigeneration.go",
+      "corpusreaders/anchoredchain.go",
+      "corpusreaders/anchorstream.go",
+      "corpusreaders/approvalbinding.go",
+      "corpusreaders/artifactbinding.go",
+      "corpusreaders/assertiongrade.go",
+      "corpusreaders/auditrecord.go",
+      "corpusreaders/auditrecord_consumption.go",
+      "corpusreaders/auditrecord_datasubject.go",
+      "corpusreaders/auditrecord_dating.go",
+      "corpusreaders/auditrecord_principal.go",
+      "corpusreaders/auditrecord_sequence.go",
+      "corpusreaders/authoritydispatch.go",
+      "corpusreaders/authorityepoch.go",
+      "corpusreaders/aveidresolution.go",
+      "corpusreaders/badgevc.go",
+      "corpusreaders/budgetlineage.go",
+      "corpusreaders/canonical_base64.go",
+      "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardmandate.go",
+      "corpusreaders/cardreceipt.go",
+      "corpusreaders/catalogtrust.go",
+      "corpusreaders/cborreceiptchain.go",
+      "corpusreaders/changeadmission.go",
+      "corpusreaders/chunkedexport.go",
+      "corpusreaders/common.go",
+      "corpusreaders/completionconfirmation.go",
+      "corpusreaders/connectorscope.go",
+      "corpusreaders/containmentjournal.go",
+      "corpusreaders/contextdiscovery.go",
+      "corpusreaders/controldecision.go",
+      "corpusreaders/convertedargs.go",
+      "corpusreaders/credreach.go",
+      "corpusreaders/decisionclient.go",
+      "corpusreaders/decisionrecord.go",
+      "corpusreaders/decisionrecord_binding.go",
+      "corpusreaders/decisionrecord_json.go",
+      "corpusreaders/decisionrecord_read.go",
+      "corpusreaders/delegationchain.go",
+      "corpusreaders/delegationlifecycle.go",
+      "corpusreaders/delegatorright.go",
+      "corpusreaders/dispatchfence.go",
+      "corpusreaders/dnsaid.go",
+      "corpusreaders/doneargv.go",
+      "corpusreaders/donechecks.go",
+      "corpusreaders/donerecords.go",
+      "corpusreaders/donerun.go",
+      "corpusreaders/emptyinterval.go",
+      "corpusreaders/evidencecell.go",
+      "corpusreaders/evidencestate.go",
+      "corpusreaders/evmsig.go",
+      "corpusreaders/executionbilling.go",
+      "corpusreaders/gradefloor.go",
+      "corpusreaders/htxcases.go",
+      "corpusreaders/identitybinding.go",
+      "corpusreaders/ietfagentrecord.go",
+      "corpusreaders/keydirectory.go",
+      "corpusreaders/keyrevocation.go",
+      "corpusreaders/lifecyclebinding.go",
+      "corpusreaders/mcpauthz.go",
+      "corpusreaders/mcpowasp.go",
+      "corpusreaders/mcprecord.go",
+      "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/monitorcoverage.go",
+      "corpusreaders/oasfrecord.go",
+      "corpusreaders/observedeffect.go",
+      "corpusreaders/ocsfdecision.go",
+      "corpusreaders/ocsfjson.go",
+      "corpusreaders/ocsfrecord.go",
+      "corpusreaders/ocsfstream.go",
+      "corpusreaders/openweight.go",
+      "corpusreaders/paymentmandate.go",
+      "corpusreaders/physicalcompletion.go",
+      "corpusreaders/principalaction.go",
+      "corpusreaders/principalbinding.go",
+      "corpusreaders/printwitness.go",
+      "corpusreaders/propagationstep.go",
+      "corpusreaders/pyjson.go",
+      "corpusreaders/receiptchainend.go",
+      "corpusreaders/receiptsignature.go",
+      "corpusreaders/recorded.go",
+      "corpusreaders/refundconnected.go",
+      "corpusreaders/refundconnected_aps.go",
+      "corpusreaders/refundconnected_run.go",
+      "corpusreaders/refundconnected_steps.go",
+      "corpusreaders/refundconnected_trust.go",
+      "corpusreaders/refundconnected_value.go",
+      "corpusreaders/refusalreason.go",
+      "corpusreaders/registry.go",
+      "corpusreaders/responsibilityescalation.go",
+      "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationfence.go",
+      "corpusreaders/revocationlist.go",
+      "corpusreaders/rsadigestinfo.go",
+      "corpusreaders/rulecorpus.go",
+      "corpusreaders/runmetrics.go",
+      "corpusreaders/scittcose.go",
+      "corpusreaders/selfreported.go",
+      "corpusreaders/signaturecoverage.go",
+      "corpusreaders/sourcecoverage.go",
+      "corpusreaders/statusreceipt.go",
+      "corpusreaders/strictjson.go",
+      "corpusreaders/telemetryevidence.go",
+      "corpusreaders/traceanchor.go",
+      "corpusreaders/uncertaineffect.go",
+      "corpusreaders/verdictlines.go",
+      "corpusreaders/w3cintake.go",
+      "corpusreaders/w3cjcs.go",
+      "corpusreaders/w3creport.go",
+      "corpusreaders/x402binding.go",
+      "corpusreaders/x402join.go",
+      "internal/identifiers/identifiers.go",
+      "observedeffect/ijson.go",
+      "observedeffect/rules.go",
+      "observedeffect/verify.go",
+      "go.mod"
+    ]
+  },
+  "checks": [
+    {
+      "check": "epoch-current-epoch-admitted",
+      "native": {
+        "reasons": [],
+        "verdict": "admit"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "epoch-closed-after-restart",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "epoch-request-of-the-new-epoch-admitted",
+      "native": {
+        "reasons": [],
+        "verdict": "admit"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "epoch-closed-whatever-its-time",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "epoch-ahead-of-the-log",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "epoch-dead-request-presented-two-epochs-later",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "approval-consumed-presented-again",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "approval-fresh-admitted",
+      "native": {
+        "reasons": [],
+        "verdict": "admit"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "suspend-subject-suspended",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "suspend-resumed-admitted",
+      "native": {
+        "reasons": [],
+        "verdict": "admit"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "suspend-resume-after-revoke-does-nothing",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegation-delegator-killed-reaches-delegate",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegation-delegate-granted-after-delegator-killed",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegation-parent-revoked-child-presented",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegation-child-issued-after-parent-revoked",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegation-sibling-unaffected",
+      "native": {
+        "reasons": [],
+        "verdict": "admit"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegation-grandchild-of-a-revoked-grant",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegation-grant-held-by-another-subject",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "root-change-then-request-admitted",
+      "native": {
+        "reasons": [],
+        "verdict": "admit"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "root-event-after-change-signed-by-old-key",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "root-head-signed-by-old-key-after-change",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "root-request-signed-by-unpinned-holder",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "root-request-altered-after-signing",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "rereg-grant-superseded",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "rereg-new-grant-after-re-registration-admitted",
+      "native": {
+        "reasons": [],
+        "verdict": "admit"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "rereg-does-not-lift-a-kill",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "owner-kill-survives-owner-change",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "owner-new-subject-granted-after-change-admitted",
+      "native": {
+        "reasons": [],
+        "verdict": "admit"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "owner-grant-kept-across-owner-change",
+      "native": {
+        "reasons": [],
+        "verdict": "admit"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "fork-second-signer-recorded",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-open-dispute-reads-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-confirmed-dispute-reads-closed",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-restored-dispute-still-revoked",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-restoration-is-a-new-grant",
+      "native": {
+        "reasons": [],
+        "verdict": "admit"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-new-admissions-scope-reads-partial",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-truncated-log-reads-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-no-head-reads-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-broken-previous-link-reads-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-sequence-gap-reads-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-epoch-jump-without-open-reads-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-dispute-names-no-revocation-reads-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "refuse"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-malformed-event-extra-member",
+      "native": {
+        "reasons": [],
+        "verdict": "no_verdict"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-malformed-event-member-missing",
+      "native": {
+        "reasons": [],
+        "verdict": "no_verdict"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-malformed-event-version-2",
+      "native": {
+        "reasons": [],
+        "verdict": "no_verdict"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-malformed-request-epoch-float",
+      "native": {
+        "reasons": [],
+        "verdict": "no_verdict"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-malformed-request-epoch-boolean",
+      "native": {
+        "reasons": [],
+        "verdict": "no_verdict"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-malformed-head-time-as-number",
+      "native": {
+        "reasons": [],
+        "verdict": "no_verdict"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-malformed-request-time-leading-zero",
+      "native": {
+        "reasons": [],
+        "verdict": "no_verdict"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "status-malformed-request-signature-not-canonical",
+      "native": {
+        "reasons": [],
+        "verdict": "no_verdict"
+      },
+      "state": "pass"
+    }
+  ],
+  "corpus-digest": {
+    "serialization": "sha256-listing-v1",
+    "sha256": "b2ae2ae1c105ec4c7f3b73284175b6fa7bc5a26f0da61071b08dde8dbcef561a"
+  },
+  "exit-code": 0,
+  "exit-rule": "zero-iff-every-check-passes",
+  "exposure": "visible",
+  "faults": [],
+  "format": "public-agent-conformance/intake-record/v2",
+  "manifest": {
+    "closed": true,
+    "ids": [
+      "epoch-current-epoch-admitted",
+      "epoch-closed-after-restart",
+      "epoch-request-of-the-new-epoch-admitted",
+      "epoch-closed-whatever-its-time",
+      "epoch-ahead-of-the-log",
+      "epoch-dead-request-presented-two-epochs-later",
+      "approval-consumed-presented-again",
+      "approval-fresh-admitted",
+      "suspend-subject-suspended",
+      "suspend-resumed-admitted",
+      "suspend-resume-after-revoke-does-nothing",
+      "delegation-delegator-killed-reaches-delegate",
+      "delegation-delegate-granted-after-delegator-killed",
+      "delegation-parent-revoked-child-presented",
+      "delegation-child-issued-after-parent-revoked",
+      "delegation-sibling-unaffected",
+      "delegation-grandchild-of-a-revoked-grant",
+      "delegation-grant-held-by-another-subject",
+      "root-change-then-request-admitted",
+      "root-event-after-change-signed-by-old-key",
+      "root-head-signed-by-old-key-after-change",
+      "root-request-signed-by-unpinned-holder",
+      "root-request-altered-after-signing",
+      "rereg-grant-superseded",
+      "rereg-new-grant-after-re-registration-admitted",
+      "rereg-does-not-lift-a-kill",
+      "owner-kill-survives-owner-change",
+      "owner-new-subject-granted-after-change-admitted",
+      "owner-grant-kept-across-owner-change",
+      "fork-second-signer-recorded",
+      "status-open-dispute-reads-unknown",
+      "status-confirmed-dispute-reads-closed",
+      "status-restored-dispute-still-revoked",
+      "status-restoration-is-a-new-grant",
+      "status-new-admissions-scope-reads-partial",
+      "status-truncated-log-reads-unknown",
+      "status-no-head-reads-unknown",
+      "status-broken-previous-link-reads-unknown",
+      "status-sequence-gap-reads-unknown",
+      "status-epoch-jump-without-open-reads-unknown",
+      "status-dispute-names-no-revocation-reads-unknown",
+      "status-malformed-event-extra-member",
+      "status-malformed-event-member-missing",
+      "status-malformed-event-version-2",
+      "status-malformed-request-epoch-float",
+      "status-malformed-request-epoch-boolean",
+      "status-malformed-head-time-as-number",
+      "status-malformed-request-time-leading-zero",
+      "status-malformed-request-signature-not-canonical"
+    ],
+    "path": "corpora/vectors-authority-epoch-fence/MANIFEST.json",
+    "sha256": "067deab717800a49fac0257d08a5792d1c922945491a5c8f4ae84346fd25519a"
+  },
+  "members": [
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-current-epoch-admitted/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-current-epoch-admitted/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-current-epoch-admitted/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-current-epoch-admitted/head.json",
+          "sha256": "67bea8589ffda8a824829caab47ad1af3b0582105fa33bb1d70755bdb4f7215f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-current-epoch-admitted/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "epoch-current-epoch-admitted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-closed-after-restart/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-closed-after-restart/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-closed-after-restart/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-closed-after-restart/event-002.json",
+          "sha256": "b5e63adbd190d2295792da8891a6cd2dac0cb2f6f41239a8d5b9bad3e6bf2274"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-closed-after-restart/head.json",
+          "sha256": "221b36c52edf48fbaa47d66e5b0336ce2d6f1ffbc07cd324a076515c0bcbdb67"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-closed-after-restart/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "epoch-closed-after-restart"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-request-of-the-new-epoch-admitted/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-request-of-the-new-epoch-admitted/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-request-of-the-new-epoch-admitted/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-request-of-the-new-epoch-admitted/event-002.json",
+          "sha256": "b5e63adbd190d2295792da8891a6cd2dac0cb2f6f41239a8d5b9bad3e6bf2274"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-request-of-the-new-epoch-admitted/head.json",
+          "sha256": "221b36c52edf48fbaa47d66e5b0336ce2d6f1ffbc07cd324a076515c0bcbdb67"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-request-of-the-new-epoch-admitted/request.json",
+          "sha256": "d3f5348449165078e95c3166028a35ed4decae68aa161f7830fa34e9a6257ad2"
+        }
+      ],
+      "id": "epoch-request-of-the-new-epoch-admitted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-closed-whatever-its-time/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-closed-whatever-its-time/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-closed-whatever-its-time/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-closed-whatever-its-time/event-002.json",
+          "sha256": "c4d1f4801baaa11725565d36f4b353379dc50db5119160b4af33b59e9e13071e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-closed-whatever-its-time/head.json",
+          "sha256": "fbfb1d493ffab066f9c1331e84dbe6eadf8af7205decfc8d3557315faea4c7f7"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-closed-whatever-its-time/request.json",
+          "sha256": "de30fa88494ed61b11611e017f3c72bd5fed6cf1c4149885ba5b51b9aa10bb6f"
+        }
+      ],
+      "id": "epoch-closed-whatever-its-time"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-ahead-of-the-log/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-ahead-of-the-log/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-ahead-of-the-log/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-ahead-of-the-log/head.json",
+          "sha256": "67bea8589ffda8a824829caab47ad1af3b0582105fa33bb1d70755bdb4f7215f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-ahead-of-the-log/request.json",
+          "sha256": "d3f5348449165078e95c3166028a35ed4decae68aa161f7830fa34e9a6257ad2"
+        }
+      ],
+      "id": "epoch-ahead-of-the-log"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-dead-request-presented-two-epochs-later/case.json",
+          "sha256": "6c01f992aab97e3ccf3f904f501745b85c579b189f94dec3d8b24d74323fd76e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-dead-request-presented-two-epochs-later/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-dead-request-presented-two-epochs-later/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-dead-request-presented-two-epochs-later/event-002.json",
+          "sha256": "cebd60b6444d99b45225129eb0c393f7eb33a79de0f5e11d231544fb11b4805e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-dead-request-presented-two-epochs-later/event-003.json",
+          "sha256": "d10e9a99ad4bf9765343c47f8e2f7da34ca7c65529dc197c282c5c62b5c62664"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-dead-request-presented-two-epochs-later/event-004.json",
+          "sha256": "9b5ba5b3653aa4d1566c54f6c013eb9e093440e61be61262d759587641001359"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-dead-request-presented-two-epochs-later/head.json",
+          "sha256": "44a9d29009c45a1e211dabb85cb4e00face51800c335f5df5b2514d90002a2aa"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/epoch-dead-request-presented-two-epochs-later/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "epoch-dead-request-presented-two-epochs-later"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/approval-consumed-presented-again/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/approval-consumed-presented-again/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/approval-consumed-presented-again/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/approval-consumed-presented-again/event-002.json",
+          "sha256": "8e2fa691fcfff266945026b600a228ac4604e98cfc900fce7d5ec5edb3fcb769"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/approval-consumed-presented-again/head.json",
+          "sha256": "d94f3031ab6ef67676f7153767ad92e2e0b6df37f77461c1c82d28e56715d6bf"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/approval-consumed-presented-again/request.json",
+          "sha256": "00bb79cebe286d085387ddaa619adcb638ea65f1979306f49bf80eb143854546"
+        }
+      ],
+      "id": "approval-consumed-presented-again"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/approval-fresh-admitted/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/approval-fresh-admitted/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/approval-fresh-admitted/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/approval-fresh-admitted/event-002.json",
+          "sha256": "8e2fa691fcfff266945026b600a228ac4604e98cfc900fce7d5ec5edb3fcb769"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/approval-fresh-admitted/head.json",
+          "sha256": "d94f3031ab6ef67676f7153767ad92e2e0b6df37f77461c1c82d28e56715d6bf"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/approval-fresh-admitted/request.json",
+          "sha256": "063b022bf5c27618a7bcfa9a7e12620a5dcb823392078cd902cfea5848256f96"
+        }
+      ],
+      "id": "approval-fresh-admitted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-subject-suspended/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-subject-suspended/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-subject-suspended/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-subject-suspended/event-002.json",
+          "sha256": "6515a87d6ae37a43a3396586703baa74009977320456ce76db056178f5919587"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-subject-suspended/head.json",
+          "sha256": "461b8bc9c799cf2896aee1286b3dc8e98361320b74856e7e28e07784fe5274a3"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-subject-suspended/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "suspend-subject-suspended"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resumed-admitted/case.json",
+          "sha256": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resumed-admitted/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resumed-admitted/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resumed-admitted/event-002.json",
+          "sha256": "6515a87d6ae37a43a3396586703baa74009977320456ce76db056178f5919587"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resumed-admitted/event-003.json",
+          "sha256": "9edbe55b8f1f161ffd67a86b5f5c6f75ec1dc103aa6172af56ac3b1fc59375c1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resumed-admitted/head.json",
+          "sha256": "14a332bb139f6e15ee6f072b9f01679e8e46510f2b0150ae6f929c7bd685608f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resumed-admitted/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "suspend-resumed-admitted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resume-after-revoke-does-nothing/case.json",
+          "sha256": "6c01f992aab97e3ccf3f904f501745b85c579b189f94dec3d8b24d74323fd76e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resume-after-revoke-does-nothing/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resume-after-revoke-does-nothing/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resume-after-revoke-does-nothing/event-002.json",
+          "sha256": "6515a87d6ae37a43a3396586703baa74009977320456ce76db056178f5919587"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resume-after-revoke-does-nothing/event-003.json",
+          "sha256": "a671bf94f1193b48847f605ce6bf3682b09402fc78a79a7481b25f5de757ccb5"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resume-after-revoke-does-nothing/event-004.json",
+          "sha256": "22850f28efe8fcc295d4d797fd51a0ae35632b258f5dc26ecf6c8a88029c09bf"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resume-after-revoke-does-nothing/head.json",
+          "sha256": "8416b1b2ad08252fa8a33b5e1cf06d5b4fbcc0f8c9a26873301187666dd01df2"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/suspend-resume-after-revoke-does-nothing/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "suspend-resume-after-revoke-does-nothing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/case.json",
+          "sha256": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/event-001.json",
+          "sha256": "95228e3c2f5d831024b59b87880134dde2500bdfda5007125c746bb6fff7ab67"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/event-002.json",
+          "sha256": "f46db714081aed344cb5f91eb7371883c4f811425332e071c090d3901a6905c7"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/event-003.json",
+          "sha256": "4b3642f8409ee78024219162ed8bc024b10142fd06d6d125f582b2bdaaa1c0ef"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/head.json",
+          "sha256": "3310cf8876014ab0d021538c18bb91fddafbfc3d6176e0a3741e2e30f7f484be"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegator-killed-reaches-delegate/request.json",
+          "sha256": "27c6dc5c5144944e0975d2b448e24d5d1aad10b184df79cfec7a7a35462f6ab1"
+        }
+      ],
+      "id": "delegation-delegator-killed-reaches-delegate"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/case.json",
+          "sha256": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/event-001.json",
+          "sha256": "95228e3c2f5d831024b59b87880134dde2500bdfda5007125c746bb6fff7ab67"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/event-002.json",
+          "sha256": "73b5f317052b5f2b76dc1d7f7c4c9c5e036a2b5a469fb07c885653fff4b96dab"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/event-003.json",
+          "sha256": "918053071f5a3cd016263fa194f99cb56024543bb4252c5fd2a1d5f79df1e9d3"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/head.json",
+          "sha256": "d8ebe5b4360394bb3f7e9435a9469abd511d8bb1815f8aa1c1b34f750b347f7a"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-delegate-granted-after-delegator-killed/request.json",
+          "sha256": "27c6dc5c5144944e0975d2b448e24d5d1aad10b184df79cfec7a7a35462f6ab1"
+        }
+      ],
+      "id": "delegation-delegate-granted-after-delegator-killed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-parent-revoked-child-presented/case.json",
+          "sha256": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-parent-revoked-child-presented/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-parent-revoked-child-presented/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-parent-revoked-child-presented/event-002.json",
+          "sha256": "bc8e4edda4ba0e816c8470c6dd8f48c711d05482ab9a0dcc4ab83ff40d8c43a9"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-parent-revoked-child-presented/event-003.json",
+          "sha256": "7878c5d8020cc71086438a8ded4019d2d6066313e625ef071488ff386982f172"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-parent-revoked-child-presented/head.json",
+          "sha256": "0557ddbf02035e5c9d8b682a93f9cad335022a5b82dc64f056027cb52995c5a7"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-parent-revoked-child-presented/request.json",
+          "sha256": "3cfde9f69dc9d8c8361374dc16cc34407956ef54e0d37a8f82853a67fa8be6d3"
+        }
+      ],
+      "id": "delegation-parent-revoked-child-presented"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-child-issued-after-parent-revoked/case.json",
+          "sha256": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-child-issued-after-parent-revoked/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-child-issued-after-parent-revoked/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-child-issued-after-parent-revoked/event-002.json",
+          "sha256": "cebd60b6444d99b45225129eb0c393f7eb33a79de0f5e11d231544fb11b4805e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-child-issued-after-parent-revoked/event-003.json",
+          "sha256": "eeea7091428043ae765599b3b270ee67a03d46677efd2a79b6162fc7af0b5ead"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-child-issued-after-parent-revoked/head.json",
+          "sha256": "4015faab33dd480f2a7a4940caba025ff8816083df6192722a2439cb98a1b038"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-child-issued-after-parent-revoked/request.json",
+          "sha256": "3cfde9f69dc9d8c8361374dc16cc34407956ef54e0d37a8f82853a67fa8be6d3"
+        }
+      ],
+      "id": "delegation-child-issued-after-parent-revoked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-sibling-unaffected/case.json",
+          "sha256": "6c01f992aab97e3ccf3f904f501745b85c579b189f94dec3d8b24d74323fd76e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-sibling-unaffected/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-sibling-unaffected/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-sibling-unaffected/event-002.json",
+          "sha256": "bc8e4edda4ba0e816c8470c6dd8f48c711d05482ab9a0dcc4ab83ff40d8c43a9"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-sibling-unaffected/event-003.json",
+          "sha256": "5df0bbc2cf0ab47eccff2ee7b104284b6fce10b9ab92f8d4a2261ec950f55f4c"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-sibling-unaffected/event-004.json",
+          "sha256": "87936931ec3b5a6e2dc41533efe4b503541f00d4bdf7369d5548dfe9750638a4"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-sibling-unaffected/head.json",
+          "sha256": "cf33590984f219d2de1c85ec9ad5817fd3100284c210ee1f6758f8aec1a0ba41"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-sibling-unaffected/request.json",
+          "sha256": "5294d72073f224ddd2c6f538456efe32b207e6c0f57ba341b31627ca9d7686a5"
+        }
+      ],
+      "id": "delegation-sibling-unaffected"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grandchild-of-a-revoked-grant/case.json",
+          "sha256": "6c01f992aab97e3ccf3f904f501745b85c579b189f94dec3d8b24d74323fd76e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grandchild-of-a-revoked-grant/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grandchild-of-a-revoked-grant/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grandchild-of-a-revoked-grant/event-002.json",
+          "sha256": "bc8e4edda4ba0e816c8470c6dd8f48c711d05482ab9a0dcc4ab83ff40d8c43a9"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grandchild-of-a-revoked-grant/event-003.json",
+          "sha256": "0a89416df7f780f102246c97151ba9e59c91b966f00485d14b649170b28f1e75"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grandchild-of-a-revoked-grant/event-004.json",
+          "sha256": "2ec42e67200a856f50bce94a39ce512a8a153a6a3efc89c4af84ddb6b32d4093"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grandchild-of-a-revoked-grant/head.json",
+          "sha256": "1ac81ec98207fb48e5daf99cc7549903af9ae23239a3772b4d314f8f616976cb"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grandchild-of-a-revoked-grant/request.json",
+          "sha256": "5294d72073f224ddd2c6f538456efe32b207e6c0f57ba341b31627ca9d7686a5"
+        }
+      ],
+      "id": "delegation-grandchild-of-a-revoked-grant"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grant-held-by-another-subject/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grant-held-by-another-subject/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grant-held-by-another-subject/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grant-held-by-another-subject/head.json",
+          "sha256": "67bea8589ffda8a824829caab47ad1af3b0582105fa33bb1d70755bdb4f7215f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/delegation-grant-held-by-another-subject/request.json",
+          "sha256": "c8f4d3d66c4121a07a1461d39902a812fcc68e6264282634d20181f65126cf19"
+        }
+      ],
+      "id": "delegation-grant-held-by-another-subject"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-change-then-request-admitted/case.json",
+          "sha256": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-change-then-request-admitted/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-change-then-request-admitted/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-change-then-request-admitted/event-002.json",
+          "sha256": "bd4d90ce06963f8bf5397c95660c1c1c6ebd746ee988900202f145bc80782b53"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-change-then-request-admitted/event-003.json",
+          "sha256": "97f880898fd1c9c6827b02ad3e906f941fbffeada3401023b246c1192589b7a5"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-change-then-request-admitted/head.json",
+          "sha256": "338dba22fa27ae68a20723919f30b5eb79cf6e463041dec6a70a812d389eb584"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-change-then-request-admitted/request.json",
+          "sha256": "56abc3a499f69fe574b6fbfde903dd8aee60e7ae0b17b83fef6e6b9786a294d4"
+        }
+      ],
+      "id": "root-change-then-request-admitted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-event-after-change-signed-by-old-key/case.json",
+          "sha256": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-event-after-change-signed-by-old-key/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-event-after-change-signed-by-old-key/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-event-after-change-signed-by-old-key/event-002.json",
+          "sha256": "bd4d90ce06963f8bf5397c95660c1c1c6ebd746ee988900202f145bc80782b53"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-event-after-change-signed-by-old-key/event-003.json",
+          "sha256": "d8c03591631e45e47fcce5bf0eb7ef3154a80ce49de34c385aeff853730e9b94"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-event-after-change-signed-by-old-key/head.json",
+          "sha256": "fa2df927371623b646cce6f0583af2899bde588cea3c4d62cafda63617d0bc85"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-event-after-change-signed-by-old-key/request.json",
+          "sha256": "56abc3a499f69fe574b6fbfde903dd8aee60e7ae0b17b83fef6e6b9786a294d4"
+        }
+      ],
+      "id": "root-event-after-change-signed-by-old-key"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-head-signed-by-old-key-after-change/case.json",
+          "sha256": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-head-signed-by-old-key-after-change/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-head-signed-by-old-key-after-change/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-head-signed-by-old-key-after-change/event-002.json",
+          "sha256": "bd4d90ce06963f8bf5397c95660c1c1c6ebd746ee988900202f145bc80782b53"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-head-signed-by-old-key-after-change/event-003.json",
+          "sha256": "97f880898fd1c9c6827b02ad3e906f941fbffeada3401023b246c1192589b7a5"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-head-signed-by-old-key-after-change/head.json",
+          "sha256": "d8d435bef341340c7bf1a77adb1050fe9e838cfc9eaf08064fbf6a1f3588d516"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-head-signed-by-old-key-after-change/request.json",
+          "sha256": "56abc3a499f69fe574b6fbfde903dd8aee60e7ae0b17b83fef6e6b9786a294d4"
+        }
+      ],
+      "id": "root-head-signed-by-old-key-after-change"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-request-signed-by-unpinned-holder/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-request-signed-by-unpinned-holder/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-request-signed-by-unpinned-holder/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-request-signed-by-unpinned-holder/head.json",
+          "sha256": "67bea8589ffda8a824829caab47ad1af3b0582105fa33bb1d70755bdb4f7215f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-request-signed-by-unpinned-holder/request.json",
+          "sha256": "e9afb9bb29dadb8e10c6c4ca7c8771b6289a74a81438f25bd7283055ad9ed91b"
+        }
+      ],
+      "id": "root-request-signed-by-unpinned-holder"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-request-altered-after-signing/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-request-altered-after-signing/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-request-altered-after-signing/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-request-altered-after-signing/head.json",
+          "sha256": "67bea8589ffda8a824829caab47ad1af3b0582105fa33bb1d70755bdb4f7215f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/root-request-altered-after-signing/request.json",
+          "sha256": "9379b5c33dce8a767ae0f459cdc50095a6af6c4ab7ca418451f8d6d520133e17"
+        }
+      ],
+      "id": "root-request-altered-after-signing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-grant-superseded/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-grant-superseded/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-grant-superseded/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-grant-superseded/event-002.json",
+          "sha256": "6251deef76f1bf88342853ccc4325988363db5858e7530cfa401f2e62c910efe"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-grant-superseded/head.json",
+          "sha256": "3828a18609664e7dbd625b782c974cd5ec35ebb3f5582bbe3dc398015c40a211"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-grant-superseded/request.json",
+          "sha256": "d3f5348449165078e95c3166028a35ed4decae68aa161f7830fa34e9a6257ad2"
+        }
+      ],
+      "id": "rereg-grant-superseded"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-new-grant-after-re-registration-admitted/case.json",
+          "sha256": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-new-grant-after-re-registration-admitted/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-new-grant-after-re-registration-admitted/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-new-grant-after-re-registration-admitted/event-002.json",
+          "sha256": "6251deef76f1bf88342853ccc4325988363db5858e7530cfa401f2e62c910efe"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-new-grant-after-re-registration-admitted/event-003.json",
+          "sha256": "d7e9e811c29629d2d89f296e25757dad259c82000ba15ffd2882f1aa2f037a6e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-new-grant-after-re-registration-admitted/head.json",
+          "sha256": "1e93cf900139b3ed9981b8f1c01c82b2b4e6c8563425ad2a0fd80bdd5d9526c3"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-new-grant-after-re-registration-admitted/request.json",
+          "sha256": "56abc3a499f69fe574b6fbfde903dd8aee60e7ae0b17b83fef6e6b9786a294d4"
+        }
+      ],
+      "id": "rereg-new-grant-after-re-registration-admitted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-does-not-lift-a-kill/case.json",
+          "sha256": "6c01f992aab97e3ccf3f904f501745b85c579b189f94dec3d8b24d74323fd76e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-does-not-lift-a-kill/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-does-not-lift-a-kill/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-does-not-lift-a-kill/event-002.json",
+          "sha256": "93731b75bc4f5f0dd52f3a6bffb444e67c68d8b7aee6c41b16cb4de1ffb44ef7"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-does-not-lift-a-kill/event-003.json",
+          "sha256": "744b6fb53a07e4ab30ba4db70cd9fcd1c411eb77348280bfc23866c0bab219bd"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-does-not-lift-a-kill/event-004.json",
+          "sha256": "2046122cf380a5ddd08cded09c5348218d1f91ecc885e85aee50967cc908de3e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-does-not-lift-a-kill/head.json",
+          "sha256": "9de2cc37f9bd0f7f91aef523ea44c6609c8a1ac541acb01d8356573371fbdf33"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/rereg-does-not-lift-a-kill/request.json",
+          "sha256": "56abc3a499f69fe574b6fbfde903dd8aee60e7ae0b17b83fef6e6b9786a294d4"
+        }
+      ],
+      "id": "rereg-does-not-lift-a-kill"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-kill-survives-owner-change/case.json",
+          "sha256": "6c01f992aab97e3ccf3f904f501745b85c579b189f94dec3d8b24d74323fd76e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-kill-survives-owner-change/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-kill-survives-owner-change/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-kill-survives-owner-change/event-002.json",
+          "sha256": "93731b75bc4f5f0dd52f3a6bffb444e67c68d8b7aee6c41b16cb4de1ffb44ef7"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-kill-survives-owner-change/event-003.json",
+          "sha256": "ec615223a305693c35b4fe3c78b27263217b1a930ec159041496689517097d53"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-kill-survives-owner-change/event-004.json",
+          "sha256": "d4b6d1fcf1b9d53c3a29c8978df76fcda1b77d1d6f76820d342c847c98f7fc88"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-kill-survives-owner-change/head.json",
+          "sha256": "7b0959023d4c16a3d20e39c64765d3a36685bfe83622c8160973647b1ec7f13a"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-kill-survives-owner-change/request.json",
+          "sha256": "56abc3a499f69fe574b6fbfde903dd8aee60e7ae0b17b83fef6e6b9786a294d4"
+        }
+      ],
+      "id": "owner-kill-survives-owner-change"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-new-subject-granted-after-change-admitted/case.json",
+          "sha256": "04a54c7bc41e8563e603fe1702f00595460762e5cc59e5d774e2618f98d7db2f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-new-subject-granted-after-change-admitted/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-new-subject-granted-after-change-admitted/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-new-subject-granted-after-change-admitted/event-002.json",
+          "sha256": "93731b75bc4f5f0dd52f3a6bffb444e67c68d8b7aee6c41b16cb4de1ffb44ef7"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-new-subject-granted-after-change-admitted/event-003.json",
+          "sha256": "ec615223a305693c35b4fe3c78b27263217b1a930ec159041496689517097d53"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-new-subject-granted-after-change-admitted/event-004.json",
+          "sha256": "d4b6d1fcf1b9d53c3a29c8978df76fcda1b77d1d6f76820d342c847c98f7fc88"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-new-subject-granted-after-change-admitted/event-005.json",
+          "sha256": "9e87c57dfd3536ef12c258ac41ed5b294b509222a08c76dbb717aa074f2d4fef"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-new-subject-granted-after-change-admitted/head.json",
+          "sha256": "d519c880c783dd10dd1701675e5d3c3594b043c570cb34aa479bf95f9ef13209"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-new-subject-granted-after-change-admitted/request.json",
+          "sha256": "fac95e77acea476d0df820aa1054421091a89a3c187cb6052f2a827eeed98de5"
+        }
+      ],
+      "id": "owner-new-subject-granted-after-change-admitted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-grant-kept-across-owner-change/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-grant-kept-across-owner-change/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-grant-kept-across-owner-change/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-grant-kept-across-owner-change/event-002.json",
+          "sha256": "ac1ada0ccc4e198677efa443854d3c01bd8cf9e629bc5be6f95255fb4880dea7"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-grant-kept-across-owner-change/head.json",
+          "sha256": "c1c7d141dfc6cdeb90e1564bf30022a786bf750ef91076943aeded6ce272094f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/owner-grant-kept-across-owner-change/request.json",
+          "sha256": "d3f5348449165078e95c3166028a35ed4decae68aa161f7830fa34e9a6257ad2"
+        }
+      ],
+      "id": "owner-grant-kept-across-owner-change"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/fork-second-signer-recorded/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/fork-second-signer-recorded/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/fork-second-signer-recorded/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/fork-second-signer-recorded/event-002.json",
+          "sha256": "c42a4580e1f0e2975a126bdc15e156828475d2b20d3b12800847c244912ed257"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/fork-second-signer-recorded/head.json",
+          "sha256": "451dcfa57f1f5389a2f1e38e30c17a2863c515d7a891f4064fbceb6bf7b1ec14"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/fork-second-signer-recorded/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "fork-second-signer-recorded"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-open-dispute-reads-unknown/case.json",
+          "sha256": "13a11f3178847f10c52af158b08d3a08618e0980ccaf7931060de8ae5cdc9b2d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-open-dispute-reads-unknown/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-open-dispute-reads-unknown/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-open-dispute-reads-unknown/event-002.json",
+          "sha256": "cebd60b6444d99b45225129eb0c393f7eb33a79de0f5e11d231544fb11b4805e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-open-dispute-reads-unknown/event-003.json",
+          "sha256": "a780eeb5f9a560aab83eaa88109913a1d497dbd56152f9a979c8a35285df02d2"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-open-dispute-reads-unknown/head.json",
+          "sha256": "bfdc00e607ed15cb4a830740374543ef21ccc1a8840d82ef6e1161a1085e782d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-open-dispute-reads-unknown/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-open-dispute-reads-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-confirmed-dispute-reads-closed/case.json",
+          "sha256": "6c01f992aab97e3ccf3f904f501745b85c579b189f94dec3d8b24d74323fd76e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-confirmed-dispute-reads-closed/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-confirmed-dispute-reads-closed/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-confirmed-dispute-reads-closed/event-002.json",
+          "sha256": "cebd60b6444d99b45225129eb0c393f7eb33a79de0f5e11d231544fb11b4805e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-confirmed-dispute-reads-closed/event-003.json",
+          "sha256": "a780eeb5f9a560aab83eaa88109913a1d497dbd56152f9a979c8a35285df02d2"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-confirmed-dispute-reads-closed/event-004.json",
+          "sha256": "7d2f74e0bffe8eae60e61191f01bee03796f5a1c1924e85d0ee59e1b258d7758"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-confirmed-dispute-reads-closed/head.json",
+          "sha256": "ee0ea472f41a9d986f731ccec36e3c84cc875f6160c27b2d8e3b3ce8f2351704"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-confirmed-dispute-reads-closed/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-confirmed-dispute-reads-closed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restored-dispute-still-revoked/case.json",
+          "sha256": "6c01f992aab97e3ccf3f904f501745b85c579b189f94dec3d8b24d74323fd76e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restored-dispute-still-revoked/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restored-dispute-still-revoked/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restored-dispute-still-revoked/event-002.json",
+          "sha256": "cebd60b6444d99b45225129eb0c393f7eb33a79de0f5e11d231544fb11b4805e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restored-dispute-still-revoked/event-003.json",
+          "sha256": "a780eeb5f9a560aab83eaa88109913a1d497dbd56152f9a979c8a35285df02d2"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restored-dispute-still-revoked/event-004.json",
+          "sha256": "677e3a268f1d32991e333e4341ab0d106849c2e2e11e019dc37ec8dd1d367068"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restored-dispute-still-revoked/head.json",
+          "sha256": "e81d6db7afc67c0f90e790999f7283ad708055e4009d8ffdbbff2f9a0804179a"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restored-dispute-still-revoked/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-restored-dispute-still-revoked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restoration-is-a-new-grant/case.json",
+          "sha256": "04a54c7bc41e8563e603fe1702f00595460762e5cc59e5d774e2618f98d7db2f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restoration-is-a-new-grant/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restoration-is-a-new-grant/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restoration-is-a-new-grant/event-002.json",
+          "sha256": "cebd60b6444d99b45225129eb0c393f7eb33a79de0f5e11d231544fb11b4805e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restoration-is-a-new-grant/event-003.json",
+          "sha256": "a780eeb5f9a560aab83eaa88109913a1d497dbd56152f9a979c8a35285df02d2"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restoration-is-a-new-grant/event-004.json",
+          "sha256": "677e3a268f1d32991e333e4341ab0d106849c2e2e11e019dc37ec8dd1d367068"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restoration-is-a-new-grant/event-005.json",
+          "sha256": "38ed0b84d0ea90db9d2999923a9f024fc3c30a38171cd593d6c608b1f0411563"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restoration-is-a-new-grant/head.json",
+          "sha256": "5a2b7c7acc1172d57b5137763cad461880865c9f71b7034896520ef653e44c2a"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-restoration-is-a-new-grant/request.json",
+          "sha256": "27c6dc5c5144944e0975d2b448e24d5d1aad10b184df79cfec7a7a35462f6ab1"
+        }
+      ],
+      "id": "status-restoration-is-a-new-grant"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-new-admissions-scope-reads-partial/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-new-admissions-scope-reads-partial/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-new-admissions-scope-reads-partial/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-new-admissions-scope-reads-partial/event-002.json",
+          "sha256": "d59554c456f5aa55dd5a2032ee3111e3c76c649140f94acc59b0a339f28ab24b"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-new-admissions-scope-reads-partial/head.json",
+          "sha256": "8ab70f012cf0337b0cd5289947b4bfef819682213022d2e1452d8a5e87ede33c"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-new-admissions-scope-reads-partial/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-new-admissions-scope-reads-partial"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-truncated-log-reads-unknown/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-truncated-log-reads-unknown/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-truncated-log-reads-unknown/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-truncated-log-reads-unknown/head.json",
+          "sha256": "88f66ad3f04965c472cf85a251cdeeff69f23fe093681066c165387458a21e58"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-truncated-log-reads-unknown/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-truncated-log-reads-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-no-head-reads-unknown/case.json",
+          "sha256": "7b13f21ab210eb624fee59c6549c29e33f885179480465b49139aae518500f82"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-no-head-reads-unknown/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-no-head-reads-unknown/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-no-head-reads-unknown/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-no-head-reads-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-broken-previous-link-reads-unknown/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-broken-previous-link-reads-unknown/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-broken-previous-link-reads-unknown/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-broken-previous-link-reads-unknown/event-002.json",
+          "sha256": "5cf73b1a59f74be8c5abbf2021c762db4dc192bf2709d7767cc681bbfcb33d11"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-broken-previous-link-reads-unknown/head.json",
+          "sha256": "eccb326b19e6cf1932b8020b32b78332653f7ce393967983f2bb3e445b6ca00e"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-broken-previous-link-reads-unknown/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-broken-previous-link-reads-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-sequence-gap-reads-unknown/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-sequence-gap-reads-unknown/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-sequence-gap-reads-unknown/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-sequence-gap-reads-unknown/event-002.json",
+          "sha256": "ce47a5f3cdd7493b9ceb30babbe85377176077b067e6bca91d19f73887ea5b5f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-sequence-gap-reads-unknown/head.json",
+          "sha256": "6dc980b6deccdb21dcae40e1fafd9a63b2614afe6882b8c4d427bf608dbe92e9"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-sequence-gap-reads-unknown/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-sequence-gap-reads-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-epoch-jump-without-open-reads-unknown/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-epoch-jump-without-open-reads-unknown/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-epoch-jump-without-open-reads-unknown/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-epoch-jump-without-open-reads-unknown/event-002.json",
+          "sha256": "beb13495d94e082a44ad93fcfd1bb1f1b397dfcaeb2370bbe4069c04a18e24ca"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-epoch-jump-without-open-reads-unknown/head.json",
+          "sha256": "7acfe6e67ae74ef33fb1291c45ca3f41caf2286fe3bb463f03a04cae1dbfbd4f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-epoch-jump-without-open-reads-unknown/request.json",
+          "sha256": "d3f5348449165078e95c3166028a35ed4decae68aa161f7830fa34e9a6257ad2"
+        }
+      ],
+      "id": "status-epoch-jump-without-open-reads-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-dispute-names-no-revocation-reads-unknown/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-dispute-names-no-revocation-reads-unknown/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-dispute-names-no-revocation-reads-unknown/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-dispute-names-no-revocation-reads-unknown/event-002.json",
+          "sha256": "5cef545cf2ee5d1dc8d8628314ae4fc2cb8a65c5ac7d07ab59d67aa54fd2679f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-dispute-names-no-revocation-reads-unknown/head.json",
+          "sha256": "11369a00650874edb766f11256d5c920eb5d5df8fe6dc0ae1435a2c627956c55"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-dispute-names-no-revocation-reads-unknown/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-dispute-names-no-revocation-reads-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-extra-member/case.json",
+          "sha256": "b4e6f191429555c6c7b78b8ba6682ccccc0f2f5546c04a12cf75c59cb5f73cf1"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-extra-member/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-extra-member/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-extra-member/event-002.json",
+          "sha256": "f5b75cc840c690f64f6f548420c1c14f52f75af376b2f84745a9dd79636d20ef"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-extra-member/head.json",
+          "sha256": "a7ac53b0de134d14d113b231606f5803a97bc8a2ea6a80975429341267a4d6df"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-extra-member/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-malformed-event-extra-member"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-member-missing/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-member-missing/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-member-missing/event-001.json",
+          "sha256": "d66ef973f8a95a5e33f50473c683f95dd898ab8fd755ac03283806b723ecaf17"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-member-missing/head.json",
+          "sha256": "afaca7c7384640365622db96f20bdb245cdc0c560ae31310808cf17e9564e82c"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-member-missing/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-malformed-event-member-missing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-version-2/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-version-2/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-version-2/event-001.json",
+          "sha256": "663b35754d49bb844661d5df0641d31bf623f179304ea86cc453df6f64b96efd"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-version-2/head.json",
+          "sha256": "ddb577ebbf672d554043c598caa296dffe34f74209390350758afa47c4787344"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-event-version-2/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-malformed-event-version-2"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-epoch-float/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-epoch-float/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-epoch-float/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-epoch-float/head.json",
+          "sha256": "67bea8589ffda8a824829caab47ad1af3b0582105fa33bb1d70755bdb4f7215f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-epoch-float/request.json",
+          "sha256": "7b2a521aceaf489684ed56f2c97107879cbc2145a295289b0cde03a638e1f129"
+        }
+      ],
+      "id": "status-malformed-request-epoch-float"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-epoch-boolean/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-epoch-boolean/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-epoch-boolean/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-epoch-boolean/head.json",
+          "sha256": "67bea8589ffda8a824829caab47ad1af3b0582105fa33bb1d70755bdb4f7215f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-epoch-boolean/request.json",
+          "sha256": "80d069e1e487d26b388087ad70e2209848d691bf03e08c437ec19bd6c2199d44"
+        }
+      ],
+      "id": "status-malformed-request-epoch-boolean"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-head-time-as-number/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-head-time-as-number/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-head-time-as-number/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-head-time-as-number/head.json",
+          "sha256": "3c96eb1b8f3cb087c27c43f5547445bc9d0b1261b7adee7118c3773e25a2394d"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-head-time-as-number/request.json",
+          "sha256": "69f8dd51d4014dd488f6147494c51c067d508d3c49972461d146d86d02479c43"
+        }
+      ],
+      "id": "status-malformed-head-time-as-number"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-time-leading-zero/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-time-leading-zero/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-time-leading-zero/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-time-leading-zero/head.json",
+          "sha256": "67bea8589ffda8a824829caab47ad1af3b0582105fa33bb1d70755bdb4f7215f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-time-leading-zero/request.json",
+          "sha256": "a4ab033482151679fa2528ae739c254024672c8db95fc5d795ef2142080e1aaf"
+        }
+      ],
+      "id": "status-malformed-request-time-leading-zero"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-signature-not-canonical/case.json",
+          "sha256": "866fc17ca14c6a7645ca7606a86f147af416b99628bb8e17805d5a48876c9909"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-signature-not-canonical/event-000.json",
+          "sha256": "53aa545276e9850fad2d6b72f3574896dd1d1118f422f1f298cd906fbeff8e24"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-signature-not-canonical/event-001.json",
+          "sha256": "e77424377683e5a5cec24ac0aa58aa45a44e56e2613da9d35124df40f2d70301"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-signature-not-canonical/head.json",
+          "sha256": "67bea8589ffda8a824829caab47ad1af3b0582105fa33bb1d70755bdb4f7215f"
+        },
+        {
+          "path": "corpora/vectors-authority-epoch-fence/cases/status-malformed-request-signature-not-canonical/request.json",
+          "sha256": "d0b99fa88f9691ff240e2874d17066110280366ed80fb2dfe46e7b6673026a85"
+        }
+      ],
+      "id": "status-malformed-request-signature-not-canonical"
+    }
+  ],
+  "native": {
+    "cases": "native-json",
+    "format": "corpus-result-json-v1",
+    "process-status": {
+      "exit-code": 0
+    },
+    "summary": "native-text"
+  },
+  "non-author-runs": [],
+  "observations": [
+    {
+      "carry": "referenced",
+      "id": "native-json",
+      "reference": {
+        "path": "release/intake/native/vectors-authority-epoch-fence.json",
+        "serialization": "bytes",
+        "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+      }
+    },
+    {
+      "carry": "referenced",
+      "id": "native-text",
+      "reference": {
+        "path": "release/intake/native/vectors-authority-epoch-fence.txt",
+        "serialization": "bytes",
+        "sha256": "009f85d30cdad18053d409dd7a90e2e5e240ec23648d03818d80c0affd403358"
+      }
+    },
+    {
+      "carried": "",
+      "carry": "carried",
+      "id": "stderr"
+    }
+  ],
+  "pin-serialization": "bytes",
+  "refusal-verdicts": [
+    "contradicted",
+    "failed",
+    "must-reject",
+    "reject",
+    "rejected"
+  ],
+  "refusals": [],
+  "relaxed-controls": [],
+  "replay-stability": {
+    "cause": null,
+    "ordering": "emission-order",
+    "runs": [
+      {
+        "process": "run-1",
+        "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+      },
+      {
+        "process": "run-2",
+        "sha256": "bb14caddf68fe9afce5215bcc685b8b477db9588e4b526f8c0b095ab904f3034"
+      }
+    ],
+    "seed": null,
+    "state": "stable"
+  },
+  "scope": {
+    "does-not-claim": [
+      "whole-attack-surface",
+      "implementation-ranking",
+      "threats-outside-corpus",
+      "action-occurred-or-authority"
+    ],
+    "establishes": [
+      "aee-verify, at the source listing named here, judges each of the 49 pinned members of authority-epoch-fence/v1 as its manifest declares"
+    ],
+    "leaves-open": [
+      "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
+      "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
+    ]
+  },
+  "selector": {
+    "expression": "*",
+    "language": "id-glob",
+    "matched": 49,
+    "require": "at-least-one",
+    "selected": [
+      "epoch-current-epoch-admitted",
+      "epoch-closed-after-restart",
+      "epoch-request-of-the-new-epoch-admitted",
+      "epoch-closed-whatever-its-time",
+      "epoch-ahead-of-the-log",
+      "epoch-dead-request-presented-two-epochs-later",
+      "approval-consumed-presented-again",
+      "approval-fresh-admitted",
+      "suspend-subject-suspended",
+      "suspend-resumed-admitted",
+      "suspend-resume-after-revoke-does-nothing",
+      "delegation-delegator-killed-reaches-delegate",
+      "delegation-delegate-granted-after-delegator-killed",
+      "delegation-parent-revoked-child-presented",
+      "delegation-child-issued-after-parent-revoked",
+      "delegation-sibling-unaffected",
+      "delegation-grandchild-of-a-revoked-grant",
+      "delegation-grant-held-by-another-subject",
+      "root-change-then-request-admitted",
+      "root-event-after-change-signed-by-old-key",
+      "root-head-signed-by-old-key-after-change",
+      "root-request-signed-by-unpinned-holder",
+      "root-request-altered-after-signing",
+      "rereg-grant-superseded",
+      "rereg-new-grant-after-re-registration-admitted",
+      "rereg-does-not-lift-a-kill",
+      "owner-kill-survives-owner-change",
+      "owner-new-subject-granted-after-change-admitted",
+      "owner-grant-kept-across-owner-change",
+      "fork-second-signer-recorded",
+      "status-open-dispute-reads-unknown",
+      "status-confirmed-dispute-reads-closed",
+      "status-restored-dispute-still-revoked",
+      "status-restoration-is-a-new-grant",
+      "status-new-admissions-scope-reads-partial",
+      "status-truncated-log-reads-unknown",
+      "status-no-head-reads-unknown",
+      "status-broken-previous-link-reads-unknown",
+      "status-sequence-gap-reads-unknown",
+      "status-epoch-jump-without-open-reads-unknown",
+      "status-dispute-names-no-revocation-reads-unknown",
+      "status-malformed-event-extra-member",
+      "status-malformed-event-member-missing",
+      "status-malformed-event-version-2",
+      "status-malformed-request-epoch-float",
+      "status-malformed-request-epoch-boolean",
+      "status-malformed-head-time-as-number",
+      "status-malformed-request-time-leading-zero",
+      "status-malformed-request-signature-not-canonical"
+    ]
+  },
+  "specification-readers": [],
+  "state": "pass",
+  "suite": "authority-epoch-fence/v1"
+}

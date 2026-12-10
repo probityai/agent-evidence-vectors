@@ -25,6 +25,7 @@ f437f61e0ded596bcf50cfcc9be88044b47a50db1f1d271dfbc92be223c5d593  vectors-approv
 e26e5a50267f4f09052f3349388f703d0a332a41cf325a4d248e21414070cbef  vectors-artifact-binding/MANIFEST.json  artifact-binding-conformance  vectors=8  no-suiteRevision
 57905bda97e20196bb66a6c5486fe7e372c5854be3829cae15298e8422449514  vectors-assertion-grade/MANIFEST.json  assertion-grade/v1  vectors=53  no-suiteRevision
 6ca7ba7ec5a425f4b9e4c4b4a03be5fcfb4354760339e9f0b37be53b3b6f2dff  vectors-authority-at-dispatch/MANIFEST.json  authority-at-dispatch/v1  vectors=14  no-suiteRevision
+fd3eda3644ca6f3d5bc4980a4f42f379ab2f9cff16cb7aa2f6430011fe98f5d0  vectors-authority-epoch-fence/MANIFEST.json  authority-epoch-fence/v1  vectors=49  no-suiteRevision
 5e3741be300ea425c4180ade6636531bd3b73361a7f4d3a99e9faef546c0c8fe  vectors-ave-id-resolution/MANIFEST.json  ave-id-resolution/v1  vectors=13  no-suiteRevision
 e089c0eab6732d3e87dedacdfb1862f27b080425b8cd433c6549145efbacf92e  vectors-badge-vc-verify/MANIFEST.json  badge-vc-verify/v1  vectors=40  no-suiteRevision
 e9f39729e43f3200958350bd3bf2151ead073dabfccc03db37c72292887ac12e  vectors-budget-lineage/MANIFEST.json  budget-lineage/v1  vectors=21  no-suiteRevision
@@ -84,6 +85,7 @@ ed23afe0af6c5216efb84296c986c296d946441ea1250b9352d9cba7e9c1c6a9  vectors-record
 372fe137c3ce46096ffa0f8d1348d907219189900669a5badee4578e0040ad65  vectors-refusal-reason-priority/MANIFEST.json  refusal-reason-priority/v1  vectors=33  no-suiteRevision
 d8372db7e2425d6d86a33a175e894afb4c63f344ab70828c89bdcf9826f90686  vectors-responsibility-escalation/MANIFEST.json  responsibility-escalation/v1  vectors=9  no-suiteRevision
 5b7f58c91b517bd7c96dcccdef0d827a4f730fd4a650b4992b362bb9925cae29  vectors-restart-records/MANIFEST.json  restart-records/v1  vectors=57  no-suiteRevision
+35e0062eb881fd87f10807e4dd1077986300a3ce1e059595d13fc8329437a44f  vectors-revocation-fence/MANIFEST.json  revocation-fence/v1  vectors=140  no-suiteRevision
 87dfad7dbf20b990cad89a83c05a0d76cd1c8d31cfa613b71c739e436d89be95  vectors-revocation-list/MANIFEST.json  revocation-list/v1  vectors=87  no-suiteRevision
 74ece9efabfaee28f046dc0cdc615195548df3eaaffc4e2e0fa2d1462c482bee  vectors-rsa-digestinfo/MANIFEST.json  rsa-digestinfo/v1  vectors=8  no-suiteRevision
 60b394b6d6202ef6e734d4e00ca82e85437877c35cc62214f2f9560d1f5ecfd4  vectors-scitt-cose/MANIFEST.json  scitt-cose-carriage-conformance  vectors=28  no-suiteRevision
