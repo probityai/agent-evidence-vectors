@@ -424,11 +424,18 @@ func recordedStrays(dir string, entries []recordedEntry) []string {
 	return found
 }
 
+// recordedAfterIdentifier is a test hook called with the member directory after the
+// identifier is computed and before the codes are judged. It is nil outside tests.
+var recordedAfterIdentifier func(memberDir string)
+
 // recordedMember judges one manifest row against the bytes of its set.
 func recordedMember(dir string, e recordedEntry) (Member, error) {
 	m := Member{ID: e.ID, Kind: e.Kind}
 	memberDir := filepath.Join(dir, filepath.FromSlash(e.Dir))
 	id, err := recordedTreeID(memberDir)
+	if recordedAfterIdentifier != nil {
+		recordedAfterIdentifier(memberDir)
+	}
 	switch {
 	case err != nil:
 		m.Findings = append(m.Findings, fmt.Sprintf("%s cannot be read: %v", e.Dir, err))

@@ -165,6 +165,48 @@ func TestNoTestWalkCallbackOpensItsWalkedPathByName(t *testing.T) {
 	t.Logf("the census read %d Go files and %d walks outside the named production files", len(files), walks)
 }
 
+// The three readers of a corpus under judgement read their trees through the root: no
+// gosec waiver in them names the walk findings, the exception list above is empty, and
+// no walk callback in them reads or stats a walked path by name.
+func TestProductionWalkCallbacksReadThroughTheRoot(t *testing.T) {
+	if len(walkRootProductionFiles) != 0 {
+		t.Errorf("the exception list still names %s", strings.Join(censusNames(walkRootProductionFiles), ", "))
+	}
+	fset, files := walkFiles(t)
+	waiver := "#no" + "sec"
+	for _, name := range []string{"recorded.go", "refundconnected.go", "w3cintake.go"} {
+		file := files[name]
+		if file == nil {
+			t.Fatalf("the census did not read %s", name)
+		}
+		for _, group := range file.Comments {
+			for _, c := range group.List {
+				text := strings.ToLower(c.Text)
+				if strings.Contains(text, waiver) && (strings.Contains(text, "g122") || strings.Contains(text, "g304")) {
+					t.Errorf("%s: a gosec waiver naming a walk or read finding: %q", fset.Position(c.Pos()), c.Text)
+				}
+			}
+		}
+		osName := localNames(file, "os", "os")
+		byName := map[string]bool{"ReadFile": true, "Open": true, "OpenFile": true, "Stat": true, "Lstat": true, "ReadDir": true}
+		for _, w := range walksOf(fset, file) {
+			lit, ok := w.callback.(*ast.FuncLit)
+			if !ok {
+				t.Errorf("%s: a walk whose callback is not a function literal", fset.Position(w.callback.Pos()))
+				continue
+			}
+			ast.Inspect(lit.Body, func(n ast.Node) bool {
+				if call, ok := n.(*ast.CallExpr); ok {
+					if pkg, fn := selectorOf(call); osName != "" && pkg == osName && byName[fn] {
+						t.Errorf("%s: a walk callback calls %s.%s by name", fset.Position(call.Pos()), pkg, fn)
+					}
+				}
+				return true
+			})
+		}
+	}
+}
+
 // rootedIn reports whether fn calls os.OpenRoot or os.DirFS.
 func rootedIn(fn *ast.FuncDecl, file *ast.File) bool {
 	osName := localNames(file, "os", "os")
