@@ -176,7 +176,8 @@ func TestCopyHandlesDeepTreesEmptyAndLargeFilesWithTheOldModes(t *testing.T) {
 	// The modes are the old ones: directories 0o750 and files 0o600, less what the
 	// process umask takes away, and never anything the old modes did not grant.
 	err = filepath.WalkDir(dst, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
+		if err != nil || path == dst {
+			// dst itself is the test's own temporary directory, not the copy's.
 			return err
 		}
 		info, err := d.Info()
