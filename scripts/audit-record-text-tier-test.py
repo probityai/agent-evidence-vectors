@@ -113,7 +113,8 @@ def _check_labels(manifest: dict, failures: list[str]) -> None:
     labelled04 = sorted(d for d, e in by_id.items() if e.get("draftRevision") == REV04)
     if len(labelled04) != 72:
         failures.append(
-            f"-04 first states the rules of its 68 rows, PS6 and X19 to X21, read {len(labelled04)} members"
+            "-04 first states the rules of its 68 rows, PS6 and X19 to X21, "
+            f"read {len(labelled04)} members"
         )
     if by_id["PS6"].get("draftSection") != "5.4":
         failures.append("PS6 tests a sentence of Section 5.4 of -04, which prints no row for it")
