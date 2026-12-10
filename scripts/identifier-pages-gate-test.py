@@ -871,6 +871,8 @@ def default_clock_is_utc_in_any_zone_check() -> list[str]:
 
     for zone in ("KIR-14", "SST+11", "UTC0"):  # POSIX forms: 14 h east, 11 h west, UTC
         with runner_zone(zone):
+            now = module.utc_now()  # bound before the loop; the first pass sets it again
+            problems: list[str | None] = []
             for _ in range(2):  # a second pass when the UTC date turned over during the first
                 today = datetime.datetime.now(utc).date()
                 now = module.utc_now()
