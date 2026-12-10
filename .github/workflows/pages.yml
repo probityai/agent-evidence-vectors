@@ -36,7 +36,7 @@ jobs:
       # this file would be free to drift from the one the checker reads, and the
       # site would then be built by a renderer nothing had type-checked against.
       - name: sync the toolchain
-        run: uv sync --locked --extra dev
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --locked --extra dev
       - name: check page routes and links
         run: uv run --locked --extra dev python -m pytest -q scripts/test_site_navigation.py
       # pages/ holds the identifier pages imported from agent-evidence, which
@@ -96,7 +96,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
       - name: sync the toolchain
-        run: uv sync --locked --extra dev
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --locked --extra dev
       - name: every identifier answers as listed from the published host (200 served, 404 negative vector)
         run: uv run --locked --extra dev python scripts/identifier-pages-gate.py --live
 

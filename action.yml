@@ -357,7 +357,7 @@ runs:
         python -m venv "$build/venv"
         build_python="$build/venv/bin/python"
         [ -x "$build_python" ] || build_python="$build/venv/Scripts/python.exe"
-        "$build_python" -m pip install --quiet --disable-pip-version-check \
+        sh "$ACTION_PATH/scripts/fetch-retry.sh" "$build_python" -m pip install --quiet --disable-pip-version-check \
           --require-hashes --only-binary :all: \
           -r "$ACTION_PATH/action-build-requirements.txt"
         # The checkout this action runs from IS the release the consumer pinned
@@ -478,7 +478,7 @@ runs:
         python -m venv "$ref/venv"
         ref_python="$ref/venv/bin/python"
         [ -x "$ref_python" ] || ref_python="$ref/venv/Scripts/python.exe"
-        "$ref_python" -m pip install --quiet --disable-pip-version-check \
+        sh "$ACTION_PATH/scripts/fetch-retry.sh" "$ref_python" -m pip install --quiet --disable-pip-version-check \
           --require-hashes --only-binary :all: \
           -r "$ACTION_PATH/action-reference-requirements.txt"
         "$ref_python" -m pip install --quiet --disable-pip-version-check \

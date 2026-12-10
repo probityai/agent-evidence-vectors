@@ -301,7 +301,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install the pinned release tools
-        run: python -m pip install --require-hashes -r requirements-release.lock
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install --require-hashes -r requirements-release.lock
       - name: Build and check the exact wheel and source distribution
         env:
           PYTHONHASHSEED: '0'
@@ -320,7 +320,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/package-consumer"
-          "$RUNNER_TEMP/package-consumer/bin/python" -m pip install dist/*.whl PyYAML==6.0.3 --report wheel-install.json
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" "$RUNNER_TEMP/package-consumer/bin/python" -m pip install dist/*.whl PyYAML==6.0.3 --report wheel-install.json
           "$RUNNER_TEMP/package-consumer/bin/python" -m pip check
           mkdir "$RUNNER_TEMP/package-consumer-cwd" "$RUNNER_TEMP/package-source"
           cd "$RUNNER_TEMP/package-consumer-cwd"
@@ -328,7 +328,7 @@ jobs:
           cd "$GITHUB_WORKSPACE/packages/vocabulary"
           tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/package-source"
           python -m build --no-isolation --wheel --outdir rebuilt "$RUNNER_TEMP/package-source/"*
-          "$RUNNER_TEMP/package-consumer/bin/python" -m pip install --no-deps --force-reinstall rebuilt/*.whl --report sdist-install.json
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" "$RUNNER_TEMP/package-consumer/bin/python" -m pip install --no-deps --force-reinstall rebuilt/*.whl --report sdist-install.json
           cd "$RUNNER_TEMP/package-consumer-cwd"
           "$RUNNER_TEMP/package-consumer/bin/python" "$GITHUB_WORKSPACE/packages/vocabulary/scripts/check-installed.py" > "$GITHUB_WORKSPACE/packages/vocabulary/sdist-consumer.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

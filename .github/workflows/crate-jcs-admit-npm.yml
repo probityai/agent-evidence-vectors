@@ -50,11 +50,13 @@ jobs:
         run: |
           rustup toolchain install 1.99.0 --profile minimal -c clippy --target wasm32-unknown-unknown
           rustup default 1.99.0
-          cargo install wasm-bindgen-cli --version 0.2.129 --locked
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" cargo install wasm-bindgen-cli --version 0.2.129 --locked
+      - run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" cargo fetch
+      - run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" cargo fetch --manifest-path npm/wasm/Cargo.toml
       - run: cargo clippy --manifest-path npm/wasm/Cargo.toml --locked --target wasm32-unknown-unknown --lib -- -D warnings
       - run: cargo test --locked --features serde
-      - run: cargo build --locked --features serde --example wasm_oracle
-      - run: npm ci --prefix npm --ignore-scripts --no-audit --no-fund
+      - run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" cargo build --locked --features serde --example wasm_oracle
+      - run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" npm ci --prefix npm --ignore-scripts --no-audit --no-fund
       - run: python3 npm/build.py --require-clean
       - run: npx --no-install playwright install --with-deps chromium --only-shell
         working-directory: crates/jcs-admit/npm
