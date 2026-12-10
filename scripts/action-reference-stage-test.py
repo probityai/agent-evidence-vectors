@@ -330,17 +330,29 @@ def case_the_expectation_comes_from_the_corpus(work: Path) -> None:
 
 
 AUDIT_RECORD = "vectors-agent-audit-record"
+# Members the pinned release disagrees with, each for one named reason, and no other. R13 and
+# R25 declare dating.delegationRoot.binding and .keyThumbprint for a key set root (corpus PR
+# 750); agent-evidence-verify 0.11.0 to 0.13.0 report the root's result and algorithm only.
+# The case below requires the stage to read exactly these as disagreements, so a release that
+# starts to agree makes the case fail until the entry is removed, and an empty list reads
+# M of M with FULL-RELEASE.
+AUDIT_RECORD_BEHIND = ("R13", "R25")
 
 
 def case_the_audit_record_corpus_reads_m_of_m(work: Path) -> None:
-    """Every audit record member is routed and judged under its own text: M of M."""
+    """Every audit record member is routed and judged under its own text: M of M, less exactly
+    the members AUDIT_RECORD_BEHIND names, each reported as a disagreement and nothing else."""
     manifest = json.loads((REPO_ROOT / "corpora" / AUDIT_RECORD / "MANIFEST.json").read_text())
     total = len(manifest["vectors"])
     proc, report = _run_stage(work, AUDIT_RECORD, total)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     lines = proc.stdout.splitlines()
-    assert lines[0] == f"reference-checked conformance {total} of {total}", lines[:5]
-    assert "FULL-RELEASE" in lines and report["reference"]["fullRelease"] is True
+    behind = len(AUDIT_RECORD_BEHIND)
+    assert lines[0] == f"reference-checked conformance {total - behind} of {total}", lines[:5]
+    reported = sorted(m.group(1) for m in (re.match(r"^(\w+): ", x) for x in lines) if m)
+    assert reported == sorted(AUDIT_RECORD_BEHIND), reported
+    assert ("FULL-RELEASE" in lines) == (behind == 0), lines[:5]
+    assert report["reference"]["fullRelease"] is (behind == 0)
 
 
 def case_each_audit_record_member_is_judged_under_its_own_text(work: Path) -> None:
