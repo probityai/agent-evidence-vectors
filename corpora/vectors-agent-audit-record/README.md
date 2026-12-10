@@ -32,7 +32,7 @@ to `X16` are -03 members that -04 prints). A proposed member carries
 `proposed`, naming the next revision its rule is proposed for and the proposed
 text under [`docs/proposals/`](../../docs/proposals/), and no `draftRevision`,
 because no published revision states the rule it tests. `textCounts` gives the
-split: 236 published and 30 proposed at this commit. The reference readers (Python
+split: 239 published and 30 proposed at this commit. The reference readers (Python
 and Go) judge a published member under the latest published text and a proposed
 member under the proposed text, and the generator refuses a published member
 whose declared verdict is not the one the latest published text prints: its
@@ -69,7 +69,7 @@ the row, and a proposed member whose text is missing.
 
 | Release | Draft revision the corpus tests | Members |
 | --- | --- | --- |
-| After v0.38.0 | `draft-gilda-audit-agent-audit-record-04` | all 236 members: every member the row below lists, and `PS6`, labelled -04 from Section 5.4 |
+| After v0.38.0 | `draft-gilda-audit-agent-audit-record-04` | all 239 members: every member the row below lists, and `PS6`, labelled -04 from Section 5.4 |
 | v0.38.0 | `draft-gilda-audit-agent-audit-record-04` | 235 members: every member the row below lists, with the 68 rows -04 first prints labelled -04 |
 | After v0.28.0, before v0.38.0 | `draft-gilda-audit-agent-audit-record-03`, and rows of `-04` | every member the v0.28.0 row lists, rows `IS1`, `IS2`, `PS1` and `PS2` of -03 and the open member `PS1b` beside them, and rows `CS41` to `CS54` written for -04 |
 | v0.28.0 | `draft-gilda-audit-agent-audit-record-02` | the 99 Appendix B rows of -00, 7 Section 5.4 members, 22 rows of -01 and 13 rows of -02 |
