@@ -76,7 +76,8 @@ committed files are what it writes. Each axis has `ESTABLISHED`,
 - Observed effect: `bundle_for_other_call`, `dispatched_after_deny`,
   `observation_contradicts_delta`, `bool_is_not_integer`,
   `success_reported_without_dispatch`, `observation_absent`,
-  `observation_from_the_tool`, `vacuous_postcondition`, `no_execution_bundle`.
+  `observation_from_the_tool`, `vacuous_postcondition`, `no_execution_bundle`,
+  `refused_dispatch_change_observed`.
 
 A producer can test its own format against these answers by mapping its capture
 and execution records onto the two input shapes. A case where a broken package
