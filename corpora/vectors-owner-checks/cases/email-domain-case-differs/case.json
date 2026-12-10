@@ -1,0 +1,18 @@
+{
+  "assessment": {
+    "at": "2026-09-15T12:00:00Z",
+    "expected": {
+      "email": "Owner.Name@owner.example.org"
+    },
+    "required": [
+      "email"
+    ],
+    "subject": {
+      "issuer": "https://agents.example.net",
+      "subject": "agent-7f3a"
+    }
+  },
+  "ownerBlock": "owner-block.json",
+  "ownerBlockSha256": "ebe0736fd81dcae90c692d03291ecb9a9f97352b296972a0edf74a25251e1f49",
+  "schema_version": "owner-checks-case/v1"
+}

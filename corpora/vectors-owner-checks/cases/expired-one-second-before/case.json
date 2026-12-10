@@ -1,0 +1,26 @@
+{
+  "assessment": {
+    "at": "2026-09-15T12:00:00Z",
+    "expected": {
+      "domain": "owner.example.org",
+      "email": "Owner.Name@owner.example.org",
+      "github": {
+        "host": "github.com",
+        "id": 48213907,
+        "login": "owner-handle"
+      }
+    },
+    "required": [
+      "domain",
+      "email",
+      "github"
+    ],
+    "subject": {
+      "issuer": "https://agents.example.net",
+      "subject": "agent-7f3a"
+    }
+  },
+  "ownerBlock": "owner-block.json",
+  "ownerBlockSha256": "71d42260ec8a84aa74a87aa6bc356f9f92c850ba8655c26a71c35cb32021698e",
+  "schema_version": "owner-checks-case/v1"
+}

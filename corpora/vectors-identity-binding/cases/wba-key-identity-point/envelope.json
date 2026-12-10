@@ -1,0 +1,10 @@
+{
+  "payload": "eyJzaWduZWRBdCI6IjIwMjYtMDMtMTBUMTI6MDA6MDBaIiwic3RhdGVtZW50IjoiT3BlbmVkIHRpY2tldCA0NDExIGluIHF1ZXVlIHN1cHBvcnQuIiwic3ViamVjdCI6eyJpZCI6ImRpZDp3YmE6YWdlbnRzLmV4YW1wbGUuY29tOnVzZXI6YWxpY2U6ZTFfZVY5ZnJ6QlhQVFA5Mk1XV01wb0ZPaDBXSV9rSkx2R2xoY05zMTVBUFVfcyJ9fQ==",
+  "payloadType": "application/vnd.agent-evidence.agent-record+json",
+  "signatures": [
+    {
+      "keyid": "did:wba:agents.example.com:user:alice:e1_eV9frzBXPTP92MWWMpoFOh0WI_kJLvGlhcNs15APU_s#key-1",
+      "sig": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    }
+  ]
+}
