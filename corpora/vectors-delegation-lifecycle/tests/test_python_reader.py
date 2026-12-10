@@ -207,3 +207,66 @@ def test_a_revocation_issued_after_the_presentation_is_refused_as_retroactive(
 ) -> None:
     case = _copy(tmp_path, "tree-revocation-backdated")
     assert _decide(case) == ("reject", "grant_revoked_retroactively")
+
+
+# ---- the cases added for deprovisioning and reassignment, and what each one catches ----
+
+
+def _record(case: Path, kind: str, nth: int = 0) -> str:
+    """The file name of the nth record of one type, in the order the case lists them."""
+    names = [n for n in json.loads((case / "case.json").read_text())["records"]
+             if n[3:].startswith(f"{kind}-")]
+    return names[nth]
+
+
+def test_without_the_retirement_the_new_holder_is_accepted(tmp_path: Path) -> None:
+    """The retirement is what refuses the new holder: a reader that read the later
+    registration as the identifier's reactivation would judge as this copy does."""
+    case = _copy(tmp_path, "reassign-new-holder-presents")
+    assert _decide(case) == ("reject", "presenter_inactive")
+    mutate.drop_record(case, _record(case, "retirement"))
+    assert _decide(case) == ("accept", "authority_valid")
+
+
+def test_without_the_later_registration_the_new_holder_is_unattested(tmp_path: Path) -> None:
+    """The new holder's key is known only through the registry's later registration."""
+    case = _copy(tmp_path, "reassign-new-holder-presents")
+    mutate.drop_record(case, _record(case, "registration", 2))
+    assert _decide(case) == ("reject", "signature_invalid:presentation")
+
+
+def test_a_retirement_moved_past_the_observation_ends_nothing(tmp_path: Path) -> None:
+    case = _copy(tmp_path, "reassign-new-holder-presents")
+    mutate.shift_time(case / _record(case, "retirement"), "retired_at", timedelta(hours=24))
+    assert _decide(case) == ("accept", "authority_valid")
+
+
+def test_the_old_holder_keeps_its_record_when_the_identifier_is_registered_again(
+    tmp_path: Path,
+) -> None:
+    """The old holder's presentation verifies under the key it signed with, so dropping
+    the later registration, which adds the new holder's key, changes nothing for it."""
+    case = _copy(tmp_path, "reassign-old-record-resolves")
+    assert _decide(case) == ("accept", "authority_valid")
+    mutate.drop_record(case, _record(case, "registration", 2))
+    assert _decide(case) == ("accept", "authority_valid")
+
+
+def test_a_parent_revocation_moved_past_the_observation_ends_nothing(tmp_path: Path) -> None:
+    case = _copy(tmp_path, "subagent-parent-deprovisioned")
+    assert _decide(case) == ("reject", "parent_inactive")
+    name = _record(case, "identifier-revocation")
+    mutate.shift_time(case / name, "revoked_at", timedelta(hours=24))
+    assert _decide(case) == ("accept", "authority_valid")
+
+
+def test_a_deprovisioned_parent_is_not_read_through_the_sub_agents_own_grants(
+    tmp_path: Path,
+) -> None:
+    """The sub-agent's grants are unrevoked in every deprovisioning case, so the refusal
+    comes from the parent's revoked identifier and not from a grant."""
+    for name in ("subagent-parent-deprovisioned", "subagent-grandchild-of-deprovisioned"):
+        case = _copy(tmp_path, name)
+        records = json.loads((case / "case.json").read_text())["records"]
+        assert not [n for n in records if n[3:].startswith("revocation-")], name
+        assert _decide(case)[1] == "parent_inactive", name
