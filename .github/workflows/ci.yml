@@ -1871,6 +1871,16 @@ jobs:
       # measurement, kept.
       - name: the shared JSON encoding table holds against the Python encoders
         run: python3 scripts/json-encoding-differential-test.py
+      # One number grammar, corpusreaders/JSON-NUMBERS.md, for every reader of a
+      # record. This script is its reference: it decides each token by exact
+      # arithmetic, refuses vectors that differ from that, and refuses a Python
+      # reader that differs from the vectors. The go job's
+      # corpusreaders/strictrecord_test.go holds the Go readers to the same
+      # file. A rule of one profile was once put into the other profile's
+      # decoder, and the readers of 1e400 parted; this is the check that would
+      # have named it.
+      - name: both number profiles hold against the grammar's vectors
+        run: python3 scripts/json-number-grammar-test.py
       # The corpus revision has one home, the newest heading in
       # vectors/CHANGES.md, and the manifest copies it. Before it was a field an
       # outside implementer read the suite NAME for it, because that was the only
@@ -1881,6 +1891,12 @@ jobs:
       # ambiguity.
       - name: the manifest's suite revision is the changelog's
         run: python3 scripts/manifest-revision-test.py
+      # corpusreaders/JSON-NESTING.md is the depth rule of the record readers.
+      # The script builds documents of known depth, refuses vectors or a Python
+      # reader that drifted, and the go job's strictnesting_test.go holds the Go
+      # reader to the same file.
+      - name: the nesting rule holds against its vectors
+        run: python3 scripts/json-nesting-test.py
       # Three members carry a Statement-layer verdict beside the AEE one: the
       # empty predicate, spelled three ways, is an invalid AEE statement and a
       # valid in-toto Statement. A verdict written into a manifest and never
