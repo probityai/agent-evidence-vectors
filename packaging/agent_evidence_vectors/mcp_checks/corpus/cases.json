@@ -1312,6 +1312,33 @@
       "changed": []
     },
     {
+      "id": "real-assay-three-scenarios",
+      "kind": "positive",
+      "about": "The three scenarios an Assay-style consumer pins, one client and two server, joined to the directories of the captured runs that wrote them.",
+      "twin": null,
+      "expected": {
+        "verdict": "accept",
+        "reasons": [],
+        "unexpected_results": [],
+        "scenarios": {
+          "client:sep-2322-client-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-request-state": {
+            "state": "passing",
+            "codes": []
+          },
+          "server:input-required-result-result-type": {
+            "state": "passing",
+            "codes": []
+          }
+        }
+      },
+      "run": "runs/real-assay-three-scenarios",
+      "changed": []
+    },
+    {
       "id": "real-broken-server-baselined",
       "kind": "positive",
       "about": "A deliberately broken server fails both input-required scenarios; the consumer lists both whole in the expected-failures file.",

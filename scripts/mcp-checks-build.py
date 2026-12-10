@@ -590,6 +590,15 @@ def captured_tree(*names: str) -> Tree:
     return out
 
 
+def captured_scenarios(name: str, *prefixes: str) -> Tree:
+    """The captured scenario directories of one run whose names start with one of the prefixes."""
+    out: Tree = {}
+    for directory in sorted((CAPTURED / name).iterdir()):
+        if directory.name.startswith(prefixes):
+            out.update(tree_of(directory, f"results/{directory.name}/"))
+    return out
+
+
 def dir_scenarios(name: str, side: str) -> list[str]:
     stamp = "-2026-12-04T"
     prefix = "server-" if side == "server" else ""
@@ -618,6 +627,11 @@ def captured_cases() -> list[dict[str, Any]]:
         "scenario": client_name,
         "required_check_ids": ["sep-2322-client-request-state-echoed"],
     }
+    assay_pop = [
+        client_pop,
+        {"side": "server", "scenario": S2, "required_check_ids": REQ2},
+        {"side": "server", "scenario": S1, "required_check_ids": REQ1},
+    ]
     broken_pop = [
         {"side": "server", "scenario": s, "required_check_ids": ["wire-schema-valid"]}
         for s in (S1, S2)
@@ -679,6 +693,26 @@ def captured_cases() -> list[dict[str, Any]]:
                 "reasons": [],
                 "unexpected_results": [],
                 "scenarios": {f"client:{client_name}": st("passing")},
+            },
+        ),
+        case(
+            "real-assay-three-scenarios",
+            "The three scenarios an Assay-style consumer pins, one client and two"
+            " server, joined to the directories of the captured runs that wrote them.",
+            {
+                **captured_tree("client"),
+                **captured_scenarios("suite-active", f"server-{S1}-", f"server-{S2}-"),
+                "expected.json": expected(assay_pop),
+            },
+            {
+                "verdict": "accept",
+                "reasons": [],
+                "unexpected_results": [],
+                "scenarios": {
+                    f"client:{client_name}": st("passing"),
+                    K2: st("passing"),
+                    K1: st("passing"),
+                },
             },
         ),
         case(
