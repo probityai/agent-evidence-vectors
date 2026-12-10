@@ -28,6 +28,7 @@ def _load(name: str, path: Path):  # type: ignore[no-untyped-def]
 
 
 generator = _load("verificationfee_generator", ROOT / "gen_vectors.py")
+mutation = _load("verificationfee_mutation", ROOT / "mutation_check.py")
 
 
 def _stub(tmp_path: Path, skip: tuple[str, ...] = (), patch: str = "") -> str:
@@ -93,6 +94,10 @@ def test_external_contract_agrees(tmp_path: Path) -> None:
 def test_a_mutant_verifier_missing_one_rule_is_caught(tmp_path: Path, rule: str) -> None:
     _, errors = verificationfee.check(_stub(tmp_path, (rule,)))
     assert errors, f"a verifier without {rule} passed the whole corpus"
+
+
+def test_every_rule_is_load_bearing() -> None:
+    assert mutation.sweep() == []
 
 
 def test_every_rule_has_a_case_and_every_rejection_an_accepted_twin() -> None:
