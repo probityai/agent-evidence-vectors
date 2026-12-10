@@ -90,13 +90,37 @@
         "rootHash": "20e56f9de66020d9cd72165462328e78253ea3bfc19d34fbc2b27cd5c3c7380b",
         "timestamp": "2026-09-19T11:14:11Z",
         "treeSize": 4
+      },
+      {
+        "logId": "2b0601040181fd590101",
+        "rootHash": "2482199c9feb7c7bdadfe21b6f89fa02935a5763335219064657f74a93ffda81",
+        "timestamp": "2026-09-19T11:05:00Z",
+        "treeSize": 3
+      },
+      {
+        "logId": "2b0601040181fd590101",
+        "rootHash": "9db134c2bb89b6d212ed8212eda9b6fe8cfad7b5e44b3d6f48094fe64fd67ff2",
+        "timestamp": "2026-09-19T11:05:00Z",
+        "treeSize": 3
+      },
+      {
+        "logId": "2b0601040181fd590101",
+        "rootHash": "afefb5a2bd5783b872b9b17a345fee9b4960abe71d83111ea54e456e0aa5352e",
+        "timestamp": "2026-09-19T11:05:00Z",
+        "treeSize": 3
+      },
+      {
+        "logId": "2b0601040181fd590101",
+        "rootHash": "364d617a6b36cbc724cd560ddf87c6738336f963ba5d23d0469c6f5e9378cd4a",
+        "timestamp": "2026-09-19T11:05:00Z",
+        "treeSize": 3
       }
     ]
   },
-  "corpusDigest": "935ec284837de18f91e0bf12f4f10517b8527961c9edbfe324fc134a853f1d1b",
+  "corpusDigest": "10b35b21e0067c500ef44ff9a8de458aaee81a13a9640944497b1ca6adf7c558",
   "counts": {
-    "accept": 117,
-    "indeterminate": 1,
+    "accept": 123,
+    "indeterminate": 2,
     "reject": 141
   },
   "draft": "draft-gilda-audit-agent-audit-record-04",
@@ -149,8 +173,8 @@
   "skewTolerance": 300,
   "suite": "agent-audit-record-conformance",
   "textCounts": {
-    "proposed": 24,
-    "published": 235
+    "proposed": 30,
+    "published": 236
   },
   "vectors": [
     {
@@ -1114,18 +1138,15 @@
       "draftId": "FR2",
       "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
-        "codes": [
-          "evaluation-inconsistent"
-        ],
-        "verdict": "malformed"
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
       },
       "file": "statements/vb2d65dfff88bebcf.json",
       "id": "vb2d65dfff88bebcf",
-      "kind": "reject",
-      "parent": "vc500431013be1967",
-      "parentDraftId": "FR1",
-      "row": "evaluated beside an input whose age at decision.reportedAt is exactly its maxAge, 3600 seconds, so the input is stale",
-      "slug": "fr2-age-equal-to-max-age-is-stale"
+      "kind": "accept",
+      "row": "FR1 with standing-source's age at decision.reportedAt exactly equal to its maxAge, 3600 seconds, so the input is fresh",
+      "slug": "fr2-age-equal-to-max-age-is-fresh"
     },
     {
       "draftId": "FR3",
@@ -2256,6 +2277,27 @@
       },
       "row": "policy-source's lastResult 301 seconds after decision.evaluatedAt and before decision.reportedAt: the skew is measured to the reference time",
       "slug": "fr27-last-result-past-skew-tolerance-after-evaluated-at"
+    },
+    {
+      "draftId": "FR28",
+      "draftSection": "5.4",
+      "expected": {
+        "codes": [
+          "evaluation-inconsistent"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/vfe6e46457b0cb8ce.json",
+      "id": "vfe6e46457b0cb8ce",
+      "kind": "reject",
+      "parent": "vb2d65dfff88bebcf",
+      "parentDraftId": "FR2",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "FR2 as a record of its own (recordId differs), standing-source's age at decision.reportedAt exactly its maxAge under evaluated: malformed under the proposed boundary, where an input exactly maxAge old is stale",
+      "slug": "fr28-age-equal-to-max-age-stale-proposed"
     },
     {
       "draftId": "CS1",
@@ -3562,6 +3604,8 @@
           "datedAt": "2026-09-19T11:05:00Z",
           "delegationRoot": {
             "algorithm": "Ed25519",
+            "binding": "not-established",
+            "keyThumbprint": "vM9ymo2m7Td_6D93isEvtcG3rLNNt-RueDwWy6PvdzI",
             "result": "established"
           },
           "entry": "well-formed"
@@ -3806,6 +3850,123 @@
       "slug": "r24-opentimestamps-late-bound-one-second-past"
     },
     {
+      "draftId": "R25",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [],
+          "datedAt": "2026-09-19T11:05:00Z",
+          "delegationRoot": {
+            "algorithm": "P-256",
+            "binding": "not-established",
+            "keyThumbprint": "Yt-C6O77Lc2PzQQFvQCgB4ZPtIFpPZ_B3M_jpwd5et0",
+            "result": "established"
+          },
+          "entry": "well-formed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/vf78d2fb01bb8b261.json",
+      "id": "vf78d2fb01bb8b261",
+      "kind": "accept",
+      "parent": "v5fdda90f44e68c91",
+      "parentDraftId": "R13",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
+      },
+      "row": "R13 with the root a key set holding one P-256 key and no certificate: the key, its JWK curve P-256 as the algorithm and its thumbprint as recorded, and its binding to a party not established, never a pass",
+      "slug": "r25-delegation-root-key-set-without-certificate"
+    },
+    {
+      "draftId": "R26",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [
+            "entry-delegation-root-unreadable"
+          ],
+          "datedAt": "2026-09-19T11:05:00Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "malformed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/vf06a67636cb58760.json",
+      "id": "vf06a67636cb58760",
+      "kind": "accept",
+      "parent": "v5fdda90f44e68c91",
+      "parentDraftId": "R13",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
+      },
+      "row": "R13 with the root a key set holding one X25519 key, a curve for key agreement that no signature algorithm uses: the key set names none of the five curves, so the entry is malformed and the root not established",
+      "slug": "r26-delegation-root-key-set-x25519"
+    },
+    {
+      "draftId": "R27",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [
+            "entry-delegation-root-unreadable"
+          ],
+          "datedAt": "2026-09-19T11:05:00Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "malformed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/vddfcd509932191f0.json",
+      "id": "vddfcd509932191f0",
+      "kind": "accept",
+      "parent": "v5fdda90f44e68c91",
+      "parentDraftId": "R13",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
+      },
+      "row": "R13 with the root a key set holding R13's Ed25519 key beside R25's P-256 key: the keys name two curves, so the entry is malformed and the root not established",
+      "slug": "r27-delegation-root-key-set-two-curves"
+    },
+    {
+      "draftId": "R28",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [
+            "entry-delegation-root-unreadable"
+          ],
+          "datedAt": "2026-09-19T11:05:00Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "malformed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/va5917500040b9ef5.json",
+      "id": "va5917500040b9ef5",
+      "kind": "accept",
+      "parent": "v5fdda90f44e68c91",
+      "parentDraftId": "R13",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
+      },
+      "row": "R13 with the root a key set whose keys array holds no key: the set names no curve, so the entry is malformed and the root not established",
+      "slug": "r28-delegation-root-key-set-empty"
+    },
+    {
       "draftId": "IS1",
       "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "expected": {
@@ -3878,18 +4039,49 @@
       "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "5.4",
       "expected": {
+        "codes": [
+          "evaluation-inconsistent"
+        ]
+      },
+      "file": "statements/v12896bcb35edd1b1.json",
+      "id": "v12896bcb35edd1b1",
+      "kind": "indeterminate",
+      "parent": "vd96413ec87814d0b",
+      "parentDraftId": "PS1",
+      "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
+      "readings": [
+        {
+          "rationale": "draft-jackson-wimse-evaluation-05 Section 3: a verifier must not use an input at or past its horizon, its as-of time plus the pinned maximum age, so at an age equal to maxAge the input is unavailable and not-evaluated naming it is the record required. The reading of the text proposed for revision 05, which adopts that boundary (PS1c)",
+          "verdict": "valid"
+        },
+        {
+          "rationale": "Section 5.4 of draft-gilda-audit-agent-audit-record-04: an age equal to maxAge is fresh (FR2), so the derived unavailable set is empty and a not-evaluated record naming the input fails the recompute of Section 4.6",
+          "verdict": "malformed"
+        }
+      ],
+      "row": "principal-standing-source exactly at maxAge (age 3600 under 3600) and not answering, still not-evaluated naming it: open between draft-jackson-wimse-evaluation-05 Section 3 and this section",
+      "slug": "ps1b-principal-standing-age-equal-to-max-age"
+    },
+    {
+      "draftId": "PS1c",
+      "draftSection": "5.4",
+      "expected": {
         "codes": [],
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "statements/v12896bcb35edd1b1.json",
-      "id": "v12896bcb35edd1b1",
+      "file": "statements/vcc629e8ea49174d2.json",
+      "id": "vcc629e8ea49174d2",
       "kind": "accept",
       "parent": "vd96413ec87814d0b",
       "parentDraftId": "PS1",
       "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
-      "row": "principal-standing-source exactly at maxAge (age 3600 under 3600) and not answering, not-evaluated naming it: an input exactly maxAge old is stale, the boundary of draft-jackson-wimse-evaluation-05 Section 3 that revision 04 adopts",
-      "slug": "ps1b-principal-standing-age-equal-to-max-age"
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "PS1b as a record of its own (recordId differs): principal-standing-source exactly at maxAge and not answering, not-evaluated naming it, valid under the proposed boundary, where an input exactly maxAge old is stale",
+      "slug": "ps1c-principal-standing-age-equal-to-max-age-proposed"
     },
     {
       "draftId": "PS3",
@@ -3941,6 +4133,24 @@
       "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
       "row": "the commitment current and the proof missing or not verifying against it: the commitment does not establish standing, and the record is evaluated with deny as PS4, never not-evaluated, its entry the commitment's as-of time",
       "slug": "ps5-principal-standing-commitment-proof-missing"
+    },
+    {
+      "draftId": "PS6",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "5.4",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v3d6a338735efa881.json",
+      "id": "v3d6a338735efa881",
+      "kind": "accept",
+      "parent": "vb381c43905c8cb8b",
+      "parentDraftId": "PS5",
+      "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
+      "row": "the proof built against a commitment from a publisher outside the relying party's pin: that commitment is never an input, the entry carries the as-of time of the pinned publisher's commitment the decision point held, and the record is evaluated with deny as PS5 (none held from the pinned publisher is PS3)",
+      "slug": "ps6-principal-standing-commitment-publisher-not-pinned"
     },
     {
       "draftId": "PR1",

@@ -50,6 +50,7 @@ from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (  # noqa: E402
     Ed25519PrivateKey,
 )
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey  # noqa: E402
 from digest import corpus_digest  # noqa: E402
 
 sys.path.insert(0, os.path.join(HERE, os.pardir, os.pardir, "packaging"))
@@ -76,9 +77,7 @@ PUBLISHED_REVISIONS: tuple[tuple[str, str], ...] = (
 )
 #: The latest published revision: the published members together test it.
 DRAFT = f"{DRAFT_NAME}-{PUBLISHED_REVISIONS[-1][0]}"
-PREDICATE_DOCUMENT = (
-    f"https://datatracker.ietf.org/doc/{DRAFT_NAME}/{PUBLISHED_REVISIONS[-1][0]}/"
-)
+PREDICATE_DOCUMENT = f"https://datatracker.ietf.org/doc/{DRAFT_NAME}/{PUBLISHED_REVISIONS[-1][0]}/"
 #: The next revision, not yet published. A member whose rule only proposed text
 #: states is labelled with it under ``proposed``, never under draftRevision.
 PROPOSED_REVISION = f"{DRAFT_NAME}-{int(PUBLISHED_REVISIONS[-1][0]) + 1:02d}"
@@ -168,11 +167,13 @@ def seal_commitment(pred: dict[str, Any]) -> None:
 # ---------------------------------------------------------------------------
 # Evaluation inputs (Section 5.4 of draft-gilda-audit-agent-audit-record-00).
 # Every entry carries input, lastResult and maxAge, and every age is measured
-# from lastResult to the reference time: decision.evaluatedAt where the record
-# carries it (FR21 to FR27, revision 05) and decision.reportedAt otherwise,
-# 2026-09-19T11:04:02Z in every member except FR17a. An input is fresh while its
-# age is less than maxAge, so an age equal to maxAge is stale (revision 05;
-# revisions 00 to 04 called it fresh). The skew tolerance is 300 seconds. The
+# from lastResult to the reference time: decision.reportedAt, 2026-09-19T11:04:02Z
+# in every member except FR17a, and, under the text proposed for revision 05
+# only, decision.evaluatedAt where the record carries it (FR21 to FR27). Under
+# every published revision an input is fresh while its age is at most maxAge, so
+# an age equal to maxAge is fresh (FR2); the text proposed for revision 05 makes
+# that age stale, and its members (FR24, FR28, PS1c) carry ``proposed``, never a
+# published label. The skew tolerance is 300 seconds. The
 # accept members carry the inputs the draft's own example prints: a policy read
 # at 10:00:00 under a day's maximum and a standing value read at 11:00:00 under
 # an hour's.
@@ -1597,6 +1598,13 @@ def define_freshness() -> None:
             _with_inputs("A1", "FR1", fresh),
         ),
         (
+            "FR2",
+            "fr2-age-equal-to-max-age-is-fresh",
+            "FR1 with standing-source's age at decision.reportedAt exactly equal to its "
+            "maxAge, 3600 seconds, so the input is fresh",
+            _with_inputs("A1", "FR2", second_hop_inputs("2026-09-19T10:04:02Z")),
+        ),
+        (
             "FR3",
             "fr3-forwarded-standing-one-second-stale",
             "A10 written by the second of two hops, the forwarded standing-source one second "
@@ -1613,23 +1621,6 @@ def define_freshness() -> None:
     ]
     for draft_id, slug, row, build in accepts:
         member(draft_id, slug, None, row, build, "valid", tier="authoritative")
-
-    # FR2 keeps the bytes it shipped with as an accept member through v0.26.0 and
-    # later, and revision 05 moves the boundary under it: an age equal to maxAge
-    # is stale, so evaluated beside it is malformed.
-    member(
-        "FR2",
-        "fr2-age-equal-to-max-age-is-stale",
-        "FR1",
-        "evaluated beside an input whose age at decision.reportedAt is exactly its maxAge, "
-        "3600 seconds, so the input is stale",
-        mutate(
-            "FR1",
-            _entry_change(STANDING_ENTRY, lambda e: e.update(lastResult="2026-09-19T10:04:02Z")),
-        ),
-        "malformed",
-        ["evaluation-inconsistent"],
-    )
 
     rejects: list[tuple[str, str, str, str, Callable[[], Built], str]] = [
         (
@@ -1942,6 +1933,19 @@ def _fr27(pred: dict[str, Any]) -> None:
     pred["evaluation"]["inputs"][0]["lastResult"] = "2026-09-19T10:39:03Z"
 
 
+def _own_record(parent: str, record: str) -> Callable[[], Built]:
+    """``parent`` as a record of its own: recordId differs, so the commitment is
+    sealed again and the bytes, and so the identifier, are not the parent's."""
+
+    def build() -> Built:
+        pred = from_pred(parent)
+        pred["recordId"] = f"{RECORD_ID}:{record}"
+        seal_commitment(pred)
+        return signed(pred)
+
+    return build
+
+
 def define_evaluated_at() -> None:
     accepts: list[tuple[str, str, str, Callable[[], Built]]] = [
         (
@@ -1968,9 +1972,7 @@ def define_evaluated_at() -> None:
         ),
     ]
     for draft_id, slug, row, build in accepts:
-        member(
-            draft_id, slug, None, row, build, "valid", tier="authoritative"
-        )
+        member(draft_id, slug, None, row, build, "valid", tier="authoritative")
     rejects: list[tuple[str, str, str, str, Callable[[], Built], str]] = [
         (
             "FR22",
@@ -2014,6 +2016,22 @@ def define_evaluated_at() -> None:
         mutate("FR21", _fr27),
         "malformed",
         ["evaluation-result-after-decision"],
+        section="5.4",
+    )
+    # FR2 is an accept member of every published revision: an age equal to maxAge
+    # is fresh (Section 5.4 and Appendix B of -04). The proposed boundary is tested
+    # on bytes of its own, so no published member's verdict depends on proposed
+    # text (the CS54 and CS55 pattern).
+    member(
+        "FR28",
+        "fr28-age-equal-to-max-age-stale-proposed",
+        "FR2",
+        "FR2 as a record of its own (recordId differs), standing-source's age at "
+        "decision.reportedAt exactly its maxAge under evaluated: malformed under the proposed "
+        "boundary, where an input exactly maxAge old is stale",
+        _own_record("FR2", "fr28"),
+        "malformed",
+        ["evaluation-inconsistent"],
         section="5.4",
     )
 
@@ -3694,17 +3712,23 @@ def define_audit_next() -> None:
 # standing unavailable, recorded not-evaluated. PS2 is the same record under the
 # v1 URI, where the value is outside the set. PS1b puts principal standing
 # exactly at maxAge. draft-jackson-wimse-evaluation-05 Section 3 forbids using
-# the input ("at or past its horizon") and Section 5.4 of revision 03 called it
-# fresh ("an age equal to maxAge is fresh"), so the member was open between the
-# two drafts until revision 05 adopts the first boundary: an input exactly
-# maxAge old is stale, and PS1b, not-evaluated naming it, is valid.
+# the input ("at or past its horizon") and Section 5.4 of revisions 03 and 04
+# calls it fresh ("an age equal to maxAge is fresh"), so the member is open
+# between the two drafts, and -04 Section 5.4 says so: "both valid and malformed
+# are conforming verdicts for it". The text proposed for revision 05 adopts the
+# first boundary; PS1c is PS1b as a record of its own under that text, where an
+# input exactly maxAge old is stale and not-evaluated naming it is valid.
 # ---------------------------------------------------------------------------
 
 #: The principal-standing value of PS1b: exactly 3600 seconds before reportedAt.
 AT_HORIZON = "2026-09-19T10:04:02Z"
 
 
-def build_ps1(principal_last_result: str = STALE, predicate_type: str = PREDICATE_TYPE_V2) -> Built:
+def build_ps1(
+    principal_last_result: str = STALE,
+    predicate_type: str = PREDICATE_TYPE_V2,
+    record: str | None = None,
+) -> Built:
     pred = from_pred("A10")
     pred["evaluation"] = {
         "status": "not-evaluated",
@@ -3715,9 +3739,32 @@ def build_ps1(principal_last_result: str = STALE, predicate_type: str = PREDICAT
         ],
         "unavailableInput": ["principal-standing-source"],
     }
+    if record is not None:
+        pred["recordId"] = f"{RECORD_ID}:{record}"
+        seal_commitment(pred)
     stmt = statement(pred)
     stmt["predicateType"] = predicate_type
     return {"payload": canonical_bytes(stmt)}
+
+
+#: The two readings of PS1b, each the text it follows (-04 Section 5.4: "both
+#: valid and malformed are conforming verdicts for it").
+TWO_READINGS_PS1B = [
+    {
+        "verdict": "valid",
+        "rationale": "draft-jackson-wimse-evaluation-05 Section 3: a verifier must not use "
+        "an input at or past its horizon, its as-of time plus the pinned maximum age, so at "
+        "an age equal to maxAge the input is unavailable and not-evaluated naming it is the "
+        "record required. The reading of the text proposed for revision 05, which adopts that "
+        "boundary (PS1c)",
+    },
+    {
+        "verdict": "malformed",
+        "rationale": "Section 5.4 of draft-gilda-audit-agent-audit-record-04: an age equal to "
+        "maxAge is fresh (FR2), so the derived unavailable set is empty and a not-evaluated "
+        "record naming the input fails the recompute of Section 4.6",
+    },
+]
 
 
 # ---------------------------------------------------------------------------
@@ -3734,7 +3781,8 @@ def build_ps1(principal_last_result: str = STALE, predicate_type: str = PREDICAT
 # * PS3: no commitment held from the publisher. lastResult is none, so the
 #   input was never established and the record is not-evaluated naming
 #   principal-standing-source. A commitment held past its maximum age is PS1,
-#   and one exactly at it is PS1b, stale since revision 04.
+#   and one exactly at it is PS1b, open under the published text (both valid and
+#   malformed conform) and stale under the text proposed for revision 05 (PS1c).
 # * PS4: the commitment is current and the proof against it shows the
 #   principal's standing withdrawn. Every input was established, so the record
 #   is evaluated, and the decision is deny.
@@ -3744,9 +3792,19 @@ def build_ps1(principal_last_result: str = STALE, predicate_type: str = PREDICAT
 #   and deny, never not-evaluated, because the input the decision depended on,
 #   the commitment, was current. Its entry carries the same as-of time; the
 #   record is its own (recordId differs, so its commitment is sealed again).
+# * PS6, beside the three rows, tests the paragraph of Section 5.4 of
+#   revision 04 they follow (the relying party pins the publisher): the
+#   presenter proves standing against a commitment from a publisher outside
+#   the relying party's pin. That commitment is never an input; the entry
+#   carries the as-of time of the pinned publisher's commitment the decision
+#   point held, and the record is PS5's: evaluated and deny. Holding none from
+#   the pinned publisher is PS3. No entry member names a publisher, so PS6
+#   differs from PS5 only in the case it states and its recordId (its
+#   commitment is sealed again); a later revision that adds one makes an entry
+#   naming a publisher outside the pin PS6's reject companion.
 # ---------------------------------------------------------------------------
 
-#: The as-of time of the current commitment in PS4 and PS5, read when issuer
+#: The as-of time of the current commitment in PS4 to PS6, read when issuer
 #: standing is read and well inside the hour PS1 pins for principal standing.
 COMMITMENT_AS_OF = "2026-09-19T11:00:00Z"
 
@@ -3811,6 +3869,20 @@ def define_principal_standing_commitment() -> None:
         tier="authoritative",
         predicate_type=PREDICATE_TYPE_V2,
     )
+    member(
+        "PS6",
+        "ps6-principal-standing-commitment-publisher-not-pinned",
+        "PS5",
+        "the proof built against a commitment from a publisher outside the relying "
+        "party's pin: that commitment is never an input, the entry carries the as-of "
+        "time of the pinned publisher's commitment the decision point held, and the "
+        "record is evaluated with deny as PS5 (none held from the pinned publisher is PS3)",
+        lambda: build_principal_standing_denied("publisher-not-pinned"),
+        "valid",
+        tier="authoritative",
+        section="5.4",
+        predicate_type=PREDICATE_TYPE_V2,
+    )
 
 
 def define_principal_standing() -> None:
@@ -3839,9 +3911,23 @@ def define_principal_standing() -> None:
         "ps1b-principal-standing-age-equal-to-max-age",
         "PS1",
         "principal-standing-source exactly at maxAge (age 3600 under 3600) and not "
-        "answering, not-evaluated naming it: an input exactly maxAge old is stale, the "
-        "boundary of draft-jackson-wimse-evaluation-05 Section 3 that revision 04 adopts",
+        "answering, still not-evaluated naming it: open between "
+        "draft-jackson-wimse-evaluation-05 Section 3 and this section",
         lambda: build_ps1(AT_HORIZON),
+        None,
+        ["evaluation-inconsistent"],
+        readings=TWO_READINGS_PS1B,
+        section="5.4",
+        predicate_type=PREDICATE_TYPE_V2,
+    )
+    member(
+        "PS1c",
+        "ps1c-principal-standing-age-equal-to-max-age-proposed",
+        "PS1",
+        "PS1b as a record of its own (recordId differs): principal-standing-source exactly "
+        "at maxAge and not answering, not-evaluated naming it, valid under the proposed "
+        "boundary, where an input exactly maxAge old is stale",
+        lambda: build_ps1(AT_HORIZON, record="ps1c"),
         "valid",
         tier="authoritative",
         section="5.4",
@@ -4787,14 +4873,81 @@ ROOT_JWKS = _jwk_set(raw_public(ROOT_KEY), hashlib.sha256(raw_public(ROOT_KEY)).
 OTHER_ROOT_JWKS = _jwk_set(
     raw_public(OTHER_ROOT_KEY), hashlib.sha256(raw_public(OTHER_ROOT_KEY)).hexdigest()[:32]
 )
+#: R25's root: a P-256 key from a fixed scalar, held as a key set whose one key
+#: carries no certificate (no x5c, no x5u).
+P256_ROOT_KEY = ec.derive_private_key(0x5EED_0025, ec.SECP256R1())
 
 
-def rooted_envelope() -> dict[str, Any]:
+def _p256_root_jwks() -> bytes:
+    numbers = P256_ROOT_KEY.public_key().public_numbers()
+    x, y = numbers.x.to_bytes(32, "big"), numbers.y.to_bytes(32, "big")
+    key = {
+        "crv": "P-256",
+        "kid": hashlib.sha256(b"\x04" + x + y).hexdigest()[:32],
+        "kty": "EC",
+        "x": base64.urlsafe_b64encode(x).rstrip(b"=").decode(),
+        "y": base64.urlsafe_b64encode(y).rstrip(b"=").decode(),
+    }
+    return canonical_bytes({"keys": [key]})
+
+
+P256_ROOT_JWKS = _p256_root_jwks()
+#: R26's root: one X25519 key from fixed bytes. X25519 is a curve for key
+#: agreement that no signature algorithm uses, so the set names none of the five
+#: curves a delegation root may rest on.
+X25519_ROOT_KEY = X25519PrivateKey.from_private_bytes(bytes.fromhex("00" * 31 + "26"))
+
+
+def _x25519_root_jwks() -> bytes:
+    public = X25519_ROOT_KEY.public_key().public_bytes_raw()
+    key = {
+        "crv": "X25519",
+        "kid": hashlib.sha256(public).hexdigest()[:32],
+        "kty": "OKP",
+        "x": base64.urlsafe_b64encode(public).rstrip(b"=").decode(),
+    }
+    return canonical_bytes({"keys": [key]})
+
+
+X25519_ROOT_JWKS = _x25519_root_jwks()
+#: R27's root: R13's Ed25519 key beside R25's P-256 key, two curves in one set.
+MIXED_ROOT_JWKS = canonical_bytes(
+    {"keys": json.loads(ROOT_JWKS)["keys"] + json.loads(P256_ROOT_JWKS)["keys"]}
+)
+#: R28's root: a key set whose keys array holds no key.
+EMPTY_ROOT_JWKS = canonical_bytes({"keys": []})
+
+
+def key_set_root(jwks: bytes, algorithm: str) -> dict[str, Any]:
+    """expected.dating.delegationRoot for a key set whose digest equals
+    delegation.rootDigest: the root established, the key's thumbprint, the curve
+    its JWK names as the algorithm (Section 4.7.1 as proposed for revision 05),
+    and the binding of that key to a party not established, since a key set names
+    no party."""
+    return {
+        "result": "established",
+        "algorithm": algorithm,
+        "keyThumbprint": jwk_thumbprint(json.loads(jwks)["keys"][0]),
+        "binding": "not-established",
+    }
+
+
+def rooted_on(jwks: bytes) -> Callable[[], dict[str, Any]]:
     """A1 for a decision that rested on a delegation chain: delegation.rootDigest
-    is the digest of the root key set the chain verifier held."""
-    pred = from_pred("A1")
-    pred["delegation"]["rootDigest"] = hashlib.sha256(ROOT_JWKS).hexdigest()
-    return envelope(signed(pred)["payload"])
+    is the digest of ``jwks``, the root key set the chain verifier held."""
+
+    def make() -> dict[str, Any]:
+        pred = from_pred("A1")
+        pred["delegation"]["rootDigest"] = hashlib.sha256(jwks).hexdigest()
+        return envelope(signed(pred)["payload"])
+
+    return make
+
+
+#: R13's chain, rooted on its Ed25519 key set.
+rooted_envelope = rooted_on(ROOT_JWKS)
+#: R25's chain, rooted on its P-256 key set.
+rooted_envelope_p256 = rooted_on(P256_ROOT_JWKS)
 
 
 def root_element(material: bytes) -> dict[str, Any]:
@@ -4968,6 +5121,21 @@ def _r22(entry_: dict[str, Any], logged: bytes) -> None:
 def _r13(entry_: dict[str, Any], logged: bytes) -> None:
     entry_["anchors"] = [log_anchor("r13", "retainer", "2026-09-19T11:05:00Z", 3, 1, logged)]
     entry_["validationData"].append(root_element(ROOT_JWKS))
+
+
+def _r25(entry_: dict[str, Any], logged: bytes) -> None:
+    entry_["anchors"] = [log_anchor("r25", "retainer", "2026-09-19T11:05:00Z", 3, 1, logged)]
+    entry_["validationData"].append(root_element(P256_ROOT_JWKS))
+
+
+def _key_set_root(label: str, jwks: bytes) -> Callable[[dict[str, Any], bytes], None]:
+    """R13's entry with ``jwks`` as its delegation-root element (R26 to R28)."""
+
+    def apply(entry_: dict[str, Any], logged: bytes) -> None:
+        entry_["anchors"] = [log_anchor(label, "retainer", "2026-09-19T11:05:00Z", 3, 1, logged)]
+        entry_["validationData"].append(root_element(jwks))
+
+    return apply
 
 
 def _r14(entry_: dict[str, Any], _logged: bytes) -> None:
@@ -5401,7 +5569,7 @@ def define_retained() -> None:
             tier="authoritative",
             dating=expected_dating,
         )
-    established = {"result": "established", "algorithm": "Ed25519"}
+    established = key_set_root(ROOT_JWKS, "Ed25519")
     later: list[tuple[str, str, str | None, str, Callable[[], Built], dict[str, Any]]] = [
         (
             "R10",
@@ -5462,6 +5630,71 @@ def define_retained() -> None:
                 dated_at="2026-09-19T11:05:00Z",
                 entry_="malformed",
                 code="entry-delegation-root-mismatch",
+            ),
+        ),
+        (
+            "R25",
+            "r25-delegation-root-key-set-without-certificate",
+            "R13",
+            "R13 with the root a key set holding one P-256 key and no certificate: the key, "
+            "its JWK curve P-256 as the algorithm and its thumbprint as recorded, and its "
+            "binding to a party not established, never a pass",
+            retained("R25", _r25, make_envelope=rooted_envelope_p256),
+            dating(
+                dated_at="2026-09-19T11:05:00Z",
+                delegation_root=key_set_root(P256_ROOT_JWKS, "P-256"),
+            ),
+        ),
+        (
+            "R26",
+            "r26-delegation-root-key-set-x25519",
+            "R13",
+            "R13 with the root a key set holding one X25519 key, a curve for key agreement that "
+            "no signature algorithm uses: the key set names none of the five curves, so the "
+            "entry is malformed and the root not established",
+            retained(
+                "R26",
+                _key_set_root("r26", X25519_ROOT_JWKS),
+                make_envelope=rooted_on(X25519_ROOT_JWKS),
+            ),
+            dating(
+                dated_at="2026-09-19T11:05:00Z",
+                entry_="malformed",
+                code="entry-delegation-root-unreadable",
+            ),
+        ),
+        (
+            "R27",
+            "r27-delegation-root-key-set-two-curves",
+            "R13",
+            "R13 with the root a key set holding R13's Ed25519 key beside R25's P-256 key: the "
+            "keys name two curves, so the entry is malformed and the root not established",
+            retained(
+                "R27",
+                _key_set_root("r27", MIXED_ROOT_JWKS),
+                make_envelope=rooted_on(MIXED_ROOT_JWKS),
+            ),
+            dating(
+                dated_at="2026-09-19T11:05:00Z",
+                entry_="malformed",
+                code="entry-delegation-root-unreadable",
+            ),
+        ),
+        (
+            "R28",
+            "r28-delegation-root-key-set-empty",
+            "R13",
+            "R13 with the root a key set whose keys array holds no key: the set names no curve, "
+            "so the entry is malformed and the root not established",
+            retained(
+                "R28",
+                _key_set_root("r28", EMPTY_ROOT_JWKS),
+                make_envelope=rooted_on(EMPTY_ROOT_JWKS),
+            ),
+            dating(
+                dated_at="2026-09-19T11:05:00Z",
+                entry_="malformed",
+                code="entry-delegation-root-unreadable",
             ),
         ),
         (
@@ -5574,14 +5807,14 @@ ORDER = (
     "R1 R2 R3 R4 R5 R6 R7 R8 R9 "
     "FR13b FR16 FR17a FR17b FR17c FR18 FR19 FR20 FR20a FR20b EV14 "
     "TI6 V4 V5 FR14 FR15 "
-    "FR21 FR22 FR23 FR24 FR25 FR26 FR27 "
+    "FR21 FR22 FR23 FR24 FR25 FR26 FR27 FR28 "
     "CS1 CS2 CS3 CS4 CS5 CS6 CS7 CS8 CS9 CS10 CS11 CS12 CS13 CS14 CS15 CS16 CS17 "
     "CS18 CS19 CS20 CS21 CS22 CS23 CS24 CS25 "
     "CS26 CS27 CS28 CS29 CS30 CS31 CS32 CS33 CS34 CS35 CS36 CS37 CS38 CS39 CS40 "
     "CS41 CS42 CS43 CS44 CS45 CS46 CS47 CS48 CS49 CS50 CS51 CS52 CS53 CS54 CS55 "
     "A21 SQ1 SQ2 SQ3 SQ4 SQ5 "
-    "R10 R11 R12 R13 R14 R15 R16 R19 R20 R21 R22 R23 R24 "
-    "IS1 IS2 PS1 PS2 PS1b PS3 PS4 PS5 "
+    "R10 R11 R12 R13 R14 R15 R16 R19 R20 R21 R22 R23 R24 R25 R26 R27 R28 "
+    "IS1 IS2 PS1 PS2 PS1b PS1c PS3 PS4 PS5 PS6 "
     "PR1 PR2 PR3 PR4 PR5 PR6 PR7 PR8 PR9 PR10 PR11 PR12 PR13 PR14 PR15 PR16 "
     "PR17 PR18 PR19 PR20 PR21 PR22 PR23 PR24 PR25 PR26 PR27 "
     "DS1 DS2 DS3 DS4 DS5 DS6 DS7 DS8 DS9 DS10 "
@@ -5651,6 +5884,7 @@ SECTION_REVISION: dict[str, str] = {
     "PS1b": "03",
     **{d: "03" for d in ("X2", "X3", "X8", "X9", "X10", "X11", "X12", "X13", "X14")},
     **{d: "03" for d in ("X15", "X16")},
+    "PS6": "04",
 }
 
 
@@ -5662,16 +5896,22 @@ PROPOSALS = "docs/proposals"
 #: Members whose rule only proposed text states, each with that text. PR12 to
 #: PR27 are the principal pins proposed for the next revision. CS55 is the one
 #: moved boundary of a zero settlement, proposed for revision 05; CS54 keeps the
-#: reading revision 04 publishes. Revision 04's Appendix B printed all 68
-#: members proposed for it (CS18 to CS54, PS3 to PS5, PR1 to PR11, DS1 to DS10,
-#: and X1, X4, X5, X6, X7, X17, X18), and the pages under docs/proposals/ are the
-#: record of the text before it was published.
+#: reading revision 04 publishes. FR28 and PS1c are the moved freshness boundary
+#: on bytes of their own; FR2 and PS1b keep the readings revision 04 publishes.
+#: Revision 04's Appendix B printed all 68 members proposed for it (CS18 to CS54,
+#: PS3 to PS5, PR1 to PR11, DS1 to DS10, and X1, X4, X5, X6, X7, X17, X18), and
+#: the pages under docs/proposals/ are the record of the text before it was
+#: published.
 PROPOSED: dict[str, str] = {
     **{f"PR{n}": f"{PROPOSALS}/audit-record-04-principal.md" for n in range(12, 28)},
     "CS55": f"{PROPOSALS}/audit-record-05-deadline-boundary.md",
     **{
+        d: f"{PROPOSALS}/audit-record-05-delegation-root-binding.md"
+        for d in ("R25", "R26", "R27", "R28")
+    },
+    **{
         d: f"{PROPOSALS}/audit-record-04-evaluated-at.md"
-        for d in ("FR21", "FR22", "FR23", "FR24", "FR25", "FR26", "FR27")
+        for d in ("FR21", "FR22", "FR23", "FR24", "FR25", "FR26", "FR27", "FR28", "PS1c")
     },
 }
 
@@ -5685,9 +5925,7 @@ def _first_printed(texts: dict[str, list[str]]) -> dict[str, str]:
     return first_printed
 
 
-def _text_field(
-    entry: Member, printed: str | None, texts: dict[str, list[str]]
-) -> dict[str, Any]:
+def _text_field(entry: Member, printed: str | None, texts: dict[str, list[str]]) -> dict[str, Any]:
     """draftRevision or proposed for one member, given the revision first printing it."""
     draft_id = entry["draftId"]
     section_rev = SECTION_REVISION.get(draft_id)
@@ -5724,9 +5962,95 @@ def _text_field(
     return {"proposed": {"revision": PROPOSED_REVISION, "text": proposal}}
 
 
+_VERDICT_WORD = re.compile(r"\b(valid|malformed|indeterminate)\b")
+_SET_VERDICT = re.compile(r"\bthe set (valid|malformed)\b")
+#: A member the text names as open: "PS1b, which has two conforming verdicts".
+_OPEN_MEMBER = re.compile(r"\b([A-Z]{1,3}[0-9]+[a-z]?), which has two conforming verdicts\b")
+
+
+def appendix_b_verdicts(lines: list[str]) -> dict[str, str]:
+    """Each row of one revision's Appendix B and the text of its verdict column,
+    the cell before the release column, joined across the row's lines."""
+    heading = re.compile(r"^Appendix B\.\s+Conformance vectors\s*$")
+    starts = [i for i, line in enumerate(lines) if heading.match(line)]
+    if not starts:
+        raise SystemExit("a published revision carries no Appendix B heading")
+    cells: dict[str, list[str]] = {}
+    current: str | None = None
+    for line in lines[starts[-1] + 1 :]:
+        if re.match(r"^(Appendix [C-Z]\.|Author's Address)", line):
+            break
+        if re.match(r"^\s*\+[-+]+\+\s*$", line):
+            current = None
+            continue
+        found = re.match(r"^\s*\|(.*)\|\s*$", line)
+        if not found:
+            continue
+        row = [cell.strip() for cell in found.group(1).split("|")]
+        if len(row) < 5:
+            continue
+        if row[0]:
+            current = row[0] if re.fullmatch(r"[A-Z]{1,3}[0-9]+[a-z]?", row[0]) else None
+            if current is not None:
+                cells.setdefault(current, [])
+        if current is not None:
+            cells[current].append(row[-2])
+    return {row: " ".join(" ".join(parts).split()) for row, parts in cells.items()}
+
+
+def published_verdict_findings(entries: list[Member], lines: list[str]) -> list[str]:
+    """Every published member declares the verdict the latest published revision
+    prints for it. Its Appendix B row's verdict column names the record verdict
+    (and, for a set, the set's); a member with no row that the text names as open
+    ("which has two conforming verdicts") is indeterminate, and an indeterminate
+    member is one the text leaves open. A member carrying ``proposed`` is held to
+    its proposed text by the reader, never here: no published text prints it.
+
+    This holds the corpus to the bytes of the published text, not to a reader, so
+    a change that moves the reader and the manifest together (as a proposed rule
+    applied to a published member does) cannot pass it."""
+    verdicts = appendix_b_verdicts(lines)
+    joined = " ".join(" ".join(lines).split())
+    open_members = set(_OPEN_MEMBER.findall(joined))
+    findings: list[str] = []
+    for entry in entries:
+        draft_id = entry["draftId"]
+        if draft_id in PROPOSED:
+            continue
+        declared = "indeterminate" if entry["verdict"] is None else entry["verdict"]
+        cell = verdicts.get(draft_id)
+        if cell is None:
+            if (draft_id in open_members) != (declared == "indeterminate"):
+                said = "names it open" if draft_id in open_members else "does not name it open"
+                findings.append(f"{draft_id}: declared {declared}, and the text {said}")
+            continue
+        printed = _VERDICT_WORD.search(cell)
+        if printed is None:
+            findings.append(f"{draft_id}: its Appendix B row prints no verdict ({cell!r})")
+            continue
+        if printed.group(1) != declared:
+            findings.append(
+                f"{draft_id}: declared {declared}, and Appendix B of {DRAFT} prints {cell!r}"
+            )
+        joint = _SET_VERDICT.search(cell)
+        if joint is not None and (entry["joint"] or {}).get("verdict") != joint.group(1):
+            findings.append(
+                f"{draft_id}: declares the set {(entry['joint'] or {}).get('verdict')}, and "
+                f"Appendix B of {DRAFT} prints {cell!r}"
+            )
+    return findings
+
+
 def text_fields(entries: list[Member]) -> dict[str, dict[str, Any]]:
-    """draftRevision or proposed for every member, checked against the texts."""
+    """draftRevision or proposed for every member, checked against the texts, and
+    every published member's verdict against the latest published text."""
     texts = {rev: _published_text(rev) for rev, _ in PUBLISHED_REVISIONS}
+    printed_verdicts = published_verdict_findings(entries, texts[PUBLISHED_REVISIONS[-1][0]])
+    if printed_verdicts:
+        raise SystemExit(
+            "a published member declares a verdict its text does not print:\n  "
+            + "\n  ".join(printed_verdicts)
+        )
     first_printed = _first_printed(texts)
     known = {entry["draftId"] for entry in entries}
     for table in (SECTION_REVISION, PROPOSED):

@@ -4,7 +4,7 @@ Use this page to choose an installation route or identify the corpus you ran. Fo
 
 ## The tag to cite
 
-`v0.39.0`, the published version named by the preferred citation in [CITATION.cff](CITATION.cff). Cite its signed tag or full source commit and corpus digest when reporting a result.
+`v0.41.0`, the published version named by the preferred citation in [CITATION.cff](CITATION.cff). Cite its signed tag or full source commit and corpus digest when reporting a result.
 
 The installation examples are pinned to the version above. The corpus table
 describes this checkout; a release tag or installed wheel identifies its own
@@ -12,8 +12,8 @@ population.
 
 This checkout prepares an unreleased source version with package metadata and
 criterion-document repairs. Those changes are not part of the published release.
-For a release run, select the matching [GitHub release](https://github.com/probityai/agent-evidence-vectors/releases/tag/v0.39.0) and
-[PyPI wheel and source archive](https://pypi.org/project/agent-evidence-vectors/0.39.0/).
+For a release run, select the matching [GitHub release](https://github.com/probityai/agent-evidence-vectors/releases/tag/v0.41.0) and
+[PyPI wheel and source archive](https://pypi.org/project/agent-evidence-vectors/0.41.0/).
 Use the installation route below or build from a reviewed source checkout.
 The [source-wheel recipe](README.md#try-it) builds the verifier and harness
 from a reviewed checkout, then runs the installed harness outside it. Record
@@ -26,15 +26,15 @@ unchanged as historical evidence.
 Install matching published versions:
 
 ```bash
-go install github.com/probityai/agent-evidence-vectors/cmd/aee-verify@v0.39.0
-uvx agent-evidence-vectors==0.39.0 --verifier "aee-verify -validity-only -json"
+go install github.com/probityai/agent-evidence-vectors/cmd/aee-verify@v0.41.0
+uvx agent-evidence-vectors==0.41.0 --verifier "aee-verify -validity-only -json"
 ```
 
 Run the same harness from the published release checkout:
 
 ```bash
 git clone https://github.com/probityai/agent-evidence-vectors
-cd agent-evidence-vectors && git checkout v0.39.0
+cd agent-evidence-vectors && git checkout v0.41.0
 python3 packaging/run_vectors.py --verifier "aee-verify -validity-only -json"
 ```
 
@@ -48,7 +48,7 @@ Recompute the corpus digests, then check the signature and timestamp proofs:
 
 ```bash
 git clone https://github.com/probityai/agent-evidence-vectors && cd agent-evidence-vectors
-git checkout v0.39.0
+git checkout v0.41.0
 
 # 1. the digest list is what the vector files on disk hash to, recomputed
 python3 scripts/release-digests.py --check
@@ -106,12 +106,13 @@ Choose a corpus for the format your verifier supports. Each has its own manifest
 | `corpora/vectors-grade-floor/` | `evidence-grade-floor/v1` | the E0-E4 evidence ladder of AAIF Observability WG issue #37, with the grade derived by the consumer: a producer-declared grade or integrity boolean never raises it, and an operationally-conformant claim needs E3 and no contradiction |
 | `corpora/vectors-connector-scope/` | `connector-scope-record/v1` | A health-system connector's scope record: what it can read, what it can change and what it refused, with synthetic PHI-free fixtures, refusing a change under a read grant, an unlisted action that ran, a permitted action refused as out of scope and a refusal with no recorded reason |
 | `corpora/vectors-mcp-authz/` | `mcp-authz-observation/v1` | what an MCP server publishes about its OAuth protection, read from outside: Protected Resource Metadata, Authorization Server metadata, the Bearer challenge on an unauthenticated request and the settings behind them, each case carrying the verdict and finding codes a verifier must return |
+| `corpora/vectors-card-mandate/` | `card-mandate/v1` | a cardholder mandate carried with an x402 card authorization (`auth-capture` on a `card:` network) judged in a fixed order at the authorize settle: a type the facilitator does not list, a reference that does not resolve yet (retry, never accept), an issuer signature that fails, a digest one bit off, a merchant one byte off, a hold one minor unit over the limit or in another currency, a hold at or one nanosecond after the expiry, and a capture judged against the hold rather than the mandate; unreadable input is never accepted |
 | `corpora/vectors-agent-payment-mandate/` | `agent-payment-mandate/v1` | An agent-initiated payment judged from its own dispute evidence pack: the mandate the user signed, the credential presented, the charge that ran and the receipt that binds them, with the issuer and the settlement witness verified by Ed25519 signature under the relying party's pinned keys and their validity dates, and the mandated agent by Ed25519 or, on x402 exact EVM payments, by the recovered EIP-3009 signer; refused when the charge leaves the mandate in agent, amount, currency, merchant, rail, network, time or token, the issuer key was unknown, not yet valid, rotated out or revoked, a single-use mandate settles twice (on one rail or across two), an unsigned field relaxes a signed limit, the record could be read two ways, or the post-checkout actions are not all recorded |
 | `corpora/vectors-x402-evidence-join/` | `x402-evidence-join/v1` | One x402 evidence package judged from its own record: the seller key bound to the resource domain, the signed offer, the payment construction, the facilitator settlement against a ledger read, the delivered body and the fulfilment evaluation, rejected when the evidence contradicts the offer-to-settlement join and indeterminate when the evidence needed to establish it is absent |
 | `corpora/vectors-x402-payment-binding/` | `x402-payment-binding/v1` | One x402 evidence record judged as two verdicts: whether it identifies one EIP-3009 authorization by network, asset contract, payer and nonce, and whether a chain read identifies the Transfer log that settled it, separating a pending authorization from one that can never settle and a failed read from a read that found nothing |
 | `corpora/vectors-agent-change-admission/` | `agent-change-admission/v1` | signed decisions that admit or reject a change to an AI agent's harness, in a bare DSSE carriage and an in-toto Statement carriage: pinned keys, the predicate's required fields, the gate record against the admitted flag, and stored reports against the digests the decision names |
 | `corpora/vectors-agentic-process-evidence/` | `agentic-process-evidence/v0.1` | signed in-toto Statements carrying the Agentic Process Evidence predicate proposed in in-toto/attestation#609: provider stacks, result, accountable owner, timestamps, session logs, tools and context artifacts, each field rule taken from the predicate's own specification |
-| `corpora/vectors-delegation-lifecycle/` | `delegation-lifecycle/v1` | signed grants, revocations, disputes and identifier links, each case asking whether a presenter holds delegated authority when the relying party observed it: revocation across a delegation tree, a disputed revocation, re-registration of an agent under a new identifier, recovery after a lost or compromised key, and sub-agents bound to the parent's lifespan |
+| `corpora/vectors-delegation-lifecycle/` | `delegation-lifecycle/v1` | signed grants, revocations, disputes and identifier links, each case asking whether a presenter holds delegated authority when the relying party observed it: revocation across a delegation tree, a disputed revocation, re-registration of an agent under a new identifier, recovery after a lost or compromised key, a retired identifier registered again to a new holder, and sub-agents bound to the parent's lifespan, including a parent's deprovisioning |
 | `corpora/vectors-restart-records/` | `restart-records/v1` | synthetic unsigned in-toto Statements of the restoration-evidence/v1 profile and bundles of them: who authorised an incident response action, which credentials a revocation sweep covered, the decision to resume a stopped agent system with each evidence slot cited or declared not addressed, joint authority across organisations, and the revocation boundary at one sink, each reject changing one value so that the rule it names fails first |
 | `corpora/vectors-authority-at-dispatch/` | `authority-at-dispatch/v1` | delegated authority judged at the moment of dispatch: revocation, expiry, stale evidence and scope amplification across hops, including denied records that dispatch exactly the approved bytes |
 | `corpora/vectors-approval-binding/` | `approval-binding/v1` | an approval presented for a use, refused when it is not bound to that use: a reused approval identifier, a consumed approval, a key that is not the approver's, another user behind the same OAuth client, a different event or phase, a payload changed after approval, a use outside the validity window, a failed policy lookup, a policy release not served at the decision time, a use citing another approval or none, an approval replaced by a later one, a renewal claim without a transition accepted by the use, a predecessor that does not resolve to one record, and a closed effect reopened by a new grant |

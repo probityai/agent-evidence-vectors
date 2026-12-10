@@ -125,6 +125,17 @@ jobs:
           # section validate. Offline.
           python3 scripts/test_incident_response.py
 
+      - name: Hold the registry, the validator and the guide to incident_assessment
+        run: |
+          # Each incident_assessment term starts proposed with no issuer and
+          # carries the check a verifier applies, the nine Table 9 questions
+          # are each served by a term, every registered value is accepted and
+          # an unregistered one refused, the guide names every term and
+          # value, and the definition and guide of observer_failure_coupling
+          # state that a substrate observation implies neither value and
+          # give it none. Offline.
+          python3 scripts/test_incident_assessment.py
+
       - name: Hold the registry, the validator and the guide to multi_agent_run
         run: |
           # Each multi_agent_run term starts proposed with no issuer and
@@ -138,8 +149,10 @@ jobs:
           # Each principal_identity term starts proposed with no issuer and
           # carries the check a verifier applies, every registered value is
           # accepted and an unregistered one refused, the guide names every
-          # term and value, and registry.identity_provider derives the expected
-          # provider for each issuer in its table. Offline.
+          # term and value, registry.identity_provider derives the expected
+          # provider for each issuer in its table, and registry.signer_stake
+          # derives the expected stake for each signer, party list and stake
+          # table in its table. Offline.
           python3 scripts/test_principal_identity.py
 
       - name: Hold the registry, the validator, the guide and the vectors to decision_receipt

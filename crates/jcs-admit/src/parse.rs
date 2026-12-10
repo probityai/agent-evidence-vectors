@@ -12,19 +12,26 @@ use crate::number;
 use crate::{Error, Options};
 use std::collections::HashSet;
 
-/// One parsed JSON value.
+/// One parsed and admitted JSON value, as [`crate::admit_value_with`] returns it.
 ///
 /// Objects keep their members in a `Vec` rather than a map: order is what the
 /// duplicate check reads, and collapsing to a map would answer the question by
-/// discarding it.
+/// discarding it. A value that reached a caller is already admitted: its member
+/// names are unique, its strings are Unicode scalar values, its nesting is
+/// inside the cap and its number tokens have finite doubles.
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) enum Node {
+pub enum Node {
+    /// `null`.
     Null,
+    /// `true` or `false`.
     Bool(bool),
     /// The number token exactly as written, serialized on the way out.
     Number(String),
+    /// A string, after JSON unescaping.
     Str(String),
+    /// An array, in document order.
     Array(Vec<Node>),
+    /// An object's members, decoded names, in document order.
     Object(Vec<(String, Node)>),
 }
 
