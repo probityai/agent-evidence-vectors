@@ -92,7 +92,7 @@ func TestAuditRecordAnchorWithinIsReadExactlyAtAnySize(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		report, dated := arVerifyRetained(raw, manifest.PredicateType, key, heads, "")
+		report, dated := arVerifyRetained(raw, manifest.PredicateType, key, arTextPublished, heads, "")
 		if report.verdict != "valid" || dated.Entry != want {
 			t.Errorf("anchorWithin %s: got %s and %+v, want valid and %s", within, report.verdict, dated, want)
 		}
@@ -125,7 +125,7 @@ func TestAuditRecordDatingAtEitherEndOfTheCalendar(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			report, dated := arVerifyRetained(raw, manifest.PredicateType, key, heads, "")
+			report, dated := arVerifyRetained(raw, manifest.PredicateType, key, arTextPublished, heads, "")
 			if report.verdict != "malformed" || dated.Entry == "" {
 				t.Errorf("issuedAt %s receivedAt %s: got %s and %+v", issued, at, report.verdict, dated)
 			}

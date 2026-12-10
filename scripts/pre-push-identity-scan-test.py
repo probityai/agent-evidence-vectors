@@ -686,7 +686,93 @@ def _cycle_guard_cases() -> tuple[int, list[str]]:
     else:
         bad.append(f"the cycle guard did not hold: fresh={len(fresh)} looped={len(looped)}")
 
+    # A document nested hundreds of levels deep parses, and walking it used to
+    # run out of Python frames, which crashed the scan of the whole push range
+    # (a corpus vector of that depth did exactly this in CI). The host sits at
+    # the bottom, so a walk that gave up early would miss it.
+    ran += 1
+    depth = 700
+    deep = "[" * depth + json.dumps(_envelope(_statement(FORBIDDEN_URI))) + "]" * depth
+    try:
+        layers = scan.views(deep)
+    except RecursionError:
+        bad.append(f"a document nested {depth} levels deep crashed the scan")
+    else:
+        if any(SITE in dec for _, dec in layers):
+            print(f"ok   nested     a document nested {depth} levels deep is walked to its bottom")
+        else:
+            bad.append(f"a document nested {depth} levels deep was walked but the host was missed")
+
+    # The corpus vector that stopped the queue: a keyid of 100000 nested arrays
+    # inside a base64 envelope. Too deep for the JSON parser itself, so the
+    # decoded text is read as text; the scan must finish, never raise.
+    ran += 1
+    keyid = "[" * 100_000 + "]" * 100_000
+    hostile = json.dumps({"payloadType": "x", "signatures": [{"keyid": keyid, "sig": ""}]})
+    try:
+        scan.views(base64.b64encode(hostile.encode()).decode())
+    except RecursionError:
+        bad.append("a base64 document nested 100000 levels deep crashed the scan")
+    else:
+        print("ok   nested     a base64 document nested 100000 levels deep is read, not raised")
+
     return ran, bad
+
+
+# THE PACKAGES' IDENTITY GUARDS LOAD THIS DIRECTORY'S DECODER; NOTHING ELSE MAY
+# HOLD ONE. packages/vocabulary and packages/admission each kept their own copy
+# of _decoding.py; the copies drifted (the recursive JSON walk and the quadratic
+# percent pattern were fixed here only), and a 100000-deep vector stopped a
+# merge-queue run in the package copy with a RecursionError. Two checks: no
+# tracked file other than this decoder defines its walk or its guard list, and
+# every package guard that decodes resolves its decoder to this exact file.
+DECODER = HERE / "_decoding.py"
+DECODER_MARKS = (r"^def _json_strings\b", r"^def views\b", r"^GUARD_SPANS\b")
+PACKAGE_DECODER_USERS = tuple(
+    f"packages/{package}/scripts/{name}"
+    for package in ("vocabulary", "admission")
+    for name in ("pre-push-identity-scan.py", "forbidden-word-scan.py")
+)
+
+
+def _one_decoder_cases() -> tuple[int, list[str]]:
+    bad: list[str] = []
+    top = HERE.parent
+    listed = subprocess.run(
+        ["git", "grep", "-l", "-E", "|".join(DECODER_MARKS), "--", "*.py"],
+        cwd=top, capture_output=True, text=True, check=False,
+    )
+    # git grep exits 1 when nothing matches; this decoder always matches, so 1 is a failure too.
+    if listed.returncode != 0:
+        return 1, [f"could not list the decoders (git grep exit {listed.returncode})"]
+    holders = sorted(set(listed.stdout.split()))
+    if holders == ["scripts/_decoding.py"]:
+        print("ok   decoder    scripts/_decoding.py is the only file that defines the decoder")
+    else:
+        bad.append(f"decoder defined outside scripts/_decoding.py: {holders}")
+    for user in PACKAGE_DECODER_USERS:
+        path = top / user
+        if not path.is_file():
+            bad.append(f"{user} is missing, so its decoder was not verified")
+            continue
+        probe = (
+            "import importlib.util, sys\n"
+            "spec = importlib.util.spec_from_file_location('guard', sys.argv[1])\n"
+            "module = importlib.util.module_from_spec(spec)\n"
+            "spec.loader.exec_module(module)\n"
+            "print(module.decoding.__file__)\n"
+        )
+        done = subprocess.run(
+            [sys.executable, "-I", "-c", probe, str(path)],
+            cwd=path.parent.parent, capture_output=True, text=True, check=False, timeout=120,
+        )
+        resolved = done.stdout.strip()
+        if done.returncode == 0 and resolved and Path(resolved).resolve() == DECODER:
+            print(f"ok   decoder    {user} decodes with scripts/_decoding.py")
+        else:
+            bad.append(f"{user} did not load scripts/_decoding.py: exit {done.returncode}, "
+                       f"{resolved or done.stderr.strip()[-300:]}")
+    return 1 + len(PACKAGE_DECODER_USERS), bad
 
 
 def _encoding_cases() -> tuple[int, list[str]]:
@@ -831,6 +917,35 @@ def _import_exemption_cases() -> tuple[int, list[str]]:
     return len(checks), bad
 
 
+#: Every character `str.splitlines` ends a line at besides "\n". Git ends a diff
+#: line at "\n" alone, so to git each of these sits inside an added line.
+LINE_BREAKS = ("\x0b", "\x0c", "\r", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")
+
+
+def _line_break_cases() -> tuple[int, list[str]]:
+    """A forbidden host after a line-breaking character in an added line is still read.
+
+    The scan cut `git log -p` with `str.splitlines`, so `+ok<FF><host>` came out as
+    two lines, and the second, which does not begin with "+", was skipped unscanned.
+    Each case commits one such line to a throwaway repository and runs the real
+    scanner over it. The control commits the same line with a harmless host, which
+    must stay clean, or the fix is only a scan that refuses every such character.
+    """
+    bad: list[str] = []
+    ran = 0
+    for char in LINE_BREAKS:
+        shown = f"U+{ord(char):04X}"
+        for host, expected in ((SITE, 1), ("example.invalid", 0)):
+            ran += 1
+            status = history_status(f"ok{char}https://{host}/docs")
+            if status != expected:
+                bad.append(f"a host after {shown} in an added line: exit {status}, "
+                           f"expected {expected}")
+            else:
+                print(f"ok   line-break {shown} {'refused' if expected else 'clean control'}")
+    return ran, bad
+
+
 def main() -> int:
     total, failures = _run_cases(refused, PERMITTED, REFUSED + HISTORY_REFUSED, "")
     more, bad = _pattern_cases()
@@ -843,7 +958,8 @@ def main() -> int:
     else:
         print("skip content scanner: this repository does not carry one")
     for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases,
-                  _long_line_cases, _import_exemption_cases):
+                  _long_line_cases, _import_exemption_cases, _one_decoder_cases,
+                  _line_break_cases):
         more, bad = cases()
         total += more
         failures += bad

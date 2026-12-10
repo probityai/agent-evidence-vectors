@@ -156,10 +156,16 @@ accounted for; 1 on any disagreement, naming each one.
 from __future__ import annotations
 
 import argparse
+import ast
+import atexit
 import importlib.util
 import json
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
+import types
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -171,23 +177,67 @@ from countcensus import (
     Frozen,
     Quantities,
     Token,
+    TrackedTree,
     check_claims,
     check_declarations,
     read_tracked,
     run_census,
 )
 
-# ONE definition of a published identifier, imported rather than restated. A
-# commit that fixed four silent droppers shipped with five, because one reader
-# kept its own copy of a shared pattern; when identifiers changed shape that
-# copy stopped matching and dropped its rows without complaint.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vectors"))
-from gen_manifest import VECTOR_ID_PATTERN  # noqa: E402
-
 # The tree under check. `--root` points it at a staged copy, which is how
 # scripts/count-gate-test.py mutates one file and asserts the refusal without
 # ever editing the repository it is testing.
 REPO_ROOT = Path(__file__).resolve().parent.parent
+_TREE: tuple[Path, TrackedTree] | None = None
+
+
+def tree() -> TrackedTree:
+    """The tracked files of the tree under check, readable on or off disk.
+
+    A lane worktree is a sparse checkout, and a file outside its cone is in the
+    index and absent from disk. Every read of the tree under check goes through
+    this one object, so a sparse tree reads what a full one reads and no read
+    of the gate is a bare open() that dies on the first absent file. Keyed on
+    REPO_ROOT because `--root` and the gate's own tests move it after import.
+    """
+    global _TREE
+    if _TREE is None or _TREE[0] != REPO_ROOT:
+        _TREE = (REPO_ROOT, TrackedTree(REPO_ROOT))
+    return _TREE[1]
+
+
+def tracked_string_constant(repo_root: Path, rel: str, name: str) -> str:
+    """The one module-level string literal ``name`` is assigned in tracked ``rel``.
+
+    Read from the source text rather than imported, because importing needs the
+    file on disk and a sparse tree does not have it. Refuses when the file has
+    no such assignment or the right side is not a string literal: a gate that
+    guessed a pattern would match nothing and report that as clean.
+    """
+    text = TrackedTree(repo_root).read_text(rel)
+    for node in ast.parse(text, filename=rel).body:
+        targets: list[ast.expr] = []
+        if isinstance(node, ast.Assign):
+            targets = list(node.targets)
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            targets = [node.target]
+        if not any(isinstance(t, ast.Name) and t.id == name for t in targets):
+            continue
+        value = getattr(node, "value", None)
+        if isinstance(value, ast.Constant) and isinstance(value.value, str):
+            return value.value
+        raise SystemExit(f"FAIL: {rel} assigns {name} something other than a string literal.")
+    raise SystemExit(f"FAIL: {rel} has no module-level {name}, so the identifier shape is unread.")
+
+
+# ONE definition of a published identifier, read from the file that owns it
+# rather than restated. A commit that fixed four silent droppers shipped with
+# five, because one reader kept its own copy of a shared pattern; when
+# identifiers changed shape that copy stopped matching and dropped its rows
+# without complaint.
+VECTOR_ID_PATTERN = tracked_string_constant(
+    REPO_ROOT, "vectors/gen_manifest.py", "VECTOR_ID_PATTERN"
+)
 MANIFEST_REL = "vectors/MANIFEST.json"
 #: The second corpus. It arrived with release v0.8.0 and this gate did not model
 #: it, so the README could say `conformance vectors 272` -- correct for the only
@@ -230,8 +280,75 @@ BASELINE_REL = "docs/FORCING-BASELINE.json"
 RUNS_REL = "docs/INDEPENDENT-RUNS.json"
 
 
-def source(rel: str) -> Path:
-    return REPO_ROOT / rel
+def read_source(rel: str) -> str:
+    """The text of tracked file ``rel`` in the tree under check, on disk or not."""
+    return tree().read_text(rel)
+
+
+def corpus_files(rel_dir: str, suffix: str) -> set[str]:
+    """Names of the ``suffix`` files held directly in ``rel_dir``, on disk or off it by sparsity.
+
+    A tracked file missing from disk is one of two things. A sparse checkout
+    left it off on purpose, which git marks with the skip-worktree bit, and it
+    is still part of the corpus. Anything else was deleted, and a corpus that
+    lost a file without its manifest hearing about it is what the caller counts
+    to catch. The tracked names alone would call a deletion present; the disk
+    alone would call a sparse tree empty.
+    """
+    directory = REPO_ROOT / rel_dir
+    names: set[str] = set()
+    if directory.is_dir():
+        names = {
+            path.name
+            for path in directory.iterdir()
+            if path.is_file() and path.name.endswith(suffix)
+        }
+    listing = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "ls-files", "-v", "-z", "--", rel_dir],
+        capture_output=True,
+        check=True,
+    ).stdout
+    for entry in listing.split(b"\0"):
+        tag, _, path = entry.decode("utf-8", "surrogateescape").partition(" ")
+        parent, _, name = path.rpartition("/")
+        if tag == "S" and parent == rel_dir and name.endswith(suffix):
+            names.add(name)
+    return names
+
+
+def load_tracked_module(name: str, rel: str, support: tuple[str, ...]) -> types.ModuleType:
+    """Execute tracked ``rel`` as module ``name``, with the tracked ``support`` prefixes beside it.
+
+    The generators this gate borrows a rule from locate their own package by a
+    path relative to their file, so they cannot run from a blob. The module and
+    every tracked file under each ``support`` prefix are therefore written to a
+    scratch directory at the same relative paths, and the module runs there. A
+    file on disk is the bytes written, so a full checkout is read exactly as it
+    was when the module was loaded in place, and a sparse one is read the same.
+    The scratch directory lives as long as the process, because the module may
+    import a sibling later.
+    """
+    scratch = Path(tempfile.mkdtemp(prefix="count-gate-module-"))
+    atexit.register(shutil.rmtree, scratch, ignore_errors=True)
+    chosen = sorted(
+        path
+        for path in tree().modes
+        if tree().is_file(path) and (path == rel or path.startswith(support))
+    )
+    if rel not in chosen:
+        raise SystemExit(f"FAIL: {rel} is not tracked, so the rule it holds cannot be loaded.")
+    tree().prefetch(chosen)
+    for path in chosen:
+        target = scratch / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(tree().read_bytes(path))
+    spec = importlib.util.spec_from_file_location(name, scratch / rel)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"FAIL: {rel} cannot be loaded as a module.")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 # `## suiteRevision 16 (the corpus is regenerable, and was measured to prove it)`
@@ -417,8 +534,7 @@ def revision_ledger() -> dict[int, tuple[int, int, int, int]]:
     skip: a revision that declares no size makes every later reference to that
     revision's corpus unaccountable.
     """
-    changes = source(CHANGES_REL)
-    text = changes.read_text(encoding="utf-8")
+    text = read_source(CHANGES_REL)
     headings = list(REVISION_HEADING.finditer(text))
     if not headings:
         raise SystemExit(
@@ -472,11 +588,11 @@ def predicate_version(manifest: dict[str, object]) -> str:
 
 
 def load_sources() -> Sources:
-    manifest = json.loads(source(MANIFEST_REL).read_text(encoding="utf-8"))
-    agent_action = json.loads(source(AGENT_ACTION_MANIFEST_REL).read_text(encoding="utf-8"))
-    binding = json.loads(source(BINDING_MANIFEST_REL).read_text(encoding="utf-8"))
-    baseline = json.loads(source(BASELINE_REL).read_text(encoding="utf-8"))
-    runs = json.loads(source(RUNS_REL).read_text(encoding="utf-8"))
+    manifest = json.loads(read_source(MANIFEST_REL))
+    agent_action = json.loads(read_source(AGENT_ACTION_MANIFEST_REL))
+    binding = json.loads(read_source(BINDING_MANIFEST_REL))
+    baseline = json.loads(read_source(BASELINE_REL))
+    runs = json.loads(read_source(RUNS_REL))
     ledger = revision_ledger()
     counts = baseline["counts"]
     return Sources(
@@ -518,7 +634,7 @@ def extra_corpora() -> tuple[tuple[str, int, int, int], ...]:
     """
     rows: list[tuple[str, int, int, int]] = []
     for directory in EXTRA_CORPORA:
-        payload = json.loads(source(f"{directory}/MANIFEST.json").read_text(encoding="utf-8"))
+        payload = json.loads(read_source(f"{directory}/MANIFEST.json"))
         entries = payload["vectors"]
         accept = sum(1 for entry in entries if entry.get("kind") == "accept")
         reject = sum(1 for entry in entries if entry.get("kind") == "reject")
@@ -583,10 +699,10 @@ def manifest_integrity_failures(src: Sources) -> list[str]:
     the vector files on disk -- before any of them is used. A root that only
     agreed with itself would make the whole gate a check that cannot fail.
     """
-    manifest = json.loads(source(MANIFEST_REL).read_text(encoding="utf-8"))
+    manifest = json.loads(read_source(MANIFEST_REL))
     out: list[str] = []
     total_entries = len(manifest["vectors"])
-    on_disk = len(list((REPO_ROOT / "vectors" / "statements").glob("*.json")))
+    on_disk = len(corpus_files("vectors/statements", ".json"))
     if total_entries != on_disk:
         out.append(
             f"vectors/MANIFEST.json carries {total_entries} entr(ies) and "
@@ -699,7 +815,7 @@ def index_failures(texts: dict[str, str], covered: dict[str, list[Covered]]) -> 
     chain a row has to satisfy runs table, manifest, directory, and no link in it
     is checkable against itself.
     """
-    manifest = json.loads(source(MANIFEST_REL).read_text(encoding="utf-8"))
+    manifest = json.loads(read_source(MANIFEST_REL))
     by_family: dict[str, list[str]] = {}
     for vector in manifest["vectors"]:
         by_family.setdefault(str(vector["kind"]), []).append(str(vector["id"]))
@@ -811,7 +927,7 @@ def reply_claims(src: Sources) -> tuple[Claim, ...]:
     this gate refuses. The generated bodies carry the same sentences, so they carry the
     same claims.
     """
-    recorded = json.loads(Path(RECORDING).read_text(encoding="utf-8"))
+    recorded = json.loads(read_source(RECORDING))
     (members,) = recorded.values()
     agreeing = sum(1 for agrees in members.values() if agrees)
     figures = {
@@ -839,14 +955,12 @@ def w3c_selection_claims() -> tuple[Claim, ...]:
     renders INDEX.md with, so the rule has one implementation and the README
     sentence fails here the day the manifest's split moves.
     """
-    spec = importlib.util.spec_from_file_location(
-        "w3c_report_gen_vectors", source(f"{W3C_REPORT_DIR}/gen_vectors.py")
+    generator = load_tracked_module(
+        "w3c_report_gen_vectors",
+        f"{W3C_REPORT_DIR}/gen_vectors.py",
+        support=("packaging/agent_evidence_vectors/",),
     )
-    if spec is None or spec.loader is None:
-        raise SystemExit(f"cannot load {W3C_REPORT_DIR}/gen_vectors.py")
-    generator = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(generator)
-    manifest = json.loads(source(f"{W3C_REPORT_DIR}/MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = json.loads(read_source(f"{W3C_REPORT_DIR}/MANIFEST.json"))
     chosen = generator.selection(manifest)["selected"]
     total = chosen["reject"] + chosen["accept"]
     return (
@@ -871,7 +985,7 @@ def nist_member_claims() -> tuple[Claim, ...]:
     corpus total walked onto the same integer (235), so they are claims here and
     fail the day the manifest's member list moves.
     """
-    manifest = json.loads(source(f"{NIST_AI_300_1_DIR}/MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = json.loads(read_source(f"{NIST_AI_300_1_DIR}/MANIFEST.json"))
     members = str(len(manifest["members"]))
     readme = f"{NIST_AI_300_1_DIR}/README.md"
     return (
@@ -913,11 +1027,11 @@ def telemetry_claims() -> tuple[Claim, ...]:
     from that case's record.json, so adding a case or a consumed item fails here
     until the prose says so.
     """
-    manifest = json.loads(source(f"{TELEMETRY_DIR}/MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = json.loads(read_source(f"{TELEMETRY_DIR}/MANIFEST.json"))
     vectors = manifest["vectors"]
     total = str(len(vectors))
-    record_path = source(f"{TELEMETRY_DIR}/cases/evidence-ref-zero-of-n/record.json")
-    consumed = str(len(json.loads(record_path.read_text(encoding="utf-8"))["consumed"]))
+    record = json.loads(read_source(f"{TELEMETRY_DIR}/cases/evidence-ref-zero-of-n/record.json"))
+    consumed = str(len(record["consumed"]))
     readme = f"{TELEMETRY_DIR}/README.md"
     rows = tuple(
         Claim(
@@ -985,8 +1099,7 @@ def scitt_cose_counts() -> dict[str, int]:
     manifest's entries, checked against the counts it declares, rather than from
     the declared field alone.
     """
-    manifest = source("corpora/vectors-scitt-cose/MANIFEST.json")
-    payload = json.loads(manifest.read_text(encoding="utf-8"))
+    payload = json.loads(read_source("corpora/vectors-scitt-cose/MANIFEST.json"))
     entries = payload["vectors"]
     tally = {kind: 0 for kind in ("accept", "reject", "indeterminate")}
     for position, entry in enumerate(entries, start=1):
@@ -1017,20 +1130,22 @@ def scitt_cose_counts() -> dict[str, int]:
 
 def declared_claims(src: Sources) -> tuple[Claim, ...]:
     """The claim sites written out one at a time, each against its own sentence."""
-    gemara = json.loads(source("interop/gemara-method-link/MANIFEST.json").read_text())
+    gemara = json.loads(read_source("interop/gemara-method-link/MANIFEST.json"))
     scitt = scitt_cose_counts()
     rev = src.revision
     corpus = (
         f"{src.total} vectors ({src.accept} accept, {src.reject} reject, "
         f"{src.indeterminate} indeterminate)"
     )
-    audit = json.loads(source("corpora/vectors-agent-audit-record/MANIFEST.json").read_text())
+    audit = json.loads(read_source("corpora/vectors-agent-audit-record/MANIFEST.json"))
     published = str(audit["textCounts"]["published"])
+    proposed = str(audit["textCounts"]["proposed"])
     return (
         # The audit-record corpus splits its members by the text each tests:
-        # textCounts.published are rules a published revision states. The figure
-        # equals the corpus total while nothing is proposed, so each sentence that
-        # states it is claimed against the manifest field it restates.
+        # textCounts.published are rules a published revision states, and
+        # textCounts.proposed are rules proposed for a later one. Every sentence
+        # that states either figure is claimed against the manifest field it
+        # restates: an unclaimed half of a split goes stale unnoticed.
         Claim(
             "corpora/vectors-agent-audit-record/INDEX.md",
             "the audit-record published-text count the index states",
@@ -1044,6 +1159,13 @@ def declared_claims(src: Sources) -> tuple[Claim, ...]:
             "split: ",
             " published and ",
             published,
+        ),
+        Claim(
+            "corpora/vectors-agent-audit-record/README.md",
+            "the audit-record proposed-text count the README states",
+            " published and ",
+            " proposed at this commit",
+            proposed,
         ),
         Claim(
             "corpora/vectors-agent-audit-record/README.md",
@@ -1763,6 +1885,14 @@ FROZEN: tuple[Frozen, ...] = (
         'A count of source sites an audit enumerated in the reference verifier at the time '
         'the entry was written. It is history, does not track any corpus, and met the '
         'observed-effect reject count by coincidence.',
+    ),
+    Frozen(
+        'vectors/CHANGES.md',
+        'the size of the corpus when a past mutation check ran',
+        'is the ONLY vector of the 260 that goes',
+        'The size the main corpus had when that mutation check was run, recorded in the change '
+        'history as it was then. It is history, does not track any corpus now, and met the '
+        'audit record corpus total by coincidence.',
     ),
     # ---- the output of a published, immutable release, shown as it prints.
     Frozen(
@@ -3590,6 +3720,13 @@ MASKS = tuple(
         r"\bL\d+(?:-\d+)?\b",  # spec anchors in the vector tables
         r"spec:\d+(?:-\d+)?",  # spec line citations in the sources
         r"\b\d{4}-\d{2}-\d{2}\b",  # dates
+        # A DAY OF THE MONTH in a written date (`29 Nov 2026`, `1 December 2026`) is a
+        # calendar position, and a text-encoding name (`UTF-32`, `utf-16-le`) carries
+        # a code-unit width. Neither counts anything in a corpus, and both walked onto
+        # a figure the day the suiteRevision reached 32 and the corpus total 29.
+        r"\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\b",
+        # UTF-1 and UTF-7 are encodings too, in either case (`utf-7` is the codec name).
+        r"\b[Uu][Tt][Ff]-?(?:1|7|8|16|32)\b",
         # A CLOCK TIME, masked here rather than beside its sibling shapes below
         # because the masks substitute in order: the zero-padded rule
         # `\b0\d+\b` further down blanks the `00` minutes of `10:00:30`, and
@@ -3694,6 +3831,10 @@ MASKS = tuple(
         # surfaced when the ACS-Core corpus cited an upstream pull request whose
         # number equals the W3C report corpus total.
         r"\b[Pp]ull\s+requests?\s+\d+\b",
+        # And `PR 236`, the abbreviation with a space before the number. It
+        # surfaced when the audit-record corpus total reached the number of the
+        # pull request an appendix check cites.
+        r"\bPR\s+\d+\b",
         # A numbered article of a law, `Article 53(2)`, names a provision and
         # counts nothing. It surfaced when the ACS-Core accept count reached the
         # article number in the title of the open-weight release corpus.

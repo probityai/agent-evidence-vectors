@@ -2,7 +2,8 @@ cff-version: 1.2.0
 title: >-
   agent-evidence-vectors: conformance vectors for agent execution evidence
 message: >-
-  This checkout prepares source version 0.35.0 and is not a published release.
+  This checkout prepares the source version in the version field below and is not
+  a published release.
   Cite its full source commit and corpus digest for a checkout run. The preferred
   citation names the published release and its exact source identity.
   This is software. It implements and tests the adversarial-execution-evidence
@@ -55,8 +56,8 @@ keywords:
   - agentic systems
   - evidence
 license: Apache-2.0
-version: 0.39.0
-date-released: "2026-11-25"
+version: 0.41.0
+date-released: "2026-12-06"
 preferred-citation:
   type: software
   title: >-
@@ -67,10 +68,10 @@ preferred-citation:
       email: sankalp.gilda@gmail.com
       orcid: 'https://orcid.org/0000-0002-3645-4501'
   repository-code: https://github.com/probityai/agent-evidence-vectors
-  url: https://github.com/probityai/agent-evidence-vectors/releases/tag/v0.39.0
-  version: 0.39.0
-  commit: 87eae0bddf217e242c1d85c25c6271c5725f819f
-  date-released: "2026-11-25"
+  url: https://github.com/probityai/agent-evidence-vectors/releases/tag/v0.41.0
+  version: 0.41.0
+  commit: 8089b1e6b0206152ed2cacd9cc17bb10807a588d
+  date-released: "2026-12-06"
   identifiers:
     - type: url
-      value: https://api.github.com/repos/probityai/agent-evidence-vectors/git/tags/a0de962eb7e7757bce85a5cefc84218f3251336b
+      value: https://api.github.com/repos/probityai/agent-evidence-vectors/git/tags/fbd1b2aff15652545fda09eef84491f958c42f5b
