@@ -362,6 +362,7 @@
         "corpusreaders/sourcecoverage.go",
         "corpusreaders/statusreceipt.go",
         "corpusreaders/strictjson.go",
+        "corpusreaders/strictrecord.go",
         "corpusreaders/telemetryevidence.go",
         "corpusreaders/traceanchor.go",
         "corpusreaders/uncertaineffect.go",
@@ -378,7 +379,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "7e3c5d727fdbe3adffa3bde40c22c9fd610c71094fef4e4e8b89ee3c3de72225"
+      "sha256": "1cf1e15d2ef7cc74c817667294c4a4509681a534b965f04468a5d0c951ec7e55"
     },
     "runtime": {
       "name": "go",
@@ -518,6 +519,7 @@
       "corpusreaders/sourcecoverage.go",
       "corpusreaders/statusreceipt.go",
       "corpusreaders/strictjson.go",
+      "corpusreaders/strictrecord.go",
       "corpusreaders/telemetryevidence.go",
       "corpusreaders/traceanchor.go",
       "corpusreaders/uncertaineffect.go",
