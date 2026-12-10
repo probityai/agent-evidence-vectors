@@ -1694,6 +1694,11 @@ jobs:
       # environment that runs this workflow has the generator extras and would
       # therefore pass a check that a fresh clone fails. v0.10.0 shipped exactly
       # that way.
+      # A corpus added without a Go reader, a PYTHON_CHECKERS entry, an installed-wheel
+      # replay branch, a step that runs its checker or a place in the strict-JSON list
+      # failed only in the queue. pre_queue runs this line too.
+      - name: every corpus is registered where something judges it
+        run: uv run --locked --extra dev --extra generators python -m pytest -q tests/test_corpus_registration.py
       - name: the digest check runs with no third-party package
         run: python3 scripts/scitt-digest-isolation-test.py
       - name: every published count is derived, and no new one is hand-written
@@ -2119,6 +2124,8 @@ jobs:
           uv run --extra dev pytest corpora/vectors-connector-scope/tests -q
           uv run python corpora/vectors-connector-scope/check_vectors.py
           uv run python corpora/vectors-connector-scope/mutation_check.py
+      - name: agent-registration-classification cases are judged by their own checker
+        run: uv run python corpora/vectors-agent-registration-classification/check_vectors.py
       - name: grade-floor cases regenerate, agree and every rule is load-bearing
         run: |
           set -euo pipefail
