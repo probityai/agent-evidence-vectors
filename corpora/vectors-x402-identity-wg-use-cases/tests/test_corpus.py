@@ -140,7 +140,26 @@ GROUPS = {
     "hop-signature",
     "chain-prefix",
     "digest",
+    "r3-a",
+    "r3-b",
+    "r3-c",
+    "r3-d",
+    "r3-e",
+    "r3-f",
+    "r3-g",
+    "r3-h",
+    "r3-i",
+    "r3-j",
+    "r3-m",
 }
+# The Default_Ignorable_Code_Point list of Unicode 15.1 the specification names (R3-I).
+SPEC_IGNORABLE_RANGES = (
+    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C), (0x115F, 0x1160),
+    (0x17B4, 0x17B5), (0x180B, 0x180F), (0x200B, 0x200F), (0x202A, 0x202E),
+    (0x2060, 0x206F), (0x3164, 0x3164), (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF),
+    (0xFFA0, 0xFFA0), (0xFFF0, 0xFFF8), (0x1BCA0, 0x1BCA3), (0x1D173, 0x1D17A),
+    (0xE0000, 0xE0FFF),
+)
 
 
 def _rows(group: str | None = None) -> list[dict[str, Any]]:
@@ -149,9 +168,10 @@ def _rows(group: str | None = None) -> list[dict[str, Any]]:
     return [row for row in rows if group is None or row["group"] == group]
 
 
-def _assert_tabled(tmp_path: Path, group: str) -> None:
-    """Every row of ``group`` gets the verdict the table states from the reference reader."""
-    rows = _rows(group)
+def _assert_tabled(tmp_path: Path, group: str, part: str = "") -> None:
+    """Every row of ``group`` (whose id holds ``part``) gets the verdict the table states from
+    the reference reader."""
+    rows = [row for row in _rows(group) if part in row["id"]]
     assert rows, group
     wrong = []
     for row in rows:
@@ -442,8 +462,94 @@ class TestX402IdentityWgUseCases:
                 if row["expected"] != reader.verify(ROOT / "cases" / row["base"] / "case.json"):
                     assert any(str(row["expected"]) in e for e in errors), (row["id"], errors)
 
-        def test_only_absent_or_false_completeness_is_unclaimed(self, tmp_path: Path) -> None:
+        def test_only_an_explicit_false_completeness_is_unclaimed(self, tmp_path: Path) -> None:
             _assert_tabled(tmp_path, "bool")
+            claimed = [row for row in _rows("bool") if row["id"].startswith("bool--by-party-")]
+            unclaimed = {row["id"] for row in claimed if row["expected"]["decision"] == "accepted"}
+            assert unclaimed == {"bool--by-party-claimed-json-false"}
+
+        def test_an_evidence_age_past_the_go_duration_range_is_record_unreadable(
+            self, tmp_path: Path
+        ) -> None:
+            assert reader.AGE_BOUND_SECONDS == (2**63 - 1) // 10**9
+            _assert_tabled(tmp_path, "r3-a")
+            refused = [r for r in _rows("r3-a") if r["expected"]["reason"] == "record_unreadable"]
+            assert {r["id"] for r in refused} == {
+                "r3-a--observed-one-second-past-the-bound",
+                "r3-a--evidence-age-observed-1700",
+                "r3-a--evidence-age-observed-0001",
+            }
+            for row in refused:
+                errors = _check_reads(tmp_path, row, row["base"])
+                assert any("record_unreadable" in error for error in errors), (row["id"], errors)
+
+        def test_only_a_missing_ended_at_means_still_employed(self, tmp_path: Path) -> None:
+            _assert_tabled(tmp_path, "r3-b")
+            accepted = [r["id"] for r in _rows("r3-b") if r["expected"]["decision"] == "accepted"]
+            assert accepted == ["r3-b--ended-at-deleted-is-still-employed"]
+
+        def test_any_link_without_a_readable_verification_time_is_indeterminate(
+            self, tmp_path: Path
+        ) -> None:
+            _assert_tabled(tmp_path, "r3-c")
+
+        def test_a_claim_with_no_readable_issuer_is_issuer_signed_only(
+            self, tmp_path: Path
+        ) -> None:
+            _assert_tabled(tmp_path, "r3-d")
+
+        def test_every_hop_is_granted_by_the_previous_grantee(self, tmp_path: Path) -> None:
+            _assert_tabled(tmp_path, "r3-e")
+
+        def test_a_grant_signed_after_the_order_is_refused_and_at_it_accepted(
+            self, tmp_path: Path
+        ) -> None:
+            _assert_tabled(tmp_path, "r3-f")
+
+        def test_an_unreadable_signing_time_is_key_not_valid_whatever_the_key_history(
+            self, tmp_path: Path
+        ) -> None:
+            _assert_tabled(tmp_path, "r3-g")
+
+        def test_deleting_completeness_or_its_claimed_flag_never_reaches_accepted(
+            self, tmp_path: Path
+        ) -> None:
+            _assert_tabled(tmp_path, "r3-h")
+            members = [
+                e["id"]
+                for e in _entries()
+                if e["id"].startswith("demonstration-") and e["expected"]["decision"] != "accepted"
+            ]
+            for member in members:
+                completeness = json.loads(
+                    (ROOT / "cases" / member / "case.json").read_text(encoding="utf-8")
+                )["completeness"]
+                deletions = [["completeness"]] + [["completeness", k] for k in completeness]
+                for path in deletions:
+                    row = {
+                        "id": f"delete-{member}-{'-'.join(path)}",
+                        "base": member,
+                        "edits": [{"file": "case.json", "delete": path}],
+                    }
+                    got = reader.verify(perturbations.materialise(row, tmp_path / row["id"]))
+                    assert got["decision"] != "accepted", (row["id"], got)
+
+        def test_a_party_identifier_outside_printable_ascii_is_unreadable(
+            self, tmp_path: Path
+        ) -> None:
+            for part in ("corroborator", "issuer", "committer", "parties"):
+                _assert_tabled(tmp_path, "r3-i", part)
+
+        def test_a_legal_name_of_only_ignorable_code_points_is_unresolved(
+            self, tmp_path: Path
+        ) -> None:
+            assert reader.IGNORABLE_RANGES == SPEC_IGNORABLE_RANGES
+            _assert_tabled(tmp_path, "r3-i", "legal-name")
+
+        def test_an_authority_time_with_a_fraction_is_record_unreadable(
+            self, tmp_path: Path
+        ) -> None:
+            _assert_tabled(tmp_path, "r3-j")
 
         def test_an_absent_or_unreadable_authority_record_is_record_unreadable(
             self, tmp_path: Path, capsys: pytest.CaptureFixture[str]

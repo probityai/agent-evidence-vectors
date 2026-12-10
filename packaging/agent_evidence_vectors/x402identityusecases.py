@@ -36,11 +36,18 @@ which reads the same bytes the same way:
   ``-hh:mm`` offset, fractional seconds allowed, and times compare as instants. Any
   other spelling is unreadable, and an unreadable time is never "not after": each rule
   says what an unreadable time of its field means.
-* Party identifiers compare after surrounding white space is removed and ASCII letters
-  are lower-cased; ``completeness.claimed`` is claimed unless absent or JSON ``false``.
+* A party identifier is read after surrounding white space is removed: it is readable
+  only when every remaining character is printable ASCII (U+0021 to U+007E), and ASCII
+  letters are then lower-cased. An unreadable identifier is absent for its rule. A legal
+  identity name is free text, unresolved when nothing but white space and
+  Default_Ignorable code points remains.
+* ``completeness.claimed`` is "not claimed" only when ``completeness`` is an object whose
+  ``claimed`` is JSON ``false``; an absent flag or an absent completeness is read as claimed.
 * An authority.json is checked before the authority-at-dispatch reader sees it: its
   member names, the shape and type of every member that reader reads, its times
-  (whole seconds) and its payload file. One that fails is ``record_unreadable``.
+  (whole seconds, and the decision time and the evidence observation time no more than
+  9223372036 seconds apart, the range a Go duration holds) and its payload file. One that
+  fails is ``record_unreadable``.
 
 External-verifier contract: ``<verifier> <case-dir>/case.json --json`` prints one JSON
 object carrying ``decision`` and ``reason``, and exits 0 for ``accepted``, 1 for
@@ -92,6 +99,17 @@ _WHITE_SPACE = (
     "      　"
 )
 _ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+# Every Default_Ignorable_Code_Point of Unicode 15.1, as one literal range table the Go
+# reader carries too, so the two agree whatever Unicode version each runtime ships.
+IGNORABLE_RANGES = (
+    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C), (0x115F, 0x1160),
+    (0x17B4, 0x17B5), (0x180B, 0x180F), (0x200B, 0x200F), (0x202A, 0x202E),
+    (0x2060, 0x206F), (0x3164, 0x3164), (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF),
+    (0xFFA0, 0xFFA0), (0xFFF0, 0xFFF8), (0x1BCA0, 0x1BCA3), (0x1D173, 0x1D17A),
+    (0xE0000, 0xE0FFF),
+)
+# The largest whole number of seconds a Go time.Duration holds: floor((2**63 - 1) ns).
+AGE_BOUND_SECONDS = 9223372036
 _I_JSON_MAX = 2**53 - 1
 _MAX_DEPTH = 64
 # The member names the authority-at-dispatch readers read. The Go reader matches a name to
@@ -238,10 +256,20 @@ def _same(a: Any, b: Any) -> bool:
 
 def _party(value: Any) -> str | None:
     """A party identifier as compared: surrounding white space removed, ASCII letters
-    lower-cased; None for a non-string or one that is blank."""
+    lower-cased; None for a non-string, a blank one, or one holding a character outside
+    printable ASCII (a zero-width space, a byte order mark, a full-width or accented letter,
+    an inner space)."""
     if not isinstance(value, str):
         return None
-    return value.strip(_WHITE_SPACE).translate(_ASCII_LOWER) or None
+    trimmed = value.strip(_WHITE_SPACE)
+    if not trimmed or any(not "\x21" <= char <= "\x7e" for char in trimmed):
+        return None
+    return trimmed.translate(_ASCII_LOWER)
+
+
+def _ignorable(char: str) -> bool:
+    code = ord(char)
+    return char in _WHITE_SPACE or any(low <= code <= high for low, high in IGNORABLE_RANGES)
 
 
 # Times
@@ -409,6 +437,16 @@ def _evidence_readable(evidence: Any) -> bool:
     )
 
 
+def _age_out_of_range(authority: dict[str, Any]) -> bool:
+    """Whether the decision time and the evidence observation time are further apart than a
+    Go duration holds, counted in whole seconds (both are whole-second times)."""
+    decided = instant(authority.get("decisionTime"))
+    observed = instant(_dig(authority, "authorityEvidence", "observedAt"))
+    if decided is None or observed is None:
+        return True
+    return abs(decided[0] - observed[0]) > AGE_BOUND_SECONDS
+
+
 def authority_unreadable(authority: dict[str, Any], directory: Path) -> bool:
     """Whether the authority record is one the two authority-at-dispatch readers could read
     differently, or that would make one of them fail."""
@@ -425,6 +463,7 @@ def authority_unreadable(authority: dict[str, Any], directory: Path) -> bool:
         or not isinstance(hops, list)
         or not hops
         or not all(_hop_readable(hop) for hop in hops)
+        or _age_out_of_range(authority)
     )
 
 
@@ -449,33 +488,44 @@ def _employment_of_chain_person(r: dict[str, Any], c: Context) -> dict[str, Any]
 
 
 def _status_read_after_transaction(r: dict[str, Any], c: Context) -> bool:
+    """A status or link read after the order, or a grant signed after it."""
     when = c.authority.get("decisionTime")
-    return _after(_dig(c.authority, "authorityEvidence", "observedAt"), when) or any(
-        _after(_map(link).get("verifiedAt"), when) for link in _list(r.get("links"))
+    return (
+        _after(_dig(c.authority, "authorityEvidence", "observedAt"), when)
+        or any(_after(_map(link).get("verifiedAt"), when) for link in _list(r.get("links")))
+        or any(_after(s.get("signedAt"), when) for s in _signatures(r))
     )
 
 
 def _authorizer_left(r: dict[str, Any], c: Context) -> bool:
+    """Only a missing endedAt means still employed; any present value that is not a time
+    after the order is an end of employment at or before it."""
     employment = _employment_of_chain_person(r, c)
-    ended = None if employment is None else employment.get("endedAt")
-    if not _present(ended):
+    if employment is None or "endedAt" not in employment:
         return False
-    end, decided = instant(ended), instant(c.authority.get("decisionTime"))
+    end, decided = instant(employment["endedAt"]), instant(c.authority.get("decisionTime"))
     return end is None or decided is None or not _later(end, decided)
 
 
 def _chain_root_not_business(_: dict[str, Any], c: Context) -> bool:
+    """The delegation is one chain from a business through a person to agents: every hop
+    after the first is granted by the previous hop's grantee to an agent."""
     hops = _hops(c)
     if len(hops) < 2:
         return True
     business, person = _str(hops[0].get("grantor")), _str(hops[0].get("grantee"))
     agent = _str(hops[-1].get("grantee"))
-    return not (
+    if not (
         business.startswith("business:")
         and person.startswith("person:")
         and agent.startswith("agent:")
         and len({business, person, agent}) == 3
-        and _str(hops[1].get("grantor")) == person
+    ):
+        return True
+    return any(
+        _str(hop.get("grantor")) != _str(previous.get("grantee"))
+        or not _str(hop.get("grantee")).startswith("agent:")
+        for previous, hop in zip(hops, hops[1:], strict=False)
     )
 
 
@@ -490,13 +540,16 @@ def _window(r: dict[str, Any], signature: dict[str, Any]) -> dict[str, Any] | No
 
 
 def _key_not_valid_at_signing(r: dict[str, Any], _: Context) -> bool:
+    """A signature with no readable signing time, or one made outside its key's window."""
     for signature in _signatures(r):
+        signed = instant(signature.get("signedAt"))
+        if signed is None:
+            return True
         window = _window(r, signature)
         if window is None:
             continue
-        signed = instant(signature.get("signedAt"))
         start, end = instant(window.get("validFrom")), instant(window.get("validUntil"))
-        if signed is None or start is None or end is None:
+        if start is None or end is None:
             return True
         if _later(start, signed) or not _later(end, signed):
             return True
@@ -508,6 +561,9 @@ def _employment_record_absent(r: dict[str, Any], c: Context) -> bool:
 
 
 def _key_history_absent(r: dict[str, Any], c: Context) -> bool:
+    raw = _list(r.get("signatures"))
+    if any(not _strings(signature, "grantId") for signature in raw):
+        return True
     signatures = _signatures(r)
     if any(_window(r, signature) is None for signature in signatures):
         return True
@@ -515,14 +571,17 @@ def _key_history_absent(r: dict[str, Any], c: Context) -> bool:
     return any(hop.get("grantId") not in signed for hop in _hops(c))
 
 
+def _link_readable(link: Any) -> bool:
+    return _strings(link, "grantId") and instant(link.get("verifiedAt")) is not None
+
+
 def _link_validity_missing(r: dict[str, Any], c: Context) -> bool:
-    verified = {
-        link.get("grantId")
-        for link in _list(r.get("links"))
-        if isinstance(link, dict)
-        and isinstance(link.get("grantId"), str)
-        and instant(link.get("verifiedAt")) is not None
-    }
+    """Any link that is not a grant with a readable verification time, or a hop with no
+    such link: one readable link never vouches for another whose time cannot be read."""
+    links = _list(r.get("links"))
+    if not all(_link_readable(link) for link in links):
+        return True
+    verified = {link["grantId"] for link in links}
     return any(hop.get("grantId") not in verified for hop in _hops(c))
 
 
@@ -538,18 +597,27 @@ def _claim_state_after_transaction(r: dict[str, Any], _: Context) -> bool:
     return any(_after(_map(claim).get("observedAt"), when) for claim in _claims(r))
 
 
-def _claimed(done: dict[str, Any]) -> bool:
-    return "claimed" in done and done["claimed"] is not False
+def _claimed(r: dict[str, Any]) -> bool:
+    """Completeness is claimed unless the record says otherwise: a completeness object whose
+    ``claimed`` is JSON false. A record that says nothing has not said so."""
+    done = r.get("completeness")
+    return not (isinstance(done, dict) and done.get("claimed") is False)
 
 
-def _parties(done: dict[str, Any]) -> set[str]:
-    return {p for p in map(_party, _list(done.get("parties"))) if p is not None}
+def _parties(done: dict[str, Any]) -> tuple[set[str], bool]:
+    """The readable parties as compared, and whether the list is a list every entry of which
+    is readable; when it is not, who the parties are cannot be read."""
+    raw = done.get("parties")
+    if not isinstance(raw, list):
+        return set(), False
+    read = [_party(entry) for entry in raw]
+    return {entry for entry in read if entry is not None}, None not in read
 
 
 def _completeness_by_party(r: dict[str, Any], _: Context) -> bool:
     done = _map(r.get("completeness"))
     committer = _party(done.get("committedBy"))
-    return _claimed(done) and committer is not None and committer in _parties(done)
+    return _claimed(r) and committer is not None and committer in _parties(done)[0]
 
 
 def _binding_unmarked(r: dict[str, Any], _: Context) -> bool:
@@ -565,8 +633,13 @@ def _claim_time_missing(r: dict[str, Any], _: Context) -> bool:
 
 
 def _issuer_only(r: dict[str, Any], _: Context) -> bool:
-    for claim in map(_map, _claims(r)):
+    """A claim with no readable issuer, or with no readable corroborator other than it."""
+    for claim in _claims(r):
+        if not isinstance(claim, dict):
+            return True
         issuer = _party(claim.get("assertedBy"))
+        if issuer is None:
+            return True
         corroborators = {_party(p) for p in _list(claim.get("corroboratedBy"))} - {None}
         if not corroborators - {issuer}:
             return True
@@ -575,12 +648,15 @@ def _issuer_only(r: dict[str, Any], _: Context) -> bool:
 
 def _completeness_uncommitted(r: dict[str, Any], _: Context) -> bool:
     done = _map(r.get("completeness"))
-    return _claimed(done) and (_party(done.get("committedBy")) is None or not _parties(done))
+    parties, all_read = _parties(done)
+    return _claimed(r) and (
+        _party(done.get("committedBy")) is None or not parties or not all_read
+    )
 
 
 def _legal_identity_unresolved(r: dict[str, Any], _: Context) -> bool:
     name = _dig(r, "accountable", "legalIdentity", "name")
-    return not (isinstance(name, str) and name.strip(_WHITE_SPACE))
+    return not (isinstance(name, str) and any(not _ignorable(char) for char in name))
 
 
 RULES_BY_KIND: dict[str, tuple[Rule, ...]] = {

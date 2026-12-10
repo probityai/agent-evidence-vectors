@@ -22,8 +22,9 @@ func init() { register(x402IdentityUseCases{}) }
 // accepted otherwise. The rules, their order and the reading of the bytes are those of
 // packaging/agent_evidence_vectors/x402identityusecases.py: an unreadable record is the
 // verdict record_unreadable, never an error; a time is read only in one RFC 3339
-// profile and compared as an instant; party identifiers compare with surrounding white
-// space removed and ASCII letters lower-cased. The authority rules of the order kind
+// profile and compared as an instant; a party identifier is read with surrounding white
+// space removed, only when the rest is printable ASCII, and with ASCII letters lower-cased.
+// The authority rules of the order kind
 // are decided by the authority-at-dispatch reader (atdDecide), called on the member's
 // authority.json after this reader has checked that record's shape.
 type x402IdentityUseCases struct{}
@@ -33,6 +34,9 @@ func (x402IdentityUseCases) Suite() string { return "x402-identity-wg-use-cases/
 const (
 	xiUnreadable = "record_unreadable"
 	xiMaxDepth   = 64
+	// xiAgeBoundSeconds is the largest whole number of seconds a time.Duration holds: the
+	// decision time and the evidence observation time may be no further apart.
+	xiAgeBoundSeconds = 9223372036
 	// xiWhiteSpace is the Unicode White_Space set, written out as the Python reader writes it.
 	xiWhiteSpace = "\t\n\v\f\r \u0085          " +
 		"       　"
@@ -48,6 +52,17 @@ var (
 		"revokedGrants", "revokedAt")
 	xiUnreadableVerdict = rlExpected{Decision: "rejected", Reason: xiUnreadable}
 )
+
+// xiIgnorableRanges is every Default_Ignorable_Code_Point of Unicode 15.1, written out as
+// the Python reader's IGNORABLE_RANGES, never read from a library property, so the two agree
+// whatever Unicode version each runtime ships.
+var xiIgnorableRanges = [][2]rune{
+	{0x00AD, 0x00AD}, {0x034F, 0x034F}, {0x061C, 0x061C}, {0x115F, 0x1160},
+	{0x17B4, 0x17B5}, {0x180B, 0x180F}, {0x200B, 0x200F}, {0x202A, 0x202E},
+	{0x2060, 0x206F}, {0x3164, 0x3164}, {0xFE00, 0xFE0F}, {0xFEFF, 0xFEFF},
+	{0xFFA0, 0xFFA0}, {0xFFF0, 0xFFF8}, {0x1BCA0, 0x1BCA3}, {0x1D173, 0x1D17A},
+	{0xE0000, 0xE0FFF},
+}
 
 var xiIndeterminate = map[string]bool{
 	"decision_field_missing":            true,
@@ -216,24 +231,51 @@ func xiPresent(v any) bool {
 	return true
 }
 
-// xiParty is a party identifier as compared, and false for a non-string or a blank one.
+// xiParty is a party identifier as compared, and false for a non-string, a blank one, or
+// one holding a character outside printable ASCII once surrounding white space is removed.
 func xiParty(v any) (string, bool) {
 	s, ok := v.(string)
 	if !ok {
 		return "", false
 	}
-	s = xiASCIILower(strings.Trim(s, xiWhiteSpace))
-	return s, s != ""
-}
-
-func xiParties(v any) map[string]bool {
-	out := map[string]bool{}
-	for _, item := range rlList(v) {
-		if p, ok := xiParty(item); ok {
-			out[p] = true
+	s = strings.Trim(s, xiWhiteSpace)
+	if s == "" {
+		return "", false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < 0x21 || s[i] > 0x7E {
+			return "", false
 		}
 	}
-	return out
+	return xiASCIILower(s), true
+}
+
+// xiParties is the readable parties, and whether v is a list every entry of which is readable.
+func xiParties(v any) (map[string]bool, bool) {
+	out := map[string]bool{}
+	list, isList := v.([]any)
+	allRead := isList
+	for _, item := range list {
+		if p, ok := xiParty(item); ok {
+			out[p] = true
+		} else {
+			allRead = false
+		}
+	}
+	return out, allRead
+}
+
+// xiIgnorable reports whether r is White_Space or a Default_Ignorable_Code_Point.
+func xiIgnorable(r rune) bool {
+	if strings.ContainsRune(xiWhiteSpace, r) {
+		return true
+	}
+	for _, span := range xiIgnorableRanges {
+		if span[0] <= r && r <= span[1] {
+			return true
+		}
+	}
+	return false
 }
 
 func xiIntegerToken(n json.Number) bool { return !strings.ContainsAny(n.String(), ".eE") }
@@ -556,6 +598,18 @@ func xiEvidenceReadable(v any) bool {
 	return true
 }
 
+// xiAgeOutOfRange: the decision time and the evidence observation time further apart than
+// a time.Duration holds, counted in whole seconds, never through time.Sub.
+func xiAgeOutOfRange(a map[string]any) bool {
+	decided, okD := xiInstantOf(a["decisionTime"])
+	observed, okO := xiInstantOf(rlGet(a, "authorityEvidence.observedAt"))
+	if !okD || !okO {
+		return true
+	}
+	gap := decided.sec - observed.sec
+	return gap > xiAgeBoundSeconds || gap < -xiAgeBoundSeconds
+}
+
 // xiAuthorityUnreadable mirrors the Python reader's authority_unreadable: the record the
 // two authority-at-dispatch readers would read differently, or that would fail one of them.
 func xiAuthorityUnreadable(c *xiCtx) bool {
@@ -570,7 +624,7 @@ func xiAuthorityUnreadable(c *xiCtx) bool {
 		!xiStrings(a["approvedAction"], "tool", "target", "payloadSha256") ||
 		!xiStrings(a["dispatch"], "tool", "target", "payloadFile") ||
 		!xiBareFile(rlGet(a, "dispatch.payloadFile"), c.dir) ||
-		!xiEvidenceReadable(a["authorityEvidence"]) {
+		!xiEvidenceReadable(a["authorityEvidence"]) || xiAgeOutOfRange(a) {
 		return true
 	}
 	for _, hop := range hops {
@@ -623,6 +677,7 @@ func xiEmployment(c *xiCtx, r any) (map[string]any, bool) {
 	return employment, okChain && okPerson && person == chainPerson
 }
 
+// xiOrderStatus: a status or link read after the order, or a grant signed after it.
 func xiOrderStatus(c *xiCtx, r any) bool {
 	when := c.authority["decisionTime"]
 	if xiAfter(rlGet(c.authority, "authorityEvidence.observedAt"), when) {
@@ -633,12 +688,21 @@ func xiOrderStatus(c *xiCtx, r any) bool {
 			return true
 		}
 	}
+	for _, signature := range xiSignatures(r) {
+		if xiAfter(signature["signedAt"], when) {
+			return true
+		}
+	}
 	return false
 }
 
+// xiAuthorizerLeft: only a missing endedAt means still employed.
 func xiAuthorizerLeft(c *xiCtx, r any) bool {
 	employment, ok := xiEmployment(c, r)
-	if !ok || !xiPresent(employment["endedAt"]) {
+	if !ok {
+		return false
+	}
+	if _, present := employment["endedAt"]; !present {
 		return false
 	}
 	end, okEnd := xiInstantOf(employment["endedAt"])
@@ -646,6 +710,8 @@ func xiAuthorizerLeft(c *xiCtx, r any) bool {
 	return !okEnd || !okDecided || !xiLater(end, decided)
 }
 
+// xiChainRoot: the delegation is not one chain from a business through a person to agents,
+// each hop after the first granted by the previous hop's grantee to an agent.
 func xiChainRoot(c *xiCtx, _ any) bool {
 	hops := xiHops(c)
 	if len(hops) < 2 {
@@ -653,9 +719,17 @@ func xiChainRoot(c *xiCtx, _ any) bool {
 	}
 	business, person := rlStr(hops[0]["grantor"]), rlStr(hops[0]["grantee"])
 	agent := rlStr(hops[len(hops)-1]["grantee"])
-	return !(strings.HasPrefix(business, "business:") && strings.HasPrefix(person, "person:") &&
-		strings.HasPrefix(agent, "agent:") && business != person && person != agent &&
-		business != agent && rlStr(hops[1]["grantor"]) == person)
+	if !strings.HasPrefix(business, "business:") || !strings.HasPrefix(person, "person:") ||
+		!strings.HasPrefix(agent, "agent:") || business == person || person == agent || business == agent {
+		return true
+	}
+	for i := 1; i < len(hops); i++ {
+		if rlStr(hops[i]["grantor"]) != rlStr(hops[i-1]["grantee"]) ||
+			!strings.HasPrefix(rlStr(hops[i]["grantee"]), "agent:") {
+			return true
+		}
+	}
+	return false
 }
 
 func xiSignatures(r any) []map[string]any {
@@ -677,16 +751,21 @@ func xiWindow(r any, signature map[string]any) (map[string]any, bool) {
 	return window, ok
 }
 
-func xiSignedOutsideWindow(window, signature map[string]any) bool {
-	signed, okS := xiInstantOf(signature["signedAt"])
+func xiSignedOutsideWindow(window map[string]any, signed xiInstant) bool {
 	start, okF := xiInstantOf(window["validFrom"])
 	end, okU := xiInstantOf(window["validUntil"])
-	return !okS || !okF || !okU || xiLater(start, signed) || !xiLater(end, signed)
+	return !okF || !okU || xiLater(start, signed) || !xiLater(end, signed)
 }
 
+// xiKeyNotValid: a signature with no readable signing time, or one made outside its key's
+// window; the signing time is read before the window is looked up.
 func xiKeyNotValid(_ *xiCtx, r any) bool {
 	for _, signature := range xiSignatures(r) {
-		if window, ok := xiWindow(r, signature); ok && xiSignedOutsideWindow(window, signature) {
+		signed, ok := xiInstantOf(signature["signedAt"])
+		if !ok {
+			return true
+		}
+		if window, ok := xiWindow(r, signature); ok && xiSignedOutsideWindow(window, signed) {
 			return true
 		}
 	}
@@ -699,6 +778,11 @@ func xiEmploymentAbsent(c *xiCtx, r any) bool {
 }
 
 func xiKeyHistoryAbsent(c *xiCtx, r any) bool {
+	for _, signature := range rlList(rlGet(r, "signatures")) {
+		if !xiStrings(signature, "grantId") {
+			return true
+		}
+	}
 	signed := map[string]bool{}
 	for _, signature := range xiSignatures(r) {
 		if _, ok := xiWindow(r, signature); !ok {
@@ -716,12 +800,16 @@ func xiKeyHistoryAbsent(c *xiCtx, r any) bool {
 	return false
 }
 
+// xiLinkMissing: any link that is not a grant with a readable verification time, or a hop
+// with no such link.
 func xiLinkMissing(c *xiCtx, r any) bool {
 	verified := map[string]bool{}
 	for _, link := range rlList(rlGet(r, "links")) {
-		if grant, ok := rlGet(link, "grantId").(string); ok && xiReadable(rlGet(link, "verifiedAt")) {
-			verified[grant] = true
+		grant, ok := rlGet(link, "grantId").(string)
+		if _, isMap := link.(map[string]any); !isMap || !ok || !xiReadable(rlGet(link, "verifiedAt")) {
+			return true
 		}
+		verified[grant] = true
 	}
 	for _, hop := range xiHops(c) {
 		if grant, ok := hop["grantId"].(string); !ok || !verified[grant] {
@@ -748,13 +836,13 @@ func xiOrder() []xiRule {
 
 func xiClaims(r any) []any { return rlList(rlGet(r, "claims")) }
 
-// xiClaimed: completeness.claimed is claimed unless absent or JSON false.
-func xiClaimed(done map[string]any) bool {
-	claimed, present := done["claimed"]
-	if !present {
-		return false
+// xiClaimed: completeness is claimed unless it is an object whose claimed is JSON false.
+func xiClaimed(r any) bool {
+	done, isMap := rlGet(r, "completeness").(map[string]any)
+	if !isMap {
+		return true
 	}
-	b, isBool := claimed.(bool)
+	b, isBool := done["claimed"].(bool)
 	return !isBool || b
 }
 
@@ -770,7 +858,8 @@ func xiDemoStatus(_ *xiCtx, r any) bool {
 func xiByParty(_ *xiCtx, r any) bool {
 	done := rlMap(rlGet(r, "completeness"))
 	committer, ok := xiParty(done["committedBy"])
-	return xiClaimed(done) && ok && xiParties(done["parties"])[committer]
+	parties, _ := xiParties(done["parties"])
+	return xiClaimed(r) && ok && parties[committer]
 }
 
 func xiBindingUnmarked(_ *xiCtx, r any) bool {
@@ -792,11 +881,19 @@ func xiClaimTimeMissing(_ *xiCtx, r any) bool {
 	return false
 }
 
+// xiIssuerOnly: a claim with no readable issuer, or no readable corroborator other than it.
 func xiIssuerOnly(_ *xiCtx, r any) bool {
 	for _, claim := range xiClaims(r) {
-		issuer, _ := xiParty(rlGet(claim, "assertedBy"))
+		if _, isMap := claim.(map[string]any); !isMap {
+			return true
+		}
+		issuer, ok := xiParty(rlGet(claim, "assertedBy"))
+		if !ok {
+			return true
+		}
+		corroborators, _ := xiParties(rlGet(claim, "corroboratedBy"))
 		others := false
-		for party := range xiParties(rlGet(claim, "corroboratedBy")) {
+		for party := range corroborators {
 			others = others || party != issuer
 		}
 		if !others {
@@ -809,12 +906,22 @@ func xiIssuerOnly(_ *xiCtx, r any) bool {
 func xiUncommitted(_ *xiCtx, r any) bool {
 	done := rlMap(rlGet(r, "completeness"))
 	_, committed := xiParty(done["committedBy"])
-	return xiClaimed(done) && (!committed || len(xiParties(done["parties"])) == 0)
+	parties, allRead := xiParties(done["parties"])
+	return xiClaimed(r) && (!committed || len(parties) == 0 || !allRead)
 }
 
+// xiLegalUnresolved: no name, or one of nothing but White_Space and Default_Ignorable code points.
 func xiLegalUnresolved(_ *xiCtx, r any) bool {
 	name, ok := rlGet(r, "accountable.legalIdentity.name").(string)
-	return !ok || strings.Trim(name, xiWhiteSpace) == ""
+	if !ok {
+		return true
+	}
+	for _, char := range name {
+		if !xiIgnorable(char) {
+			return false
+		}
+	}
+	return true
 }
 
 func xiDemonstration() []xiRule {

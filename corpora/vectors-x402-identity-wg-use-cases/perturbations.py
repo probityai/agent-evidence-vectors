@@ -241,7 +241,7 @@ def _party_case(t: _Table) -> None:
           [_case(["claims", 0, "corroboratedBy"], ["Party:Mandate-Registry"])], DEMO_OK)
     t.add(g, "non-ascii-letter-is-not-folded", DEMO,
           [_case(["claims", 0, "corroboratedBy"], ["party:dÉployer"]),
-           _case(["claims", 0, "assertedBy"], "party:déployer")], DEMO_OK)
+           _case(["claims", 0, "assertedBy"], "party:déployer")], ISSUER_ONLY)
 
 
 def _party_space(t: _Table) -> None:
@@ -266,9 +266,9 @@ def _party_space(t: _Table) -> None:
     t.add(g, "committer-blank-is-absent", DEMO,
           [_case(["completeness", "committedBy"], " \t ")], UNCOMMITTED)
     t.add(g, "inner-space-is-another-party", DEMO,
-          [_case(["claims", 0, "corroboratedBy"], ["party: deployer"])], DEMO_OK)
+          [_case(["claims", 0, "corroboratedBy"], ["party: deployer"])], ISSUER_ONLY)
     t.add(g, "zero-width-space-is-not-white-space", DEMO,
-          [_case(["claims", 0, "corroboratedBy"], ["​party:deployer"])], DEMO_OK)
+          [_case(["claims", 0, "corroboratedBy"], ["​party:deployer"])], ISSUER_ONLY)
 
 
 def _legal_blank(t: _Table) -> None:
@@ -503,8 +503,9 @@ def _malformed_shape(t: _Table) -> None:  # noqa: PLR0915
     for name, value in (("string", "x"), ("number", 5), ("null", None), ("list", []),
                         ("empty-object", {})):
         t.add(g, f"link-element-{name}", ORDER, [_case(["links", 1], value)], LINK_MISSING)
+        # R3-G: an object with no readable signedAt is key_not_valid_at_signing.
         t.add(g, f"signature-element-{name}", ORDER, [_case(["signatures", 1], value)],
-              KEY_HISTORY)
+              KEY_INVALID if isinstance(value, dict) else KEY_HISTORY)
         t.add(g, f"claim-element-{name}", DEMO, [_case(["claims", 1], value)], CLAIM_TIME)
         t.add(g, f"delegation-element-{name}", ORDER, [_auth(["delegation", 1], value)],
               UNREADABLE)
@@ -562,7 +563,7 @@ def _malformed_shape(t: _Table) -> None:  # noqa: PLR0915
     t.add(g, "parties-absent", DEMO, [_case_del(["completeness", "parties"])], UNCOMMITTED)
     t.add(g, "committer-a-number", DEMO, [_case(["completeness", "committedBy"], 3)],
           UNCOMMITTED)
-    t.add(g, "completeness-a-list", DEMO, [_case(["completeness"], [])], DEMO_OK)
+    t.add(g, "completeness-a-list", DEMO, [_case(["completeness"], [])], UNCOMMITTED)
     t.add(g, "accountable-a-list", DEMO, [_case(["accountable"], [])], UNRESOLVED)
     t.add(g, "legal-identity-a-string", DEMO,
           [_case(["accountable", "legalIdentity"], "Example Deployer Ltd")], UNMARKED)
@@ -631,8 +632,9 @@ def _bool(t: _Table) -> None:
                         ("empty-object", {}), ("json-true", True)):
         t.add(g, f"by-party-claimed-{name}", by_party, [_case(claimed, value)], BY_PARTY)
     t.add(g, "by-party-claimed-json-false", by_party, [_case(claimed, False)], DEMO_OK)
-    t.add(g, "by-party-claimed-absent", by_party, [_case_del(claimed)], DEMO_OK)
-    t.add(g, "by-party-completeness-absent", by_party, [_case_del(["completeness"])], DEMO_OK)
+    t.add(g, "by-party-claimed-absent", by_party, [_case_del(claimed)], BY_PARTY)
+    t.add(g, "by-party-completeness-absent", by_party, [_case_del(["completeness"])],
+          UNCOMMITTED)
     uncommitted = "demonstration-completeness-uncommitted"
     for name, value in (("string-false", "false"), ("zero", 0), ("null", None)):
         t.add(g, f"uncommitted-claimed-{name}", uncommitted, [_case(claimed, value)],
@@ -743,8 +745,9 @@ def _employment(t: _Table) -> None:
     t.add(g, "person-in-another-case", ORDER,
           [_case(["employment", "person"], "Person:employee-41")], EMPLOYMENT)
     t.add(g, "still-employed", ORDER, [_case_del(["employment", "endedAt"])], ORDER_OK)
+    # R3-B moved this row: an empty endedAt is not a missing one (the id is the spec's).
     t.add(g, "ended-at-empty-is-still-employed", ORDER, [_case(["employment", "endedAt"], "")],
-          ORDER_OK)
+          LEFT)
 
 
 def _hop_signature(t: _Table) -> None:
@@ -814,11 +817,329 @@ def _digest_rows(t: _Table) -> None:
               [t.resealed(PAIR, "decisionRecord", [(["policy", "version"], value)])], PAIR_OK)
 
 
+# REVISION r3 of the specification: each rule's rows sit in the group r3-<letter>, so the Go
+# table test on that prefix is the rule's Go side. A row named v3--<name> in the specification
+# (a record of the round 3 verifier) is the row r3-<letter>--<name> here.
+
+AGE_BOUND = 9223372036  # whole seconds a Go time.Duration holds
+AT_THE_BOUND = "1734-07-25T14:12:44Z"  # TX minus AGE_BOUND seconds
+PAST_THE_BOUND = "1734-07-25T14:12:43Z"  # TX minus AGE_BOUND + 1 seconds
+AFTER_THE_BOUND = "2319-02-13T13:47:17Z"  # TX plus AGE_BOUND + 1 seconds
+
+
+def _observed(at: str, age: int) -> list[dict[str, Any]]:
+    """authorityEvidence observed at ``at``, its stated age and maximum both ``age``."""
+    return [_auth(["authorityEvidence", "observedAt"], at),
+            _auth(["authorityEvidence", "evidenceAgeSeconds"], age),
+            _auth(["authorityEvidence", "maxAgeSeconds"], age)]
+
+
+def _r3_a(t: _Table) -> None:
+    g = "r3-a"
+    t.add(g, "observed-at-the-bound-is-read", ORDER, _observed(AT_THE_BOUND, AGE_BOUND), ORDER_OK)
+    t.add(g, "observed-one-second-past-the-bound", ORDER,
+          _observed(PAST_THE_BOUND, AGE_BOUND + 1), UNREADABLE)
+    # The other direction: an observation after the order is a status read after it, the
+    # earlier rule, before the authority record is read at all.
+    t.add(g, "observed-past-the-bound-after-the-order", ORDER,
+          _observed(AFTER_THE_BOUND, -(AGE_BOUND + 1)), STATUS)
+    t.add(g, "evidence-age-observed-1700", ORDER,
+          _observed("1700-01-01T00:00:00Z", 10314050400), UNREADABLE)
+    t.add(g, "evidence-age-observed-0001", ORDER,
+          _observed("0001-01-01T00:00:00Z", 63929311200), UNREADABLE)
+    t.add(g, "evidence-age-observed-1900", ORDER,
+          _observed("1900-01-01T00:00:00Z", 4002703200), ORDER_OK)
+
+
+def _r3_b(t: _Table) -> None:
+    g = "r3-b"
+    for name, value in (("null", None), ("empty", ""), ("empty-object", {}), ("empty-list", []),
+                        ("false", False), ("zero", 0), ("not-a-time", "soon")):
+        t.add(g, f"ended-at-{name}", ORDER, [_case(["employment", "endedAt"], value)], LEFT)
+    t.add(g, "ended-at-deleted-is-still-employed", ORDER, [_case_del(["employment", "endedAt"])],
+          ORDER_OK)
+
+
+def _links_with(extra: dict[str, Any]) -> dict[str, Any]:
+    return _case(["links", 2], extra)
+
+
+def _r3_c(t: _Table) -> None:
+    g = "r3-c"
+    for name, extra in (
+        ("extra-link-unreadable-spaced-dispute", {"grantId": "grant-2",
+                                                  "verifiedAt": "2026-11-17 09:00:00Z"}),
+        ("extra-link-unreadable-number", {"grantId": "grant-2", "verifiedAt": 1795424400}),
+        ("extra-link-unreadable-date-only", {"grantId": "grant-2", "verifiedAt": "2026-11-17"}),
+        ("extra-link-unreadable-other-grant", {"grantId": "grant-9",
+                                               "verifiedAt": "2026-11-17 09:00:00Z"}),
+        ("extra-link-no-verified-at", {"grantId": "grant-2"}),
+        ("extra-link-grant-id-absent", {"verifiedAt": TX}),
+    ):
+        t.add(g, name, ORDER, [_links_with(extra)], LINK_MISSING)
+    t.add(g, "extra-readable-link-naming-no-hop", ORDER,
+          [_links_with({"grantId": "grant-9", "verifiedAt": TX})], ORDER_OK)
+    t.add(g, "extra-readable-link-naming-no-hop-read-at-dispute", ORDER,
+          [_links_with({"grantId": "grant-9", "verifiedAt": DISPUTE})], STATUS)
+
+
+def _r3_d(t: _Table) -> None:
+    g = "r3-d"
+    issuer = ["claims", 0, "assertedBy"]
+    t.add(g, "claim-issuer-absent", DEMO, [_case_del(issuer)], ISSUER_ONLY)
+    t.add(g, "claim-issuer-null", DEMO, [_case(issuer, None)], ISSUER_ONLY)
+    t.add(g, "claim-issuer-number", DEMO, [_case(issuer, 7)], ISSUER_ONLY)
+    t.add(g, "claim-issuer-blank", DEMO, [_case(issuer, " \t")], ISSUER_ONLY)
+    t.add(g, "claim-issuer-absent-corroborator-is-deployer", DEMO,
+          [_case_del(issuer), _case(["claims", 0, "corroboratedBy"], ["party:deployer"])],
+          ISSUER_ONLY)
+    t.add(g, "claim-issuer-absent-with-two-corroborators", DEMO,
+          [_case_del(issuer),
+           _case(["claims", 0, "corroboratedBy"], ["party:mandate-registry", "party:witness-3"])],
+          ISSUER_ONLY)
+    signed_only = "demonstration-issuer-signed-only"
+    t.add(g, "issuer-signed-only-every-issuer-deleted", signed_only,
+          [_case_del(["claims", 0, "assertedBy"]), _case_del(["claims", 1, "assertedBy"])],
+          ISSUER_ONLY)
+
+
+def _hop(grant: str, grantor: str, grantee: str) -> dict[str, Any]:
+    return {"expiresAt": "2026-12-31T00:00:00Z", "grantId": grant, "grantee": grantee,
+            "grantor": grantor, "notBefore": "2026-10-01T00:00:00Z", "scope": ["order.place"]}
+
+
+def _third_hop(grantor: str, grantee: str) -> list[dict[str, Any]]:
+    """A third hop, signed and verified like the first two, so only the chain rule reads it."""
+    return [_auth(["delegation", 2], _hop("grant-3", grantor, grantee)),
+            _case(["signatures", 2], {"grantId": "grant-3", "keyId": "key:acme-2026a",
+                                      "signedAt": "2026-10-01T09:10:00Z"}),
+            _links_with({"grantId": "grant-3", "verifiedAt": "2026-11-03T13:58:45Z"})]
+
+
+def _r3_e(t: _Table) -> None:
+    g = "r3-e"
+    t.add(g, "three-hops-broken-chain", ORDER,
+          _third_hop("person:someone-else", "agent:other"), CHAIN_ROOT)
+    t.add(g, "three-hops-business-regrants-agent", ORDER,
+          _third_hop("business:evil-corp", "agent:purchasing"), CHAIN_ROOT)
+    t.add(g, "three-hops-third-grantee-a-person", ORDER,
+          _third_hop("agent:purchasing", "person:employee-12"), CHAIN_ROOT)
+    t.add(g, "three-hops-third-grantor-absent", ORDER,
+          [*_third_hop("agent:purchasing", "agent:sub"),
+           _auth_del(["delegation", 2, "grantor"])], CHAIN_ROOT)
+    t.add(g, "three-hops-agent-to-agent", ORDER,
+          _third_hop("agent:purchasing", "agent:sub"), ORDER_OK)
+
+
+def _signed_at(value: Any) -> dict[str, Any]:
+    return _case(["signatures", 1, "signedAt"], value)
+
+
+def _r3_f(t: _Table) -> None:
+    g = "r3-f"
+    t.add(g, "hop-signed-after-order", ORDER,
+          [_case(["signatures", 1], {"grantId": "grant-2", "keyId": "key:acme-2026b",
+                                     "signedAt": "2026-11-16T00:00:00Z"})], STATUS)
+    t.add(g, "hop-signed-after-dispute", ORDER,
+          [_case(["signatures", 1], {"grantId": "grant-2", "keyId": "key:acme-2026b",
+                                     "signedAt": "2026-12-01T00:00:00Z"})], STATUS)
+    t.add(g, "hop-signed-at-the-order", ORDER, [_signed_at(TX)], ORDER_OK)
+    t.add(g, "hop-signed-one-second-after-the-order", ORDER, [_signed_at(TX_PLUS_1)], STATUS)
+    t.add(g, "hop-signed-a-nanosecond-after-the-order", ORDER,
+          [_signed_at("2026-11-03T14:00:00.000000001Z")], STATUS)
+
+
+def _r3_g(t: _Table) -> None:
+    g = "r3-g"
+    unwindowed = {"grantId": "grant-3", "keyId": "key:nowhere"}
+    t.add(g, "unwindowed-key-signed-at-unreadable", ORDER,
+          [_case(["signatures", 2], {**unwindowed, "signedAt": "2026-10-01 09:00:00Z"})],
+          KEY_INVALID)
+    t.add(g, "unwindowed-key-signed-at-absent", ORDER, [_case(["signatures", 2], unwindowed)],
+          KEY_INVALID)
+    t.add(g, "unwindowed-key-signed-at-readable", ORDER,
+          [_case(["signatures", 2], {**unwindowed, "signedAt": "2026-10-01T09:00:00Z"})],
+          KEY_HISTORY)
+    t.add(g, "windowed-key-signed-at-unreadable", ORDER, [_signed_at("2026-10-01")], KEY_INVALID)
+    t.add(g, "windowed-key-signed-at-absent", ORDER, [_case_del(["signatures", 1, "signedAt"])],
+          KEY_INVALID)
+    t.add(g, "windowed-key-signed-at-null", ORDER, [_signed_at(None)], KEY_INVALID)
+    t.add(g, "a-string-appended-to-signatures", ORDER, [_case(["signatures", 2], "grant-3")],
+          KEY_HISTORY)
+    t.add(g, "a-signature-with-grant-id-a-number", ORDER,
+          [_case(["signatures", 2], {"grantId": 7, "keyId": "key:acme-2026a",
+                                     "signedAt": "2026-10-01T09:10:00Z"})], KEY_HISTORY)
+    t.add(g, "signature-extra-unknown-key", ORDER,
+          [_case(["signatures", 2], {"grantId": "grant-9", "keyId": "key:nowhere",
+                                     "signedAt": "2026-10-01T09:00:00Z"})], KEY_HISTORY)
+    t.add(g, "key-window-null", ORDER, [_case(["keys", "key:acme-2026a"], None)], KEY_HISTORY)
+    t.add(g, "key-window-empty", ORDER, [_case(["keys", "key:acme-2026a"], {})], KEY_INVALID)
+
+
+def _r3_h(t: _Table) -> None:
+    g = "r3-h"
+    by_party = "demonstration-completeness-by-counterparty"
+    t.add(g, "by-party-claimed-deleted", by_party, [_case_del(["completeness", "claimed"])],
+          BY_PARTY)
+    t.add(g, "completeness-absent", DEMO, [_case_del(["completeness"])], UNCOMMITTED)
+    t.add(g, "completeness-a-list", DEMO, [_case(["completeness"], [])], UNCOMMITTED)
+    t.add(g, "completeness-a-string", DEMO, [_case(["completeness"], "complete")], UNCOMMITTED)
+    t.add(g, "completeness-null", DEMO, [_case(["completeness"], None)], UNCOMMITTED)
+    t.add(g, "completeness-claimed-absent", DEMO, [_case_del(["completeness", "claimed"])],
+          DEMO_OK)
+    only = "demonstration-order-only-stated"
+    t.add(g, "order-only-claimed-false-stays-unclaimed", only, [], DEMO_OK)
+    t.add(g, "order-only-claimed-deleted-is-read-as-claimed", only,
+          [_case_del(["completeness", "claimed"])], BY_PARTY)
+    t.add(g, "order-only-completeness-deleted", only, [_case_del(["completeness"])], UNCOMMITTED)
+
+
+def _r3_i(t: _Table) -> None:
+    g = "r3-i"
+    corroborators = ["claims", 0, "corroboratedBy"]
+    for name, value in (("zero-width", "party:deployer​"), ("bom", "﻿party:deployer"),
+                        ("fullwidth-p", "ｐarty:deployer"),
+                        ("soft-hyphen", "party:de­ployer")):
+        t.add(g, f"corroborator-is-issuer-{name}", DEMO, [_case(corroborators, [value])],
+              ISSUER_ONLY)
+    t.add(g, "corroborator-non-ascii-letter", DEMO,
+          [_case(corroborators, ["party:régistry"])], ISSUER_ONLY)
+    t.add(g, "corroborator-inner-space", DEMO, [_case(corroborators, ["party:mandate registry"])],
+          ISSUER_ONLY)
+    t.add(g, "issuer-non-ascii-letter", DEMO,
+          [_case(["claims", 0, "assertedBy"], "party:déployer")], ISSUER_ONLY)
+    t.add(g, "issuer-inner-space", DEMO, [_case(["claims", 0, "assertedBy"], "party: deployer")],
+          ISSUER_ONLY)
+    t.add(g, "an-unreadable-corroborator-beside-a-readable-one", DEMO,
+          [_case(corroborators, ["party:mandate-registry", "party:​x"])], DEMO_OK)
+    t.add(g, "committer-is-party-zero-width", DEMO,
+          [_case(["completeness", "committedBy"], "party:principal​")], UNCOMMITTED)
+    t.add(g, "committer-non-ascii", DEMO,
+          [_case(["completeness", "committedBy"], "party:wïtness-3")], UNCOMMITTED)
+    t.add(g, "parties-entry-zero-width", DEMO,
+          [_case(["completeness", "parties", 3], "party:​auditor")], UNCOMMITTED)
+    t.add(g, "parties-entry-a-number", DEMO, [_case(["completeness", "parties", 3], 4)],
+          UNCOMMITTED)
+    t.add(g, "parties-entry-blank", DEMO, [_case(["completeness", "parties", 3], " ")],
+          UNCOMMITTED)
+    # A committer named among the readable parties is a contradiction, the earlier rule.
+    t.add(g, "committer-is-a-readable-party-beside-an-unreadable-one", DEMO,
+          [_case(["completeness", "parties", 3], "party:​auditor"),
+           _case(["completeness", "committedBy"], "party:principal")], BY_PARTY)
+    name = ["accountable", "legalIdentity", "name"]
+    for label, value in (("legal-name-zero-width", "​"), ("legal-name-bom", "﻿"),
+                         ("legal-name-soft-hyphen", "­"), ("legal-name-word-joiner", "⁠"),
+                         ("legal-name-language-tag", "\U000e0001"),
+                         ("legal-name-ignorables-in-white-space", " ​\t﻿　"),
+                         ("legal-name-hangul-filler", "ㅤ"),
+                         ("legal-name-last-tag", "\U000e0fff")):
+        t.add(g, label, DEMO, [_case(name, value)], UNRESOLVED)
+    t.add(g, "legal-name-non-ascii-letter-resolves", DEMO, [_case(name, "Société SA")],
+          DEMO_OK)
+    t.add(g, "legal-name-ignorable-and-a-letter-resolves", DEMO, [_case(name, "​A")],
+          DEMO_OK)
+    t.add(g, "legal-name-just-past-a-range-resolves", DEMO, [_case(name, "⁰")], DEMO_OK)
+
+
+def _authority_text(t: _Table, old: str, new: str) -> dict[str, Any]:
+    text = (t.root / "cases" / ORDER / "authority.json").read_text(encoding="utf-8")
+    assert text.count(old) == 1, old
+    return {"file": "authority.json", "text": text.replace(old, new)}
+
+
+def _r3_j(t: _Table) -> None:
+    g = "r3-j"
+    for label, fraction in (("point-zero", ".0"), ("half", ".5"), ("nanosecond", ".000000001")):
+        for field, path in (
+            ("decision-time", ["decisionTime"]),
+            ("observed-at", ["authorityEvidence", "observedAt"]),
+            ("revoked-at", ["authorityEvidence", "revokedGrants", 0, "revokedAt"]),
+            ("not-before", ["delegation", 1, "notBefore"]),
+            ("expires-at", ["delegation", 1, "expiresAt"]),
+        ):
+            value = _read(t.root, ORDER, "authority.json")
+            for step in path:
+                value = value[step]
+            t.add(g, f"{field}-{label}", ORDER, [_auth(path, value[:-1] + fraction + "Z")],
+                  UNREADABLE)
+    t.add(g, "case-link-fraction-read-exactly", ORDER,
+          [_case(["links", 1, "verifiedAt"], "2026-11-03T13:58:30.000000001Z")], ORDER_OK)
+    t.add(g, "case-link-a-nanosecond-after-the-order", ORDER,
+          [_case(["links", 1, "verifiedAt"], "2026-11-03T14:00:00.000000001Z")], STATUS)
+    t.add(g, "case-link-zero-fraction-at-the-order", ORDER,
+          [_case(["links", 1, "verifiedAt"], "2026-11-03T14:00:00.000Z")], ORDER_OK)
+    # Number tokens: each reader reads a token as the correctly rounded double.
+    t.add(g, "age-long-float-token", ORDER,
+          [_authority_text(t, '"evidenceAgeSeconds": 30,',
+                           '"evidenceAgeSeconds": 30.0000000000000000001,')], ORDER_OK)
+    t.add(g, "max-age-underflow-token", ORDER,
+          [_authority_text(t, '"maxAgeSeconds": 180,', '"maxAgeSeconds": 1e-400,')],
+          (REJ, "authority_evidence_stale"))
+    t.add(g, "max-age-exp-token", ORDER,
+          [_authority_text(t, '"maxAgeSeconds": 180,', '"maxAgeSeconds": 1.8e2,')], ORDER_OK)
+
+
+def _r3_m(t: _Table) -> None:
+    """The round 3 verifier's records no other rule moves, tabled so the Go reader is held to
+    the same verdicts (R3-M: a disagreement takes the more refusing verdict)."""
+    g = "r3-m"
+    record = ["decisionRecord"]
+    t.add(g, "digest-supplementary", PAIR,
+          [t.resealed(PAIR, record[0], [(["note"], "\U0001f600 \x7f \x00   <>&")])], PAIR_OK)
+    t.add(g, "digest-key-non-ascii", PAIR,
+          [t.resealed(PAIR, record[0], [(["été"], 1), (["\U0001f600"], 2),
+                                        (["￿"], 3)])], PAIR_OK)
+    t.add(g, "digest-big-int", PAIR,
+          [t.resealed(PAIR, record[0], [(["n"], 9007199254740991), (["m"], -9007199254740991)])],
+          PAIR_OK)
+    t.add(g, "digest-nested", PAIR,
+          [t.resealed(PAIR, record[0], [(["deep"], {"b": [1, {"é": None, "a": True}],
+                                                     "a": []})])], PAIR_OK)
+    t.add(g, "decision-time-offset-plus-2359", ORDER,
+          [_auth(["decisionTime"], "2026-11-04T13:59:00+23:59")], ORDER_OK)
+    t.add(g, "decision-time-minus-zero", ORDER,
+          [_auth(["decisionTime"], "2026-11-03T14:00:00-00:00")], ORDER_OK)
+    t.add(g, "ended-at-9999", ORDER,
+          [_case(["employment", "endedAt"], "9999-12-31T23:59:59.999999999999Z")], ORDER_OK)
+    t.add(g, "checked-at-long-fraction-equal", PAIR,
+          [t.resealed(PAIR, record[0], [(["revocationState", "checkedAt"],
+                                          "2026-11-03T14:00:00.000000000000000000000Z")])],
+          PAIR_OK)
+    t.add(g, "kind-trailing-space", DEMO, [_case(["kind"], "demonstration ")],
+          (REJ, "kind_unknown"))
+    demo = _demo_text(t, DEMO)
+    t.add(g, "case-top-level-array", DEMO, [{"file": "case.json", "text": "[]"}], UNREADABLE)
+    t.add(g, "case-bom", DEMO,
+          [{"file": "case.json", "base64": _b64(b"\xef\xbb\xbf" + demo.encode())}], UNREADABLE)
+    t.add(g, "case-trailing-data", DEMO, [{"file": "case.json", "text": demo + "{}"}], UNREADABLE)
+    t.add(g, "case-depth-64", DEMO, [_case(["deep"], json.loads("[" * 63 + "]" * 63))], DEMO_OK)
+    t.add(g, "case-depth-65", DEMO, [_case(["deep"], json.loads("[" * 64 + "]" * 64))],
+          UNREADABLE)
+    for name, inserted, expected in (
+        ("case-key-escaped-duplicate", '"\\u006bind": "demonstration",', UNREADABLE),
+        ("case-surrogate-pair-ok", '"x": "\\ud83d\\ude00",', DEMO_OK),
+        ("case-surrogate-reversed", '"x": "\\ude00\\ud83d",', UNREADABLE),
+        ("case-escaped-backslash-then-u", '"x": "\\\\ud800",', DEMO_OK),
+        ("case-high-then-escaped-backslash", '"x": "\\ud83d\\\\ude00",', UNREADABLE),
+    ):
+        t.add(g, name, DEMO, [{"file": "case.json", "text": "{\n  " + inserted + demo[1:]}],
+              expected)
+    t.add(g, "payload-file-is-case-json", ORDER, [_auth(["dispatch", "payloadFile"], "case.json")],
+          (REJ, "dispatch_not_approved"))
+    t.add(g, "payload-file-trailing-space", ORDER,
+          [_auth(["dispatch", "payloadFile"], "dispatched.bin ")], UNREADABLE)
+    t.add(g, "claims-empty", DEMO, [_case(["claims"], [])], CLAIM_TIME)
+    t.add(g, "transaction-time-offset-equal", DEMO,
+          [_case(["transactionTime"], "2026-11-03T09:00:00-05:00"),
+           _case(["claims", 1, "observedAt"], TX)], DEMO_OK)
+
+
 BUILDERS = (
     _party_case, _party_space, _legal_blank, _time_space, _time_grammar, _equal_instants,
     _first_rule, _repeated_member, _repeat_reorder, _malformed_shape, _bool,
     _authority_unreadable, _status_moved, _claim_time, _employment, _hop_signature,
-    _chain_prefix, _digest_rows,
+    _chain_prefix, _digest_rows, _r3_a, _r3_b, _r3_c, _r3_d, _r3_e, _r3_f, _r3_g, _r3_h,
+    _r3_i, _r3_j, _r3_m,
 )
 
 

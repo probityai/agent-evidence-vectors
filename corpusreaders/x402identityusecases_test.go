@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -361,4 +362,72 @@ func TestX402IdentityUseCasesDigestMatchesThePythonReader(t *testing.T) {
 		}
 	}
 	xiAssertTabled(t, "digest")
+}
+
+// xiPythonAgeVerdicts are the verdicts the Python reader gives the R3-A rows, as literals:
+// the time pair is bounded in whole seconds at the range of a time.Duration in both readers.
+var xiPythonAgeVerdicts = map[string]string{
+	"r3-a--observed-at-the-bound-is-read":           "accepted/authority_held_at_transaction",
+	"r3-a--observed-one-second-past-the-bound":      "rejected/record_unreadable",
+	"r3-a--observed-past-the-bound-after-the-order": "rejected/status_read_after_transaction",
+	"r3-a--evidence-age-observed-1700":              "rejected/record_unreadable",
+	"r3-a--evidence-age-observed-0001":              "rejected/record_unreadable",
+	"r3-a--evidence-age-observed-1900":              "accepted/authority_held_at_transaction",
+}
+
+func TestX402IdentityUseCasesEvidenceAgePastTheDurationRangeIsUnreadable(t *testing.T) {
+	rows := xiRows(t, "r3-a")
+	if len(rows) != len(xiPythonAgeVerdicts) {
+		t.Fatalf("the table has %d rows of r3-a, the test carries %d", len(rows), len(xiPythonAgeVerdicts))
+	}
+	for _, row := range rows {
+		if want := xiPythonAgeVerdicts[row.ID]; want != row.Expected.Decision+"/"+row.Expected.Reason {
+			t.Errorf("%s: tabled %s/%s, the Python reader gives %s", row.ID, row.Expected.Decision, row.Expected.Reason, want)
+		}
+	}
+	xiAssertTabled(t, "r3-a")
+}
+
+// xiIgnorableLiteral is the Default_Ignorable_Code_Point list of Unicode 15.1 the
+// specification names (rule R3-I), one range per pair of hex numbers.
+const xiIgnorableLiteral = "00AD-00AD 034F-034F 061C-061C 115F-1160 17B4-17B5 180B-180F 200B-200F " +
+	"202A-202E 2060-206F 3164-3164 FE00-FE0F FEFF-FEFF FFA0-FFA0 FFF0-FFF8 1BCA0-1BCA3 " +
+	"1D173-1D17A E0000-E0FFF"
+
+var xiHexPair = regexp.MustCompile(`0x([0-9A-Fa-f]+), *0x([0-9A-Fa-f]+)`)
+
+// xiRangesIn reads the hex range table that follows marker in a source file, as "LOW-HIGH" words.
+func xiRangesIn(t *testing.T, path, marker, closer string) string {
+	t.Helper()
+	body, err := os.ReadFile(path) // #nosec G304 -- a source file of this repository
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(body)
+	start := strings.Index(text, marker)
+	if start < 0 {
+		t.Fatalf("%s holds no %q", path, marker)
+	}
+	end := strings.Index(text[start:], closer)
+	if end < 0 {
+		t.Fatalf("%s: the table after %q does not close", path, marker)
+	}
+	var words []string
+	for _, pair := range xiHexPair.FindAllStringSubmatch(text[start:start+end], -1) {
+		words = append(words, strings.ToUpper(pair[1])+"-"+strings.ToUpper(pair[2]))
+	}
+	return strings.Join(words, " ")
+}
+
+func TestX402IdentityUseCasesIgnorableTableMatchesThePythonReader(t *testing.T) {
+	goTable := xiRangesIn(t, "x402identityusecases.go", "var xiIgnorableRanges", "\n}\n")
+	pyTable := xiRangesIn(t, filepath.Join("..", "packaging", "agent_evidence_vectors", "x402identityusecases.py"),
+		"IGNORABLE_RANGES = (", "\n)\n")
+	if goTable != xiIgnorableLiteral {
+		t.Fatalf("the Go table is\n%s\nthe specification's list is\n%s", goTable, xiIgnorableLiteral)
+	}
+	if pyTable != xiIgnorableLiteral {
+		t.Fatalf("the Python table is\n%s\nthe specification's list is\n%s", pyTable, xiIgnorableLiteral)
+	}
+	xiAssertTabled(t, "r3-i")
 }
