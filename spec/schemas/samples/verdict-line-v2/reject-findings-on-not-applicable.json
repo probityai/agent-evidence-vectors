@@ -1,0 +1,22 @@
+{
+  "corpusDigest": "4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f",
+  "findings": {
+    "authorization": {
+      "reason": "authorization_identified",
+      "state": "verified"
+    },
+    "settlement": {
+      "reason": "authorization_not_yet_used",
+      "state": "indeterminate"
+    }
+  },
+  "outcome": "not-applicable",
+  "reason": "suite-not-implemented",
+  "schema": "https://probityai.github.io/agent-evidence-vectors/schema/verdict-line/v2",
+  "suite": "x402-payment-binding/v1",
+  "vector": "c-authorization-not-yet-used",
+  "verifier": {
+    "name": "example-verifier",
+    "version": "1.0.0"
+  }
+}
