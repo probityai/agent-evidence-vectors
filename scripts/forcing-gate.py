@@ -891,6 +891,7 @@ def build_baseline(
     previous: dict[str, Any],
 ) -> dict[str, Any]:
     rows: dict[str, Row] = {}
+    moved = moved_sites(previous, sites)
     for site in sites:
         result = results[site["key"]]
         taken = branch_taken(blocks, site) if blocks else None
@@ -900,7 +901,10 @@ def build_baseline(
         "$comment": BASELINE_COMMENT,
         "suite": "adversarial-execution-evidence-conformance",
         "counts": counts,
-        "annotations": previous.get("annotations", {}),
+        # An annotation follows its site to another function; see moved_sites.
+        "annotations": {
+            moved.get(key, key): note for key, note in previous.get("annotations", {}).items()
+        },
         "sites": dict(sorted(rows.items())),
     }
 
@@ -948,10 +952,56 @@ def load_baseline(allow_absent: bool) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+def key_parts(key: str) -> tuple[str, str, str, str]:
+    """A site key's file, function, operator and digest: `file::function::OP::digest`."""
+    parts = key.split("::")
+    if len(parts) < 4:
+        raise ValueError(f"not a site key: {key!r}")
+    return parts[0], "::".join(parts[1:-2]), parts[-2], parts[-1]
+
+
+def moved_sites(baseline: dict[str, Any], sites: list[dict[str, Any]]) -> dict[str, str]:
+    """Old key -> new key for each baseline site that moved to another function.
+
+    A key names the function a site sits in, so moving the same statement to
+    another function gives it a new key and strands whatever the baseline said
+    about the old one, an annotation included. The same file, operator, digest of
+    the mutated source and snippet under another function is the same site. A
+    move is recognised only when it is unambiguous: one old key and one new key
+    match each other and nothing else does, so two look-alike sites are never
+    swapped.
+    """
+    recorded = baseline.get("sites", {})
+    present = {site["key"]: site for site in sites}
+    gone = sorted(set(recorded) - set(present))
+    arrived = sorted(set(present) - set(recorded))
+    pairs: dict[str, list[str]] = {}
+    for old in gone:
+        file, function, operator, digest = key_parts(old)
+        pairs[old] = [
+            new
+            for new in arrived
+            if key_parts(new)[0] == file
+            and key_parts(new)[1] != function
+            and key_parts(new)[2:] == (operator, digest)
+            and present[new]["snippet"] == recorded[old]["snippet"]
+        ]
+    claimed: dict[str, int] = {}
+    for candidates in pairs.values():
+        for new in candidates:
+            claimed[new] = claimed.get(new, 0) + 1
+    return {
+        old: candidates[0]
+        for old, candidates in pairs.items()
+        if len(candidates) == 1 and claimed[candidates[0]] == 1
+    }
+
+
 def structural_errors(baseline: dict[str, Any], sites: list[dict[str, Any]]) -> list[str]:
     """A baseline that does not describe the rail in front of it is not a ratchet."""
     recorded = set(baseline.get("sites", {}))
     present = {site["key"] for site in sites}
+    moved = moved_sites(baseline, sites)
     errors: list[str] = []
     for key in sorted(recorded - present):
         row = baseline["sites"][key]
@@ -961,7 +1011,7 @@ def structural_errors(baseline: dict[str, Any], sites: list[dict[str, Any]]) -> 
         )
     for key in sorted(present - recorded):
         errors.append(f"UNRECORDED {key}: a mutation site with no baseline row")
-    for key in sorted(set(baseline.get("annotations", {})) - present):
+    for key in sorted(set(baseline.get("annotations", {})) - present - set(moved)):
         errors.append(f"STALE ANNOTATION {key}: annotated, but no such site exists")
     return errors
 

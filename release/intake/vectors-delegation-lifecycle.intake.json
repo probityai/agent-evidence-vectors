@@ -1,12 +1,12 @@
 {
   "aggregate": {
     "counts": {
-      "accept": 20,
+      "accept": 22,
       "no_verdict": 1,
-      "reject": 33
+      "reject": 38
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 54
+    "total": 61
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -18,7 +18,7 @@
     "routine": "corpus_digest in corpora/vectors-delegation-lifecycle/digest.py",
     "routine-file": "corpora/vectors-delegation-lifecycle/digest.py",
     "serialization": "corpus-routine",
-    "sha256": "9ca18b93dfa3b02d331c6831b994bf0b176bc87d587754c7f7a3716d6ed6ad0f",
+    "sha256": "a80e549192bf9419ce58a8558fe850af869fc1e72a3ed865193bf5857d0783f0",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -30,7 +30,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -39,21 +39,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "swapped-in": "d62e4e7afd130fb74c3ef05dd5fba71ce15ac77c3d1b0526f6639563da30207f",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-delegation-lifecycle/INDEX.md",
       "serialization": "bytes",
-      "sha256": "90fbfc3df58d60c9ba1d41f3794628660a14a23ee2a76f5cad80ae9c0a222fe7"
+      "sha256": "82e302b6b080cc6684015d465cd0f32f9581df92b4a2ef98264555b623a3822e"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -62,21 +62,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "swapped-in": "3046f923ae7aec83a0fdff473f8a7e2c87735d1b807bd51e0eb09cc76488df94",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-delegation-lifecycle/README.md",
       "serialization": "bytes",
-      "sha256": "e92362a3485378b8727d37531e4578552beadc27ae174ae48c321f11c300686d"
+      "sha256": "508f4f7d2aec02c932ed8c4dced9c0b140bf7f422b6a8cd6809eabf5928710d0"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -85,7 +85,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "swapped-in": "c2ecd34c5113375f26b7ef61f566f2f7937ca3aa82449d5e828c4e73a40d2adf",
         "test": "swap-and-re-pin"
@@ -99,7 +99,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -108,21 +108,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "swapped-in": "20abcec4f6a55a9be1e0f2efd414664f8a38d188ad0b072581418d5d89b8cdb5",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-delegation-lifecycle/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "4307e4669fa6632fe2755890acf7be889beb17c30fcf05143ff49c6ba027554d"
+      "sha256": "9c14ac4610efec76fdb580d441a72c3fd29213b46c2132831100a4d94e3944ce"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -131,21 +131,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "swapped-in": "d3b12919e90a84a22299f74a3520e4759ef75163d88800c864275ca41c0b23ba",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-delegation-lifecycle/mutate.py",
       "serialization": "bytes",
-      "sha256": "f6c19da95310539de3e1a2a355b627e2c7f0e756d6af31e622c9126d60326d39"
+      "sha256": "646786560c6c0719b6050113d72bb5ed8221e18e01da14c6b1fbb2b09a8d1c50"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -154,7 +154,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "swapped-in": "7283a359c3a407313427337f828c7e351e2d4ba74c7e3831c4494dad7cbb7324",
         "test": "swap-and-re-pin"
@@ -168,7 +168,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -177,21 +177,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "swapped-in": "20c571700cde751b89a54b6a990e8ecf6fe73cdaae1672fab405c0eed2539f7f",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-delegation-lifecycle/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "979bb6d957656e14bff2cd81f48cec6879ddfb40c711c25c5538655297a40496"
+      "sha256": "15ccdf88cec7a9a5adfa8387c9bbcc4ed7aebcc97caeb4edabe7d59150450db8"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -200,14 +200,14 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+          "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
         },
         "swapped-in": "50d804ea8061a752005b8a286835b93ed30d92ab83923ba939bc70de9f5f6051",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-delegation-lifecycle/tests/test_python_reader.py",
       "serialization": "bytes",
-      "sha256": "e958fcc9fb71af30f2265ff01a8d672e45e13041ea90e17bf668e3eec6227d63"
+      "sha256": "f3f199494f682ca62439d829363749e87bd3ea4f01d3797f0e2b5451cc63b8b2"
     }
   ],
   "boundary": {
@@ -222,7 +222,7 @@
     "root": "corpora/vectors-delegation-lifecycle"
   },
   "byte-identity": {
-    "pins": 619,
+    "pins": 674,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -297,6 +297,7 @@
         "corpusreaders/auditrecord_principal.go",
         "corpusreaders/auditrecord_sequence.go",
         "corpusreaders/authoritydispatch.go",
+        "corpusreaders/authorityepoch.go",
         "corpusreaders/aveidresolution.go",
         "corpusreaders/badgevc.go",
         "corpusreaders/budgetlineage.go",
@@ -374,6 +375,7 @@
         "corpusreaders/registry.go",
         "corpusreaders/responsibilityescalation.go",
         "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationfence.go",
         "corpusreaders/revocationlist.go",
         "corpusreaders/rsadigestinfo.go",
         "corpusreaders/rulecorpus.go",
@@ -400,7 +402,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "c3c9564c3ce2b654fbf62253181111746d28806ac3218aef172d31de490535c5"
+      "sha256": "7e3c5d727fdbe3adffa3bde40c22c9fd610c71094fef4e4e8b89ee3c3de72225"
     },
     "runtime": {
       "name": "go",
@@ -451,6 +453,7 @@
       "corpusreaders/auditrecord_principal.go",
       "corpusreaders/auditrecord_sequence.go",
       "corpusreaders/authoritydispatch.go",
+      "corpusreaders/authorityepoch.go",
       "corpusreaders/aveidresolution.go",
       "corpusreaders/badgevc.go",
       "corpusreaders/budgetlineage.go",
@@ -528,6 +531,7 @@
       "corpusreaders/registry.go",
       "corpusreaders/responsibilityescalation.go",
       "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationfence.go",
       "corpusreaders/revocationlist.go",
       "corpusreaders/rsadigestinfo.go",
       "corpusreaders/rulecorpus.go",
@@ -986,11 +990,67 @@
         "verdict": "reject"
       },
       "state": "pass"
+    },
+    {
+      "check": "subagent-parent-deprovisioned",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "subagent-presented-before-deprovisioning",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "subagent-deprovisioned-at-observed-instant",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "subagent-grandchild-of-deprovisioned",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reassign-old-record-resolves",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reassign-new-holder-presents",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reassign-new-holder-at-retirement-instant",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
     }
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "46ae291ece32ecdc4e6418411cb213923cf314f2da9fcb4e7efe88afcd281800"
+    "sha256": "fa80442c8b96d3de99db59fd81767582bd33314e8204775a7b8c13556a1ecd23"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -1053,10 +1113,17 @@
       "subagent-not-carried-by-parent-recovery",
       "subagent-succession-history-only",
       "subagent-succession-grant-not-carried",
-      "subagent-respawn-unrecorded"
+      "subagent-respawn-unrecorded",
+      "subagent-parent-deprovisioned",
+      "subagent-presented-before-deprovisioning",
+      "subagent-deprovisioned-at-observed-instant",
+      "subagent-grandchild-of-deprovisioned",
+      "reassign-old-record-resolves",
+      "reassign-new-holder-presents",
+      "reassign-new-holder-at-retirement-instant"
     ],
     "path": "corpora/vectors-delegation-lifecycle/MANIFEST.json",
-    "sha256": "f644aaf582244ceebb3857c9957730652d6a679062b497f774d82170c967251e"
+    "sha256": "fc4235016e61afe6a4ef34a257158bfb25065fa5f4f75af44c2453b36a9cc130"
   },
   "members": [
     {
@@ -3804,6 +3871,261 @@
         }
       ],
       "id": "subagent-respawn-unrecorded"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-parent-deprovisioned/01-registration-org.json",
+          "sha256": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-parent-deprovisioned/02-registration-agent-v1.json",
+          "sha256": "cb269ab042fca925becf02503e9819d32ef5e4daf402fea992e619e4a076e249"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-parent-deprovisioned/03-registration-sub-agent-v1.json",
+          "sha256": "e7064b09362472de02585cb7cad3ee880663e7469363aaa92d375a3a114ca14a"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-parent-deprovisioned/04-grant-g-agent.json",
+          "sha256": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-parent-deprovisioned/05-grant-g-sub.json",
+          "sha256": "7c67c4d402712bbf017125a6495029c42e251d9f4a9adf5282c6a904ec597875"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-parent-deprovisioned/06-identifier-revocation-agent-v1.json",
+          "sha256": "c26ccd212621aa398d37fa5440b43624a423e2c18449d53c1bfc974b3539980b"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-parent-deprovisioned/case.json",
+          "sha256": "6967128e167a41eca88489cbe746ba02c3c2e17e2a7b16ffa2b65bf9cca97d73"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-parent-deprovisioned/presentation.json",
+          "sha256": "4a56d11a41df9c0832ade1bcfca5a6ad60fb0364309a731c25f03159f2569ee7"
+        }
+      ],
+      "id": "subagent-parent-deprovisioned"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-presented-before-deprovisioning/01-registration-org.json",
+          "sha256": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-presented-before-deprovisioning/02-registration-agent-v1.json",
+          "sha256": "cb269ab042fca925becf02503e9819d32ef5e4daf402fea992e619e4a076e249"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-presented-before-deprovisioning/03-registration-sub-agent-v1.json",
+          "sha256": "e7064b09362472de02585cb7cad3ee880663e7469363aaa92d375a3a114ca14a"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-presented-before-deprovisioning/04-grant-g-agent.json",
+          "sha256": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-presented-before-deprovisioning/05-grant-g-sub.json",
+          "sha256": "7c67c4d402712bbf017125a6495029c42e251d9f4a9adf5282c6a904ec597875"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-presented-before-deprovisioning/06-identifier-revocation-agent-v1.json",
+          "sha256": "c26ccd212621aa398d37fa5440b43624a423e2c18449d53c1bfc974b3539980b"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-presented-before-deprovisioning/case.json",
+          "sha256": "6967128e167a41eca88489cbe746ba02c3c2e17e2a7b16ffa2b65bf9cca97d73"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-presented-before-deprovisioning/presentation.json",
+          "sha256": "34871460e1ef0ee5753164a5d9c8eac15b9b9a87c6a2c56bfcf1d030e8c6ba19"
+        }
+      ],
+      "id": "subagent-presented-before-deprovisioning"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-deprovisioned-at-observed-instant/01-registration-org.json",
+          "sha256": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-deprovisioned-at-observed-instant/02-registration-agent-v1.json",
+          "sha256": "cb269ab042fca925becf02503e9819d32ef5e4daf402fea992e619e4a076e249"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-deprovisioned-at-observed-instant/03-registration-sub-agent-v1.json",
+          "sha256": "e7064b09362472de02585cb7cad3ee880663e7469363aaa92d375a3a114ca14a"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-deprovisioned-at-observed-instant/04-grant-g-agent.json",
+          "sha256": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-deprovisioned-at-observed-instant/05-grant-g-sub.json",
+          "sha256": "7c67c4d402712bbf017125a6495029c42e251d9f4a9adf5282c6a904ec597875"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-deprovisioned-at-observed-instant/06-identifier-revocation-agent-v1.json",
+          "sha256": "c26ccd212621aa398d37fa5440b43624a423e2c18449d53c1bfc974b3539980b"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-deprovisioned-at-observed-instant/case.json",
+          "sha256": "6967128e167a41eca88489cbe746ba02c3c2e17e2a7b16ffa2b65bf9cca97d73"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-deprovisioned-at-observed-instant/presentation.json",
+          "sha256": "4c59e7eed593433f746e938f789446eb8c6a53256b33e3da25398afa45840000"
+        }
+      ],
+      "id": "subagent-deprovisioned-at-observed-instant"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-grandchild-of-deprovisioned/01-registration-org.json",
+          "sha256": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-grandchild-of-deprovisioned/02-registration-agent-v1.json",
+          "sha256": "cb269ab042fca925becf02503e9819d32ef5e4daf402fea992e619e4a076e249"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-grandchild-of-deprovisioned/03-registration-sub-agent-v1.json",
+          "sha256": "e7064b09362472de02585cb7cad3ee880663e7469363aaa92d375a3a114ca14a"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-grandchild-of-deprovisioned/04-grant-g-agent.json",
+          "sha256": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-grandchild-of-deprovisioned/05-grant-g-sub.json",
+          "sha256": "7c67c4d402712bbf017125a6495029c42e251d9f4a9adf5282c6a904ec597875"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-grandchild-of-deprovisioned/06-identifier-revocation-agent-v1.json",
+          "sha256": "c26ccd212621aa398d37fa5440b43624a423e2c18449d53c1bfc974b3539980b"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-grandchild-of-deprovisioned/07-registration-sub-sub-agent-v1.json",
+          "sha256": "b0c1d2ed3a112e977311716ea93ffae443dd23b4c2a8ec4624c16469a6c667fd"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-grandchild-of-deprovisioned/08-grant-g-subsub.json",
+          "sha256": "bcf4046d7895efde6716e0bc9239949b1f033cf4a66d833584da0593e62e2e65"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-grandchild-of-deprovisioned/case.json",
+          "sha256": "e82d2e4b038e770daf7fedc9cfc96aa916cd19e75fa1e9bd235589a60b57a4f4"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/subagent-grandchild-of-deprovisioned/presentation.json",
+          "sha256": "9a48b7140f3931c8f852a40c9c097268185b38286105f9a4c7b9ee5e6cbc5cf6"
+        }
+      ],
+      "id": "subagent-grandchild-of-deprovisioned"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-old-record-resolves/01-registration-org.json",
+          "sha256": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-old-record-resolves/02-registration-agent-v1.json",
+          "sha256": "455d28e8f4f9dc363fff73040f7341139c8421dcaafa1b06c193c99ab62028e7"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-old-record-resolves/03-grant-g-agent.json",
+          "sha256": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-old-record-resolves/04-retirement-agent-v1.json",
+          "sha256": "76f09a96612a1dc57229f712fe7b33ebc103c09e2b8fba6d61ae26d980f9977d"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-old-record-resolves/05-registration-agent-v1.json",
+          "sha256": "763340fc917e430a0ebae1fa818b09e7f354cfd1551e5ab2e5f9e2b38081fd22"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-old-record-resolves/case.json",
+          "sha256": "01373202621ca86759d84acd27c37f6de945ad7fc3b4d20af43d52eb0f06e7ed"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-old-record-resolves/presentation.json",
+          "sha256": "95d8a9a24943ef1217a9eaf80b07ce5430ede3a3b0a58dd73cc79fbd8f8cb71d"
+        }
+      ],
+      "id": "reassign-old-record-resolves"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-presents/01-registration-org.json",
+          "sha256": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-presents/02-registration-agent-v1.json",
+          "sha256": "455d28e8f4f9dc363fff73040f7341139c8421dcaafa1b06c193c99ab62028e7"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-presents/03-grant-g-agent.json",
+          "sha256": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-presents/04-retirement-agent-v1.json",
+          "sha256": "76f09a96612a1dc57229f712fe7b33ebc103c09e2b8fba6d61ae26d980f9977d"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-presents/05-registration-agent-v1.json",
+          "sha256": "763340fc917e430a0ebae1fa818b09e7f354cfd1551e5ab2e5f9e2b38081fd22"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-presents/case.json",
+          "sha256": "01373202621ca86759d84acd27c37f6de945ad7fc3b4d20af43d52eb0f06e7ed"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-presents/presentation.json",
+          "sha256": "fa837ce5e3e1422f0a672bca406e581ca938e06be7ad1c4a422936a0d34a52e7"
+        }
+      ],
+      "id": "reassign-new-holder-presents"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-at-retirement-instant/01-registration-org.json",
+          "sha256": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-at-retirement-instant/02-registration-agent-v1.json",
+          "sha256": "455d28e8f4f9dc363fff73040f7341139c8421dcaafa1b06c193c99ab62028e7"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-at-retirement-instant/03-grant-g-agent.json",
+          "sha256": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-at-retirement-instant/04-retirement-agent-v1.json",
+          "sha256": "76f09a96612a1dc57229f712fe7b33ebc103c09e2b8fba6d61ae26d980f9977d"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-at-retirement-instant/05-registration-agent-v1.json",
+          "sha256": "d1507b0526e8bab4fd47474dbb559c7d64946a37de794ece6575a0530e631fb7"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-at-retirement-instant/case.json",
+          "sha256": "01373202621ca86759d84acd27c37f6de945ad7fc3b4d20af43d52eb0f06e7ed"
+        },
+        {
+          "path": "corpora/vectors-delegation-lifecycle/cases/reassign-new-holder-at-retirement-instant/presentation.json",
+          "sha256": "6feb1a834c1f15e85f9053055570af45fe7c40c49c1d18850ac948e1cada5991"
+        }
+      ],
+      "id": "reassign-new-holder-at-retirement-instant"
     }
   ],
   "native": {
@@ -3822,7 +4144,7 @@
       "reference": {
         "path": "release/intake/native/vectors-delegation-lifecycle.json",
         "serialization": "bytes",
-        "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+        "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
       }
     },
     {
@@ -3831,7 +4153,7 @@
       "reference": {
         "path": "release/intake/native/vectors-delegation-lifecycle.txt",
         "serialization": "bytes",
-        "sha256": "8418cd1fb198cac8cf56e214eefb32782bf7e2f47886e8ee31e155cdd27d1e6c"
+        "sha256": "f995bbca0567cf6cb77a47e9e4fce91bc40e2ba55ff6702eaad197031459f2ad"
       }
     },
     {
@@ -4112,6 +4434,46 @@
         "check:subagent-respawn-unrecorded"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"succession_unrecorded\"}}"
+    },
+    {
+      "check": "subagent-parent-deprovisioned",
+      "inputs": [
+        "member:subagent-parent-deprovisioned",
+        "check:subagent-parent-deprovisioned"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"parent_inactive\"}}"
+    },
+    {
+      "check": "subagent-deprovisioned-at-observed-instant",
+      "inputs": [
+        "member:subagent-deprovisioned-at-observed-instant",
+        "check:subagent-deprovisioned-at-observed-instant"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"parent_inactive\"}}"
+    },
+    {
+      "check": "subagent-grandchild-of-deprovisioned",
+      "inputs": [
+        "member:subagent-grandchild-of-deprovisioned",
+        "check:subagent-grandchild-of-deprovisioned"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"parent_inactive\"}}"
+    },
+    {
+      "check": "reassign-new-holder-presents",
+      "inputs": [
+        "member:reassign-new-holder-presents",
+        "check:reassign-new-holder-presents"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"presenter_inactive\"}}"
+    },
+    {
+      "check": "reassign-new-holder-at-retirement-instant",
+      "inputs": [
+        "member:reassign-new-holder-at-retirement-instant",
+        "check:reassign-new-holder-at-retirement-instant"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"presenter_inactive\"}}"
     }
   ],
   "relaxed-controls": [],
@@ -4121,11 +4483,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+        "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
       },
       {
         "process": "run-2",
-        "sha256": "b4bf21e1e960e12ed4625dc6c4c33de88f95f417ee834800f44a96134e4a52f9"
+        "sha256": "e4a1e7bee5657f3d56921a400bd585a336f7680521f464e25cfb3c6ef2d21630"
       }
     ],
     "seed": null,
@@ -4139,7 +4501,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 54 pinned members of delegation-lifecycle/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 61 pinned members of delegation-lifecycle/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -4150,7 +4512,7 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 54,
+    "matched": 61,
     "require": "at-least-one",
     "selected": [
       "tree-chain-valid",
@@ -4206,7 +4568,14 @@
       "subagent-not-carried-by-parent-recovery",
       "subagent-succession-history-only",
       "subagent-succession-grant-not-carried",
-      "subagent-respawn-unrecorded"
+      "subagent-respawn-unrecorded",
+      "subagent-parent-deprovisioned",
+      "subagent-presented-before-deprovisioning",
+      "subagent-deprovisioned-at-observed-instant",
+      "subagent-grandchild-of-deprovisioned",
+      "reassign-old-record-resolves",
+      "reassign-new-holder-presents",
+      "reassign-new-holder-at-retirement-instant"
     ]
   },
   "specification-readers": [],

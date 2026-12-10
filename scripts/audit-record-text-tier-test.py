@@ -8,7 +8,7 @@ beside each member group. They are now derived from the published texts vendored
 under the corpus, and a member whose rule no published text states is
 ``proposed``. Revision 04 was published on 19 November 2026 and its Appendix B
 prints all 68 members that were proposed for it, so none is proposed for it now;
-the 27 members of the principal, evaluated-at, deadline-boundary and delegation-root
+the 30 members of the principal, evaluated-at, deadline-boundary and delegation-root
 binding proposals are proposed for revision 05. Release v0.39.0 moved the expected
 verdicts of the published members FR2 and PS1b to the proposed freshness boundary
 while keeping their published labels; the published text prints FR2 valid and PS1b
@@ -76,14 +76,14 @@ REV04 = "draft-gilda-audit-agent-audit-record-04"
 # proposed for revision 05 by docs/proposals/audit-record-04-evaluated-at.md.
 REV05 = "draft-gilda-audit-agent-audit-record-05"
 PUBLISHED_TEXT_FINDINGS = 236
-PROPOSED_TEXT_FINDINGS = 27
+PROPOSED_TEXT_FINDINGS = 30
 #: Every proposed member is proposed for revision 05, by the proposal that states its rule.
 PROPOSED_BY_TEXT = collections.Counter(
     {
         (REV05, "docs/proposals/audit-record-04-principal.md"): 16,
         (REV05, "docs/proposals/audit-record-04-evaluated-at.md"): 9,
         (REV05, "docs/proposals/audit-record-05-deadline-boundary.md"): 1,
-        (REV05, "docs/proposals/audit-record-05-delegation-root-binding.md"): 1,
+        (REV05, "docs/proposals/audit-record-05-delegation-root-binding.md"): 4,
     }
 )
 
