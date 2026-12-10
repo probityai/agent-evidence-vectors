@@ -58,6 +58,9 @@ def main(argv: list[str]) -> int:
         document = yaml.safe_load(path.read_text(encoding="utf-8"))
         if isinstance(document, dict):
             found += findings_for(document, path.name)
+    if not files:
+        print(f"FAIL no workflow under {root}: a gate that read nothing proves nothing")
+        return 1
     for line in found:
         print(f"FAIL {line}")
     print(f"PASS {len(files)} workflow(s) read, no Windows step reads a POSIX variable under PowerShell" if not found else "")
