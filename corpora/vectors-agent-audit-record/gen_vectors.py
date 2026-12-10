@@ -5218,6 +5218,10 @@ def _set_wrong_key() -> Built:
     return {"bundle": {"members": records}}
 
 
+def _set_records_null() -> Built:
+    return {"bundle": {"records": None}}
+
+
 def _set_all_malformed() -> Built:
     payloads = []
     for stamp in ("2026-09-19T11:04:05Z", "2026-09-18T11:04:06Z"):
@@ -5233,6 +5237,9 @@ REJECT_SECTIONS: dict[str, str] = {
     "X1": "4.1.1",
     "X17": "4.9",
     "X18": "4.9",
+    "X19": "4.9",
+    "X20": "4.1.1",
+    "X21": "4.1.1",
     "X2": "4.6",
     "X3": "4.3",
     "X4": "4.8",
@@ -5252,7 +5259,7 @@ REJECT_SECTIONS: dict[str, str] = {
 
 
 def define_reject_paths() -> None:
-    """Members X1 to X18: one reject member for each path of the reference reader
+    """Members X1 to X21: one reject member for each path of the reference reader
     that no earlier member reached and that fires on a one-field change of an
     existing member. Each is its parent with that one field changed."""
     rows: list[tuple[str, str, str, str, Callable[[], Built], list[str]]] = [
@@ -5450,6 +5457,37 @@ def define_reject_paths() -> None:
         ["issued-before-sealed"],
         joint={"verdict": "malformed", "codes": ["set-record-malformed"]},
         section=REJECT_SECTIONS.get("X18"),
+    )
+    member(
+        "X19",
+        "x19-set-records-null",
+        "SQ4",
+        "a set whose records member is null, which is not an array",
+        _set_records_null,
+        "malformed",
+        [],
+        joint={"verdict": "malformed", "codes": ["set-unreadable"]},
+        section=REJECT_SECTIONS.get("X19"),
+    )
+    member(
+        "X20",
+        "x20-integer-valued-fraction-in-statement",
+        "A1",
+        "a number written 1.0, which equals an integer and is still refused",
+        _raw_payload("A1", b',"ratio":1.0}'),
+        "malformed",
+        ["value-not-representable"],
+        section=REJECT_SECTIONS.get("X20"),
+    )
+    member(
+        "X21",
+        "x21-exponent-in-statement",
+        "A1",
+        "a number written 1e2 with an exponent, which equals 100 and is still refused",
+        _raw_payload("A1", b',"ratio":1e2}'),
+        "malformed",
+        ["value-not-representable"],
+        section=REJECT_SECTIONS.get("X21"),
     )
 
 
@@ -5818,7 +5856,7 @@ ORDER = (
     "PR1 PR2 PR3 PR4 PR5 PR6 PR7 PR8 PR9 PR10 PR11 PR12 PR13 PR14 PR15 PR16 "
     "PR17 PR18 PR19 PR20 PR21 PR22 PR23 PR24 PR25 PR26 PR27 "
     "DS1 DS2 DS3 DS4 DS5 DS6 DS7 DS8 DS9 DS10 "
-    "X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 X18"
+    "X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 X18 X19 X20 X21"
 ).split()
 
 
@@ -5885,6 +5923,7 @@ SECTION_REVISION: dict[str, str] = {
     **{d: "03" for d in ("X2", "X3", "X8", "X9", "X10", "X11", "X12", "X13", "X14")},
     **{d: "03" for d in ("X15", "X16")},
     "PS6": "04",
+    **{d: "04" for d in ("X19", "X20", "X21")},
 }
 
 

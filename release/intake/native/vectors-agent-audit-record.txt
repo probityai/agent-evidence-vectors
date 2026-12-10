@@ -1,6 +1,6 @@
 suite: agent-audit-record-conformance
-members: 266
+members: 269
   accept: 123
   indeterminate: 2
-  reject: 141
+  reject: 144
 verdict: every member behaves as MANIFEST.json declares
