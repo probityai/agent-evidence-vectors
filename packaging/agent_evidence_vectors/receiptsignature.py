@@ -503,7 +503,14 @@ class _Corpus:
             return {}
         out: dict[str, dict[str, Any]] = {}
         for key in keys:
-            kid = str(key.get("kid"))
+            kid = key.get("kid") if isinstance(key, dict) else 0
+            if kid is None:
+                kid = ""  # absent or null reads as the empty string, as in the Go reader
+            if not isinstance(kid, str):
+                # A kid is a JSON string; the Go reader refuses the key set otherwise.
+                self.findings.append(f"the {name} key set {rel} does not parse: "
+                                     "a key's kid is not a string")
+                return {}
             if kid in out:
                 self.findings.append(f"the {name} key set names key {kid} twice")
             out[kid] = key

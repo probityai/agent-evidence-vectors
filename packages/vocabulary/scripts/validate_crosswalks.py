@@ -45,6 +45,7 @@ TERM_SECTIONS = (
     "decision_receipt",
     "record_binding",
     "evaluation_claim",
+    "agent_identity",
 )
 REQUIRED_TOP_LEVEL = ("system", "system_url", "crosswalk_version", "vocabulary_version_targeted")
 
