@@ -44,3 +44,7 @@ corpora/vectors-x402-payment-binding/cases/** pr-bloat=generated
 corpora/vectors-x402-payment-binding/MANIFEST.json pr-bloat=generated
 corpora/vectors-x402-payment-binding/INDEX.md pr-bloat=generated
 corpora/vectors-x402-payment-binding/profile.json pr-bloat=generated
+# The verification-fee corpus files gen_vectors.py writes beside its cases and manifest: the index and the profile
+# map are functions of that one file, so a change to them is read through the generator.
+corpora/vectors-verification-fee/INDEX.md pr-bloat=generated
+corpora/vectors-verification-fee/profile.json pr-bloat=generated
