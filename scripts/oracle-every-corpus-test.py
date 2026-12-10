@@ -97,7 +97,6 @@ RUNS_A_VERIFIER = (
     "vectors-agent-payment-mandate",
     "vectors-x402-evidence-join",
     "vectors-x402-payment-binding",
-    "vectors-verification-fee",
     "vectors-identity-binding",
     "vectors-key-directory-observation",
     "vectors-status-receipt-binding",
@@ -145,6 +144,7 @@ REFUSES_A_VERIFIER = (
     "vectors-self-reported-record",
     "vectors-w3c-report",
     "vectors-w3c-intake",
+    "vectors-verification-fee",
 )
 
 READINGS = ("condition", "accept")
