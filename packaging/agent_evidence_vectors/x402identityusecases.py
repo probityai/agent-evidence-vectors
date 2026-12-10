@@ -94,18 +94,27 @@ _TIME = re.compile(
     r"(?:Z|([+-])([0-9]{2}):([0-9]{2}))"
 )
 # The Unicode White_Space set, written out so both readers strip the same characters.
-_WHITE_SPACE = (
-    "\t\n\x0b\x0c\r \x85\xa0          "
-    "      　"
-)
+_WHITE_SPACE = "\t\n\x0b\x0c\r \x85\xa0                　"
 _ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
 # Every Default_Ignorable_Code_Point of Unicode 15.1, as one literal range table the Go
 # reader carries too, so the two agree whatever Unicode version each runtime ships.
 IGNORABLE_RANGES = (
-    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C), (0x115F, 0x1160),
-    (0x17B4, 0x17B5), (0x180B, 0x180F), (0x200B, 0x200F), (0x202A, 0x202E),
-    (0x2060, 0x206F), (0x3164, 0x3164), (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF),
-    (0xFFA0, 0xFFA0), (0xFFF0, 0xFFF8), (0x1BCA0, 0x1BCA3), (0x1D173, 0x1D17A),
+    (0x00AD, 0x00AD),
+    (0x034F, 0x034F),
+    (0x061C, 0x061C),
+    (0x115F, 0x1160),
+    (0x17B4, 0x17B5),
+    (0x180B, 0x180F),
+    (0x200B, 0x200F),
+    (0x202A, 0x202E),
+    (0x2060, 0x206F),
+    (0x3164, 0x3164),
+    (0xFE00, 0xFE0F),
+    (0xFEFF, 0xFEFF),
+    (0xFFA0, 0xFFA0),
+    (0xFFF0, 0xFFF8),
+    (0x1BCA0, 0x1BCA3),
+    (0x1D173, 0x1D17A),
     (0xE0000, 0xE0FFF),
 )
 # The largest whole number of seconds a Go time.Duration holds: floor((2**63 - 1) ns).
@@ -117,10 +126,25 @@ _MAX_DEPTH = 64
 _AUTHORITY_NAMES = {
     name.translate(_ASCII_LOWER): name
     for name in (
-        "contractId", "decisionTime", "approvedAction", "tool", "target", "payloadSha256",
-        "dispatch", "payloadFile", "delegation", "grantId", "scope", "notBefore", "expiresAt",
-        "authorityEvidence", "evidenceAgeSeconds", "maxAgeSeconds", "observedAt",
-        "revokedGrants", "revokedAt",
+        "contractId",
+        "decisionTime",
+        "approvedAction",
+        "tool",
+        "target",
+        "payloadSha256",
+        "dispatch",
+        "payloadFile",
+        "delegation",
+        "grantId",
+        "scope",
+        "notBefore",
+        "expiresAt",
+        "authorityEvidence",
+        "evidenceAgeSeconds",
+        "maxAgeSeconds",
+        "observedAt",
+        "revokedGrants",
+        "revokedAt",
     )
 }
 
@@ -649,9 +673,7 @@ def _issuer_only(r: dict[str, Any], _: Context) -> bool:
 def _completeness_uncommitted(r: dict[str, Any], _: Context) -> bool:
     done = _map(r.get("completeness"))
     parties, all_read = _parties(done)
-    return _claimed(r) and (
-        _party(done.get("committedBy")) is None or not parties or not all_read
-    )
+    return _claimed(r) and (_party(done.get("committedBy")) is None or not parties or not all_read)
 
 
 def _legal_identity_unresolved(r: dict[str, Any], _: Context) -> bool:
@@ -733,9 +755,7 @@ def _authority_answer(c: Context, skip: frozenset[str]) -> dict[str, str] | None
     return None
 
 
-def decide(
-    record: Any, case_path: Path, skip: frozenset[str] = frozenset()
-) -> dict[str, str]:
+def decide(record: Any, case_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, str]:
     """The reference reader's decision: the first rule that fires, else accepted."""
     if not isinstance(record, dict):
         return dict(_UNREADABLE)
