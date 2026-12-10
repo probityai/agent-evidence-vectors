@@ -19,15 +19,10 @@ import (
 // read from outside the tree (gosec G122). The root-scoped form is
 // internal/treecopy, or an fs.FS over os.OpenRoot or os.DirFS.
 
-// walkRootProductionFiles are the files that still hold the old form on purpose.
-// They read a corpus under judgement, so rooting them changes verdicts and belongs
-// to its own item: board row AEV-WALK-ROOT-PROD-1209. They are named here and
-// nowhere else, and a file that is not named fails.
-var walkRootProductionFiles = map[string]bool{
-	"recorded.go":        true,
-	"refundconnected.go": true,
-	"w3cintake.go":       true,
-}
+// walkRootProductionFiles are the files that may keep the old form on purpose. None may:
+// the three readers of a corpus under judgement read their trees through a root, so the
+// list is empty, and a file added to it needs a spec change.
+var walkRootProductionFiles = map[string]bool{}
 
 // walkOpeners are the os functions that open or stat a path by name.
 var walkOpeners = map[string]bool{
@@ -150,9 +145,8 @@ func TestNoTestWalkCallbackOpensItsWalkedPathByName(t *testing.T) {
 				}
 				if pkg, name := selectorOf(call); osName != "" && pkg == osName && walkOpeners[name] {
 					t.Errorf("%s: a walk callback calls %s.%s on a walked path, which can be raced into reading outside the tree (G122). "+
-						"Copy or read the tree through internal/treecopy, or walk an fs.FS over os.OpenRoot. Only %s may keep the old form, "+
-						"and only until board row AEV-WALK-ROOT-PROD-1209 closes",
-						where, pkg, name, strings.Join(censusNames(walkRootProductionFiles), ", "))
+						"Copy or read the tree through internal/treecopy, or walk an fs.FS over os.OpenRoot",
+						where, pkg, name)
 				}
 				return true
 			})
