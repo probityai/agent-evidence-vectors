@@ -86,6 +86,15 @@ assert _spec is not None and _spec.loader is not None
 scan = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(scan)
 
+# A case registered with `@case` is run by main() after the cases listed there, and
+# counts as the (cases run, failures) pair it returns.
+CASES: list[Callable[[], tuple[int, list[str]]]] = []
+
+
+def case(fn: Callable[[], tuple[int, list[str]]]) -> Callable[[], tuple[int, list[str]]]:
+    CASES.append(fn)
+    return fn
+
 
 def _hex(value: str) -> str:
     return bytes.fromhex(value).decode("ascii")
@@ -1089,7 +1098,7 @@ def main() -> int:
         print("skip content scanner: this repository does not carry one")
     for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases,
                   _long_line_cases, _deep_document_cases, _import_exemption_cases,
-                  _one_decoder_cases, _line_break_cases):
+                  _one_decoder_cases, _line_break_cases, *CASES):
         more, bad = cases()
         total += more
         failures += bad
