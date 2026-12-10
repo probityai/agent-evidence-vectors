@@ -160,6 +160,12 @@ class Quantities:
 RATIO = re.compile(r"\b(\d{1,4})\s*(?:/|\s+of\s+)\s*(\d{1,4})\b")
 INTEGER = re.compile(r"\b\d{1,4}\b")
 
+#: A thousands-grouped figure: one to three digits, then groups of exactly three joined by a
+#: comma, an underscore, a thin, narrow or no-break space, or one plain space. It is one integer
+#: (``56,269`` is 56269), never its groups: a corpus total written as 269 must not meet the 269
+#: of "56,269 fail". It is not part of a longer word, a decimal or a dotted number.
+GROUPED = re.compile(r"(?<![\w.,/+-])\d{1,3}(?:[,_\u2009\u202f\u00a0 ]\d{3})+(?!\w|[,.]\d)")
+
 # The route that resolves a token by where it sits rather than by a declared
 # span: given the file, its text and the token, either a reason or None.
 ScopeRoute = Callable[[str, str, Token, Quantities], str | None]
@@ -646,7 +652,8 @@ def check_declarations(
 @functools.cache
 def _mask_rules(masks: tuple[re.Pattern[str], ...]) -> str:
     """The masks as one string, so a cached result is tied to the rules that made it."""
-    return "\0".join(f"{pattern.flags}:{pattern.pattern}" for pattern in masks)
+    parts = [f"{pattern.flags}:{pattern.pattern}" for pattern in masks]
+    return "\0".join([*parts, f"grouped:{GROUPED.pattern}"])
 
 
 def mask(census: Census, text: str) -> str:
@@ -658,8 +665,20 @@ def mask(census: Census, text: str) -> str:
     masked = text
     for pattern in census.masks:
         masked = pattern.sub(lambda m: "░" * len(m.group(0)), masked)
+    masked = GROUPED.sub(read_whole, masked)
     _cache_write(cache, masked)
     return masked
+
+
+def read_whole(hit: re.Match[str]) -> str:
+    """A grouped figure as one run of digits, right-aligned in the same width.
+
+    The separators go and filler takes their place on the left, so every offset past the
+    figure is unchanged and no trigger sees a group as an integer of its own.
+    """
+    figure = hit.group(0)
+    digits = "".join(ch for ch in figure if ch.isdigit())
+    return "░" * (len(figure) - len(digits)) + digits
 
 
 def count_tokens(

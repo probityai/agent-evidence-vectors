@@ -1192,6 +1192,45 @@ def date_and_encoding_failures() -> list[str]:
     return failures
 
 
+def a_thousands_grouped_figure_is_one_integer_and_never_its_groups() -> list[str]:
+    """A figure written with thousands separators is one integer, not its groups.
+
+    In process, against the census masks: "56,269 fail" must not leave the 269 for a corpus
+    total of 269 to collide with, in any spelling of the separator, and a real claim written
+    "269 vectors" must still be read as 269.
+    """
+    gate = load_gate(REPO_ROOT)
+    import countcensus as cc
+
+    failures: list[str] = []
+
+    def digits(text: str) -> list[str]:
+        return re.findall(r"\d+", cc.mask(gate.CENSUS, text))
+
+    for text, want in (
+        ("56,269 fail", ["56269"]),
+        ("56 269 fail", ["56269"]),
+        ("56\u2009269 fail", ["56269"]),
+        ("56\u202f269 fail", ["56269"]),
+        ("56\u00a0269 fail", ["56269"]),
+        ("56_269 fail", ["56269"]),
+        ("1,234,567 fail", ["1234567"]),
+        ("1,234 vectors", ["1234"]),
+        ("269 vectors", ["269"]),
+        ("the 56 and 269 cases", ["56", "269"]),
+        ("56, 269 and 2,69", ["56", "269", "2", "69"]),
+        ("56,2699 and 1,2345", ["56", "2699", "1", "2345"]),
+    ):
+        got = digits(text)
+        if got != want:
+            failures.append(f"grouped figure: {text!r} leaves {got}, wanted {want}")
+    text = "56,269 vectors; 269 vectors"
+    claims = [m.group(1) for m in gate.NOUN.finditer(cc.mask(gate.CENSUS, text))]
+    if claims != ["269"]:
+        failures.append(f"grouped figure: {text!r} reads as the claims {claims}, wanted ['269']")
+    return failures
+
+
 def _attack_expect(failures: list[str], digits: Digits) -> Expect:
     """Return the checker every attack family shares: digits left must equal the wanted ones."""
 
@@ -1737,9 +1776,10 @@ def main() -> int:
     failures.extend(octal_escape_failures())
     failures.extend(sparse_checkout_failures(output))
     failures.extend(date_and_encoding_failures())
+    failures.extend(a_thousands_grouped_figure_is_one_integer_and_never_its_groups())
     failures.extend(date_and_encoding_attack_failures())
     accepting = sum(len(cases) for _, cases, want_refusal in groups if not want_refusal)
-    total = staged + 5
+    total = staged + 6
     if failures:
         print(f"FAIL: {len(failures)} of {total} case(s) do not hold:", file=sys.stderr)
         for failure in failures:
