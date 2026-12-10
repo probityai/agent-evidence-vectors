@@ -23,6 +23,7 @@ import (
 	"testing"
 
 	"github.com/probityai/agent-evidence-vectors/corpusreaders"
+	"github.com/probityai/agent-evidence-vectors/internal/treecopy"
 )
 
 // corpusCase is one registered reader, the directory it judges, and the member
@@ -297,25 +298,7 @@ func TestEverySuiteInTheTreeHasAReader(t *testing.T) {
 
 func copyTree(t *testing.T, from, to string) {
 	t.Helper()
-	err := filepath.Walk(from, func(source string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, err := filepath.Rel(from, source)
-		if err != nil {
-			return err
-		}
-		target := filepath.Join(to, rel)
-		if info.IsDir() {
-			return os.MkdirAll(target, 0o750)
-		}
-		body, err := os.ReadFile(source) // #nosec G304,G122 -- a test copying the repository's own committed fixture tree, which contains no symlink
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(target, body, 0o600)
-	})
-	if err != nil {
+	if err := treecopy.Copy(from, to); err != nil {
 		t.Fatal(err)
 	}
 }
