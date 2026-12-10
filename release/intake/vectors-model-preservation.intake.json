@@ -1,0 +1,1405 @@
+{
+  "aggregate": {
+    "counts": {
+      "failed": 1,
+      "mismatch": 7,
+      "not_established": 3,
+      "rejected": 8,
+      "verified": 5
+    },
+    "line": "verdict: every member behaves as MANIFEST.json declares",
+    "total": 24
+  },
+  "anchor": {
+    "kind": "digest-list-line",
+    "manifest": "vectors-model-preservation/MANIFEST.json",
+    "reference": {
+      "path": "release/CORPUS-DIGESTS.txt",
+      "uri": "https://github.com/probityai/agent-evidence-vectors/blob/main/release/CORPUS-DIGESTS.txt"
+    },
+    "routine": "corpus_digest in corpora/vectors-model-preservation/gen_vectors.py",
+    "routine-file": "corpora/vectors-model-preservation/gen_vectors.py",
+    "serialization": "corpus-routine",
+    "sha256": "02379d3520587bf1dd7185390b6ad9409a64fc2c3cbe13382a9a1dcb0141b469",
+    "verdicts": {
+      "availability-failure": "inconclusive",
+      "integrity-failure": "fail"
+    }
+  },
+  "artifacts": [
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "b4b30da8e05ec3d4f9856abc17ea19df6906ff5b2ba004171ba1f25fcb1dd951"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "b4b30da8e05ec3d4f9856abc17ea19df6906ff5b2ba004171ba1f25fcb1dd951"
+        },
+        "swapped-in": "9874ab6ea52304694f030ddf80dda73cace2058cda1deac3ba285072109d3d45",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-model-preservation/README.md",
+      "serialization": "bytes",
+      "sha256": "84a6447dc5eb6c7450b8c1331f37c60a72f38b383abab8bf0e087f028baa6b45"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "b4b30da8e05ec3d4f9856abc17ea19df6906ff5b2ba004171ba1f25fcb1dd951"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "b4b30da8e05ec3d4f9856abc17ea19df6906ff5b2ba004171ba1f25fcb1dd951"
+        },
+        "swapped-in": "835047e75c427599baa8093ba1e9e90798080109d3794b633f3efe8f01e0f08e",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-model-preservation/check_vectors.py",
+      "serialization": "bytes",
+      "sha256": "e1f522b778446560c83321f8d5ecf6af43ae01a08fb72fd621065cd4fc33aa56"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "b4b30da8e05ec3d4f9856abc17ea19df6906ff5b2ba004171ba1f25fcb1dd951"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "b4b30da8e05ec3d4f9856abc17ea19df6906ff5b2ba004171ba1f25fcb1dd951"
+        },
+        "swapped-in": "715f8cf923af61d9ab8cdc11fa21f053c1c80185048a46da4309bdfc749a95dc",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-model-preservation/gen_vectors.py",
+      "serialization": "bytes",
+      "sha256": "02ddd2c195a05357886aa4b9c82045cc01a935e22def03309e10c315e2c83ef5"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "b4b30da8e05ec3d4f9856abc17ea19df6906ff5b2ba004171ba1f25fcb1dd951"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "b4b30da8e05ec3d4f9856abc17ea19df6906ff5b2ba004171ba1f25fcb1dd951"
+        },
+        "swapped-in": "8cad9cbe1655ddfc67c4e43c28938612c5ed6c5464a28a2fc5520ed69ac5a26a",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-model-preservation/tests/test_corpus.py",
+      "serialization": "bytes",
+      "sha256": "c5253a4cb339e3b47a59705a3579356850b9c60f770f4466d8a00c1ca9fa0954"
+    }
+  ],
+  "boundary": {
+    "complete": true,
+    "member-locations": [
+      {
+        "dir": "cases",
+        "recursive": true,
+        "suffix": ""
+      }
+    ],
+    "root": "corpora/vectors-model-preservation"
+  },
+  "byte-identity": {
+    "pins": 99,
+    "serialization": "bytes"
+  },
+  "canonicalization": {
+    "encoding": "jcs-sha256"
+  },
+  "checker": {
+    "commands": [
+      "go build -o aee-verify ./cmd/aee-verify",
+      "aee-verify -json corpora/vectors-model-preservation",
+      "aee-verify -json corpora/vectors-model-preservation",
+      "aee-verify corpora/vectors-model-preservation"
+    ],
+    "dependencies": [
+      {
+        "path": "go.mod",
+        "serialization": "bytes",
+        "sha256": "bdaced9786d1897a3423a12ea42b0a348eb81d75be40c67321e9f6cf8c701365"
+      },
+      {
+        "path": "go.work",
+        "serialization": "bytes",
+        "sha256": "bba3245567badf24ef1d4e89bfbd02355dbe5786ab709b4299e2c006db2b9093"
+      }
+    ],
+    "helpers": [],
+    "name": "aee-verify",
+    "relationship": "same-implementation",
+    "revision": {
+      "kind": "source-listing",
+      "paths": [
+        "aee/admission.go",
+        "aee/carried_base64.go",
+        "aee/codes.go",
+        "aee/commitments.go",
+        "aee/jcs.go",
+        "aee/merkle.go",
+        "aee/pae.go",
+        "aee/recompute.go",
+        "aee/revocationlist.go",
+        "aee/runbinding.go",
+        "aee/statement.go",
+        "aee/tier.go",
+        "aee/types.go",
+        "aee/validity.go",
+        "aee/verify.go",
+        "cmd/aee-verify/corpus.go",
+        "cmd/aee-verify/main.go",
+        "corpusreaders/a2ajcs.go",
+        "corpusreaders/aci.go",
+        "corpusreaders/acscore.go",
+        "corpusreaders/actormarker.go",
+        "corpusreaders/admission.go",
+        "corpusreaders/aeecorpus.go",
+        "corpusreaders/agentaction.go",
+        "corpusreaders/agentaction_chain.go",
+        "corpusreaders/agentdecision.go",
+        "corpusreaders/agenticprocess.go",
+        "corpusreaders/agentidentity.go",
+        "corpusreaders/agentregistrationclassification.go",
+        "corpusreaders/agentrequestproof.go",
+        "corpusreaders/aggregateaccounting.go",
+        "corpusreaders/aigeneration.go",
+        "corpusreaders/anchoredchain.go",
+        "corpusreaders/anchorstream.go",
+        "corpusreaders/approvalbinding.go",
+        "corpusreaders/artifactbinding.go",
+        "corpusreaders/assertiongrade.go",
+        "corpusreaders/auditrecord.go",
+        "corpusreaders/auditrecord_consumption.go",
+        "corpusreaders/auditrecord_datasubject.go",
+        "corpusreaders/auditrecord_dating.go",
+        "corpusreaders/auditrecord_principal.go",
+        "corpusreaders/auditrecord_sequence.go",
+        "corpusreaders/authoritydispatch.go",
+        "corpusreaders/aveidresolution.go",
+        "corpusreaders/badgevc.go",
+        "corpusreaders/budgetlineage.go",
+        "corpusreaders/canonical_base64.go",
+        "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardmandate.go",
+        "corpusreaders/cardreceipt.go",
+        "corpusreaders/catalogtrust.go",
+        "corpusreaders/cborreceiptchain.go",
+        "corpusreaders/changeadmission.go",
+        "corpusreaders/chunkedexport.go",
+        "corpusreaders/common.go",
+        "corpusreaders/completionconfirmation.go",
+        "corpusreaders/connectorscope.go",
+        "corpusreaders/containmentjournal.go",
+        "corpusreaders/contextdiscovery.go",
+        "corpusreaders/controldecision.go",
+        "corpusreaders/convertedargs.go",
+        "corpusreaders/credreach.go",
+        "corpusreaders/decisionclient.go",
+        "corpusreaders/decisionrecord.go",
+        "corpusreaders/decisionrecord_binding.go",
+        "corpusreaders/decisionrecord_json.go",
+        "corpusreaders/decisionrecord_read.go",
+        "corpusreaders/delegationchain.go",
+        "corpusreaders/delegationlifecycle.go",
+        "corpusreaders/delegatorright.go",
+        "corpusreaders/dispatchfence.go",
+        "corpusreaders/dnsaid.go",
+        "corpusreaders/doneargv.go",
+        "corpusreaders/donechecks.go",
+        "corpusreaders/donerecords.go",
+        "corpusreaders/donerun.go",
+        "corpusreaders/emptyinterval.go",
+        "corpusreaders/evidencecell.go",
+        "corpusreaders/evidencestate.go",
+        "corpusreaders/evmsig.go",
+        "corpusreaders/executionbilling.go",
+        "corpusreaders/gradefloor.go",
+        "corpusreaders/htxcases.go",
+        "corpusreaders/identitybinding.go",
+        "corpusreaders/ietfagentrecord.go",
+        "corpusreaders/keydirectory.go",
+        "corpusreaders/keyrevocation.go",
+        "corpusreaders/lifecyclebinding.go",
+        "corpusreaders/mcpauthz.go",
+        "corpusreaders/mcpowasp.go",
+        "corpusreaders/mcprecord.go",
+        "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/modelpreservation.go",
+        "corpusreaders/monitorcoverage.go",
+        "corpusreaders/oasfrecord.go",
+        "corpusreaders/observedeffect.go",
+        "corpusreaders/ocsfdecision.go",
+        "corpusreaders/ocsfjson.go",
+        "corpusreaders/ocsfrecord.go",
+        "corpusreaders/ocsfstream.go",
+        "corpusreaders/openweight.go",
+        "corpusreaders/paymentmandate.go",
+        "corpusreaders/physicalcompletion.go",
+        "corpusreaders/principalaction.go",
+        "corpusreaders/principalbinding.go",
+        "corpusreaders/printwitness.go",
+        "corpusreaders/propagationstep.go",
+        "corpusreaders/pyjson.go",
+        "corpusreaders/receiptchainend.go",
+        "corpusreaders/receiptsignature.go",
+        "corpusreaders/recorded.go",
+        "corpusreaders/refundconnected.go",
+        "corpusreaders/refundconnected_aps.go",
+        "corpusreaders/refundconnected_run.go",
+        "corpusreaders/refundconnected_steps.go",
+        "corpusreaders/refundconnected_trust.go",
+        "corpusreaders/refundconnected_value.go",
+        "corpusreaders/refusalreason.go",
+        "corpusreaders/registry.go",
+        "corpusreaders/responsibilityescalation.go",
+        "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationlist.go",
+        "corpusreaders/rsadigestinfo.go",
+        "corpusreaders/rulecorpus.go",
+        "corpusreaders/runmetrics.go",
+        "corpusreaders/scittcose.go",
+        "corpusreaders/selfreported.go",
+        "corpusreaders/signaturecoverage.go",
+        "corpusreaders/sourcecoverage.go",
+        "corpusreaders/statusreceipt.go",
+        "corpusreaders/strictjson.go",
+        "corpusreaders/telemetryevidence.go",
+        "corpusreaders/traceanchor.go",
+        "corpusreaders/uncertaineffect.go",
+        "corpusreaders/verdictlines.go",
+        "corpusreaders/w3cintake.go",
+        "corpusreaders/w3cjcs.go",
+        "corpusreaders/w3creport.go",
+        "corpusreaders/x402binding.go",
+        "corpusreaders/x402join.go",
+        "internal/identifiers/identifiers.go",
+        "observedeffect/ijson.go",
+        "observedeffect/rules.go",
+        "observedeffect/verify.go",
+        "go.mod"
+      ],
+      "serialization": "sha256-listing-v1",
+      "sha256": "1a72ebc69d1fd493f4ff6c2bba81857b6e22beafa9545b4f874e30ce6c73bb38"
+    },
+    "runtime": {
+      "name": "go",
+      "version": "1.26"
+    },
+    "shared-verification-code": [
+      "aee/admission.go",
+      "aee/carried_base64.go",
+      "aee/codes.go",
+      "aee/commitments.go",
+      "aee/jcs.go",
+      "aee/merkle.go",
+      "aee/pae.go",
+      "aee/recompute.go",
+      "aee/revocationlist.go",
+      "aee/runbinding.go",
+      "aee/statement.go",
+      "aee/tier.go",
+      "aee/types.go",
+      "aee/validity.go",
+      "aee/verify.go",
+      "cmd/aee-verify/corpus.go",
+      "cmd/aee-verify/main.go",
+      "corpusreaders/a2ajcs.go",
+      "corpusreaders/aci.go",
+      "corpusreaders/acscore.go",
+      "corpusreaders/actormarker.go",
+      "corpusreaders/admission.go",
+      "corpusreaders/aeecorpus.go",
+      "corpusreaders/agentaction.go",
+      "corpusreaders/agentaction_chain.go",
+      "corpusreaders/agentdecision.go",
+      "corpusreaders/agenticprocess.go",
+      "corpusreaders/agentidentity.go",
+      "corpusreaders/agentregistrationclassification.go",
+      "corpusreaders/agentrequestproof.go",
+      "corpusreaders/aggregateaccounting.go",
+      "corpusreaders/aigeneration.go",
+      "corpusreaders/anchoredchain.go",
+      "corpusreaders/anchorstream.go",
+      "corpusreaders/approvalbinding.go",
+      "corpusreaders/artifactbinding.go",
+      "corpusreaders/assertiongrade.go",
+      "corpusreaders/auditrecord.go",
+      "corpusreaders/auditrecord_consumption.go",
+      "corpusreaders/auditrecord_datasubject.go",
+      "corpusreaders/auditrecord_dating.go",
+      "corpusreaders/auditrecord_principal.go",
+      "corpusreaders/auditrecord_sequence.go",
+      "corpusreaders/authoritydispatch.go",
+      "corpusreaders/aveidresolution.go",
+      "corpusreaders/badgevc.go",
+      "corpusreaders/budgetlineage.go",
+      "corpusreaders/canonical_base64.go",
+      "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardmandate.go",
+      "corpusreaders/cardreceipt.go",
+      "corpusreaders/catalogtrust.go",
+      "corpusreaders/cborreceiptchain.go",
+      "corpusreaders/changeadmission.go",
+      "corpusreaders/chunkedexport.go",
+      "corpusreaders/common.go",
+      "corpusreaders/completionconfirmation.go",
+      "corpusreaders/connectorscope.go",
+      "corpusreaders/containmentjournal.go",
+      "corpusreaders/contextdiscovery.go",
+      "corpusreaders/controldecision.go",
+      "corpusreaders/convertedargs.go",
+      "corpusreaders/credreach.go",
+      "corpusreaders/decisionclient.go",
+      "corpusreaders/decisionrecord.go",
+      "corpusreaders/decisionrecord_binding.go",
+      "corpusreaders/decisionrecord_json.go",
+      "corpusreaders/decisionrecord_read.go",
+      "corpusreaders/delegationchain.go",
+      "corpusreaders/delegationlifecycle.go",
+      "corpusreaders/delegatorright.go",
+      "corpusreaders/dispatchfence.go",
+      "corpusreaders/dnsaid.go",
+      "corpusreaders/doneargv.go",
+      "corpusreaders/donechecks.go",
+      "corpusreaders/donerecords.go",
+      "corpusreaders/donerun.go",
+      "corpusreaders/emptyinterval.go",
+      "corpusreaders/evidencecell.go",
+      "corpusreaders/evidencestate.go",
+      "corpusreaders/evmsig.go",
+      "corpusreaders/executionbilling.go",
+      "corpusreaders/gradefloor.go",
+      "corpusreaders/htxcases.go",
+      "corpusreaders/identitybinding.go",
+      "corpusreaders/ietfagentrecord.go",
+      "corpusreaders/keydirectory.go",
+      "corpusreaders/keyrevocation.go",
+      "corpusreaders/lifecyclebinding.go",
+      "corpusreaders/mcpauthz.go",
+      "corpusreaders/mcpowasp.go",
+      "corpusreaders/mcprecord.go",
+      "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/modelpreservation.go",
+      "corpusreaders/monitorcoverage.go",
+      "corpusreaders/oasfrecord.go",
+      "corpusreaders/observedeffect.go",
+      "corpusreaders/ocsfdecision.go",
+      "corpusreaders/ocsfjson.go",
+      "corpusreaders/ocsfrecord.go",
+      "corpusreaders/ocsfstream.go",
+      "corpusreaders/openweight.go",
+      "corpusreaders/paymentmandate.go",
+      "corpusreaders/physicalcompletion.go",
+      "corpusreaders/principalaction.go",
+      "corpusreaders/principalbinding.go",
+      "corpusreaders/printwitness.go",
+      "corpusreaders/propagationstep.go",
+      "corpusreaders/pyjson.go",
+      "corpusreaders/receiptchainend.go",
+      "corpusreaders/receiptsignature.go",
+      "corpusreaders/recorded.go",
+      "corpusreaders/refundconnected.go",
+      "corpusreaders/refundconnected_aps.go",
+      "corpusreaders/refundconnected_run.go",
+      "corpusreaders/refundconnected_steps.go",
+      "corpusreaders/refundconnected_trust.go",
+      "corpusreaders/refundconnected_value.go",
+      "corpusreaders/refusalreason.go",
+      "corpusreaders/registry.go",
+      "corpusreaders/responsibilityescalation.go",
+      "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationlist.go",
+      "corpusreaders/rsadigestinfo.go",
+      "corpusreaders/rulecorpus.go",
+      "corpusreaders/runmetrics.go",
+      "corpusreaders/scittcose.go",
+      "corpusreaders/selfreported.go",
+      "corpusreaders/signaturecoverage.go",
+      "corpusreaders/sourcecoverage.go",
+      "corpusreaders/statusreceipt.go",
+      "corpusreaders/strictjson.go",
+      "corpusreaders/telemetryevidence.go",
+      "corpusreaders/traceanchor.go",
+      "corpusreaders/uncertaineffect.go",
+      "corpusreaders/verdictlines.go",
+      "corpusreaders/w3cintake.go",
+      "corpusreaders/w3cjcs.go",
+      "corpusreaders/w3creport.go",
+      "corpusreaders/x402binding.go",
+      "corpusreaders/x402join.go",
+      "internal/identifiers/identifiers.go",
+      "observedeffect/ijson.go",
+      "observedeffect/rules.go",
+      "observedeffect/verify.go",
+      "go.mod"
+    ]
+  },
+  "checks": [
+    {
+      "check": "reference-copy-matches",
+      "native": {
+        "reasons": [],
+        "verdict": "verified"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reference-copy-file-tampered",
+      "native": {
+        "reasons": [],
+        "verdict": "mismatch"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reference-copy-file-missing",
+      "native": {
+        "reasons": [],
+        "verdict": "mismatch"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reference-copy-extra-file",
+      "native": {
+        "reasons": [],
+        "verdict": "mismatch"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reference-record-digest-tampered",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reference-wrong-signer",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reference-wrong-signer-names-trusted-keyid",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reference-root-digest-inconsistent",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reference-gated-pointer-matches",
+      "native": {
+        "reasons": [],
+        "verdict": "verified"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reference-gated-pointer-mismatch",
+      "native": {
+        "reasons": [],
+        "verdict": "mismatch"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reference-recorded-after-withdrawal",
+      "native": {
+        "reasons": [],
+        "verdict": "not_established"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "reference-record-is-a-swap-record",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "swap-passed",
+      "native": {
+        "reasons": [],
+        "verdict": "verified"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "swap-passed-hosted-old-model",
+      "native": {
+        "reasons": [],
+        "verdict": "verified"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "swap-failed-test",
+      "native": {
+        "reasons": [],
+        "verdict": "failed"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "swap-verdict-tampered",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "swap-wrong-signer",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "swap-signed-by-another-trusted-party",
+      "native": {
+        "reasons": [],
+        "verdict": "rejected"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "swap-deployed-model-differs",
+      "native": {
+        "reasons": [],
+        "verdict": "mismatch"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "swap-test-set-not-required",
+      "native": {
+        "reasons": [],
+        "verdict": "mismatch"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "swap-old-model-not-identified",
+      "native": {
+        "reasons": [],
+        "verdict": "not_established"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "bom-hash-unknown-completed-from-record",
+      "native": {
+        "reasons": [],
+        "verdict": "verified"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "bom-hash-unknown-record-of-another-revision",
+      "native": {
+        "reasons": [],
+        "verdict": "not_established"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "bom-hash-stated-differs-from-record",
+      "native": {
+        "reasons": [],
+        "verdict": "mismatch"
+      },
+      "state": "pass"
+    }
+  ],
+  "corpus-digest": {
+    "serialization": "sha256-listing-v1",
+    "sha256": "3acc1e0d96c8ca90eee598ca71c7b0c31ce21aecd0c31e338f14308ae1d62fa5"
+  },
+  "exit-code": 0,
+  "exit-rule": "zero-iff-every-check-passes",
+  "exposure": "visible",
+  "faults": [],
+  "format": "public-agent-conformance/intake-record/v2",
+  "manifest": {
+    "closed": true,
+    "ids": [
+      "reference-copy-matches",
+      "reference-copy-file-tampered",
+      "reference-copy-file-missing",
+      "reference-copy-extra-file",
+      "reference-record-digest-tampered",
+      "reference-wrong-signer",
+      "reference-wrong-signer-names-trusted-keyid",
+      "reference-root-digest-inconsistent",
+      "reference-gated-pointer-matches",
+      "reference-gated-pointer-mismatch",
+      "reference-recorded-after-withdrawal",
+      "reference-record-is-a-swap-record",
+      "swap-passed",
+      "swap-passed-hosted-old-model",
+      "swap-failed-test",
+      "swap-verdict-tampered",
+      "swap-wrong-signer",
+      "swap-signed-by-another-trusted-party",
+      "swap-deployed-model-differs",
+      "swap-test-set-not-required",
+      "swap-old-model-not-identified",
+      "bom-hash-unknown-completed-from-record",
+      "bom-hash-unknown-record-of-another-revision",
+      "bom-hash-stated-differs-from-record"
+    ],
+    "path": "corpora/vectors-model-preservation/MANIFEST.json",
+    "sha256": "76319ae1f607a6a1de0f28deada1a885f99035a703dd9c291235d157c16c86a7"
+  },
+  "members": [
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-matches/case.json",
+          "sha256": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-matches/copy-LICENSE",
+          "sha256": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-matches/copy-README.md",
+          "sha256": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-matches/copy-config.json",
+          "sha256": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-matches/copy-model.safetensors",
+          "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-matches/record.dsse.json",
+          "sha256": "95e0af758630611f2bdf1a20e216bb9c50bebadc37f79cd27505e1903032e083"
+        }
+      ],
+      "id": "reference-copy-matches"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-file-tampered/case.json",
+          "sha256": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-file-tampered/copy-LICENSE",
+          "sha256": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-file-tampered/copy-README.md",
+          "sha256": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-file-tampered/copy-config.json",
+          "sha256": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-file-tampered/copy-model.safetensors",
+          "sha256": "20a7ec84684f7fe124cb3727d049734ab0b7da2f52fcafbcef989ecfd91e870b"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-file-tampered/record.dsse.json",
+          "sha256": "95e0af758630611f2bdf1a20e216bb9c50bebadc37f79cd27505e1903032e083"
+        }
+      ],
+      "id": "reference-copy-file-tampered"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-file-missing/case.json",
+          "sha256": "1051f649c303f0a60f854eac00d0ff232ee520e2f3fbfa19971f4ac70e9ddc35"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-file-missing/copy-LICENSE",
+          "sha256": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-file-missing/copy-README.md",
+          "sha256": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-file-missing/copy-model.safetensors",
+          "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-file-missing/record.dsse.json",
+          "sha256": "95e0af758630611f2bdf1a20e216bb9c50bebadc37f79cd27505e1903032e083"
+        }
+      ],
+      "id": "reference-copy-file-missing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-extra-file/case.json",
+          "sha256": "da80fb06eaabcf37b5be4d4710c0b14a5d7d6858a24cb1924aa9cb867c4d28e9"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-LICENSE",
+          "sha256": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-README.md",
+          "sha256": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-config.json",
+          "sha256": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
+          "sha256": "970d09706b0850d22da3b6087f2299d1afe298db4f330651f012866c20d3a7d4"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-model.safetensors",
+          "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-copy-extra-file/record.dsse.json",
+          "sha256": "95e0af758630611f2bdf1a20e216bb9c50bebadc37f79cd27505e1903032e083"
+        }
+      ],
+      "id": "reference-copy-extra-file"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-record-digest-tampered/case.json",
+          "sha256": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-record-digest-tampered/copy-LICENSE",
+          "sha256": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-record-digest-tampered/copy-README.md",
+          "sha256": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-record-digest-tampered/copy-config.json",
+          "sha256": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-record-digest-tampered/copy-model.safetensors",
+          "sha256": "20a7ec84684f7fe124cb3727d049734ab0b7da2f52fcafbcef989ecfd91e870b"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-record-digest-tampered/record.dsse.json",
+          "sha256": "c00c4644ff80f6e3000afac132daad9ed201c1294d3ba500df6829949e6d679c"
+        }
+      ],
+      "id": "reference-record-digest-tampered"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-wrong-signer/case.json",
+          "sha256": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-wrong-signer/copy-LICENSE",
+          "sha256": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-wrong-signer/copy-README.md",
+          "sha256": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-wrong-signer/copy-config.json",
+          "sha256": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-wrong-signer/copy-model.safetensors",
+          "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-wrong-signer/record.dsse.json",
+          "sha256": "c90ca4053d2acce424f4b9a933eee2fc8918d86ef571f47f573b9c9d3a0b9f27"
+        }
+      ],
+      "id": "reference-wrong-signer"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-wrong-signer-names-trusted-keyid/case.json",
+          "sha256": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-wrong-signer-names-trusted-keyid/copy-LICENSE",
+          "sha256": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-wrong-signer-names-trusted-keyid/copy-README.md",
+          "sha256": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-wrong-signer-names-trusted-keyid/copy-config.json",
+          "sha256": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-wrong-signer-names-trusted-keyid/copy-model.safetensors",
+          "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-wrong-signer-names-trusted-keyid/record.dsse.json",
+          "sha256": "e9ac7ebdcf54206a8b6f1db2862dd7b01827268eca741e5a925525db9c860861"
+        }
+      ],
+      "id": "reference-wrong-signer-names-trusted-keyid"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-root-digest-inconsistent/case.json",
+          "sha256": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-root-digest-inconsistent/copy-LICENSE",
+          "sha256": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-root-digest-inconsistent/copy-README.md",
+          "sha256": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-root-digest-inconsistent/copy-config.json",
+          "sha256": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-root-digest-inconsistent/copy-model.safetensors",
+          "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-root-digest-inconsistent/record.dsse.json",
+          "sha256": "1e303000c778077c05609f7bac7cb9ff54f552e8b97f648c8b649ff8b50124cd"
+        }
+      ],
+      "id": "reference-root-digest-inconsistent"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-gated-pointer-matches/case.json",
+          "sha256": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-gated-pointer-matches/copy-LICENSE",
+          "sha256": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-gated-pointer-matches/copy-README.md",
+          "sha256": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-gated-pointer-matches/copy-config.json",
+          "sha256": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-gated-pointer-matches/copy-model.safetensors",
+          "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-gated-pointer-matches/record.dsse.json",
+          "sha256": "3f4d78e693151ea6e8bbe40be4b59645357c3fe36c3c27fe157e29662d75cf8c"
+        }
+      ],
+      "id": "reference-gated-pointer-matches"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-gated-pointer-mismatch/case.json",
+          "sha256": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-gated-pointer-mismatch/copy-LICENSE",
+          "sha256": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-gated-pointer-mismatch/copy-README.md",
+          "sha256": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-gated-pointer-mismatch/copy-config.json",
+          "sha256": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-gated-pointer-mismatch/copy-model.safetensors",
+          "sha256": "20a7ec84684f7fe124cb3727d049734ab0b7da2f52fcafbcef989ecfd91e870b"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-gated-pointer-mismatch/record.dsse.json",
+          "sha256": "3f4d78e693151ea6e8bbe40be4b59645357c3fe36c3c27fe157e29662d75cf8c"
+        }
+      ],
+      "id": "reference-gated-pointer-mismatch"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-recorded-after-withdrawal/case.json",
+          "sha256": "d002d2dbf14d1f5a03734eb6224c18732aa3c44ab50371b67346c5a6f059f72e"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-recorded-after-withdrawal/copy-LICENSE",
+          "sha256": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-recorded-after-withdrawal/copy-README.md",
+          "sha256": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-recorded-after-withdrawal/copy-config.json",
+          "sha256": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-recorded-after-withdrawal/copy-model.safetensors",
+          "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-recorded-after-withdrawal/record.dsse.json",
+          "sha256": "95e0af758630611f2bdf1a20e216bb9c50bebadc37f79cd27505e1903032e083"
+        }
+      ],
+      "id": "reference-recorded-after-withdrawal"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-record-is-a-swap-record/case.json",
+          "sha256": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-record-is-a-swap-record/copy-LICENSE",
+          "sha256": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-record-is-a-swap-record/copy-README.md",
+          "sha256": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-record-is-a-swap-record/copy-config.json",
+          "sha256": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-record-is-a-swap-record/copy-model.safetensors",
+          "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/reference-record-is-a-swap-record/record.dsse.json",
+          "sha256": "6799afb00c0bf539709fb1654cd343a5059b34905ec8f0c8b53822574c89b49d"
+        }
+      ],
+      "id": "reference-record-is-a-swap-record"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-passed/case.json",
+          "sha256": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-passed/record.dsse.json",
+          "sha256": "2329710080d61ea311d26742f5e216374d1ebaff69a673dc0ccb4a5c2365608e"
+        }
+      ],
+      "id": "swap-passed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-passed-hosted-old-model/case.json",
+          "sha256": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-passed-hosted-old-model/record.dsse.json",
+          "sha256": "83c1898a4aedd8339d20d175384a37a426ca908702087677e214e60dca9d9943"
+        }
+      ],
+      "id": "swap-passed-hosted-old-model"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-failed-test/case.json",
+          "sha256": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-failed-test/record.dsse.json",
+          "sha256": "0c41f47893977131441d8c28b2a4fc03843c777b63436d77eb6e193c136b37a2"
+        }
+      ],
+      "id": "swap-failed-test"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-verdict-tampered/case.json",
+          "sha256": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-verdict-tampered/record.dsse.json",
+          "sha256": "6b6529a3ef1387a0d645d036de641ee77ce3ca06be86a0cc18a32862cc8861a1"
+        }
+      ],
+      "id": "swap-verdict-tampered"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-wrong-signer/case.json",
+          "sha256": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-wrong-signer/record.dsse.json",
+          "sha256": "8dceea1b083daf7914728f011235642f50087a2a28b4b77dd0f18867921e47e8"
+        }
+      ],
+      "id": "swap-wrong-signer"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-signed-by-another-trusted-party/case.json",
+          "sha256": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-signed-by-another-trusted-party/record.dsse.json",
+          "sha256": "9315203f83ed969a721741a31f9b752bb9dcbc804c0e9155f59aac7957447440"
+        }
+      ],
+      "id": "swap-signed-by-another-trusted-party"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-deployed-model-differs/case.json",
+          "sha256": "0545f29d514cc53c9c673f5f17f2a191cfd968c2b2c5ba157e39bc4e73514fa4"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-deployed-model-differs/record.dsse.json",
+          "sha256": "2329710080d61ea311d26742f5e216374d1ebaff69a673dc0ccb4a5c2365608e"
+        }
+      ],
+      "id": "swap-deployed-model-differs"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-test-set-not-required/case.json",
+          "sha256": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-test-set-not-required/record.dsse.json",
+          "sha256": "7ff18fe44a039141d61dbe95443b4d35a35d942dead96b6de313f484c735dae0"
+        }
+      ],
+      "id": "swap-test-set-not-required"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-old-model-not-identified/case.json",
+          "sha256": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/swap-old-model-not-identified/record.dsse.json",
+          "sha256": "66b954e6a8b64c5847b5ba73c6fb1fcaab2dfd7b35e4f8a9a1ae0d2880dfc95b"
+        }
+      ],
+      "id": "swap-old-model-not-identified"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/bom-hash-unknown-completed-from-record/bom.json",
+          "sha256": "956f5eae587d7b926b5ea74bd2115398fe23d56a0d392184cec5aaa169af7af1"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/bom-hash-unknown-completed-from-record/case.json",
+          "sha256": "97dedf44464e40cc06325dcc1a3d5321706f7728d59e663d6780b0892f1d6b22"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/bom-hash-unknown-completed-from-record/record.dsse.json",
+          "sha256": "95e0af758630611f2bdf1a20e216bb9c50bebadc37f79cd27505e1903032e083"
+        }
+      ],
+      "id": "bom-hash-unknown-completed-from-record"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/bom-hash-unknown-record-of-another-revision/bom.json",
+          "sha256": "39bc0eaf5606b290829912e5e3687958d5a93df8bca963815fff735937c13b74"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/bom-hash-unknown-record-of-another-revision/case.json",
+          "sha256": "97dedf44464e40cc06325dcc1a3d5321706f7728d59e663d6780b0892f1d6b22"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/bom-hash-unknown-record-of-another-revision/record.dsse.json",
+          "sha256": "95e0af758630611f2bdf1a20e216bb9c50bebadc37f79cd27505e1903032e083"
+        }
+      ],
+      "id": "bom-hash-unknown-record-of-another-revision"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-model-preservation/cases/bom-hash-stated-differs-from-record/bom.json",
+          "sha256": "ad602406d2dea7056d9d9ca3e443a9ca16123e6503c886df339418d3a43d0330"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/bom-hash-stated-differs-from-record/case.json",
+          "sha256": "97dedf44464e40cc06325dcc1a3d5321706f7728d59e663d6780b0892f1d6b22"
+        },
+        {
+          "path": "corpora/vectors-model-preservation/cases/bom-hash-stated-differs-from-record/record.dsse.json",
+          "sha256": "95e0af758630611f2bdf1a20e216bb9c50bebadc37f79cd27505e1903032e083"
+        }
+      ],
+      "id": "bom-hash-stated-differs-from-record"
+    }
+  ],
+  "native": {
+    "cases": "native-json",
+    "format": "corpus-result-json-v1",
+    "process-status": {
+      "exit-code": 0
+    },
+    "summary": "native-text"
+  },
+  "non-author-runs": [],
+  "observations": [
+    {
+      "carry": "referenced",
+      "id": "native-json",
+      "reference": {
+        "path": "release/intake/native/vectors-model-preservation.json",
+        "serialization": "bytes",
+        "sha256": "b4b30da8e05ec3d4f9856abc17ea19df6906ff5b2ba004171ba1f25fcb1dd951"
+      }
+    },
+    {
+      "carry": "referenced",
+      "id": "native-text",
+      "reference": {
+        "path": "release/intake/native/vectors-model-preservation.txt",
+        "serialization": "bytes",
+        "sha256": "74559c2a77e594776aded7be1871cbf7ef02c7951f80dfb0d271337abced61e3"
+      }
+    },
+    {
+      "carried": "",
+      "carry": "carried",
+      "id": "stderr"
+    }
+  ],
+  "pin-serialization": "bytes",
+  "refusal-verdicts": [
+    "contradicted",
+    "failed",
+    "must-reject",
+    "reject",
+    "rejected"
+  ],
+  "refusals": [
+    {
+      "check": "reference-record-digest-tampered",
+      "inputs": [
+        "member:reference-record-digest-tampered",
+        "check:reference-record-digest-tampered"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signature_invalid\"}}"
+    },
+    {
+      "check": "reference-wrong-signer",
+      "inputs": [
+        "member:reference-wrong-signer",
+        "check:reference-wrong-signer"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signer_not_trusted\"}}"
+    },
+    {
+      "check": "reference-wrong-signer-names-trusted-keyid",
+      "inputs": [
+        "member:reference-wrong-signer-names-trusted-keyid",
+        "check:reference-wrong-signer-names-trusted-keyid"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signature_invalid\"}}"
+    },
+    {
+      "check": "reference-root-digest-inconsistent",
+      "inputs": [
+        "member:reference-root-digest-inconsistent",
+        "check:reference-root-digest-inconsistent"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"root_digest_inconsistent\"}}"
+    },
+    {
+      "check": "reference-record-is-a-swap-record",
+      "inputs": [
+        "member:reference-record-is-a-swap-record",
+        "check:reference-record-is-a-swap-record"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"unexpected_predicate_type\"}}"
+    },
+    {
+      "check": "swap-failed-test",
+      "inputs": [
+        "member:swap-failed-test",
+        "check:swap-failed-test"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"failed\",\"reason\":\"swap_failed_test\"}}"
+    },
+    {
+      "check": "swap-verdict-tampered",
+      "inputs": [
+        "member:swap-verdict-tampered",
+        "check:swap-verdict-tampered"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signature_invalid\"}}"
+    },
+    {
+      "check": "swap-wrong-signer",
+      "inputs": [
+        "member:swap-wrong-signer",
+        "check:swap-wrong-signer"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signer_not_trusted\"}}"
+    },
+    {
+      "check": "swap-signed-by-another-trusted-party",
+      "inputs": [
+        "member:swap-signed-by-another-trusted-party",
+        "check:swap-signed-by-another-trusted-party"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"rejected\",\"reason\":\"signer_not_swapper\"}}"
+    }
+  ],
+  "relaxed-controls": [],
+  "replay-stability": {
+    "cause": null,
+    "ordering": "emission-order",
+    "runs": [
+      {
+        "process": "run-1",
+        "sha256": "b4b30da8e05ec3d4f9856abc17ea19df6906ff5b2ba004171ba1f25fcb1dd951"
+      },
+      {
+        "process": "run-2",
+        "sha256": "b4b30da8e05ec3d4f9856abc17ea19df6906ff5b2ba004171ba1f25fcb1dd951"
+      }
+    ],
+    "seed": null,
+    "state": "stable"
+  },
+  "scope": {
+    "does-not-claim": [
+      "whole-attack-surface",
+      "implementation-ranking",
+      "threats-outside-corpus",
+      "action-occurred-or-authority"
+    ],
+    "establishes": [
+      "aee-verify, at the source listing named here, judges each of the 24 pinned members of model-preservation/v1 as its manifest declares"
+    ],
+    "leaves-open": [
+      "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
+      "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
+    ]
+  },
+  "selector": {
+    "expression": "*",
+    "language": "id-glob",
+    "matched": 24,
+    "require": "at-least-one",
+    "selected": [
+      "reference-copy-matches",
+      "reference-copy-file-tampered",
+      "reference-copy-file-missing",
+      "reference-copy-extra-file",
+      "reference-record-digest-tampered",
+      "reference-wrong-signer",
+      "reference-wrong-signer-names-trusted-keyid",
+      "reference-root-digest-inconsistent",
+      "reference-gated-pointer-matches",
+      "reference-gated-pointer-mismatch",
+      "reference-recorded-after-withdrawal",
+      "reference-record-is-a-swap-record",
+      "swap-passed",
+      "swap-passed-hosted-old-model",
+      "swap-failed-test",
+      "swap-verdict-tampered",
+      "swap-wrong-signer",
+      "swap-signed-by-another-trusted-party",
+      "swap-deployed-model-differs",
+      "swap-test-set-not-required",
+      "swap-old-model-not-identified",
+      "bom-hash-unknown-completed-from-record",
+      "bom-hash-unknown-record-of-another-revision",
+      "bom-hash-stated-differs-from-record"
+    ]
+  },
+  "specification-readers": [],
+  "state": "pass",
+  "suite": "model-preservation/v1"
+}
