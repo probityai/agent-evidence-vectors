@@ -466,6 +466,10 @@ exclude = [
 "docs/proposals/ai-generation-v01-findings.md" = "agent_evidence_vectors/corpora/docs/proposals/ai-generation-v01-findings.md"
 # A source document a directory reader checks recorded criteria against.
 "docs/INTEROP-EVIDENCE.md" = "agent_evidence_vectors/corpora/docs/INTEROP-EVIDENCE.md"
+# A fixture the model-preservation manifest pins by digest: the held copy of the
+# reference-copy-extra-file case carries a Python loader file. The wheel leaves out every
+# corpus .py file, so this one is carried by name and the installed directory route finds it.
+"corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py" = "agent_evidence_vectors/corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py"
 # A source document a directory reader checks recorded criteria against.
 "docs/mcp-response-phase.md" = "agent_evidence_vectors/corpora/docs/mcp-response-phase.md"
 # The RFC 8785 byte cases an SDK's CI reads after `pip install
@@ -513,6 +517,7 @@ only-include = [
     "spec/self-reported-record/v1.md",
     "docs/proposals/ai-generation-v01-findings.md",
     "docs/INTEROP-EVIDENCE.md",
+    "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
     "docs/mcp-response-phase.md",
     "corpora/jcs-byte-vectors/cases.json",
     "corpora/jcs-byte-vectors/README.md",
