@@ -83,11 +83,9 @@ func TestReadRegularRefusesEveryEntrySwappedBetweenLstatAndRead(t *testing.T) {
 			}
 		},
 		"a different regular file renamed over it": func(t *testing.T, dir, victim string) {
-			other := filepath.Join(dir, "other.tmp")
-			if err := os.WriteFile(other, []byte("SIBLING-BYTES"), 0o600); err != nil {
-				t.Fatal(err)
-			}
-			if err := os.Rename(other, victim); err != nil {
+			// other.tmp was created before the victim was removed, so it cannot reuse
+			// the victim's inode number, which a file made after the removal could.
+			if err := os.Rename(filepath.Join(dir, "other.tmp"), victim); err != nil {
 				t.Fatal(err)
 			}
 		},
@@ -97,6 +95,7 @@ func TestReadRegularRefusesEveryEntrySwappedBetweenLstatAndRead(t *testing.T) {
 			dir := t.TempDir()
 			write(t, dir, "victim.json", []byte("ORIGINAL"))
 			write(t, dir, "sibling.json", []byte("SIBLING-BYTES"))
+			write(t, dir, "other.tmp", []byte("SIBLING-BYTES"))
 			root := openTree(t, dir)
 			ran := false
 			restore := SetAfterLstat(func(rel string) {
