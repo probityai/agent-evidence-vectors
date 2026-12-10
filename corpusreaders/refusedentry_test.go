@@ -17,13 +17,14 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/probityai/agent-evidence-vectors/internal/treecopy"
 )
 
 // reOp is one change to a case file. Op is set (Value at Path), copy (the value at
@@ -260,22 +261,7 @@ func reRechain(t *testing.T, record any, receipt any) {
 
 func reCopyTree(t *testing.T, from, to string) {
 	t.Helper()
-	err := filepath.WalkDir(from, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, _ := filepath.Rel(from, path)
-		target := filepath.Join(to, rel)
-		if d.IsDir() {
-			return os.MkdirAll(target, 0o750)
-		}
-		body, err := os.ReadFile(path) // #nosec G304 -- the test's own corpus
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(target, body, 0o600)
-	})
-	if err != nil {
+	if err := treecopy.Copy(from, to); err != nil {
 		t.Fatal(err)
 	}
 }
