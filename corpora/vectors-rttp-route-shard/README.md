@@ -51,7 +51,7 @@ hashes it as given (`noncanonical_authority_derived`) or trims it first and hash
 fails, and a client that refuses an authority inside that form fails
 (`canonical_authority_refused`). Draft -03 adds a rule that a label begins with a letter or
 digit, which the reader does not apply. `corpusreaders/testdata/route-shard-authorities.json`
-lists 36 authorities (the empty label, two and four labels, `?`, `#`, `%`, a leading or inner
+lists the authorities (the empty label, two and four labels, `?`, `#`, `%`, a leading or inner
 space, a tab, a newline, NUL and Unicode look-alikes) that both readers decide the same way.
 Whether a trailing dot is in or out of section 4.1 has not been asked of the author; the
 corpus reads the ABNF, where the root label cannot be empty.
