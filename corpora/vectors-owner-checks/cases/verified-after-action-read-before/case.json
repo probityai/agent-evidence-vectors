@@ -1,0 +1,22 @@
+{
+  "assessment": {
+    "at": "2026-09-15T12:00:00Z",
+    "expected": {
+      "github": {
+        "host": "github.com",
+        "id": 48213907,
+        "login": "owner-handle"
+      }
+    },
+    "required": [
+      "github"
+    ],
+    "subject": {
+      "issuer": "https://agents.example.net",
+      "subject": "agent-7f3a"
+    }
+  },
+  "ownerBlock": "owner-block.json",
+  "ownerBlockSha256": "5dd400029c18418093cfe495d08ea4321b22ffd0b08e531cae9a90847f06b6b0",
+  "schema_version": "owner-checks-case/v1"
+}

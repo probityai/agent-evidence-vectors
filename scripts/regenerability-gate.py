@@ -107,6 +107,9 @@ GENERATORS = (
     # whose signatures nobody recomputed. It builds its own manifest and index
     # in the same run and has no ordering relationship with anything else.
     "corpora/vectors-self-reported-record/gen_vectors.py",
+    # The owner-checks corpus. Each case pins its block's digest, so a hand-edited
+    # block is one whose pin nobody recomputed. It builds its own manifest.
+    "corpora/vectors-owner-checks/gen_vectors.py",
     # The agent-decision corpus. Every member is signed, and most carry a hash
     # over disclosed argument bytes, so a hand-placed member is one whose hash and
     # signature nobody recomputed. It builds its own manifest and index.
@@ -555,6 +558,8 @@ OWNED = (
     ("corpora/vectors-self-reported-record/statements", "v*.json"),
     ("corpora/vectors-self-reported-record", "MANIFEST.json"),
     ("corpora/vectors-self-reported-record", "INDEX.md"),
+    ("corpora/vectors-owner-checks", "MANIFEST.json"),
+    ("corpora/vectors-owner-checks/cases", "**/*.json"),
     ("corpora/vectors-agent-decision/statements", "v*.json"),
     ("corpora/vectors-agent-decision/arguments", "v*.json"),
     ("corpora/vectors-agent-decision", "MANIFEST.json"),
