@@ -202,6 +202,7 @@ only-include = [
     "corpora/vectors-mcp-owasp",
     "corpora/vectors-mcp-record-contract",
     "corpora/vectors-mcp-response-phase",
+    "corpora/vectors-model-preservation",
     "corpora/vectors-monitor-coverage",
     "corpora/vectors-oasf-record",
     "corpora/vectors-observed-effect",
@@ -309,6 +310,7 @@ exclude = [
     "corpora/vectors-mcp-owasp/**/*.py",
     "corpora/vectors-mcp-record-contract/**/*.py",
     "corpora/vectors-mcp-response-phase/**/*.py",
+    "corpora/vectors-model-preservation/**/*.py",
     "corpora/vectors-monitor-coverage/**/*.py",
     "corpora/vectors-oasf-record/**/*.py",
     "corpora/vectors-observed-effect/**/*.py",
@@ -415,6 +417,7 @@ exclude = [
 "corpora/vectors-mcp-owasp" = "agent_evidence_vectors/corpora/vectors-mcp-owasp"
 "corpora/vectors-mcp-record-contract" = "agent_evidence_vectors/corpora/vectors-mcp-record-contract"
 "corpora/vectors-mcp-response-phase" = "agent_evidence_vectors/corpora/vectors-mcp-response-phase"
+"corpora/vectors-model-preservation" = "agent_evidence_vectors/corpora/vectors-model-preservation"
 "corpora/vectors-monitor-coverage" = "agent_evidence_vectors/corpora/vectors-monitor-coverage"
 "corpora/vectors-oasf-record" = "agent_evidence_vectors/corpora/vectors-oasf-record"
 "corpora/vectors-observed-effect" = "agent_evidence_vectors/corpora/vectors-observed-effect"
@@ -469,6 +472,10 @@ exclude = [
 "docs/proposals/ai-generation-v01-findings.md" = "agent_evidence_vectors/corpora/docs/proposals/ai-generation-v01-findings.md"
 # A source document a directory reader checks recorded criteria against.
 "docs/INTEROP-EVIDENCE.md" = "agent_evidence_vectors/corpora/docs/INTEROP-EVIDENCE.md"
+# A fixture the model-preservation manifest pins by digest: the held copy of the
+# reference-copy-extra-file case carries a Python loader file. The wheel leaves out every
+# corpus .py file, so this one is carried by name and the installed directory route finds it.
+"corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py" = "agent_evidence_vectors/corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py"
 # A source document a directory reader checks recorded criteria against.
 "docs/mcp-response-phase.md" = "agent_evidence_vectors/corpora/docs/mcp-response-phase.md"
 # The RFC 8785 byte cases an SDK's CI reads after `pip install
@@ -516,6 +523,7 @@ only-include = [
     "spec/self-reported-record/v1.md",
     "docs/proposals/ai-generation-v01-findings.md",
     "docs/INTEROP-EVIDENCE.md",
+    "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
     "docs/mcp-response-phase.md",
     "corpora/jcs-byte-vectors/cases.json",
     "corpora/jcs-byte-vectors/README.md",
@@ -596,6 +604,7 @@ only-include = [
     "corpora/vectors-mcp-owasp",
     "corpora/vectors-mcp-record-contract",
     "corpora/vectors-mcp-response-phase",
+    "corpora/vectors-model-preservation",
     "corpora/vectors-monitor-coverage",
     "corpora/vectors-oasf-record",
     "corpora/vectors-observed-effect",
@@ -821,6 +830,9 @@ extend-exclude = [
   # spend ledger the execution-billing-finality mutants are spliced into. An
   # edit would break the pin, so it is not ours to lint.
   "corpora/vectors-execution-billing-finality/tests/p04/exposure_ledger.py",
+  # Fixture bytes pinned by the model-preservation manifest: a reference copy that
+  # carries an extra file. Reformatting it would change its digest.
+  "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
   "scripts/workspace.py",
   "scripts/build_predicate_pages.py",
   "scripts/build_vocabulary_pages.py",

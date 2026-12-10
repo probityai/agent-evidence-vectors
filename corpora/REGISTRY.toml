@@ -61,6 +61,11 @@ wheel = "corpora/docs/INTEROP-EVIDENCE.md"
 purpose = "A source document a directory reader checks recorded criteria against."
 
 [[data]]
+src = "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py"
+wheel = "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py"
+purpose = "A fixture the model-preservation manifest pins by digest: the held copy of the\nreference-copy-extra-file case carries a Python loader file. The wheel leaves out every\ncorpus .py file, so this one is carried by name and the installed directory route finds it."
+
+[[data]]
 src = "docs/mcp-response-phase.md"
 wheel = "corpora/docs/mcp-response-phase.md"
 purpose = "A source document a directory reader checks recorded criteria against."
@@ -935,6 +940,18 @@ record_class = "policy"
 domains = ["agent-protocols", "effects"]
 standards = ["mcp"]
 shapes = ["coverage-gap", "ordering"]
+
+[[corpus]]
+id = "vectors-model-preservation"
+path = "corpora/vectors-model-preservation"
+wheel = true
+sdist = true
+title = "Model preservation records"
+summary = "A verifier must check a held model copy file by file against a reference record signed before the model went, and accept a swap record only from the swapper with the required test set, keeping a failed swap on record."
+record_class = "record"
+domains = ["model-governance", "provenance"]
+standards = ["in-toto"]
+shapes = ["tampering", "forged-signature", "coverage-gap"]
 
 [[corpus]]
 id = "vectors-monitor-coverage"
