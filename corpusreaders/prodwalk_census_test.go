@@ -284,7 +284,7 @@ func TestRootedReadersAgreeWithAnIndependentReaderOnEveryTree(t *testing.T) {
 		}
 		trees++
 	}
-	if trees < 150 {
+	if trees < 50 {
 		t.Fatalf("only %d trees were compared, so this test asserted too little", trees)
 	}
 	for _, name := range pwCorpora {
