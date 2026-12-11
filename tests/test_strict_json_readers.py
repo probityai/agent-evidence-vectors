@@ -34,14 +34,61 @@ from agent_evidence_vectors import strictjson
 # ``{"id", "path", "files", "expected"}`` entries. The other readers are covered below by
 # their own entry point.
 CASE_READERS = (
-    "agenticprocess", "aggregateaccounting", "anchoredchain", "approvalbinding",
-    "authoritydispatch", "badgevc", "changeadmission", "chunkedexport",
-    "completionconfirmation", "connectorscope", "containmentjournal", "convertedargs",
-    "credreach", "decisionclient", "delegatorright", "dispatchfence", "evidencecell",
+    "agenticprocess",
+    "aggregateaccounting",
+    "anchoredchain",
+    "approvalbinding",
+    "authoritydispatch",
+    "badgevc",
+    "changeadmission",
+    "chunkedexport",
+    "completionconfirmation",
+    "connectorscope",
+    "containmentjournal",
+    "convertedargs",
+    "credreach",
+    "decisionclient",
+    "delegatorright",
+    "dispatchfence",
+    "evidencecell",
     "evidencestate",
-    "gradefloor", "identitybinding", "monitorcoverage", "openweight", "paymentmandate",
-    "propagationstep", "receiptchainend", "refusalreason", "signaturecoverage",
-    "actormarker", "statusreceipt", "traceanchor", "uncertaineffect",
+    "gradefloor",
+    "identitybinding",
+    "monitorcoverage",
+    "openweight",
+    "paymentmandate",
+    "propagationstep",
+    "receiptchainend",
+    "refusalreason",
+    "signaturecoverage",
+    "actormarker",
+    "statusreceipt",
+    "traceanchor",
+    "uncertaineffect",
+    "agentrequestproof",
+    "assertiongrade",
+    "authorityepoch",
+    "budgetlineage",
+    "capabilityrequirement",
+    "cardmandate",
+    "cborreceiptchain",
+    "delegationchain",
+    "emptyinterval",
+    "executionbilling",
+    "htxcases",
+    "keydirectory",
+    "keyrevocation",
+    "lifecyclebinding",
+    "oasfrecord",
+    "physicalcompletion",
+    "principalaction",
+    "principalbinding",
+    "printwitness",
+    "responsibilityescalation",
+    "revocationfence",
+    "rsadigestinfo",
+    "telemetryevidence",
+    "x402join",
 )
 ACCEPTING = {"accepted", "allow", "verified", "supported", "anchored", "conformant", "exempt"}
 HOSTILE = ("repeated-member", "non-finite-member", "first-number-nan")
@@ -93,10 +140,10 @@ def _hostile(text: str, kind: str) -> str | None:
         return f"{text[:brace]}{_first_key(text)}: null, {text[brace:]}"
     if kind == "non-finite-member":
         return f'{text[:brace]}"strictJsonProbe": NaN, {text[brace:]}'
-    number = re.search(r'(?<=[:\[,])\s*-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=\s*[,}\]])', text)
+    number = re.search(r"(?<=[:\[,])\s*-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=\s*[,}\]])", text)
     if number is None:
         return None
-    return f"{text[: number.start()]} NaN{text[number.end():]}"
+    return f"{text[: number.start()]} NaN{text[number.end() :]}"
 
 
 def _judged(module: ModuleType, path: Path) -> str:
@@ -137,8 +184,17 @@ def test_a_case_reader_accepts_no_lenient_spelling(name: str, kind: str, tmp_pat
 
 @pytest.mark.parametrize(
     "text",
-    ['{"a": NaN}', '{"a": Infinity}', '{"a": -Infinity}', '{"a": 1e999}', '[-1e999]',
-     '{"a": 1, "a": 2}', '{"a": {"b": 1, "b": 1}}', '[{"x": [], "x": []}]', '{"a": 1} x'],
+    [
+        '{"a": NaN}',
+        '{"a": Infinity}',
+        '{"a": -Infinity}',
+        '{"a": 1e999}',
+        "[-1e999]",
+        '{"a": 1, "a": 2}',
+        '{"a": {"b": 1, "b": 1}}',
+        '[{"x": [], "x": []}]',
+        '{"a": 1} x',
+    ],
 )
 def test_strictjson_refuses_what_json_lets_through(text: str) -> None:
     with pytest.raises(strictjson.NotStrictJson):
@@ -198,9 +254,13 @@ OWN_PROFILE = {
 
 
 def _is_json_parse(node: ast.AST) -> bool:
-    return (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-            and isinstance(node.func.value, ast.Name) and node.func.value.id == "json"
-            and node.func.attr in ("load", "loads"))
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "json"
+        and node.func.attr in ("load", "loads")
+    )
 
 
 def _lenient_calls(source: Path) -> list[str]:
