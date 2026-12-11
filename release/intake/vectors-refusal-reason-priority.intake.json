@@ -1,12 +1,12 @@
 {
   "aggregate": {
     "counts": {
-      "ambiguous": 3,
-      "conformant": 15,
-      "nonconformant": 15
+      "ambiguous": 1,
+      "conformant": 21,
+      "nonconformant": 24
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 33
+    "total": 46
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -18,7 +18,7 @@
     "routine": "corpus_digest in corpora/vectors-refusal-reason-priority/gen_vectors.py",
     "routine-file": "corpora/vectors-refusal-reason-priority/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "372fe137c3ce46096ffa0f8d1348d907219189900669a5badee4578e0040ad65",
+    "sha256": "9061634d5bca138640e14b85b4f137d2ad1894ac7e498e3eb38c366205c658d1",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -30,7 +30,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "be37f407e3dc20a4f3232da1f7d464e7ab4e38a39ff00c33fbf0ab99d4f3143b"
+          "sha256": "0363001d255d87f431a09090d876089303e35d6d1dda35aa589a5084e65e2eaf"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -39,21 +39,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "be37f407e3dc20a4f3232da1f7d464e7ab4e38a39ff00c33fbf0ab99d4f3143b"
+          "sha256": "0363001d255d87f431a09090d876089303e35d6d1dda35aa589a5084e65e2eaf"
         },
         "swapped-in": "f610ef2c36f10b10f14704fc237bc6269c844eeb353eca7d5d5dc3b37e17f1a6",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-refusal-reason-priority/README.md",
       "serialization": "bytes",
-      "sha256": "03626523501724bd350e69434b4dbef63a309aad1d5b9b07cd0348ec52115be8"
+      "sha256": "54cb8a44984549f7d74a921d05587dbb03e4e2ac546733b58f2bf774df939533"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "be37f407e3dc20a4f3232da1f7d464e7ab4e38a39ff00c33fbf0ab99d4f3143b"
+          "sha256": "0363001d255d87f431a09090d876089303e35d6d1dda35aa589a5084e65e2eaf"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -62,7 +62,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "be37f407e3dc20a4f3232da1f7d464e7ab4e38a39ff00c33fbf0ab99d4f3143b"
+          "sha256": "0363001d255d87f431a09090d876089303e35d6d1dda35aa589a5084e65e2eaf"
         },
         "swapped-in": "e0cd9389320215a84cd32158d1c824f09d2cb0971c46a15d802efc1dad723307",
         "test": "swap-and-re-pin"
@@ -76,7 +76,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "be37f407e3dc20a4f3232da1f7d464e7ab4e38a39ff00c33fbf0ab99d4f3143b"
+          "sha256": "0363001d255d87f431a09090d876089303e35d6d1dda35aa589a5084e65e2eaf"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -85,21 +85,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "be37f407e3dc20a4f3232da1f7d464e7ab4e38a39ff00c33fbf0ab99d4f3143b"
+          "sha256": "0363001d255d87f431a09090d876089303e35d6d1dda35aa589a5084e65e2eaf"
         },
         "swapped-in": "2cfb8f729a61418ba7ff020e5c01dae3d7d766fe2b18ddb026178e105e000d97",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-refusal-reason-priority/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "dc6a45f3a20668a7688f19295c1f766af5cec7d6584c912ac6573f7b62e28f1d"
+      "sha256": "3647533593d24750055098ef21b8b478414e8aabd380d335117866f18b0bbe30"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "be37f407e3dc20a4f3232da1f7d464e7ab4e38a39ff00c33fbf0ab99d4f3143b"
+          "sha256": "0363001d255d87f431a09090d876089303e35d6d1dda35aa589a5084e65e2eaf"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -108,14 +108,14 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "be37f407e3dc20a4f3232da1f7d464e7ab4e38a39ff00c33fbf0ab99d4f3143b"
+          "sha256": "0363001d255d87f431a09090d876089303e35d6d1dda35aa589a5084e65e2eaf"
         },
         "swapped-in": "3e4c6dfde3b498ac542054779d3c2800ac29fdd2080be2654778627086f9292e",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-refusal-reason-priority/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "f3709597568a10a1d149b89d43d5f994e483758ba2f9a51e76f79ced55d69d50"
+      "sha256": "2202cf07c25a87146442b6a80d9cc3e5b52d73f87c8333ae3f7aaa7439e44991"
     }
   ],
   "boundary": {
@@ -130,7 +130,7 @@
     "root": "corpora/vectors-refusal-reason-priority"
   },
   "byte-identity": {
-    "pins": 33,
+    "pins": 46,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -205,9 +205,11 @@
         "corpusreaders/auditrecord_principal.go",
         "corpusreaders/auditrecord_sequence.go",
         "corpusreaders/authoritydispatch.go",
+        "corpusreaders/authorityepoch.go",
         "corpusreaders/aveidresolution.go",
         "corpusreaders/badgevc.go",
         "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
         "corpusreaders/cardmandate.go",
@@ -283,6 +285,7 @@
         "corpusreaders/registry.go",
         "corpusreaders/responsibilityescalation.go",
         "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationfence.go",
         "corpusreaders/revocationlist.go",
         "corpusreaders/rsadigestinfo.go",
         "corpusreaders/rulecorpus.go",
@@ -309,7 +312,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "1a72ebc69d1fd493f4ff6c2bba81857b6e22beafa9545b4f874e30ce6c73bb38"
+      "sha256": "42e0a732e8b9383b9c8c05b456bffc8b7a0410718260e6346b7eba3d6a5b73ae"
     },
     "runtime": {
       "name": "go",
@@ -360,9 +363,11 @@
       "corpusreaders/auditrecord_principal.go",
       "corpusreaders/auditrecord_sequence.go",
       "corpusreaders/authoritydispatch.go",
+      "corpusreaders/authorityepoch.go",
       "corpusreaders/aveidresolution.go",
       "corpusreaders/badgevc.go",
       "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
       "corpusreaders/cardmandate.go",
@@ -438,6 +443,7 @@
       "corpusreaders/registry.go",
       "corpusreaders/responsibilityescalation.go",
       "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationfence.go",
       "corpusreaders/revocationlist.go",
       "corpusreaders/rsadigestinfo.go",
       "corpusreaders/rulecorpus.go",
@@ -674,18 +680,18 @@
       "state": "pass"
     },
     {
-      "check": "open-inclusive-declared-expired-at-instant",
+      "check": "nonconformant-inclusive-declared-expired-at-instant",
       "native": {
         "reasons": [],
-        "verdict": "ambiguous"
+        "verdict": "nonconformant"
       },
       "state": "pass"
     },
     {
-      "check": "open-exclusive-declared-permit-at-instant",
+      "check": "nonconformant-exclusive-declared-permit-at-instant",
       "native": {
         "reasons": [],
-        "verdict": "ambiguous"
+        "verdict": "nonconformant"
       },
       "state": "pass"
     },
@@ -714,6 +720,110 @@
       "state": "pass"
     },
     {
+      "check": "conformant-live-unreachable-refused",
+      "native": {
+        "reasons": [],
+        "verdict": "conformant"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "nonconformant-live-unreachable-cache-admitted",
+      "native": {
+        "reasons": [],
+        "verdict": "nonconformant"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "conformant-cached-current-policy-refused",
+      "native": {
+        "reasons": [],
+        "verdict": "conformant"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "nonconformant-cached-current-policy-admitted",
+      "native": {
+        "reasons": [],
+        "verdict": "nonconformant"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "conformant-cached-lease-fresh-policy-admitted",
+      "native": {
+        "reasons": [],
+        "verdict": "conformant"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "conformant-cached-lease-fresh-policy-refused",
+      "native": {
+        "reasons": [],
+        "verdict": "conformant"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "nonconformant-cached-undeclared-policy-admitted",
+      "native": {
+        "reasons": [],
+        "verdict": "nonconformant"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "conformant-cached-expired-refused",
+      "native": {
+        "reasons": [],
+        "verdict": "conformant"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "nonconformant-cached-expired-keeps-observation",
+      "native": {
+        "reasons": [],
+        "verdict": "nonconformant"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "conformant-expired-answer-read-as-expired",
+      "native": {
+        "reasons": [],
+        "verdict": "conformant"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "nonconformant-expired-answer-keeps-observation",
+      "native": {
+        "reasons": [],
+        "verdict": "nonconformant"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "nonconformant-expired-answer-replayed-as-fresh",
+      "native": {
+        "reasons": [],
+        "verdict": "nonconformant"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "nonconformant-expired-answer-inside-grace-period",
+      "native": {
+        "reasons": [],
+        "verdict": "nonconformant"
+      },
+      "state": "pass"
+    },
+    {
       "check": "nonconformant-contract-id-missing",
       "native": {
         "reasons": [],
@@ -732,7 +842,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "eeb0bb8891a9e0c35e1b44eace31e27f0c122a1a6263e616e2567e0170489c1d"
+    "sha256": "1d5eb5fe7973a293b9fa3913a8d33502feec5677d1dbf863e7dfefbb0452de37"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -768,16 +878,29 @@
       "nonconformant-sixth-value",
       "conformant-inclusive-permit-at-instant",
       "conformant-exclusive-expired-at-instant",
-      "open-inclusive-declared-expired-at-instant",
-      "open-exclusive-declared-permit-at-instant",
+      "nonconformant-inclusive-declared-expired-at-instant",
+      "nonconformant-exclusive-declared-permit-at-instant",
       "open-boundary-undeclared",
       "nonconformant-undeclared-answer-outside-both-readings",
       "conformant-frame-accepted-reliance-refused",
+      "conformant-live-unreachable-refused",
+      "nonconformant-live-unreachable-cache-admitted",
+      "conformant-cached-current-policy-refused",
+      "nonconformant-cached-current-policy-admitted",
+      "conformant-cached-lease-fresh-policy-admitted",
+      "conformant-cached-lease-fresh-policy-refused",
+      "nonconformant-cached-undeclared-policy-admitted",
+      "conformant-cached-expired-refused",
+      "nonconformant-cached-expired-keeps-observation",
+      "conformant-expired-answer-read-as-expired",
+      "nonconformant-expired-answer-keeps-observation",
+      "nonconformant-expired-answer-replayed-as-fresh",
+      "nonconformant-expired-answer-inside-grace-period",
       "nonconformant-contract-id-missing",
       "nonconformant-contract-id-unknown"
     ],
     "path": "corpora/vectors-refusal-reason-priority/MANIFEST.json",
-    "sha256": "60094df7a342a15000bc7f4e5e25bfaf54bfd94141bd02fe26687a8c94466549"
+    "sha256": "2797c5f161d13909ab0d8a1798e7c33bf5e48e23609152ce8e7a462433b402f7"
   },
   "members": [
     {
@@ -1017,20 +1140,20 @@
     {
       "files": [
         {
-          "path": "corpora/vectors-refusal-reason-priority/cases/open-inclusive-declared-expired-at-instant/record.json",
-          "sha256": "e11d2fb9a31039ebca797bf94ef765751b5376640a2c544ff5a6167bf5d3faa0"
+          "path": "corpora/vectors-refusal-reason-priority/cases/nonconformant-inclusive-declared-expired-at-instant/record.json",
+          "sha256": "4f1f3bf342c700f7e3f2bd6099da5bac3f770d2371498252a97e96237666f250"
         }
       ],
-      "id": "open-inclusive-declared-expired-at-instant"
+      "id": "nonconformant-inclusive-declared-expired-at-instant"
     },
     {
       "files": [
         {
-          "path": "corpora/vectors-refusal-reason-priority/cases/open-exclusive-declared-permit-at-instant/record.json",
-          "sha256": "c731b1137aac3c2be7572d551e6b30ea88c4fb000e3caafa27e822656960e5dc"
+          "path": "corpora/vectors-refusal-reason-priority/cases/nonconformant-exclusive-declared-permit-at-instant/record.json",
+          "sha256": "9ab7a081532e572280f6b00676119fb5e52c425f02ef50ee011d1a6350350bfe"
         }
       ],
-      "id": "open-exclusive-declared-permit-at-instant"
+      "id": "nonconformant-exclusive-declared-permit-at-instant"
     },
     {
       "files": [
@@ -1058,6 +1181,123 @@
         }
       ],
       "id": "conformant-frame-accepted-reliance-refused"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/conformant-live-unreachable-refused/record.json",
+          "sha256": "28d9ef1dbe2f0ab3826894367741f89769594764c52e789f7df62761a9b61bb5"
+        }
+      ],
+      "id": "conformant-live-unreachable-refused"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/nonconformant-live-unreachable-cache-admitted/record.json",
+          "sha256": "f20a3defc2b1dbbfd8b2672f93cd7ad6579c510b8d26c9c9003562e032622438"
+        }
+      ],
+      "id": "nonconformant-live-unreachable-cache-admitted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/conformant-cached-current-policy-refused/record.json",
+          "sha256": "7fa7e55da96abe9158a813baa8eda1a6e6ebf9c2305fd68751059b6ba644e6b5"
+        }
+      ],
+      "id": "conformant-cached-current-policy-refused"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/nonconformant-cached-current-policy-admitted/record.json",
+          "sha256": "1d71a32a80814b221c605805c61b3f48d3bb3146289b29746fc266752e5061ab"
+        }
+      ],
+      "id": "nonconformant-cached-current-policy-admitted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/conformant-cached-lease-fresh-policy-admitted/record.json",
+          "sha256": "dfc6b612ada55ec5a3617e596a5656fd86235e362e2dfd4f274dae69f51fa4db"
+        }
+      ],
+      "id": "conformant-cached-lease-fresh-policy-admitted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/conformant-cached-lease-fresh-policy-refused/record.json",
+          "sha256": "dfd57a238ea39770a37471dc2b6275cd5c63f52ec586ad880b6c0e94db4c9d29"
+        }
+      ],
+      "id": "conformant-cached-lease-fresh-policy-refused"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/nonconformant-cached-undeclared-policy-admitted/record.json",
+          "sha256": "8aa179889c1df58cc9da7b55ee1fa50323398b518ce2136e43e0ae2100853eb2"
+        }
+      ],
+      "id": "nonconformant-cached-undeclared-policy-admitted"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/conformant-cached-expired-refused/record.json",
+          "sha256": "d52dc8816c71857217d4c1345b32401d7841a78a09734d9d248276ed84edbb5e"
+        }
+      ],
+      "id": "conformant-cached-expired-refused"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/nonconformant-cached-expired-keeps-observation/record.json",
+          "sha256": "0cb13d1a9ffec4b9a38e7984d65c418ea0c9ca0c8c85494e50c0e43cec20f37f"
+        }
+      ],
+      "id": "nonconformant-cached-expired-keeps-observation"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/conformant-expired-answer-read-as-expired/record.json",
+          "sha256": "9456e65cb1f25eb2c82ecaf5870383bc6c0a0b73a01f93e3bd12b6f7d8a1373e"
+        }
+      ],
+      "id": "conformant-expired-answer-read-as-expired"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/nonconformant-expired-answer-keeps-observation/record.json",
+          "sha256": "fbe5ba09ed3923eaf5b55d64f4ad139fa38faba35a81a425ec72f8f96eff8a9f"
+        }
+      ],
+      "id": "nonconformant-expired-answer-keeps-observation"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/nonconformant-expired-answer-replayed-as-fresh/record.json",
+          "sha256": "a9bf294716f1c044322223295c18e91696444a44b8c86f4766106938b747017f"
+        }
+      ],
+      "id": "nonconformant-expired-answer-replayed-as-fresh"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-refusal-reason-priority/cases/nonconformant-expired-answer-inside-grace-period/record.json",
+          "sha256": "365a3a539460f4a6712ae27dc7de94e3b7ef4e480c709158e5e9e9e0b5d875d4"
+        }
+      ],
+      "id": "nonconformant-expired-answer-inside-grace-period"
     },
     {
       "files": [
@@ -1094,7 +1334,7 @@
       "reference": {
         "path": "release/intake/native/vectors-refusal-reason-priority.json",
         "serialization": "bytes",
-        "sha256": "be37f407e3dc20a4f3232da1f7d464e7ab4e38a39ff00c33fbf0ab99d4f3143b"
+        "sha256": "0363001d255d87f431a09090d876089303e35d6d1dda35aa589a5084e65e2eaf"
       }
     },
     {
@@ -1103,7 +1343,7 @@
       "reference": {
         "path": "release/intake/native/vectors-refusal-reason-priority.txt",
         "serialization": "bytes",
-        "sha256": "ee6050bf68be8a6c0aa694eaa0641ac3237a903c858b849e1c973fe4d07552b4"
+        "sha256": "b6beb226066c82dcaac708a3c8fa08e25fc2d6fa27d42ad3f83c6d4f7c4ff8f7"
       }
     },
     {
@@ -1128,11 +1368,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "be37f407e3dc20a4f3232da1f7d464e7ab4e38a39ff00c33fbf0ab99d4f3143b"
+        "sha256": "0363001d255d87f431a09090d876089303e35d6d1dda35aa589a5084e65e2eaf"
       },
       {
         "process": "run-2",
-        "sha256": "be37f407e3dc20a4f3232da1f7d464e7ab4e38a39ff00c33fbf0ab99d4f3143b"
+        "sha256": "0363001d255d87f431a09090d876089303e35d6d1dda35aa589a5084e65e2eaf"
       }
     ],
     "seed": null,
@@ -1146,7 +1386,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 33 pinned members of refusal-reason-priority/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 46 pinned members of refusal-reason-priority/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -1157,7 +1397,7 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 33,
+    "matched": 46,
     "require": "at-least-one",
     "selected": [
       "conformant-mismatch-over-expiry",
@@ -1186,11 +1426,24 @@
       "nonconformant-sixth-value",
       "conformant-inclusive-permit-at-instant",
       "conformant-exclusive-expired-at-instant",
-      "open-inclusive-declared-expired-at-instant",
-      "open-exclusive-declared-permit-at-instant",
+      "nonconformant-inclusive-declared-expired-at-instant",
+      "nonconformant-exclusive-declared-permit-at-instant",
       "open-boundary-undeclared",
       "nonconformant-undeclared-answer-outside-both-readings",
       "conformant-frame-accepted-reliance-refused",
+      "conformant-live-unreachable-refused",
+      "nonconformant-live-unreachable-cache-admitted",
+      "conformant-cached-current-policy-refused",
+      "nonconformant-cached-current-policy-admitted",
+      "conformant-cached-lease-fresh-policy-admitted",
+      "conformant-cached-lease-fresh-policy-refused",
+      "nonconformant-cached-undeclared-policy-admitted",
+      "conformant-cached-expired-refused",
+      "nonconformant-cached-expired-keeps-observation",
+      "conformant-expired-answer-read-as-expired",
+      "nonconformant-expired-answer-keeps-observation",
+      "nonconformant-expired-answer-replayed-as-fresh",
+      "nonconformant-expired-answer-inside-grace-period",
       "nonconformant-contract-id-missing",
       "nonconformant-contract-id-unknown"
     ]

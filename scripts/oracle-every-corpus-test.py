@@ -50,6 +50,8 @@ RUNS_A_VERIFIER = (
     "vectors-empty-interval-statement",
     "vectors-key-revocation-list",
     "vectors-model-preservation",
+    "vectors-revocation-fence",
+    "vectors-authority-epoch-fence",
     "vectors-approval-binding",
     "vectors-delegator-right",
     "vectors-oasf-record",
