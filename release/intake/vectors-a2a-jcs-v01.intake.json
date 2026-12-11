@@ -296,6 +296,7 @@
         "corpusreaders/decisionrecord_binding.go",
         "corpusreaders/decisionrecord_json.go",
         "corpusreaders/decisionrecord_read.go",
+        "corpusreaders/definitiondigest.go",
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
@@ -382,7 +383,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "bb4e298f9ca9e72c2a78d3326da22112f7f94d4924a96e7d66c9b1d3397d5343"
+      "sha256": "d1524f9d3a0360c2d953fee2096819b32f654aa9227a04044a7e7d845b45dadc"
     },
     "runtime": {
       "name": "go",
@@ -459,6 +460,7 @@
       "corpusreaders/decisionrecord_binding.go",
       "corpusreaders/decisionrecord_json.go",
       "corpusreaders/decisionrecord_read.go",
+      "corpusreaders/definitiondigest.go",
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
