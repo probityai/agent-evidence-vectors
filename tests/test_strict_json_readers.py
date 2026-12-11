@@ -41,7 +41,7 @@ CASE_READERS = (
     "evidencestate",
     "gradefloor", "identitybinding", "monitorcoverage", "openweight", "paymentmandate",
     "propagationstep", "receiptchainend", "refusalreason", "signaturecoverage",
-    "actormarker", "statusreceipt", "traceanchor", "uncertaineffect",
+    "actormarker", "statusreceipt", "traceanchor", "uncertaineffect", "verificationfee",
 )
 ACCEPTING = {"accepted", "allow", "verified", "supported", "anchored", "conformant", "exempt"}
 HOSTILE = ("repeated-member", "non-finite-member", "first-number-nan")
@@ -191,6 +191,10 @@ OWN_PROFILE = {
     # corpus mutation check skips the malformed-record refusal, to show that refusal is
     # load-bearing and the strict loader ahead of it is what refuses the spelling.
     ("packaging/agent_evidence_vectors/paymentmandate.py", "verify"),
+    # The verification-fee reader's mutant read: verify calls it only when the corpus mutation
+    # check skips record_malformed, to show that refusal is load-bearing. The strict read
+    # ahead of it (_strict) refuses every spelling this parse lets through.
+    ("packaging/agent_evidence_vectors/verificationfee.py", "_lenient"),
     # A forcing check: it reads each case with the plain json module on purpose, to show the
     # case is credited by a reader without the strict loader and refused by the strict one.
     ("corpora/vectors-agent-registration-classification/check_vectors.py", "lenient"),
