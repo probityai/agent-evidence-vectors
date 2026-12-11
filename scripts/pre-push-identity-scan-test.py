@@ -71,6 +71,7 @@ import tempfile
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from unittest import mock
 
 # The scanner only imports `views`, `GUARD_SPANS` and `GUARD_MATERIAL` from
 # `_decoding`; `_descend` and `Budget` are reached here directly, for the
