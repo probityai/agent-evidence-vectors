@@ -7419,7 +7419,7 @@
         "gate1": "-",
         "recompute": "-",
         "tier": "-",
-        "self-check": "PASS"
+        "self-check": "-"
       },
       "observed": {
         "verdict": "invalid",
@@ -7462,7 +7462,7 @@
         "gate1": "-",
         "recompute": "-",
         "tier": "-",
-        "self-check": "PASS"
+        "self-check": "-"
       },
       "observed": {
         "verdict": "invalid",
@@ -7505,7 +7505,7 @@
         "gate1": "-",
         "recompute": "-",
         "tier": "-",
-        "self-check": "PASS"
+        "self-check": "-"
       },
       "observed": {
         "verdict": "invalid",
@@ -12422,11 +12422,11 @@
   "verifierResult": {
     "schema": "agent-evidence-vectors/verifier-result/v1",
     "package": "agent-evidence-vectors",
-    "version": "0.38.0",
+    "version": "0.41.0",
     "versionSource": "checkout",
     "corpus": "adversarial-execution-evidence-conformance",
     "corpusDigest": "bf3e5befd71640757ff1b3f0af63507364b823b5e3f9059678f72f64a46e11c1",
-    "corpusRevision": "f16b126fd38cbae4faa1143e1e211d3410e77a93",
+    "corpusRevision": "13e6fb358f7e16edb5a3f6f1e2bf9f34346db5aa",
     "corpusRevisionKind": "git-commit"
   }
 }
