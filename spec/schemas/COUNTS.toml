@@ -58,4 +58,9 @@ expect = { samples = 9, positive = 4, negative = 5, mutants = 64, mutants_reject
 [[schema]]
 schema = "spec/schemas/verdict-line-v1.schema.json"
 samples = ["spec/schemas/samples/verdict-line-v1/*.json"]
-expect = { samples = 7, positive = 3, negative = 4, mutants = 58, mutants_rejected = 54 }
+expect = { samples = 9, positive = 3, negative = 6, mutants = 56, mutants_rejected = 55 }
+
+[[schema]]
+schema = "spec/schemas/verdict-line-v2.schema.json"
+samples = ["spec/schemas/samples/verdict-line-v2/*.json"]
+expect = { samples = 10, positive = 3, negative = 7, mutants = 66, mutants_rejected = 64 }

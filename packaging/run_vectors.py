@@ -6111,12 +6111,13 @@ def corpus_verdict_lines(path: str, verifier: tuple[str, str]) -> list[dict[str,
     policy, the column anyone can reproduce; the verdict and, on an accepted
     statement, the result token are the manifest's normative surface, and the
     first detected code is the reason. The approval-binding and uncertain-effect
-    corpora are answered by their packaged readers. A suite this rail has no
+    corpora are answered by their packaged readers; the x402 payment binding corpus
+    by its reader, in verdict-line/v2 lines that state both findings. A suite this rail has no
     reader for is answered not-applicable for each member, never skipped.
     """
     from pathlib import Path
 
-    from agent_evidence_vectors import verdictlines
+    from agent_evidence_vectors import verdictlines, x402binding
 
     corpus = verdictlines.load_corpus(path)
     with open(os.path.join(path, "MANIFEST.json"), encoding="utf-8") as handle:
@@ -6137,6 +6138,9 @@ def corpus_verdict_lines(path: str, verifier: tuple[str, str]) -> list[dict[str,
                     lines.append(line(corpus, vid, "accept", None, verifier, outcome.result))
                 else:
                     lines.append(line(corpus, vid, "reject", outcome.codes[0], verifier))
+            elif corpus.suite == x402binding.SUITE:
+                answer = x402binding.verify(Path(path) / entry["path"] / "case.json")
+                lines.append(line(corpus, vid, "answered", None, verifier, findings=answer))
             elif corpus.suite in readers:
                 answer = readers[corpus.suite].verify(Path(path) / entry["path"] / "record.json")
                 verdict = "accept" if answer["decision"] == "allow" else "reject"
