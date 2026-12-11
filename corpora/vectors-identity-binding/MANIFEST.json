@@ -1,8 +1,9 @@
 {
-  "corpusDigest": "d67ecaaf4632db112588099c454a960098877654e89c793cd72faed116732be8",
+  "corpusDigest": "110cad9d8ea93413a5e6b670818079afbdcca8a2b9e31be2a1dc00f63e579441",
   "counts": {
-    "rejected": 15,
-    "verified": 4
+    "not_established": 5,
+    "rejected": 30,
+    "verified": 10
   },
   "didWbaSource": {
     "commit": "c6a467b4e690137d237d8068f2c60b48955dbaf6",
@@ -12,6 +13,17 @@
   "suite": "agent-did-identity-binding/v1",
   "vectors": [
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "web",
       "edit": "control: did:web subject, signed by a key its document authorises",
       "expected": {
@@ -28,6 +40,17 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "wba",
       "edit": "control: did:wba path DID, signed by the binding key its e1_ segment names",
       "expected": {
@@ -44,6 +67,17 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "web",
       "edit": "control: signed in March and proven to exist in April by a key rotated out in June; the key held from signing through proof",
       "expected": {
@@ -60,6 +94,17 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "failed",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "web",
       "edit": "signed by a key the document lists only under capabilityInvocation",
       "expected": {
@@ -76,6 +121,17 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "failed",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "web",
       "edit": "signed by a key the subject's document does not carry, under a keyid it invented",
       "expected": {
@@ -92,10 +148,21 @@
       "signatureVerifies": false
     },
     {
+      "checks": {
+        "binding_fingerprint": "not_checked",
+        "did_syntax": "verified",
+        "history_observed": "not_checked",
+        "key_authorized": "not_checked",
+        "key_held": "not_checked",
+        "resolution": "unavailable",
+        "signature": "not_checked",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "wba",
-      "edit": "no DID document is supplied for the subject",
+      "edit": "no DID document is supplied for the subject, so the binding cannot be checked either way",
       "expected": {
-        "decision": "rejected",
+        "decision": "not_established",
         "reason": "did_unresolvable"
       },
       "files": {
@@ -107,6 +174,17 @@
       "signatureVerifies": false
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "failed",
+        "key_held": "failed",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "web",
       "edit": "signed in July by a key the June version of the document no longer carries",
       "expected": {
@@ -123,6 +201,17 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "failed",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "wba",
       "edit": "signed in July by the binding key of a did:wba DID deactivated in June, with successorDid naming the DID of the new key",
       "expected": {
@@ -139,6 +228,17 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "failed",
+        "signing_time": "verified"
+      },
       "didMethod": "web",
       "edit": "Alice's key signs a record whose subject is Bob; both documents resolve",
       "expected": {
@@ -156,6 +256,17 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "not_checked",
+        "did_syntax": "failed",
+        "history_observed": "not_checked",
+        "key_authorized": "not_checked",
+        "key_held": "not_checked",
+        "resolution": "unavailable",
+        "signature": "not_checked",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "wba",
       "edit": "the subject uses slashes where the did:wba syntax requires colons",
       "expected": {
@@ -171,6 +282,17 @@
       "signatureVerifies": false
     },
     {
+      "checks": {
+        "binding_fingerprint": "failed",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "wba",
       "edit": "a document served under Alice's path DID lists another key, which signed",
       "expected": {
@@ -187,6 +309,17 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "web",
       "edit": "the record's statement was changed after signing",
       "expected": {
@@ -203,6 +336,17 @@
       "signatureVerifies": false
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "failed",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "web",
       "edit": "says it was signed in March, but first proven to exist in July, after the June version dropped the key: indistinguishable from a signature backdated by its holder",
       "expected": {
@@ -219,6 +363,17 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "failed",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "wba",
       "edit": "signed in March, but first proven to exist in July, after the DID was deactivated in June",
       "expected": {
@@ -235,10 +390,21 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "not_checked",
+        "key_authorized": "verified",
+        "key_held": "not_checked",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "unavailable"
+      },
       "didMethod": "web",
-      "edit": "the verifier states no time at which it can prove the record existed, so only the signer's word dates it",
+      "edit": "the verifier states no time at which it can prove the record existed, so only the signer's word dates it and the key cannot be shown to have held",
       "expected": {
-        "decision": "rejected",
+        "decision": "not_established",
         "reason": "signing_time_unproven"
       },
       "files": {
@@ -251,10 +417,21 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "unavailable",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "web",
       "edit": "the domain passed to another registrant in June and the former holder, who kept the key, signed in July; the history the verifier holds was last observed in January, so it cannot show the key still held when the record was proven",
       "expected": {
-        "decision": "rejected",
+        "decision": "not_established",
         "reason": "history_unobserved"
       },
       "files": {
@@ -267,10 +444,21 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "unavailable",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "web",
-      "edit": "the fixture does not say when its resolver last read the document; an unstated observation is a refusal, never a clean pass",
+      "edit": "the fixture does not say when its resolver last read the document; an unstated observation is never a clean pass",
       "expected": {
-        "decision": "rejected",
+        "decision": "not_established",
         "reason": "history_unobserved"
       },
       "files": {
@@ -283,6 +471,17 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "web",
       "edit": "control: the history was observed at the moment the record was proven to exist",
       "expected": {
@@ -299,11 +498,49 @@
       "signatureVerifies": true
     },
     {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
       "didMethod": "web",
-      "edit": "says it was signed in July, but was proven to exist in March",
+      "edit": "control: proven at the very instant it says it was signed; a signing time equal to the proven time is not after it",
+      "expected": {
+        "decision": "verified",
+        "reason": "subject_bound"
+      },
+      "files": {
+        "case.json": "237a77317c442f661913707cc7f4009d093e89accd26207dddb45af5e317d35c",
+        "did-alice.json": "b082928fae83b9734ddaa282fe8394b889e564e56922198a7da94aacb2ced337",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-proven-at-signing",
+      "path": "cases/web-proven-at-signing",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "failed"
+      },
+      "didMethod": "web",
+      "edit": "says it was signed in July, but was proven to exist in March: the signer's date is refuted",
       "expected": {
         "decision": "rejected",
-        "reason": "signing_time_unproven"
+        "reason": "signed_after_proven"
       },
       "files": {
         "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
@@ -313,7 +550,681 @@
       "id": "web-forward-dated",
       "path": "cases/web-forward-dated",
       "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "not_checked",
+        "did_syntax": "verified",
+        "history_observed": "not_checked",
+        "key_authorized": "not_checked",
+        "key_held": "not_checked",
+        "resolution": "unavailable",
+        "signature": "not_checked",
+        "signer_is_subject": "failed",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "a key of another DID, whose document is not supplied, signs a record about Bob",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signer_not_subject"
+      },
+      "files": {
+        "case.json": "e0c38c78170c1be2fb93cfcabd6d2348d8655d729017209fd20723659e860160",
+        "did-bob.json": "bea9ca5504c1cdc695d35eabf45de718e1550faf000294e22b232d18f8e71a84",
+        "envelope.json": "30a8d66ee708f13212909902b923b400934772a358c6b039da3bf2a6575764da"
+      },
+      "id": "unresolvable-signer-not-subject",
+      "path": "cases/unresolvable-signer-not-subject",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "not_checked",
+        "did_syntax": "verified",
+        "history_observed": "not_checked",
+        "key_authorized": "not_checked",
+        "key_held": "not_checked",
+        "resolution": "unavailable",
+        "signature": "not_checked",
+        "signer_is_subject": "verified",
+        "signing_time": "failed"
+      },
+      "didMethod": "wba",
+      "edit": "no DID document is supplied, and the record says it was signed in July but was proven to exist in March",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signed_after_proven"
+      },
+      "files": {
+        "case.json": "3413b36ab92c8ffdb1efe615380145256438ddeac60aeb7fb08cc94e69f7d3ee",
+        "envelope.json": "b4d105f8851a95530d7e77be5f1e6a87a7cdd410e0a3c259289667d1c6dbf1b0"
+      },
+      "id": "unresolvable-signed-after-proven",
+      "path": "cases/unresolvable-signed-after-proven",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "unavailable",
+        "key_authorized": "failed",
+        "key_held": "failed",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "the fixture does not say when it was observed, but the history it does hold already shows the key rotated out in June, before the July signature",
+      "expected": {
+        "decision": "rejected",
+        "reason": "key_rotated_out"
+      },
+      "files": {
+        "case.json": "2856550e0726102b26d93c1c3ec836bcf1fdd7ad4edfaac50c1cdb4ca921e8c2",
+        "did-alice.json": "138d263eb75a1a8203aa024d592e2309e85207465d6235d7c12d0d25dbc8514b",
+        "envelope.json": "64ac8c874900a6e0c825fc0c7193d7f038939abb531c8589eb40cd64433aaba3"
+      },
+      "id": "unobserved-key-rotated-out",
+      "path": "cases/unobserved-key-rotated-out",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "not_checked",
+        "key_authorized": "failed",
+        "key_held": "not_checked",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "unavailable"
+      },
+      "didMethod": "web",
+      "edit": "no proven time is stated, and the signing key is one the document lists only under capabilityInvocation",
+      "expected": {
+        "decision": "rejected",
+        "reason": "key_not_authorized"
+      },
+      "files": {
+        "case.json": "385d0d5eaf4ea0f023f82abbf9048d767c97fcc2c013f87bb2de8e6f364adab3",
+        "did-alice.json": "b082928fae83b9734ddaa282fe8394b889e564e56922198a7da94aacb2ced337",
+        "envelope.json": "a855c7c59695f50d1d6b358a6945dd89699b718ae97f658cd42ca70d25ba2c93"
+      },
+      "id": "unproven-time-key-not-authorized",
+      "path": "cases/unproven-time-key-not-authorized",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "unavailable",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "the history was last observed before the record was proven, and the statement was changed after signing",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "9c78bd825c5b9d276aa9472a98f8e4d1f2a4008d7fb021f774b2b92b9203be02",
+        "envelope.json": "02073615284bd3029da448b5921e7ae4e2229165d98ef2971f7f77f2f42e8057"
+      },
+      "id": "unobserved-payload-altered",
+      "path": "cases/unobserved-payload-altered",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "control: proven in March; a June version keeps key-1 authorised with no key material, which is after the proof and never read",
+      "expected": {
+        "decision": "verified",
+        "reason": "subject_bound"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "2af7c610cb7b478eccfd7a92231071aecd3b9376b3f3b770713a752902d33f43",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-removed-after-proof",
+      "path": "cases/web-key-removed-after-proof",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "control: proven in March; a June version gives key-1 key material that does not decode, after the proof",
+      "expected": {
+        "decision": "verified",
+        "reason": "subject_bound"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "560900fc9a2022fd3f5547c1aa16043e26711c71efe7a71d737f5225e8fd1ac4",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-malformed-after-proof",
+      "path": "cases/web-key-malformed-after-proof",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "control: proven in March; a June version gives key-1 another valid key, after the proof",
+      "expected": {
+        "decision": "verified",
+        "reason": "subject_bound"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "b09cdcd4a0227969e52b237ac163bc07e8926501822b2b43571e9caea029b5a1",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-replaced-after-proof",
+      "path": "cases/web-key-replaced-after-proof",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "a February version keeps key-1 authorised with no key material; the January key is never read in its place",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "ef19605076fa8a509adb7c0c50dcad0f00346784c31fc69ceeac93ea61a9b363",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-removed-before-signing",
+      "path": "cases/web-key-removed-before-signing",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "failed",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "signed in March and first proven in June; an April version gives key-1 another key, so the key did not hold from signing through the proof, and the key keyid names when the record was proven did not sign it",
+      "expected": {
+        "decision": "rejected",
+        "reason": "key_rotated_out"
+      },
+      "files": {
+        "case.json": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e",
+        "did-alice.json": "6318492b1b1ef5d1bc5ed6e3f8d2f2f1ca2be62a45f388d4ea8c55db7dcf2962",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-replaced-before-proof",
+      "path": "cases/web-key-replaced-before-proof",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "failed",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "web-key-replaced-before-proof with its versions listed newest first; the versions are ordered by when they took effect, never by their place in the list",
+      "expected": {
+        "decision": "rejected",
+        "reason": "key_rotated_out"
+      },
+      "files": {
+        "case.json": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e",
+        "did-alice.json": "b997365aff82a0061a8782857778b0d4ad8d71201daf26e528c50625882ddca5",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-history-newest-first",
+      "path": "cases/web-key-history-newest-first",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "web-key-removed-before-signing with its versions listed newest first; the February version is still the one in effect",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "2f458d6fcaf46094d28fd0fe387c2f0b08f15db2b2b085d81c82c520ed543be3",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-removed-history-newest-first",
+      "path": "cases/web-key-removed-history-newest-first",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "failed",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "signed with the key key-1 was given in April, but dated March, when key-1 was another key: the signature verifies and the signing date is provably false",
+      "expected": {
+        "decision": "rejected",
+        "reason": "key_rotated_out"
+      },
+      "files": {
+        "case.json": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e",
+        "did-alice.json": "6318492b1b1ef5d1bc5ed6e3f8d2f2f1ca2be62a45f388d4ea8c55db7dcf2962",
+        "envelope.json": "d23935ef3147a1e9cb89052ca1617b88caa9db7d3d171d0b84b47522622210c4"
+      },
+      "id": "web-key-replaced-signed-with-new-backdated",
+      "path": "cases/web-key-replaced-signed-with-new-backdated",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "control: signed in May with the key key-1 was given in April, and proven in June",
+      "expected": {
+        "decision": "verified",
+        "reason": "subject_bound"
+      },
+      "files": {
+        "case.json": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e",
+        "did-alice.json": "6318492b1b1ef5d1bc5ed6e3f8d2f2f1ca2be62a45f388d4ea8c55db7dcf2962",
+        "envelope.json": "ad4cb17a3111085801f2cae6d5ec70e5f52ec984a217756dc2131c99bf3f1a00"
+      },
+      "id": "web-key-replaced-signed-with-new-after",
+      "path": "cases/web-key-replaced-signed-with-new-after",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "failed",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "key-1 is given another key at the very instant the record is proven: a version taking effect at provenAt is in the span the key must hold through",
+      "expected": {
+        "decision": "rejected",
+        "reason": "key_rotated_out"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "69f0b97f8cd78295cec78f879fd4fd5a777cea932f71d5919b710de8524c887c",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-replaced-at-proof",
+      "path": "cases/web-key-replaced-at-proof",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "control: an April version writes the same key-1 as a Multikey instead of a JWK; key material is compared as decoded bytes, so nothing changed",
+      "expected": {
+        "decision": "verified",
+        "reason": "subject_bound"
+      },
+      "files": {
+        "case.json": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e",
+        "did-alice.json": "55672448593523094c7a36ad18e23d5c46b8375b4e8f009024a666f779af416f",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-reencoded-before-proof",
+      "path": "cases/web-key-reencoded-before-proof",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "not_checked",
+        "key_authorized": "verified",
+        "key_held": "not_checked",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "unavailable"
+      },
+      "didMethod": "web",
+      "edit": "no proven time is stated, and the record is signed with the January key that an April version replaced",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "385d0d5eaf4ea0f023f82abbf9048d767c97fcc2c013f87bb2de8e6f364adab3",
+        "did-alice.json": "6318492b1b1ef5d1bc5ed6e3f8d2f2f1ca2be62a45f388d4ea8c55db7dcf2962",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "unproven-time-key-replaced-since",
+      "path": "cases/unproven-time-key-replaced-since",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "not_checked",
+        "key_authorized": "verified",
+        "key_held": "not_checked",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "unavailable"
+      },
+      "didMethod": "web",
+      "edit": "no proven time is stated; the record is signed with the April key and dated March, and without a proof time the span the key held through has no end",
+      "expected": {
+        "decision": "not_established",
+        "reason": "signing_time_unproven"
+      },
+      "files": {
+        "case.json": "385d0d5eaf4ea0f023f82abbf9048d767c97fcc2c013f87bb2de8e6f364adab3",
+        "did-alice.json": "6318492b1b1ef5d1bc5ed6e3f8d2f2f1ca2be62a45f388d4ea8c55db7dcf2962",
+        "envelope.json": "d23935ef3147a1e9cb89052ca1617b88caa9db7d3d171d0b84b47522622210c4"
+      },
+      "id": "unproven-time-signed-with-later-key",
+      "path": "cases/unproven-time-signed-with-later-key",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "key-1 is the identity point, under which a signature made with no key verifies; a key of small order names no key",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "7dac2ce7794dbe59c40412ab899fe0e7379a4e1984cb57dd8c576d1b3b424c42",
+        "envelope.json": "bf8283aed689c651639ec20f86b2caa2242d5f0ebeef4eacaf4038b996bc1ff9"
+      },
+      "id": "web-key-identity-point",
+      "path": "cases/web-key-identity-point",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "key-1 is the identity point written with y = 1 + p, a non-canonical encoding one Ed25519 library accepts and another refuses",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "15aa7c964f0d45af27da27f782ee58a608d118ff5a77d5eb1e7be12646a6eeb6",
+        "envelope.json": "bf8283aed689c651639ec20f86b2caa2242d5f0ebeef4eacaf4038b996bc1ff9"
+      },
+      "id": "web-key-noncanonical-identity",
+      "path": "cases/web-key-noncanonical-identity",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "key-1 is the identity point written with the sign bit set on x = 0, a non-canonical encoding",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "06bbc867fc6fa86ddb51cd14123dcb1835db5001a7f1b77419a3a1893fd92536",
+        "envelope.json": "bf8283aed689c651639ec20f86b2caa2242d5f0ebeef4eacaf4038b996bc1ff9"
+      },
+      "id": "web-key-negative-zero-identity",
+      "path": "cases/web-key-negative-zero-identity",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "key-1 is a point of order 8, under which a signature made with no key verifies",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "1e3afab734bc651f4b8840a3bbf3f0eafdfdb042428495311857a1afccb15bee",
+        "did-alice.json": "8de3f23cc16790739316e8bdeacecf1135ca1bf891244d7f433d6bb04757e454",
+        "envelope.json": "bf8283aed689c651639ec20f86b2caa2242d5f0ebeef4eacaf4038b996bc1ff9"
+      },
+      "id": "web-key-order-8",
+      "path": "cases/web-key-order-8",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "failed",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "wba",
+      "edit": "a did:wba path DID whose e1_ segment is the thumbprint of the identity point: the binding names a key no one holds, so it binds nothing",
+      "expected": {
+        "decision": "rejected",
+        "reason": "binding_fingerprint_mismatch"
+      },
+      "files": {
+        "case.json": "e15e62b9d6e4a1b7f66667ceb5a761b2fe41aa6f991d407744b8a652de051a46",
+        "did-alice.json": "8529b4c5764c5da54d318ae0ee85f5686e031a64e1a8eb6a269fb680143052aa",
+        "envelope.json": "49c96f49ea25fadfdb6d065f8c84ec1cfec3074734a3c2fc4092bf59de33e4ce"
+      },
+      "id": "wba-key-identity-point",
+      "path": "cases/wba-key-identity-point",
+      "signatureVerifies": false
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "failed",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "verified",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "wba",
+      "edit": "a did:wba path DID whose e1_ segment is the thumbprint of a key written with a JSON integer x, beside the honest key that signed: x is a string, so the integer is no key and the binding names nothing",
+      "expected": {
+        "decision": "rejected",
+        "reason": "binding_fingerprint_mismatch"
+      },
+      "files": {
+        "case.json": "aa940548a3a7384c05ea33f29797912983dec5b131e4b73ac31d29badcffb84a",
+        "did-alice.json": "4c712a16698a71f3a3e029a3854f52644bec21a7bf2fc14599b97906f2468dbf",
+        "envelope.json": "d4b2facec09e22ff18d07798b3795f990cfd559bbc31eea7e98f36c59285d825"
+      },
+      "id": "wba-key-integer-x",
+      "path": "cases/wba-key-integer-x",
+      "signatureVerifies": true
+    },
+    {
+      "checks": {
+        "binding_fingerprint": "verified",
+        "did_syntax": "verified",
+        "history_observed": "verified",
+        "key_authorized": "verified",
+        "key_held": "verified",
+        "resolution": "verified",
+        "signature": "failed",
+        "signer_is_subject": "verified",
+        "signing_time": "verified"
+      },
+      "didMethod": "web",
+      "edit": "key-1 holds a JSON integer x when signed and an x that decodes to nothing in April: no key held from signing through the proof, and the signature has no key to verify under",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "5c16a69d80604d62172f21cf123fcc4dcb43bfc17203851214e46a02f0e7527e",
+        "did-alice.json": "f9b95b4a7cc64298d4681a2a9d9d55eaafc75d0143d0f834a616b027890f5c85",
+        "envelope.json": "a7455e4be92a5ef90d52025a2c3fd9e536a504a6b6b3e717383c1689873df6e7"
+      },
+      "id": "web-key-integer-x-undecodable-before-proof",
+      "path": "cases/web-key-integer-x-undecodable-before-proof",
+      "signatureVerifies": false
     }
   ],
-  "verifierContract": "verifier case.json --json; exit 0 verified, 1 rejected"
+  "verifierContract": "verifier case.json --json; exit 0 verified, 1 rejected, 2 not_established, 2 invalid input with no decision"
 }

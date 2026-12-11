@@ -59,6 +59,7 @@ For an external result, check these fields in the same report:
 | `verifier.vectorsExecuted` | Equals `totals.vectors` |
 | `totals.conform` | Equals `totals.vectors` |
 | `totals.suiteRefusals` | `0` |
+| `totals.notChecked` | `0`; a vector the verifier left without a report line on both key-policy passes (or that timed out or could not start) is `NOT-CHECKED`, not `FAIL`, and the run still exits 1 |
 | `totals.notExercised` | Review every declared exclusion before describing the whole population as tested |
 | `totals.reasonParityMismatch` | Reason-code agreement, reported separately from conformance |
 

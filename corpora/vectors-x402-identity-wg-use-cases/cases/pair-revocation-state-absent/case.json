@@ -1,0 +1,30 @@
+{
+  "decisionRecord": {
+    "actionTime": "2026-11-03T14:00:00Z",
+    "attestation": {
+      "jti": "att-7c1e",
+      "keyId": "key:agent-signer-1"
+    },
+    "decision": "permit",
+    "digest": "988f1f22beeac822532dd741b1ccc290d44999076a4877d6ce5157c2d071a6c9",
+    "policy": {
+      "runningState": "enforcing",
+      "version": "procurement-policy-14"
+    },
+    "type": "authorisation-decision"
+  },
+  "kind": "accountability-pair",
+  "settlementRecord": {
+    "attestation": {
+      "jti": "att-7c1e",
+      "keyId": "key:agent-signer-1"
+    },
+    "digest": "fa828339b2881d6f64015b1cedb9bc05229de66571ae73a277ab806eabb26fe4",
+    "settledAt": "2026-11-03T14:00:09Z",
+    "transaction": {
+      "amount": "5000.00",
+      "network": "eip155:8453"
+    },
+    "type": "settlement-record"
+  }
+}

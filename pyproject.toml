@@ -112,7 +112,7 @@ crosscheck = ["agent-evidence-verify==0.6.0; python_full_version >= '3.12'"]
 # tests under tests/). The packages under packages/ are standalone projects built
 # by directory (`uv build packages/<name>`); none of them has a runtime dependency. Their ruff run
 # reads ruff-parts.toml, not the rules below, which the corpora and the rail keep.
-dev = ["jsonschema==4.26.0", "packaging==26.3", "pytest==9.2.0", "ruff==0.17.5"]
+dev = ["jsonschema==4.26.0", "packaging==26.3", "pytest==9.2.0", "pyyaml==6.0.3", "ruff==0.17.5"]
 
 # What the wheel carries, and where. The rail is a single stdlib-only module
 # kept at packaging/run_vectors.py, where every gate in scripts/ imports it by
@@ -202,11 +202,13 @@ only-include = [
     "corpora/vectors-mcp-owasp",
     "corpora/vectors-mcp-record-contract",
     "corpora/vectors-mcp-response-phase",
+    "corpora/vectors-model-preservation",
     "corpora/vectors-monitor-coverage",
     "corpora/vectors-oasf-record",
     "corpora/vectors-observed-effect",
     "corpora/vectors-ocsf-decision",
     "corpora/vectors-open-weight-art53",
+    "corpora/vectors-owner-checks",
     "corpora/vectors-physical-completion",
     "corpora/vectors-principal-action",
     "corpora/vectors-principal-binding",
@@ -235,6 +237,7 @@ only-include = [
     "corpora/vectors-w3c-intake",
     "corpora/vectors-w3c-report",
     "corpora/vectors-x402-evidence-join",
+    "corpora/vectors-x402-identity-wg-use-cases",
     "corpora/vectors-x402-payment-binding",
 ]
 exclude = [
@@ -309,11 +312,13 @@ exclude = [
     "corpora/vectors-mcp-owasp/**/*.py",
     "corpora/vectors-mcp-record-contract/**/*.py",
     "corpora/vectors-mcp-response-phase/**/*.py",
+    "corpora/vectors-model-preservation/**/*.py",
     "corpora/vectors-monitor-coverage/**/*.py",
     "corpora/vectors-oasf-record/**/*.py",
     "corpora/vectors-observed-effect/**/*.py",
     "corpora/vectors-ocsf-decision/**/*.py",
     "corpora/vectors-open-weight-art53/**/*.py",
+    "corpora/vectors-owner-checks/**/*.py",
     "corpora/vectors-physical-completion/**/*.py",
     "corpora/vectors-principal-action/**/*.py",
     "corpora/vectors-principal-binding/**/*.py",
@@ -342,6 +347,7 @@ exclude = [
     "corpora/vectors-w3c-intake/**/*.py",
     "corpora/vectors-w3c-report/**/*.py",
     "corpora/vectors-x402-evidence-join/**/*.py",
+    "corpora/vectors-x402-identity-wg-use-cases/**/*.py",
     "corpora/vectors-x402-payment-binding/**/*.py",
 ]
 
@@ -415,11 +421,13 @@ exclude = [
 "corpora/vectors-mcp-owasp" = "agent_evidence_vectors/corpora/vectors-mcp-owasp"
 "corpora/vectors-mcp-record-contract" = "agent_evidence_vectors/corpora/vectors-mcp-record-contract"
 "corpora/vectors-mcp-response-phase" = "agent_evidence_vectors/corpora/vectors-mcp-response-phase"
+"corpora/vectors-model-preservation" = "agent_evidence_vectors/corpora/vectors-model-preservation"
 "corpora/vectors-monitor-coverage" = "agent_evidence_vectors/corpora/vectors-monitor-coverage"
 "corpora/vectors-oasf-record" = "agent_evidence_vectors/corpora/vectors-oasf-record"
 "corpora/vectors-observed-effect" = "agent_evidence_vectors/corpora/vectors-observed-effect"
 "corpora/vectors-ocsf-decision" = "agent_evidence_vectors/corpora/vectors-ocsf-decision"
 "corpora/vectors-open-weight-art53" = "agent_evidence_vectors/corpora/vectors-open-weight-art53"
+"corpora/vectors-owner-checks" = "agent_evidence_vectors/corpora/vectors-owner-checks"
 "corpora/vectors-physical-completion" = "agent_evidence_vectors/corpora/vectors-physical-completion"
 "corpora/vectors-principal-action" = "agent_evidence_vectors/corpora/vectors-principal-action"
 "corpora/vectors-principal-binding" = "agent_evidence_vectors/corpora/vectors-principal-binding"
@@ -448,6 +456,7 @@ exclude = [
 "corpora/vectors-w3c-intake" = "agent_evidence_vectors/corpora/vectors-w3c-intake"
 "corpora/vectors-w3c-report" = "agent_evidence_vectors/corpora/vectors-w3c-report"
 "corpora/vectors-x402-evidence-join" = "agent_evidence_vectors/corpora/vectors-x402-evidence-join"
+"corpora/vectors-x402-identity-wg-use-cases" = "agent_evidence_vectors/corpora/vectors-x402-identity-wg-use-cases"
 "corpora/vectors-x402-payment-binding" = "agent_evidence_vectors/corpora/vectors-x402-payment-binding"
 
 [tool.hatch.build.targets.wheel.force-include]
@@ -469,6 +478,10 @@ exclude = [
 "docs/proposals/ai-generation-v01-findings.md" = "agent_evidence_vectors/corpora/docs/proposals/ai-generation-v01-findings.md"
 # A source document a directory reader checks recorded criteria against.
 "docs/INTEROP-EVIDENCE.md" = "agent_evidence_vectors/corpora/docs/INTEROP-EVIDENCE.md"
+# A fixture the model-preservation manifest pins by digest: the held copy of the
+# reference-copy-extra-file case carries a Python loader file. The wheel leaves out every
+# corpus .py file, so this one is carried by name and the installed directory route finds it.
+"corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py" = "agent_evidence_vectors/corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py"
 # A source document a directory reader checks recorded criteria against.
 "docs/mcp-response-phase.md" = "agent_evidence_vectors/corpora/docs/mcp-response-phase.md"
 # The RFC 8785 byte cases an SDK's CI reads after `pip install
@@ -516,6 +529,7 @@ only-include = [
     "spec/self-reported-record/v1.md",
     "docs/proposals/ai-generation-v01-findings.md",
     "docs/INTEROP-EVIDENCE.md",
+    "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
     "docs/mcp-response-phase.md",
     "corpora/jcs-byte-vectors/cases.json",
     "corpora/jcs-byte-vectors/README.md",
@@ -596,11 +610,13 @@ only-include = [
     "corpora/vectors-mcp-owasp",
     "corpora/vectors-mcp-record-contract",
     "corpora/vectors-mcp-response-phase",
+    "corpora/vectors-model-preservation",
     "corpora/vectors-monitor-coverage",
     "corpora/vectors-oasf-record",
     "corpora/vectors-observed-effect",
     "corpora/vectors-ocsf-decision",
     "corpora/vectors-open-weight-art53",
+    "corpora/vectors-owner-checks",
     "corpora/vectors-physical-completion",
     "corpora/vectors-principal-action",
     "corpora/vectors-principal-binding",
@@ -629,6 +645,7 @@ only-include = [
     "corpora/vectors-w3c-intake",
     "corpora/vectors-w3c-report",
     "corpora/vectors-x402-evidence-join",
+    "corpora/vectors-x402-identity-wg-use-cases",
     "corpora/vectors-x402-payment-binding",
 ]
 exclude = [
@@ -821,6 +838,9 @@ extend-exclude = [
   # spend ledger the execution-billing-finality mutants are spliced into. An
   # edit would break the pin, so it is not ours to lint.
   "corpora/vectors-execution-billing-finality/tests/p04/exposure_ledger.py",
+  # Fixture bytes pinned by the model-preservation manifest: a reference copy that
+  # carries an extra file. Reformatting it would change its digest.
+  "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
   "scripts/workspace.py",
   "scripts/build_predicate_pages.py",
   "scripts/build_vocabulary_pages.py",

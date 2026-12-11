@@ -51,6 +51,7 @@ RUNS_A_VERIFIER = (
     "vectors-key-revocation-list",
     "vectors-revocation-fence",
     "vectors-authority-epoch-fence",
+    "vectors-model-preservation",
     "vectors-approval-binding",
     "vectors-delegator-right",
     "vectors-oasf-record",
@@ -99,6 +100,7 @@ RUNS_A_VERIFIER = (
     "vectors-agent-payment-mandate",
     "vectors-x402-evidence-join",
     "vectors-x402-payment-binding",
+    "vectors-x402-identity-wg-use-cases",
     "vectors-identity-binding",
     "vectors-key-directory-observation",
     "vectors-status-receipt-binding",
@@ -144,6 +146,7 @@ REFUSES_A_VERIFIER = (
     "vectors-ocsf-decision",
     "vectors-refund-connected",
     "vectors-self-reported-record",
+    "vectors-owner-checks",
     "vectors-w3c-report",
     "vectors-w3c-intake",
 )

@@ -107,6 +107,9 @@ GENERATORS = (
     # whose signatures nobody recomputed. It builds its own manifest and index
     # in the same run and has no ordering relationship with anything else.
     "corpora/vectors-self-reported-record/gen_vectors.py",
+    # The owner-checks corpus. Each case pins its block's digest, so a hand-edited
+    # block is one whose pin nobody recomputed. It builds its own manifest.
+    "corpora/vectors-owner-checks/gen_vectors.py",
     # The agent-decision corpus. Every member is signed, and most carry a hash
     # over disclosed argument bytes, so a hand-placed member is one whose hash and
     # signature nobody recomputed. It builds its own manifest and index.
@@ -159,6 +162,7 @@ GENERATORS = (
     "corpora/vectors-key-revocation-list/gen_vectors.py",
     "corpora/vectors-revocation-fence/gen_vectors.py",
     "corpora/vectors-authority-epoch-fence/gen_vectors.py",
+    "corpora/vectors-model-preservation/gen_vectors.py",
     "corpora/vectors-receipt-chain-end/gen_vectors.py",
     "corpora/vectors-identity-binding/gen_vectors.py",
     "corpora/vectors-key-directory-observation/gen_vectors.py",
@@ -219,6 +223,7 @@ GENERATORS = (
     "corpora/vectors-agent-payment-mandate/gen_vectors.py",
     "corpora/vectors-x402-evidence-join/gen_vectors.py",
     "corpora/vectors-x402-payment-binding/gen_vectors.py",
+    "corpora/vectors-x402-identity-wg-use-cases/gen_vectors.py",
     "corpora/vectors-agent-change-admission/gen_vectors.py",
     "corpora/vectors-agentic-process-evidence/gen_vectors.py",
     "corpora/vectors-delegation-lifecycle/gen_vectors.py",
@@ -353,6 +358,11 @@ OWNED = (
     ("corpora/vectors-authority-epoch-fence", "MANIFEST.json"),
     ("corpora/vectors-authority-epoch-fence/cases", "**/*.json"),
     ("corpora/vectors-authority-epoch-fence/cases", "**/set.jws"),
+    ("corpora/vectors-model-preservation", "MANIFEST.json"),
+    ("corpora/vectors-model-preservation/cases", "**/case.json"),
+    ("corpora/vectors-model-preservation/cases", "**/record.dsse.json"),
+    ("corpora/vectors-model-preservation/cases", "**/copy-*"),
+    ("corpora/vectors-model-preservation/cases", "**/bom.json"),
     ("corpora/vectors-anchored-chain", "MANIFEST.json"),
     ("corpora/vectors-principal-binding", "MANIFEST.json"),
     ("corpora/vectors-print-witness", "MANIFEST.json"),
@@ -382,6 +392,12 @@ OWNED = (
     ("corpora/vectors-x402-payment-binding", "INDEX.md"),
     ("corpora/vectors-x402-payment-binding", "profile.json"),
     ("corpora/vectors-x402-payment-binding/cases", "**/case.json"),
+    ("corpora/vectors-x402-identity-wg-use-cases", "MANIFEST.json"),
+    ("corpora/vectors-x402-identity-wg-use-cases", "INDEX.md"),
+    ("corpora/vectors-x402-identity-wg-use-cases/cases", "**/case.json"),
+    ("corpora/vectors-x402-identity-wg-use-cases/cases", "**/authority.json"),
+    ("corpora/vectors-x402-identity-wg-use-cases/cases", "**/dispatched.bin"),
+    ("corpora/vectors-x402-identity-wg-use-cases/tests", "perturbations.json"),
     ("corpora/vectors-agent-change-admission", "MANIFEST.json"),
     ("corpora/vectors-agent-change-admission", "INDEX.md"),
     ("corpora/vectors-agent-change-admission/cases", "**/*.json"),
@@ -563,6 +579,8 @@ OWNED = (
     ("corpora/vectors-self-reported-record/statements", "v*.json"),
     ("corpora/vectors-self-reported-record", "MANIFEST.json"),
     ("corpora/vectors-self-reported-record", "INDEX.md"),
+    ("corpora/vectors-owner-checks", "MANIFEST.json"),
+    ("corpora/vectors-owner-checks/cases", "**/*.json"),
     ("corpora/vectors-agent-decision/statements", "v*.json"),
     ("corpora/vectors-agent-decision/arguments", "v*.json"),
     ("corpora/vectors-agent-decision", "MANIFEST.json"),

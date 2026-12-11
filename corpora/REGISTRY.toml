@@ -61,6 +61,11 @@ wheel = "corpora/docs/INTEROP-EVIDENCE.md"
 purpose = "A source document a directory reader checks recorded criteria against."
 
 [[data]]
+src = "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py"
+wheel = "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py"
+purpose = "A fixture the model-preservation manifest pins by digest: the held copy of the\nreference-copy-extra-file case carries a Python loader file. The wheel leaves out every\ncorpus .py file, so this one is carried by name and the installed directory route finds it."
+
+[[data]]
 src = "docs/mcp-response-phase.md"
 wheel = "corpora/docs/mcp-response-phase.md"
 purpose = "A source document a directory reader checks recorded criteria against."
@@ -937,6 +942,18 @@ standards = ["mcp"]
 shapes = ["coverage-gap", "ordering"]
 
 [[corpus]]
+id = "vectors-model-preservation"
+path = "corpora/vectors-model-preservation"
+wheel = true
+sdist = true
+title = "Model preservation records"
+summary = "A verifier must check a held model copy file by file against a reference record signed before the model went, and accept a swap record only from the swapper with the required test set, keeping a failed swap on record."
+record_class = "record"
+domains = ["model-governance", "provenance"]
+standards = ["in-toto"]
+shapes = ["tampering", "forged-signature", "coverage-gap"]
+
+[[corpus]]
 id = "vectors-monitor-coverage"
 path = "corpora/vectors-monitor-coverage"
 wheel = true
@@ -995,6 +1012,18 @@ record_class = "record"
 domains = ["model-governance"]
 standards = ["eu-ai-act"]
 shapes = ["coverage-gap", "uncertainty"]
+
+[[corpus]]
+id = "vectors-owner-checks"
+path = "corpora/vectors-owner-checks"
+wheel = true
+sdist = true
+title = "Owner checks at the time of an action"
+summary = "A verifier must count an owner check only when it was verified before the action and expires after it, bind a GitHub account by host and numeric id, and read an absent check as not established."
+record_class = "credential"
+domains = ["identity"]
+standards = []
+shapes = ["stale-authority", "missing-binding", "self-report"]
 
 [[corpus]]
 id = "vectors-physical-completion"
@@ -1331,6 +1360,18 @@ record_class = "record"
 domains = ["payments", "provenance"]
 standards = ["x402"]
 shapes = ["missing-binding", "tampering", "uncertainty"]
+
+[[corpus]]
+id = "vectors-x402-identity-wg-use-cases"
+path = "corpora/vectors-x402-identity-wg-use-cases"
+wheel = true
+sdist = true
+title = "x402 identity working group use cases"
+summary = "A verifier must judge x402 identity use cases from kept records: a decision joined to its settlement by one attestation, an order judged at transaction time, and a demonstration that does not rest on its issuer."
+record_class = "record"
+domains = ["payments", "authority", "provenance"]
+standards = ["x402"]
+shapes = ["missing-binding", "stale-authority", "uncertainty"]
 
 [[corpus]]
 id = "vectors-x402-payment-binding"

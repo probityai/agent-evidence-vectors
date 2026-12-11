@@ -70,7 +70,7 @@ jobs:
             {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/claim_record/**", "packaging/run_vectors.py", "spec/predicates/evaluation-claim.md", "scripts/claim-record-build.py", "scripts/claim-record-test.py", ".github/workflows/claim-record.yml"], "pr": true, "push": true, "range": false}, "codeql": {"crons": ["41 6 * * 3"], "ignore": ["**/*.md", "LICENSE", "DCO"], "paths": [], "pr": true, "push": true, "range": false}, "commit_message_lint": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": true}, "crosswalk": {"crons": ["40 5 * * 1"], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "e2_reproduction": {"crons": [], "ignore": [], "paths": ["interop/aps-priorseal-e2-2026-09-30/**", ".github/workflows/e2-reproduction.yml"], "pr": true, "push": true, "range": false}, "eval_result": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/eval_result/**", "packaging/run_vectors.py", "scripts/eval-result-build.py",
             "scripts/eval-result-test.py", ".github/workflows/eval-result.yml"], "pr": true, "push": true, "range": false}, "event_absence_c1": {"crons": [], "ignore": [], "paths": ["interop/event-absence-c1-sergeev/**", ".github/workflows/event-absence-c1.yml"], "pr": true, "push": true, "range": false}, "event_absence_c1_checker": {"crons": [], "ignore": [], "paths": ["interop/event-absence-c1-sergeev/**", ".github/workflows/ci.yml"], "pr": true, "push": true, "range": false}, "field_readiness": {"crons": ["30 6 * * *"], "ignore": [], "paths": ["scripts/field-readiness.py", "scripts/field-readiness-test.py", "release/field-readiness.toml", ".github/workflows/field-readiness.yml"], "pr": true, "push": false, "range": false}, "gemara_method_link": {"crons": [], "ignore": [], "paths": ["interop/gemara-method-link/**", ".github/workflows/gemara-method-link.yml", "pyproject.toml", "uv.lock"], "pr": true, "push": true, "range": false}, "governance": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "govops_capability_id": {"crons": [], "ignore": [], "paths": ["interop/govops-capability-id/**", ".github/workflows/govops-capability-id.yml"],
             "pr": true, "push": true, "range": false}, "govops_trace_profile": {"crons": [], "ignore": [], "paths": ["interop/govops-trace-profile/**", "pyproject.toml", "uv.lock", ".github/workflows/govops-trace-profile.yml"], "pr": true, "push": true, "range": false}, "heldout_runner": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "identity_scan": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": true}, "invocation_axes": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/invocation_axes/**", "scripts/invocation-axes-build.py", "scripts/invocation-axes-test.py", ".github/workflows/invocation-axes.yml"], "pr": true, "push": true, "range": false}, "jcs_admit_npm": {"crons": [], "ignore": [], "paths": ["crates/jcs-admit/**", ".github/workflows/crate-jcs-admit-npm.yml", ".github/workflows/jcs-admit-npm.yml", ".github/workflows/release.yml", "release.toml", "scripts/workspace.py"], "pr": true, "push": true,
-            "range": false}, "jcsvectors": {"crons": [], "ignore": [], "paths": ["jcsvectors/**", "crates/jcsvectors/**", "corpora/vectors-a2a-jcs-v01/**", "corpora/jcs-byte-vectors/**", "scripts/gen-jcsvectors-data.py", ".github/workflows/jcsvectors.yml"], "pr": true, "push": true, "range": false}, "jep_core07_reader": {"crons": [], "ignore": [], "paths": ["interop/jep-core07-reader/**", ".github/workflows/jep-core07-reader.yml"], "pr": true, "push": true, "range": false}, "mcp_sdk_jcs": {"crons": [], "ignore": [], "paths": ["interop/mcp-sdks/**", ".github/workflows/mcp-sdk-jcs.yml"], "pr": true, "push": true, "range": false}, "nist_ai_300_1": {"crons": [], "ignore": [], "paths": ["interop/nist-ai-300-1/**", "pyproject.toml", "uv.lock", ".github/workflows/nist-ai-300-1.yml"], "pr": true, "push": true, "range": false}, "no_internal_drafts": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "observed_code_digest": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true,
+            "range": false}, "jcsvectors": {"crons": [], "ignore": [], "paths": ["jcsvectors/**", "crates/jcsvectors/**", "corpora/vectors-a2a-jcs-v01/**", "corpora/jcs-byte-vectors/**", "scripts/gen-jcsvectors-data.py", ".github/workflows/jcsvectors.yml"], "pr": true, "push": true, "range": false}, "jep_core07_reader": {"crons": [], "ignore": [], "paths": ["interop/jep-core07-reader/**", ".github/workflows/jep-core07-reader.yml"], "pr": true, "push": true, "range": false}, "mcp_sdk_jcs": {"crons": [], "ignore": [], "paths": ["interop/mcp-sdks/**", "scripts/fetch-retry.sh", ".github/workflows/mcp-sdk-jcs.yml"], "pr": true, "push": true, "range": false}, "nist_ai_300_1": {"crons": [], "ignore": [], "paths": ["interop/nist-ai-300-1/**", "pyproject.toml", "uv.lock", ".github/workflows/nist-ai-300-1.yml"], "pr": true, "push": true, "range": false}, "no_internal_drafts": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "observed_code_digest": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true,
             "range": false}, "observed_invocation_binding": {"crons": [], "ignore": [], "paths": ["interop/observed-invocation-binding-candidate/**", "corpora/vectors-observed-effect/**", "observedeffect/**", "packaging/**", "spec/**", "go.mod", "go.work", "go.work.sum", "pyproject.toml", "uv.lock", ".github/workflows/observed-invocation-binding.yml"], "pr": true, "push": true, "range": false}, "occurrence_binding": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/occurrence_binding/**", "scripts/occurrence-binding-build.py", "scripts/occurrence-binding-test.py", ".github/workflows/occurrence-binding.yml"], "pr": true, "push": true, "range": false}, "operand_provenance": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/operand_provenance/**", "scripts/operand-provenance-build.py", "scripts/operand-provenance-test.py", ".github/workflows/operand-provenance.yml"], "pr": true, "push": true, "range": false}, "ot_federation": {"crons": [], "ignore":
             [], "paths": ["packaging/agent_evidence_vectors/ot_federation/**", "scripts/ot-federation-build.py", "scripts/ot-federation-test.py", ".github/workflows/ot-federation.yml"], "pr": true, "push": true, "range": false}, "parts": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": true}, "poc_evidence": {"crons": [], "ignore": [], "paths": ["vectors-poc-evidence/**", ".github/workflows/poc-evidence.yml"], "pr": true, "push": true, "range": false}, "publish_hf_dataset": {"crons": [], "ignore": [], "paths": ["scripts/publish-hf-dataset.py", "scripts/publish-hf-dataset-test.py", "scripts/publish-hf-dataset-v0.25.0.json", "scripts/hf-publish-requirements.txt", ".github/workflows/publish-hf-dataset.yml"], "pr": true, "push": true, "range": false}, "record_paths": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "remora_boundary_readers": {"crons": [], "ignore": [], "paths": ["interop/remora-boundary-readers/**", ".github/workflows/remora-boundary-readers.yml"],
             "pr": true, "push": true, "range": false}, "remora_e7_reader": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/remora_e7/**", "scripts/remora-e7-reader-test.py", ".github/workflows/remora-e7-reader.yml"], "pr": true, "push": true, "range": false}, "resume_turns": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/resume_turns/**", "scripts/resume-turns-build.py", "scripts/resume-turns-test.py", ".github/workflows/resume-turns.yml"], "pr": true, "push": true, "range": false}, "secret_scan": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "trace_acta_receipts": {"crons": ["19 8 * * 1"], "ignore": [], "paths": ["corpora/vectors-receipt-signature/**", "packaging/**", "interop/trace-acta-receipts/**", "pyproject.toml", "uv.lock", ".github/workflows/trace-acta-receipts.yml"], "pr": true, "push": true, "range": false}, "trace_anchor_tr_anc": {"crons": ["41 8 * * 1"], "ignore": [], "paths": ["corpora/vectors-trace-anchor/**",
@@ -222,7 +222,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install bounded runner and test dependencies
-        run: python -m pip install -r requirements.txt
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install -r requirements.txt
       - name: Exercise native signatures and adverse inputs
         env:
           PYTHONPATH: .
@@ -259,7 +259,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install selected regression dependencies
-        run: python -m pip install -r ../a2a-s3-retain-2026-10-01/requirements.txt
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install -r ../a2a-s3-retain-2026-10-01/requirements.txt
       - name: Test alias and signature controls
         env:
           PYTHONPATH: .
@@ -295,7 +295,7 @@ jobs:
       - name: Set fresh report destination
         run: printf 'AAE_BINDING_ATTEMPT=%s/aae-verdict-binding-attempt\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Install locked development dependencies
-        run: uv sync --locked --extra dev
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --locked --extra dev
       - name: Lint the package
         run: uv run ruff check interop/aae-verdict-binding-v1
       - name: Test kernel, binding, pins and refusal paths
@@ -332,7 +332,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0
       - name: The committed corpus is what the builder writes
         run: python scripts/acs-outage-build.py --check
       - name: Test every expected answer, refusal and rule kill
@@ -345,10 +345,10 @@ jobs:
           --implementation-revision "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Run the installed entry point from the built wheel alone
         run: |
-          python -m pip install build==1.3.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install build==1.3.0
           python -m build --wheel --outdir .build/dist
           python -m venv .build/wheel-venv
-          .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/wheel-venv/bin/agent-evidence-vectors-acs-outage" \
             --output "$GITHUB_WORKSPACE/.build/acs-outage/wheel"
@@ -424,7 +424,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install selected regression dependencies
-        run: python -m pip install -r ../a2a-s3-retain-2026-10-01/requirements.txt
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install -r ../a2a-s3-retain-2026-10-01/requirements.txt
       - name: Shared-source lock is current
         run: python lock_sources.py --check
       - name: Exercise signed-map and mutation controls
@@ -462,7 +462,7 @@ jobs:
       - name: Set fresh report destination
         run: printf 'ACTION_REF_ATTEMPT=%s/action-ref-v2-attempt\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Install locked development dependencies
-        run: uv sync --locked --extra dev
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --locked --extra dev
       - name: Check reader and refusal paths
         run: |
           uv run ruff check interop/agentid-action-ref-v2
@@ -498,7 +498,7 @@ jobs:
       - name: Set fresh report destination
         run: printf 'AGENTID_ATTEMPT=%s/agentid-offline-attempt\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Install locked development dependencies
-        run: uv sync --locked --extra dev
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --locked --extra dev
       - name: Check reader and refusal paths
         run: |
           uv run ruff check interop/agentid-offline
@@ -549,9 +549,9 @@ jobs:
           python-version: '3.12'
       - name: Install this checkout and the pinned agmi verifier
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install --no-deps .
-          python -m pip install -r interop/agmi-anchored-chain/requirements.txt
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install --upgrade pip
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install --no-deps .
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install -r interop/agmi-anchored-chain/requirements.txt
       - name: Replay vectors-anchored-chain through agmi
         working-directory: ${{ runner.temp }}
         # The pinned agmi verifier predates three cases (a repeated member in a stored
@@ -608,7 +608,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned test dependency
-        run: python -m pip install pytest==9.2.0
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0
       - name: Build, verify and install a bundle with every network route dead
         run: python -m pytest -q scripts/airgap-bundle-test.py
       - name: Build a bundle of the pinned release and install it offline
@@ -670,7 +670,7 @@ jobs:
 
       - name: Install the locked APS dependencies
         working-directory: source/aps
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Build the pinned native admission probe
         run: |
@@ -727,7 +727,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0
       - name: The committed corpus is what the builder writes
         run: python scripts/building-effect-build.py --check
       - name: Test every expected answer, refusal and rule kill
@@ -740,10 +740,10 @@ jobs:
           --implementation-revision "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Run the installed entry point from the built wheel alone
         run: |
-          python -m pip install build==1.3.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install build==1.3.0
           python -m build --wheel --outdir .build/dist
           python -m venv .build/wheel-venv
-          .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/wheel-venv/bin/agent-evidence-vectors-building-effect" \
             --output "$GITHUB_WORKSPACE/.build/building-effect/wheel"
@@ -781,7 +781,7 @@ jobs:
           rustup toolchain install 1.90.0 --profile minimal
           echo "RUSTUP_TOOLCHAIN=1.90.0" >> "$GITHUB_ENV"
       - name: install the pinned reader dependencies
-        run: python -m pip install -r interop/ccs-draft10-reader/requirements.txt ruff==0.16.0
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install -r interop/ccs-draft10-reader/requirements.txt ruff==0.16.0
       - name: lint the reader
         run: ruff check interop/ccs-draft10-reader
       - name: rerun the reader twice and compare every output with the committed results
@@ -826,7 +826,7 @@ jobs:
           [ "$(uname -m)" = x86_64 ]
           echo "$RUNNER_TEMP/cosign-bin" >> "$GITHUB_PATH"
       - name: sync the owning Python environment
-        run: uv sync --locked --extra dev --extra generators
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --locked --extra dev --extra generators
       - name: release controls use transient fixture keys and real refusals
         run: |
           .venv/bin/python -B scripts/release-digests-test.py
@@ -839,7 +839,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/hf-venv"
-          "$RUNNER_TEMP/hf-venv/bin/python" -m pip install --quiet --require-hashes --only-binary :all: \
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" "$RUNNER_TEMP/hf-venv/bin/python" -m pip install --quiet --require-hashes --only-binary :all: \
             -r scripts/hf-publish-requirements.txt
           "$RUNNER_TEMP/hf-venv/bin/hf" upload --help > /dev/null
           "$RUNNER_TEMP/hf-venv/bin/hf" repos tag create --help > /dev/null
@@ -867,7 +867,7 @@ jobs:
         run: |
           rm -rf dist
           uv build
-          go build -o "$RUNNER_TEMP/aee-verify-installed" ./cmd/aee-verify
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go build -o "$RUNNER_TEMP/aee-verify-installed" ./cmd/aee-verify
       - name: the wheel runs from outside the checkout and replays every corpus
         run: scripts/installed-wheel-replay.sh "$(ls "$PWD"/dist/agent_evidence_vectors-*.whl)" "$RUNNER_TEMP/aee-verify-installed"
       # corpora/REGISTRY.toml declares every corpus; the packaging block of
@@ -901,15 +901,17 @@ jobs:
           fi
       - name: build
         run: |
-          go build ./aee/... ./cmd/... ./corpusreaders/... ./internal/... ./observedeffect/...
-          (cd witnessattestor && go build ./...)
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go build ./aee/... ./cmd/... ./corpusreaders/... ./internal/... ./observedeffect/...
+          (cd witnessattestor && sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go build ./...)
       - name: vet
         run: |
           go vet ./aee/... ./cmd/... ./corpusreaders/... ./internal/... ./observedeffect/...
           (cd witnessattestor && go vet ./...)
       - name: test (race)
         run: |
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go mod download
           go test ./aee/... ./cmd/... ./corpusreaders/... ./internal/... ./observedeffect/... -race -count=1 -timeout 30m
+          (cd witnessattestor && sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go mod download)
           (cd witnessattestor && go test ./... -race -count=1 -timeout 30m)
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -930,7 +932,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: sync the Python readers' generator dependencies
-        run: uv sync --locked --extra generators
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --locked --extra generators
       # The README advertises cmd/aee-verify as a consumer implementation and
       # separately tells a third party how to wire a rail into the harness.
       # Nothing ran the one against the other, and the shipped CLI scored 0 of
@@ -955,6 +957,7 @@ jobs:
           echo "RUSTUP_TOOLCHAIN=1.90.0" >> "$GITHUB_ENV"
       - name: the Rust W3C reader is formatted, lint-clean and tested
         run: |
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" cargo fetch --locked --manifest-path readers/w3c-report-rs/Cargo.toml
           cargo fmt --manifest-path readers/w3c-report-rs/Cargo.toml --check
           cargo clippy --locked --manifest-path readers/w3c-report-rs/Cargo.toml --all-targets -- -D warnings
           cargo test --locked --manifest-path readers/w3c-report-rs/Cargo.toml
@@ -977,6 +980,13 @@ jobs:
       # every mutated copy of every case.
       - name: the two delegation-lifecycle readers derive the same outcomes
         run: uv run --locked --extra generators python scripts/delegation-lifecycle-rails-test.py
+      # The owner-checks and identity-binding corpora are judged by Go readers
+      # (through cmd/case-verdict) and by Python reference readers. This holds the
+      # two to the same outcome on every committed case through the corpus
+      # contract, on every probe of corpusreaders/testdata/reader-byte-probes.json
+      # and on mutated copies of every case.
+      - name: the two owner-checks and identity-binding readers derive the same outcomes
+        run: uv run --locked --extra generators python scripts/identity-owner-rails-test.py
       # The card mandate corpus is judged by corpusreaders/cardmandate.go in
       # aee-verify and by packaging/agent_evidence_vectors/cardmandate.py. This
       # holds the two to the same decision and reason for every case and for
@@ -1051,7 +1061,7 @@ jobs:
           set -euo pipefail
           : "${RUNNER_TEMP:?RUNNER_TEMP is required}"
           binary="$RUNNER_TEMP/aee-verify"
-          go build -o "$binary" ./cmd/aee-verify
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go build -o "$binary" ./cmd/aee-verify
           status=0
           for dir in vectors*/ corpora/vectors*/; do
             [ -f "${dir}MANIFEST.json" ] || continue
@@ -1104,7 +1114,9 @@ jobs:
 
       - name: coverage (per-file 80% minimum)
         run: |
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go mod download
           go test ./aee/... ./cmd/... ./corpusreaders/... ./internal/... ./observedeffect/... -coverprofile=core.cov -count=1
+          (cd witnessattestor && sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go mod download)
           (cd witnessattestor && go test ./... -coverprofile=../wa.cov -count=1)
           # The aee-witness-demo command is a runnable library-mode example; its
           # attest lifecycle is covered by the attestor tests, so it is excluded.
@@ -1112,7 +1124,7 @@ jobs:
             --exclude cmd/aee-witness-demo core.cov wa.cov
       - name: staticcheck
         run: |
-          go install honnef.co/go/tools/cmd/staticcheck@latest
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go install honnef.co/go/tools/cmd/staticcheck@latest
           "$(go env GOPATH)/bin/staticcheck" ./aee/... ./cmd/... ./corpusreaders/... ./internal/... ./observedeffect/...
           (cd witnessattestor && "$(go env GOPATH)/bin/staticcheck" ./...)
       # The accepted-complexity table in docs/architecture/DESIGN_DECISIONS.md
@@ -1128,7 +1140,7 @@ jobs:
           # is committed in the table, so an upstream change to how complexity
           # is counted would fail an unrelated PR. Bump deliberately, then run
           # the gate with --sync.
-          go install github.com/fzipp/gocyclo/cmd/gocyclo@v0.6.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go install github.com/fzipp/gocyclo/cmd/gocyclo@v0.6.0
           uv run --locked --extra generators python scripts/complexity-table-gate.py --rail go \
             --gocyclo "$(go env GOPATH)/bin/gocyclo"
       - name: golangci-lint (core module)
@@ -1169,9 +1181,9 @@ jobs:
         with:
           python-version: '3.13'
       - name: sync toolchain
-        run: uv sync --locked --extra dev --extra generators
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --locked --extra dev --extra generators
       - name: Install checkout wheel for distribution imports
-        run: uv pip install --no-deps .
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv pip install --no-deps .
       # A sibling repository reaches this job only at the commit sibling-pins.toml pins,
       # never at its head: one probity commit that named a new identifier once failed
       # every merge group built after it (28 Nov 2026). The scheduled canary
@@ -1184,7 +1196,7 @@ jobs:
           uv run python scripts/sibling-pins.py lint
           uv run python scripts/sibling-pins-test.py
       - name: mypy --strict
-        run: uv run mypy packaging/run_vectors.py packaging/agent_evidence_vectors/verdictlines.py packaging/agent_evidence_vectors/w3creport.py packaging/agent_evidence_vectors/producer.py scripts/action-producer-test.py scripts/action_checks.py scripts/action-conformance.py scripts/action-controls.py scripts/action-control-verifier.py packaging/agent_evidence_vectors/observedeffect.py packaging/agent_evidence_vectors/auditrecord.py packaging/agent_evidence_vectors/runmetrics.py packaging/agent_evidence_vectors/contextdiscovery.py corpora/vectors-w3c-report/gen_vectors.py corpora/vectors-w3c-report/origin/derive_pairs.py scripts/w3c-rails-parity-test.py scripts/w3c-reader-differential.py scripts/w3c-report-rules-test.py scripts/json-encoding-differential-test.py packaging/agent_evidence_vectors/receiptsignature.py packaging/agent_evidence_vectors/a2ajcs.py scripts/a2a-jcs-rails-test.py packaging/agent_evidence_vectors/changeadmission.py packaging/agent_evidence_vectors/agenticprocess.py scripts/receipt-signature-rails-test.py packaging/agent_evidence_vectors/delegationlifecycle.py scripts/delegation-lifecycle-rails-test.py corpora/vectors-delegation-lifecycle/mutate.py corpora/vectors-receipt-signature/digest.py 
+        run: uv run mypy packaging/run_vectors.py packaging/agent_evidence_vectors/verdictlines.py packaging/agent_evidence_vectors/w3creport.py packaging/agent_evidence_vectors/producer.py scripts/action-producer-test.py scripts/action_checks.py scripts/action-conformance.py scripts/action-controls.py scripts/action-control-verifier.py packaging/agent_evidence_vectors/observedeffect.py packaging/agent_evidence_vectors/auditrecord.py packaging/agent_evidence_vectors/runmetrics.py packaging/agent_evidence_vectors/contextdiscovery.py corpora/vectors-w3c-report/gen_vectors.py corpora/vectors-w3c-report/origin/derive_pairs.py scripts/w3c-rails-parity-test.py scripts/w3c-reader-differential.py scripts/w3c-report-rules-test.py scripts/json-encoding-differential-test.py packaging/agent_evidence_vectors/receiptsignature.py packaging/agent_evidence_vectors/a2ajcs.py scripts/a2a-jcs-rails-test.py packaging/agent_evidence_vectors/changeadmission.py packaging/agent_evidence_vectors/agenticprocess.py scripts/receipt-signature-rails-test.py packaging/agent_evidence_vectors/delegationlifecycle.py scripts/delegation-lifecycle-rails-test.py scripts/identity-owner-rails-test.py corpora/vectors-delegation-lifecycle/mutate.py corpora/vectors-receipt-signature/digest.py 
           corpora/vectors-receipt-signature/tools/veritasacta-verify.py scripts/gen-w3c-appendix.py vectors/reject/gen_invalid_vectors.py vectors/accept/gen_valid_vectors.py vectors/gen_manifest.py scripts/spec-drift-gate.py scripts/interpretation-registry-gate.py scripts/interpretation-registry-gate-test.py scripts/coverage-matrix-gate.py scripts/complexity-table-gate.py scripts/specpins.py scripts/spec-anchor-gate.py scripts/spec-anchor-gate-test.py scripts/code-contract-gate.py scripts/code-contract-gate-test.py scripts/receipt-verdict-codes-gate.py scripts/receipt-verdict-codes-gate-test.py scripts/offline-verify-page-test.py docs/guides/offline-verify/make_case.py docs/guides/offline-verify/summary.py scripts/consumer-lag-gate.py scripts/consumer-lag-gate-test.py scripts/independent-runs-gate.py scripts/suite-commit-gate.py scripts/suite-commit-gate-test.py scripts/condition-registry-gate.py scripts/condition-registry-gate-test.py scripts/condition-forcing-gate.py scripts/condition-forcing-gate-test.py scripts/condition-forcing-crosscheck.py scripts/condition-forcing-crosscheck-test.py 
           scripts/external-rail-gate.py scripts/predicate-state-gate.py scripts/forcing-gate.py scripts/forcing-gate-test.py scripts/countcensus.py scripts/countcensus-sparse-test.py scripts/count-gate.py scripts/count-gate-test.py scripts/distribution-gate.py scripts/distribution-gate-test.py scripts/test_doc_gate_migration.py scripts/test_site_navigation.py docs/site/build.py scripts/regenerability-gate.py scripts/mutationdiff.py scripts/accept-anchor-gate.py scripts/accept-anchor-gate-test.py scripts/liveness-probe.py scripts/liveness-probe-test.py scripts/citation-metadata-gate.py scripts/citation-metadata-gate-test.py scripts/expectation-slack-gate.py scripts/expectation-slack-gate-test.py scripts/observed-code-closure-gate.py scripts/observed-code-closure-gate-test.py scripts/uncited-crosscheck-gate.py scripts/reading-differential.py scripts/reading-differential-test.py scripts/vendor-remap-test.py scripts/vector-distinctness-gate.py scripts/vector-distinctness-gate-test.py 
           scripts/surface-leakage-gate.py scripts/surface-leakage-gate-test.py scripts/harness-output-contract-test.py scripts/stage-column-test.py scripts/starhint-test.py packaging/agent_evidence_vectors/starhint.py scripts/verifier-must-run-test.py scripts/report-provenance-test.py scripts/report-default-test.py scripts/report-clobber-test.py scripts/report-fresh-gate.py scripts/report-fresh-gate-test.py scripts/action-retention-test.py scripts/action-build-pin-test.py scripts/verify-release-tag.py scripts/verify-release-tag-test.py scripts/workflow-steps-gate.py scripts/workflow-steps-gate-test.py scripts/workflow-python-env-gate.py scripts/workflow-python-env-gate-test.py scripts/readme-lint.py scripts/readme-lint-test.py scripts/action-download-budget.py scripts/action-download-budget-test.py scripts/runner-labels-gate.py scripts/runner-labels-gate-test.py scripts/_go_selector.py scripts/go-selector-test.py scripts/_lockfile.py scripts/_lockfile-test.py scripts/manifest-revision-test.py scripts/statement-layer-test.py scripts/independent-runs-gate-test.py scripts/indeterminate-readers-test.py scripts/write-chain-replay-test.py scripts/audit-record-dating-rows-test.py 
@@ -1694,6 +1706,11 @@ jobs:
       # environment that runs this workflow has the generator extras and would
       # therefore pass a check that a fresh clone fails. v0.10.0 shipped exactly
       # that way.
+      # A corpus added without a Go reader, a PYTHON_CHECKERS entry, an installed-wheel
+      # replay branch, a step that runs its checker or a place in the strict-JSON list
+      # failed only in the queue. pre_queue runs this line too.
+      - name: every corpus is registered where something judges it
+        run: uv run --locked --extra dev --extra generators python -m pytest -q tests/test_corpus_registration.py
       - name: the digest check runs with no third-party package
         run: python3 scripts/scitt-digest-isolation-test.py
       - name: every published count is derived, and no new one is hand-written
@@ -1768,6 +1785,12 @@ jobs:
         run: |
           .venv/bin/python -B scripts/workflow-python-env-gate.py
           .venv/bin/python -B scripts/workflow-python-env-gate-test.py
+      # A Windows job's default shell is PowerShell, which reads $GITHUB_WORKSPACE as an empty
+      # variable: the retry wrapper's path became /scripts/fetch-retry.sh and the step failed.
+      - name: every Windows step that uses a POSIX variable runs under bash
+        run: |
+          .venv/bin/python -B scripts/workflow-windows-shell-gate.py
+          .venv/bin/python -B scripts/workflow-windows-shell-gate-test.py
       # The release procedure runs the leak tier locally and leaves the proof to
       # this workflow. A procedure that asks for the full local mirror of these
       # jobs ran about 15 hours on one box and held v0.30.0 back.
@@ -1964,10 +1987,14 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-revocation-fence/tests -q
       - name: authority-epoch-fence cases regenerate, force every check and refuse a reader that treats unknown as closed
         run: uv run --extra dev pytest corpora/vectors-authority-epoch-fence/tests -q
+      - name: model-preservation cases regenerate, force every rule and refuse a reader that trusts the record
+        run: uv run --extra dev pytest corpora/vectors-model-preservation/tests -q
       - name: receipt-chain-end cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-receipt-chain-end/tests -q
       - name: identity-binding cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-identity-binding/tests -q
+      - name: owner-check cases regenerate and force every guard of the reader
+        run: uv run --extra dev pytest corpora/vectors-owner-checks/tests -q
       - name: key-directory observation cases regenerate and keep cache apart from evidence
         run: uv run --extra dev pytest corpora/vectors-key-directory-observation/tests -q
       - name: status-receipt-binding cases regenerate and refuse a receipt matched by identifier
@@ -2113,12 +2140,20 @@ jobs:
           uv run --extra dev pytest corpora/vectors-x402-payment-binding/tests -q
           uv run python corpora/vectors-x402-payment-binding/check_vectors.py
           uv run python corpora/vectors-x402-payment-binding/mutation_check.py
+      - name: vectors-x402-identity-wg-use-cases cases regenerate, agree and every rule is load-bearing
+        run: |
+          set -euo pipefail
+          uv run --extra dev pytest corpora/vectors-x402-identity-wg-use-cases/tests -q
+          uv run python corpora/vectors-x402-identity-wg-use-cases/check_vectors.py
+          uv run python corpora/vectors-x402-identity-wg-use-cases/mutation_check.py
       - name: vectors-connector-scope cases regenerate, agree and every rule is load-bearing
         run: |
           set -euo pipefail
           uv run --extra dev pytest corpora/vectors-connector-scope/tests -q
           uv run python corpora/vectors-connector-scope/check_vectors.py
           uv run python corpora/vectors-connector-scope/mutation_check.py
+      - name: agent-registration-classification cases are judged by their own checker
+        run: uv run python corpora/vectors-agent-registration-classification/check_vectors.py
       - name: grade-floor cases regenerate, agree and every rule is load-bearing
         run: |
           set -euo pipefail
@@ -2505,7 +2540,7 @@ jobs:
   # run, by class and count, on every run.
   #
   # MEASURED on a 16-worker workstation, in CPU-seconds because that is the number
-  # that carries between machines: 617 of 1081 sites and ~1670 CPU-seconds there, against
+  # that carries between machines: 627 of 1123 sites and ~1670 CPU-seconds there, against
   # ~3370 for the full sweep. Wall time on that box was 88-110s at 8-16 workers. Both
   # CPU-second figures were taken while the sweep was smaller, before the quantifier
   # operator was added, and are not re-measured here: restating a figure for a machine
@@ -3153,7 +3188,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0 mypy==2.3.1
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0 mypy==2.3.1
       - name: The committed corpus is what the builder writes
         run: python scripts/claim-record-build.py --check
       - name: Every case, every repair and every rule kill
@@ -3172,10 +3207,10 @@ jobs:
           --implementation-revision "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Run both installed entry points from the built wheel alone
         run: |
-          python -m pip install build==1.3.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install build==1.3.0
           python -m build --wheel --outdir .build/dist
           python -m venv .build/wheel-venv
-          .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/wheel-venv/bin/agent-evidence-vectors" claim run \
             --output "$GITHUB_WORKSPACE/.build/claim-record/wheel"
@@ -3569,7 +3604,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned dependencies
-        run: python -m pip install --require-hashes -r requirements-ci.txt
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install --require-hashes -r requirements-ci.txt
       - name: Test refusal paths
         run: python -m pytest -q test_reproduction.py
       - name: Fetch and hash-check all 31 inputs
@@ -3606,7 +3641,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0 mypy==2.3.1
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0 mypy==2.3.1
       - name: The committed corpus is what the builder writes
         run: python scripts/eval-result-build.py --check
       - name: Every case, every repair and every rule kill
@@ -3624,10 +3659,10 @@ jobs:
           --implementation-revision "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Run both installed entry points from the built wheel alone
         run: |
-          python -m pip install build==1.3.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install build==1.3.0
           python -m build --wheel --outdir .build/dist
           python -m venv .build/wheel-venv
-          .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/wheel-venv/bin/agent-evidence-vectors" evalresult run \
             --output "$GITHUB_WORKSPACE/.build/eval-result/wheel"
@@ -3787,7 +3822,7 @@ jobs:
         with:
           python-version: "3.13.15"
       - name: install pinned test dependencies
-        run: python -m pip install -r interop/gemara-method-link/requirements-test.txt
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install -r interop/gemara-method-link/requirements-test.txt
       - name: relationship and tampering tests
         run: python -m pytest interop/gemara-method-link/test_method_link.py -q
       - name: reproduce pinned inputs and reader reports
@@ -3913,7 +3948,7 @@ jobs:
       - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
 
       - name: sync toolchain
-        run: uv sync --extra dev
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --extra dev
 
       # A plain pull request starts no job; CI runs once per batch. This lint keeps
       # every job of every pull-request workflow behind the batch gate.
@@ -3986,12 +4021,12 @@ jobs:
       - run: rustup toolchain install 1.99.0 --profile minimal -c rustfmt -c clippy
       - run: rustup default 1.99.0
       - name: install pinned reader and check dependencies
-        run: python -m pip install -r interop/govops-capability-id/requirements-check.txt
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install -r interop/govops-capability-id/requirements-check.txt
       - name: check native raw admission
         run: |
           cargo fmt --manifest-path interop/govops-capability-id/admission/Cargo.toml --check
           cargo clippy --locked --manifest-path interop/govops-capability-id/admission/Cargo.toml --all-targets -- -D warnings
-          cargo build --locked --release --manifest-path interop/govops-capability-id/admission/Cargo.toml
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" cargo build --locked --release --manifest-path interop/govops-capability-id/admission/Cargo.toml
       - name: lint the reader and finite controls
         run: |
           python -m ruff check --config interop/govops-capability-id/pyproject.toml \
@@ -4101,7 +4136,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Build the wheel
         run: |
-          python -m pip install --upgrade 'build==1.3.0'
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install --upgrade 'build==1.3.0'
           python -m build --wheel --outdir "$RUNNER_TEMP/dist"
       - name: Install it in a clean environment outside the checkout
         run: |
@@ -4225,7 +4260,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0 hypothesis==6.168.3
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0 hypothesis==6.168.3
       - name: The committed corpus is what the builder writes
         run: python scripts/invocation-axes-build.py --check
       - name: Test every expected answer, refusal and rule kill
@@ -4238,10 +4273,10 @@ jobs:
           --implementation-revision "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Run the installed entry point from the built wheel alone
         run: |
-          python -m pip install build==1.3.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install build==1.3.0
           python -m build --wheel --outdir .build/dist
           python -m venv .build/wheel-venv
-          .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/wheel-venv/bin/agent-evidence-vectors-invocation-axes" \
             --output "$GITHUB_WORKSPACE/.build/invocation-axes/wheel"
@@ -4289,6 +4324,7 @@ jobs:
           GOWORK: 'off'
         run: |
           go vet ./...
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go mod download
           go test -count=1 ./...
     needs:
       - changes
@@ -4400,7 +4436,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install reader and test dependencies
-        run: python -m pip install -r interop/jep-core07-reader/requirements.txt pytest==9.2.0 hypothesis==6.168.3
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install -r interop/jep-core07-reader/requirements.txt pytest==9.2.0 hypothesis==6.168.3
       - name: Test signatures and acceptance refusals
         run: python -m pytest -q interop/jep-core07-reader/test_jep_reader.py
       - name: Retain fresh 25/4/8 assertion execution
@@ -4569,7 +4605,7 @@ jobs:
         with:
           go-version: '1.26'
       - name: Install candidate test dependencies
-        run: python -m pip install -r interop/observed-code-digest-candidate/requirements-test.txt
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install -r interop/observed-code-digest-candidate/requirements-test.txt
       - name: Rebuild only candidate fixtures
         run: |
           python interop/observed-code-digest-candidate/generate.py
@@ -4583,7 +4619,9 @@ jobs:
       - name: Go reader and candidate mutation controls
         env:
           GOWORK: 'off'
-        run: go test ./observedeffect -count=1
+        run: |
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go mod download
+          go test ./observedeffect -count=1
     needs:
       - changes
     if: ${{ fromJSON(needs.changes.outputs.run)['observed_code_digest'] }}
@@ -4606,7 +4644,7 @@ jobs:
         with:
           go-version: '1.26'
       - name: Install candidate test dependencies
-        run: python -m pip install -r interop/observed-invocation-binding-candidate/requirements-test.txt
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install -r interop/observed-invocation-binding-candidate/requirements-test.txt
       - name: Rebuild only candidate fixtures
         run: |
           python interop/observed-invocation-binding-candidate/generate.py
@@ -4620,7 +4658,9 @@ jobs:
       - name: Go reader and candidate mutation controls
         env:
           GOWORK: 'off'
-        run: go test ./observedeffect -count=1
+        run: |
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" go mod download
+          go test ./observedeffect -count=1
     needs:
       - changes
     if: ${{ fromJSON(needs.changes.outputs.run)['observed_invocation_binding'] }}
@@ -4641,7 +4681,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0
       - name: The committed corpus is what the builder writes
         run: python scripts/occurrence-binding-build.py --check
       - name: Test every expected answer, refusal and rule kill
@@ -4654,10 +4694,10 @@ jobs:
           --implementation-revision "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Run the installed entry point from the built wheel alone
         run: |
-          python -m pip install build==1.3.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install build==1.3.0
           python -m build --wheel --outdir .build/dist
           python -m venv .build/wheel-venv
-          .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/wheel-venv/bin/agent-evidence-vectors-occurrence-binding" \
             --output "$GITHUB_WORKSPACE/.build/occurrence-binding/wheel"
@@ -4691,7 +4731,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0
       - name: The committed corpus is what the builder writes
         run: python scripts/operand-provenance-build.py --check
       - name: Test every expected answer, refusal, rule kill and verifier contract
@@ -4703,10 +4743,10 @@ jobs:
           --output ../.build/operand-provenance/checkout
       - name: Run the installed entry point from the built wheel alone
         run: |
-          python -m pip install build==1.3.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install build==1.3.0
           python -m build --wheel --outdir .build/dist
           python -m venv .build/wheel-venv
-          .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/wheel-venv/bin/agent-evidence-vectors-operand-provenance" \
             --output "$GITHUB_WORKSPACE/.build/operand-provenance/wheel"
@@ -4740,7 +4780,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0
       - name: The committed corpus is what the builder writes
         run: python scripts/ot-federation-build.py --check
       - name: Test every expected answer, refusal and seeded fault
@@ -4753,10 +4793,10 @@ jobs:
           --implementation-revision "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Run the installed entry point from the built wheel alone
         run: |
-          python -m pip install build==1.3.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install build==1.3.0
           python -m build --wheel --outdir .build/dist
           python -m venv .build/wheel-venv
-          .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/wheel-venv/bin/agent-evidence-vectors-ot-federation" \
             --output "$GITHUB_WORKSPACE/.build/ot-federation/wheel"
@@ -4792,7 +4832,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install cryptography==50.0.2 build==1.3.0 jsonschema==4.25.1
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install cryptography==50.0.2 build==1.3.0 jsonschema==4.25.1
       - name: The committed corpus is what the builder writes
         run: python vectors-poc-evidence/build/proof-of-control-build.py --check
       - name: Every case ties to the specification text and fools only its wrong verifier
@@ -4801,7 +4841,7 @@ jobs:
         run: |
           python -m build --wheel --outdir .build/poc-dist vectors-poc-evidence/package
           python -m venv .build/poc-venv
-          .build/poc-venv/bin/python -m pip install .build/poc-dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/poc-venv/bin/python -m pip install .build/poc-dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/poc-venv/bin/python" -m poc_evidence_vectors.run_vectors
     needs:
@@ -4882,7 +4922,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0 hypothesis==6.168.3
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0 hypothesis==6.168.3
       - name: Test the writer-side refusal and scan every committed record
         run: python -m pytest -q scripts/record-paths-test.py scripts/remora-e7-reader-test.py
     needs:
@@ -4917,9 +4957,9 @@ jobs:
       - name: Install the native readers and pinned checks
         run: |
           python -m venv "$RUNNER_TEMP/remora-installed"
-          "$RUNNER_TEMP/remora-installed/bin/python" -m pip install \
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" "$RUNNER_TEMP/remora-installed/bin/python" -m pip install \
             -r interop/remora-boundary-readers/requirements-check.txt
-          "$RUNNER_TEMP/remora-installed/bin/python" -m pip install --no-deps \
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" "$RUNNER_TEMP/remora-installed/bin/python" -m pip install --no-deps \
             --no-build-isolation ./interop/remora-boundary-readers ./.build/remora-verify-source
       - name: Lint reader and qualification code
         run: |
@@ -4975,7 +5015,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0 hypothesis==6.168.3
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0 hypothesis==6.168.3
       - name: Test frozen bytes and refusal paths
         run: python -m pytest -q scripts/remora-e7-reader-test.py
       - name: Retain native E7 results
@@ -4988,10 +5028,10 @@ jobs:
           --run-ref https://probityai.github.io/agent-evidence-atlas/lab.html
       - name: Run the installed entry point from the built wheel alone
         run: |
-          python -m pip install build==1.3.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install build==1.3.0
           python -m build --wheel --outdir .build/dist
           python -m venv .build/wheel-venv
-          .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/wheel-venv/bin/agent-evidence-vectors-remora-e7" \
             --output "$(realpath -m --relative-to=. "$GITHUB_WORKSPACE/.build/remora-e7-result/wheel")" \
@@ -5025,7 +5065,8 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0 hypothesis==6.168.3
+        shell: bash
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0 hypothesis==6.168.3
       - name: Test frozen bytes and refusal paths on Windows
         run: python -m pytest -q scripts/remora-e7-reader-test.py
       - name: Run the reader against the packaged upstream on Windows
@@ -5057,7 +5098,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0
       - name: The committed corpus is what the builder writes
         run: python scripts/resume-turns-build.py --check
       - name: Test every expected answer, refusal and rule kill
@@ -5070,10 +5111,10 @@ jobs:
           --implementation-revision "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Run the installed entry point from the built wheel alone
         run: |
-          python -m pip install build==1.3.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install build==1.3.0
           python -m build --wheel --outdir .build/dist
           python -m venv .build/wheel-venv
-          .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/wheel-venv/bin/agent-evidence-vectors-resume-turns" \
             --output "$GITHUB_WORKSPACE/.build/resume-turns/wheel"
@@ -5117,7 +5158,7 @@ jobs:
         run: scripts/secret-scan.sh
       - name: prove the scan ignores other branches
         run: |
-          python3 -m pip install pytest==9.2.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python3 -m pip install pytest==9.2.0
           python3 -m pytest -q scripts/secret-scan-scope-test.py
     needs:
       - changes
@@ -5234,7 +5275,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0
       - name: The committed corpus is what the builder writes
         run: python scripts/trade-booking-build.py --check
       - name: Test every expected answer, refusal and rule kill
@@ -5247,10 +5288,10 @@ jobs:
           --implementation-revision "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Run the installed entry point from the built wheel alone
         run: |
-          python -m pip install build==1.3.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install build==1.3.0
           python -m build --wheel --outdir .build/dist
           python -m venv .build/wheel-venv
-          .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/wheel-venv/bin/agent-evidence-vectors-trade-booking" \
             --output "$GITHUB_WORKSPACE/.build/trade-booking/wheel"
@@ -5284,7 +5325,7 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: python -m pip install pytest==9.2.0
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0
       - name: The committed corpus is what the builder writes
         run: python scripts/verdict-evidence-build.py --check
       - name: Test every expected answer, refusal, rule kill and verifier contract
@@ -5296,10 +5337,10 @@ jobs:
           --output ../.build/verdict-evidence/checkout
       - name: Run the installed entry point from the built wheel alone
         run: |
-          python -m pip install build==1.3.0
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install build==1.3.0
           python -m build --wheel --outdir .build/dist
           python -m venv .build/wheel-venv
-          .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" .build/wheel-venv/bin/python -m pip install .build/dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.build/wheel-venv/bin/agent-evidence-vectors-verdict-evidence" \
             --output "$GITHUB_WORKSPACE/.build/verdict-evidence/wheel"
@@ -5564,7 +5605,7 @@ jobs:
         with:
           python-version: '3.12.14'
       - name: Install reader dependency
-        run: python -m pip install cryptography==46.0.0
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install cryptography==46.0.0
       - name: Fetch pinned sources
         run: python fetch_inputs.py
       - name: Reproduce reader results
@@ -5629,9 +5670,9 @@ jobs:
         with:
           go-version: '1.26'
       - name: sync toolchain
-        run: uv sync --locked --extra dev --extra generators
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --locked --extra dev --extra generators
       - name: Install checkout wheel for distribution imports
-        run: uv pip install --no-deps .
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv pip install --no-deps .
       - name: the cheap batch checks, before the queue
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}

@@ -34,7 +34,7 @@ Every report the command line and the Action write carries a `verifierResult` ob
 | --- | --- | --- |
 | Normative conformance | Expected validity; accepted result and declared tier columns; key-policy result invariance; invalid output has no result or tiers; corpus self-checks and indeterminate-family rules | Per-row `conformance`, `conformanceReasons`; `totals.conform` |
 | Reject reason parity | At least one emitted code intersects `expected.codes`, where declared | Per-row `reasonParity`, `reasonParityFindings`; `totals.reasonParityMismatch` |
-| Overall run | Both comparisons, complete verifier execution and corpus-level checks | Per-row `status`; `totals.pass`, `totals.fail`, `totals.suiteRefusals`; exit status |
+| Overall run | Both comparisons, complete verifier execution and corpus-level checks | Per-row `status` (`PASS`, `FAIL` or `NOT-CHECKED`); `totals.pass`, `totals.fail`, `totals.notChecked`, `totals.suiteRefusals`; exit status |
 
 A verifier can satisfy normative conformance while reporting a reason-parity mismatch. Under the current policy that mismatch still makes the row and run fail. Code order and message text do not affect the reject comparison. `primaryCode` is used only for indeterminate families.
 
