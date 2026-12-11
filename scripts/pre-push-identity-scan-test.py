@@ -1669,7 +1669,8 @@ def _deep_document_cases() -> tuple[int, list[str]]:
     leaf: object = "bottom"
     for _ in range(50_000):
         leaf = [leaf]
-    walked = list(_decoding._json_strings({"a": "first", "b": leaf, "c": ["last"]}, "$"))
+    walked = list(_decoding._json_strings(
+        _decoding._Members([("a", "first"), ("b", leaf), ("c", ["last"])]), "$"))
     deepest = "$.b" + "[0]" * 50_000
     if [v for _, v in walked] != ["first", "bottom", "last"] or walked[1][0] != deepest:
         bad.append("the string walk over a 50000-deep document lost a string or its order")
