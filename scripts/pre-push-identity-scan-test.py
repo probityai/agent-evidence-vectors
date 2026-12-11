@@ -71,7 +71,6 @@ import tempfile
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from unittest import mock
 
 # The scanner only imports `views`, `GUARD_SPANS` and `GUARD_MATERIAL` from
 # `_decoding`; `_descend` and `Budget` are reached here directly, for the
@@ -87,15 +86,6 @@ _spec = importlib.util.spec_from_file_location("scan", HERE / "pre-push-identity
 assert _spec is not None and _spec.loader is not None
 scan = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(scan)
-
-# A case registered with `@case` is run by main() after the cases listed there, and
-# counts as the (cases run, failures) pair it returns.
-CASES: list[Callable[[], tuple[int, list[str]]]] = []
-
-
-def case(fn: Callable[[], tuple[int, list[str]]]) -> Callable[[], tuple[int, list[str]]]:
-    CASES.append(fn)
-    return fn
 
 
 def _hex(value: str) -> str:
@@ -136,11 +126,8 @@ _sidecar = scan.Sidecar()
 
 
 def refused(line: str) -> bool:
-    """Whether the scanner would report this as an added line."""
-    scanned = scan.permit("+" + line)
-    if any(rule.search(scanned) for _, rule in scan.RULES):
-        return True
-    return bool(_sidecar.labels(scanned[1:]))
+    """Whether the scanner would report this as an added line, read by its own functions."""
+    return bool(scan.rule_labels("+" + line, scan.RULES) or _sidecar.labels(line))
 
 
 PERMITTED = (
@@ -193,6 +180,20 @@ REFUSED = (
     ("the website with its first letter as an HTML entity", f"see {ESCAPED_HTML_HOST}"),
     ("another first-party product", f"the {OTHER} runtime"),
     ("another first-party product as an identifier", f"{OTHER.upper()}_EOF"),
+    # A permit names a span of text that is not a finding. It never makes the text
+    # BESIDE it a finding or not: each name below is the website's name with a
+    # permitted name glued to its right, and a reader that blanked the permitted
+    # span first read only the three letters left over. Appended, never inserted:
+    # the census names each row by its place in this table.
+    *(("the website name glued to " + what, line) for what, line in (
+        ("the verifier report", f"see get{REPORT_NAME} for the run"),
+        ("an owner-qualified verifier path", f"get{OWNER}/{VERIFIER_REPO}"),
+        ("an owner-qualified crate path", f"get{OWNER}/jcs-admit"),
+        ("the other crate path", f"get{OWNER}/dsse"),
+        ("an owner-qualified vectors path", f"get{OWNER}/agent-evidence-vectors"),
+        ("the pages host", f"https://get{OWNER}.github.io/agent-evidence-vectors/x"),
+        ("the verifier CLI", f"uv run get{VERIFIER_REPO}"),
+    )),
 )
 GLUED = REFUSED[-7:]
 
@@ -203,6 +204,12 @@ HISTORY_REFUSED = (
     ("an absolute home path", f"see {HOME_PATH}"),
     ("a private dossier name", f"see {DOSSIER_PATH}/notes.md"),
     ("a private product name only the history scanner lists", f"the {THIRD_PRODUCT} runner"),
+    # A home directory whose user is the organisation's account, followed by a
+    # permitted repository name: the permit covers the tail, never the home part.
+    *(("a home path under the organisation's account" + what, line) for what, line in (
+        ("", "/".join(("", "home", OWNER, VERIFIER_REPO, "out.log"))),
+        (" on macOS", "/".join(("", "Users", OWNER, "agent-evidence-vectors", "notes.md"))),
+    )),
 )
 ORG_HOMES = HISTORY_REFUSED[-2:]
 
@@ -218,16 +225,17 @@ def _pattern_cases() -> tuple[int, list[str]]:
     """
     bad: list[str] = []
     ran = 0
-    names = [*REFUSED, HISTORY_REFUSED[-1]]
+    names = [*REFUSED, *(row for row in HISTORY_REFUSED if THIRD_PRODUCT in row[1])]
+    identity = (("first-party product name", scan.IDENTITY),)
     for what, line in names:
         ran += 1
-        if scan.IDENTITY.search(scan.permit(line)):
+        if scan.rule_labels(line, identity):
             print(f"ok   refused    {what} (history scanner's own list)")
         else:
             bad.append(f"{what} (history scanner's own list): PASSED, the list lost a word")
     for what, line in PERMITTED:
         ran += 1
-        if scan.IDENTITY.search(scan.permit(line)):
+        if scan.rule_labels(line, identity):
             bad.append(
                 f"{what} (history scanner's own list): refused, but this shape is not a finding"
             )
@@ -798,54 +806,6 @@ def _encoding_cases() -> tuple[int, list[str]]:
     return ran, bad
 
 
-def _deep_document_cases() -> tuple[int, list[str]]:
-    """A document nested past the recursion limit is scanned, never a crash.
-
-    A reader corpus commits payloads nested 2000 and 20000 deep to hold its
-    readers' depth refusal. The string walk recursed once per level, so with
-    the decoding layers above it on the stack such a payload raised
-    RecursionError and the push was refused as if it carried a forbidden name.
-    The walk is held here directly, in order, and through the real scanner:
-    a deep clean payload is clean, and a forbidden URI at the bottom of a deep
-    document is still found.
-    """
-    import _decoding
-
-    bad: list[str] = []
-    leaf: object = "bottom"
-    for _ in range(50_000):
-        leaf = [leaf]
-    walked = list(_decoding._json_strings({"a": "first", "b": leaf, "c": ["last"]}, "$"))
-    deepest = "$.b" + "[0]" * 50_000
-    if [v for _, v in walked] != ["first", "bottom", "last"] or walked[1][0] != deepest:
-        bad.append("the string walk over a 50000-deep document lost a string or its order")
-    else:
-        print("ok   deep       the string walk reaches a 50000-deep string in document order")
-    for depth in (900, 2000, 20_000):
-        status = history_status("[" * depth + '"deep"' + "]" * depth)
-        if status != 0:
-            bad.append(f"a clean document nested {depth} deep: exit {status}, expected a clean 0")
-        else:
-            print(f"ok   deep       a clean document nested {depth} deep is clean")
-    hidden = json.dumps({"x": [[[{"href": FORBIDDEN_URI}]]]})
-    for depth in (900, 20_000):
-        status = history_status("[" * depth + hidden + "]" * depth)
-        if status != 1:
-            bad.append(f"a forbidden URI under {depth} levels: exit {status}, expected a hit (1)")
-        else:
-            print(f"ok   deep       a forbidden URI under {depth} levels is found")
-    def raising(*_args: object) -> object:
-        raise RecursionError("a walk that ran out of stack")
-
-    with mock.patch.object(scan, "scan_range", raising):
-        status = scan.entry(["scan", "--range", "HEAD~1..HEAD"])
-    if status != 2:
-        bad.append(f"a scan that raised: exit {status}, expected 2 (did not scan), never a hit")
-    else:
-        print("ok   deep       a scan that raised answers 2, did not scan")
-    return 7, bad
-
-
 def _long_line_cases() -> tuple[int, list[str]]:
     """A single very long line costs time linear in its length, not its square.
 
@@ -1090,7 +1050,6 @@ def _forms(text: str) -> list[tuple[str, str]]:
     ]
 
 
-@case
 def encoded_identity_forms_are_each_refused_by_the_one_scanner() -> tuple[int, list[str]]:
     """Every encoding of the website host is refused, in a line, a message and a payload."""
     bad: list[str] = []
@@ -1118,7 +1077,6 @@ def encoded_identity_forms_are_each_refused_by_the_one_scanner() -> tuple[int, l
 SEPARATORS = (" ", "\t", "\x00", "\x0b", "\x0c", "\r", " ", " ", "​", "﻿")
 
 
-@case
 def permit_shapes_with_whitespace_and_separator_variants_stay_refused() -> tuple[int, list[str]]:
     """The owner permit blanks one shape; a separator around it hides nothing beside it."""
     bad: list[str] = []
@@ -1145,7 +1103,6 @@ def _json_pair(first: str, second: str, key: str = "k") -> str:
     return "{" + f'"{key}": {json.dumps(first)}, "{key}": {json.dumps(second)}' + "}"
 
 
-@case
 def duplicate_json_keys_are_each_read_in_either_order() -> tuple[int, list[str]]:
     """A repeated JSON key hides nothing: the parser keeps only one of the two values."""
     bad: list[str] = []
@@ -1212,7 +1169,6 @@ def _straddle_cases() -> tuple[int, list[str]]:
     return len(cases), bad
 
 
-@case
 def a_permitted_name_never_blanks_a_name_glued_to_its_left() -> tuple[int, list[str]]:
     """The website's name glued to a permitted name refuses in every carrier and every reader."""
     ran, bad = _straddle_cases()
@@ -1234,7 +1190,6 @@ def a_permitted_name_never_blanks_a_name_glued_to_its_left() -> tuple[int, list[
     return ran, bad
 
 
-@case
 def a_home_path_under_the_org_account_refuses_though_its_tail_is_permitted(
 ) -> tuple[int, list[str]]:
     """A permit covering a path's tail does not hide the home directory the path sits in."""
@@ -1274,7 +1229,6 @@ def _commit_verbatim(repo: Path, message: bytes) -> None:
 SEPARATOR_BYTES = ("\x01", "\x02", "\x1e", "\x1f")
 
 
-@case
 def a_message_holding_a_record_separator_hides_nothing_from_the_scanner() -> tuple[int, list[str]]:
     """A commit message that holds a separator byte, or a forged record, is read in full."""
     bad: list[str] = []
@@ -1298,7 +1252,6 @@ def a_message_holding_a_record_separator_hides_nothing_from_the_scanner() -> tup
     return ran, bad
 
 
-@case
 def deep_nesting_and_a_million_character_line_finish_within_the_bound() -> tuple[int, list[str]]:
     """Hostile sizes finish inside a stated time and never raise."""
     bad: list[str] = []
@@ -1352,7 +1305,6 @@ def _shim(raw: Path, body: str) -> dict[str, str]:
     return {**GIT_ENV, "PATH": f"{folder}{os.pathsep}{os.environ.get('PATH', '')}"}
 
 
-@case
 def git_failing_mid_range_exits_two_never_zero() -> tuple[int, list[str]]:
     """A read of git that dies, is killed or cannot start is exit 2: never clean, never a hit."""
     bad: list[str] = []
@@ -1381,7 +1333,6 @@ def git_failing_mid_range_exits_two_never_zero() -> tuple[int, list[str]]:
     return ran, bad
 
 
-@case
 def a_missing_or_malformed_sidecar_exits_two() -> tuple[int, list[str]]:
     """Every rule file and the decoder, absent or broken, stops the scan with exit 2."""
     bad: list[str] = []
@@ -1468,7 +1419,6 @@ def _workflow_references(text: str) -> list[tuple[str, str]]:
     return found
 
 
-@case
 def no_package_holds_a_scanner_copy_and_no_workflow_runs_one() -> tuple[int, list[str]]:
     """No file under packages/ shares a root scanner's name; every workflow reference resolves."""
     bad: list[str] = []
@@ -1504,7 +1454,6 @@ def no_package_holds_a_scanner_copy_and_no_workflow_runs_one() -> tuple[int, lis
     return ran, bad
 
 
-@case
 def the_range_resolver_has_one_copy_and_a_pull_request_scans_what_it_adds_to_its_target_tip(
 ) -> tuple[int, list[str]]:
     """One resolver exists, and a pull request is read from its target's CURRENT tip."""
@@ -1551,7 +1500,6 @@ def the_range_resolver_has_one_copy_and_a_pull_request_scans_what_it_adds_to_its
     return ran, bad
 
 
-@case
 def a_merge_named_like_an_import_hides_nothing() -> tuple[int, list[str]]:
     """A side history merged under an import-style subject is scanned, and refused on a host."""
     bad: list[str] = []
@@ -1582,7 +1530,6 @@ def a_merge_named_like_an_import_hides_nothing() -> tuple[int, list[str]]:
     return ran, bad
 
 
-@case
 def the_window_memo_answers_only_the_line_and_table_it_was_built_for() -> tuple[int, list[str]]:
     """Two tables in one process never share an answer; a hit prints at each place it occurs."""
     bad: list[str] = []
@@ -1659,7 +1606,6 @@ def _sidecar_shape(path: Path) -> tuple[dict[str, list[int]], dict[str, int]]:
     return lengths, labels
 
 
-@case
 def the_root_sidecar_covers_every_length_and_label_a_retired_table_declared(
 ) -> tuple[int, list[str]]:
     """The root word table declares every length and as many entries per label as a retired one."""
@@ -1688,65 +1634,21 @@ def the_root_sidecar_covers_every_length_and_label_a_retired_table_declared(
     return ran, bad
 
 
-def _decoder_users(top: Path) -> list[str]:
-    """The tracked package scripts that load the root decoder, read from the tree every run."""
-    listed = subprocess.run(
-        ["git", "-C", str(top), "ls-files", "-z", "--", "packages/*/scripts/*.py"],
-                            capture_output=True, check=True, env=GIT_ENV).stdout.decode()
-    return sorted(path for path in listed.split("\0") if path and not path.endswith("-test.py")
-                  and (top / path).is_file()
-                  and "_decoding.py" in (top / path).read_text(encoding="utf-8"))
+def a_scan_that_raised_answers_two_and_never_a_hit() -> tuple[int, list[str]]:
+    """An exception out of the scan is exit 2 (did not scan), never the 1 that means a hit."""
+    from unittest import mock
 
+    def raising(*_args: object) -> object:
+        raise RecursionError("a walk that ran out of stack")
 
-# The decoder a user module resolves: a scanner shape holds it as `decoding`, a gate
-# loads it on demand through `decoder()`.
-DECODER_PROBE = (
-    "import importlib.util, sys\n"
-    "spec = importlib.util.spec_from_file_location('user', sys.argv[1])\n"
-    "module = importlib.util.module_from_spec(spec)\n"
-    "spec.loader.exec_module(module)\n"
-    "found = getattr(module, 'decoding', None) or module.decoder()\n"
-    "print(found.__file__)\n"
-)
-
-
-@case
-def decoder_users_are_read_from_the_tree_so_a_deleted_copy_is_never_named() -> (
-    tuple[int, list[str]]
-):
-    """A deleted package script is never named; a new one that loads the decoder is found."""
     bad: list[str] = []
-    users = _decoder_users(TOP)
-    for user in users:
-        path = TOP / user
-        done = subprocess.run([sys.executable, "-I", "-c", DECODER_PROBE, str(path)],
-                              cwd=path.parent.parent, capture_output=True, text=True, check=False,
-                              timeout=120)
-        resolved = done.stdout.strip()
-        if done.returncode == 0 and resolved and Path(resolved).resolve() == DECODER:
-            print(f"ok   decoder    {user} decodes with scripts/_decoding.py")
-        else:
-            bad.append(f"{user} did not load scripts/_decoding.py: exit {done.returncode}, "
-                       f"{resolved or done.stderr.strip()[-300:]}")
-    raw = Path(tempfile.mkdtemp(prefix="decoder-users-"))
-    try:
-        repo = _new_repo(str(raw))
-        loads = 'DECODER = HERE.parent.parent / "scripts" / "_decoding.py"\n'
-        _commit(repo, {"packages/a/scripts/keep.py": loads, "packages/b/scripts/gone.py": loads,
-                       "packages/a/scripts/plain.py": "print('no decoder')\n"}, "add users")
-        subprocess.run(["git", "-C", str(repo), "rm", "-q", "packages/b/scripts/gone.py"],
-                       check=True, capture_output=True, env=GIT_ENV)
-        found = _decoder_users(repo)
-        if found != ["packages/a/scripts/keep.py"]:
-            bad.append(f"decoder users of a tree with one copy deleted: {found}")
-    finally:
-        shutil.rmtree(raw, ignore_errors=True)
-    if not bad:
-        print(
-            f"ok   decoder    {len(users)} decoder user(s) read from the tree, "
-            "a deleted copy unnamed"
-        )
-    return 1 + len(users), bad
+    with mock.patch.object(scan, "scan_range", raising):
+        status = scan.entry(["scan", "--range", "HEAD~1..HEAD"])
+    if status != 2:
+        bad.append(f"a scan that raised: exit {status}, expected 2 (did not scan), never a hit")
+    else:
+        print("ok   raised     a scan that raised answers 2, did not scan")
+    return 1, bad
 
 
 def main() -> int:
@@ -1761,9 +1663,28 @@ def main() -> int:
     else:
         print("skip content scanner: this repository does not carry one")
     for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases,
-                  _long_line_cases, _deep_document_cases, _import_exemption_cases,
-                  _one_decoder_cases, _line_break_cases, *CASES):
-        more, bad = cases()
+                  _long_line_cases, _import_exemption_cases, _one_decoder_cases,
+                  _line_break_cases,
+                  encoded_identity_forms_are_each_refused_by_the_one_scanner,
+                  permit_shapes_with_whitespace_and_separator_variants_stay_refused,
+                  duplicate_json_keys_are_each_read_in_either_order,
+                  a_permitted_name_never_blanks_a_name_glued_to_its_left,
+                  a_home_path_under_the_org_account_refuses_though_its_tail_is_permitted,
+                  a_message_holding_a_record_separator_hides_nothing_from_the_scanner,
+                  deep_nesting_and_a_million_character_line_finish_within_the_bound,
+                  git_failing_mid_range_exits_two_never_zero,
+                  a_scan_that_raised_answers_two_and_never_a_hit,
+                  a_missing_or_malformed_sidecar_exits_two,
+                  no_package_holds_a_scanner_copy_and_no_workflow_runs_one,
+                  the_range_resolver_has_one_copy_and_a_pull_request_scans_what_it_adds_to_its_target_tip,
+                  a_merge_named_like_an_import_hides_nothing,
+                  the_window_memo_answers_only_the_line_and_table_it_was_built_for,
+                  the_root_sidecar_covers_every_length_and_label_a_retired_table_declared):
+        # A case that raises is a failure of that case, and the cases after it still run.
+        try:
+            more, bad = cases()
+        except Exception as exc:  # noqa: BLE001 - reported as a failure, never swallowed
+            more, bad = 1, [f"{cases.__name__} raised {type(exc).__name__}: {exc}"]
         total += more
         failures += bad
     if HOOK.exists():

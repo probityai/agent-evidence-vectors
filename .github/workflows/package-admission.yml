@@ -55,17 +55,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # The whole history, because the mark check below reads every commit that
-      # any ref reaches. A shallow checkout would give it three commits to call
-      # clean, and it refuses to run on one rather than say so.
+      # The whole history, because the mark check below resolves the range this
+      # change lands against its target branch and reads every commit of it. A
+      # shallow checkout would give it three commits to call clean, and it
+      # refuses to run on one rather than say so.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: every referenced host is on the allowlist
         run: python3 scripts/host-allowlist-gate.py --list
+      - name: the co-author rule and both history modes hold in both directions
+        run: python3 scripts/docs-style-gate-test.py
+      - name: the host gate's marker is bounded and an SSH remote is judged as a host
+        run: python3 scripts/host-allowlist-gate-test.py
       - name: no prose carries an authorship mark or a banned form
         run: python3 scripts/docs-style-gate.py
-      - name: no commit that any ref reaches carries an authorship mark
+      # Range mode: only the commits this change lands, resolved by the one root
+      # resolver the identity scan uses. The whole history, every ref included, is
+      # read by the weekly full run of package-admission-history.yml.
+      - name: no commit this change lands carries an authorship mark
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: python3 scripts/docs-style-gate.py --history
       - name: the profile registry is what the maps render
         run: python3 scripts/gen_profile_registry.py --check

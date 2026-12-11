@@ -192,16 +192,39 @@ if OWNER_SPAN not in GUARD_SPANS:
     raise SystemExit(2)
 
 
-def permit(line: str) -> str:
-    """Blank owner-qualified repository paths, preserving every offset.
+# HOW A PERMIT APPLIES, the same in all three readers. The words are looked up in
+# the text as written, and a permit drops a hit only when ONE permitted span covers
+# the whole window that hit. Blanking the spans first, as this file once did, changed
+# the text beside them: the website's name glued to a permitted name kept only its
+# first three letters and no window matched it.
+def permitted_spans(text: str) -> list[tuple[int, int]]:
+    """The (start, end) of every permit match in `text`, one span per match."""
+    return [
+        match.span() for pattern in PERMITS for match in pattern.finditer(text)
+        if match.end() > match.start()
+    ]
 
-    The filler is the same length as what it replaces, so a later hit on the same
-    line is still reported at its true position, and a second mention that is NOT
-    owner-qualified still reaches the rules below.
-    """
-    for pattern in PERMITS:
-        line = pattern.sub(lambda match: "." * len(match.group(0)), line)
-    return line
+
+def _covered(start: int, end: int, spans: list[tuple[int, int]]) -> bool:
+    return any(low <= start and end <= high for low, high in spans)
+
+
+def outside_permits(haystack: str, width: int, window: bytes,
+                    spans: list[tuple[int, int]]) -> bool:
+    """Whether one place `window` occurs in `haystack` is not covered by a permitted span."""
+    if haystack.isascii():
+        encoded = haystack.encode("ascii")
+        start = encoded.find(window)
+        while start != -1:
+            if not _covered(start, start + width, spans):
+                return True
+            start = encoded.find(window, start + 1)
+        return False
+    return any(
+        haystack[start : start + width].encode("utf-8") == window
+        and not _covered(start, start + width, spans)
+        for start in range(0, len(haystack) - width + 1)
+    )
 
 
 def windows(haystack: str, width: int) -> list[bytes]:
@@ -229,7 +252,7 @@ def labels(
     line: str, salt: str, nocase_lengths: list[int], cased_lengths: list[int],
     raw_table: dict[bytes, str],
 ) -> list[str]:
-    """Every sidecar label whose word occurs in `line`, each reported once.
+    """Every sidecar label whose word occurs in `line` outside the permits, each once.
 
     Two passes: case-insensitive entries are probed against the lowercased line,
     case-sensitive ones against the line as written. Folding both into one pass
@@ -242,6 +265,8 @@ def labels(
     found: list[str] = []
     reported: set[bytes] = set()
     for haystack, lengths in ((line.lower(), nocase_lengths), (line, cased_lengths)):
+        # Taken on the string the windows slide over: lowering can change a length.
+        spans = permitted_spans(haystack)
         for width in lengths:
             # Distinct windows only: filler of one repeated character has a
             # handful, and hashing each of a million equal ones answers nothing.
@@ -249,6 +274,8 @@ def labels(
                 digest = hashlib.sha256(salt_bytes + window).digest()
                 label = raw_table.get(digest)
                 if label is None or digest in reported:
+                    continue
+                if spans and not outside_permits(haystack, width, window, spans):
                     continue
                 reported.add(digest)
                 found.append(label)
@@ -267,7 +294,7 @@ def readings(line: str) -> list[tuple[str, str]]:
     printed with the finding; the word never is.
     """
     decoded = views(line, GUARD_MATERIAL)
-    return [("", line), *((f" [{layers}]", permit(text)) for layers, text in decoded)]
+    return [("", line), *((f" [{layers}]", text) for layers, text in decoded)]
 
 
 def main(argv: list[str]) -> int:
@@ -290,7 +317,7 @@ def main(argv: list[str]) -> int:
             continue  # binary, gone, or a directory: nothing to tokenize
         scanned += 1
         for number, raw_line in enumerate(text.splitlines(), start=1):
-            for where, reading in readings(permit(raw_line)):
+            for where, reading in readings(raw_line):
                 found = seen.get(reading)
                 if found is None:
                     found = labels(reading, salt, nocase_lengths, cased_lengths, raw_table)
