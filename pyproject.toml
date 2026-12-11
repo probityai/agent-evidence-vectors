@@ -107,12 +107,12 @@ package = false
 # every done member through the released package, pinned by version and locked with
 # hashes in uv.lock. A dependency group, so it never reaches the published package's
 # metadata.
-crosscheck = ["agent-evidence-verify==0.6.0; python_full_version >= '3.12'"]
+crosscheck = ["agent-evidence-verify==0.11.0; python_full_version >= '3.12'"]
 # The repository tools of the imported parts (scripts/workspace.py and the other
 # tests under tests/). The packages under packages/ are standalone projects built
 # by directory (`uv build packages/<name>`); none of them has a runtime dependency. Their ruff run
 # reads ruff-parts.toml, not the rules below, which the corpora and the rail keep.
-dev = ["jsonschema==4.26.0", "packaging==26.3", "pytest==9.2.0", "ruff==0.17.5"]
+dev = ["jsonschema==4.26.0", "packaging==26.3", "pytest==9.2.0", "pyyaml==6.0.3", "ruff==0.17.5"]
 
 # What the wheel carries, and where. The rail is a single stdlib-only module
 # kept at packaging/run_vectors.py, where every gate in scripts/ imports it by
@@ -159,6 +159,7 @@ only-include = [
     "corpora/vectors-artifact-binding",
     "corpora/vectors-assertion-grade",
     "corpora/vectors-authority-at-dispatch",
+    "corpora/vectors-authority-epoch-fence",
     "corpora/vectors-ave-id-resolution",
     "corpora/vectors-badge-vc-verify",
     "corpora/vectors-budget-lineage",
@@ -218,6 +219,7 @@ only-include = [
     "corpora/vectors-refusal-reason-priority",
     "corpora/vectors-responsibility-escalation",
     "corpora/vectors-restart-records",
+    "corpora/vectors-revocation-fence",
     "corpora/vectors-revocation-list",
     "corpora/vectors-rsa-digestinfo",
     "corpora/vectors-scitt-cose",
@@ -264,6 +266,7 @@ exclude = [
     "corpora/vectors-artifact-binding/**/*.py",
     "corpora/vectors-assertion-grade/**/*.py",
     "corpora/vectors-authority-at-dispatch/**/*.py",
+    "corpora/vectors-authority-epoch-fence/**/*.py",
     "corpora/vectors-ave-id-resolution/**/*.py",
     "corpora/vectors-badge-vc-verify/**/*.py",
     "corpora/vectors-budget-lineage/**/*.py",
@@ -323,6 +326,7 @@ exclude = [
     "corpora/vectors-refusal-reason-priority/**/*.py",
     "corpora/vectors-responsibility-escalation/**/*.py",
     "corpora/vectors-restart-records/**/*.py",
+    "corpora/vectors-revocation-fence/**/*.py",
     "corpora/vectors-revocation-list/**/*.py",
     "corpora/vectors-rsa-digestinfo/**/*.py",
     "corpora/vectors-scitt-cose/**/*.py",
@@ -368,6 +372,7 @@ exclude = [
 "corpora/vectors-artifact-binding" = "agent_evidence_vectors/corpora/vectors-artifact-binding"
 "corpora/vectors-assertion-grade" = "agent_evidence_vectors/corpora/vectors-assertion-grade"
 "corpora/vectors-authority-at-dispatch" = "agent_evidence_vectors/corpora/vectors-authority-at-dispatch"
+"corpora/vectors-authority-epoch-fence" = "agent_evidence_vectors/corpora/vectors-authority-epoch-fence"
 "corpora/vectors-ave-id-resolution" = "agent_evidence_vectors/corpora/vectors-ave-id-resolution"
 "corpora/vectors-badge-vc-verify" = "agent_evidence_vectors/corpora/vectors-badge-vc-verify"
 "corpora/vectors-budget-lineage" = "agent_evidence_vectors/corpora/vectors-budget-lineage"
@@ -427,6 +432,7 @@ exclude = [
 "corpora/vectors-refusal-reason-priority" = "agent_evidence_vectors/corpora/vectors-refusal-reason-priority"
 "corpora/vectors-responsibility-escalation" = "agent_evidence_vectors/corpora/vectors-responsibility-escalation"
 "corpora/vectors-restart-records" = "agent_evidence_vectors/corpora/vectors-restart-records"
+"corpora/vectors-revocation-fence" = "agent_evidence_vectors/corpora/vectors-revocation-fence"
 "corpora/vectors-revocation-list" = "agent_evidence_vectors/corpora/vectors-revocation-list"
 "corpora/vectors-rsa-digestinfo" = "agent_evidence_vectors/corpora/vectors-rsa-digestinfo"
 "corpora/vectors-scitt-cose" = "agent_evidence_vectors/corpora/vectors-scitt-cose"
@@ -547,6 +553,7 @@ only-include = [
     "corpora/vectors-artifact-binding",
     "corpora/vectors-assertion-grade",
     "corpora/vectors-authority-at-dispatch",
+    "corpora/vectors-authority-epoch-fence",
     "corpora/vectors-ave-id-resolution",
     "corpora/vectors-badge-vc-verify",
     "corpora/vectors-budget-lineage",
@@ -606,6 +613,7 @@ only-include = [
     "corpora/vectors-refusal-reason-priority",
     "corpora/vectors-responsibility-escalation",
     "corpora/vectors-restart-records",
+    "corpora/vectors-revocation-fence",
     "corpora/vectors-revocation-list",
     "corpora/vectors-rsa-digestinfo",
     "corpora/vectors-scitt-cose",

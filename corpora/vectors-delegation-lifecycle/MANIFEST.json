@@ -1,9 +1,9 @@
 {
-  "corpusDigest": "9ca18b93dfa3b02d331c6831b994bf0b176bc87d587754c7f7a3716d6ed6ad0f",
+  "corpusDigest": "a80e549192bf9419ce58a8558fe850af869fc1e72a3ed865193bf5857d0783f0",
   "counts": {
-    "accept": 20,
+    "accept": 22,
     "no_verdict": 1,
-    "reject": 33
+    "reject": 38
   },
   "payloadType": "application/vnd.agent-evidence.delegation-lifecycle.v1+json",
   "registryKeyid": "7f6c8321f0eeae36edef6b77c72ab0a49b7700cbaecf5a1ffa3c5ed6d590ac52",
@@ -1364,6 +1364,157 @@
       "rule": "Proposed: a sub-agent that ended with its parent is a retired agent for the succession rule, so a matching sub-agent registered later with no succession record joining them is refused.",
       "set": "sub-agent",
       "twin": "subagent-succession-history-only"
+    },
+    {
+      "description": "The registry revokes agent-v1's identifier at 12:00, after a distrust signal, and sub-agent-v1 presents the same unrevoked grants at 13:00.",
+      "expected": {
+        "decision": "reject",
+        "reason": "parent_inactive"
+      },
+      "files": {
+        "01-registration-org.json": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8",
+        "02-registration-agent-v1.json": "cb269ab042fca925becf02503e9819d32ef5e4daf402fea992e619e4a076e249",
+        "03-registration-sub-agent-v1.json": "e7064b09362472de02585cb7cad3ee880663e7469363aaa92d375a3a114ca14a",
+        "04-grant-g-agent.json": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9",
+        "05-grant-g-sub.json": "7c67c4d402712bbf017125a6495029c42e251d9f4a9adf5282c6a904ec597875",
+        "06-identifier-revocation-agent-v1.json": "c26ccd212621aa398d37fa5440b43624a423e2c18449d53c1bfc974b3539980b",
+        "case.json": "6967128e167a41eca88489cbe746ba02c3c2e17e2a7b16ffa2b65bf9cca97d73",
+        "presentation.json": "4a56d11a41df9c0832ade1bcfca5a6ad60fb0364309a731c25f03159f2569ee7"
+      },
+      "id": "subagent-parent-deprovisioned",
+      "path": "cases/subagent-parent-deprovisioned",
+      "rule": "Proposed: when the registry revokes a parent agent's identifier at deprovisioning, the sub-agents it registered under that parent end with it, so a presenter whose parent was revoked at or before the observation is refused, though none of its own grants was revoked.",
+      "set": "sub-agent",
+      "twin": "subagent-presented-before-deprovisioning"
+    },
+    {
+      "description": "The same revocation of agent-v1's identifier, and the relying party observed sub-agent-v1's presentation at 11:00, before it took effect.",
+      "expected": {
+        "decision": "accept",
+        "reason": "authority_valid"
+      },
+      "files": {
+        "01-registration-org.json": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8",
+        "02-registration-agent-v1.json": "cb269ab042fca925becf02503e9819d32ef5e4daf402fea992e619e4a076e249",
+        "03-registration-sub-agent-v1.json": "e7064b09362472de02585cb7cad3ee880663e7469363aaa92d375a3a114ca14a",
+        "04-grant-g-agent.json": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9",
+        "05-grant-g-sub.json": "7c67c4d402712bbf017125a6495029c42e251d9f4a9adf5282c6a904ec597875",
+        "06-identifier-revocation-agent-v1.json": "c26ccd212621aa398d37fa5440b43624a423e2c18449d53c1bfc974b3539980b",
+        "case.json": "6967128e167a41eca88489cbe746ba02c3c2e17e2a7b16ffa2b65bf9cca97d73",
+        "presentation.json": "34871460e1ef0ee5753164a5d9c8eac15b9b9a87c6a2c56bfcf1d030e8c6ba19"
+      },
+      "id": "subagent-presented-before-deprovisioning",
+      "path": "cases/subagent-presented-before-deprovisioning",
+      "rule": "A sub-agent holds its grants until the registry revokes its parent's identifier, and the revocation binds from its revoked_at, never from before.",
+      "set": "sub-agent"
+    },
+    {
+      "description": "The same revocation of agent-v1's identifier, and the relying party observed sub-agent-v1's presentation at 12:00, the instant it took effect.",
+      "expected": {
+        "decision": "reject",
+        "reason": "parent_inactive"
+      },
+      "files": {
+        "01-registration-org.json": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8",
+        "02-registration-agent-v1.json": "cb269ab042fca925becf02503e9819d32ef5e4daf402fea992e619e4a076e249",
+        "03-registration-sub-agent-v1.json": "e7064b09362472de02585cb7cad3ee880663e7469363aaa92d375a3a114ca14a",
+        "04-grant-g-agent.json": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9",
+        "05-grant-g-sub.json": "7c67c4d402712bbf017125a6495029c42e251d9f4a9adf5282c6a904ec597875",
+        "06-identifier-revocation-agent-v1.json": "c26ccd212621aa398d37fa5440b43624a423e2c18449d53c1bfc974b3539980b",
+        "case.json": "6967128e167a41eca88489cbe746ba02c3c2e17e2a7b16ffa2b65bf9cca97d73",
+        "presentation.json": "4c59e7eed593433f746e938f789446eb8c6a53256b33e3da25398afa45840000"
+      },
+      "id": "subagent-deprovisioned-at-observed-instant",
+      "path": "cases/subagent-deprovisioned-at-observed-instant",
+      "rule": "Proposed: an identifier revocation binds at its revoked_at instant, so a presentation observed at that instant is refused, as it is for a retirement.",
+      "set": "sub-agent",
+      "twin": "subagent-presented-before-deprovisioning"
+    },
+    {
+      "description": "The registry revokes agent-v1's identifier, and a sub-agent of sub-agent-v1 presents its chain at 13:00.",
+      "expected": {
+        "decision": "reject",
+        "reason": "parent_inactive"
+      },
+      "files": {
+        "01-registration-org.json": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8",
+        "02-registration-agent-v1.json": "cb269ab042fca925becf02503e9819d32ef5e4daf402fea992e619e4a076e249",
+        "03-registration-sub-agent-v1.json": "e7064b09362472de02585cb7cad3ee880663e7469363aaa92d375a3a114ca14a",
+        "04-grant-g-agent.json": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9",
+        "05-grant-g-sub.json": "7c67c4d402712bbf017125a6495029c42e251d9f4a9adf5282c6a904ec597875",
+        "06-identifier-revocation-agent-v1.json": "c26ccd212621aa398d37fa5440b43624a423e2c18449d53c1bfc974b3539980b",
+        "07-registration-sub-sub-agent-v1.json": "b0c1d2ed3a112e977311716ea93ffae443dd23b4c2a8ec4624c16469a6c667fd",
+        "08-grant-g-subsub.json": "bcf4046d7895efde6716e0bc9239949b1f033cf4a66d833584da0593e62e2e65",
+        "case.json": "e82d2e4b038e770daf7fedc9cfc96aa916cd19e75fa1e9bd235589a60b57a4f4",
+        "presentation.json": "9a48b7140f3931c8f852a40c9c097268185b38286105f9a4c7b9ee5e6cbc5cf6"
+      },
+      "id": "subagent-grandchild-of-deprovisioned",
+      "path": "cases/subagent-grandchild-of-deprovisioned",
+      "rule": "Proposed: the end of a parent reaches every sub-agent below it, through each level, so a sub-agent of a sub-agent is refused when the top parent was revoked.",
+      "set": "sub-agent",
+      "twin": "subagent-presented-before-deprovisioning"
+    },
+    {
+      "description": "agent-v1 presents its grant at 11:00; the registry retires agent-v1 at 12:00 and registers the same identifier to a new key at 12:30, and the relying party judges the presentation after that.",
+      "expected": {
+        "decision": "accept",
+        "reason": "authority_valid"
+      },
+      "files": {
+        "01-registration-org.json": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8",
+        "02-registration-agent-v1.json": "455d28e8f4f9dc363fff73040f7341139c8421dcaafa1b06c193c99ab62028e7",
+        "03-grant-g-agent.json": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9",
+        "04-retirement-agent-v1.json": "76f09a96612a1dc57229f712fe7b33ebc103c09e2b8fba6d61ae26d980f9977d",
+        "05-registration-agent-v1.json": "763340fc917e430a0ebae1fa818b09e7f354cfd1551e5ab2e5f9e2b38081fd22",
+        "case.json": "01373202621ca86759d84acd27c37f6de945ad7fc3b4d20af43d52eb0f06e7ed",
+        "presentation.json": "95d8a9a24943ef1217a9eaf80b07ce5430ede3a3b0a58dd73cc79fbd8f8cb71d"
+      },
+      "id": "reassign-old-record-resolves",
+      "path": "cases/reassign-old-record-resolves",
+      "rule": "A presentation the relying party observed while the registry had the identifier active is judged under the key its holder then held, so a later registration of the same identifier to a new key does not change it.",
+      "set": "reassignment"
+    },
+    {
+      "description": "After the same reassignment, the new holder of agent-v1 presents agent-v1's grant at 13:00.",
+      "expected": {
+        "decision": "reject",
+        "reason": "presenter_inactive"
+      },
+      "files": {
+        "01-registration-org.json": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8",
+        "02-registration-agent-v1.json": "455d28e8f4f9dc363fff73040f7341139c8421dcaafa1b06c193c99ab62028e7",
+        "03-grant-g-agent.json": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9",
+        "04-retirement-agent-v1.json": "76f09a96612a1dc57229f712fe7b33ebc103c09e2b8fba6d61ae26d980f9977d",
+        "05-registration-agent-v1.json": "763340fc917e430a0ebae1fa818b09e7f354cfd1551e5ab2e5f9e2b38081fd22",
+        "case.json": "01373202621ca86759d84acd27c37f6de945ad7fc3b4d20af43d52eb0f06e7ed",
+        "presentation.json": "fa837ce5e3e1422f0a672bca406e581ca938e06be7ad1c4a422936a0d34a52e7"
+      },
+      "id": "reassign-new-holder-presents",
+      "path": "cases/reassign-new-holder-presents",
+      "rule": "Proposed: a retirement ends the identifier, and registering it again to a new key does not reactivate it, so the new holder presents nothing under the grants made to the old holder.",
+      "set": "reassignment",
+      "twin": "reassign-old-record-resolves"
+    },
+    {
+      "description": "The registry retires agent-v1 and registers the identifier to a new key at 12:00, and the new holder presents agent-v1's grant at 12:00.",
+      "expected": {
+        "decision": "reject",
+        "reason": "presenter_inactive"
+      },
+      "files": {
+        "01-registration-org.json": "b0981d0caea17a35427498217e2c9c38974963187da72677612374a03d4b84a8",
+        "02-registration-agent-v1.json": "455d28e8f4f9dc363fff73040f7341139c8421dcaafa1b06c193c99ab62028e7",
+        "03-grant-g-agent.json": "3f6544fb5243c3b151af5b66ac2e7661968b7eaaa8131af8aa5543e12cbe21c9",
+        "04-retirement-agent-v1.json": "76f09a96612a1dc57229f712fe7b33ebc103c09e2b8fba6d61ae26d980f9977d",
+        "05-registration-agent-v1.json": "d1507b0526e8bab4fd47474dbb559c7d64946a37de794ece6575a0530e631fb7",
+        "case.json": "01373202621ca86759d84acd27c37f6de945ad7fc3b4d20af43d52eb0f06e7ed",
+        "presentation.json": "6feb1a834c1f15e85f9053055570af45fe7c40c49c1d18850ac948e1cada5991"
+      },
+      "id": "reassign-new-holder-at-retirement-instant",
+      "path": "cases/reassign-new-holder-at-retirement-instant",
+      "rule": "Proposed: a retirement binds at its retired_at instant, so a new holder registered at that instant is refused as the old holder is.",
+      "set": "reassignment",
+      "twin": "reassign-old-record-resolves"
     }
   ]
 }

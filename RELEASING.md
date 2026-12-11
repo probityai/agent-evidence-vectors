@@ -156,6 +156,11 @@ env -u VIRTUAL_ENV uv run --locked --python 3.13 --extra generators python scrip
 # 3c. Hold the version to the cases. A patch version whose cases changed is
 #     refused (exit 1) with the minor version to use instead.
 python3 scripts/changed-cases.py semver --version X.Y.Z
+#     And hold every published count to its source. A cut that rewords a
+#     sentence the count gate claims fails CI after the tag is made, so run the
+#     gate here, in the tree about to be committed; it runs in a sparse checkout
+#     too. A refusal names the sentence and the file to correct.
+python3 scripts/count-gate.py
 
 # 4. Commit the release artifacts together with the version bump. They are one
 #    unit: a digest list without its signature, a signature without its stamps,

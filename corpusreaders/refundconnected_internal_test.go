@@ -20,6 +20,8 @@ import (
 	"path/filepath"
 	"sort"
 	"testing"
+
+	"github.com/probityai/agent-evidence-vectors/internal/treecopy"
 )
 
 type rcDiffWant struct {
@@ -78,22 +80,7 @@ func newRCDiffHarness(t *testing.T) *rcDiffHarness {
 	h := &rcDiffHarness{dirs: map[string]string{}, base: map[string]map[string][]byte{}}
 	for run, src := range rcDiffRuns {
 		dir := filepath.Join(t.TempDir(), "run")
-		files := map[string][]byte{}
-		err := filepath.WalkDir(src, func(path string, d os.DirEntry, walkErr error) error {
-			if walkErr != nil || d.IsDir() {
-				return walkErr
-			}
-			rel, err := filepath.Rel(src, path)
-			if err != nil {
-				return err
-			}
-			body, err := os.ReadFile(path) // #nosec G304,G122 -- the retained run tree under test
-			if err != nil {
-				return err
-			}
-			files[filepath.ToSlash(rel)] = body
-			return nil
-		})
+		files, err := treecopy.ReadAll(src)
 		if err != nil {
 			t.Fatal(err)
 		}
