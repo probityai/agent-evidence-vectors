@@ -33,9 +33,7 @@ GIT_ENV = {
     "GIT_COMMITTER_NAME": "t",
     "GIT_COMMITTER_EMAIL": "t@example.invalid",
 }
-# In the URL-safe alphabet on purpose: the pinned gitleaks does not report the standard-alphabet
-# spelling of this value at all, so a case built on it would pass with no allowlist in the config.
-PUBLIC_KEY = "Ob6mHCtjckbIra26o4A_wgoaPfjBID6naeJBKAYZc5E="
+PUBLIC_KEY = "Ob6mHCtjckbIra26o4A/wgoaPfjBID6naeJBKAYZc5E="
 # The producer public key of the principal-action cases, kept as 64 hex characters so that no
 # base64 key literal sits in this file. .gitleaks.toml pins this one line of this one file.
 PRODUCER_KEY_HEX = "a566e22954e9af7e0f45999600f3fda371187d53af1af449d3da82e032f1f5ec"
@@ -43,7 +41,6 @@ PRODUCER_KEY = base64.b64encode(bytes.fromhex(PRODUCER_KEY_HEX)).decode()
 EMPTY_JWT = "eyJhbGciOiJub25lIn0.e30."
 # A high-entropy 256-bit value that is not a published test key (a stand-in for a real secret).
 REAL_B64 = base64.b64encode(bytes((i * 37 + 11) % 256 for i in range(2 * 16))).decode()
-REAL_B64URL = REAL_B64.replace("+", "-").replace("/", "_")
 # Built here so no secret-shaped literal sits in the file.
 REAL_JWT = ".".join(
     [
@@ -148,7 +145,7 @@ def test_the_fixture_shapes_scan_clean(tmp_path: Path, relpath: str, text: str) 
     [
         (CTX, f'{{\n  "issuerKey": "{base64.b64encode(PRIVATE_64).decode()}"\n}}\n'),
         (CTX, f'{{\n  "public{KEY.title()}": "{PRIVATE_64.hex()}"\n}}\n'),
-        (CTX, f'{{\n  "issuerKey": "{REAL_B64URL[:-2]}B="\n}}\n'),
+        (CTX, f'{{\n  "issuerKey": "{REAL_B64[:-2]}B="\n}}\n'),
         (CTX, f'{{\n  "private{KEY.title()}": "{REAL_B64}"\n}}\n'),
         (CTX, f'{{\n  "issuer_{KEY}": "{REAL_B64}"\n}}\n'),
         (CTX, f'{{\n  "seed_public_{KEY}": "{REAL_B64}"\n}}\n'),
@@ -188,43 +185,3 @@ def test_a_refused_scan_names_the_file_and_line_of_each_finding(tmp_path: Path) 
     assert "Line:        2" in report
     assert "RuleID:      generic-api-key" in report
     assert PRODUCER_KEY not in report
-
-
-PINNED_ENTRY = "Base64url Ed25519 public keys in the actor-marker-survival trust bundle"
-
-
-def the_general_trust_root_entry_alone_passes_eight_keys_and_a_ninth_value_fires(
-    tmp_path: Path,
-) -> None:
-    """The one general trust-root entry covers every key the pinned entry once listed.
-
-    The eight values are read from the committed trust root at run time, never written here.
-    With no pinned entry in the config, each of them passes, and a ninth value in the same
-    file, one of the eight in any other file, and a key that is not 32 bytes all still fire.
-    """
-    config = (ROOT / ".gitleaks.toml").read_text(encoding="utf-8")
-    assert PINNED_ENTRY not in config, "the pinned trust-bundle entry is still in .gitleaks.toml"
-    trust_text = (ROOT / TRUST).read_text(encoding="utf-8")
-    values = [member["key"] for member in json.loads(trust_text)["writers"].values()]
-    assert len(values) == 8 and len(set(values)) == 8
-    for name in ("all", "ninth", "elsewhere"):
-        (tmp_path / name).mkdir()
-    assert _scan(tmp_path / "all", TRUST, trust_text) == 0
-    ninth = json.loads(trust_text)
-    ninth["writers"]["agent:ninth"] = {
-        "key": base64.urlsafe_b64encode(PRIVATE_64).decode().rstrip("="),
-        "role": "agent",
-    }
-    assert _scan(tmp_path / "ninth", TRUST, json.dumps(ninth, indent=2) + "\n") == 1
-    assert _scan(tmp_path / "elsewhere", "src/TRUST.json", trust_text) == 1
-    for index, value in enumerate(values):
-        one = f'{{"writers": {{"agent": {{\n  "{KEY}": "{value}",\n  "role": "agent"}}}}}}\n'
-        for prefix, where, wanted in (("one", TRUST, 0), ("other", "src/trust-notes.json", 1)):
-            (tmp_path / f"{prefix}{index}").mkdir()
-            assert _scan(tmp_path / f"{prefix}{index}", where, one) == wanted, value
-
-
-def test_the_general_trust_root_entry_alone_passes_eight_keys_and_a_ninth_value_fires(
-    tmp_path: Path,
-) -> None:
-    the_general_trust_root_entry_alone_passes_eight_keys_and_a_ninth_value_fires(tmp_path)

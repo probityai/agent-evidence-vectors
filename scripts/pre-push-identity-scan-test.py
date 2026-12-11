@@ -1651,6 +1651,114 @@ def a_scan_that_raised_answers_two_and_never_a_hit() -> tuple[int, list[str]]:
     return 1, bad
 
 
+def _deep_document_cases() -> tuple[int, list[str]]:
+    """A document nested past the recursion limit is scanned, never a crash.
+
+    A reader corpus commits payloads nested 2000 and 20000 deep to hold its
+    readers' depth refusal. The string walk recursed once per level, so with
+    the decoding layers above it on the stack such a payload raised
+    RecursionError and the push was refused as if it carried a forbidden name.
+    The walk is held here directly, in order, and through the real scanner:
+    a deep clean payload is clean, and a forbidden URI at the bottom of a deep
+    document is still found.
+    """
+    import _decoding
+
+    bad: list[str] = []
+    leaf: object = "bottom"
+    for _ in range(50_000):
+        leaf = [leaf]
+    walked = list(_decoding._json_strings({"a": "first", "b": leaf, "c": ["last"]}, "$"))
+    deepest = "$.b" + "[0]" * 50_000
+    if [v for _, v in walked] != ["first", "bottom", "last"] or walked[1][0] != deepest:
+        bad.append("the string walk over a 50000-deep document lost a string or its order")
+    else:
+        print("ok   deep       the string walk reaches a 50000-deep string in document order")
+    for depth in (900, 2000, 20_000):
+        status = history_status("[" * depth + '"deep"' + "]" * depth)
+        if status != 0:
+            bad.append(f"a clean document nested {depth} deep: exit {status}, expected a clean 0")
+        else:
+            print(f"ok   deep       a clean document nested {depth} deep is clean")
+    hidden = json.dumps({"x": [[[{"href": FORBIDDEN_URI}]]]})
+    for depth in (900, 20_000):
+        status = history_status("[" * depth + hidden + "]" * depth)
+        if status != 1:
+            bad.append(f"a forbidden URI under {depth} levels: exit {status}, expected a hit (1)")
+        else:
+            print(f"ok   deep       a forbidden URI under {depth} levels is found")
+    def raising(*_args: object) -> object:
+        raise RecursionError("a walk that ran out of stack")
+
+    with mock.patch.object(scan, "scan_range", raising):
+        status = scan.entry(["scan", "--range", "HEAD~1..HEAD"])
+    if status != 2:
+        bad.append(f"a scan that raised: exit {status}, expected 2 (did not scan), never a hit")
+    else:
+        print("ok   deep       a scan that raised answers 2, did not scan")
+    return 7, bad
+
+
+def _decoder_users(top: Path) -> list[str]:
+    """The tracked package scripts that load the root decoder, read from the tree every run."""
+    listed = subprocess.run(
+        ["git", "-C", str(top), "ls-files", "-z", "--", "packages/*/scripts/*.py"],
+                            capture_output=True, check=True, env=GIT_ENV).stdout.decode()
+    return sorted(path for path in listed.split("\0") if path and not path.endswith("-test.py")
+                  and (top / path).is_file()
+                  and "_decoding.py" in (top / path).read_text(encoding="utf-8"))
+
+
+# The decoder a user module resolves: a scanner shape holds it as `decoding`, a gate
+# loads it on demand through `decoder()`.
+DECODER_PROBE = (
+    "import importlib.util, sys\n"
+    "spec = importlib.util.spec_from_file_location('user', sys.argv[1])\n"
+    "module = importlib.util.module_from_spec(spec)\n"
+    "spec.loader.exec_module(module)\n"
+    "found = getattr(module, 'decoding', None) or module.decoder()\n"
+    "print(found.__file__)\n"
+)
+
+
+def decoder_users_are_read_from_the_tree_so_a_deleted_copy_is_never_named() -> (
+    tuple[int, list[str]]
+):
+    """A deleted package script is never named; a new one that loads the decoder is found."""
+    bad: list[str] = []
+    users = _decoder_users(TOP)
+    for user in users:
+        path = TOP / user
+        done = subprocess.run([sys.executable, "-I", "-c", DECODER_PROBE, str(path)],
+                              cwd=path.parent.parent, capture_output=True, text=True, check=False,
+                              timeout=120)
+        resolved = done.stdout.strip()
+        if done.returncode == 0 and resolved and Path(resolved).resolve() == DECODER:
+            print(f"ok   decoder    {user} decodes with scripts/_decoding.py")
+        else:
+            bad.append(f"{user} did not load scripts/_decoding.py: exit {done.returncode}, "
+                       f"{resolved or done.stderr.strip()[-300:]}")
+    raw = Path(tempfile.mkdtemp(prefix="decoder-users-"))
+    try:
+        repo = _new_repo(str(raw))
+        loads = 'DECODER = HERE.parent.parent / "scripts" / "_decoding.py"\n'
+        _commit(repo, {"packages/a/scripts/keep.py": loads, "packages/b/scripts/gone.py": loads,
+                       "packages/a/scripts/plain.py": "print('no decoder')\n"}, "add users")
+        subprocess.run(["git", "-C", str(repo), "rm", "-q", "packages/b/scripts/gone.py"],
+                       check=True, capture_output=True, env=GIT_ENV)
+        found = _decoder_users(repo)
+        if found != ["packages/a/scripts/keep.py"]:
+            bad.append(f"decoder users of a tree with one copy deleted: {found}")
+    finally:
+        shutil.rmtree(raw, ignore_errors=True)
+    if not bad:
+        print(
+            f"ok   decoder    {len(users)} decoder user(s) read from the tree, "
+            "a deleted copy unnamed"
+        )
+    return 1 + len(users), bad
+
+
 def main() -> int:
     total, failures = _run_cases(refused, PERMITTED, REFUSED + HISTORY_REFUSED, "")
     more, bad = _pattern_cases()
@@ -1674,6 +1782,8 @@ def main() -> int:
                   deep_nesting_and_a_million_character_line_finish_within_the_bound,
                   git_failing_mid_range_exits_two_never_zero,
                   a_scan_that_raised_answers_two_and_never_a_hit,
+                  _deep_document_cases,
+                  decoder_users_are_read_from_the_tree_so_a_deleted_copy_is_never_named,
                   a_missing_or_malformed_sidecar_exits_two,
                   no_package_holds_a_scanner_copy_and_no_workflow_runs_one,
                   the_range_resolver_has_one_copy_and_a_pull_request_scans_what_it_adds_to_its_target_tip,
