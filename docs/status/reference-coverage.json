@@ -1,7 +1,7 @@
 {
   "verifier": "https://probityai.github.io/probity/verifiers/agent-evidence-verify",
   "checked": 734,
-  "total": 4526,
+  "total": 4737,
   "corpora": [
     {
       "id": "vectors",
@@ -154,6 +154,12 @@
       "disagreements": 0
     },
     {
+      "id": "vectors-authority-epoch-fence",
+      "checked": 0,
+      "total": 49,
+      "disagreements": 0
+    },
+    {
       "id": "vectors-ave-id-resolution",
       "checked": 0,
       "total": 13,
@@ -258,7 +264,7 @@
     {
       "id": "vectors-delegation-lifecycle",
       "checked": 0,
-      "total": 54,
+      "total": 61,
       "disagreements": 0
     },
     {
@@ -492,7 +498,7 @@
     {
       "id": "vectors-refusal-reason-priority",
       "checked": 0,
-      "total": 33,
+      "total": 46,
       "disagreements": 0
     },
     {
@@ -505,6 +511,12 @@
       "id": "vectors-restart-records",
       "checked": 0,
       "total": 57,
+      "disagreements": 0
+    },
+    {
+      "id": "vectors-revocation-fence",
+      "checked": 0,
+      "total": 140,
       "disagreements": 0
     },
     {
@@ -600,7 +612,7 @@
     {
       "id": "vectors-x402-payment-binding",
       "checked": 0,
-      "total": 21,
+      "total": 23,
       "disagreements": 0
     }
   ]

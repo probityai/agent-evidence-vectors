@@ -11,7 +11,7 @@
     "what binds the record: authorization one-time value or accepted option only": "binding.kind"
   },
   "networkIdentifiers": {
-    "rule": "Kept in the record exactly as the origin served it. Compared after mapping: a CAIP-2 identifier names itself, a v1 name maps through the table below, any other identifier is unknown and leaves the comparison unresolved.",
+    "rule": "Kept in the record exactly as the origin served it. Compared after mapping: a CAIP-2 identifier names itself, an eip155 reference only as the chain id in base 10 with no leading zero; a v1 name maps through the table below; any other identifier is unknown and leaves the comparison unresolved.",
     "v1": {
       "abstract": "eip155:2741",
       "abstract-testnet": "eip155:11124",

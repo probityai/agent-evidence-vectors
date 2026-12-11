@@ -48,7 +48,7 @@ jobs:
           echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
           echo "head=$head" >> "$GITHUB_OUTPUT"
           echo "probity pinned at $pinned, head $head"
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: steps.heads.outputs.head != steps.heads.outputs.pinned
         with:
           python-version: '3.13'

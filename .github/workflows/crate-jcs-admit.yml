@@ -161,7 +161,7 @@ jobs:
       - run: rustup default stable
       - run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" cargo build --locked --example a2a_jcs
       - name: replay the published a2a-jcs-v01 corpus, rfc8785 target
-        uses: probityai/agent-evidence-vectors@87eae0bddf217e242c1d85c25c6271c5725f819f # v0.39.0
+        uses: probityai/agent-evidence-vectors@8089b1e6b0206152ed2cacd9cc17bb10807a588d # v0.41.0
         env:
           A2A_JCS_TARGET: rfc8785
         with:
@@ -256,7 +256,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: rustup toolchain install stable --profile minimal -c rustfmt -c clippy
       - name: qualify installed original records and refusal controls
         run: |
@@ -306,7 +306,7 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal -c rustfmt -c clippy
           rustup default stable
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
           python-version: ${{ matrix.python }}
@@ -363,7 +363,7 @@ jobs:
         with:
           name: python-sdist
           path: built
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
           python-version: ${{ matrix.python }}

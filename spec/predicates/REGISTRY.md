@@ -71,6 +71,39 @@ seen, and reads a key the list does not cover as no statement.
 - Field semantics: defined here, as a proposal; the check order and reason tokens are this corpus's own.
 - Example: `corpora/vectors-key-revocation-list/cases/revoked-in-list/list.json`.
 
+### `predicate/v1/revocation-fence`
+
+- Document: `corpora/vectors-revocation-fence/README.md`
+- Corpus: `corpora/vectors-revocation-fence/`, suite `revocation-fence/v1`
+- Rails: `corpusreaders/revocationfence.go`, `packaging/agent_evidence_vectors/revocationfence.py`
+
+The type names three records a target uses to enforce a revocation at its own commit: an
+authority's effect permit naming a revocation epoch, an authority's epoch update that installs
+the next epoch, and the target's signed outcome. A target commits an effect only when the epoch
+it holds for the subject equals the permit's, so a permit from a revoked epoch cannot commit,
+whatever its expiry. The corpus also fixes how a revocation's reach is reported (closed, partial
+or unknown, where an open or unresolved state never reads closed) and how CAEP and RISC security
+events map to a revocation, a rotation or nothing.
+
+- Envelope: a signed JSON claims object, `{"claims", "sig"}`, not an in-toto Statement. The
+  signing domain is this URI with the fragment `#effect-permit`, `#epoch-update` or `#target-outcome`.
+- Field semantics: defined here, as a proposal; the check order and reason tokens are this corpus's own.
+
+### `predicate/v1/authority-epoch-fence`
+
+- Document: `corpora/vectors-authority-epoch-fence/README.md`
+- Corpus: `corpora/vectors-authority-epoch-fence/`, suite `authority-epoch-fence/v1`
+- Rails: `corpusreaders/authorityepoch.go`, `packaging/agent_evidence_vectors/authorityepoch.py`
+
+The type names a signed, hash-chained authority log closed by a signed head, and the request an
+agent makes under it. Every request names the epoch of the log it was made in; a request of a
+closed epoch is refused whatever its time, an approval counts once, a revocation is never undone,
+and a log that does not reach its signed head reads unknown, never clean.
+
+- Envelope: signed JSON claims objects, not an in-toto Statement. The signing domain is this URI
+  with the fragment `#event`, `#head` or `#request`.
+- Field semantics: defined here, as a proposal; the check order and reason tokens are this corpus's own.
+
 ### `predicate/v1/signature-coverage`
 
 - Document: `corpora/vectors-signature-coverage/README.md`
@@ -230,13 +263,15 @@ and a token acted on despite an unknown critical header parameter (RFC 7515 sect
 
 The predicate carries one attestation response and the facts it answered over: which
 conditions of the closed refusal vocabulary applied, the observation the answer relied
-on, any diagnostic read, and at the lease instant the boundary the deployment declared.
+on, any diagnostic read, the answer mode and declared policy of the deployment, and at the
+lease instant the boundary it declared.
 The reason must be the first applicable value of the list, none when no condition
 applies, with null as the only permit; the observation member stays null when the relied-on
 observation is absent or not fresh, and a diagnostic read neither authorizes nor renews.
-Records are from draft-li-rttp-iqa-addressing-02 sections 6.1, 7.2, 8.1 and 8.2.
+Records are from draft-li-rttp-iqa-addressing-03 sections 6.1, 6.2, 6.3, 7.2, 8.1 and 8.2.
 
 - Envelope: a bare JSON record (`contractId`, `recordId`, `facts`, `response`), not an in-toto Statement.
+  `facts` may carry `mode` (`live` or `cached`) and `declaredPolicy` (`current` or `leaseFresh`), both optional.
 - Field semantics: the closed refusal set and its order are normative in draft-li-rttp-iqa-addressing-02
   and draft-li-rttp-iqa-addressing-03, owned by Aicent-com, who confirmed revision 02 (sha256 `02491c5a`)
   on 7 Nov 2026 in
