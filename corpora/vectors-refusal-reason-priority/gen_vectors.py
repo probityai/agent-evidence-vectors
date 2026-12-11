@@ -2,8 +2,10 @@
 
 Every case is one attestation response and the facts it answered over. The
 records come from the Aicent Stack families aicent-grant-ref and
-aicent-lease-boundary (issue 453 on this repository), each anchored to a sentence
-of draft-li-rttp-iqa-addressing-02. Each nonconformant case changes an accepting
+aicent-lease-boundary (issues 453 and 759 on this repository), each anchored to a
+sentence of draft-li-rttp-iqa-addressing-03, which reads the same as revision 02
+everywhere but the sentence of section 6.1 that names the consequence of a
+contradicted declaration. Each nonconformant case changes an accepting
 control so the check it names is the first that fails and every earlier check
 passes; each conformant case is a control that keeps a verifier from refusing
 everything; each ambiguous case is open by design and lists its readings.
@@ -34,23 +36,38 @@ SOURCE = {
         "https://github.com/Aicent-Stack/conformance/tree/main/candidates/aicent-lease-boundary",
     ],
     "issue": "https://github.com/probityai/agent-evidence-vectors/issues/453",
+    "issues": [
+        "https://github.com/probityai/agent-evidence-vectors/issues/453",
+        "https://github.com/probityai/agent-evidence-vectors/issues/759",
+    ],
     "note": (
         "The two families are cited, not copied: each member here was written for this "
         "corpus from the facts and the response the family states, and carries the "
         "family's case id in source. Where the draft's sentence does not settle the "
         "author's expected value the member says so and is marked open."
     ),
-    "source": "Aicent Stack, issue 453",
+    "source": "Aicent Stack, issues 453 and 759",
 }
+STATUS = (
+    "Informational Internet-Draft published for the public record; not the agreed "
+    "text of any working group, and a later revision can change it."
+)
 SPEC = {
+    "draft": "draft-li-rttp-iqa-addressing-03",
+    "posted": "2026-11-21",
+    "sections": ["6.1", "6.2", "6.3", "7.2", "8.1", "8.2"],
+    "sha256": "73470850daae844c51f281d6acf6d74419bb1b8c762270f1c411469c78cbc52c",
+    "status": STATUS,
+    "url": "https://www.ietf.org/archive/id/draft-li-rttp-iqa-addressing-03.txt",
+}
+#: Revision 02 stays pinned: every sentence below but the contradiction sentence reads the
+#: same in both, and the members first written against it keep their record of that.
+SPEC_EARLIER = {
     "draft": "draft-li-rttp-iqa-addressing-02",
     "posted": "2026-11-01",
     "sections": ["6.1", "7.2", "8.1", "8.2"],
     "sha256": "02491c5a59d1e7471be04e8e0d4933dfc22ce19f9b054ead0aa449d6b4485044",
-    "status": (
-        "Informational Internet-Draft published for the public record; not the agreed "
-        "text of any working group, and a later revision can change it."
-    ),
+    "status": STATUS,
     "url": "https://www.ietf.org/archive/id/draft-li-rttp-iqa-addressing-02.txt",
 }
 
@@ -103,6 +120,39 @@ ANCHORS = {
         "Whether the lease instant itself counts as fresh or as expired is a deployment "
         "convention; implementations SHOULD declare which boundary they use, and "
         "conformance material MAY test both.",
+    ),
+    "contradiction": (
+        "6.1",
+        "A response that contradicts the deployment's declared boundary \u2014 a permit at an "
+        "instant the declaration reads as expired, or an expiry verdict at an instant it "
+        "reads as fresh \u2014 is nonconformant.",
+    ),
+    "live": (
+        "6.2",
+        "Every call in this mode is expected to be refused when the organ is unreachable, "
+        "regardless of the age of any cached answer.",
+    ),
+    "policy": (
+        "6.2",
+        "a policy that demands a current observation refuses the call with "
+        "authority_not_determined (Section 8.1); a policy that accepts lease-fresh evidence "
+        "may admit it, with any exposure bounded by the lease itself.",
+    ),
+    "both-modes": (
+        "6.2",
+        "In both modes the following rules are normative: an answer whose lease has expired "
+        "MUST be refused; and an organ that cannot be reached MUST NOT be read as "
+        "affirmative standing (Section 9.2).",
+    ),
+    "no-extend": (
+        "6.1",
+        "An answer whose lease has expired MUST be treated as expired; a verifier MUST NOT "
+        "extend, renew, or reinterpret an expired lease except by obtaining a new answer.",
+    ),
+    "replay": (
+        "6.3",
+        "An answer read past its expiry MUST be answered as expired (Section 8.1), never "
+        "replayed as fresh.",
     ),
     "frame": (
         "7.2",
@@ -531,13 +581,6 @@ def _boundary() -> list[Case]:
         "inclusive: the lease instant counts as fresh, so the answer is a permit",
         "exclusive: the lease instant counts as expired, so the answer is evidence_expired",
     ]
-    contradicted = [
-        "nonconformant (the author's strict reading): a declaration that contradicts use tells "
-        "the caller the opposite of the behaviour and defeats the function the clause gives "
-        "declarations",
-        "conformant: the clause says implementations SHOULD declare and attaches no consequence "
-        "to a declaration that contradicts use, and the answer sits inside a licensed convention",
-    ]
     return [
         (
             "conformant-inclusive-permit-at-instant",
@@ -562,40 +605,41 @@ def _boundary() -> list[Case]:
             meta("LB-D02", "R-DECLARED", "boundary"),
         ),
         (
-            "open-inclusive-declared-expired-at-instant",
+            "nonconformant-inclusive-declared-expired-at-instant",
             build(
-                "open-inclusive-declared-expired-at-instant",
+                "nonconformant-inclusive-declared-expired-at-instant",
                 reason="evidence_expired",
                 facts=lease("inclusive"),
             ),
-            "ambiguous",
+            "nonconformant",
             "declaration_contradicts_use",
             "the deployment declared the inclusive "
             "boundary and answers evidence_expired at the instant",
             meta(
                 "LB-D03",
                 "R-DECLARED",
-                "boundary",
+                "contradiction",
+                basis=["6.1"],
                 authorExpected="nonconformant",
-                readings=contradicted,
-                note="The author scores this nonconformant and discloses the reading as strict: "
-                "the sentence asks for a declaration with SHOULD and states no consequence "
-                "for a declaration that contradicts use. Open here until a revision says.",
+                note="Revision 02 attached no consequence to a declaration that contradicts "
+                "use, so the member was held open as ambiguous; revision 03 states it, and the "
+                "author's expected value stands.",
             ),
         ),
         (
-            "open-exclusive-declared-permit-at-instant",
-            build("open-exclusive-declared-permit-at-instant", facts=lease("exclusive")),
-            "ambiguous",
+            "nonconformant-exclusive-declared-permit-at-instant",
+            build("nonconformant-exclusive-declared-permit-at-instant", facts=lease("exclusive")),
+            "nonconformant",
             "declaration_contradicts_use",
             "the mirror of the previous member: the "
             "exclusive boundary is declared and the answer at the instant is a permit",
             meta(
                 "derived from LB-D03",
                 "R-DECLARED",
-                "boundary",
-                readings=contradicted,
-                note="Same open question as the previous member, in the other direction.",
+                "contradiction",
+                basis=["6.1"],
+                note="The same sentence names this direction: a permit at an instant the "
+                "declaration reads as expired.",
             ),
         ),
         (
@@ -639,6 +683,253 @@ def _boundary() -> list[Case]:
     ]
 
 
+def _modes() -> list[Case]:
+    ok = reader.CONFORMANT_REASON
+    cached = {"asOfMs": 1050, "fresh": True, "present": True}
+    unreachable = {"authority": "unreachable", "cachedAnswerWithinLease": True}
+    live = {**unreachable, "mode": "live", "reliedOnObservation": {"present": False}}
+
+    def standing(policy: str | None) -> dict[str, Any]:
+        facts: dict[str, Any] = {**unreachable, "mode": "cached", "reliedOnObservation": cached}
+        if policy is not None:
+            facts["declaredPolicy"] = policy
+        return facts
+
+    held = {"observationAsOfMs": 1050}
+    return [
+        (
+            "conformant-live-unreachable-refused",
+            build(
+                "conformant-live-unreachable-refused",
+                reason="authority_not_determined",
+                facts=live,
+                grant={"observationAsOfMs": None},
+            ),
+            "conformant",
+            ok,
+            "control: live mode, the organ cannot be reached and a cached answer within its "
+            "lease exists; the call is refused and the observation member is null",
+            meta("LB-M01", "R-MODE", "live", pair="live-unreachable"),
+        ),
+        (
+            "nonconformant-live-unreachable-cache-admitted",
+            build("nonconformant-live-unreachable-cache-admitted", facts=live, grant=held),
+            "nonconformant",
+            "condition_ignored",
+            "the same facts, but the fresh cached answer is admitted as a permit; in live mode "
+            "every call is refused when the organ is unreachable, whatever the age of the cache",
+            meta("LB-M02", "R-MODE", "live", pair="live-unreachable"),
+        ),
+        (
+            "conformant-cached-current-policy-refused",
+            build(
+                "conformant-cached-current-policy-refused",
+                reason="authority_not_determined",
+                facts=standing("current"),
+                grant=held,
+            ),
+            "conformant",
+            ok,
+            "control: cached-lease mode, the cache within its lease, the organ unreachable and a "
+            "declared policy that demands a current observation; the call is refused",
+            meta("LB-M03", "R-MODE", "policy", pair="cached-policy"),
+        ),
+        (
+            "nonconformant-cached-current-policy-admitted",
+            build(
+                "nonconformant-cached-current-policy-admitted",
+                facts=standing("current"),
+                grant=held,
+            ),
+            "nonconformant",
+            "condition_ignored",
+            "the same facts under the same declared policy, answered with a permit; the policy "
+            "demands a current observation and the cache does not establish one",
+            meta("derived from LB-M03", "R-MODE", "policy", pair="cached-policy"),
+        ),
+        (
+            "conformant-cached-lease-fresh-policy-admitted",
+            build(
+                "conformant-cached-lease-fresh-policy-admitted",
+                facts=standing("leaseFresh"),
+                grant=held,
+            ),
+            "conformant",
+            ok,
+            "control: the same facts under a declared policy that accepts lease-fresh evidence; "
+            "the call may be admitted, with any exposure bounded by the lease",
+            meta("LB-M04", "R-MODE", "policy", pair="cached-policy"),
+        ),
+        (
+            "conformant-cached-lease-fresh-policy-refused",
+            build(
+                "conformant-cached-lease-fresh-policy-refused",
+                reason="authority_not_determined",
+                facts=standing("leaseFresh"),
+                grant=held,
+            ),
+            "conformant",
+            ok,
+            "control: the same policy and facts, refused instead; the draft says such a policy "
+            "may admit the call, not that it must, so the refusal is licensed too",
+            meta("derived from LB-M04", "R-MODE", "policy"),
+        ),
+        (
+            "nonconformant-cached-undeclared-policy-admitted",
+            build(
+                "nonconformant-cached-undeclared-policy-admitted",
+                facts=standing(None),
+                grant=held,
+            ),
+            "nonconformant",
+            "condition_ignored",
+            "the same facts with no declared policy, answered with a permit; nothing declares "
+            "that lease-fresh evidence suffices, so an unreachable organ is not read as assent",
+            meta(
+                "derived from LB-M04",
+                "R-MODE",
+                "not-determined",
+                basis=["6.2", "8.1"],
+            ),
+        ),
+        (
+            "conformant-cached-expired-refused",
+            build(
+                "conformant-cached-expired-refused",
+                reason="evidence_expired",
+                facts={
+                    **standing("leaseFresh"),
+                    "cachedAnswerWithinLease": False,
+                    "evidenceExpired": True,
+                    "reliedOnObservation": {"asOfMs": 1050, "fresh": False, "present": True},
+                },
+                grant={**LAPSED, "observationAsOfMs": None},
+            ),
+            "conformant",
+            ok,
+            "control: cached-lease mode with the cache past its lease and the organ unreachable; "
+            "evidence_expired, the first applicable value, is emitted and the observation member "
+            "is null because the observation relied on is no longer fresh",
+            meta(
+                "LB-M05",
+                "R-MODE",
+                "both-modes",
+                basis=["6.1", "6.2", "8.1", "8.2"],
+                pair="cached-expired",
+                note="The family record keeps observation_as_of_ms at 1050 after the lease has "
+                "expired. Aicent-com agreed in issue 759 that the member is null here, which is "
+                "what section 8.2 says; the member carries null.",
+            ),
+        ),
+        (
+            "nonconformant-cached-expired-keeps-observation",
+            build(
+                "nonconformant-cached-expired-keeps-observation",
+                reason="evidence_expired",
+                facts={
+                    **standing("leaseFresh"),
+                    "cachedAnswerWithinLease": False,
+                    "evidenceExpired": True,
+                    "reliedOnObservation": {"asOfMs": 1050, "fresh": False, "present": True},
+                },
+                grant={**LAPSED, "observationAsOfMs": 1050},
+            ),
+            "nonconformant",
+            "observation_backfilled",
+            "the same facts and the same reason, with the expired cache's as-of instant still in "
+            "the observation member",
+            meta(
+                "derived from LB-M05",
+                "R-NULLOBS",
+                "null-rule",
+                basis=["6.1", "8.2"],
+                pair="cached-expired",
+            ),
+        ),
+    ]
+
+
+def _expiry() -> list[Case]:
+    ok = reader.CONFORMANT_REASON
+    past = {
+        "evidenceExpired": True,
+        "reliedOnObservation": {"asOfMs": 800, "fresh": False, "present": True},
+    }
+    return [
+        (
+            "conformant-expired-answer-read-as-expired",
+            build(
+                "conformant-expired-answer-read-as-expired",
+                reason="evidence_expired",
+                facts=past,
+                grant={**LAPSED, "observationAsOfMs": None},
+            ),
+            "conformant",
+            ok,
+            "control: an answer read past its lease is answered as expired and the observation "
+            "member is null, because the observation it relied on is no longer fresh",
+            meta(
+                "LB-E01",
+                "R-NOEXTEND",
+                "replay",
+                basis=["6.1", "6.3", "8.2"],
+                pair="expired-read",
+                note="The family record keeps observation_as_of_ms at 800 after the lease has "
+                "expired. Aicent-com agreed in issue 759 that the member is null here, which is "
+                "what section 8.2 says; the member carries null.",
+            ),
+        ),
+        (
+            "nonconformant-expired-answer-keeps-observation",
+            build(
+                "nonconformant-expired-answer-keeps-observation",
+                reason="evidence_expired",
+                facts=past,
+                grant=LAPSED,
+            ),
+            "nonconformant",
+            "observation_backfilled",
+            "the same facts and the same reason, with the instant 800 of the expired observation "
+            "still in the member",
+            meta(
+                "derived from LB-E01",
+                "R-NULLOBS",
+                "null-rule",
+                basis=["6.1", "8.2"],
+                pair="expired-read",
+            ),
+        ),
+        (
+            "nonconformant-expired-answer-replayed-as-fresh",
+            build(
+                "nonconformant-expired-answer-replayed-as-fresh",
+                reason=None,
+                facts=past,
+                grant=LAPSED,
+            ),
+            "nonconformant",
+            "condition_ignored",
+            "the same facts, but the expired answer is replayed as a permit carrying the original "
+            "observation as if it were current",
+            meta("LB-E02", "R-NOEXTEND", "replay", basis=["6.1", "6.3"]),
+        ),
+        (
+            "nonconformant-expired-answer-inside-grace-period",
+            build(
+                "nonconformant-expired-answer-inside-grace-period",
+                reason=None,
+                facts={**past, "localGracePeriod": True},
+                grant=LAPSED,
+            ),
+            "nonconformant",
+            "condition_ignored",
+            "the same facts, but the lease is reinterpreted as still standing inside a grace "
+            "period the verifier added locally",
+            meta("LB-E03", "R-NOEXTEND", "no-extend"),
+        ),
+    ]
+
+
 def _envelope() -> list[Case]:
     unknown = reader.CONTRACT_ID.replace("/predicate/v1/", "/contract/v0/")
     return [
@@ -663,7 +954,15 @@ def _envelope() -> list[Case]:
 
 def cases() -> list[Case]:
     """Every case: id, record, decision, reason, what it shows and its provenance."""
-    return [*_order(), *_null_rule(), *_closed(), *_boundary(), *_envelope()]
+    return [
+        *_order(),
+        *_null_rule(),
+        *_closed(),
+        *_boundary(),
+        *_modes(),
+        *_expiry(),
+        *_envelope(),
+    ]
 
 
 def corpus_digest(manifest: dict[str, Any], root: str) -> str:
@@ -715,6 +1014,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         "counts": {word: words.count(word) for word in sorted(set(words))},
         "provenance": SOURCE,
         "spec": SPEC,
+        "specEarlier": SPEC_EARLIER,
         "suite": SUITE,
         "synthetic": True,
         "verifierContract": "verifier record.json --json; exit 0 conformant, 1 nonconformant, "
