@@ -256,27 +256,46 @@ func refuseLoneSurrogates(raw []byte) error {
 		case '"':
 			inString = false
 		case '\\':
-			if i+1 < len(raw) && raw[i+1] == 'u' {
-				unit, ok := hexUnit(raw, i+2)
-				switch {
-				case ok && unit >= 0xDC00 && unit <= 0xDFFF:
-					return errLoneSurrogate
-				case ok && unit >= 0xD800 && unit <= 0xDBFF:
-					low, paired := uint16(0), false
-					if i+11 < len(raw) && raw[i+6] == '\\' && raw[i+7] == 'u' {
-						low, paired = hexUnit(raw, i+8)
-					}
-					if !paired || low < 0xDC00 || low > 0xDFFF {
-						return errLoneSurrogate
-					}
-					i += 11
-					continue
-				}
+			skip, err := escapeWidth(raw, i)
+			if err != nil {
+				return err
 			}
-			i++ // the escaped character is never a closing quote
+			i += skip
 		}
 	}
 	return nil
+}
+
+// escapeWidth reads the escape whose backslash is at raw[i] and returns how many
+// bytes after the backslash it covers, so the scan resumes past it. A \u escape
+// of a low surrogate, or of a high surrogate with no low surrogate right after
+// it, is refused. Any other escape covers one byte: the escaped character is
+// never a closing quote.
+func escapeWidth(raw []byte, i int) (int, error) {
+	if i+1 >= len(raw) || raw[i+1] != 'u' {
+		return 1, nil
+	}
+	unit, ok := hexUnit(raw, i+2)
+	switch {
+	case ok && unit >= 0xDC00 && unit <= 0xDFFF:
+		return 0, errLoneSurrogate
+	case ok && unit >= 0xD800 && unit <= 0xDBFF:
+		if !lowSurrogateFollows(raw, i) {
+			return 0, errLoneSurrogate
+		}
+		return 11, nil
+	}
+	return 1, nil
+}
+
+// lowSurrogateFollows reports whether the high-surrogate escape at raw[i] is
+// followed at once by a \uDC00-\uDFFF escape.
+func lowSurrogateFollows(raw []byte, i int) bool {
+	if i+11 >= len(raw) || raw[i+6] != '\\' || raw[i+7] != 'u' {
+		return false
+	}
+	low, ok := hexUnit(raw, i+8)
+	return ok && low >= 0xDC00 && low <= 0xDFFF
 }
 
 func hexUnit(raw []byte, at int) (uint16, bool) {
