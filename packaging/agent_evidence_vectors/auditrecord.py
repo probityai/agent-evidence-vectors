@@ -2205,8 +2205,10 @@ def _dating_anchor_late(r: _Retained) -> None:
 
 
 def _jwk_root(material: bytes) -> dict[str, Any]:
-    """What a key set shows of the root: the algorithm family its keys name and,
-    for a set of one key, that key's RFC 7638 thumbprint. A key set names no
+    """What a key set shows of the root: the curve its keys' JWK "crv" names,
+    reported as written (never "alg", a JOSE identifier or a composed name), and,
+    for a set of one key, that key's RFC 7638 thumbprint. A set that names no
+    single curve of JWK_ALGORITHMS is unreadable (R26 to R28). A key set names no
     party, so the binding of the key to one is never established by it."""
     keys = json.loads(
         material, object_pairs_hook=_no_duplicates, parse_constant=strictjson.refuse_constant

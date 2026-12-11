@@ -43,7 +43,7 @@ def _known_keys() -> list[Ed25519PrivateKey]:
     keys = [generator.REGISTRY, generator.RELYING_PARTY, generator.INTRUDER]
     identifiers = sorted(v for v in vars(generator).values()
                          if isinstance(v, str) and v.startswith("did:"))
-    return [*keys, *(generator._identity_key(i) for i in identifiers)]
+    return [*keys, *generator.LABELLED_KEYS, *(generator._identity_key(i) for i in identifiers)]
 
 
 KEYS = _known_keys()

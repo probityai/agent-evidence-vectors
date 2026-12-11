@@ -6,11 +6,13 @@ Every case asks one question a relying party asks about an AI agent: does this
 presenter hold this delegated authority at the time the relying party observed
 the presentation? A case is a set of signed records (identifier registrations,
 grants, revocations, disputes, resolutions, identifier links, retirements) and
-one signed presentation, with the policy that judges them. Three sets:
+one signed presentation, with the policy that judges them. The sets:
 
 * ``tree-``: revocation across a delegation tree, including a revocation that is
   disputed;
 * ``rereg-``: re-registration, where an old identifier is linked to a new one;
+* ``reassign-``: the registry registers a retired identifier again, to a new key,
+  and what the new holder and the old holder's records read as;
 * ``recovery-``: recovery after the old key is lost or compromised, where a
   record signed by the registry and the Responsible entity carries the old
   identifier's history to a new one, and no grant; and the registry's own
@@ -18,7 +20,7 @@ one signed presentation, with the policy that judges them. Three sets:
   asking for continuity;
 * ``subagent-``: sub-agents whose identifiers the registry bound to a parent
   agent's lifespan, and what happens to them when the parent retires, is
-  recovered after a lost or compromised key, or is succeeded.
+  deprovisioned, is recovered after a lost or compromised key, or is succeeded.
 
 Every record is a DSSE v1 envelope signed with Ed25519 by the published test
 keys below, so every byte in the corpus is a function of this file alone. The
@@ -53,7 +55,7 @@ corpus_digest = _digest_module.corpus_digest
 SUITE = "delegation-lifecycle/v1"
 PAYLOAD_TYPE = "application/vnd.agent-evidence.delegation-lifecycle.v1+json"
 TREE, REREG, RECOVERY = "delegation-tree", "re-registration", "recovery"
-SUBAGENT = "sub-agent"
+SUBAGENT, REASSIGN = "sub-agent", "reassignment"
 
 ORG = "did:example:org"
 PLANNER = "did:example:planner"
@@ -69,6 +71,7 @@ OPERATOR = "did:example:operator"
 OPERATOR_2 = "did:example:operator-successor"
 SA1 = "did:example:sub-agent-v1"
 SA2 = "did:example:sub-agent-v2"
+GSA1 = "did:example:sub-sub-agent-v1"
 
 
 def _sha(data: bytes) -> str:
@@ -101,8 +104,19 @@ def keyid(k: Ed25519PrivateKey) -> str:
     return _sha(public_raw(k))
 
 
-def _identity_key(identifier: str) -> Ed25519PrivateKey:
-    return key(f"{SUITE} test key for {identifier}")
+def _identity_key(identifier: str, label: str = "") -> Ed25519PrivateKey:
+    """The published test key of an identifier. A label names a later key of the same
+    identifier, for a case in which the registry registers it to a new holder; the
+    unlabelled key is the one every other case uses."""
+    suffix = f" ({label})" if label else ""
+    return key(f"{SUITE} test key for {identifier}{suffix}")
+
+
+NEW_HOLDER = "new holder"
+NEW_HOLDER_KEY = _identity_key(V1, NEW_HOLDER)
+# Every key that is not the unlabelled key of an identifier, for the tools that
+# need to know every key a case may be signed with.
+LABELLED_KEYS = (NEW_HOLDER_KEY,)
 
 
 REGISTRY = key(f"{SUITE} test registry key")
@@ -128,8 +142,8 @@ def as_self(k: Ed25519PrivateKey) -> Signer:
     return k, keyid(k)
 
 
-def of(identifier: str) -> Signer:
-    return as_self(_identity_key(identifier))
+def of(identifier: str, label: str = "") -> Signer:
+    return as_self(_identity_key(identifier, label))
 
 
 def posing_as(k: Ed25519PrivateKey, identifier: str) -> Signer:
@@ -154,11 +168,13 @@ class Case:
         self.records.append((name, self._sign(payload, signers)))
 
     def register(self, identifier: str, when: str, responsible: str | None = None,
-                 software: str | None = None, parent: str | None = None) -> None:
+                 software: str | None = None, parent: str | None = None,
+                 key_label: str = "") -> None:
         """Register an identifier. A recovery case also names the Responsible entity
         and the software attestation digest the registry matched; a sub-agent names
-        the parent agent whose lifespan bounds its own."""
-        k = _identity_key(identifier)
+        the parent agent whose lifespan bounds its own. ``key_label`` registers the
+        identifier to a later key, as when the registry assigns it to a new holder."""
+        k = _identity_key(identifier, key_label)
         payload: dict[str, Any] = {"type": "registration", "identifier": identifier,
                                    "keyid": keyid(k), "public_key": _b64(public_raw(k)),
                                    "registered_at": when}
@@ -760,6 +776,69 @@ def sa_succession_unrecorded(c: Case) -> None:
     _sa2_presents_new(c)
 
 
+DEPROVISIONED = "a distrust signal named agent-v1 and the registry deprovisioned it"
+
+
+def _deprovisioned(c: Case) -> None:
+    """The registry revokes agent-v1's identifier at 12:00, and no grant is revoked."""
+    subagent_base(c)
+    c.revoke_identifier(V1, at("12:00"), DEPROVISIONED)
+
+
+def sa_parent_deprovisioned(c: Case) -> None:
+    _deprovisioned(c)
+    _sa1_presents(c)
+
+
+def sa_presented_before_deprovisioning(c: Case) -> None:
+    _deprovisioned(c)
+    c.present(SA1, ["g-agent", "g-sub"], at("11:00"))
+
+
+def sa_deprovisioned_at_observed_instant(c: Case) -> None:
+    _deprovisioned(c)
+    c.present(SA1, ["g-agent", "g-sub"], at("12:00"))
+
+
+def sa_grandchild_of_deprovisioned(c: Case) -> None:
+    """sub-agent-v1 spawns a sub-agent of its own, which the registry registers with
+    sub-agent-v1 as its parent, and grants to it under sub-agent-v1's grant."""
+    _deprovisioned(c)
+    c.register(GSA1, at("08:20"), responsible=ORG, parent=SA1)
+    c.grant("g-subsub", "g-sub", SA1, GSA1, at("09:20"))
+    c.present(GSA1, ["g-agent", "g-sub", "g-subsub"], at("13:00"))
+
+
+def reassign_base(c: Case, registered: str = "12:30") -> None:
+    """The organisation grants to agent-v1. The registry retires agent-v1 at 12:00 and
+    registers the same identifier again, to a new holder with a key of its own."""
+    c.register(ORG, at("08:00"))
+    c.register(V1, at("08:00"))
+    c.grant("g-agent", None, ORG, V1, at("09:00"))
+    c.retire(V1, at("12:00"))
+    c.register(V1, at(registered), key_label=NEW_HOLDER)
+
+
+def _new_holder_presents(c: Case, when: str) -> None:
+    c.present(V1, ["g-agent"], at(when),
+              signers=[of(V1, NEW_HOLDER), as_self(RELYING_PARTY)])
+
+
+def ra_old_record_resolves(c: Case) -> None:
+    reassign_base(c)
+    c.present(V1, ["g-agent"], at("11:00"))
+
+
+def ra_new_holder_presents(c: Case) -> None:
+    reassign_base(c)
+    _new_holder_presents(c, "13:00")
+
+
+def ra_new_holder_at_retirement_instant(c: Case) -> None:
+    reassign_base(c, registered="12:00")
+    _new_holder_presents(c, "12:00")
+
+
 ACCEPT, REJECT, NO_VERDICT = "accept", "reject", "no_verdict"
 
 R_TIME = ("A revocation applies to a presentation the relying party observed at or after the "
@@ -889,6 +968,28 @@ R_SUB_NO_GRANT = ("Proposed: a succession record carries no grant, so the succes
 R_SUB_UNRECORDED = ("Proposed: a sub-agent that ended with its parent is a retired agent for the "
                     "succession rule, so a matching sub-agent registered later with no "
                     "succession record joining them is refused.")
+R_SUB_DEPROVISIONED = ("Proposed: when the registry revokes a parent agent's identifier at "
+                       "deprovisioning, the sub-agents it registered under that parent end with "
+                       "it, so a presenter whose parent was revoked at or before the observation "
+                       "is refused, though none of its own grants was revoked.")
+R_SUB_BEFORE_DEPROVISIONING = ("A sub-agent holds its grants until the registry revokes its "
+                               "parent's identifier, and the revocation binds from its "
+                               "revoked_at, never from before.")
+R_SUB_DEPROVISIONED_INSTANT = ("Proposed: an identifier revocation binds at its revoked_at "
+                               "instant, so a presentation observed at that instant is "
+                               "refused, as it is for a retirement.")
+R_SUB_GRANDCHILD = ("Proposed: the end of a parent reaches every sub-agent below it, through "
+                    "each level, so a sub-agent of a sub-agent is refused when the top parent "
+                    "was revoked.")
+R_REASSIGN_OLD_RECORD = ("A presentation the relying party observed while the registry had the "
+                         "identifier active is judged under the key its holder then held, so a "
+                         "later registration of the same identifier to a new key does not "
+                         "change it.")
+R_REASSIGN_RETIRED = ("Proposed: a retirement ends the identifier, and registering it again to "
+                      "a new key does not reactivate it, so the new holder presents nothing "
+                      "under the grants made to the old holder.")
+R_REASSIGN_INSTANT = ("Proposed: a retirement binds at its retired_at instant, so a new holder "
+                      "registered at that instant is refused as the old holder is.")
 
 
 class Spec(NamedTuple):
@@ -907,6 +1008,8 @@ class Spec(NamedTuple):
 TREE_TWIN, REREG_TWIN = "tree-chain-valid", "rereg-linked-successor"
 RECOVERY_TWIN = "recovery-regrant"
 SUBAGENT_HISTORY_TWIN = "subagent-succession-history-only"
+DEPROVISIONING_TWIN = "subagent-presented-before-deprovisioning"
+REASSIGN_TWIN = "reassign-old-record-resolves"
 
 CASES: tuple[Spec, ...] = (
     Spec("tree-chain-valid", TREE, t_chain_valid, ACCEPT, "authority_valid",
@@ -1110,6 +1213,39 @@ CASES: tuple[Spec, ...] = (
          "The same redeployment, and the registry records no succession from sub-agent-v1 to "
          "sub-agent-v2; sub-agent-v2 presents new grants.", R_SUB_UNRECORDED,
          SUBAGENT_HISTORY_TWIN),
+    Spec("subagent-parent-deprovisioned", SUBAGENT, sa_parent_deprovisioned, REJECT,
+         "parent_inactive",
+         "The registry revokes agent-v1's identifier at 12:00, after a distrust signal, and "
+         "sub-agent-v1 presents the same unrevoked grants at 13:00.", R_SUB_DEPROVISIONED,
+         DEPROVISIONING_TWIN),
+    Spec("subagent-presented-before-deprovisioning", SUBAGENT, sa_presented_before_deprovisioning,
+         ACCEPT, "authority_valid",
+         "The same revocation of agent-v1's identifier, and the relying party observed "
+         "sub-agent-v1's presentation at 11:00, before it took effect.",
+         R_SUB_BEFORE_DEPROVISIONING),
+    Spec("subagent-deprovisioned-at-observed-instant", SUBAGENT,
+         sa_deprovisioned_at_observed_instant, REJECT, "parent_inactive",
+         "The same revocation of agent-v1's identifier, and the relying party observed "
+         "sub-agent-v1's presentation at 12:00, the instant it took effect.",
+         R_SUB_DEPROVISIONED_INSTANT, DEPROVISIONING_TWIN),
+    Spec("subagent-grandchild-of-deprovisioned", SUBAGENT, sa_grandchild_of_deprovisioned,
+         REJECT, "parent_inactive",
+         "The registry revokes agent-v1's identifier, and a sub-agent of sub-agent-v1 presents "
+         "its chain at 13:00.", R_SUB_GRANDCHILD, DEPROVISIONING_TWIN),
+    Spec("reassign-old-record-resolves", REASSIGN, ra_old_record_resolves, ACCEPT,
+         "authority_valid",
+         "agent-v1 presents its grant at 11:00; the registry retires agent-v1 at 12:00 and "
+         "registers the same identifier to a new key at 12:30, and the relying party judges the "
+         "presentation after that.", R_REASSIGN_OLD_RECORD),
+    Spec("reassign-new-holder-presents", REASSIGN, ra_new_holder_presents, REJECT,
+         "presenter_inactive",
+         "After the same reassignment, the new holder of agent-v1 presents agent-v1's grant "
+         "at 13:00.", R_REASSIGN_RETIRED, REASSIGN_TWIN),
+    Spec("reassign-new-holder-at-retirement-instant", REASSIGN,
+         ra_new_holder_at_retirement_instant, REJECT, "presenter_inactive",
+         "The registry retires agent-v1 and registers the identifier to a new key at 12:00, "
+         "and the new holder presents agent-v1's grant at 12:00.", R_REASSIGN_INSTANT,
+         REASSIGN_TWIN),
 )
 
 
@@ -1148,8 +1284,9 @@ def _index(entries: list[dict[str, Any]], digest: str) -> bytes:
     ]
     titles = {TREE: "Revocation across a delegation tree", REREG: "Re-registration",
               RECOVERY: "Recovery after a lost or compromised key",
-              SUBAGENT: "Sub-agents bound to the parent's lifespan"}
-    for family in (TREE, REREG, RECOVERY, SUBAGENT):
+              SUBAGENT: "Sub-agents bound to the parent's lifespan",
+              REASSIGN: "Reassignment of a retired identifier"}
+    for family in (TREE, REREG, RECOVERY, SUBAGENT, REASSIGN):
         lines += [f"## {titles[family]}", "",
                   "| id | outcome | reason | situation | rule |",
                   "| --- | --- | --- | --- | --- |"]
