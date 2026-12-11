@@ -3931,6 +3931,7 @@
         "corpusreaders/auditrecord_principal.go",
         "corpusreaders/auditrecord_sequence.go",
         "corpusreaders/authoritydispatch.go",
+        "corpusreaders/authorityepoch.go",
         "corpusreaders/aveidresolution.go",
         "corpusreaders/badgevc.go",
         "corpusreaders/budgetlineage.go",
@@ -4008,6 +4009,7 @@
         "corpusreaders/registry.go",
         "corpusreaders/responsibilityescalation.go",
         "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationfence.go",
         "corpusreaders/revocationlist.go",
         "corpusreaders/rsadigestinfo.go",
         "corpusreaders/rulecorpus.go",
@@ -4035,7 +4037,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "33a30e81164ec181a398506596061734bd8c5e280eba8733a48348d554f60e76"
+      "sha256": "7e5f17832fa3819de258f5ab17f78a8f069865e68bd9429116090185009568c0"
     },
     "runtime": {
       "name": "go",
@@ -4086,6 +4088,7 @@
       "corpusreaders/auditrecord_principal.go",
       "corpusreaders/auditrecord_sequence.go",
       "corpusreaders/authoritydispatch.go",
+      "corpusreaders/authorityepoch.go",
       "corpusreaders/aveidresolution.go",
       "corpusreaders/badgevc.go",
       "corpusreaders/budgetlineage.go",
@@ -4163,6 +4166,7 @@
       "corpusreaders/registry.go",
       "corpusreaders/responsibilityescalation.go",
       "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationfence.go",
       "corpusreaders/revocationlist.go",
       "corpusreaders/rsadigestinfo.go",
       "corpusreaders/rulecorpus.go",
