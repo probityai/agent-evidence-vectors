@@ -220,6 +220,23 @@ AUDIT_RECORD_PREDICATES = tuple(
     for host in RECOGNISED_HOSTS
 )
 AUDIT_RECORD_CLAIM = "agent_audit_record/v1"
+# The two texts the reference verifier judges an audit record under. The corpus labels each
+# member with the text it belongs to: a member carrying draftRevision states a rule of a
+# published revision and is judged under the latest published text; a member carrying
+# proposed states a rule no published revision has and is judged under the proposed text. The
+# consumer names the text, the record never does.
+AUDIT_RECORD_TEXT_PUBLISHED = "draft-gilda-audit-agent-audit-record-04"
+AUDIT_RECORD_TEXT_PROPOSED = "draft-gilda-audit-agent-audit-record-05-proposed"
+
+
+def audit_record_revision(entry: dict[str, Any]) -> str:
+    """The text a member is judged under, read off its label; a member with neither label, or
+    with both, is refused so that it counts as a check that could not run."""
+    published, proposed = "draftRevision" in entry, "proposed" in entry
+    if published == proposed:
+        raise ValueError(f"{entry.get('id')}: labelled with {'both' if published else 'neither'} "
+                         "draftRevision and proposed")
+    return AUDIT_RECORD_TEXT_PROPOSED if proposed else AUDIT_RECORD_TEXT_PUBLISHED
 
 
 def audit_record_decide(entry: dict[str, Any], root: Path) -> dict[str, Any]:
@@ -232,7 +249,7 @@ def audit_record_decide(entry: dict[str, Any], root: Path) -> dict[str, Any]:
         artifacts[name] = {"path": rel, "length": len(data),
                            "sha256": hashlib.sha256(data).hexdigest()}
     assessment: dict[str, Any] = {"claim_type": AUDIT_RECORD_CLAIM, "record": "record",
-                                  "trust": "trust"}
+                                  "trust": "trust", "revision": audit_record_revision(entry)}
     if "predicateType" in entry:
         assessment["predicate_type"] = entry["predicateType"]
     # The consumer says what it holds, so a retained record or set too broken to show its
