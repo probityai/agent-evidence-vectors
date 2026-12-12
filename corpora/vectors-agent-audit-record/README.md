@@ -89,8 +89,12 @@ digests of member bytes and moved where a member gained its inputs.
 v0.18.1, v0.25.0, v0.26.0, v0.27.0 and v0.28.0 and says what changed.
 
 Each member is a DSSE envelope whose payload is an in-toto Statement carrying one
-agent audit record, except `R1` to `R28`: each of those is a retained record, a
-JSON object carrying the `envelope` beside its `retention` entry (Section 4.7).
+agent audit record, except `R1` to `R28` and `X11` to `X15`: each of those is a retained
+record, a JSON object carrying the `envelope` beside its `retention` entry (Section 4.7).
+Every file under `retained/` has this `{envelope, retention}` shape, so a verifier unwraps
+it before stage 1 and verifies the `envelope`. A reader that does not unwrap it scores
+the file as if it were the envelope itself: a member that must be accepted is refused,
+and `X15`, whose expected code is `not-parseable`, is refused for the wrong sentence.
 What a conforming verifier must reach is in the manifest, never in the file, so
 a member cannot be scored without being read.
 
