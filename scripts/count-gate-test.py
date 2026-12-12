@@ -1399,9 +1399,13 @@ def a_grouped_figure_in_any_decimal_digit_script_is_one_integer() -> list[str]:
             for head in ("5", "56", "562"):
                 figure = _spell(f"{head}{join}269", zero)
                 _one_integer(f"the run had {figure} fail", figure, failures, row)
-    for figure in ("٥٦,2٦٩", "5६ ๒๖6๙", "1,2３3"):
-        if DIGIT_RUN.fullmatch(figure.replace(",", "").replace(" ", "")):
-            _one_integer(f"the run had {figure} fail", figure, failures, row)
+    # Mixed scripts: Arabic-Indic with ASCII, ASCII-Devanagari head with a Thai-ASCII-Thai tail
+    # (56 269), fullwidth inside an ASCII group. Every one is checked; none is skipped.
+    for figure in ("\u0665\u0666,2\u0666\u0669", "5\u096c\u2009\u0e526\u0e59", "1,2\uff133"):
+        _one_integer(f"the run had {figure} fail", figure, failures, row)
+    # A tail of four mixed-script digits is no grouped figure (the lookahead refuses a digit after
+    # J and three digits), in any script.
+    _not_a_figure("the run had 5\u096c\u2009\u0e52\u0e566\u0e59 fail", failures, row)
     claim = "٢٦٩ vectors"
     if [figure for _, figure in _claims(claim)] != ["٢٦٩"]:
         failures.append(f"{row}: {claim!r} is not the claim 269: {_claims(claim)}")
