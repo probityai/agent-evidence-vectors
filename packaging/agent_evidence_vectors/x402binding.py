@@ -10,8 +10,9 @@ one decision with one reason cannot answer a case here.
 Each verdict is one of the four states of the Evidence Chain RFP (verified,
 contradicted, indeterminate, not_evaluated) with the code of the first rule that
 fired in its table, or the accept code when none did. Network identifiers are kept as
-served and compared after mapping: a CAIP-2 identifier names itself, an x402 v1 name
-maps through the table in the corpus profile, any other identifier is unknown.
+served and compared after mapping: a CAIP-2 identifier names itself (an eip155 reference
+only in base 10 without a leading zero), an x402 v1 name maps through the table in the corpus
+profile, any other identifier is unknown.
 
 External-verifier contract: ``<verifier> <case-dir>/case.json --json`` prints one JSON
 object ``{"authorization": {"state", "reason"}, "settlement": {"state", "reason"}}``
@@ -24,7 +25,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 import shlex
 import subprocess
 from collections.abc import Callable
@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from agent_evidence_vectors import strictjson
+from agent_evidence_vectors.caip2 import network_id
 
 SUITE = "x402-payment-binding/v1"
 VERIFIED, CONTRADICTED = "verified", "contradicted"
@@ -39,44 +40,12 @@ INDETERMINATE, NOT_EVALUATED = "indeterminate", "not_evaluated"
 STATES = (VERIFIED, CONTRADICTED, INDETERMINATE, NOT_EVALUATED)
 AUTH_OK, SETTLE_OK = "authorization_identified", "transfer_identified"
 VERDICTS = ("authorization", "settlement")
-CAIP2 = re.compile(r"^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}$")
 _HERE = Path(__file__).resolve().parent
 ROOT = (
     _HERE / "corpora" / "vectors-x402-payment-binding"
     if (_HERE / "corpora").exists()
     else _HERE.parents[1] / "corpora" / "vectors-x402-payment-binding"
 )
-
-#: x402 v1 network names and their EVM chain ids, at the x402 commit the manifest pins
-#: (python/x402/mechanisms/evm/v1/constants.py). The corpus profile carries the same
-#: table, and a test holds the two equal.
-V1_CHAIN_IDS = {
-    "base": 8453,
-    "base-sepolia": 84532,
-    "ethereum": 1,
-    "polygon": 137,
-    "polygon-amoy": 80002,
-    "avalanche": 43114,
-    "avalanche-fuji": 43113,
-    "abstract": 2741,
-    "abstract-testnet": 11124,
-    "iotex": 4689,
-    "sei": 1329,
-    "sei-testnet": 1328,
-    "peaq": 3338,
-    "story": 1514,
-    "educhain": 41923,
-    "skale-base-sepolia": 324705682,
-    "megaeth": 4326,
-    "monad": 143,
-    "monad-testnet": 10143,
-    "stable": 988,
-    "stable-testnet": 2201,
-    "celo": 42220,
-    "flare": 14,
-    "hemi": 43111,
-    "hemi-testnet": 743111,
-}
 
 
 def _sha(data: bytes) -> str:
@@ -94,16 +63,6 @@ def _get(record: Any, path: str) -> Any:
             return None
         node = node[part]
     return node
-
-
-def network_id(value: object) -> str | None:
-    """The chain a served network identifier names, or None when it names none."""
-    if not isinstance(value, str):
-        return None
-    if CAIP2.fullmatch(value):
-        return value
-    chain = V1_CHAIN_IDS.get(value)
-    return None if chain is None else f"eip155:{chain}"
 
 
 def _same(a: object, b: object) -> bool:
