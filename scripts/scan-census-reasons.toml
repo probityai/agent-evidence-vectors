@@ -1,0 +1,18 @@
+# Why a retired package scanner refused what the root scanner passes, one entry per reason named in
+# the last column of scripts/scan-census-1208.tsv. scripts/pre-push-identity-scan-test.py reads
+# both files: a case a retired scanner refused and the root passed needs a reason here, and a
+# reason no row uses is refused as stale.
+#
+# The history rows were read from the default branch as it stood at
+# 9762a9fca9b731149f6e2f44e270ea7e5fff39f3 (CENSUS_MAIN of the census job).
+
+[reason.import-tip-exempt]
+text = """The two history chunks are commits the root scanner exempts because the commit pinned as IMPORT_TIP in scripts/pre-push-identity-scan.py reaches them: they are the already public imported history, and the exemption is by that commit, never by a commit subject. The retired package readers knew no such tip and read two site experiment records of 2026-10 that carry a home directory in a recorded command line. The root ruling stands: a published commit is not rewritten, and anything not reachable from the pinned tip is scanned in full."""
+
+# The census built the same way at the base revision, root scanner only (the retired scanners are the same files there):
+# job log of scripts/scan-census-1208.sh before, CENSUS_BEFORE_COUNT (job 54765763, over the 250
+# cases of the rebuilt census). The after count of the same cases is 2 (job 54765707): the 60
+# between are the website name glued to a permitted name and home paths under the organisation's
+# account, which the root passed while it blanked permitted spans before its rules ran.
+[before]
+retired_refuse_root_pass = 62
