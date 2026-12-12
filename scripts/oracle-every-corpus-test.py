@@ -146,6 +146,7 @@ REFUSES_A_VERIFIER = (
     "vectors-self-reported-record",
     "vectors-w3c-report",
     "vectors-w3c-intake",
+    "vectors-verification-fee",
 )
 
 READINGS = ("condition", "accept")
