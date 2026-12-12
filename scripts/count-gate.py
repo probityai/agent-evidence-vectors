@@ -1952,6 +1952,55 @@ FROZEN: tuple[Frozen, ...] = (
     # ---- an outside implementer's reported results, recorded as posted.
     Frozen(
         'RUNS.md',
+        "an outside author's reported near-spend-guard projection of the approval binding corpus",
+        '12 of 47 cases projected (3 allow, 9 deny), 14 checks',
+        'A result an outside implementer reported for a past run of his own projection harness against the approval binding corpus. It records that report as posted and must not track this corpus.',
+        occurrences=2,
+    ),
+    Frozen(
+        'RUNS.md',
+        "an outside author's reported verdict-word score before his wrapper",
+        'each build scores 0/288 on that word alone',
+        'A result an outside implementer reported for a past run. It records that report as posted and must not track this corpus.',
+    ),
+    Frozen(
+        'RUNS.md',
+        'the size of the corpus an outside run read, at release 0.40.0',
+        '(commit `67bf0158`), 288 members',
+        "The member count of the corpus at the release the outside run named. It records the run's input as posted and must not track this corpus.",
+    ),
+    Frozen(
+        'RUNS.md',
+        'the suiteRevision an outside run read',
+        '| suiteRevision | 32 |',
+        "The revision of the corpus the outside run was made against. It records the run's input as posted and must not track this corpus.",
+    ),
+    Frozen(
+        'RUNS.md',
+        "an outside author's reported first-build result on the AEE corpus",
+        'at 2849417: 283/288 conform; accepts 63/63, rejects 220/223, indeterminate 0/2',
+        'A result an outside implementer reported for a past run of his first build. It records that report as posted and must not track this corpus.',
+    ),
+    Frozen(
+        'RUNS.md',
+        "an outside author's reported head-build result on the AEE corpus",
+        'At head 3304a6f: 286/288 conform; accepts 63/63, rejects 223/223, indeterminate 0/2',
+        'A result an outside implementer reported for a past run of his repaired build. It records that report as posted and must not track this corpus.',
+    ),
+    Frozen(
+        'RUNS.md',
+        "an outside author's reported reason-parity result",
+        '63/288 pass with reason parity counted',
+        'A result an outside implementer reported for a past run, counting reason codes. It records that report as posted and must not track this corpus.',
+    ),
+    Frozen(
+        'RUNS.md',
+        "an outside author's quoted head-build result",
+        'gives 286/288 conform',
+        'His own sentence, quoted as posted. It records that report as posted and must not track this corpus.',
+    ),
+    Frozen(
+        'RUNS.md',
         "an outside author's reported raw-path result",
         '`7a3197d`: raw 53/53, signing',
         'A result an outside implementer reported for a past run against his own case set. It '
