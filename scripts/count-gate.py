@@ -135,6 +135,27 @@ right one. A sentence naming two revisions accepts a value belonging to either.
 Tightening that would mean parsing which clause a number belongs to, which is a
 reading rather than a match.
 
+A thousands-grouped figure is read by a grammar (scripts/countcensus.py, GROUPED
+and settle), and four of its readings lose something a reader might want:
+
+  - A comma list with no space whose later items have three digits cannot be
+    told from a thousands figure, so it is read whole: "602,627" reads as 602627
+    and "[140,129]" reads as 140129. A live count written only inside such a
+    list is not seen.
+  - An accepted figure that a prefix mask cuts keeps its runs as the masks left
+    them and is counted as split by a mask, with no per-figure notice:
+    "base.py:531,555" reads as 555, so a live 555 there is refused (fail-closed).
+  - An accepted figure that a unit mask meets from one of its groups is masked
+    whole with the unit, and its head run goes with it, counted only on the
+    summary line: "269,322 lines" reads as nothing, so a stale 269 written as
+    the head of a line count is not seen.
+  - A figure of five or more digits read whole is no count (the INTEGER bound),
+    and a figure split across a line break is read as its runs.
+
+A figure whose joins are not one accepted character (a plain space, a lookalike
+comma or quote, or two different joins) is not a residue: it is printed as
+COUNT_SPLIT_FIGURE and its runs are each read as before.
+
 Where the mechanism lives
 -------------------------
 The rule above is general and its subject is not. Everything below this line is

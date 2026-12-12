@@ -753,7 +753,7 @@ def _rule_key(
 
 
 def _reading_key(census: Census) -> str:
-    functions = (read_whole, settle, blank_masks, mask_and_figures)
+    functions = (read_whole, settle, settle_figures, blank_masks, mask_and_figures)
     return "\0".join(
         (
             _rule_key(
@@ -853,25 +853,7 @@ def mask_and_figures(census: Census, text: str) -> tuple[str, tuple[Figure, ...]
                 Figure(low, high, text[low:high], reading)
                 for low, high, reading in stored["figures"]
             )
-    masked, spans = blank_masks(census.masks, text)
-    figures: list[Figure] = []
-    if census.read_figures:
-        pieces: list[str] = []
-        at = 0
-        for hit in GROUPED.finditer(text):
-            low, high = hit.span()
-            reading = settle(census, text, low, high, spans)
-            figures.append(Figure(low, high, hit.group(0), reading))
-            if reading in (WHOLE, WHOLE_OVER_ZERO):
-                pieces.append(masked[at:low])
-                pieces.append(read_whole(hit.group(0)))
-                at = high
-            elif reading == UNIT:
-                pieces.append(masked[at:low])
-                pieces.append(FILLER * (high - low))
-                at = high
-        pieces.append(masked[at:])
-        masked = "".join(pieces)
+    masked, figures = settle_figures(census, text, *blank_masks(census.masks, text))
     _cache_write(
         cache,
         json.dumps(
@@ -879,7 +861,36 @@ def mask_and_figures(census: Census, text: str) -> tuple[str, tuple[Figure, ...]
             ensure_ascii=False,
         ),
     )
-    return masked, tuple(figures)
+    return masked, figures
+
+
+def settle_figures(
+    census: Census, text: str, masked: str, spans: Sequence[tuple[int, int, int]]
+) -> tuple[str, tuple[Figure, ...]]:
+    """Find every candidate on the unmasked ``text`` and rewrite only its own span of ``masked``.
+
+    ``masked`` and ``spans`` are what ``blank_masks`` returned for ``text``. With
+    ``census.read_figures`` off, nothing is found and ``masked`` is returned as it is.
+    """
+    figures: list[Figure] = []
+    if not census.read_figures:
+        return masked, ()
+    pieces: list[str] = []
+    at = 0
+    for hit in GROUPED.finditer(text):
+        low, high = hit.span()
+        reading = settle(census, text, low, high, spans)
+        figures.append(Figure(low, high, hit.group(0), reading))
+        if reading in (WHOLE, WHOLE_OVER_ZERO):
+            pieces.append(masked[at:low])
+            pieces.append(read_whole(hit.group(0)))
+            at = high
+        elif reading == UNIT:
+            pieces.append(masked[at:low])
+            pieces.append(FILLER * (high - low))
+            at = high
+    pieces.append(masked[at:])
+    return "".join(pieces), tuple(figures)
 
 
 def mask(census: Census, text: str) -> str:
