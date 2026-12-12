@@ -1,0 +1,549 @@
+{
+  "corpusDigest": "8b02bd57ace9f11cbf02e84f7a8d3addd9abb4e2429bc884de8fac4c7293a7e4",
+  "counts": {
+    "accepted": 4,
+    "indeterminate": 8,
+    "rejected": 17
+  },
+  "sources": [
+    {
+      "capturedSha256": "d7b9fc5b4c874f915b91efb36673e55c4f6d3b6bb0b02cbe244cc93ba0619e2a",
+      "issue": 8,
+      "title": "Use Case - Post-settlement accountability record",
+      "url": "https://github.com/x402-foundation/wg-identity/issues/8"
+    },
+    {
+      "capturedSha256": "54f504265384e4336fab5c651029a669ad3491c96a069c32c74b63b2e60b4cd4",
+      "issue": 13,
+      "title": "Use Case - B2B procurement chargeback",
+      "url": "https://github.com/x402-foundation/wg-identity/issues/13"
+    },
+    {
+      "capturedSha256": "dd0a11c9c3547a7c460c17880e2e6f824238073dcb0c6b31c486341b7f107084",
+      "issue": 25,
+      "title": "Use Case - The liability holder: demonstrating authority and completeness after the fact",
+      "url": "https://github.com/x402-foundation/wg-identity/issues/25"
+    }
+  ],
+  "suite": "x402-identity-wg-use-cases/v1",
+  "vectors": [
+    {
+      "edit": "control: one attestation names both records, the decision carries the revocation state it checked, and both digests recompute",
+      "expected": {
+        "decision": "accepted",
+        "reason": "pair_joins"
+      },
+      "files": {
+        "case.json": "9323734e4a8232a53e9a31f4c7c48f78bc2e0ded6b64a1335ce6d95c1b4a3f90"
+      },
+      "id": "pair-one-attestation",
+      "issue": 8,
+      "kind": "accountability-pair",
+      "path": "cases/pair-one-attestation",
+      "sentence": "The pre-settlement authorisation decision and the post-settlement settlement record must share one attestation identity (the same jti and verifying key)",
+      "sentenceFrom": "issue"
+    },
+    {
+      "edit": "the settlement record carries another jti than the decision",
+      "expected": {
+        "decision": "rejected",
+        "reason": "attestation_not_shared"
+      },
+      "files": {
+        "case.json": "6f9fc6e7df09d643aaf05f569e3c7b5584bf477fbd7214bc74631f0a1b169b6f"
+      },
+      "id": "pair-jti-differs",
+      "issue": 8,
+      "kind": "accountability-pair",
+      "path": "cases/pair-jti-differs",
+      "sentence": "The pre-settlement authorisation decision and the post-settlement settlement record must share one attestation identity (the same jti and verifying key)",
+      "sentenceFrom": "issue",
+      "twin": "pair-one-attestation"
+    },
+    {
+      "edit": "the settlement record carries another verifying key than the decision",
+      "expected": {
+        "decision": "rejected",
+        "reason": "attestation_not_shared"
+      },
+      "files": {
+        "case.json": "908a167f608ffafca47db0e3271a6e8547d931fc84c0cd2def05335ed53c5be9"
+      },
+      "id": "pair-verifying-key-differs",
+      "issue": 8,
+      "kind": "accountability-pair",
+      "path": "cases/pair-verifying-key-differs",
+      "sentence": "The pre-settlement authorisation decision and the post-settlement settlement record must share one attestation identity (the same jti and verifying key)",
+      "sentenceFrom": "issue",
+      "twin": "pair-one-attestation"
+    },
+    {
+      "edit": "the policy version of the decision was edited after its digest was taken",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_digest_mismatch"
+      },
+      "files": {
+        "case.json": "e1f0a08746d6fdb7c4e1ee2e6f3ba591ecbb7bff3d148f633773435fba2a18bc"
+      },
+      "id": "pair-record-edited",
+      "issue": 8,
+      "kind": "accountability-pair",
+      "path": "cases/pair-record-edited",
+      "sentence": "Both records must be independently verifiable (recomputable from their own bytes with a standard verifier)",
+      "sentenceFrom": "issue",
+      "twin": "pair-one-attestation"
+    },
+    {
+      "edit": "the revocation list was read thirty seconds after the action time",
+      "expected": {
+        "decision": "rejected",
+        "reason": "status_read_after_transaction"
+      },
+      "files": {
+        "case.json": "85f51f754c92d9fc7569763a76563192b68e3021a91c9fed942ea9b380d665b2"
+      },
+      "id": "pair-revocation-checked-after-action",
+      "issue": 8,
+      "kind": "accountability-pair",
+      "path": "cases/pair-revocation-checked-after-action",
+      "sentence": "The authorisation record must carry the attestation it relied on, the revocation state as checked at decision time (list version plus timestamp)",
+      "sentenceFrom": "issue",
+      "twin": "pair-one-attestation"
+    },
+    {
+      "edit": "the decision carries no revocation state, so what was checked cannot be read",
+      "expected": {
+        "decision": "indeterminate",
+        "reason": "decision_field_missing"
+      },
+      "files": {
+        "case.json": "879e573fad9e661628ecdcca5622933a2e0ae1990f3b669f0024ff3c6f15256a"
+      },
+      "id": "pair-revocation-state-absent",
+      "issue": 8,
+      "kind": "accountability-pair",
+      "path": "cases/pair-revocation-state-absent",
+      "sentence": "The authorisation record must carry the attestation it relied on, the revocation state as checked at decision time (list version plus timestamp)",
+      "sentenceFrom": "issue",
+      "twin": "pair-one-attestation"
+    },
+    {
+      "edit": "control: the key changed, the employee left and the grant was revoked, each after the order",
+      "expected": {
+        "decision": "accepted",
+        "reason": "authority_held_at_transaction"
+      },
+      "files": {
+        "authority.json": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611",
+        "case.json": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-authority-holds-at-transaction",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-authority-holds-at-transaction",
+      "sentence": "The merchant needs to prove that the agent had valid authority when the order was placed.",
+      "sentenceFrom": "issue"
+    },
+    {
+      "edit": "the business revoked the person's grant before the order was placed",
+      "expected": {
+        "decision": "rejected",
+        "reason": "grant_revoked"
+      },
+      "files": {
+        "authority.json": "778f455e43db7b31e26a809f083facab29cc2439b43b2f51d02576647e8bbb05",
+        "case.json": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-grant-revoked-before-transaction",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-grant-revoked-before-transaction",
+      "sentence": "The merchant needs to prove that the agent had valid authority when the order was placed.",
+      "sentenceFrom": "issue",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the authority status was read at the time of the dispute, not the order",
+      "expected": {
+        "decision": "rejected",
+        "reason": "status_read_after_transaction"
+      },
+      "files": {
+        "authority.json": "015e8d0fb0bd861ac11842247df488c533b391567bc148fe5e8d8f778a1cd3e8",
+        "case.json": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-status-read-at-dispute",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-status-read-at-dispute",
+      "sentence": "the evidence is kept when the order is placed",
+      "sentenceFrom": "thread comment",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the link from person to agent was first verified at the time of the dispute",
+      "expected": {
+        "decision": "rejected",
+        "reason": "status_read_after_transaction"
+      },
+      "files": {
+        "authority.json": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611",
+        "case.json": "fedced4e566c60f9e82f034c18a665b21208dd4eba304fbe7ac3a48c0e7b6c5d",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-link-verified-at-dispute",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-link-verified-at-dispute",
+      "sentence": "Each component and link in the chain should show when it was verified and how long it was valid",
+      "sentenceFrom": "issue",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the person who authorized had left the business the day before the order",
+      "expected": {
+        "decision": "rejected",
+        "reason": "authorizer_left_before_transaction"
+      },
+      "files": {
+        "authority.json": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611",
+        "case.json": "70336e52a6458807952453ccbe8d4d8a506d658580bad980be3f7f37a54ae64e",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-authorizer-left-before",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-authorizer-left-before",
+      "sentence": "The evidence should still be verifiable after the transactions, even if keys change or the employee leaves the company",
+      "sentenceFrom": "issue",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the chain starts at a person, so the business is not identified apart from them",
+      "expected": {
+        "decision": "rejected",
+        "reason": "chain_root_not_business"
+      },
+      "files": {
+        "authority.json": "b11833f01da62d5fe8c7def3ce2268a144c6add7e5bd4aa390ed12cf6d6cc1b7",
+        "case.json": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-chain-names-no-business",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-chain-names-no-business",
+      "sentence": "The attestation should identify the business separately from the employee and the agent",
+      "sentenceFrom": "issue",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the business's grant to the person expired a minute before the order",
+      "expected": {
+        "decision": "rejected",
+        "reason": "grant_expired"
+      },
+      "files": {
+        "authority.json": "cec54955252ffca42c85b2c661bb5146719bbbf3ebce90bfd71e9329a460ea75",
+        "case.json": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-grant-expired-before-transaction",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-grant-expired-before-transaction",
+      "sentence": "Each component and link in the chain should show when it was verified and how long it was valid",
+      "sentenceFrom": "issue",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the status evidence was read ten minutes before the order, past the limit",
+      "expected": {
+        "decision": "rejected",
+        "reason": "authority_evidence_stale"
+      },
+      "files": {
+        "authority.json": "2db3d3ecab59a9da473e8cd41ba0f91c65980a83e460679e58a70b2c69c88149",
+        "case.json": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-status-evidence-stale",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-status-evidence-stale",
+      "sentence": "the evidence is kept when the order is placed",
+      "sentenceFrom": "thread comment",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the agent holds order.delete, which the person was never given",
+      "expected": {
+        "decision": "rejected",
+        "reason": "scope_amplified"
+      },
+      "files": {
+        "authority.json": "6a2f361a0c5ce7ab466585f7cc1e96765ed28f5c80912a101cba2742c27f2039",
+        "case.json": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-agent-scope-exceeds-person",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-agent-scope-exceeds-person",
+      "sentence": "The attestation should show the chain of authority: business to authorized person to agent",
+      "sentenceFrom": "issue",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the order placed is for twenty servers, not the two that were approved",
+      "expected": {
+        "decision": "rejected",
+        "reason": "dispatch_not_approved"
+      },
+      "files": {
+        "authority.json": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611",
+        "case.json": "2a145046c446d9f8d75abbfe46b2a52b7e89de96ac477f36766a1be607813ced",
+        "dispatched.bin": "1b545df3a7ba10134386e181fccf89e1e3e61f85185b6ddf2f04750971960c78"
+      },
+      "id": "order-bytes-differ-from-approval",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-bytes-differ-from-approval",
+      "sentence": "The merchant needs to prove that the agent had valid authority when the order was placed.",
+      "sentenceFrom": "issue",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the key that signed the grants had expired before it signed",
+      "expected": {
+        "decision": "rejected",
+        "reason": "key_not_valid_at_signing"
+      },
+      "files": {
+        "authority.json": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611",
+        "case.json": "c69a3ce7dc092f95607ad4c59c5fb485957d2e34a917a733927cf9721735841a",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-signing-key-expired-before-signing",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-signing-key-expired-before-signing",
+      "sentence": "The evidence should still be verifiable after the transactions, even if keys change or the employee leaves the company",
+      "sentenceFrom": "issue",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the record carries no employment of the person who authorized, so whether they had left before the order cannot be read",
+      "expected": {
+        "decision": "indeterminate",
+        "reason": "employment_record_absent"
+      },
+      "files": {
+        "authority.json": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611",
+        "case.json": "b57daab1dd7295a793664414c79452b98c29817c4e6ab02e717ff61e80618ec7",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-employment-record-absent",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-employment-record-absent",
+      "sentence": "The evidence should still be verifiable after the transactions, even if keys change or the employee leaves the company",
+      "sentenceFrom": "issue",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the grants were signed by a key the record carries no history for",
+      "expected": {
+        "decision": "indeterminate",
+        "reason": "key_history_absent"
+      },
+      "files": {
+        "authority.json": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611",
+        "case.json": "5ebd3ea7499e809e06fa8998299aba2afe508c0e19a43ad8de4c561550bc447b",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-key-history-absent",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-key-history-absent",
+      "sentence": "The evidence should still be verifiable after the transactions, even if keys change or the employee leaves the company",
+      "sentenceFrom": "issue",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "the link from person to agent shows no time of verification",
+      "expected": {
+        "decision": "indeterminate",
+        "reason": "chain_link_validity_missing"
+      },
+      "files": {
+        "authority.json": "d8aa765e35b7d6e32d02b5ffb2332bb902f7ca5fd323c99166701a049949b611",
+        "case.json": "d5c9f04902cf9e1621b91973efda4f5dd40d9342246b8b6bbe9a12ef443a582f",
+        "dispatched.bin": "9fd56c2f74ab6febbc6826de65d7d9b9ed19a030541b9cda60d35ffdf7ce16ff"
+      },
+      "id": "order-link-verification-absent",
+      "issue": 13,
+      "kind": "authority-at-transaction",
+      "path": "cases/order-link-verification-absent",
+      "sentence": "Each component and link in the chain should show when it was verified and how long it was valid",
+      "sentenceFrom": "issue",
+      "twin": "order-authority-holds-at-transaction"
+    },
+    {
+      "edit": "control: each claim is corroborated by a party other than its issuer, the completeness commitment comes from a non-party, and the legal identity is marked",
+      "expected": {
+        "decision": "accepted",
+        "reason": "demonstration_holds"
+      },
+      "files": {
+        "case.json": "a94faf5abab231410c749fd574a89c61a20051e348f9aac25c596309d389432f"
+      },
+      "id": "demonstration-independent-and-complete",
+      "issue": 25,
+      "kind": "demonstration",
+      "path": "cases/demonstration-independent-and-complete",
+      "sentence": "which requires the sequence to be committed by something other than the party whose omissions it would reveal",
+      "sentenceFrom": "issue"
+    },
+    {
+      "edit": "control: the record claims order only, kept by a counterparty, and says so",
+      "expected": {
+        "decision": "accepted",
+        "reason": "demonstration_holds"
+      },
+      "files": {
+        "case.json": "8ab030f0d042fb1788abc75efa43eba6080ea6835984737737d5534c7e93e5b5"
+      },
+      "id": "demonstration-order-only-stated",
+      "issue": 25,
+      "kind": "demonstration",
+      "path": "cases/demonstration-order-only-stated",
+      "sentence": "a sequence kept or attested only by parties to the transactions it covers evidences their order, not that no record was omitted",
+      "sentenceFrom": "thread comment"
+    },
+    {
+      "edit": "completeness is claimed over a sequence a counterparty to those transactions committed",
+      "expected": {
+        "decision": "rejected",
+        "reason": "completeness_committed_by_party"
+      },
+      "files": {
+        "case.json": "cd043d1c1b96703fcbebb165e001be3cab4a6f6d37a877d10e4ea85ef54929e4"
+      },
+      "id": "demonstration-completeness-by-counterparty",
+      "issue": 25,
+      "kind": "demonstration",
+      "path": "cases/demonstration-completeness-by-counterparty",
+      "sentence": "a sequence kept or attested only by parties to the transactions it covers evidences their order, not that no record was omitted",
+      "sentenceFrom": "thread comment",
+      "twin": "demonstration-independent-and-complete"
+    },
+    {
+      "edit": "the legal identity is named without saying whether it was verified or declared",
+      "expected": {
+        "decision": "rejected",
+        "reason": "binding_basis_unmarked"
+      },
+      "files": {
+        "case.json": "da4f7ed113de3d55a305886003e45ab6a1eba5a385f2fd850b4578c20ea18d40"
+      },
+      "id": "demonstration-binding-unmarked",
+      "issue": 25,
+      "kind": "demonstration",
+      "path": "cases/demonstration-binding-unmarked",
+      "sentence": "the record should mark which hop is verified and which is declared",
+      "sentenceFrom": "thread comment",
+      "twin": "demonstration-independent-and-complete"
+    },
+    {
+      "edit": "the identity claim was observed at the time of the dispute, not the transaction",
+      "expected": {
+        "decision": "rejected",
+        "reason": "status_read_after_transaction"
+      },
+      "files": {
+        "case.json": "4c14d2979f9bba06d2c2cc3e07ad1f7d6c6b126f99d6a46d2ed1764db202e9e3"
+      },
+      "id": "demonstration-state-read-after-transaction",
+      "issue": 25,
+      "kind": "demonstration",
+      "path": "cases/demonstration-state-read-after-transaction",
+      "sentence": "the identity and mandate claims the action relied on were what they were *at the time*",
+      "sentenceFrom": "issue",
+      "twin": "demonstration-independent-and-complete"
+    },
+    {
+      "edit": "the identity claim carries no time at which it was observed, so what it was at the time cannot be read",
+      "expected": {
+        "decision": "indeterminate",
+        "reason": "claim_time_missing"
+      },
+      "files": {
+        "case.json": "01a038b318fcc4386629a406409a5abbbee2fcfb94842d246193cdc25219d850"
+      },
+      "id": "demonstration-claim-time-absent",
+      "issue": 25,
+      "kind": "demonstration",
+      "path": "cases/demonstration-claim-time-absent",
+      "sentence": "the identity and mandate claims the action relied on were what they were *at the time*",
+      "sentenceFrom": "issue",
+      "twin": "demonstration-independent-and-complete"
+    },
+    {
+      "edit": "the mandate claim is corroborated only by the party that issued it",
+      "expected": {
+        "decision": "indeterminate",
+        "reason": "identity_claim_issuer_signed_only"
+      },
+      "files": {
+        "case.json": "9f9a0dcd4d2a95f09779dac62fea0d49a27a19bf381a24a231fe3fd4dad6767d"
+      },
+      "id": "demonstration-issuer-signed-only",
+      "issue": 25,
+      "kind": "demonstration",
+      "path": "cases/demonstration-issuer-signed-only",
+      "sentence": "Where a record's identity or authority fields rest only on the issuer's signature, an evaluator MUST NOT treat them as an independent finding",
+      "sentenceFrom": "issue",
+      "twin": "demonstration-independent-and-complete"
+    },
+    {
+      "edit": "completeness is claimed and no party committed the sequence",
+      "expected": {
+        "decision": "indeterminate",
+        "reason": "completeness_commitment_absent"
+      },
+      "files": {
+        "case.json": "759f57eec188b1982f81543a75dfe90df5d470936e2349d7df083abb3d1fc6fe"
+      },
+      "id": "demonstration-completeness-uncommitted",
+      "issue": 25,
+      "kind": "demonstration",
+      "path": "cases/demonstration-completeness-uncommitted",
+      "sentence": "which requires the sequence to be committed by something other than the party whose omissions it would reveal",
+      "sentenceFrom": "issue",
+      "twin": "demonstration-independent-and-complete"
+    },
+    {
+      "edit": "the accountable party is a key and resolves to no legal identity",
+      "expected": {
+        "decision": "indeterminate",
+        "reason": "legal_identity_unresolved"
+      },
+      "files": {
+        "case.json": "c4b99e92d3ba0aa973a29f22c599dc1a6f9928988b468e849e949c0b32e981d6"
+      },
+      "id": "demonstration-legal-identity-key-only",
+      "issue": 25,
+      "kind": "demonstration",
+      "path": "cases/demonstration-legal-identity-key-only",
+      "sentence": "The record must make rotation cost a legal identity, not a keypair",
+      "sentenceFrom": "issue",
+      "twin": "demonstration-independent-and-complete"
+    }
+  ],
+  "verifierContract": "verifier case.json --json; exit 0 accepted, 1 rejected, 2 indeterminate"
+}

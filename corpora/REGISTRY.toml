@@ -1333,6 +1333,18 @@ standards = ["x402"]
 shapes = ["missing-binding", "tampering", "uncertainty"]
 
 [[corpus]]
+id = "vectors-x402-identity-wg-use-cases"
+path = "corpora/vectors-x402-identity-wg-use-cases"
+wheel = true
+sdist = true
+title = "x402 identity working group use cases"
+summary = "A verifier must judge x402 identity use cases from kept records: a decision joined to its settlement by one attestation, an order judged at transaction time, and a demonstration that does not rest on its issuer."
+record_class = "record"
+domains = ["payments", "authority", "provenance"]
+standards = ["x402"]
+shapes = ["missing-binding", "stale-authority", "uncertainty"]
+
+[[corpus]]
 id = "vectors-x402-payment-binding"
 path = "corpora/vectors-x402-payment-binding"
 wheel = true
