@@ -31,14 +31,20 @@ Exit 0 when every case holds; 1 on the first summary of failures.
 
 from __future__ import annotations
 
+import ast
+import bisect
+import dataclasses
+import functools
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+import unicodedata
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -1192,6 +1198,1039 @@ def date_and_encoding_failures() -> list[str]:
     return failures
 
 
+def a_thousands_grouped_figure_is_one_integer_and_never_its_groups() -> list[str]:
+    """A figure written with thousands separators is one integer, not its groups.
+
+    In process, against the census masks: "56,269 fail" must not leave the 269 for a corpus
+    total of 269 to collide with, in any spelling of the separator, and a real claim written
+    "269 vectors" must still be read as 269.
+    """
+    gate = load_gate(REPO_ROOT)
+    import countcensus as cc
+
+    failures: list[str] = []
+
+    def digits(text: str) -> list[str]:
+        return re.findall(r"\d+", cc.mask(gate.CENSUS, text))
+
+    for text, want in (
+        ("56,269 fail", ["56269"]),
+        # A plain space is outside the accepted joins: the figure is flagged, its runs separate.
+        ("56 269 fail", ["56", "269"]),
+        ("56\u2009269 fail", ["56269"]),
+        ("56\u202f269 fail", ["56269"]),
+        ("56\u00a0269 fail", ["56269"]),
+        ("56_269 fail", ["56269"]),
+        ("1,234,567 fail", ["1234567"]),
+        ("1,234 vectors", ["1234"]),
+        ("269 vectors", ["269"]),
+        ("the 56 and 269 cases", ["56", "269"]),
+        ("56, 269 and 2,69", ["56", "269", "2", "69"]),
+        ("56,2699 and 1,2345", ["56", "2699", "1", "2345"]),
+    ):
+        got = digits(text)
+        if got != want:
+            failures.append(f"grouped figure: {text!r} leaves {got}, wanted {want}")
+    flagged = [(f.text, f.reading) for f in cc.mask_and_figures(gate.CENSUS, "56 269 fail")[1]]
+    if flagged != [("56 269", cc.FLAGGED)]:
+        failures.append(f"grouped figure: '56 269 fail' is settled as {flagged}, wanted flagged")
+    text = "56,269 vectors; 269 vectors"
+    claims = [m.group(1) for m in gate.NOUN.finditer(cc.mask(gate.CENSUS, text))]
+    if claims != ["269"]:
+        failures.append(f"grouped figure: {text!r} reads as the claims {claims}, wanted ['269']")
+    return failures
+
+
+# --------------------------------------------------------------------------
+# The grouped-figure rows (scripts/countcensus.py GROUPED, settle; the gate's
+# COUNT_SPLIT_FIGURE notice). Each function below is one row of the item's spec
+# and main() calls it; every input runs through the gate's own readers.
+# --------------------------------------------------------------------------
+
+#: Every test id the item's spec names in this file (its [[attack]] rows, the [accepted_inputs]
+#: membership test and the [proof] differential and census tests). The id test below holds each
+#: one defined at the top level of this file and called by main().
+SPEC_TEST_IDS = (
+    "a_grouped_figure_in_any_decimal_digit_script_is_one_integer",
+    "only_the_five_accepted_joins_make_one_integer_and_a_lookalike_join_is_flagged",
+    "a_mixed_join_figure_is_flagged_and_no_grouped_figure_hides_a_claim_beside_it",
+    "group_widths_signs_and_neighbours_decide_one_integer_or_its_runs",
+    "grouped_reading_changes_no_per_file_verdict_but_the_groups_it_joins",
+    "a_thousands_grouped_figure_is_one_integer_and_never_its_groups",
+    "generated_figures_match_their_construction_labels",
+    "a_corpus_member_added_without_the_readme_counts_fails_and_names_the_file",
+    "a_stale_claim_after_a_plain_space_join_is_still_refused",
+    "a_stale_claim_inside_a_mixed_join_figure_is_still_refused",
+    "every_figure_outside_the_accepted_set_prints_count_split_figure_and_the_summary_counts_it",
+    "every_test_id_the_spec_names_is_defined_and_called_by_main",
+    "the_cannot_catch_section_names_every_residue_the_reader_accepts",
+    "a_grouped_figure_in_a_ratio_never_loses_the_ratio_token_silently",
+    "no_mask_splits_a_candidate_figure_silently_or_reads_a_cut_prefix_whole",
+    "a_cached_mask_is_never_reused_after_the_figure_reading_changes",
+)
+
+#: The accepted joins (A) and the joins outside them (J minus A), spelled out here rather than
+#: read from the reader, so a change to the reader's sets fails these rows.
+ACCEPTED = (",", "_", " ", " ", " ")
+LOOKALIKE = (" ", "'", "’", "٬", "，")
+#: The eight digit scripts of the round-4 probe.
+SCRIPTS = {
+    "ascii": 0x30,
+    "arabic-indic": 0x660,
+    "extended arabic-indic": 0x6F0,
+    "devanagari": 0x966,
+    "fullwidth": 0xFF10,
+    "bengali": 0x9E6,
+    "thai": 0xE50,
+    "mathematical bold": 0x1D7CE,
+}
+DIGIT_RUN = re.compile(r"\d+")
+
+
+@functools.cache
+def _figure_gate() -> Any:
+    """The gate module for the in-process figure rows, loaded once."""
+    return load_gate(REPO_ROOT)
+
+
+def _cc() -> Any:
+    _figure_gate()
+    import countcensus
+
+    return countcensus
+
+
+def _spell(ascii_digits: str, zero: int) -> str:
+    """``ascii_digits`` with every ASCII digit moved to the script whose zero is ``zero``."""
+    return "".join(chr(zero + int(ch)) if ch.isdigit() else ch for ch in ascii_digits)
+
+
+def _read(text: str, census: Any = None) -> tuple[str, tuple[Any, ...]]:
+    gate = _figure_gate()
+    reading: tuple[str, tuple[Any, ...]] = _cc().mask_and_figures(census or gate.CENSUS, text)
+    return reading
+
+
+def _runs(text: str, census: Any = None) -> list[str]:
+    return DIGIT_RUN.findall(_read(text, census)[0])
+
+
+def _off_runs(text: str) -> list[str]:
+    """The runs the masks alone leave: the reading before grouped figures existed."""
+    gate = _figure_gate()
+    return _runs(text, dataclasses.replace(gate.CENSUS, read_figures=False))
+
+
+def _figures(text: str) -> list[tuple[str, str]]:
+    return [(figure.text, figure.reading) for figure in _read(text)[1]]
+
+
+def _tokens(text: str, live: dict[int, str]) -> list[str]:
+    gate = _figure_gate()
+    cc = _cc()
+    masked = _read(text)[0]
+    found = cc.count_tokens(gate.CENSUS, cc.Quantities(current=live), masked, [(0, len(text))])
+    return [token.figure for token in found]
+
+
+def _claims(text: str) -> list[tuple[int, str]]:
+    """The NOUN tokens of ``text`` (no value live): (offset, figure)."""
+    gate = _figure_gate()
+    cc = _cc()
+    masked = _read(text)[0]
+    found = cc.count_tokens(gate.CENSUS, cc.Quantities(current={}), masked, [(0, len(text))])
+    return [(token.start, token.figure) for token in found]
+
+
+def _one_integer(text: str, figure: str, failures: list[str], row: str) -> None:
+    """``figure`` in ``text`` is read whole: one run, equal to int() of its digits, no flag."""
+    cc = _cc()
+    want = "".join(DIGIT_RUN.findall(figure))
+    masked, found = _read(text)
+    start = text.index(figure)
+    span_runs = DIGIT_RUN.findall(masked[start : start + len(figure)])
+    readings = [(f.text, f.reading) for f in found]
+    if span_runs != [want] or int(span_runs[0]) != int(want):
+        failures.append(f"{row}: {text!r} leaves {span_runs} over {figure!r}, wanted [{want!r}]")
+    if readings != [(figure, cc.WHOLE)]:
+        failures.append(f"{row}: {text!r} is settled as {readings}, wanted it read whole")
+
+
+def _flagged(text: str, figure: str, failures: list[str], row: str) -> None:
+    """``figure`` is flagged once and every run stays as the masks alone leave it."""
+    cc = _cc()
+    readings = _figures(text)
+    if readings != [(figure, cc.FLAGGED)]:
+        failures.append(f"{row}: {text!r} is settled as {readings}, wanted {figure!r} flagged")
+    if _runs(text) != _off_runs(text):
+        failures.append(f"{row}: {text!r} leaves {_runs(text)}, not its runs {_off_runs(text)}")
+
+
+def _not_a_figure(text: str, failures: list[str], row: str) -> None:
+    """No candidate: the runs are the masks' alone and nothing is flagged."""
+    if _figures(text):
+        failures.append(f"{row}: {text!r} holds the candidates {_figures(text)}, wanted none")
+    if _runs(text) != _off_runs(text):
+        failures.append(f"{row}: {text!r} leaves {_runs(text)}, wanted {_off_runs(text)}")
+
+
+def _nd_zeros() -> list[int]:
+    """The zero of every Unicode decimal digit block (category Nd), by code point."""
+    return [
+        code
+        for code in range(0x110000)
+        if unicodedata.category(chr(code)) == "Nd" and unicodedata.digit(chr(code)) == 0
+    ]
+
+
+def a_grouped_figure_in_any_decimal_digit_script_is_one_integer() -> list[str]:
+    """Every decimal digit script, each join of A and head widths 1 to 3: one integer.
+
+    Every Nd block is drawn by name, not only the four the generator samples; a figure whose
+    digits mix two scripts is one integer too, and a claim in Arabic-Indic digits is a claim.
+    """
+    row = "encoding-case"
+    failures: list[str] = []
+    zeros = _nd_zeros()
+    if len(zeros) < 60:
+        failures.append(f"{row}: only {len(zeros)} decimal digit blocks found; the walk is broken")
+    for zero in zeros:
+        for join in ACCEPTED:
+            for head in ("5", "56", "562"):
+                figure = _spell(f"{head}{join}269", zero)
+                _one_integer(f"the run had {figure} fail", figure, failures, row)
+    # Mixed scripts: Arabic-Indic with ASCII, ASCII-Devanagari head with a Thai-ASCII-Thai tail
+    # (56 269), fullwidth inside an ASCII group. Every one is checked; none is skipped.
+    for figure in ("\u0665\u0666,2\u0666\u0669", "5\u096c\u2009\u0e526\u0e59", "1,2\uff133"):
+        _one_integer(f"the run had {figure} fail", figure, failures, row)
+    # A tail of four mixed-script digits is no grouped figure (the lookahead refuses a digit after
+    # J and three digits), in any script.
+    _not_a_figure("the run had 5\u096c\u2009\u0e52\u0e566\u0e59 fail", failures, row)
+    claim = "٢٦٩ vectors"
+    if [figure for _, figure in _claims(claim)] != ["٢٦٩"]:
+        failures.append(f"{row}: {claim!r} is not the claim 269: {_claims(claim)}")
+    return failures
+
+
+def only_the_five_accepted_joins_make_one_integer_and_a_lookalike_join_is_flagged() -> list[str]:
+    """Each join of A makes one integer; each join of J minus A is flagged with its runs.
+
+    A comma and a space, a line break, a tab and a period never join and are not flagged; and
+    "56 269 vectors" keeps the claim 269.
+    """
+    row = "whitespace-separators"
+    failures: list[str] = []
+    for join in ACCEPTED:
+        _one_integer(f"the run had 56{join}269 fail", f"56{join}269", failures, row)
+    for join in LOOKALIKE:
+        _flagged(f"the run had 56{join}269 fail", f"56{join}269", failures, row)
+    for join in (", ", "\n", "\t", "."):
+        _not_a_figure(f"the run had 56{join}269 fail", failures, row)
+    text = "56 269 vectors"
+    if [figure for _, figure in _claims(text)] != ["269"]:
+        failures.append(f"{row}: {text!r} reads as the claims {_claims(text)}, wanted ['269']")
+    return failures
+
+
+def a_mixed_join_figure_is_flagged_and_no_grouped_figure_hides_a_claim_beside_it() -> list[str]:
+    """Two different joins make one maximal candidate, flagged; a claim beside a figure stays."""
+    row = "order-duplicates"
+    failures: list[str] = []
+    for figure in ("1,234_567", "1,234 567", "1 234,567"):
+        _flagged(f"a run of {figure} fail", figure, failures, row)
+        if _runs(f"a run of {figure} fail") != ["1", "234", "567"]:
+            failures.append(f"{row}: {figure!r} is not kept as its runs 1, 234 and 567")
+    for text in (
+        "269 vectors (56,269 fail)",
+        "56,269 fail; 269 vectors",
+        "1,234,567 and 269 vectors",
+    ):
+        want = [(text.index("269 vectors"), "269")]
+        if _claims(text) != want:
+            failures.append(f"{row}: {text!r} reads as the claims {_claims(text)}, wanted {want}")
+    text = "269 vectors; 56,269 fail; 269 vectors"
+    want = [(0, "269"), (text.rindex("269 vectors"), "269")]
+    if _claims(text) != want:
+        failures.append(f"{row}: {text!r} reads as the claims {_claims(text)}, wanted {want}")
+    return failures
+
+
+def group_widths_signs_and_neighbours_decide_one_integer_or_its_runs() -> list[str]:
+    """Head and group widths, signs and neighbours: one integer, or the runs as before."""
+    row = "limits-integer-time"
+    cc = _cc()
+    failures: list[str] = []
+    for head in ("5", "56", "562"):
+        _one_integer(f"had {head},269 fail", f"{head},269", failures, row)
+    for text in ("had 2026,269 fail", "had 1,23,456 fail", "had 56,2699 fail"):
+        _not_a_figure(text, failures, row)
+    if [figure for _, figure in _claims("1,234 vectors")] != ["1234"]:
+        failures.append(f"{row}: '1,234 vectors' is not the claim 1234: {_claims('1,234 vectors')}")
+    if _claims("12,345 vectors"):
+        failures.append(f"{row}: '12,345 vectors' yields {_claims('12,345 vectors')}, wanted none")
+    _one_integer("had 0,269 fail", "0,269", failures, row)
+    if [int(run) for run in _runs("had 0,269 fail")] != [269]:
+        failures.append(f"{row}: '0,269' is not the integer 269: {_runs('had 0,269 fail')}")
+    for text in ("had 1,234.5 fail", "had 1,000-2,000 fail", "had -56,269 fail", "had /56,269 x"):
+        _not_a_figure(text, failures, row)
+    _one_integer("had −56,269 fail", "56,269", failures, row)
+    for text in ("on 9 Dec 2026 we", "at 10:00:30 we"):
+        if _runs(text) or _figures(text):
+            failures.append(f"{row}: {text!r} leaves {_runs(text)} and {_figures(text)}")
+    if _figures("80,438 bytes") != [("80,438", cc.INSIDE)] or _runs("80,438 bytes"):
+        failures.append(f"{row}: '80,438 bytes' is {_figures('80,438 bytes')}, not masked")
+    return failures
+
+
+# The tree of pull request 950 (lane/gruszka-null-records-cases-1209), which carries the FAILURE 4
+# figure "56,269 fail"; the census reads it beside origin/main.
+PR950_TREE = "8c827f3fde5801f209425b7f4ec432a91306605d"
+
+
+def _git_out(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", "-C", str(REPO_ROOT), *args], capture_output=True, text=True, check=False
+    )
+
+
+def _census_ref(ref: str) -> str | None:
+    """The commit ``ref`` names, fetched from origin when it is a full id absent here."""
+    found = _git_out("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+    if found.returncode == 0:
+        return found.stdout.strip()
+    if re.fullmatch(r"[0-9a-f]{40}", ref):
+        _git_out("fetch", "--quiet", "--no-tags", "origin", ref)
+        found = _git_out("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+        if found.returncode == 0:
+            return found.stdout.strip()
+    return None
+
+
+def _census_texts(commit: str) -> tuple[dict[str, str], list[str]]:
+    """Every READ_SUFFIXES file of ``commit`` read from its blob, exempt files included.
+
+    The gate's three SELF files are left out (they hold the shapes on purpose). Returns the
+    texts and the paths that are not UTF-8, which the gate could not read either.
+    """
+    gate = _figure_gate()
+    cc = _cc()
+    self_files = ("scripts/count-gate.py", "scripts/count-gate-test.py", "scripts/countcensus.py")
+    modes = cc.tracked_modes(REPO_ROOT, commit)
+    chosen = {
+        rel: blob
+        for rel, (mode, blob) in modes.items()
+        if Path(rel).suffix in gate.READ_SUFFIXES
+        and mode in ("100644", "100755")
+        and rel not in self_files
+    }
+    texts: dict[str, str] = {}
+    unreadable: list[str] = []
+    for rel, raw in cc.read_blobs(REPO_ROOT, chosen).items():
+        try:
+            texts[rel] = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            unreadable.append(rel)
+    return texts, unreadable
+
+
+def _census_differences(
+    where: str,
+    starts: list[int],
+    off: dict[tuple[int, int, str], bool],
+    on: dict[tuple[int, int, str], bool],
+    whole: list[Any],
+    whole_or_unit: list[Any],
+    failures: list[str],
+) -> int:
+    """Count the tokens that differ between the two readings; refuse each no figure explains.
+
+    A token new with figures on must lie in a figure read whole; a token gone must lie in one
+    read whole or masked with its unit; a ratio may cross such a figure. A token present in
+    both readings with another verdict is never explained.
+    """
+    differences = 0
+    for key in sorted(set(off) | set(on)):
+        start, end, shown = key
+        if off.get(key) == on.get(key):
+            continue
+        differences += 1
+        allowed = whole if key not in off else whole_or_unit
+        inside = any(f.start <= start and end <= f.end for f in allowed)
+        ratio = "/" in shown and any(f.start < end and start < f.end for f in allowed)
+        if (key in off and key in on) or not (inside or ratio):
+            line = bisect.bisect_right(starts, start)
+            side = "new" if key not in off else ("gone" if key not in on else "changed")
+            failures.append(f"{where}:{line} {side} token {shown!r} meets no figure")
+    return differences
+
+
+def _census_of(label: str, commit: str, failures: list[str]) -> dict[str, int]:
+    """One tree of the census: per-file tokens and verdicts with figures read off and on."""
+    gate = _figure_gate()
+    cc = _cc()
+    row = f"real-corpus-census {label}"
+    texts, unreadable = _census_texts(commit)
+    src = gate.load_sources()
+    quantities = gate.quantities(src)
+    _claim_out, covered = cc.check_claims(gate.claims(src), texts)
+    cc.check_declarations(gate.DELEGATED, gate.FROZEN, texts, covered)
+    gate.index_failures(texts, covered)
+    off_census = dataclasses.replace(gate.CENSUS, read_figures=False)
+    tally = {reading: 0 for reading in cc.READINGS}
+    files = candidates = differences = 0
+    for rel, text in sorted(texts.items()):
+        try:
+            regions = cc.prose_regions(rel, text)
+        except SystemExit:
+            unreadable.append(rel)
+            continue
+        files += 1
+        masked_off, spans = cc.blank_masks(gate.CENSUS.masks, text)
+        masked_on, found = cc.settle_figures(gate.CENSUS, text, masked_off, spans)
+        if cc.settle_figures(off_census, text, masked_off, spans) != (masked_off, ()):
+            failures.append(f"{row}: the off switch still reads a figure in {rel}")
+        hits = [hit.span() for hit in cc.GROUPED.finditer(text)]
+        if [(figure.start, figure.end) for figure in found] != hits:
+            failures.append(f"{row}: {rel} settles {len(found)} figures of {len(hits)} candidates")
+        starts = cc.line_starts(text)
+        prose = [
+            figure
+            for figure in found
+            if any(low < figure.end and figure.start < high for low, high in regions)
+        ]
+        for figure in prose:
+            candidates += 1
+            if figure.reading not in tally:
+                failures.append(f"{row}: {rel} figure {figure.text!r} is in no bucket")
+                continue
+            tally[figure.reading] += 1
+        whole = [f for f in prose if f.reading in (cc.WHOLE, cc.WHOLE_OVER_ZERO)]
+        whole_or_unit = [*whole, *[f for f in prose if f.reading == cc.UNIT]]
+        verdicts = []
+        for masked in (masked_off, masked_on):
+            tokens = cc.count_tokens(gate.CENSUS, quantities, masked, regions)
+            verdicts.append(
+                {
+                    (token.start, token.end, token.figure): cc.accounted(
+                        gate.CENSUS, quantities, rel, text, token, covered.get(rel, [])
+                    )
+                    is not None
+                    for token in tokens
+                }
+            )
+        off, on = verdicts
+        differences += _census_differences(
+            f"{row}: {rel}", starts, off, on, whole, whole_or_unit, failures
+        )
+    flagged = tally[cc.FLAGGED]
+    print(
+        f"census {label} {commit[:12]}: files={files} unreadable={len(unreadable)} "
+        f"candidates={candidates} "
+        + " ".join(f"{reading.replace(' ', '_')}={n}" for reading, n in tally.items())
+        + f" token_differences={differences}"
+    )
+    if candidates < 60:
+        failures.append(f"{row}: {candidates} candidates, under census_min_inputs 60")
+    if candidates and flagged / candidates > 0.05:
+        failures.append(f"{row}: {flagged} of {candidates} flagged, over outside_max_share 0.05")
+    return {"candidates": candidates, **tally}
+
+
+def grouped_reading_changes_no_per_file_verdict_but_the_groups_it_joins() -> list[str]:
+    """The census: origin/main and the PR 950 tree, per file, with figures read off and on.
+
+    Every tracked READ_SUFFIXES file, exempt ones included, the gate's SELF files excluded. A
+    token new with figures on must lie in an accepted figure read whole (a ratio may cross one);
+    a token gone must lie in one read whole or masked with its unit. Each candidate is in
+    exactly one bucket, at least 60 are read, and at most 5 percent are flagged.
+    """
+    failures: list[str] = []
+    for label, ref in (("origin/main", "origin/main"), ("pr950", PR950_TREE)):
+        commit = _census_ref(ref)
+        if commit is None:
+            failures.append(f"real-corpus-census: {ref} is not readable here, so it was not read")
+            continue
+        _census_of(label, commit, failures)
+    return failures
+
+
+# The generator's parts (the [proof] differential). Neighbours no census mask takes.
+GEN_LEFT_OK = ("", " ", "(", "= ", ": ", "−", "7/")
+GEN_LEFT_BAD = ("x", ".", ",", "+", "-", "a/")
+GEN_RIGHT_OK = ("", " ", ")", ". ", ", ", ";", " and")
+GEN_RIGHT_BAD = ("x", ".5", ",5", "-5")
+GEN_NOT_JOINS = (", ", "\n", ".", "\t")
+GEN_ZEROS = (0x30, 0x660, 0x6F0, 0x966, 0xFF10)
+ONE, FLAG, NOT = "ONE-INTEGER", "FLAGGED", "NOT-A-FIGURE"
+
+
+def _gen_label(head: int, widths: list[int], joins: list[str], left: str, right: str) -> str:
+    """The label of a generated figure, from its parts alone."""
+    shape = 1 <= head <= 3 and all(w == 3 for w in widths) and all(j in J_ALL for j in joins)
+    if not (shape and left in GEN_LEFT_OK and right in GEN_RIGHT_OK):
+        return NOT
+    return ONE if len(set(joins)) == 1 and joins[0] in ACCEPTED else FLAG
+
+
+J_ALL = ACCEPTED + LOOKALIKE
+
+
+def _gen_parts(rng: random.Random, target: str) -> tuple[int, list[int], list[str], str, str]:
+    """Parts built for ``target``; a NOT-A-FIGURE input carries one defect no sub-run escapes."""
+    groups = rng.randint(1, 3)
+    head, widths = rng.randint(1, 3), [3] * groups
+    left, right = rng.choice(GEN_LEFT_OK), rng.choice(GEN_RIGHT_OK)
+    if target == ONE:
+        joins = [rng.choice(ACCEPTED)] * groups
+    elif target == FLAG:
+        if groups > 1 and rng.random() < 0.5:
+            joins = [rng.choice(J_ALL) for _ in range(groups)]
+            while len(set(joins)) == 1:
+                joins = [rng.choice(J_ALL) for _ in range(groups)]
+        else:
+            joins = [rng.choice(LOOKALIKE)] * groups
+    else:
+        defect = rng.choice(("join", "head", "width", "left", "right"))
+        joins = [rng.choice((",", "_")) for _ in range(groups)]
+        if defect == "join":
+            joins = [rng.choice(GEN_NOT_JOINS) for _ in range(groups)]
+        elif defect == "head":
+            head = 4
+        elif defect == "width":
+            widths[rng.randrange(groups)] = rng.choice((2, 4))
+        elif defect == "left":
+            left = rng.choice(GEN_LEFT_BAD)
+        else:
+            joins = [rng.choice(J_ALL) for _ in range(groups)]
+            right = rng.choice(GEN_RIGHT_BAD)
+    return head, widths, joins, left, right
+
+
+def _gen_digits(rng: random.Random, width: int, zeros: tuple[int, ...]) -> str:
+    """A run of ``width`` digits, its first one non-zero, each from one of ``zeros``' scripts."""
+    values = [rng.randint(1, 9)] + [rng.randint(0, 9) for _ in range(width - 1)]
+    return "".join(chr(rng.choice(zeros) + value) for value in values)
+
+
+def _generated_reading(label: str, text: str, start: int, figure: str, digits: str) -> list[str]:
+    """What the reader made of one generated sentence, against its label."""
+    gate = _figure_gate()
+    cc = _cc()
+    masked, found = _read(text)
+    readings = [(f.start, f.end, f.reading) for f in found]
+    off = _read(text, dataclasses.replace(gate.CENSUS, read_figures=False))[0]
+    end = start + len(figure)
+    if label == ONE:
+        got = DIGIT_RUN.findall(masked[start:end])
+        if readings != [(start, end, cc.WHOLE)] or got != [digits] or int(got[0]) != int(digits):
+            return [f"generator {label}: {text!r} reads {got} as {readings}"]
+        return []
+    if label == FLAG:
+        notices, _ = gate.figure_report([("generated.md", 1, f) for f in found])
+        if readings != [(start, end, cc.FLAGGED)] or masked != off:
+            return [f"generator {label}: {text!r} reads {masked!r} as {readings}"]
+        if len(notices) != 1 or not notices[0].startswith("COUNT_SPLIT_FIGURE "):
+            return [f"generator {label}: {text!r} met no COUNT_SPLIT_FIGURE: {notices}"]
+        return []
+    if found or masked != off:
+        return [f"generator {label}: {text!r} reads {masked!r} as {readings}"]
+    return []
+
+
+def generated_figures_match_their_construction_labels() -> list[str]:
+    """The differential: seeded figures built from D8's parts, labelled from the parts alone.
+
+    ONE-INTEGER: one digit run over the figure, equal to int() of its digits. FLAGGED: the
+    figure settled as flagged, its runs as the masks alone leave them, and one
+    COUNT_SPLIT_FIGURE notice from the gate's own report. NOT-A-FIGURE: no candidate and the
+    masks' reading unchanged. At least 200 of each label.
+    """
+    failures: list[str] = []
+    rng = random.Random(20261209)
+    seen = {ONE: 0, FLAG: 0, NOT: 0}
+    for index in range(900):
+        target = (ONE, FLAG, NOT)[index % 3]
+        head, widths, joins, left, right = _gen_parts(rng, target)
+        zeros = (rng.choice(GEN_ZEROS),) if rng.random() < 0.7 else tuple(rng.sample(GEN_ZEROS, 2))
+        runs = [_gen_digits(rng, head, zeros)] + [_gen_digits(rng, w, zeros) for w in widths]
+        figure = runs[0] + "".join(join + run for join, run in zip(joins, runs[1:], strict=True))
+        label = _gen_label(head, widths, joins, left, right)
+        if label != target:
+            failures.append(f"generator: parts built for {target} label as {label}: {figure!r}")
+        seen[label] += 1
+        text = f"the run had {left}{figure}{right} done"
+        start = len(f"the run had {left}")
+        failures.extend(_generated_reading(label, text, start, figure, "".join(runs)))
+    short = [label for label, n in seen.items() if n < 200]
+    if short:
+        failures.append(f"generator: under 200 inputs for {short}: {seen}")
+    return failures
+
+
+def _gate_output(root: Path, cache: str | None) -> tuple[int, str]:
+    """The gate on ``root`` with COUNT_CENSUS_CACHE set to ``cache``, or unset."""
+    env = {key: value for key, value in os.environ.items() if key != CACHE_ENV}
+    if cache is not None:
+        env[CACHE_ENV] = cache
+    proc = subprocess.run(
+        [sys.executable, str(GATE), "--root", str(root)],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+    )
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def a_corpus_member_added_without_the_readme_counts_fails_and_names_the_file(
+    template: Path, cache: str
+) -> list[str]:
+    """textCounts.published raised by three: the README and INDEX places are each named."""
+    row = "x-corpus-change-leaves-stated-counts"
+    corpus = "corpora/vectors-agent-audit-record"
+    old = json.loads((template / corpus / "MANIFEST.json").read_text(encoding="utf-8"))
+    was = int(old["textCounts"]["published"])
+    now = was + 3
+    places = (
+        (f"{corpus}/README.md", f"split: {was} published and", f"split: {now} published and"),
+        (
+            f"{corpus}/README.md",
+            f"| all {was} members: every member",
+            f"| all {now} members: every member",
+        ),
+        (
+            f"{corpus}/INDEX.md",
+            f"{was} members test rules a published",
+            f"{now} members test rules a published",
+        ),
+    )
+    labels = (
+        "the audit-record published-text count the README states",
+        "the audit-record members the current release tests",
+        "the audit-record published-text count the index states",
+    )
+    failures: list[str] = []
+    with tempfile.TemporaryDirectory() as raw:
+        for updated in (0, 1, 3):
+            root = Path(raw) / f"tree{updated}"
+            copy_staged(template, root)
+            edit(root, f"{corpus}/MANIFEST.json", f'"published": {was}', f'"published": {now}')
+            for rel, before, after in places[:updated]:
+                edit(root, rel, before, after)
+            code, output = _gate_output(root, cache)
+            stale = [
+                f"{place[0]}: {label} says '{was}'"
+                for place, label in zip(places[updated:], labels[updated:], strict=True)
+            ]
+            missing = [phrase for phrase in stale if phrase not in output]
+            if updated < 3 and (code != 1 or missing):
+                failures.append(
+                    f"{row}: {updated} place(s) updated, the gate exits {code} and does not name "
+                    f"{missing}:\n{output}"
+                )
+            if updated == 3 and code != 0:
+                failures.append(f"{row}: every place updated and the gate exits {code}:\n{output}")
+    return failures
+
+
+def a_stale_claim_after_a_plain_space_join_is_still_refused(
+    template: Path, cache: str
+) -> list[str]:
+    """A plain-space pair keeps both runs: the stale claim 269 is refused, never read as 12269."""
+    row = "whitespace-separators F1"
+    failures: list[str] = []
+    live = {269: "a live total"}
+    for text, head in (
+        ("step 12 269 vectors pass", "12"),
+        ("Table 2 269 vectors pass", "2"),
+        ("56 269 fail", "56"),
+    ):
+        _flagged(text, f"{head} 269", failures, row)
+        if "269" not in _tokens(text, live):
+            failures.append(f"{row}: {text!r} lost the token 269: {_tokens(text, live)}")
+    for name, zero in SCRIPTS.items():
+        for head in ("1", "12", "123"):
+            figure = _spell(f"{head} 269", zero)
+            text = f"step {figure} vectors pass"
+            _flagged(text, figure, failures, row)
+            tail = _spell("269", zero)
+            if [shown for _, shown in _claims(text)] != [tail]:
+                failures.append(f"{row} {name}: {text!r} reads the claims {_claims(text)}")
+    _flagged("had 1 234 567 fail", "1 234 567", failures, row)
+    sentence = "step 12 269 vectors pass"
+    with tempfile.TemporaryDirectory() as raw:
+        root = Path(raw) / "tree"
+        copy_staged(template, root)
+        lines = (root / "BUILD-NOTES.md").read_text(encoding="utf-8").count("\n")
+        append(root, "BUILD-NOTES.md", f"\n{sentence}\n")
+        code, output = _gate_output(root, cache)
+    notice = f"COUNT_SPLIT_FIGURE BUILD-NOTES.md:{lines + 2} '12 269' read as its runs"
+    if code != 1 or "BUILD-NOTES.md" not in output or "'269'" not in output:
+        failures.append(f"{row}: the staged {sentence!r} exits {code}, unrefused:\n{output}")
+    if output.count(notice) != 1:
+        failures.append(f"{row}: the staged {sentence!r} does not print {notice!r}:\n{output}")
+    return failures
+
+
+def a_stale_claim_inside_a_mixed_join_figure_is_still_refused() -> list[str]:
+    """Two join characters make one flagged candidate, every run kept, never one integer."""
+    row = "order-duplicates F2"
+    failures: list[str] = []
+    for figure in ("1,234 567", "1,234_567", "1 234,567", "1_234 567"):
+        _flagged(f"a run of {figure} vectors", figure, failures, row)
+    if [shown for _, shown in _claims("1,234 567 vectors")] != ["567"]:
+        failures.append(
+            f"{row}: '1,234 567 vectors' lost the claim 567: {_claims('1,234 567 vectors')}"
+        )
+    text = "56,269 123 vectors"
+    _flagged(text, "56,269 123", failures, row)
+    if _runs(text) != ["56", "269", "123"]:
+        failures.append(f"{row}: {text!r} leaves {_runs(text)}, wanted 56, 269 and 123")
+    if [shown for _, shown in _claims(text)] != ["123"]:
+        failures.append(f"{row}: {text!r} reads the claims {_claims(text)}, wanted ['123']")
+    return failures
+
+
+SUMMARY = re.compile(
+    r"Grouped figures: (\d+) read whole, (\d+) flagged \(COUNT_SPLIT_FIGURE\), "
+    r"(\d+) split by a mask, (\d+) masked with a unit\."
+)
+
+
+def _figure_lines(output: str) -> tuple[list[str], tuple[int, ...] | None]:
+    notices = [line for line in output.splitlines() if line.startswith("COUNT_SPLIT_FIGURE ")]
+    found = SUMMARY.search(output)
+    return notices, (tuple(int(n) for n in found.groups()) if found else None)
+
+
+def every_figure_outside_the_accepted_set_prints_count_split_figure_and_the_summary_counts_it(
+    template: Path, cache: str
+) -> list[str]:
+    """One COUNT_SPLIT_FIGURE line per flagged figure, the four counts, and the same from cache.
+
+    The fixture holds every join of J minus A in the eight scripts, a mixed join and a flagged
+    figure a mask touches, plus one candidate of each reading of an accepted figure. The
+    summary counts move by exactly the fixture's buckets; a run with the cache unset, one that
+    fills the cache and one served from it print the same lines and counts.
+    """
+    row = "x-outside-figure-passes-silently"
+    failures: list[str] = []
+    flagged = [_spell(f"7{join}731", zero) for zero in SCRIPTS.values() for join in LOOKALIKE]
+    flagged += ["7,731_913", "#7 731"]
+    buckets = (
+        ("the fixture had 7,731 apples", (1, 0, 0, 0)),
+        ("the fixture had 7,005 pears", (1, 0, 0, 0)),
+        ("see base.py:731,913 there", (0, 0, 1, 0)),
+        ("the fixture took 3,317 seconds", (0, 0, 0, 1)),
+        ("the fixture took 7,913 bytes", (0, 0, 0, 0)),
+    )
+    body = "".join(f"the fixture had {figure} plums\n" for figure in flagged)
+    body += "".join(f"{text}\n" for text, _ in buckets)
+    want_delta = tuple(sum(counts[i] for _, counts in buckets) for i in range(4))
+    want_delta = (want_delta[0], len(flagged), want_delta[2], want_delta[3])
+    rel = "docs/figure-fixture.md"
+    with tempfile.TemporaryDirectory() as raw:
+        _base_code, base = _gate_output(template, cache)
+        root = Path(raw) / "tree"
+        copy_staged(template, root)
+        create(root, rel, body)
+        subprocess.run(["git", "add", rel], cwd=root, check=True, capture_output=True)
+        outputs = [
+            _gate_output(root, None)[1],
+            _gate_output(root, cache)[1],
+            _gate_output(root, cache)[1],
+        ]
+    base_notices, base_counts = _figure_lines(base)
+    if base_counts is None:
+        return [f"{row}: the staged tree's output carries no figure summary:\n{base}"]
+    readings = [_figure_lines(output) for output in outputs]
+    notices, counts = readings[0]
+    if any(reading != readings[0] for reading in readings[1:]):
+        failures.append(f"{row}: the cache changed the figure lines or counts: {readings}")
+    if counts is None:
+        return [*failures, f"{row}: the fixture's output carries no figure summary"]
+    new = [line for line in notices if line not in base_notices]
+    want = [
+        f"COUNT_SPLIT_FIGURE {rel}:{line} '{figure.removeprefix('#')}' read as its runs"
+        for line, figure in enumerate(flagged, start=1)
+    ]
+    if new != want:
+        failures.append(f"{row}: the fixture's notices are {new}, wanted {want}")
+    delta = tuple(after - before for after, before in zip(counts, base_counts, strict=True))
+    if delta != want_delta:
+        failures.append(f"{row}: the summary counts moved by {delta}, wanted {want_delta}")
+    if counts[1] != len(notices):
+        failures.append(f"{row}: {counts[1]} flagged on the summary, {len(notices)} notice lines")
+    return failures
+
+
+def _id_findings(source: str, ids: tuple[str, ...]) -> list[str]:
+    """Each id that is not a top-level function main() calls, and each public function unwired.
+
+    A public top-level function is wired when main() calls it or other code of the file names
+    it (a helper); one named nowhere but its own definition is a written test nobody runs.
+    """
+    tree = ast.parse(source)
+    defined = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    main = defined.get("main")
+    called = {
+        node.func.id
+        for node in (ast.walk(main) if main is not None else ())
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
+    named: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name not in ("main",):
+            inner = [n for stmt in node.body for n in ast.walk(stmt)]
+        else:
+            inner = list(ast.walk(node))
+        named |= {n.id for n in inner if isinstance(n, ast.Name)}
+    findings = [f"{name} is not a top-level function" for name in ids if name not in defined]
+    findings += [
+        f"{name} is not called by main()" for name in ids if name in defined and name not in called
+    ]
+    findings += [
+        f"{name} is a public top-level function nothing calls"
+        for name in defined
+        if not name.startswith("_") and name != "main" and name not in called and name not in named
+    ]
+    return findings
+
+
+def every_test_id_the_spec_names_is_defined_and_called_by_main() -> list[str]:
+    """Every id the spec names is a top-level function main() calls; no public test is unwired.
+
+    Its self-check: a fixture with one id missing and one defined but not called fails naming both.
+    """
+    row = "x-spec-test-id-missing-at-head"
+    failures = [
+        f"{row}: {finding}"
+        for finding in _id_findings(Path(__file__).read_text(encoding="utf-8"), SPEC_TEST_IDS)
+    ]
+    fixture = (
+        "def kept():\n    return []\n\ndef idle():\n    return []\n\ndef main():\n    kept()\n"
+    )
+    got = _id_findings(fixture, ("kept", "gone", "idle"))
+    want = [
+        "gone is not a top-level function",
+        "idle is not called by main()",
+        "idle is a public top-level function nothing calls",
+    ]
+    if got != want:
+        failures.append(f"{row}: the self-check found {got}, wanted {want}")
+    return failures
+
+
+RESIDUE = re.compile(r'"([^"\n]+)" reads as (nothing|\d+(?: and \d+)*)')
+
+
+def the_cannot_catch_section_names_every_residue_the_reader_accepts() -> list[str]:
+    """The gate's "What this cannot catch" section names each residue, and the code agrees."""
+    row = "x-residue-unnamed-in-gate-text"
+    doc = ast.get_docstring(ast.parse(GATE.read_text(encoding="utf-8"))) or ""
+    head = "What this cannot catch\n----------------------"
+    if head not in doc:
+        return [f"{row}: count-gate.py has no 'What this cannot catch' section"]
+    section = doc.split(head, 1)[1].split("Where the mechanism lives", 1)[0]
+    stated = {example: reading for example, reading in RESIDUE.findall(" ".join(section.split()))}
+    failures: list[str] = []
+    for example in ("602,627", "[140,129]", "base.py:531,555", "269,322 lines"):
+        if example not in stated:
+            failures.append(f"{row}: the section does not state how {example!r} reads")
+    for example, reading in stated.items():
+        want = [] if reading == "nothing" else reading.split(" and ")
+        if _runs(example) != want:
+            failures.append(
+                f"{row}: the section says {example!r} reads as {want}; it reads {_runs(example)}"
+            )
+    return failures
+
+
+def a_grouped_figure_in_a_ratio_never_loses_the_ratio_token_silently() -> list[str]:
+    """A figure read whole keeps the ratio and noun triggers its digits had (padding, D10)."""
+    row = "x-read-whole-figure-loses-its-trigger"
+    gate = _figure_gate()
+    cc = _cc()
+    failures: list[str] = []
+    for text, want in (
+        ("1,234 of 1,500 pass", ["1234/1500"]),
+        ("1,234 / 1,500 pass", ["1234/1500"]),
+        ("1,234 of 1500 pass", ["1234/1500"]),
+        ("1234 of 1,500 pass", ["1234/1500"]),
+        ("269 of 1,500 pass", ["269/1500"]),
+        ("1,234/1,500 pass", ["1234/1500"]),
+        ("(1,234 of 1,500)", ["1234/1500"]),
+        ("93,731/150,006 pass", []),
+    ):
+        if _tokens(text, {}) != want:
+            failures.append(f"{row}: {text!r} carries {_tokens(text, {})}, wanted {want}")
+    if _runs("a/1,500 x") != ["1", "500"] or _figures("a/1,500 x"):
+        failures.append(f"{row}: 'a/1,500 x' reads {_runs('a/1,500 x')} {_figures('a/1,500 x')}")
+    for pattern, _trigger in gate.CENSUS.nouns:
+        text = "all 1,234 vectors pass"
+        hits = [hit.group(1) for hit in pattern.finditer(_read(text)[0])]
+        if hits != ["1234"]:
+            failures.append(f"{row}: {pattern.pattern!r} reads {hits} in {text!r}")
+    before = re.compile(r"\bout\s+of\s+(\d{1,4})\s+cases\b")
+    census = dataclasses.replace(gate.CENSUS, nouns=((before, "cases"),))
+    text = "passed out of 1,234 cases"
+    found = cc.count_tokens(census, cc.Quantities(current={}), _read(text)[0], [(0, len(text))])
+    if [token.figure for token in found] != ["1234"]:
+        failures.append(f"{row}: a noun with text before its group lost {text!r}: {found}")
+    measured: list[tuple[int, int]] = []
+    text = "a 1,234 hex characters key"
+    cc.count_tokens(
+        gate.CENSUS, cc.Quantities(current={1234: "t"}), _read(text)[0], [(0, len(text))], measured
+    )
+    if len(measured) != 1:
+        failures.append(f"{row}: {text!r} is not read as a measure once: {measured}")
+    return failures
+
+
+def _tokens_in_blanked_spans(row: str) -> list[str]:
+    """No token the gate reports at the head lies where a mask blanked, but a zero-run figure."""
+    gate = _figure_gate()
+    cc = _cc()
+    failures: list[str] = []
+    src = gate.load_sources()
+    quantities = gate.quantities(src)
+    texts = cc.read_tracked(REPO_ROOT, gate.READ_SUFFIXES, gate.EXEMPT, gate.EXEMPT_PREFIXES)
+    for rel, body in sorted(texts.items()):
+        if rel in gate.CENSUS.self_files:
+            continue
+        regions = cc.prose_regions(rel, body)
+        masked_off, spans = cc.blank_masks(gate.CENSUS.masks, body)
+        masked_on, found = cc.settle_figures(gate.CENSUS, body, masked_off, spans)
+        zero = [f for f in found if f.reading == cc.WHOLE_OVER_ZERO]
+        for token in cc.count_tokens(gate.CENSUS, quantities, masked_on, regions):
+            blanked = [i for i in range(token.start, token.end) if masked_off[i] == "░" != body[i]]
+            if blanked and not any(f.start <= token.start and token.end <= f.end for f in zero):
+                failures.append(
+                    f"{row}: {rel} token {token.figure!r} lies in a span a mask blanked"
+                )
+    return failures
+
+
+def no_mask_splits_a_candidate_figure_silently_or_reads_a_cut_prefix_whole() -> list[str]:
+    """No census mask splits an accepted figure into a count, nor leaves a cut prefix read whole."""
+    row = "x-mask-splits-a-figure"
+    cc = _cc()
+    failures: list[str] = []
+    live = {56: "t", 150: "t", 1234: "t", 2: "t", 239: "t"}
+    for text in (
+        "56,069 fail",
+        "a run of 56,001 checks",
+        "150,006 checks, 93,731 pass, 56,269 fail",
+        "1,034,567 fail",
+        "56,269,000 x",
+        "2,000 decisions",
+    ):
+        if _tokens(text, live):
+            failures.append(f"{row}: {text!r} yields {_tokens(text, live)}, wanted no token")
+        if any(reading not in (cc.WHOLE, cc.WHOLE_OVER_ZERO) for _, reading in _figures(text)):
+            failures.append(f"{row}: {text!r} is not read whole: {_figures(text)}")
+    text = "1,234,567-8"
+    if _figures(text) or _runs(text) != ["1", "234"] or "1234" in _tokens(text, live):
+        failures.append(
+            f"{row}: {text!r} reads {_runs(text)} {_figures(text)} {_tokens(text, live)}"
+        )
+    for text, reading, runs in (
+        ("2,322 lines", cc.UNIT, []),
+        ("3,792 seconds", cc.UNIT, []),
+        ("base.py:531,555", cc.SPLIT, ["555"]),
+        ("#1,234", cc.SPLIT, ["234"]),
+        ("80,438 bytes", cc.INSIDE, []),
+    ):
+        if [r for _, r in _figures(text)] != [reading] or _runs(text) != runs:
+            failures.append(f"{row}: {text!r} is {_figures(text)} leaving {_runs(text)}")
+    failures.extend(_tokens_in_blanked_spans(row))
+    return failures
+
+
+def _filler_reader(figure: str) -> str:
+    """The 85cdfe61b reader: a figure padded on its left with the census filler."""
+    digits = "".join(DIGIT_RUN.findall(figure))
+    return "░" * (len(figure) - len(digits)) + digits
+
+
+def a_cached_mask_is_never_reused_after_the_figure_reading_changes() -> list[str]:
+    """A cache warmed by another rule's reading is never served to this one.
+
+    The other rules: the 85cdfe61b filler reader, figures off, A short of one member, and the
+    unit-mask tuple short of the line mask. Each warms one cache directory; the head's reading
+    served from it equals its reading with no cache, for every mask, figure, token and notice.
+    """
+    row = "x-cache-reuses-a-reading-of-another-rule"
+    gate = _figure_gate()
+    cc = _cc()
+    inputs = ("1,234 of 1,500 pass", "56,269 fail", "2,322 lines", "56 269 fail", "1_234 vectors")
+    lines = cc.re.compile(r"\b\d+\s+lines?\b")
+    narrow_a = re.compile(r"\d{1,3}([_   ])\d{3}(?:\1\d{3})*")
+    variants: list[tuple[str, Callable[[], None], Callable[[], None], Any]] = [
+        (
+            "filler reader",
+            lambda: setattr(cc, "read_whole", _filler_reader),
+            lambda: None,
+            gate.CENSUS,
+        ),
+        (
+            "figures off",
+            lambda: None,
+            lambda: None,
+            dataclasses.replace(gate.CENSUS, read_figures=False),
+        ),
+        (
+            "A short of the comma",
+            lambda: setattr(cc, "ACCEPTED_FIGURE", narrow_a),
+            lambda: None,
+            gate.CENSUS,
+        ),
+        (
+            "unit masks short of lines",
+            lambda: None,
+            lambda: None,
+            dataclasses.replace(
+                gate.CENSUS, unit_masks=tuple(m for m in gate.CENSUS.unit_masks if m != lines)
+            ),
+        ),
+    ]
+    saved = (cc.read_whole, cc.ACCEPTED_FIGURE, os.environ.get(CACHE_ENV))
+
+    def head_reading(text: str) -> tuple[Any, ...]:
+        masked, found = cc.mask_and_figures(gate.CENSUS, text)
+        tokens = cc.count_tokens(
+            gate.CENSUS, cc.Quantities(current={269: "t"}), masked, [(0, len(text))]
+        )
+        notices, counts = gate.figure_report([("x.md", 1, f) for f in found])
+        return masked, found, [(t.start, t.end, t.figure) for t in tokens], notices, counts
+
+    failures: list[str] = []
+    os.environ.pop(CACHE_ENV, None)
+    want = {text: head_reading(text) for text in inputs}
+    try:
+        for name, apply, _undo, census in variants:
+            with tempfile.TemporaryDirectory() as raw:
+                os.environ[CACHE_ENV] = raw
+                apply()
+                other = {text: cc.mask_and_figures(census, text) for text in inputs}
+                cc.read_whole, cc.ACCEPTED_FIGURE = saved[0], saved[1]
+                if all(other[text] == want[text][:2] for text in inputs):
+                    failures.append(f"{row}: the rule {name!r} reads every input as the head does")
+                for text in inputs:
+                    got = head_reading(text)
+                    if got != want[text]:
+                        failures.append(
+                            f"{row}: a cache warmed by {name!r} served {text!r} as {got}"
+                        )
+    finally:
+        cc.read_whole, cc.ACCEPTED_FIGURE = saved[0], saved[1]
+        if saved[2] is None:
+            os.environ.pop(CACHE_ENV, None)
+        else:
+            os.environ[CACHE_ENV] = saved[2]
+    return failures
+
+
 def _attack_expect(failures: list[str], digits: Digits) -> Expect:
     """Return the checker every attack family shares: digits left must equal the wanted ones."""
 
@@ -1728,6 +2767,26 @@ def main() -> int:
                 failure = future.result()
                 if failure is not None:
                     failures.append(failure)
+        # The figure rows that run the gate on a staged copy reuse the template and its cache.
+        cache = os.environ[CACHE_ENV]
+        staged_rows = (
+            a_corpus_member_added_without_the_readme_counts_fails_and_names_the_file,
+            a_stale_claim_after_a_plain_space_join_is_still_refused,
+            every_figure_outside_the_accepted_set_prints_count_split_figure_and_the_summary_counts_it,
+        )
+        failures.extend(
+            a_corpus_member_added_without_the_readme_counts_fails_and_names_the_file(
+                template, cache
+            )
+        )
+        failures.extend(a_stale_claim_after_a_plain_space_join_is_still_refused(template, cache))
+        failures.extend(
+            every_figure_outside_the_accepted_set_prints_count_split_figure_and_the_summary_counts_it(
+                template, cache
+            )
+        )
+    # The cache directory is gone with the template; the in-process rows below read uncached.
+    os.environ.pop(CACHE_ENV, None)
     staged = sum(len(cases) for _, cases, _ in groups)
     if len(futures) != staged:
         raise SystemExit(f"judged {len(futures)} case(s) of {staged}; refusing to report a pass")
@@ -1737,9 +2796,36 @@ def main() -> int:
     failures.extend(octal_escape_failures())
     failures.extend(sparse_checkout_failures(output))
     failures.extend(date_and_encoding_failures())
+    failures.extend(a_thousands_grouped_figure_is_one_integer_and_never_its_groups())
     failures.extend(date_and_encoding_attack_failures())
+    in_process_rows = (
+        a_grouped_figure_in_any_decimal_digit_script_is_one_integer,
+        only_the_five_accepted_joins_make_one_integer_and_a_lookalike_join_is_flagged,
+        a_mixed_join_figure_is_flagged_and_no_grouped_figure_hides_a_claim_beside_it,
+        group_widths_signs_and_neighbours_decide_one_integer_or_its_runs,
+        generated_figures_match_their_construction_labels,
+        a_stale_claim_inside_a_mixed_join_figure_is_still_refused,
+        every_test_id_the_spec_names_is_defined_and_called_by_main,
+        the_cannot_catch_section_names_every_residue_the_reader_accepts,
+        a_grouped_figure_in_a_ratio_never_loses_the_ratio_token_silently,
+        no_mask_splits_a_candidate_figure_silently_or_reads_a_cut_prefix_whole,
+        a_cached_mask_is_never_reused_after_the_figure_reading_changes,
+        grouped_reading_changes_no_per_file_verdict_but_the_groups_it_joins,
+    )
+    failures.extend(a_grouped_figure_in_any_decimal_digit_script_is_one_integer())
+    failures.extend(only_the_five_accepted_joins_make_one_integer_and_a_lookalike_join_is_flagged())
+    failures.extend(a_mixed_join_figure_is_flagged_and_no_grouped_figure_hides_a_claim_beside_it())
+    failures.extend(group_widths_signs_and_neighbours_decide_one_integer_or_its_runs())
+    failures.extend(generated_figures_match_their_construction_labels())
+    failures.extend(a_stale_claim_inside_a_mixed_join_figure_is_still_refused())
+    failures.extend(every_test_id_the_spec_names_is_defined_and_called_by_main())
+    failures.extend(the_cannot_catch_section_names_every_residue_the_reader_accepts())
+    failures.extend(a_grouped_figure_in_a_ratio_never_loses_the_ratio_token_silently())
+    failures.extend(no_mask_splits_a_candidate_figure_silently_or_reads_a_cut_prefix_whole())
+    failures.extend(a_cached_mask_is_never_reused_after_the_figure_reading_changes())
+    failures.extend(grouped_reading_changes_no_per_file_verdict_but_the_groups_it_joins())
     accepting = sum(len(cases) for _, cases, want_refusal in groups if not want_refusal)
-    total = staged + 5
+    total = staged + 6 + len(staged_rows) + len(in_process_rows)
     if failures:
         print(f"FAIL: {len(failures)} of {total} case(s) do not hold:", file=sys.stderr)
         for failure in failures:
