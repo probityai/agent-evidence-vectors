@@ -54,7 +54,7 @@
     "duplicate-keys"
   ],
   "devDependencies": {
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "typescript": "7.0.2"
   }
 }

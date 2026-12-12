@@ -45,9 +45,9 @@ LOCK = REPO_ROOT / "action-reference-requirements.txt"
 STAGE = REPO_ROOT / "scripts" / "action-reference-stage.py"
 INSTALL_STEP = "Install the reference verifier"
 CHECK_STEP = "Check against the reference verifier"
-RELEASE = "0.6.0"
-WHEEL_SHA = "c3600fc53e35b8b3d11ac20454efd45129bc83b2f4e8b706cd0b7c166c2f27c8"
-SDIST_SHA = "15d546123c1f78f51700d3bccce358c1108b343bf19d79da51f733d2dda9c368"
+RELEASE = "0.11.0"
+WHEEL_SHA = "e5f3596493bdda1a97104d70ce13f8118095845b21d21329ca4a05e929f225de"
+SDIST_SHA = "0c05747cfc95205522a98ba63cc88368fb71bcb1cf5f66900869f189cd3d88b1"
 FORBIDDEN_HOST = ".".join(["get" + "prob" + "ity", "dev"])
 
 
@@ -330,29 +330,64 @@ def case_the_expectation_comes_from_the_corpus(work: Path) -> None:
 
 
 AUDIT_RECORD = "vectors-agent-audit-record"
+# Members the pinned release disagrees with, each for one named reason, and no other. R13 and
+# R25 declare dating.delegationRoot.binding and .keyThumbprint for a key set root (corpus PR
+# 750); agent-evidence-verify 0.11.0 to 0.13.0 report the root's result and algorithm only.
+# The case below requires the stage to read exactly these as disagreements, so a release that
+# starts to agree makes the case fail until the entry is removed, and an empty list reads
+# M of M with FULL-RELEASE.
+AUDIT_RECORD_BEHIND = ("R13", "R25")
 
 
-def _audit_record_claim_installed() -> bool:
-    """Whether the reference verifier this test runs under has agent_audit_record/v1."""
-    try:
-        return importlib.util.find_spec("agent_evidence_verify.adapters.audit_record") is not None
-    except ModuleNotFoundError:
-        return False
-
-
-def case_the_audit_record_corpus_reads_m_of_m_once_the_claim_exists(work: Path) -> None:
-    """Every audit record member is routed: M of M with the claim type, 0 of M without it."""
+def case_the_audit_record_corpus_reads_m_of_m(work: Path) -> None:
+    """Every audit record member is routed and judged under its own text: M of M, less exactly
+    the members AUDIT_RECORD_BEHIND names, each reported as a disagreement and nothing else."""
     manifest = json.loads((REPO_ROOT / "corpora" / AUDIT_RECORD / "MANIFEST.json").read_text())
     total = len(manifest["vectors"])
     proc, report = _run_stage(work, AUDIT_RECORD, total)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     lines = proc.stdout.splitlines()
-    if _audit_record_claim_installed():
-        assert lines[0] == f"reference-checked conformance {total} of {total}", lines[:5]
-        assert "FULL-RELEASE" in lines and report["reference"]["fullRelease"] is True
-    else:
-        assert lines[0] == f"reference-checked conformance 0 of {total}", lines[:5]
-        assert any("could not run" in line for line in lines), lines[:5]
+    behind = len(AUDIT_RECORD_BEHIND)
+    assert lines[0] == f"reference-checked conformance {total - behind} of {total}", lines[:5]
+    reported = sorted(m.group(1) for m in (re.match(r"^(\w+): ", x) for x in lines) if m)
+    assert reported == sorted(AUDIT_RECORD_BEHIND), reported
+    assert ("FULL-RELEASE" in lines) == (behind == 0), lines[:5]
+    assert report["reference"]["fullRelease"] is (behind == 0)
+
+
+def case_each_audit_record_member_is_judged_under_its_own_text(work: Path) -> None:
+    """A member with draftRevision is judged under the published text, one with proposed under
+    the proposed text, and a member with both labels or neither is refused, never guessed."""
+    del work
+    stage = load_stage()
+    manifest = json.loads((REPO_ROOT / "corpora" / AUDIT_RECORD / "MANIFEST.json").read_text())
+    by_text: dict[str, int] = {}
+    for entry in manifest["vectors"]:
+        text = stage.audit_record_revision(entry)
+        by_text[text] = by_text.get(text, 0) + 1
+    counts = manifest["textCounts"]
+    assert by_text == {
+        stage.AUDIT_RECORD_TEXT_PUBLISHED: counts["published"],
+        stage.AUDIT_RECORD_TEXT_PROPOSED: counts["proposed"],
+    }, by_text
+    for label in ({}, {"draftRevision": "x", "proposed": {}}):
+        try:
+            stage.audit_record_revision({"id": "m", **label})
+        except ValueError:
+            continue
+        raise AssertionError(f"a member labelled {sorted(label)} was given a text")
+
+
+def case_the_crosscheck_pin_equals_the_action_lock(work: Path) -> None:
+    """The done-corpus cross-check and the Action's second stage run one release."""
+    del work
+    project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    group = project["dependency-groups"]["crosscheck"]
+    pins = [d.split(";")[0].strip() for d in group if d.startswith("agent-evidence-verify")]
+    assert pins == [f"agent-evidence-verify=={RELEASE}"], pins
+    lock = tomllib.loads((REPO_ROOT / "uv.lock").read_text(encoding="utf-8"))
+    locked = [p["version"] for p in lock["package"] if p["name"] == "agent-evidence-verify"]
+    assert locked == [RELEASE], locked
 
 
 def case_an_audit_record_expectation_comes_from_the_corpus(work: Path) -> None:
@@ -441,7 +476,9 @@ CASES: list[Callable[[Path], None]] = [
     case_the_default_corpus_is_reference_checked_in_full,
     case_dropping_a_member_kind_lowers_n,
     case_the_expectation_comes_from_the_corpus,
-    case_the_audit_record_corpus_reads_m_of_m_once_the_claim_exists,
+    case_the_audit_record_corpus_reads_m_of_m,
+    case_each_audit_record_member_is_judged_under_its_own_text,
+    case_the_crosscheck_pin_equals_the_action_lock,
     case_an_audit_record_expectation_comes_from_the_corpus,
     case_an_audit_record_set_judged_short_is_not_checked,
     case_a_skippable_stage_goes_red,

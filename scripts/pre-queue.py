@@ -57,6 +57,12 @@ CHECKS: tuple[tuple[str, str, str, str | None], ...] = (
         "scripts/count-gate.py",
     ),
     (
+        "corpus registration",
+        "ci__python",
+        "every corpus is registered where something judges it",
+        None,
+    ),
+    (
         "derived files",
         "ci__go",
         "every derived file is what a fresh run writes "

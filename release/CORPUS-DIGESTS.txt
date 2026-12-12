@@ -82,7 +82,7 @@ f915bb42e8f77b0d8cd0a775d500318bbc87f600635fd5bb9e3ec2d389f73efd  vectors-propag
 54c2d588c2bcb52c2056f5d6faab6c48d059517301e87c84c4115e866d88e330  vectors-receipt-signature/MANIFEST.json  receipt-signature-conformance  vectors=29  no-suiteRevision
 ed23afe0af6c5216efb84296c986c296d946441ea1250b9352d9cba7e9c1c6a9  vectors-recorded/MANIFEST.json  recorded-set-conformance/v1  vectors=21  no-suiteRevision
 1588224056bb6f7f5971386164b4a737c422ec6b16bcdea3ca8dc559adb5f9a5  vectors-refund-connected/MANIFEST.json  refund-connected/v1  vectors=12  no-suiteRevision
-372fe137c3ce46096ffa0f8d1348d907219189900669a5badee4578e0040ad65  vectors-refusal-reason-priority/MANIFEST.json  refusal-reason-priority/v1  vectors=33  no-suiteRevision
+9061634d5bca138640e14b85b4f137d2ad1894ac7e498e3eb38c366205c658d1  vectors-refusal-reason-priority/MANIFEST.json  refusal-reason-priority/v1  vectors=46  no-suiteRevision
 d8372db7e2425d6d86a33a175e894afb4c63f344ab70828c89bdcf9826f90686  vectors-responsibility-escalation/MANIFEST.json  responsibility-escalation/v1  vectors=9  no-suiteRevision
 5b7f58c91b517bd7c96dcccdef0d827a4f730fd4a650b4992b362bb9925cae29  vectors-restart-records/MANIFEST.json  restart-records/v1  vectors=57  no-suiteRevision
 35e0062eb881fd87f10807e4dd1077986300a3ce1e059595d13fc8329437a44f  vectors-revocation-fence/MANIFEST.json  revocation-fence/v1  vectors=140  no-suiteRevision
@@ -101,5 +101,5 @@ bda9952cc553d78d4315e6119e745bb15bb0078fe70c2de29d196679d0582144  vectors-trace-
 4adf466724c9188ad6833ac30249c75c3e7000a8dabf70e175fe59a7abd06b85  vectors-w3c-intake/MANIFEST.json  w3c-intake-v2-conformance  vectors=142  no-suiteRevision
 c93f7497264bd547a420713f33706243970d06ba00a4c54f2b5a0a72c8ef3a17  vectors-w3c-report/MANIFEST.json  w3c-report-v01-conformance  vectors=273  no-suiteRevision
 3a60948d4fe366c1919bc63f66d6f75b6a0a9a0da60878fd66ab163575a6ced4  vectors-x402-evidence-join/MANIFEST.json  x402-evidence-join/v1  vectors=17  no-suiteRevision
-787d9edabc2f19a78a53fb7ca7368df78a8494524c1ae6462611309768c83de8  vectors-x402-payment-binding/MANIFEST.json  x402-payment-binding/v1  vectors=21  no-suiteRevision
+b4edad54024b94721a69b11a28ff811e450c219b85ef42e41dad726417e71240  vectors-x402-payment-binding/MANIFEST.json  x402-payment-binding/v1  vectors=23  no-suiteRevision
 bf3e5befd71640757ff1b3f0af63507364b823b5e3f9059678f72f64a46e11c1  vectors/MANIFEST.json  adversarial-execution-evidence-conformance  vectors=288  suiteRevision=32

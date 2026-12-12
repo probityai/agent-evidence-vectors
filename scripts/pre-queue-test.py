@@ -126,6 +126,19 @@ def test_line_filter_runs_only_the_named_line() -> None:
         check(True, "a line filter that matches nothing is refused")
 
 
+def test_corpus_registration_runs_before_the_queue() -> None:
+    """A corpus missing a registration is found on the pull request, not in the queue."""
+    jobs = pre_queue.load_jobs()
+    labels = [label for label, *_ in pre_queue.CHECKS]
+    check("corpus registration" in labels, "pre-queue carries the corpus registration check")
+    _, job, step, only = next(c for c in pre_queue.CHECKS if c[0] == "corpus registration")
+    command = pre_queue.find_command(jobs, job, step, only)
+    check(
+        "tests/test_corpus_registration.py" in command and "pytest" in command,
+        "the corpus registration check runs tests/test_corpus_registration.py under pytest",
+    )
+
+
 def test_squash_subject_limit() -> None:
     title = "feat(audit-record): add an external-verifier contract for the corpus"
     check(
@@ -392,6 +405,7 @@ def main() -> int:
     test_missing_step_is_a_failure_not_a_skip()
     test_failure_does_not_hide_later_checks()
     test_line_filter_runs_only_the_named_line()
+    test_corpus_registration_runs_before_the_queue()
     test_squash_subject_limit()
     test_dependabot_subject_is_left_out()
     test_wiring_into_the_required_aggregator()
