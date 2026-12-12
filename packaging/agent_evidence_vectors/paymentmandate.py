@@ -745,7 +745,8 @@ def _read_files(r: Record, case_dir: Path | None) -> Files:
         size = _whole(_get(entry, "file.size"))
         limit = size + 1 if size is not None and 0 < size <= MAX_FILE_SIZE else 0
         name = _file_name(entry)
-        files.setdefault(name, _read_regular_file(case_dir, name, limit))
+        if name not in files:
+            files[name] = _read_regular_file(case_dir, name, limit)
     return files
 
 

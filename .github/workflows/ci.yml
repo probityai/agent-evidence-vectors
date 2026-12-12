@@ -983,6 +983,8 @@ jobs:
       # every mutated copy of every case.
       - name: the two card mandate readers derive the same outcomes
         run: uv run --locked --extra generators python scripts/card-mandate-rails-test.py
+      - name: the payment mandate readers give the constructed label for every generated record
+        run: uv run --locked --extra generators python scripts/payment-mandate-rails-test.py
       # The W3C intake-criteria corpus is judged by corpusreaders/w3cintake.go in
       # aee-verify and by packaging/agent_evidence_vectors/w3cintake.py. This
       # holds the two to identical output on the corpus and on copies in which
