@@ -97,8 +97,8 @@ JOBS_MAX = 8
 #: from this module. The module is stdlib-only, so there is no go.sum; go.work
 #: decides which modules a build in this tree resolves. regenerate-derived-test.py
 #: compares this list with `go list -deps ./cmd/aee-verify`.
-GO_PACKAGES = ["aee", "cmd/aee-verify", "corpusreaders", "internal/identifiers", "internal/treecopy",
-               "observedeffect"]
+GO_PACKAGES = ["aee", "cmd/aee-verify", "corpusreaders", "internal/identifiers",
+               "internal/treecopy", "observedeffect"]
 
 
 def go_source(root: Path = REPO) -> list[str]:
