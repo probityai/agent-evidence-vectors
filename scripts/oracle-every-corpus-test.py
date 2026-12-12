@@ -100,6 +100,7 @@ RUNS_A_VERIFIER = (
     "vectors-agent-payment-mandate",
     "vectors-x402-evidence-join",
     "vectors-x402-payment-binding",
+    "vectors-x402-identity-wg-use-cases",
     "vectors-identity-binding",
     "vectors-key-directory-observation",
     "vectors-status-receipt-binding",

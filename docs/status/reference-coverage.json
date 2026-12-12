@@ -616,6 +616,12 @@
       "disagreements": 0
     },
     {
+      "id": "vectors-x402-identity-wg-use-cases",
+      "checked": 0,
+      "total": 29,
+      "disagreements": 0
+    },
+    {
       "id": "vectors-x402-payment-binding",
       "checked": 0,
       "total": 23,
