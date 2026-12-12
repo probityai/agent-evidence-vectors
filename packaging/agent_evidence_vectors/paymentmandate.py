@@ -27,8 +27,9 @@ that anything was delivered.
 
 Every limit a holder could loosen lives in the signed terms: whether the mandate is single-use,
 which rails it may be spent on, when it was issued and when it expires, which agent may use it,
-and which post-checkout actions must be recorded, and which must carry file evidence. Unsigned parts of the record may add to them
-and never relax them. The signing time is the signed ``issued_at``. A revoked key's holder can
+and which post-checkout actions must be recorded, and which must carry file evidence. Unsigned
+parts of the record may add to them and never relax them. The signing time is the signed
+``issued_at``. A revoked key's holder can
 sign any ``issued_at``, so a revoked key is also judged at the charge the settlement witness
 signed: a mandate charged at or after the revocation is refused.
 
@@ -100,7 +101,7 @@ _ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}\Z")
 _NONCE = re.compile(r"^0x[0-9a-fA-F]{64}\Z")
 _SIGNATURE = re.compile(r"^0x[0-9a-fA-F]{130}\Z")
 _DECIMAL = re.compile(r"^(0|[1-9][0-9]*)\Z")
-# A file name beside case.json: one path segment, lower case, no leading dot, at most 100 characters.
+# A file name beside case.json: one path segment, lower case, no leading dot, at most 100 long.
 EVIDENCE_NAME = re.compile(r"^[a-z0-9][a-z0-9._-]{0,99}\Z")
 CASE_FILE = "case.json"
 MAX_FILE_SIZE = 2**53 - 1
@@ -291,7 +292,9 @@ def _evidence_entry_ok(entry: Any) -> bool:
         and _only_members(entry["binds"], {"mandate_digest", "execution_digest"})
         and _hex(entry["binds"]["mandate_digest"], HEX64)
         and _hex(entry["binds"]["execution_digest"], HEX64)
-        and ("merchant_signature" not in entry or _evidence_signature_ok(entry["merchant_signature"]))
+        and (
+            "merchant_signature" not in entry or _evidence_signature_ok(entry["merchant_signature"])
+        )
     )
 
 
@@ -687,7 +690,7 @@ def _entries(r: Record) -> list[Record]:
 
 
 def _required_evidence(r: Record) -> set[str]:
-    """Actions that must carry a file: the signed terms' list plus any the record adds; never fewer."""
+    """Actions that must carry a file: the signed list plus any the record adds; never fewer."""
     signed = _get(r, "mandate.terms.post_checkout_evidence_required")
     added = _get(r, "post_checkout.evidence_required")
     return set(signed if isinstance(signed, list) else []) | set(
@@ -804,7 +807,11 @@ def _delivery_signature_invalid(r: Record, policy: Policy, _files: Files) -> boo
             str(_get(entry, "binds.execution_digest")),
             str(_get(entry, "file.sha256")),
         )
-        key = keys.get(sig.get("key_id")) if isinstance(keys, dict) and isinstance(sig, dict) else None
+        key = (
+            keys.get(sig.get("key_id"))
+            if isinstance(keys, dict) and isinstance(sig, dict)
+            else None
+        )
         if not _verifies(key, sig, message):
             return True
     return False
@@ -843,7 +850,7 @@ PROFILE_CHECKS: tuple[tuple[str, Check, Check], ...] = (
     ("post_checkout_action_missing", _post_checkout_missing, _post_checkout_missing),
 )
 
-# (code, check) for the rules that read the uploaded files; they follow every rule above, on every scheme
+# (code, check) for the rules that read the uploaded files; they follow every rule above
 DELIVERY_CHECKS: tuple[tuple[str, DeliveryCheck], ...] = (
     ("delivery_evidence_missing", _delivery_missing),
     ("delivery_evidence_not_bound", _delivery_not_bound),

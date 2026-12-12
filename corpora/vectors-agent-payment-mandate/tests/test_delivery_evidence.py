@@ -40,7 +40,9 @@ def _stage(tmp_path: Path, base: str = HONEST) -> tuple[Path, dict[str, Any]]:
     return work, json.loads((work / "case.json").read_text())
 
 
-def _judge(work: Path, record: dict[str, Any], policy: dict[str, Any] | None = None) -> dict[str, str]:
+def _judge(
+    work: Path, record: dict[str, Any], policy: dict[str, Any] | None = None
+) -> dict[str, str]:
     (work / "case.json").write_bytes(G.json_bytes(record))
     return pm.verify(work / "case.json", policy=policy)
 
@@ -62,7 +64,9 @@ def test_the_honest_cases_are_accepted_and_the_twins_name_their_rule() -> None:
     assert pm.verify(ROOT / "cases" / SIGNED / "case.json") == ACCEPTED
     manifest = json.loads((ROOT / "MANIFEST.json").read_text())
     reasons = {
-        v["id"]: v["expected"]["reason"] for v in manifest["vectors"] if v["id"].startswith("delivery-")
+        v["id"]: v["expected"]["reason"]
+        for v in manifest["vectors"]
+        if v["id"].startswith("delivery-")
     }
     assert set(reasons.values()) >= {code for code, _ in pm.DELIVERY_CHECKS}
 
@@ -70,8 +74,11 @@ def test_the_honest_cases_are_accepted_and_the_twins_name_their_rule() -> None:
 @pytest.mark.parametrize(
     "variant",
     [
-        "Delivery-note.txt", "delivery-note-１.txt", "delivery-note-é.txt",
-        "dеlivery-note.txt", "DELIVERY-NOTE.TXT",
+        "Delivery-note.txt",
+        "delivery-note-１.txt",
+        "delivery-note-é.txt",
+        "dеlivery-note.txt",
+        "DELIVERY-NOTE.TXT",
     ],
 )
 def test_case_and_unicode_variants_are_malformed(tmp_path: Path, variant: str) -> None:
@@ -81,7 +88,11 @@ def test_case_and_unicode_variants_are_malformed(tmp_path: Path, variant: str) -
     work, record = _stage(tmp_path / "action")
     _entry(record)["action"] = "fulfilmеnt"
     assert _judge(work, record) == MALFORMED
-    for spelling in (lambda d: d.upper(), lambda d: "sha256:" + d, lambda d: d[:10].upper() + d[10:]):
+    for spelling in (
+        lambda d: d.upper(),
+        lambda d: "sha256:" + d,
+        lambda d: d[:10].upper() + d[10:],
+    ):
         work, record = _stage(tmp_path / f"d{id(spelling)}")
         _entry(record)["file"]["sha256"] = spelling(_entry(record)["file"]["sha256"])
         assert _judge(work, record) == MALFORMED
@@ -89,8 +100,20 @@ def test_case_and_unicode_variants_are_malformed(tmp_path: Path, variant: str) -
 
 @pytest.mark.parametrize(
     "name",
-    ["../case.json", "a/b.txt", "a\\b.txt", "..", ".", ".hidden", "note.txt ", "note\x00.txt",
-     "", "case.json", "x" * 101, "note.txt\n"],
+    [
+        "../case.json",
+        "a/b.txt",
+        "a\\b.txt",
+        "..",
+        ".",
+        ".hidden",
+        "note.txt ",
+        "note\x00.txt",
+        "",
+        "case.json",
+        "x" * 101,
+        "note.txt\n",
+    ],
 )
 def test_names_that_leave_the_case_directory_are_malformed(tmp_path: Path, name: str) -> None:
     work, record = _stage(tmp_path)
@@ -108,7 +131,11 @@ def test_duplicates_and_order(tmp_path: Path) -> None:
     record["post_checkout"]["evidence"].append(copy.deepcopy(_entry(record)))
     assert _judge(work, record) == MALFORMED
     work, record = _stage(tmp_path / "member")
-    text = G.json_bytes(record).decode().replace('"media_type": "text/plain",', '"media_type": "a", "media_type": "text/plain",')
+    text = (
+        G.json_bytes(record)
+        .decode()
+        .replace('"media_type": "text/plain",', '"media_type": "a", "media_type": "text/plain",')
+    )
     (work / "case.json").write_text(text)
     assert pm.verify(work / "case.json") == MALFORMED
     # two actions, either order: one answer
@@ -138,7 +165,9 @@ def test_size_bounds_mismatch_is_not_malformed(tmp_path: Path) -> None:
     _entry(record)["file"]["sha256"] = "0" * 64  # the digest is wrong, the size is right
     assert _reason(work, record) == "delivery_evidence_digest_mismatch"
     work, record = _stage(tmp_path / "big")
-    (work / "delivery-note.txt").write_bytes(b"x" * (length * 40))  # longer than stated: read to size + 1
+    (work / "delivery-note.txt").write_bytes(
+        b"x" * (length * 40)
+    )  # longer than stated: read to size + 1
     assert _reason(work, record) == "delivery_evidence_digest_mismatch"
 
 
@@ -164,7 +193,9 @@ def test_links_and_single_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     record["post_checkout"]["evidence"].append(second)
     opened: list[str] = []
     real_open = os.open
-    monkeypatch.setattr(pm.os, "open", lambda p, *a, **k: (opened.append(str(p)), real_open(p, *a, **k))[1])
+    monkeypatch.setattr(
+        pm.os, "open", lambda p, *a, **k: (opened.append(str(p)), real_open(p, *a, **k))[1]
+    )
     assert _judge(work, record) == ACCEPTED
     assert opened == [str(note)]
 
@@ -174,9 +205,17 @@ def test_missing_policy_keys_and_unreadable_files(tmp_path: Path) -> None:
     policy = G.POLICY | {}
     policy = {k: v for k, v in policy.items() if k != "merchant_keys"}
     assert _judge(work, record, policy)["reason"] == "delivery_signer_unknown"
-    assert _judge(work, record, G.POLICY | {"merchant_keys": []})["reason"] == "delivery_signer_unknown"
-    assert pm.decide(record, policy=G.POLICY, case_dir=None)["reason"] == "delivery_evidence_missing"
-    assert pm.decide(record, policy=G.POLICY, case_dir=tmp_path / "gone")["reason"] == "delivery_evidence_missing"
+    assert (
+        _judge(work, record, G.POLICY | {"merchant_keys": []})["reason"]
+        == "delivery_signer_unknown"
+    )
+    assert (
+        pm.decide(record, policy=G.POLICY, case_dir=None)["reason"] == "delivery_evidence_missing"
+    )
+    assert (
+        pm.decide(record, policy=G.POLICY, case_dir=tmp_path / "gone")["reason"]
+        == "delivery_evidence_missing"
+    )
     assert pm.decide(record, policy=G.POLICY, case_dir=work) == ACCEPTED
 
 
@@ -210,7 +249,9 @@ def test_unsigned_pair_swap_is_undetectable_and_signed_swap_is_refused(tmp_path:
     work, record = _stage(tmp_path)
     (work / "delivery-note.txt").write_bytes(swapped)
     _entry(record)["file"].update(sha256=G.sha256_hex(swapped), size=len(swapped))
-    assert _judge(work, record) == ACCEPTED  # the same answer as the honest record: a declared limit
+    assert (
+        _judge(work, record) == ACCEPTED
+    )  # the same answer as the honest record: a declared limit
     work, record = _stage(tmp_path / "signed", SIGNED)
     (work / "delivery-note.txt").write_bytes(swapped)
     _entry(record)["file"].update(sha256=G.sha256_hex(swapped), size=len(swapped))
@@ -241,13 +282,32 @@ def test_no_gateway_member_is_read() -> None:
 
 
 def test_the_term_the_signed_terms_state_cannot_be_relaxed(tmp_path: Path) -> None:
+    # The signed terms require fulfilment evidence; an unsigned empty list cannot lift that.
     work, record = _stage(tmp_path)
+    assert record["mandate"]["terms"]["post_checkout_evidence_required"] == ["fulfilment"]
     del record["post_checkout"]["evidence"]
-    record["mandate"]["terms"]["post_checkout_evidence_required"] = []
-    record["post_checkout"]["evidence_required"] = ["fulfilment"]  # an unsigned part may add
+    record["post_checkout"]["evidence_required"] = []
     assert _reason(work, record) == "delivery_evidence_missing"
     record["post_checkout"]["evidence_required"] = "fulfilment"
     assert _judge(work, record) == MALFORMED
+
+
+def test_an_unsigned_list_adds_to_signed_terms_that_require_nothing(tmp_path: Path) -> None:
+    # Terms signed afresh with an empty list, so the digest holds; an unsigned part may add.
+    work, record = _stage(tmp_path / "added")
+    del record["post_checkout"]["evidence"]
+    record["mandate"]["terms"]["post_checkout_evidence_required"] = []
+    G._seal(record)
+    assert _reason(work, record) != "delivery_evidence_missing"
+    record["post_checkout"]["evidence_required"] = ["fulfilment"]
+    assert _reason(work, record) == "delivery_evidence_missing"
+
+
+def test_editing_signed_terms_without_signing_them_again_is_refused(tmp_path: Path) -> None:
+    work, record = _stage(tmp_path)
+    del record["post_checkout"]["evidence"]
+    record["mandate"]["terms"]["post_checkout_evidence_required"] = []
+    assert _reason(work, record) == "mandate_digest_mismatch"
 
 
 def test_generated_records_match_labels_by_construction(tmp_path: Path) -> None:
@@ -257,7 +317,10 @@ def test_generated_records_match_labels_by_construction(tmp_path: Path) -> None:
     assert errors == []
     assert answered == len(cases)
     seen = Counter(c.expected[1] for c in cases)
-    assert set(seen) >= {code for code, _ in pm.DELIVERY_CHECKS} | {"record_malformed", "mandate_chain_holds"}
+    assert set(seen) >= {code for code, _ in pm.DELIVERY_CHECKS} | {
+        "record_malformed",
+        "mandate_chain_holds",
+    }
     assert Counter(c.fault.split("/")[0] for c in cases).keys() == set(dg.SCHEMES)
 
 

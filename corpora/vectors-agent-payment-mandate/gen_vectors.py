@@ -357,7 +357,6 @@ def _x402_reissue(r: dict[str, Any], key: str = "agent", **domain: str) -> dict[
     return _seal(r)
 
 
-
 def _base(
     scheme: str,
     amount: int | None = None,
@@ -466,7 +465,6 @@ def _x402_base(
         "receipt": {"receipt_id": "rcpt-x402-0001"},
     }
     return _x402_reissue(r)
-
 
 
 def _pack(spent_twice: bool) -> dict[str, Any]:
@@ -790,8 +788,6 @@ def _x_response_other_payer(r: dict[str, Any]) -> None:
     _seal(r)
 
 
-
-
 # --- delivery evidence: a file the merchant's record names, held beside the case -------------
 
 DELIVERY_FILE = "delivery-note.txt"
@@ -819,7 +815,12 @@ def evidence_entry(
     mandate_digest, execution_digest = r["mandate"]["digest"], r["receipt"]["execution_digest"]
     entry: dict[str, Any] = {
         "action": action,
-        "file": {"name": name, "sha256": file_sha256, "size": len(data), "media_type": "text/plain"},
+        "file": {
+            "name": name,
+            "sha256": file_sha256,
+            "size": len(data),
+            "media_type": "text/plain",
+        },
         "binds": {"mandate_digest": mandate_digest, "execution_digest": execution_digest},
     }
     if signer is not None:
@@ -1317,7 +1318,7 @@ MEMBERS: tuple[tuple[str, str, Callable[[dict[str, Any]], Any] | None, str, str,
      "the file name is ../case.json, a path out of the case directory",
      "delivery-uploaded-file-unsigned"),
     ("delivery-digest-not-lowercase-hex", "delivery", _digest_upper_case, "record_malformed",
-     "the file's SHA-256 is written in upper case, a spelling one reader folds and another does not",
+     "the file's SHA-256 is written in upper case, a spelling one reader folds, another not",
      "delivery-uploaded-file-unsigned"),
 )  # fmt: skip
 
