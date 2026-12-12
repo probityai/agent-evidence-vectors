@@ -3697,6 +3697,30 @@ def define_audit_next() -> None:
         "malformed",
         ["issued-before-sealed"],
     )
+    member(
+        "IS3",
+        "is3-issued-at-sealed-instant-negative-offset",
+        "A1",
+        "issuedAt the same instant as effect.interval.sealedAt, written with a "
+        "-05:00 offset: as text it sorts earlier than sealedAt, as an instant it is "
+        "equal to it, and the record is refused only when issuedAt is earlier",
+        mutate("A1", _set("issuedAt", "2026-09-19T06:04:06-05:00")),
+        "valid",
+        tier="authoritative",
+        section="5.1",
+    )
+    member(
+        "IS4",
+        "is4-issued-before-sealed-positive-offset",
+        "A1",
+        "issuedAt one hour earlier than effect.interval.sealedAt as an instant, "
+        "written with a +02:00 offset: as text it sorts later than sealedAt, so "
+        "only a comparison of the two instants refuses it",
+        mutate("A1", _set("issuedAt", "2026-09-19T12:04:06+02:00")),
+        "malformed",
+        ["issued-before-sealed"],
+        section="5.1",
+    )
     define_principal_standing()
 
 
@@ -5814,7 +5838,7 @@ ORDER = (
     "CS41 CS42 CS43 CS44 CS45 CS46 CS47 CS48 CS49 CS50 CS51 CS52 CS53 CS54 CS55 "
     "A21 SQ1 SQ2 SQ3 SQ4 SQ5 "
     "R10 R11 R12 R13 R14 R15 R16 R19 R20 R21 R22 R23 R24 R25 R26 R27 R28 "
-    "IS1 IS2 PS1 PS2 PS1b PS1c PS3 PS4 PS5 PS6 "
+    "IS1 IS2 IS3 IS4 PS1 PS2 PS1b PS1c PS3 PS4 PS5 PS6 "
     "PR1 PR2 PR3 PR4 PR5 PR6 PR7 PR8 PR9 PR10 PR11 PR12 PR13 PR14 PR15 PR16 "
     "PR17 PR18 PR19 PR20 PR21 PR22 PR23 PR24 PR25 PR26 PR27 "
     "DS1 DS2 DS3 DS4 DS5 DS6 DS7 DS8 DS9 DS10 "
@@ -5882,6 +5906,7 @@ SECTION_REVISION: dict[str, str] = {
     **{d: "00" for d in ("FR19", "FR20", "FR20a", "FR20b", "R19", "R20", "R21")},
     **{d: "01" for d in ("R22", "R23", "R24")},
     "PS1b": "03",
+    **{d: "03" for d in ("IS3", "IS4")},
     **{d: "03" for d in ("X2", "X3", "X8", "X9", "X10", "X11", "X12", "X13", "X14")},
     **{d: "03" for d in ("X15", "X16")},
     "PS6": "04",
