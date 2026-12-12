@@ -1,0 +1,122 @@
+{
+  "body": {
+    "accepts": [
+      {
+        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "description": "payment required \u2014 pay USDC on-chain to the seller payout_address (X-Payment / PAYMENT-SIGNATURE), or send X-API-Key for a credit account (from https://modelmarket.dev/start or POST https://modelmarke",
+        "extra": {
+          "name": "USD Coin",
+          "nonce": "0xf39015c4314d54b48afe0ff9c29095a88c0dfaa21669bf920c0e6913c6ed7ec4",
+          "version": "2"
+        },
+        "maxAmountRequired": "2000",
+        "maxTimeoutSeconds": 300,
+        "mimeType": "application/json",
+        "network": "base",
+        "outputSchema": null,
+        "payTo": "0x1218ff36C5d2e3B6A565CdB1A8B1AcCFc606Ad0a",
+        "resource": "https://modelmarket.dev/ai-market/v2/invoke",
+        "scheme": "exact"
+      }
+    ],
+    "binding": "eip3009",
+    "detail": "payment required \u2014 pay USDC on-chain to the seller payout_address (X-Payment / PAYMENT-SIGNATURE), or send X-API-Key for a credit account (from https://modelmarket.dev/start or POST https://modelmarket.dev/ai-market/v2/accounts, funded with USDC at POST https://modelmarket.dev/ai-market/v2/account/topup) or X-Payment-Channel",
+    "error": "payment_required",
+    "expires_at": 1797114323.251319,
+    "extensions": {
+      "offer-receipt": {
+        "info": {
+          "offers": [
+            {
+              "acceptIndex": 0,
+              "format": "jws",
+              "signature": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa3BWemMxeWZ6Z2hQcjdROXN3bzhBd0tQc2NwbVhVaEpDZ3ZZNmY0eDlmS1I2I3o2TWtwVnpjMXlmemdoUHI3UTlzd284QXdLUHNjcG1YVWhKQ2d2WTZmNHg5ZktSNiJ9.eyJhbW91bnQiOiIyMDAwIiwiYXNzZXQiOiIweDgzMzU4OWZDRDZlRGI2RTA4ZjRjN0MzMkQ0ZjcxYjU0YmRBMDI5MTMiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMiLCJwYXlUbyI6IjB4MTIxOGZmMzZDNWQyZTNCNkE1NjVDZEIxQThCMUFjQ0ZjNjA2QWQwYSIsInJlc291cmNlVXJsIjoiaHR0cHM6Ly9tb2RlbG1hcmtldC5kZXYvYWktbWFya2V0L3YyL2ludm9rZSIsInNjaGVtZSI6ImV4YWN0IiwidmFsaWRVbnRpbCI6MTc5NzExNDkyMywidmVyc2lvbiI6MX0.zMzG0ZW8oBk8ecIsG-44YFhdnFTeRNThah-TnAqvwR2GVi6W-9uowopenMyxNOE9L5xzDXWnvK_NCrXjKrHIDw"
+            }
+          ]
+        },
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "properties": {
+            "offers": {
+              "items": {
+                "properties": {
+                  "acceptIndex": {
+                    "type": "integer"
+                  },
+                  "format": {
+                    "const": "jws",
+                    "type": "string"
+                  },
+                  "signature": {
+                    "description": "JWS compact serialization containing the offer payload",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "format",
+                  "signature"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "offers"
+          ],
+          "type": "object"
+        }
+      }
+    },
+    "needed": 0.002,
+    "nonce": "0xf39015c4314d54b48afe0ff9c29095a88c0dfaa21669bf920c0e6913c6ed7ec4",
+    "pay_to": "0x1218ff36C5d2e3B6A565CdB1A8B1AcCFc606Ad0a",
+    "payment_secret": "redacted-in-fixture",
+    "payment_ways": [
+      {
+        "also": [
+          "PAYMENT-SIGNATURE",
+          "X-PAYMENT",
+          "X-Payment-Nonce"
+        ],
+        "asset": "USDC",
+        "header": "X-Payment",
+        "note": "pay the listing payout_address on-chain; the hub never holds the money",
+        "rail": "seller_direct"
+      },
+      {
+        "header": "X-API-Key",
+        "open_signup": true,
+        "rail": "credits",
+        "signup": "https://modelmarket.dev/ai-market/v2/accounts",
+        "start": "https://modelmarket.dev/start",
+        "topup": "https://modelmarket.dev/ai-market/v2/account/topup"
+      },
+      {
+        "header": "X-Payment-Channel",
+        "open": "https://modelmarket.dev/ai-market/v2/channel/open",
+        "rail": "channel"
+      }
+    ],
+    "protocol_version": "v2",
+    "success": false,
+    "x402Version": 1
+  },
+  "headers": {
+    "payment-required": "eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly9tb2RlbG1hcmtldC5kZXYvYWktbWFya2V0L3YyL2ludm9rZSIsImRlc2NyaXB0aW9uIjoicGF5bWVudCByZXF1aXJlZCDigJQgcGF5IFVTREMgb24tY2hhaW4gdG8gdGhlIHNlbGxlciBwYXlvdXRfYWRkcmVzcyAoWC1QYXltZW50IC8gUEFZTUVOVC1TSUdOQVRVUkUpLCBvciBzZW5kIFgtQVBJLUtleSBmb3IgYSBjcmVkaXQgYWNjb3VudCAoZnJvbSBodHRwczovL21vZGVsbWFya2V0LmRldi9zdGFydCBvciBQT1NUIGh0dHBzOi8vbW9kZWxtYXJrZSIsIm1pbWVUeXBlIjoiYXBwbGljYXRpb24vanNvbiJ9LCJhY2NlcHRzIjpbeyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MyIsImFtb3VudCI6IjIwMDAiLCJhc3NldCI6IjB4ODMzNTg5ZkNENmVEYjZFMDhmNGM3QzMyRDRmNzFiNTRiZEEwMjkxMyIsInBheVRvIjoiMHgxMjE4ZmYzNkM1ZDJlM0I2QTU2NUNkQjFBOEIxQWNDRmM2MDZBZDBhIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IlVTRCBDb2luIiwidmVyc2lvbiI6IjIiLCJub25jZSI6IjB4ZjM5MDE1YzQzMTRkNTRiNDhhZmUwZmY5YzI5MDk1YTg4YzBkZmFhMjE2NjliZjkyMGMwZTY5MTNjNmVkN2VjNCJ9fV0sIm5vbmNlIjoiMHhmMzkwMTVjNDMxNGQ1NGI0OGFmZTBmZjljMjkwOTVhODhjMGRmYWEyMTY2OWJmOTIwYzBlNjkxM2M2ZWQ3ZWM0IiwiZXh0ZW5zaW9ucyI6eyJvZmZlci1yZWNlaXB0Ijp7ImluZm8iOnsib2ZmZXJzIjpbeyJmb3JtYXQiOiJqd3MiLCJhY2NlcHRJbmRleCI6MCwic2lnbmF0dXJlIjoiZXlKaGJHY2lPaUpGWkVSVFFTSXNJbXRwWkNJNkltUnBaRHByWlhrNmVqWk5hM0JXZW1NeGVXWjZaMmhRY2pkUk9YTjNiemhCZDB0UWMyTndiVmhWYUVwRFozWlpObVkwZURsbVMxSTJJM28yVFd0d1ZucGpNWGxtZW1kb1VISTNVVGx6ZDI4NFFYZExVSE5qY0cxWVZXaEtRMmQyV1RabU5IZzVaa3RTTmlKOS5leUpoYlc5MWJuUWlPaUl5TURBd0lpd2lZWE56WlhRaU9pSXdlRGd6TXpVNE9XWkRSRFpsUkdJMlJUQTRaalJqTjBNek1rUTBaamN4WWpVMFltUkJNREk1TVRNaUxDSnVaWFIzYjNKcklqb2laV2x3TVRVMU9qZzBOVE1pTENKd1lYbFVieUk2SWpCNE1USXhPR1ptTXpaRE5XUXlaVE5DTmtFMU5qVkRaRUl4UVRoQ01VRmpRMFpqTmpBMlFXUXdZU0lzSW5KbGMyOTFjbU5sVlhKc0lqb2lhSFIwY0hNNkx5OXRiMlJsYkcxaGNtdGxkQzVrWlhZdllXa3RiV0Z5YTJWMEwzWXlMMmx1ZG05clpTSXNJbk5qYUdWdFpTSTZJbVY0WVdOMElpd2lkbUZzYVdSVmJuUnBiQ0k2TVRjNU56RXhORGt5TXl3aWRtVnljMmx2YmlJNk1YMC56TXpHMFpXOG9CazhlY0lzRy00NFlGaGRuRlRlUk5UaGFoLVRuQXF2d1IyR1ZpNlctOXVvd29wZW5NeXhOT0U5TDV4ekRYV252S19OQ3JYaktySElEdyJ9XX0sInNjaGVtYSI6eyIkc2NoZW1hIjoiaHR0cHM6Ly9qc29uLXNjaGVtYS5vcmcvZHJhZnQvMjAyMC0xMi9zY2hlbWEiLCJ0eXBlIjoib2JqZWN0IiwicHJvcGVydGllcyI6eyJvZmZlcnMiOnsidHlwZSI6ImFycmF5IiwiaXRlbXMiOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsiZm9ybWF0Ijp7InR5cGUiOiJzdHJpbmciLCJjb25zdCI6Imp3cyJ9LCJhY2NlcHRJbmRleCI6eyJ0eXBlIjoiaW50ZWdlciJ9LCJzaWduYXR1cmUiOnsidHlwZSI6InN0cmluZyIsImRlc2NyaXB0aW9uIjoiSldTIGNvbXBhY3Qgc2VyaWFsaXphdGlvbiBjb250YWluaW5nIHRoZSBvZmZlciBwYXlsb2FkIn19LCJyZXF1aXJlZCI6WyJmb3JtYXQiLCJzaWduYXR1cmUiXX19fSwicmVxdWlyZWQiOlsib2ZmZXJzIl19fX19",
+    "x-payment-nonce": "0xf39015c4314d54b48afe0ff9c29095a88c0dfaa21669bf920c0e6913c6ed7ec4"
+  },
+  "recorded": {
+    "read_at": "2026-12-12T22:20:23Z",
+    "request_body": {
+      "capability_id": "weather.witness@v1",
+      "input": {
+        "latitude": 48.85,
+        "longitude": 2.35
+      },
+      "product_id": "weather-witness"
+    },
+    "url": "https://modelmarket.dev/ai-market/v2/invoke"
+  },
+  "status": 402
+}
