@@ -33,10 +33,12 @@ are testing.
 
 from __future__ import annotations
 
+import bisect
 import functools
 import hashlib
 import io
 import json
+import marshal
 import os
 import re
 import subprocess
@@ -157,14 +159,42 @@ class Quantities:
 # What makes an integer count-shaped
 # --------------------------------------------------------------------------
 
+#: What a mask writes over the characters it takes.
+FILLER = "\u2591"
+DIGIT = re.compile(r"\d")
 RATIO = re.compile(r"\b(\d{1,4})\s*(?:/|\s+of\s+)\s*(\d{1,4})\b")
 INTEGER = re.compile(r"\b\d{1,4}\b")
 
-#: A thousands-grouped figure: one to three digits, then groups of exactly three joined by a
-#: comma, an underscore, a thin, narrow or no-break space, or one plain space. It is one integer
-#: (``56,269`` is 56269), never its groups: a corpus total written as 269 must not meet the 269
-#: of "56,269 fail". It is not part of a longer word, a decimal or a dotted number.
-GROUPED = re.compile(r"(?<![\w.,/+-])\d{1,3}(?:[,_\u2009\u202f\u00a0 ]\d{3})+(?!\w|[,.]\d)")
+#: The characters that may join the groups of a CANDIDATE figure (J): a comma, an underscore, a
+#: thin, narrow no-break or no-break space, a plain space, an apostrophe, a right single quote,
+#: the Arabic thousands separator and a fullwidth comma.
+FIGURE_JOINS = ",_\u2009\u202f\u00a0 '\u2019\u066c\uff0c"
+#: The joins a figure may be READ WHOLE across (A): every join of J except the plain space and
+#: the lookalikes. A plain space between two digit runs is how English prose writes two numbers
+#: side by side ("Table 2 269 vectors"), so reading it whole would hide the claim 269.
+ACCEPTED_JOINS = ",_\u2009\u202f\u00a0"
+_J = re.escape(FIGURE_JOINS)
+
+#: A candidate figure, found on the text BEFORE the census masks: a head of one to three decimal
+#: digits, then one or more groups of exactly three, each joined by one character of J. Not after a
+#: word character, '.', ',', '+' or '-', nor after a '/' unless that '/' follows a decimal digit
+#: (a ratio: "1,234/1,500"); not before a word character, before '.', ',' or '-' and a digit, or
+#: before a J character and three more digits. Taken maximal, and never cut back to a shorter
+#: prefix of a run that fails the last test, so "1,234,567-8" is no candidate at all.
+GROUPED = re.compile(
+    rf"(?<![\w.,+\-])(?<!(?<!\d)/)\d{{1,3}}(?:[{_J}]\d{{3}})+(?![\w]|[.,\-]\d|[{_J}]\d{{3}})"
+)
+#: An ACCEPTED candidate: every join is one and the same character of A (the backreference).
+ACCEPTED_FIGURE = re.compile(rf"\d{{1,3}}([{re.escape(ACCEPTED_JOINS)}])\d{{3}}(?:\1\d{{3}})*")
+
+#: How the classifier settled a candidate figure (exactly one per candidate).
+WHOLE = "read whole"
+WHOLE_OVER_ZERO = "read whole over the zero-run mask"
+UNIT = "masked with its unit"
+INSIDE = "inside a mask"
+SPLIT = "split by a mask"
+FLAGGED = "flagged"
+READINGS = (WHOLE, WHOLE_OVER_ZERO, UNIT, INSIDE, SPLIT, FLAGGED)
 
 # The route that resolves a token by where it sits rather than by a declared
 # span: given the file, its text and the token, either a reason or None.
@@ -205,6 +235,25 @@ class Census:
     attribution_why: str = "revision-attributed by the sentence it sits in"
     scope_route: ScopeRoute | None = None
     self_files: Mapping[str, str] = field(default_factory=dict)
+    #: The masks whose match begins with a figure's digit run and ends in a unit word or sign
+    #: (`2,322 lines`, `3,792 seconds`, `12,345%`). Each must be one of ``masks``.
+    unit_masks: tuple[re.Pattern[str], ...] = ()
+    #: The masks that blank a zero-led digit run and nothing else (`\b0\d+\b`), which split
+    #: `2,000` into its head and a blank. Each must be one of ``masks``.
+    zero_run_masks: tuple[re.Pattern[str], ...] = ()
+    #: False reads every candidate figure as the masks leave it, which is the reading before
+    #: grouped figures existed; the census test compares the two per file.
+    read_figures: bool = True
+
+    def __post_init__(self) -> None:
+        named = (("unit_masks", self.unit_masks), ("zero_run_masks", self.zero_run_masks))
+        for name, chosen in named:
+            stray = [p.pattern for p in chosen if p not in self.masks]
+            if stray:
+                raise ValueError(
+                    f"Census.{name} names {stray}, which are not among its masks: a mask the "
+                    "census never runs cannot decide how a figure is read."
+                )
 
 
 # --------------------------------------------------------------------------
@@ -649,36 +698,206 @@ def check_declarations(
 # --------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class Figure:
+    """One candidate figure of a text and how the classifier settled it (one of READINGS)."""
+
+    start: int
+    end: int
+    text: str
+    reading: str
+
+
+#: The source of this module, hashed once: the reading of a figure is code as well as patterns
+#: (the classifier, the padding), so a cached mask is tied to the code that made it too.
+_SOURCE_DIGEST = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
 @functools.cache
-def _mask_rules(masks: tuple[re.Pattern[str], ...]) -> str:
-    """The masks as one string, so a cached result is tied to the rules that made it."""
-    parts = [f"{pattern.flags}:{pattern.pattern}" for pattern in masks]
-    return "\0".join([*parts, f"grouped:{GROUPED.pattern}"])
+def _code_digest(functions: tuple[Callable[..., object], ...]) -> str:
+    """The compiled code of the functions that read a figure, as one digest."""
+    digest = hashlib.sha256()
+    for function in functions:
+        digest.update(marshal.dumps(function.__code__))
+    return digest.hexdigest()
+
+
+@functools.cache
+def _rule_key(
+    masks: tuple[re.Pattern[str], ...],
+    unit_masks: tuple[re.Pattern[str], ...],
+    zero_run_masks: tuple[re.Pattern[str], ...],
+    read_figures: bool,
+    grouped: str,
+    accepted: str,
+) -> str:
+    """Every input of the reading as one string, so a cached result is tied to its rules.
+
+    The census masks, the unit-mask and zero-run tuples, the off switch, the candidate and
+    acceptance patterns (GROUPED and A) are named here; the code that settles and pads a figure
+    is named by the caller, through ``_code_digest`` and the module digest.
+    """
+
+    def named(kind: str, patterns: tuple[re.Pattern[str], ...]) -> list[str]:
+        return [f"{kind}:{pattern.flags}:{pattern.pattern}" for pattern in patterns]
+
+    parts = [
+        *named("mask", masks),
+        *named("unit", unit_masks),
+        *named("zero", zero_run_masks),
+        f"figures:{'on' if read_figures else 'off'}",
+        f"grouped:{grouped}",
+        f"accepted:{accepted}",
+    ]
+    return "\0".join(parts)
+
+
+def _reading_key(census: Census) -> str:
+    functions = (read_whole, settle, blank_masks, mask_and_figures)
+    return "\0".join(
+        (
+            _rule_key(
+                census.masks,
+                census.unit_masks,
+                census.zero_run_masks,
+                census.read_figures,
+                GROUPED.pattern,
+                ACCEPTED_FIGURE.pattern,
+            ),
+            f"code:{_code_digest(functions)}",
+            f"source:{_SOURCE_DIGEST}",
+        )
+    )
+
+
+def blank_masks(
+    masks: Sequence[re.Pattern[str]], text: str
+) -> tuple[str, list[tuple[int, int, int]]]:
+    """Run each mask in order over what the masks before it left, blanking every match.
+
+    Returns the masked text and every blanked span as (start, end, index of its mask), so the
+    classifier can tell which mask touched a candidate figure and how.
+    """
+    masked = text
+    spans: list[tuple[int, int, int]] = []
+    for index, pattern in enumerate(masks):
+        hits = [hit.span() for hit in pattern.finditer(masked) if hit.end() > hit.start()]
+        if not hits:
+            continue
+        pieces: list[str] = []
+        at = 0
+        for low, high in hits:
+            pieces.append(masked[at:low])
+            pieces.append(FILLER * (high - low))
+            at = high
+        pieces.append(masked[at:])
+        masked = "".join(pieces)
+        spans.extend((low, high, index) for low, high in hits)
+    return masked, spans
+
+
+def settle(
+    census: Census, text: str, start: int, end: int, spans: Sequence[tuple[int, int, int]]
+) -> str:
+    """How one candidate figure is read, given every span the census masks blanked (D9).
+
+    A candidate whose joins are not all one character of A is FLAGGED whatever the masks did,
+    and keeps its runs as the masks left them. An accepted one is read whole when no mask
+    touches it, or when the only masks inside it are zero-run masks; masked whole with its unit
+    when a unit mask runs from one of its groups past its end; left masked when one mask span
+    holds it whole; and otherwise split by a mask, its runs kept as the masks left them, which
+    is the reading before grouped figures existed and never a cut prefix read whole.
+    """
+    figure = text[start:end]
+    if ACCEPTED_FIGURE.fullmatch(figure) is None:
+        return FLAGGED
+    touching = [(low, high, index) for low, high, index in spans if low < end and start < high]
+    if not touching:
+        return WHOLE
+    if any(low <= start and end <= high for low, high, _ in touching):
+        return INSIDE
+    zero = {i for i, pattern in enumerate(census.masks) if pattern in census.zero_run_masks}
+    rest = [
+        (low, high, index)
+        for low, high, index in touching
+        if not (index in zero and start <= low and high <= end)
+    ]
+    if not rest:
+        return WHOLE_OVER_ZERO
+    unit = {i for i, pattern in enumerate(census.masks) if pattern in census.unit_masks}
+    group_starts = {start} | {
+        start + offset + 1 for offset, char in enumerate(figure) if char in FIGURE_JOINS
+    }
+    if len(rest) == 1:
+        low, high, index = rest[0]
+        if index in unit and low in group_starts and high > end:
+            return UNIT
+    return SPLIT
+
+
+def mask_and_figures(census: Census, text: str) -> tuple[str, tuple[Figure, ...]]:
+    """Blank out the non-count forms and settle every candidate figure, preserving every offset.
+
+    GROUPED runs ONCE, on the unmasked text, so a prefix a mask cut can never become a figure;
+    the census masks then run as they always have; then each candidate is settled by how the
+    masks left it (``settle``) and only its own span is rewritten. The list of candidates and
+    their readings is kept in the cache WITH the masked text, so a cache hit never drops a
+    COUNT_SPLIT_FIGURE notice, and the cache key names every input of the reading.
+    """
+    cache = _cache_file("figures", _reading_key(census), text)
+    kept = _cache_read(cache)
+    if kept is not None:
+        stored = json.loads(kept)
+        if len(stored["masked"]) == len(text):
+            return stored["masked"], tuple(
+                Figure(low, high, text[low:high], reading)
+                for low, high, reading in stored["figures"]
+            )
+    masked, spans = blank_masks(census.masks, text)
+    figures: list[Figure] = []
+    if census.read_figures:
+        pieces: list[str] = []
+        at = 0
+        for hit in GROUPED.finditer(text):
+            low, high = hit.span()
+            reading = settle(census, text, low, high, spans)
+            figures.append(Figure(low, high, hit.group(0), reading))
+            if reading in (WHOLE, WHOLE_OVER_ZERO):
+                pieces.append(masked[at:low])
+                pieces.append(read_whole(hit.group(0)))
+                at = high
+            elif reading == UNIT:
+                pieces.append(masked[at:low])
+                pieces.append(FILLER * (high - low))
+                at = high
+        pieces.append(masked[at:])
+        masked = "".join(pieces)
+    _cache_write(
+        cache,
+        json.dumps(
+            {"masked": masked, "figures": [[f.start, f.end, f.reading] for f in figures]},
+            ensure_ascii=False,
+        ),
+    )
+    return masked, tuple(figures)
 
 
 def mask(census: Census, text: str) -> str:
-    """Blank out the non-count forms, preserving every offset."""
-    cache = _cache_file("mask", _mask_rules(census.masks), text)
-    kept = _cache_read(cache)
-    if kept is not None and len(kept) == len(text):
-        return kept
-    masked = text
-    for pattern in census.masks:
-        masked = pattern.sub(lambda m: "░" * len(m.group(0)), masked)
-    masked = GROUPED.sub(read_whole, masked)
-    _cache_write(cache, masked)
-    return masked
+    """Blank out the non-count forms and read every accepted figure whole, keeping every offset."""
+    return mask_and_figures(census, text)[0]
 
 
-def read_whole(hit: re.Match[str]) -> str:
+def read_whole(figure: str) -> str:
     """A grouped figure as one run of digits, right-aligned in the same width.
 
-    The separators go and filler takes their place on the left, so every offset past the
-    figure is unchanged and no trigger sees a group as an integer of its own.
+    The joins go and plain spaces take their place on the left, so every offset past the figure
+    is unchanged, no trigger sees a group as an integer of its own, and every trigger that read
+    whitespace before the digits still reads it: "1,234 of 1,500" stays the ratio 1234/1500.
+    The census filler would break RATIO's ``\\s*`` and every NOUN pattern with text before its
+    digit group, so it is never used here.
     """
-    figure = hit.group(0)
-    digits = "".join(ch for ch in figure if ch.isdigit())
-    return "░" * (len(figure) - len(digits)) + digits
+    digits = "".join(DIGIT.findall(figure))
+    return " " * (len(figure) - len(digits)) + digits
 
 
 def count_tokens(
@@ -827,6 +1046,7 @@ def run_census(
     texts: Mapping[str, str],
     covered: Mapping[str, list[Covered]],
     measured: list[tuple[str, int, int]] | None = None,
+    figures: list[tuple[str, int, Figure]] | None = None,
 ) -> tuple[list[str], int]:
     """Refuse every count-shaped integer nothing accounts for.
 
@@ -834,7 +1054,9 @@ def run_census(
     second number is the point rather than decoration: a census with an empty
     subject set passes every run while enforcing nothing. ``measured``, when
     given, receives (path, start, end) for every integer a measure context took
-    out of the census, for the same reason.
+    out of the census, for the same reason. ``figures``, when given, receives
+    (path, line, figure) for every candidate figure that meets a prose region,
+    so a consumer prints each flagged one and counts every reading.
     """
     failures: list[str] = []
     examined = 0
@@ -843,12 +1065,19 @@ def run_census(
             continue
         regions = prose_regions(rel, text)
         spans_measured: list[tuple[int, int]] = []
-        tokens = count_tokens(census, quantities, mask(census, text), regions, spans_measured)
+        masked, found = mask_and_figures(census, text)
+        tokens = count_tokens(census, quantities, masked, regions, spans_measured)
         if measured is not None:
             measured.extend((rel, low, high) for low, high in spans_measured)
         examined += len(tokens)
         spans = covered.get(rel, [])
         starts = line_starts(text)
+        if figures is not None:
+            figures.extend(
+                (rel, bisect.bisect_right(starts, figure.start), figure)
+                for figure in found
+                if any(low < figure.end and figure.start < high for low, high in regions)
+            )
         for token in tokens:
             if accounted(census, quantities, rel, text, token, spans) is not None:
                 continue

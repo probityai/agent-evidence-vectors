@@ -170,10 +170,17 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from countcensus import (
+    FLAGGED,
+    READINGS,
+    SPLIT,
+    UNIT,
+    WHOLE,
+    WHOLE_OVER_ZERO,
     Census,
     Claim,
     Covered,
     Delegated,
+    Figure,
     Frozen,
     Quantities,
     Token,
@@ -4028,6 +4035,44 @@ MASKS = tuple(
     )
 )
 
+
+def named_mask(pattern: str) -> re.Pattern[str]:
+    """The one mask of MASKS written as ``pattern``, or a refusal naming it."""
+    found = [mask for mask in MASKS if mask.pattern == pattern]
+    if len(found) != 1:
+        raise SystemExit(
+            f"count-gate: {len(found)} masks are written {pattern!r}, expected exactly one; "
+            "the figure reader names its unit and zero-run masks by their text."
+        )
+    return found[0]
+
+
+# THE MASKS A GROUPED FIGURE IS READ AGAINST (scripts/countcensus.py, settle). A candidate
+# figure is found on the text before any mask runs and is then settled by how the masks left
+# it. A UNIT mask is one whose match begins with a digit run and ends in a unit word or sign:
+# when one runs from a group of an accepted figure past its end (`2,322 lines`, `3,792
+# seconds`, `12,345%`), the mask read that group as a measure, so the whole figure is that
+# measure and is masked with it, never left as a head run the census reads. Only the masks
+# named here are unit masks; a mask outside this tuple that meets a figure splits it.
+UNIT_MASKS = tuple(
+    named_mask(pattern)
+    for pattern in (
+        r"\b\d+(?:\.\d+)?%",
+        r"\b\d+\s*(?:ms|milliseconds?|seconds?|minutes?|hours?)\b",
+        r"\b\d+\s*[KMGT]i?B\b",
+        r"\b\d+[\s-]?bytes?\b",
+        r"\b\d+\s+(?:zero|null|NUL|random|raw)[\s-]bytes?\b",
+        r"\b\d+\s+lines?\b",
+        r"\b\d+\s+times\b",
+        r"\b\d+\s+days?\b",
+    )
+)
+# The zero-run mask blanks a zero-led group (`000` of `2,000`, `069` of `56,069`). Inside an
+# accepted figure it is the only mask that does not end the figure's reading: the figure is
+# read whole over its blanks, so `2,000 decisions` is 2000 and never the head 2.
+ZERO_RUN_MASKS = (named_mask(r"\b0\d+\b"),)
+
+
 # The contexts that make an integer a MEASUREMENT, read by the VALUE trigger only.
 #
 # Why this exists. The VALUE rule fires on an integer for its value alone, and
@@ -4313,13 +4358,15 @@ CENSUS = Census(
     attribution_why="revision-attributed by the sentence it sits in",
     scope_route=changelog_route,
     self_files=SELF,
+    unit_masks=UNIT_MASKS,
+    zero_run_masks=ZERO_RUN_MASKS,
 )
 
 
 # --------------------------------------------------------------------------
 
 
-def collect() -> tuple[list[str], int, int, int]:
+def collect() -> tuple[list[str], int, int, int, list[tuple[str, int, Figure]]]:
     src = load_sources()
     texts = read_tracked(REPO_ROOT, READ_SUFFIXES, EXEMPT, EXEMPT_PREFIXES)
     failures = manifest_integrity_failures(src)
@@ -4329,9 +4376,33 @@ def collect() -> tuple[list[str], int, int, int]:
     failures.extend(check_declarations(DELEGATED, FROZEN, texts, covered))
     failures.extend(index_failures(texts, covered))
     measured: list[tuple[str, int, int]] = []
-    census_out, examined = run_census(CENSUS, quantities(src), texts, covered, measured)
+    figures: list[tuple[str, int, Figure]] = []
+    census_out, examined = run_census(CENSUS, quantities(src), texts, covered, measured, figures)
     failures.extend(census_out)
-    return failures, len(texts), examined, len(measured)
+    return failures, len(texts), examined, len(measured), figures
+
+
+#: The notice code of a candidate figure outside the accepted set (a join of J minus A, or two
+#: different joins). Its runs are read separately, as they were before grouped figures existed.
+SPLIT_FIGURE = "COUNT_SPLIT_FIGURE"
+
+
+def figure_report(figures: list[tuple[str, int, Figure]]) -> tuple[list[str], str]:
+    """One notice line per flagged figure, and the four counts the summary line carries."""
+    notices = [
+        f"{SPLIT_FIGURE} {rel}:{line} '{figure.text}' read as its runs"
+        for rel, line, figure in figures
+        if figure.reading == FLAGGED
+    ]
+    tally = {reading: 0 for reading in READINGS}
+    for _rel, _line, figure in figures:
+        tally[figure.reading] += 1
+    counts = (
+        f"Grouped figures: {tally[WHOLE] + tally[WHOLE_OVER_ZERO]} read whole, "
+        f"{tally[FLAGGED]} flagged ({SPLIT_FIGURE}), {tally[SPLIT]} split by a mask, "
+        f"{tally[UNIT]} masked with a unit."
+    )
+    return notices, counts
 
 
 def main(argv: list[str]) -> int:
@@ -4344,7 +4415,10 @@ def main(argv: list[str]) -> int:
         help="the tree to check; a staged copy when the gate's own tests run it",
     )
     REPO_ROOT = parser.parse_args(argv[1:]).root.resolve()
-    failures, files, examined, measured = collect()
+    failures, files, examined, measured, figures = collect()
+    notices, counts = figure_report(figures)
+    for notice in notices:
+        print(notice)
     if failures:
         print(f"FAIL: {len(failures)} count claim(s) do not hold:", file=sys.stderr)
         for failure in failures:
@@ -4361,12 +4435,13 @@ def main(argv: list[str]) -> int:
             "which is right whenever it cannot be derived and is not history.",
             file=sys.stderr,
         )
+        print(counts, file=sys.stderr)
         return 1
     print(
         f"OK: every published count is derived from its source, and all {examined} "
         f"count-shaped integer(s) across {files} tracked file(s) are accounted for. "
         f"{measured} integer(s) equal to a published count were read as "
-        "measurements (a size, a width, a length or an index), not counts."
+        f"measurements (a size, a width, a length or an index), not counts. {counts}"
     )
     return 0
 

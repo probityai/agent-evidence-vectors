@@ -1209,7 +1209,8 @@ def a_thousands_grouped_figure_is_one_integer_and_never_its_groups() -> list[str
 
     for text, want in (
         ("56,269 fail", ["56269"]),
-        ("56 269 fail", ["56269"]),
+        # A plain space is outside the accepted joins: the figure is flagged, its runs separate.
+        ("56 269 fail", ["56", "269"]),
         ("56\u2009269 fail", ["56269"]),
         ("56\u202f269 fail", ["56269"]),
         ("56\u00a0269 fail", ["56269"]),
