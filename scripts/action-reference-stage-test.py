@@ -332,11 +332,11 @@ def case_the_expectation_comes_from_the_corpus(work: Path) -> None:
 AUDIT_RECORD = "vectors-agent-audit-record"
 # Members the pinned release disagrees with, each for one named reason, and no other. R13 and
 # R25 declare dating.delegationRoot.binding and .keyThumbprint for a key set root (corpus PR
-# 750); agent-evidence-verify 0.11.0 to 0.13.0 report the root's result and algorithm only.
-# The case below requires the stage to read exactly these as disagreements, so a release that
-# starts to agree makes the case fail until the entry is removed, and an empty list reads
-# M of M with FULL-RELEASE.
-AUDIT_RECORD_BEHIND = ("R13", "R25")
+# 750); agent-evidence-verify 0.11.0 to 0.13.0 reported the root's result and algorithm only,
+# and 0.14.0 reads both, so no member is behind. The case below requires the stage to read
+# exactly these as disagreements, so a release that stops agreeing makes the case fail until
+# the member is named here again; an empty list reads M of M with FULL-RELEASE.
+AUDIT_RECORD_BEHIND: tuple[str, ...] = ()
 
 
 def case_the_audit_record_corpus_reads_m_of_m(work: Path) -> None:
