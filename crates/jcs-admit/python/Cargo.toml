@@ -25,7 +25,7 @@ crate-type = ["cdylib"]
 # Both pins are exact. The wheel binds one published, checksummed release of each crate,
 # and its tests read that same release's own corpus out of the Cargo registry, so the
 # bytes under test and the bytes bound cannot drift apart.
-jcs-admit = { version = "=0.1.3", features = ["serde"] }
+jcs-admit = { version = "=0.1.5", features = ["serde"] }
 dsse = { version = "=0.1.7", default-features = false, features = ["ed25519"] }
 # One abi3 wheel per platform serves CPython 3.10 and every later release.
 pyo3 = { version = "=0.30.1", features = ["abi3-py310"] }
