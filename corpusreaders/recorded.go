@@ -6,13 +6,14 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/probityai/agent-evidence-vectors/internal/treecopy"
 )
 
 func init() { register(recordedSets{}) }
@@ -236,44 +237,16 @@ func recordedParse(data []byte) (map[string]string, map[string]bool) {
 	return listed, codes
 }
 
-func recordedPresent(dir string) (map[string]bool, bool, error) {
-	present := map[string]bool{}
-	linked := false
-	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error { // #nosec G703 -- the directory the caller named for judging
-		if err != nil {
-			return err
-		}
-		if d.Type()&fs.ModeSymlink != 0 {
-			linked = true
-			return nil
-		}
-		if d.Type().IsRegular() {
-			rel, err := filepath.Rel(dir, path)
-			if err != nil {
-				return err
-			}
-			if rel = filepath.ToSlash(rel); rel != recordedSums {
-				present[rel] = true
-			}
-		}
-		return nil
-	})
-	return present, linked, err
-}
-
-func recordedBindingCodes(dir string, b recordedBinding, listed map[string]string) []string {
+func recordedBindingCodes(files map[string][]byte, b recordedBinding, listed map[string]string) []string {
 	_, proofListed := listed[b.Proof]
 	_, subjectListed := listed[b.Subject]
 	known := b.Type == "opentimestamps-file-digest" || b.Type == "opentimestamps-bitcoin-header"
 	if !known || !proofListed || !subjectListed {
 		return []string{"binding-malformed"}
 	}
-	proof, err := readIn(dir, b.Proof)
-	if err != nil {
-		return []string{"binding-malformed"}
-	}
-	subject, err := readIn(dir, b.Subject)
-	if err != nil {
+	proof, proofHeld := files[b.Proof]
+	subject, subjectHeld := files[b.Subject]
+	if !proofHeld || !subjectHeld {
 		return []string{"binding-malformed"}
 	}
 	head := len(recordedOTSMagic)
@@ -290,14 +263,13 @@ func recordedBindingCodes(dir string, b recordedBinding, listed map[string]strin
 	return nil
 }
 
-// recordedCheck returns every code a set draws, sorted; none means verified.
-func recordedCheck(dir string, pin *string, bindings []recordedBinding) ([]string, error) {
-	data, err := readIn(dir, recordedSums)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return []string{"sums-missing"}, nil
-		}
-		return nil, err
+// recordedCheck returns every code a set draws, sorted; none means verified. It judges
+// files, the one snapshot of the set that recordedTreeID was cut from, and reads nothing
+// by name, so the bytes the codes are judged on are the bytes the identifier names.
+func recordedCheck(files map[string][]byte, pin *string, bindings []recordedBinding) []string {
+	data, held := files[recordedSums]
+	if !held {
+		return []string{"sums-missing"}
 	}
 	codes := map[string]bool{}
 	if pin != nil && sha(data) != *pin {
@@ -308,61 +280,36 @@ func recordedCheck(dir string, pin *string, bindings []recordedBinding) ([]strin
 		codes[code] = true
 	}
 	if listed != nil {
-		present, linked, err := recordedPresent(dir)
-		if err != nil {
-			return nil, err
-		}
-		if linked {
-			codes["path-unsafe"] = true
-		}
 		for path, digest := range listed {
-			if !present[path] {
+			body, present := files[path]
+			if !present {
 				codes["file-missing"] = true
 				continue
-			}
-			body, err := readIn(dir, path)
-			if err != nil {
-				return nil, err
 			}
 			if sha(body) != digest {
 				codes["digest-mismatch"] = true
 			}
 		}
-		for path := range present {
-			if _, ok := listed[path]; !ok {
+		for path := range files {
+			if _, ok := listed[path]; !ok && path != recordedSums {
 				codes["file-unlisted"] = true
 			}
 		}
 		for _, b := range bindings {
-			for _, code := range recordedBindingCodes(dir, b, listed) {
+			for _, code := range recordedBindingCodes(files, b, listed) {
 				codes[code] = true
 			}
 		}
 	}
-	return sortedKeys(codes), nil
+	return sortedKeys(codes)
 }
 
 // recordedTreeID is "v" and the first sixteen hex characters of the digest over
 // the compact sorted JSON map from each file's path to its SHA-256.
-func recordedTreeID(dir string) (string, error) {
+func recordedTreeID(files map[string][]byte) (string, error) {
 	listing := map[string]any{}
-	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error { // #nosec G703 -- the directory the caller named for judging
-		if err != nil || !d.Type().IsRegular() {
-			return err
-		}
-		rel, err := filepath.Rel(dir, path)
-		if err != nil {
-			return err
-		}
-		body, err := os.ReadFile(path) // #nosec G304,G122 -- a path inside the corpus being judged
-		if err != nil {
-			return err
-		}
-		listing[filepath.ToSlash(rel)] = sha(body)
-		return nil
-	})
-	if err != nil {
-		return "", err
+	for path, body := range files {
+		listing[path] = sha(body)
 	}
 	encoded, err := pythonCompactJSON(listing)
 	if err != nil {
@@ -396,8 +343,13 @@ func (recordedSets) Judge(dir string, manifest []byte) (*Result, error) {
 		result.Findings = append(result.Findings, "corpusDigest does not recompute over the vectors")
 	}
 	result.Findings = append(result.Findings, recordedStrays(dir, entries)...)
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = root.Close() }()
 	for _, e := range entries {
-		m, err := recordedMember(dir, e)
+		m, err := recordedMember(root, dir, e)
 		if err != nil {
 			return nil, err
 		}
@@ -424,21 +376,31 @@ func recordedStrays(dir string, entries []recordedEntry) []string {
 	return found
 }
 
+// recordedAfterIdentifier is a test hook called with the member directory after the
+// identifier is computed and before the codes are judged. It is nil outside tests.
+var recordedAfterIdentifier func(memberDir string)
+
 // recordedMember judges one manifest row against the bytes of its set.
-func recordedMember(dir string, e recordedEntry) (Member, error) {
+// The set is read once, through the corpus root, into one snapshot: a symlink or any
+// other entry that is not a regular file makes the set unreadable, so it is named in a
+// finding and neither followed nor left out of the identifier.
+func recordedMember(root *os.Root, dir string, e recordedEntry) (Member, error) {
 	m := Member{ID: e.ID, Kind: e.Kind}
-	memberDir := filepath.Join(dir, filepath.FromSlash(e.Dir))
-	id, err := recordedTreeID(memberDir)
+	files, err := treecopy.ReadTree(root, e.Dir)
+	id := ""
+	if err == nil {
+		id, err = recordedTreeID(files)
+	}
+	if recordedAfterIdentifier != nil {
+		recordedAfterIdentifier(filepath.Join(dir, filepath.FromSlash(e.Dir)))
+	}
 	switch {
 	case err != nil:
 		m.Findings = append(m.Findings, fmt.Sprintf("%s cannot be read: %v", e.Dir, err))
 	case id != e.ID:
 		m.Findings = append(m.Findings, "identifier does not recompute over the member's bytes")
 	default:
-		codes, err := recordedCheck(memberDir, e.SumsSHA256, e.Bindings)
-		if err != nil {
-			return m, err
-		}
+		codes := recordedCheck(files, e.SumsSHA256, e.Bindings)
 		verdict := "verified"
 		if len(codes) > 0 {
 			verdict = "failed"
