@@ -2,10 +2,10 @@
   "aggregate": {
     "counts": {
       "accept": 1,
-      "reject": 23
+      "reject": 25
     },
-    "line": "CLASSIFICATION_PASS 24 generated cases; 5 adversarial reader controls; 2 manifest-integrity probes; 4 cases forcing a rule; 3 absent-vs-explicit canonical differentials",
-    "total": 24
+    "line": "CLASSIFICATION_PASS 26 generated cases; 5 adversarial reader controls; 2 manifest-integrity probes; 6 cases forcing a rule; 3 absent-vs-explicit canonical differentials",
+    "total": 26
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -17,7 +17,7 @@
     "routine": "corpus_digest in corpora/vectors-agent-registration-classification/digest.py",
     "routine-file": "corpora/vectors-agent-registration-classification/digest.py",
     "serialization": "corpus-routine",
-    "sha256": "81e499ef59b0ad8b82679b59045ad5bc819696630ac53b419303f1f69dbb28af",
+    "sha256": "5ec78225ec526ab3283a8f419cdbf8edfe78d46169dd75a1b19cacb6ba9718bf",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -29,7 +29,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -38,21 +38,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "swapped-in": "6b4fc1b36527aebe74de47e475852ae33ab474e0d70efa2f93dacfad609fb949",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-agent-registration-classification/INDEX.md",
       "serialization": "bytes",
-      "sha256": "c007538d0874deca45684ba2a0831a25693949eacd6790600649dce0257527e4"
+      "sha256": "68393be99a31bcb5b9bc43ea825a5f597562904d2f1669aba5da00b63fafa826"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -61,21 +61,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "swapped-in": "002614ba22ec1ba509b827dcd055e7f4f23a5caf3c7a6be8cfd1b382d56d3dac",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-agent-registration-classification/README.md",
       "serialization": "bytes",
-      "sha256": "48eea517dfba24d38e3a41067a56f523044414941718e3379d264b185cd729e6"
+      "sha256": "068cff2f10e238ed24b9594921a6521f1e22a094ea59c5b19eb1cdeec307513b"
     },
     {
       "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -84,7 +84,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "swapped-in": "6408a9bf49b5b435596b893d8991f03d88ac4d49dbd0986af2b161b3718d5a0d",
         "test": "swap-and-re-pin"
@@ -98,7 +98,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -107,7 +107,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "swapped-in": "471c749849e8601e5dbbfed7792ad284f23f931d44d7826dfd906c7e172d5849",
         "test": "swap-and-re-pin"
@@ -121,7 +121,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -134,14 +134,14 @@
       },
       "path": "corpora/vectors-agent-registration-classification/check_vectors.py",
       "serialization": "bytes",
-      "sha256": "607ae0714476e2699788448c32b34ca14d15551ded2579dc3c7290a275bc6491"
+      "sha256": "65a1644815d04fa138e3c0d5de3692d9bcaa43bcab0af8c0c986b4d23609ab84"
     },
     {
       "consumed": "consumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -161,7 +161,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -170,7 +170,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "swapped-in": "d17905a69512be954e07fd559999cfa66539a13ad0636efe58d54d000290878e",
         "test": "swap-and-re-pin"
@@ -184,7 +184,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -193,14 +193,14 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+          "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
         },
         "swapped-in": "d8fb9a492a90dcc45f4c7cd04afd46399c61b49d2f5c7307071a0a18d2475aa9",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-agent-registration-classification/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "b5f5831c7bbd6e847d9f213884d68de32ea2eb31ca34d1f37ecb8b33c1ac63f3"
+      "sha256": "e7d670e4b321197d29217b4e278e66b7de85c42a54ed7a9bda2a1e862325a651"
     }
   ],
   "boundary": {
@@ -215,7 +215,7 @@
     "root": "corpora/vectors-agent-registration-classification"
   },
   "byte-identity": {
-    "pins": 48,
+    "pins": 52,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -249,7 +249,7 @@
         "corpora/vectors-agent-registration-classification/check_vectors.py"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "ddbd708cfed3c315fd92693ec2698f5623448bdcaa02de624f13645ff23c6748"
+      "sha256": "37e30d5242e38066183992268b24089a2f5c2b132ec83f89f327fc7451acd877"
     },
     "runtime": {
       "name": "cpython",
@@ -270,6 +270,22 @@
     },
     {
       "check": "anonymous-mcp-discovery",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "challenge-binding-case-variant",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "challenge-binding-trailing-nbsp",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -455,7 +471,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "d89cbe6df41bb50174e71519925ce7f33f42af6fdb4e6ddbcb25d230d7edbc9d"
+    "sha256": "ada20e0d436a7d2b8f7195b6acb07ab92b867a2849aee5307613bdf9836df3e3"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -488,10 +504,12 @@
       "agent-id-null",
       "swarm-id-null",
       "parent-marker-absent",
-      "duplicate-consent-scope"
+      "duplicate-consent-scope",
+      "challenge-binding-case-variant",
+      "challenge-binding-trailing-nbsp"
     ],
     "path": "corpora/vectors-agent-registration-classification/MANIFEST.json",
-    "sha256": "9f6d2f5d145c395c1d9b3a5b9000efdf30c89bbf0e26fcda717a13951c98cf91"
+    "sha256": "1b3b5e9bbd4d3fbe07c658edc890e35c8661707f78e082fb3a28302f98f6cb7c"
   },
   "members": [
     {
@@ -805,6 +823,32 @@
         }
       ],
       "id": "duplicate-consent-scope"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-agent-registration-classification/cases/challenge-binding-case-variant/context.json",
+          "sha256": "70febd618cee77ace82dbc78c1b4248d36c868f20fd1cd28c59dfd820d7b8341"
+        },
+        {
+          "path": "corpora/vectors-agent-registration-classification/cases/challenge-binding-case-variant/record.json",
+          "sha256": "2c9d97eedc0ae2186f9448790bd97566b25e4d59d8b017af579f5e52fc5a4fcc"
+        }
+      ],
+      "id": "challenge-binding-case-variant"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-agent-registration-classification/cases/challenge-binding-trailing-nbsp/context.json",
+          "sha256": "70febd618cee77ace82dbc78c1b4248d36c868f20fd1cd28c59dfd820d7b8341"
+        },
+        {
+          "path": "corpora/vectors-agent-registration-classification/cases/challenge-binding-trailing-nbsp/record.json",
+          "sha256": "7e3c93cc0b3d0a9139ec32a866febdeabc3b57c4a4a9ba72e35499caf436d2be"
+        }
+      ],
+      "id": "challenge-binding-trailing-nbsp"
     }
   ],
   "native": {
@@ -823,7 +867,7 @@
       "reference": {
         "path": "release/intake/native/vectors-agent-registration-classification.json",
         "serialization": "bytes",
-        "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+        "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
       }
     },
     {
@@ -832,7 +876,7 @@
       "reference": {
         "path": "release/intake/native/vectors-agent-registration-classification.txt",
         "serialization": "bytes",
-        "sha256": "3cb86ed0d35ac818c95bb9730c8f338a321cfd5068ab0da61a15e7c5606df570"
+        "sha256": "860333c402b6a2a6e9b6160d3225621bb8e6cc4311f10a71142588bfd3e6fab9"
       }
     },
     {
@@ -865,6 +909,22 @@
         "check:anonymous-mcp-discovery"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"reason\":\"not_registration_event\",\"registration_credit\":false}}"
+    },
+    {
+      "check": "challenge-binding-case-variant",
+      "inputs": [
+        "member:challenge-binding-case-variant",
+        "check:challenge-binding-case-variant"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"reason\":\"challenge_binding_mismatch\",\"registration_credit\":false}}"
+    },
+    {
+      "check": "challenge-binding-trailing-nbsp",
+      "inputs": [
+        "member:challenge-binding-trailing-nbsp",
+        "check:challenge-binding-trailing-nbsp"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"reason\":\"challenge_binding_mismatch\",\"registration_credit\":false}}"
     },
     {
       "check": "challenge-expired",
@@ -1042,11 +1102,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+        "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
       },
       {
         "process": "run-2",
-        "sha256": "6ba87c6df12cdd131337d16451355406e74adaa50d28df045396b63346c074e5"
+        "sha256": "4d11727493a91b443559917c00e7b3f76d037ac20852c818ee0c0ea1fa2970a2"
       }
     ],
     "seed": "PYTHONHASHSEED=0",
@@ -1060,7 +1120,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "corpora/vectors-agent-registration-classification/check_vectors.py, at the source listing named here, judges each of the 24 pinned members of synthetic-agent-registration-classification/v1 as its manifest declares"
+      "corpora/vectors-agent-registration-classification/check_vectors.py, at the source listing named here, judges each of the 26 pinned members of synthetic-agent-registration-classification/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -1071,7 +1131,7 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 24,
+    "matched": 26,
     "require": "at-least-one",
     "selected": [
       "valid-new-registration",
@@ -1097,7 +1157,9 @@
       "agent-id-null",
       "swarm-id-null",
       "parent-marker-absent",
-      "duplicate-consent-scope"
+      "duplicate-consent-scope",
+      "challenge-binding-case-variant",
+      "challenge-binding-trailing-nbsp"
     ]
   },
   "specification-readers": [],

@@ -44,3 +44,9 @@ Still open, and not decided by this change:
 1. Whether an absent `parent_agent_id` may mean "top level". This change refuses it, the same rule as an absent `consumed`.
 2. Whether one agent key may register under a new `agent_id` and a new `swarm_id`. The context lists prior IDs only, so the reader cannot see key reuse; answering it needs a context member such as a list of prior registered keys.
 3. Whether the local canonical form should become RFC 8785, and so whether the corpus claims anything about JCS.
+
+### Exact challenge binding (proposed, December 12, 2026)
+
+Proposed by piiiico after the identifier review in #352 (robertwmccarty, kuangmi-bit). The challenge binds one exact string. A record whose `agent_id` is a lookalike of the issued id, with the core and receipt signed for that lookalike, refuses as `challenge_binding_mismatch`. Two cases are added (26 in total): `challenge-binding-case-variant` (upper case) and `challenge-binding-trailing-nbsp` (a trailing U+00A0). `check_vectors.py` confirms each is credited by a reader that casefolds, or strips, both ids before comparing them. This holds under either identifier policy below. Nothing is normalised after a signature is verified.
+
+Not decided by this change: whether an id that differs from an occupied id only by case, whitespace or an invisible character is a new agent. Today the reader compares `prior_registered_agents` exactly and credits it, so the registry's issuance is the only identity policy. Pinning that needs a sentence here first: either ids are registry-issued and opaque, so equivalence is the registry's question (expected: credit), or ids are user-selected and issuance rejects values outside an alphabet (expected: refuse).
