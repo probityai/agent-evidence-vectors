@@ -60,6 +60,7 @@ CASE_READERS = (
     "propagationstep",
     "receiptchainend",
     "refusalreason",
+    "routeshard",
     "signaturecoverage",
     "actormarker",
     "statusreceipt",

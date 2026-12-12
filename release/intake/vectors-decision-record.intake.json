@@ -377,6 +377,7 @@
         "corpusreaders/restartrecords.go",
         "corpusreaders/revocationfence.go",
         "corpusreaders/revocationlist.go",
+        "corpusreaders/routeshard.go",
         "corpusreaders/rsadigestinfo.go",
         "corpusreaders/rulecorpus.go",
         "corpusreaders/runmetrics.go",
@@ -402,7 +403,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "557afaf3dce29da4cb336e8f1d4fe6a90a980f4f3001e21375f511c3e2c1054f"
+      "sha256": "dbdde0cc3d4d96657cb200b0bf2bf6fcb958b81ee27a5a89f2a63e32c514da5e"
     },
     "runtime": {
       "name": "go",
@@ -534,6 +535,7 @@
       "corpusreaders/restartrecords.go",
       "corpusreaders/revocationfence.go",
       "corpusreaders/revocationlist.go",
+      "corpusreaders/routeshard.go",
       "corpusreaders/rsadigestinfo.go",
       "corpusreaders/rulecorpus.go",
       "corpusreaders/runmetrics.go",
