@@ -350,13 +350,17 @@
         "corpusreaders/x402binding.go",
         "corpusreaders/x402join.go",
         "internal/identifiers/identifiers.go",
+        "internal/treecopy/open_other.go",
+        "internal/treecopy/open_unix.go",
+        "internal/treecopy/regular.go",
+        "internal/treecopy/treecopy.go",
         "observedeffect/ijson.go",
         "observedeffect/rules.go",
         "observedeffect/verify.go",
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "557afaf3dce29da4cb336e8f1d4fe6a90a980f4f3001e21375f511c3e2c1054f"
+      "sha256": "0f40bb6d0ed1ef34a1addf5c5d88529b2789c7600d5b49d7f3f95afceee8a7f5"
     },
     "runtime": {
       "name": "go",
@@ -507,6 +511,10 @@
       "corpusreaders/x402binding.go",
       "corpusreaders/x402join.go",
       "internal/identifiers/identifiers.go",
+      "internal/treecopy/open_other.go",
+      "internal/treecopy/open_unix.go",
+      "internal/treecopy/regular.go",
+      "internal/treecopy/treecopy.go",
       "observedeffect/ijson.go",
       "observedeffect/rules.go",
       "observedeffect/verify.go",
