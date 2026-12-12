@@ -62,5 +62,5 @@ jobs:
           mapfile -t wheels < <(compgen -G "$RUNNER_TEMP/candidate/$WHEEL_GLOB")
           test "${#wheels[@]}" -eq 1
           uv venv "$RUNNER_TEMP/family"
-          uv pip install --python "$RUNNER_TEMP/family" "${wheels[0]}" -r "$RUNNER_TEMP/pins.txt"
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv pip install --python "$RUNNER_TEMP/family" "${wheels[0]}" -r "$RUNNER_TEMP/pins.txt"
           uv pip check --python "$RUNNER_TEMP/family"

@@ -59,6 +59,19 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
 
+      # The harnesses resolve their SDK from a public registry at job time. A restored
+      # cache serves the download when the registry is throttled; run.sh and
+      # run-all.sh retry a fetch that still reaches the registry and gets a 429 or
+      # 5xx (scripts/fetch-retry.sh), and nothing else. The cache holds downloads
+      # only, so the corpus verdicts are the same warm or cold.
+      - name: Restore the dependency cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: interop/mcp-sdks/.cache
+          key: mcp-sdks-${{ matrix.sdk }}-${{ hashFiles(format('interop/mcp-sdks/{0}/**', matrix.sdk), 'interop/mcp-sdks/jcs-admit/**', 'interop/mcp-sdks/run-all.sh') }}
+          restore-keys: |
+            mcp-sdks-${{ matrix.sdk }}-
+
       - name: Run the corpus through the SDK
         working-directory: interop/mcp-sdks
         run: ./run-all.sh "${{ matrix.sdk }}" > table.md
