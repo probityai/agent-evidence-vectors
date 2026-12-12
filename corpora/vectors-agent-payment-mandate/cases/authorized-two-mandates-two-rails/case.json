@@ -4,7 +4,7 @@
     {
       "credential": {
         "consumed_token_ids": [],
-        "mandate_digest": "2badd50e20322e87fdf9aedb73d469f182c8ec9ea7b2a03ed3f8685d6fcdd1cf",
+        "mandate_digest": "d28b3e25e24f1ecab061c6f3a3e1a1d396a8e10be1eab93edd792c6cf369c125",
         "single_use": true,
         "token_id": "tok-0001"
       },
@@ -13,7 +13,7 @@
         "agent_signature": {
           "alg": "ed25519",
           "key_id": "agent-key-1",
-          "value": "d9c68e8a7217dc509bf22259609f65a01a44852c485839d7b8d7be5b865008630096a53c7110f2e36fd63ccb7407d358e4569cb8dc04b71ab0fb47b7396fd807"
+          "value": "046b44f60956d9adcd377927a6085b446a789ddf1c4aa6693fa136fc8d616fab9398b24e84f052a07069af97d67abc337c47f2ad1212b6887247c1694b79d20a"
         },
         "amount_minor": 12500,
         "currency": "USD",
@@ -23,11 +23,11 @@
         "token_id": "tok-0001"
       },
       "mandate": {
-        "digest": "2badd50e20322e87fdf9aedb73d469f182c8ec9ea7b2a03ed3f8685d6fcdd1cf",
+        "digest": "d28b3e25e24f1ecab061c6f3a3e1a1d396a8e10be1eab93edd792c6cf369c125",
         "signature": {
           "alg": "ed25519",
           "key_id": "issuer-key-1",
-          "value": "0746f9f97f037e15915561210aa6bb445ba57bf297ab91cc1aa4a1b4454faae091c4cfc6a7e70c4bf40bed619cb41fa5b2c5019a71596496c4e48a86f14e570f"
+          "value": "280cc9fb0e72c4bb44d59a72ee3c76c939d403ccb36fbca13c58092e8ff44eb614f04b7fbca928ed344bd828010c59e9181a1a05aa9552b75ce830f0275acc08"
         },
         "terms": {
           "agent": {
@@ -41,6 +41,7 @@
           "kind": "cart",
           "max_amount_minor": 12900,
           "merchant": "merchant-a.example",
+          "post_checkout_evidence_required": [],
           "post_checkout_required": [
             "capture",
             "fulfilment"
@@ -63,13 +64,13 @@
         ]
       },
       "receipt": {
-        "execution_digest": "d8e2870e8e2e5775a493cb39fbf4a1525df547cbe85808f321f35388527b019d",
-        "mandate_digest": "2badd50e20322e87fdf9aedb73d469f182c8ec9ea7b2a03ed3f8685d6fcdd1cf",
+        "execution_digest": "b3074287a8ad0eefc4c2ec4774edc27093c2095f9112d73515d1b4f75abc4818",
+        "mandate_digest": "d28b3e25e24f1ecab061c6f3a3e1a1d396a8e10be1eab93edd792c6cf369c125",
         "receipt_id": "rcpt-0001",
         "signature": {
           "alg": "ed25519",
           "key_id": "witness-key-1",
-          "value": "0908d5733ae276698f249dbc776f9361f590abdd15342ca2ae885538974009c2e770ec66a1d562cf11e97508d905d092d3994dd7061723861baf2b453cfe7904"
+          "value": "57a1ffe529af3bcd69c77bcba448c9988903b26443f9f206ac34ea3cdda99735a5be5ea03a2beab11c0254081684167c8dad8cc2666c77846a135bcbb900a501"
         },
         "token_use_seq": 1
       },
@@ -79,7 +80,7 @@
     {
       "credential": {
         "consumed_token_ids": [],
-        "mandate_digest": "32762e4445eec305a5740a72e1c894836700c94b4502f697202844eb1178d8e2",
+        "mandate_digest": "80b21ee48e394b4fed306ab1276438b5e742ec2bb04445890873197ff8434944",
         "single_use": true,
         "token_id": "tok-0002"
       },
@@ -88,7 +89,7 @@
         "agent_signature": {
           "alg": "ed25519",
           "key_id": "agent-key-1",
-          "value": "6f39e09ca34ae5033e94c46bf0bcbc48f3db5e1fce8ac0eab9b89b72f8ed79d052731b8e11c18368d12c4257e782e83631eb6f8a853e34c4cd051741d6a3b30c"
+          "value": "89d9a0531cc5228219d27047eb52a1a77b23250c28d5f995bcd82e868a3a3e6241f445982b176085df1b0a0f969f7f679448e48167d7147e8d84b07cdd1f0b0f"
         },
         "amount_minor": 12500,
         "currency": "USD",
@@ -98,11 +99,11 @@
         "token_id": "tok-0002"
       },
       "mandate": {
-        "digest": "32762e4445eec305a5740a72e1c894836700c94b4502f697202844eb1178d8e2",
+        "digest": "80b21ee48e394b4fed306ab1276438b5e742ec2bb04445890873197ff8434944",
         "signature": {
           "alg": "ed25519",
           "key_id": "issuer-key-1",
-          "value": "80b63245300ba7693d98952e0077c6dde00f002c394ef9c778962c9bcb947076b2c88612226a193f7e5399d2beedd68f8edfd4ee780eee21057621a0eee7d303"
+          "value": "0b977160ec2e40cfe86370c08ad939385e5c5d100dec3e24233debe676b6d51b1d223f0d666b5238d0d6b97f210d444fe1eb70267d1644395589eb0d3612e107"
         },
         "terms": {
           "agent": {
@@ -116,6 +117,7 @@
           "kind": "cart",
           "max_amount_minor": 12900,
           "merchant": "merchant-d.example",
+          "post_checkout_evidence_required": [],
           "post_checkout_required": [
             "capture",
             "fulfilment"
@@ -138,13 +140,13 @@
         ]
       },
       "receipt": {
-        "execution_digest": "681f9db6651859ba3dae39a4ee3bbd5cfc5474f13bb748a795d205108f531e86",
-        "mandate_digest": "32762e4445eec305a5740a72e1c894836700c94b4502f697202844eb1178d8e2",
+        "execution_digest": "490775dd55a9bebf20cbf2a88a2f96841ddbc5551ff8d81f7deeb3488048d79b",
+        "mandate_digest": "80b21ee48e394b4fed306ab1276438b5e742ec2bb04445890873197ff8434944",
         "receipt_id": "rcpt-0002",
         "signature": {
           "alg": "ed25519",
           "key_id": "witness-key-1",
-          "value": "50b5b62ba667404b4d30d56b25a7b41dd713f171eb55e1c1cb8c3b1035f0dcd92135aa62d3922969e23b3bac88d3992db0b2cacd855af58ddd4b4d8e08989e01"
+          "value": "5dd2b4a47d04ab6c08aba5e1dd570ba67b379e7a601a6bbff121958261c36a2519e1eca77673cb05ba1fde1db70b88c8fb0e3e4848bef4f7ac8d4c813ad48805"
         },
         "token_use_seq": 1
       },

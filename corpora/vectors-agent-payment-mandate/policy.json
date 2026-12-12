@@ -19,7 +19,10 @@
       "valid_until": "2026-11-01T00:00:00Z"
     }
   },
-  "note": "The relying party's trust root for this corpus: the issuer keys that may sign a mandate, with the dates each was valid (its key history), and the settlement-witness keys that may sign a receipt. In deployment it comes from the relying party, never from the evidence pack.",
+  "merchant_keys": {
+    "merchant-key-1": "b2491d9502ae28630a2bacb2e0c74510ffcdd328c334ff3e1393e75b2d31e7dc"
+  },
+  "note": "The relying party's trust root for this corpus: the issuer keys that may sign a mandate, with the dates each was valid (its key history), the settlement-witness keys that may sign a receipt, and the merchant keys that may sign a delivery evidence file. In deployment it comes from the relying party, never from the evidence pack.",
   "witness_keys": {
     "witness-key-1": "a09aa5f47a6759802ff955f8dc2d2a14a5c99d23be97f864127ff9383455a4f0"
   }

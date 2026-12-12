@@ -17,10 +17,13 @@
       "what ran": "execution"
     },
     "receipt": {
+      "actions that must carry file evidence": "mandate.terms.post_checkout_evidence_required",
       "actions the mandate requires after checkout": "mandate.terms.post_checkout_required",
       "binding of mandate and execution": "receipt",
       "rails the mandate may be spent on": "mandate.terms.rails",
       "the issuer keys and the dates each was valid": "the relying party's policy",
+      "the merchant keys that may sign a delivery file": "the relying party's policy",
+      "what file shows a post-checkout action": "post_checkout.evidence",
       "what the agent did after checkout": "post_checkout.recorded",
       "when the mandate was signed": "mandate.terms.issued_at",
       "which settlement of the token this is": "receipt.token_use_seq"

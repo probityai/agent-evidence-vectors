@@ -1,0 +1,3 @@
+Delivery note
+Order 0001, one parcel, left with the recipient at the address on the order.
+Signed for by the recipient on 3 November 2026.

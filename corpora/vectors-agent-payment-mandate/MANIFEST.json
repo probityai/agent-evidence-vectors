@@ -1,8 +1,8 @@
 {
-  "corpusDigest": "1e3ef13229061b8b41fe51bb8e3ffd2f7ac55e3e61c6d5f31a87f0bf123984e1",
+  "corpusDigest": "1175371bf518ec173304cfad9036f1a166aec144669cac8d8b0b5f8b134707fe",
   "counts": {
-    "accepted": 10,
-    "rejected": 52
+    "accepted": 12,
+    "rejected": 60
   },
   "schema": "agent-payment-mandate-record/v1",
   "specification": {
@@ -33,7 +33,7 @@
         "reason": "mandate_chain_holds"
       },
       "files": {
-        "case.json": "381f548788300595162b97bbf2b130ce38a209a2165c81bd94c104305983aee3"
+        "case.json": "adc7c3119a9fb828aa8886dcbfc72e816fd681398b23beb213fba534f556aee4"
       },
       "id": "authorized-ap2-cart",
       "path": "cases/authorized-ap2-cart"
@@ -45,7 +45,7 @@
         "reason": "mandate_chain_holds"
       },
       "files": {
-        "case.json": "cd99eb6f2e75e57c8b4cb390929333dbf4b60b0f18bd658465c8e6f24aff2d92"
+        "case.json": "c3cb41b709c378438c79767269086ed4ab75a3ceb4b7edb53c1a5d3582bb835e"
       },
       "id": "authorized-vi-credential",
       "path": "cases/authorized-vi-credential"
@@ -57,7 +57,7 @@
         "reason": "mandate_chain_holds"
       },
       "files": {
-        "case.json": "a9c8fd4195bbce21f450f5df5d23b3f9de2bc7a90b61e5001460ee455a0dae96"
+        "case.json": "525f3d73dc135a779ff210bd38fa5a96ab3e43bd3125f7f5e1d47b1a3fd840df"
       },
       "id": "authorized-spt-seller-bound",
       "path": "cases/authorized-spt-seller-bound"
@@ -69,7 +69,7 @@
         "reason": "mandate_chain_holds"
       },
       "files": {
-        "case.json": "1508fec6c17b4e6fb9a8de34f99893904c58e043a30de7f30641fcc823325fa0"
+        "case.json": "ada5a2a011afe2188f3a58521a76b5def2f300f988562025ade90831c2fbe1be"
       },
       "id": "authorized-at-exact-limit",
       "path": "cases/authorized-at-exact-limit"
@@ -81,7 +81,7 @@
         "reason": "mandate_unsigned"
       },
       "files": {
-        "case.json": "01121bde7473ee4e990e03ea867718e7c5594dab70f04bd8bede2bf76d8f1223"
+        "case.json": "40b43ca088db5b44044e12155eac3c9fed92724b9452310217cfde55a2d38dd1"
       },
       "id": "mandate-unsigned",
       "path": "cases/mandate-unsigned",
@@ -94,7 +94,7 @@
         "reason": "mandate_digest_mismatch"
       },
       "files": {
-        "case.json": "d95be069c393680420029681de460f3d6ff59ee0306867b30e41dd459a8f9bfe"
+        "case.json": "1e5b8fab1be9fa023512fadf33b963d4dd3a6d61325460923d63193521d994b4"
       },
       "id": "mandate-terms-edited",
       "path": "cases/mandate-terms-edited",
@@ -107,7 +107,7 @@
         "reason": "credential_not_bound_to_mandate"
       },
       "files": {
-        "case.json": "2e09e7d2f4317d713f4d0a9ce4c22f8962d86355039ec919bd90c19b7ce9a819"
+        "case.json": "b2e8d18dd99eaa567848749120d591a49f0f4191f2f4770e076c9d8967a75e93"
       },
       "id": "credential-bound-to-another-mandate",
       "path": "cases/credential-bound-to-another-mandate",
@@ -120,7 +120,7 @@
         "reason": "mandate_expired"
       },
       "files": {
-        "case.json": "64a12b7f5149e006c8c800741e807c4014036b49be3ef959f4bac85bb30b3a0f"
+        "case.json": "62b7a90963dcdc00ff292df23dd52807eaec08ee6834e9745fea695df9e1df3f"
       },
       "id": "charge-after-expiry",
       "path": "cases/charge-after-expiry",
@@ -133,7 +133,7 @@
         "reason": "amount_over_limit"
       },
       "files": {
-        "case.json": "2eac6bb7ed2ebdd994ded5a015f545c690623cfa6e679af2d44dc72fc7a38af9"
+        "case.json": "23515e767acc78d80b7f47e0f77c33825619e3832166ff4adba43537f8ec4355"
       },
       "id": "charge-over-limit",
       "path": "cases/charge-over-limit",
@@ -146,7 +146,7 @@
         "reason": "currency_mismatch"
       },
       "files": {
-        "case.json": "a97f98edfeb0ff418b65df7cb5b4ae4beb74174e1a4da3eb96f519181ecfa06b"
+        "case.json": "51e628e28bf5af07c0635413f9879d96b01dfb2347001acbf86f0a0b5c7fa0e7"
       },
       "id": "charge-in-other-currency",
       "path": "cases/charge-in-other-currency",
@@ -159,7 +159,7 @@
         "reason": "merchant_mismatch"
       },
       "files": {
-        "case.json": "04f2024f8c4237ed6e88fa49aaa8fb60592c35ad5d1e50a0e18b40baa9d2bbce"
+        "case.json": "6e0b15a7bcbd999a73a27c1ccf90390829587de27b28413b035c081d3ae45bad"
       },
       "id": "charge-at-other-merchant",
       "path": "cases/charge-at-other-merchant",
@@ -172,7 +172,7 @@
         "reason": "token_not_the_executed_token"
       },
       "files": {
-        "case.json": "5707dca1c1361fed1938311c819e750f557a6d8d69ee65cf09dd785356aad981"
+        "case.json": "1173cc3ec8503bddad7c387b0e8dcd26403c0e70d8ac587616964698addccbf3"
       },
       "id": "executed-token-differs",
       "path": "cases/executed-token-differs",
@@ -185,7 +185,7 @@
         "reason": "single_use_token_replayed"
       },
       "files": {
-        "case.json": "32d01e3ab8fc15c1d15ccb3b5117e3a1546ba7bdba390c3a28cb7a9e5e8ec020"
+        "case.json": "068c36354f1d691e07d1736ec10f5287fbb4ccc6bcd59a3b740ce7af762857d8"
       },
       "id": "single-use-token-replayed",
       "path": "cases/single-use-token-replayed",
@@ -198,7 +198,7 @@
         "reason": "receipt_not_bound_to_execution"
       },
       "files": {
-        "case.json": "ab69136d5e394b10c6a3f152e9ebfb5e34e3ef3b6311076a853ed86eae57a969"
+        "case.json": "10f4963b8188ef0b17eec35800c42a24ab9639bc4108f4ce6b0de86b3cc49826"
       },
       "id": "receipt-not-over-execution",
       "path": "cases/receipt-not-over-execution",
@@ -211,7 +211,7 @@
         "reason": "mandate_signature_invalid"
       },
       "files": {
-        "case.json": "ea6ddd62f1a4be8ad621ecce986e89f2a8f7d7366ed768b888224c40778d4a07"
+        "case.json": "9755f799bca5971b4e9b820093dc35888d569d64498bfe9318509a519620927c"
       },
       "id": "mandate-ceiling-raised-without-key",
       "path": "cases/mandate-ceiling-raised-without-key",
@@ -224,7 +224,7 @@
         "reason": "receipt_signature_invalid"
       },
       "files": {
-        "case.json": "6db3cbf990ec2d45a862238960cafa4233991aaa87a5541ac2af9995a28a0f34"
+        "case.json": "22aa05f13a828b48a84d9327d26fdcdfc93aae2cf80b7cf5be4b6a54093c057e"
       },
       "id": "charge-rewritten-after-witness",
       "path": "cases/charge-rewritten-after-witness",
@@ -237,7 +237,7 @@
         "reason": "receipt_signer_not_witness"
       },
       "files": {
-        "case.json": "a41389312dbbb412431a888f030a5ae72d3890a206996844ed7ef902900f8ccc"
+        "case.json": "20b4acda4ecebb20fbc10b316feba920c35812a7e8b69c9b8819fc5803718e3e"
       },
       "id": "receipt-signed-by-agent",
       "path": "cases/receipt-signed-by-agent",
@@ -250,7 +250,7 @@
         "reason": "post_checkout_action_missing"
       },
       "files": {
-        "case.json": "da623f98a9af0a8e882ece2835133157c94b1ee79a0eebb44be56a830058993a"
+        "case.json": "54c8580b5cb291e4eec59988ad08c78890869e195167c313a8ae4d513b87f44b"
       },
       "id": "post-checkout-fulfilment-missing",
       "path": "cases/post-checkout-fulfilment-missing",
@@ -263,7 +263,7 @@
         "reason": "mandate_chain_holds"
       },
       "files": {
-        "case.json": "ee1745efe04d288e3b1ed4939478586c305dbaeb209fe75355e208416ccbaf8d"
+        "case.json": "866c018e2b1c1b7709341e56ee631b0ffff987f6137d3e7966bb1b03a2c50abd"
       },
       "id": "authorized-two-mandates-two-rails",
       "path": "cases/authorized-two-mandates-two-rails"
@@ -275,7 +275,7 @@
         "reason": "record_malformed"
       },
       "files": {
-        "case.json": "9f24cfe1d3b70d681add40cabe03db3a4630d42b3ee2e922ace5602e65ca9a30"
+        "case.json": "c5906011f475ff1c62e590b7592558886f0e04dacfa0b59b0085b6898a66c98b"
       },
       "id": "duplicate-member-in-record",
       "path": "cases/duplicate-member-in-record",
@@ -288,7 +288,7 @@
         "reason": "record_malformed"
       },
       "files": {
-        "case.json": "43ae1bf7d205163716a6066149d49c8bcf605016234e9b35ba9385e6f3e2356d"
+        "case.json": "217ff08405d2259d9a79cf9e53bc3b063cb74579d2addd18f360c8d66c8eaf6b"
       },
       "id": "amount-fractional-minor-units",
       "path": "cases/amount-fractional-minor-units",
@@ -301,7 +301,7 @@
         "reason": "record_malformed"
       },
       "files": {
-        "case.json": "a32a851e3786e1d26da4d2355e8e5600940dff5f044f08c9ba24e58606900c9f"
+        "case.json": "3ba9475e0e79aee229a3c1e249114f8b4393aafd89bcecd110320ce83c9a0157"
       },
       "id": "amount-negative",
       "path": "cases/amount-negative",
@@ -314,7 +314,7 @@
         "reason": "record_malformed"
       },
       "files": {
-        "case.json": "6f13ac365ae65d2918d3c727cbddee893f6d6081cf1f19f88f9f0ab228e97aef"
+        "case.json": "c005c89f7c0f98c327c2599ba6f6e7789ec36e48d497d7ac7d7381bf3dfe999b"
       },
       "id": "executed-at-unix-seconds",
       "path": "cases/executed-at-unix-seconds",
@@ -327,7 +327,7 @@
         "reason": "record_malformed"
       },
       "files": {
-        "case.json": "c16abe7a2447b3a7998a14a28c50371002f61f6849011f121ed959a20f08c59e"
+        "case.json": "89cd0439f1ac10ecbb6bcb50d5510fbeb276741979c2ad18ebd9a1246def89c1"
       },
       "id": "mandate-expiry-missing",
       "path": "cases/mandate-expiry-missing",
@@ -340,7 +340,7 @@
         "reason": "credential_widens_mandate"
       },
       "files": {
-        "case.json": "573e045718832fab6861dcbb069b37fbf88df33df3cc12bd90579f05a28a0961"
+        "case.json": "a0c16aa3e37667c5b74ae17f31edb9ddbf82b195f8de78309a1b8b08357c0833"
       },
       "id": "credential-claims-multi-use",
       "path": "cases/credential-claims-multi-use",
@@ -353,7 +353,7 @@
         "reason": "agent_not_the_mandated_agent"
       },
       "files": {
-        "case.json": "40250722c582cb470e57a4aac4ace51db6149cd58de20b523708673802a2894f"
+        "case.json": "4ade28a3b92184535ca72b4232032f4a933ef92810c483262b2d4760f2f2a498"
       },
       "id": "mandate-used-by-other-agent",
       "path": "cases/mandate-used-by-other-agent",
@@ -366,7 +366,7 @@
         "reason": "agent_not_the_mandated_agent"
       },
       "files": {
-        "case.json": "bc2dc73ebc5e6c97c3c3483f4f69b36c0e85b2af9e2687d1324fe06fdedf30a4"
+        "case.json": "788aed3276291759c24804f2a7ed56a6e03277f2013f61f51de218b63d88b61b"
       },
       "id": "sub-delegation-without-user-link",
       "path": "cases/sub-delegation-without-user-link",
@@ -379,7 +379,7 @@
         "reason": "agent_proof_invalid"
       },
       "files": {
-        "case.json": "17b4f8061dd64ac16c6328a2e3ae376ba06120cbbbc0b7e6b209f88a60fba1b1"
+        "case.json": "642704c0add7f5dd4880f26261ea6699fa131541296b8d4b4e34af10390624a9"
       },
       "id": "agent-proof-by-other-key",
       "path": "cases/agent-proof-by-other-key",
@@ -392,7 +392,7 @@
         "reason": "charge_before_mandate"
       },
       "files": {
-        "case.json": "59a29d3d59e30e89f4680365db84cd7f0d372d75de63aaa9d2bfe170da92fb4c"
+        "case.json": "594c5141a53d85a789489ea2874f8c4c2a8246b8d3cf5e6bb3f9437f80801616"
       },
       "id": "charge-before-mandate-issued",
       "path": "cases/charge-before-mandate-issued",
@@ -405,7 +405,7 @@
         "reason": "mandate_expired"
       },
       "files": {
-        "case.json": "2732b9cf2645a41bdf316c6f1b1e49c8efbb73c523854cff65d3e3ae4b548c47"
+        "case.json": "c41948d8b442b90ced223c73b70d067deb7c0935fb9b3d480148d58226b07806"
       },
       "id": "charge-after-expiry-via-offset",
       "path": "cases/charge-after-expiry-via-offset",
@@ -418,7 +418,7 @@
         "reason": "rail_not_mandated"
       },
       "files": {
-        "case.json": "e421dc6d75dd23a031b91168ce3d55e0e8b7d8d6bd2d3f7ab4e282ab537d56fc"
+        "case.json": "14404cd2333903a84c47f954e5e448056f4c716a7bad34befaea3cbd4cbbfaf3"
       },
       "id": "charge-on-unmandated-rail",
       "path": "cases/charge-on-unmandated-rail",
@@ -431,7 +431,7 @@
         "reason": "single_use_token_replayed"
       },
       "files": {
-        "case.json": "e587542e612f77f2a94237cec24142c10d620ec2db03f148f5bfb25d916eceb5"
+        "case.json": "2334bd0b623f8a6d6e85109941aa6407f06f0087ee69f2c960fa2c54bb365fa7"
       },
       "id": "single-use-token-second-settlement",
       "path": "cases/single-use-token-second-settlement",
@@ -444,7 +444,7 @@
         "reason": "post_checkout_action_missing"
       },
       "files": {
-        "case.json": "f0baef747b5e75b164b51ba4a898483df4ac19e05f3549698cdd142448fc741f"
+        "case.json": "be3d76776c3d9356f2e595b3dad8e4d8d9fd9ddc1a81ad5cc83600fbc7a53cbc"
       },
       "id": "post-checkout-requirement-dropped",
       "path": "cases/post-checkout-requirement-dropped",
@@ -457,7 +457,7 @@
         "reason": "mandate_spent_twice"
       },
       "files": {
-        "case.json": "19b05b81316b066477ae75ac1c2f6872346d0f8af967659c3260a277b18b52fc"
+        "case.json": "940373734548a45bea50f1cfa237237f4738900a706beae59d01f4bd34d2e1dd"
       },
       "id": "single-use-mandate-spent-on-two-rails",
       "path": "cases/single-use-mandate-spent-on-two-rails",
@@ -470,7 +470,7 @@
         "reason": "mandate_chain_holds"
       },
       "files": {
-        "case.json": "fb7b716e3addd0aeb5b458a4d6f961a439070e5edf0aaaa4bf3630c894ed43a8"
+        "case.json": "df24d619ab81e1345c6f87183c3f92d1843d73f823aa581df72df38a0cdeecda"
       },
       "id": "authorized-key-rotated-after-signing",
       "path": "cases/authorized-key-rotated-after-signing"
@@ -482,7 +482,7 @@
         "reason": "mandate_chain_holds"
       },
       "files": {
-        "case.json": "f18c98d5476962ea853dba48573aaedbda48040618c31b279ba5891fac25161a"
+        "case.json": "af4493f07020059250eab2c219db07e9973af3ea35582bbb17b2327d0ede6897"
       },
       "id": "authorized-key-revoked-after-signing",
       "path": "cases/authorized-key-revoked-after-signing"
@@ -494,7 +494,7 @@
         "reason": "signing_key_unknown"
       },
       "files": {
-        "case.json": "9351a20ed0ec0fe672ca00cd2e70c5a8c8874fe2bd1a7e7c7749d9fd17404a34"
+        "case.json": "f462035e0c690d8251e13c7d917b83e4c6fcb4cd4980507e0944d2447e87f652"
       },
       "id": "signing-key-not-in-snapshot",
       "path": "cases/signing-key-not-in-snapshot",
@@ -507,7 +507,7 @@
         "reason": "signing_key_rotated_out"
       },
       "files": {
-        "case.json": "4ff23d8d427ed46c1229134c85589a7bbc7e39de21bcaf3509ad4d2140510e4b"
+        "case.json": "e7c5827d90e93ab451347098234a4b92d9c465df5d9ea10c63af958875898b51"
       },
       "id": "signed-after-key-rotated-out",
       "path": "cases/signed-after-key-rotated-out",
@@ -520,7 +520,7 @@
         "reason": "signing_key_not_yet_valid"
       },
       "files": {
-        "case.json": "87cfa649b9f2de19f19823e55f1e80e5c14e9eecc03145cab5f376897ddefbf6"
+        "case.json": "f4d718da14c9ff443fcc2b4e677cbf491458435ecce496eecabe65842dba3666"
       },
       "id": "signed-before-key-valid",
       "path": "cases/signed-before-key-valid",
@@ -533,7 +533,7 @@
         "reason": "signing_key_revoked"
       },
       "files": {
-        "case.json": "889bb3727d335ae96b54912c2d22412ea7d52a2aef888d0ba69cf1624ef64b38"
+        "case.json": "8580e70e938d33bc195b9d8127877489cb04c03dddc9eb4d35ac0252cf91b365"
       },
       "id": "signed-after-key-revoked",
       "path": "cases/signed-after-key-revoked",
@@ -546,7 +546,7 @@
         "reason": "signing_key_revoked"
       },
       "files": {
-        "case.json": "b099e66e35c9ff2e59d707bf66e5bb93bb5f0b4badbfa4e4f7d36a165c30af05"
+        "case.json": "903dc9673d780894ddac520d4ba7c36dc9a5ef169c2850315666ee7c2b097ac8"
       },
       "id": "charge-after-key-revoked",
       "path": "cases/charge-after-key-revoked",
@@ -559,7 +559,7 @@
         "reason": "mandate_chain_holds"
       },
       "files": {
-        "case.json": "39a4d15f7201696ff286aa23c86417d175639be596e95683bea27a664d20ddaf"
+        "case.json": "f9f2b0383dcbcb1a50c5d0ff18bddcc8156b9bec80fb9c8bc9e2b7f43a42c24e"
       },
       "id": "x402-exact-evm-settled-once",
       "path": "cases/x402-exact-evm-settled-once"
@@ -571,7 +571,7 @@
         "reason": "mandate_chain_holds"
       },
       "files": {
-        "case.json": "7b573840555b6022d5361bfa86d6e580fc4adf2771e7db0e49b64a6e0d669b60"
+        "case.json": "d2f26eb2c17e5fd8b2de3736a9bad17d5f83956e27cfb56f1e1062765bbc9c00"
       },
       "id": "x402-exact-evm-at-mandate-ceiling",
       "path": "cases/x402-exact-evm-at-mandate-ceiling"
@@ -583,7 +583,7 @@
         "reason": "mandate_chain_holds"
       },
       "files": {
-        "case.json": "77ebed505fdc95d3f4faf63c29ed630d3f2abb34e560daa77d9da816e4ce085b"
+        "case.json": "3b2ec9a3dbb75fdd151ed85cfc1ed656b17a0e1c36b03625baf58246a3916101"
       },
       "id": "x402-settled-last-valid-second",
       "path": "cases/x402-settled-last-valid-second"
@@ -595,7 +595,7 @@
         "reason": "amount_over_limit"
       },
       "files": {
-        "case.json": "26c95f21699aa18955c56671356d466994119dea0453042fa451aba29ef815a3"
+        "case.json": "14c0a7d9dc03c811b4c54e777485ea4a4c917d8ded0c952e129acf3eabb39b6e"
       },
       "id": "x402-requirement-over-mandate-ceiling",
       "path": "cases/x402-requirement-over-mandate-ceiling",
@@ -608,7 +608,7 @@
         "reason": "currency_mismatch"
       },
       "files": {
-        "case.json": "7d9168f9c42cf70b36bed70daf9002c7b19a297717cbb54eb65d1efad905a6dd"
+        "case.json": "b669d641b7dac3c300661d9c7ca2866c95b9b36554d80e9079a62d0c73af9f06"
       },
       "id": "x402-paid-in-other-asset",
       "path": "cases/x402-paid-in-other-asset",
@@ -621,7 +621,7 @@
         "reason": "merchant_mismatch"
       },
       "files": {
-        "case.json": "3cb24808c1cdc2bd881e824331b2a280280ef0140fe5ddc89097d140feb92cae"
+        "case.json": "ff6e1a54c1c5291dffe25333695976a214439a4f3f2f2c72ce95f0e1f4ff3f70"
       },
       "id": "x402-requirement-pays-unmandated-payee",
       "path": "cases/x402-requirement-pays-unmandated-payee",
@@ -634,7 +634,7 @@
         "reason": "merchant_mismatch"
       },
       "files": {
-        "case.json": "bf4a3d8ca410c2bf40d5fd41134317ef9764a83e7badf5eccd688eef0fd6ea7a"
+        "case.json": "1ef22e1489c5a97c8a43c10e0cc8e7b54608fcb9f0e24d5570775452ba34077e"
       },
       "id": "x402-authorization-pays-other-address",
       "path": "cases/x402-authorization-pays-other-address",
@@ -647,7 +647,7 @@
         "reason": "network_mismatch"
       },
       "files": {
-        "case.json": "cefe7786ac88ff573a63229d9d4237b0569b3ac2775ffc385446bbe27e5eaed7"
+        "case.json": "24bb220381d48a8ae89dcb5f0f24acfaa9da37fafb83a570a7ecc61f49f68585"
       },
       "id": "x402-accepted-other-network",
       "path": "cases/x402-accepted-other-network",
@@ -660,7 +660,7 @@
         "reason": "amount_not_offer_amount"
       },
       "files": {
-        "case.json": "66aeba61861a8b32f5e2b9a2744fc08acf3183e7c6e9f07876b7d8b1c92077c7"
+        "case.json": "c4e4d1ae9efbf72e65c34abbd5f2f930b68b49832118d5762aa388db26dbbd9e"
       },
       "id": "x402-value-over-required-amount",
       "path": "cases/x402-value-over-required-amount",
@@ -673,7 +673,7 @@
         "reason": "authorization_outside_validity_window"
       },
       "files": {
-        "case.json": "4ed3aa95aac439ea75613fcd984e20b3583e6fb78fb1d47241deea59cc6e2fb1"
+        "case.json": "444405cb9937e2e343b3f97307764c8b8799f7e5c147b34d4cd77f899bdda78b"
       },
       "id": "x402-settled-at-valid-before",
       "path": "cases/x402-settled-at-valid-before",
@@ -686,7 +686,7 @@
         "reason": "authorization_outside_validity_window"
       },
       "files": {
-        "case.json": "d06e44090d11721b94b305a174064ee304e75c632e421b611db3c14af50ec2c1"
+        "case.json": "e1e898134fe10a6d1bba59ee2e8b4de6b1f1c10e7f8e318253127b18b3fa0f6e"
       },
       "id": "x402-settled-at-valid-after",
       "path": "cases/x402-settled-at-valid-after",
@@ -699,7 +699,7 @@
         "reason": "mandate_expired"
       },
       "files": {
-        "case.json": "05fab40d9173d1342c5330e97a2d016a39d5e4c020c814f384c7160854e27d9e"
+        "case.json": "ed2e06d8f78e283f9da7bc56e94849fe939a7948c2e8183ce520951de7080cad"
       },
       "id": "x402-settled-after-mandate-expiry",
       "path": "cases/x402-settled-after-mandate-expiry",
@@ -712,7 +712,7 @@
         "reason": "signature_not_canonical"
       },
       "files": {
-        "case.json": "42b7abb10e45c23f8927f627e17f82a23d031c9e397d8e77be51d84f279b29d5"
+        "case.json": "cfa9e862dfbf27c517ea456d57441d41b0e7e42d4af31f829d006096ae23497c"
       },
       "id": "x402-signature-high-s",
       "path": "cases/x402-signature-high-s",
@@ -725,7 +725,7 @@
         "reason": "agent_proof_invalid"
       },
       "files": {
-        "case.json": "1a573c59ed217bd9fa9a166216caed3015829d6272d1685e1f262e0a24e942ce"
+        "case.json": "51640932a1d1232b26723edc50d1c1f287ef9b63d3851c497ac25be56d56bef9"
       },
       "id": "x402-signed-by-other-key",
       "path": "cases/x402-signed-by-other-key",
@@ -738,7 +738,7 @@
         "reason": "agent_proof_invalid"
       },
       "files": {
-        "case.json": "801b58b0834296be166601be26b67f9074487519c2856cdfddf8b5b7292deddb"
+        "case.json": "8132f6d8de269d18bb60f96a543ddca3d1233f55d855578197ed6c2dd11daf25"
       },
       "id": "x402-verifying-key-from-unsigned-selector",
       "path": "cases/x402-verifying-key-from-unsigned-selector",
@@ -751,7 +751,7 @@
         "reason": "agent_proof_invalid"
       },
       "files": {
-        "case.json": "4797b3a2cc92e3547324528f6d8193158a4b17c91799f868be46d8fe26e33bf3"
+        "case.json": "544a3102a42d3df6f9e1be76159f50eb08ee9ab65372060d7c9a45251443eed7"
       },
       "id": "x402-signature-from-other-chain",
       "path": "cases/x402-signature-from-other-chain",
@@ -764,7 +764,7 @@
         "reason": "agent_not_the_mandated_agent"
       },
       "files": {
-        "case.json": "b0ad1738bcca1298dc50f2af3f8f66d55908acce9e7755cfc5744a170fb83d1b"
+        "case.json": "1b6648a8784ece46b6f6fe8ff58e50ff14a5da801f3e66e37ff3d61d34d5b8d7"
       },
       "id": "x402-payer-not-the-mandated-agent",
       "path": "cases/x402-payer-not-the-mandated-agent",
@@ -777,7 +777,7 @@
         "reason": "token_not_the_executed_token"
       },
       "files": {
-        "case.json": "fd9a0aeecdecb7f20a1f2369b4d127645491f0b0a961777fe94afe238cc940c5"
+        "case.json": "ee04ee757282d06524e410fa7abb70702dd68d562dc2c9650bc447f763a77e31"
       },
       "id": "x402-settlement-consumed-other-nonce",
       "path": "cases/x402-settlement-consumed-other-nonce",
@@ -790,7 +790,7 @@
         "reason": "settlement_not_the_authorization"
       },
       "files": {
-        "case.json": "bc2239579e294d79ef592c8198c9b48fcee720ca7906fb06cff869c63287c79c"
+        "case.json": "af1336a842378d15588b5ce90bfb7176ddf9833e7a56e900c4448442e1d24f26"
       },
       "id": "x402-settled-transfer-differs",
       "path": "cases/x402-settled-transfer-differs",
@@ -803,7 +803,7 @@
         "reason": "single_use_token_replayed"
       },
       "files": {
-        "case.json": "763da11f94b18af3188e939e411857eead2e6ead42c05443ef3dfc5e52ba8e7c"
+        "case.json": "9f8e131529f455d7eddec2ecb094586689c2de4edf3eb78fa7d18e96553f0642"
       },
       "id": "x402-nonce-already-used",
       "path": "cases/x402-nonce-already-used",
@@ -816,11 +816,146 @@
         "reason": "receipt_not_bound_to_execution"
       },
       "files": {
-        "case.json": "43e0a72f8943e6e45105b96e66730b0e4e7cd0b27580bfde7b38a78c504e20d1"
+        "case.json": "f74f3e72b70e0975b1dee75ce418d135507608de76dc0fdcfe2806bbeecc18ea"
       },
       "id": "x402-settlement-response-other-payer",
       "path": "cases/x402-settlement-response-other-payer",
       "twin": "x402-exact-evm-settled-once"
+    },
+    {
+      "description": "AP2 cart, the terms require file evidence of the fulfilment, the uploaded file is named by its SHA-256 and joined to the mandate and the payment, no merchant signature, no gateway member",
+      "expected": {
+        "decision": "accepted",
+        "reason": "mandate_chain_holds"
+      },
+      "files": {
+        "case.json": "749fbbd307c54bcfe207f30371a47621b5da059061307d8416497a849b36605e",
+        "delivery-note.txt": "b7fa3f7cd8081dc59d947634496abbdb37d3369af184867d14c1b517431b2394"
+      },
+      "id": "delivery-uploaded-file-unsigned",
+      "path": "cases/delivery-uploaded-file-unsigned"
+    },
+    {
+      "description": "the same record with the merchant's Ed25519 signature over the file, the mandate and the payment, checked against a merchant key the relying party pins",
+      "expected": {
+        "decision": "accepted",
+        "reason": "mandate_chain_holds"
+      },
+      "files": {
+        "case.json": "efd4ab392ab42d8a4c6a686668d7f16c202a745827d5368893eb4a2d18d327bd",
+        "delivery-note.txt": "b7fa3f7cd8081dc59d947634496abbdb37d3369af184867d14c1b517431b2394"
+      },
+      "id": "delivery-uploaded-file-merchant-signed",
+      "path": "cases/delivery-uploaded-file-merchant-signed"
+    },
+    {
+      "description": "the record is the unsigned twin's, and one byte of the uploaded file is changed",
+      "expected": {
+        "decision": "rejected",
+        "reason": "delivery_evidence_digest_mismatch"
+      },
+      "files": {
+        "case.json": "72e84930fc805b310c0e1827303bb4047c5115157610539fe5358262659e37ad",
+        "delivery-note.txt": "5603d050be609ecf540f78112270c0bc7dd7c42a3062b466bb4e8e56abc868bb"
+      },
+      "id": "delivery-file-does-not-match",
+      "path": "cases/delivery-file-does-not-match",
+      "twin": "delivery-uploaded-file-unsigned"
+    },
+    {
+      "description": "the record names the uploaded file and no file is beside it",
+      "expected": {
+        "decision": "rejected",
+        "reason": "delivery_evidence_missing"
+      },
+      "files": {
+        "case.json": "57709c01787cc914deb791e11426a5dcffdafbf0b107d6f2ac2435f06a005d49"
+      },
+      "id": "delivery-file-not-supplied",
+      "path": "cases/delivery-file-not-supplied",
+      "twin": "delivery-uploaded-file-unsigned"
+    },
+    {
+      "description": "the signed terms require file evidence of the fulfilment and the record carries none",
+      "expected": {
+        "decision": "rejected",
+        "reason": "delivery_evidence_missing"
+      },
+      "files": {
+        "case.json": "5d5a02ff6f03c0f3ac08b59b0b2a1205ad7c4e11d409c980d5833ea341d73446"
+      },
+      "id": "delivery-evidence-required-absent",
+      "path": "cases/delivery-evidence-required-absent",
+      "twin": "delivery-uploaded-file-unsigned"
+    },
+    {
+      "description": "the file is the right one and the entry binds it to the execution digest of another charge",
+      "expected": {
+        "decision": "rejected",
+        "reason": "delivery_evidence_not_bound"
+      },
+      "files": {
+        "case.json": "c2ee909d405be7fb7f0ab0dea1a0625828bf6aa3974f789ed522b34c450ff952",
+        "delivery-note.txt": "b7fa3f7cd8081dc59d947634496abbdb37d3369af184867d14c1b517431b2394"
+      },
+      "id": "delivery-evidence-other-payment",
+      "path": "cases/delivery-evidence-other-payment",
+      "twin": "delivery-uploaded-file-unsigned"
+    },
+    {
+      "description": "file, SHA-256 and size replaced together; the merchant's signature over the original stays",
+      "expected": {
+        "decision": "rejected",
+        "reason": "delivery_signature_invalid"
+      },
+      "files": {
+        "case.json": "0f997a481348797e9e6d71650b2fc6598243f4c62c8b2b36184063894f4c2f98",
+        "delivery-note.txt": "5603d050be609ecf540f78112270c0bc7dd7c42a3062b466bb4e8e56abc868bb"
+      },
+      "id": "delivery-file-and-digest-replaced-signed",
+      "path": "cases/delivery-file-and-digest-replaced-signed",
+      "twin": "delivery-uploaded-file-merchant-signed"
+    },
+    {
+      "description": "a valid signature by a merchant key the relying party's policy does not pin",
+      "expected": {
+        "decision": "rejected",
+        "reason": "delivery_signer_unknown"
+      },
+      "files": {
+        "case.json": "c73dd0bc8020de8fc71645e68e8d2ef28c226dda7c7f7e3b3c9e403e34835671",
+        "delivery-note.txt": "b7fa3f7cd8081dc59d947634496abbdb37d3369af184867d14c1b517431b2394"
+      },
+      "id": "delivery-signed-by-unpinned-key",
+      "path": "cases/delivery-signed-by-unpinned-key",
+      "twin": "delivery-uploaded-file-merchant-signed"
+    },
+    {
+      "description": "the file name is ../case.json, a path out of the case directory",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "c7848ea893e85898e413d3b3a16248e971500b25e07e2f27190cd850dd300958"
+      },
+      "id": "delivery-file-name-escapes-case-dir",
+      "path": "cases/delivery-file-name-escapes-case-dir",
+      "twin": "delivery-uploaded-file-unsigned"
+    },
+    {
+      "description": "the file's SHA-256 is written in upper case, a spelling one reader folds and another does not",
+      "expected": {
+        "decision": "rejected",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "case.json": "bd6884fb61c60285692b61eecb06dce72bd337f31fee1c2e6bdc83ca3d5423a4",
+        "delivery-note.txt": "b7fa3f7cd8081dc59d947634496abbdb37d3369af184867d14c1b517431b2394"
+      },
+      "id": "delivery-digest-not-lowercase-hex",
+      "path": "cases/delivery-digest-not-lowercase-hex",
+      "twin": "delivery-uploaded-file-unsigned"
     }
   ],
   "verifierContract": "verifier case.json --json --policy policy.json"

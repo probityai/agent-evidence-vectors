@@ -14,9 +14,20 @@ signed under a key that was unknown, not yet valid, rotated out or revoked, a si
 mandate settled more than once, and an evidence pack whose post-checkout actions are not all
 recorded.
 
+A post-checkout action may be shown by an uploaded file. ``post_checkout.evidence`` lists, for an
+action, the file's name, its SHA-256 and its size, the mandate digest and the execution digest the
+file is joined to, and optionally a merchant's Ed25519 signature over those three. The file sits
+beside ``case.json``. The reader reads it once, never through a link, and refuses a file that is
+absent, a file whose length or SHA-256 is not the one the record names, an entry joined to another
+mandate or another payment, and a signature from a key the relying party's policy does not pin or
+that does not verify. Without a merchant signature nobody vouches for the file: a holder who
+replaces the file and its digest together cannot be told from the honest record. Accepted claims
+that the chain holds and that every file supplied is the file the record names; it does not claim
+that anything was delivered.
+
 Every limit a holder could loosen lives in the signed terms: whether the mandate is single-use,
 which rails it may be spent on, when it was issued and when it expires, which agent may use it,
-and which post-checkout actions must be recorded. Unsigned parts of the record may add to them
+and which post-checkout actions must be recorded, and which must carry file evidence. Unsigned parts of the record may add to them
 and never relax them. The signing time is the signed ``issued_at``. A revoked key's holder can
 sign any ``issued_at``, so a revoked key is also judged at the charge the settlement witness
 signed: a mandate charged at or after the revocation is refused.
@@ -56,8 +67,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shlex
+import stat
 import subprocess
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -75,16 +88,26 @@ ACCEPT_REASON = "mandate_chain_holds"
 MALFORMED = "record_malformed"
 X402_SCHEME = "x402-exact-evm-eip3009"
 X402_RAIL = "x402"
-HEX64 = re.compile(r"^[0-9a-f]{64}$")
-HEX128 = re.compile(r"^[0-9a-f]{128}$")
-RFC3339 = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$")
-_ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}$")
-_NONCE = re.compile(r"^0x[0-9a-fA-F]{64}$")
-_SIGNATURE = re.compile(r"^0x[0-9a-fA-F]{130}$")
-_DECIMAL = re.compile(r"^(0|[1-9][0-9]*)$")
+# Every pattern ends at the end of the text (\Z, never $, which also matches before a final newline)
+# and spells its digits [0-9] (\d also matches digits of other scripts): the Go reader's patterns
+# are exactly these, and a value one reader folds and the other refuses is a split decision.
+HEX64 = re.compile(r"^[0-9a-f]{64}\Z")
+HEX128 = re.compile(r"^[0-9a-f]{128}\Z")
+RFC3339 = re.compile(
+    r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})\Z"
+)
+_ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}\Z")
+_NONCE = re.compile(r"^0x[0-9a-fA-F]{64}\Z")
+_SIGNATURE = re.compile(r"^0x[0-9a-fA-F]{130}\Z")
+_DECIMAL = re.compile(r"^(0|[1-9][0-9]*)\Z")
+# A file name beside case.json: one path segment, lower case, no leading dot, at most 100 characters.
+EVIDENCE_NAME = re.compile(r"^[a-z0-9][a-z0-9._-]{0,99}\Z")
+CASE_FILE = "case.json"
+MAX_FILE_SIZE = 2**53 - 1
 MANDATE_DOMAIN = b"agent-payment-mandate/v1:mandate:"
 RECEIPT_DOMAIN = b"agent-payment-mandate/v1:receipt:"
 AGENT_DOMAIN = b"agent-payment-mandate/v1:agent:"
+DELIVERY_DOMAIN = b"agent-payment-mandate/v1 delivery evidence\n"
 _HERE = Path(__file__).resolve().parent
 ROOT = (
     _HERE / "corpora" / "vectors-agent-payment-mandate"
@@ -199,6 +222,7 @@ def _signed_limits_ok(terms: Any) -> bool:
         and bool(terms.get("rails"))
         and isinstance(terms.get("single_use"), bool)
         and _str_list(terms.get("post_checkout_required"))
+        and _str_list(terms.get("post_checkout_evidence_required"))
     )
 
 
@@ -226,10 +250,74 @@ def _x402_shape_ok(r: Record) -> bool:
     )
 
 
+def _only_members(value: Any, required: set[str], optional: frozenset[str] = frozenset()) -> bool:
+    """An object with every required member, no member beyond the optional ones."""
+    return isinstance(value, dict) and required <= set(value) <= required | optional
+
+
+def _hex(value: Any, pattern: re.Pattern[str]) -> bool:
+    return isinstance(value, str) and pattern.match(value) is not None
+
+
+def _evidence_file_ok(file: Any) -> bool:
+    if not _only_members(file, {"name", "sha256", "size", "media_type"}):
+        return False
+    size, name = _whole(file["size"]), file["name"]
+    return (
+        isinstance(name, str)
+        and EVIDENCE_NAME.match(name) is not None
+        and name != CASE_FILE
+        and _hex(file["sha256"], HEX64)
+        and size is not None
+        and 0 < size <= MAX_FILE_SIZE
+        and isinstance(file["media_type"], str)
+    )
+
+
+def _evidence_signature_ok(sig: Any) -> bool:
+    return (
+        _only_members(sig, {"alg", "key_id", "value"})
+        and sig["alg"] == "ed25519"
+        and isinstance(sig["key_id"], str)
+        and _hex(sig["value"], HEX128)
+    )
+
+
+def _evidence_entry_ok(entry: Any) -> bool:
+    return (
+        _only_members(entry, {"action", "file", "binds"}, frozenset({"merchant_signature"}))
+        and isinstance(entry["action"], str)
+        and _evidence_file_ok(entry["file"])
+        and _only_members(entry["binds"], {"mandate_digest", "execution_digest"})
+        and _hex(entry["binds"]["mandate_digest"], HEX64)
+        and _hex(entry["binds"]["execution_digest"], HEX64)
+        and ("merchant_signature" not in entry or _evidence_signature_ok(entry["merchant_signature"]))
+    )
+
+
+def _evidence_shape_ok(r: Record) -> bool:
+    """post_checkout.evidence and evidence_required, when present, each in their one form."""
+    post_checkout = r.get("post_checkout")
+    if not isinstance(post_checkout, dict):
+        return True
+    if "evidence_required" in post_checkout and not _str_list(post_checkout["evidence_required"]):
+        return False
+    if "evidence" not in post_checkout:
+        return True
+    entries, recorded = post_checkout["evidence"], post_checkout.get("recorded")
+    if not isinstance(entries, list) or not all(_evidence_entry_ok(e) for e in entries):
+        return False
+    actions = [e["action"] for e in entries]
+    return len(set(actions)) == len(actions) and (
+        not actions or (_str_list(recorded) and set(actions) <= set(recorded))
+    )
+
+
 def _malformed(r: Record, _policy: Policy) -> bool:
     if not _signed_limits_ok(_get(r, "mandate.terms")):
         return True
-    return not (_x402_shape_ok(r) if _is_x402(r) else _card_shape_ok(r))
+    shape_ok = _x402_shape_ok(r) if _is_x402(r) else _card_shape_ok(r)
+    return not (shape_ok and _evidence_shape_ok(r))
 
 
 # --- the mandate's signature and its key ------------------------------------------------
@@ -584,6 +672,143 @@ def _never(_r: Record, _policy: Policy) -> bool:
     return False
 
 
+# --- the uploaded file a post-checkout action is shown by --------------------------------
+
+# The bytes of each file the record names, by file name; None when the file cannot be read as a
+# regular file beside the case. Read once per record, so every rule below judges the same bytes.
+Files = dict[str, bytes | None]
+DeliveryCheck = Callable[[Record, Policy, Files], bool]
+
+
+def _entries(r: Record) -> list[Record]:
+    """The evidence entries of a record, as far as they are objects."""
+    listed = _get(r, "post_checkout.evidence")
+    return [e for e in listed if isinstance(e, dict)] if isinstance(listed, list) else []
+
+
+def _required_evidence(r: Record) -> set[str]:
+    """Actions that must carry a file: the signed terms' list plus any the record adds; never fewer."""
+    signed = _get(r, "mandate.terms.post_checkout_evidence_required")
+    added = _get(r, "post_checkout.evidence_required")
+    return set(signed if isinstance(signed, list) else []) | set(
+        added if isinstance(added, list) else []
+    )
+
+
+def _file_name(entry: Record) -> str:
+    name = _get(entry, "file.name")
+    return name if isinstance(name, str) else ""
+
+
+def _read_regular_file(case_dir: Path | None, name: str, limit: int) -> bytes | None:
+    """At most ``limit`` bytes of a regular file of the case directory, else None.
+
+    The name is held to the grammar here, whatever the shape rule did, so no name leaves the
+    directory. A link is never followed: the file is checked by lstat, opened without following
+    one, and checked again on the open descriptor against the first look. One read supplies the
+    length and the hash, so a file replaced after it is read changes nothing.
+    """
+    if case_dir is None or EVIDENCE_NAME.match(name) is None or name == CASE_FILE:
+        return None
+    path = case_dir / name
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    try:
+        before = os.lstat(path)
+        if not stat.S_ISREG(before.st_mode):
+            return None
+        descriptor = os.open(path, flags)
+    except OSError:
+        return None
+    try:
+        opened = os.fstat(descriptor)
+        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
+            return None
+        chunks: list[bytes] = []
+        remaining = limit
+        while remaining > 0:
+            chunk = os.read(descriptor, min(remaining, 1 << 20))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        return b"".join(chunks)
+    except OSError:
+        return None
+    finally:
+        os.close(descriptor)
+
+
+def _read_files(r: Record, case_dir: Path | None) -> Files:
+    """Every file the record's evidence names, each read once and no further than its size + 1."""
+    files: Files = {}
+    for entry in _entries(r):
+        size = _whole(_get(entry, "file.size"))
+        limit = size + 1 if size is not None and 0 < size <= MAX_FILE_SIZE else 0
+        name = _file_name(entry)
+        files.setdefault(name, _read_regular_file(case_dir, name, limit))
+    return files
+
+
+def _delivery_missing(r: Record, _policy: Policy, files: Files) -> bool:
+    entries = _entries(r)
+    shown = {e.get("action") for e in entries}
+    if not _required_evidence(r) <= shown:
+        return True
+    return any(files.get(_file_name(e)) is None for e in entries)
+
+
+def _delivery_not_bound(r: Record, _policy: Policy, _files: Files) -> bool:
+    return any(
+        _get(e, "binds.mandate_digest") != _get(r, "mandate.digest")
+        or _get(e, "binds.execution_digest") != _get(r, "receipt.execution_digest")
+        for e in _entries(r)
+    )
+
+
+def _delivery_digest_mismatch(r: Record, _policy: Policy, files: Files) -> bool:
+    for entry in _entries(r):
+        data = files.get(_file_name(entry))
+        size = _whole(_get(entry, "file.size"))
+        if data is None or size is None or len(data) != size:
+            return True
+        if _sha(data) != _get(entry, "file.sha256"):
+            return True
+    return False
+
+
+def _delivery_signer_unknown(r: Record, policy: Policy, _files: Files) -> bool:
+    keys = policy.get("merchant_keys")
+    return any(
+        "merchant_signature" in e
+        and not (isinstance(keys, dict) and _get(e, "merchant_signature.key_id") in keys)
+        for e in _entries(r)
+    )
+
+
+def delivery_message(mandate_digest: str, execution_digest: str, file_sha256: str) -> bytes:
+    """What a merchant signs: this file, joined to this mandate and this payment."""
+    return DELIVERY_DOMAIN + f"{mandate_digest}:{execution_digest}:{file_sha256}".encode(
+        "ascii", "replace"
+    )
+
+
+def _delivery_signature_invalid(r: Record, policy: Policy, _files: Files) -> bool:
+    keys = policy.get("merchant_keys")
+    for entry in _entries(r):
+        if "merchant_signature" not in entry:
+            continue
+        sig = entry["merchant_signature"]
+        message = delivery_message(
+            str(_get(entry, "binds.mandate_digest")),
+            str(_get(entry, "binds.execution_digest")),
+            str(_get(entry, "file.sha256")),
+        )
+        key = keys.get(sig.get("key_id")) if isinstance(keys, dict) and isinstance(sig, dict) else None
+        if not _verifies(key, sig, message):
+            return True
+    return False
+
+
 # (code, check for the AP2, Verifiable Intent and shared-token records, check for x402)
 PROFILE_CHECKS: tuple[tuple[str, Check, Check], ...] = (
     (MALFORMED, _malformed, _malformed),
@@ -617,8 +842,21 @@ PROFILE_CHECKS: tuple[tuple[str, Check, Check], ...] = (
     ("post_checkout_action_missing", _post_checkout_missing, _post_checkout_missing),
 )
 
+# (code, check) for the rules that read the uploaded files; they follow every rule above, on every scheme
+DELIVERY_CHECKS: tuple[tuple[str, DeliveryCheck], ...] = (
+    ("delivery_evidence_missing", _delivery_missing),
+    ("delivery_evidence_not_bound", _delivery_not_bound),
+    ("delivery_evidence_digest_mismatch", _delivery_digest_mismatch),
+    ("delivery_signer_unknown", _delivery_signer_unknown),
+    ("delivery_signature_invalid", _delivery_signature_invalid),
+)
+
 PACK_RULE = "mandate_spent_twice"
-RULES = (*(code for code, _, _ in PROFILE_CHECKS), PACK_RULE)
+RULES = (
+    *(code for code, _, _ in PROFILE_CHECKS),
+    *(code for code, _ in DELIVERY_CHECKS),
+    PACK_RULE,
+)
 
 
 def _token_of(r: Record) -> str:
@@ -641,7 +879,9 @@ def _spent_twice(records: list[Any]) -> bool:
     return False
 
 
-def _decide_one(record: Any, skip: frozenset[str], trusted: Policy) -> dict[str, str]:
+def _decide_one(
+    record: Any, skip: frozenset[str], trusted: Policy, case_dir: Path | None
+) -> dict[str, str]:
     if not isinstance(record, dict):
         return {"decision": REJECTED, "reason": MALFORMED}
     x402 = _is_x402(record)
@@ -654,6 +894,16 @@ def _decide_one(record: Any, skip: frozenset[str], trusted: Policy) -> dict[str,
             fired = True
         if fired:
             return {"decision": REJECTED, "reason": code}
+    files = _read_files(record, case_dir)
+    for code, delivery in DELIVERY_CHECKS:
+        if code in skip:
+            continue
+        try:
+            fired = delivery(record, trusted, files)
+        except (TypeError, ValueError, AttributeError):
+            fired = True
+        if fired:
+            return {"decision": REJECTED, "reason": code}
     return {"decision": ACCEPTED, "reason": ACCEPT_REASON}
 
 
@@ -661,13 +911,15 @@ def decide(
     record: Any,
     skip: frozenset[str] = frozenset(),
     policy: Policy | None = None,
+    case_dir: Path | None = None,
 ) -> dict[str, str]:
     """The reference reader's decision: the first rule that fires, else accepted.
 
     ``policy`` is the relying party's trust root; when omitted, the corpus's published policy.
     A ``policy`` or ``key_history`` member inside the record is never read: the producer cannot
     pick its own keys or their dates. A pack is judged member by member, then for a single-use
-    mandate settled twice.
+    mandate settled twice. ``case_dir`` is the directory holding the uploaded files the record
+    names; with none, a record that names or requires a file is refused for lack of it.
     """
     trusted = default_policy() if policy is None else policy
     if isinstance(record, dict) and record.get("schema") == PACK_SCHEMA:
@@ -675,13 +927,13 @@ def decide(
         if not isinstance(members, list) or len(members) < 2:
             return {"decision": REJECTED, "reason": MALFORMED}
         for member in members:
-            answer = _decide_one(member, skip, trusted)
+            answer = _decide_one(member, skip, trusted, case_dir)
             if answer["decision"] == REJECTED:
                 return answer
         if PACK_RULE not in skip and _spent_twice(members):
             return {"decision": REJECTED, "reason": PACK_RULE}
         return {"decision": ACCEPTED, "reason": ACCEPT_REASON}
-    return _decide_one(record, skip, trusted)
+    return _decide_one(record, skip, trusted, case_dir)
 
 
 def verify(
@@ -689,7 +941,7 @@ def verify(
     skip: frozenset[str] = frozenset(),
     policy: Policy | None = None,
 ) -> dict[str, str]:
-    """Judge one case file; bytes a strict parser refuses are a malformed record."""
+    """Judge one case file, and the files beside it; bytes a strict parser refuses are malformed."""
     text = case_path.read_text(encoding="utf-8")
     try:
         record = strictjson.loads(text)
@@ -697,7 +949,7 @@ def verify(
         if MALFORMED not in skip:
             return {"decision": REJECTED, "reason": MALFORMED}
         record = json.loads(text)
-    return decide(record, skip, policy)
+    return decide(record, skip, policy, case_path.parent)
 
 
 def _fixture_error(directory: Path, entry: dict[str, Any]) -> str | None:

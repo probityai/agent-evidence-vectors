@@ -2,7 +2,7 @@
   "case_id": "vectors-agent-payment-mandate-single-use-token-second-settlement",
   "credential": {
     "consumed_token_ids": [],
-    "mandate_digest": "39808589e29aa9daaba1aca851e00b10c4e512383cb3fb132fa61450b47f8db8",
+    "mandate_digest": "23b6d9102937efbada0f6a8b4ae6e72e2a5cd249038a7f77843fd17ac5b262e2",
     "single_use": true,
     "token_id": "tok-0001"
   },
@@ -11,7 +11,7 @@
     "agent_signature": {
       "alg": "ed25519",
       "key_id": "agent-key-1",
-      "value": "39aa502e4583ad45bbd475d418421db7e01c687ab4b7b8ea8e57237fb5ef1a7129fd8be7ea5cf196975478cdc4963b8057694f0fa67f1bfd92d32ea8f255ec0b"
+      "value": "98df62d92eeb8e49bb0e708dc4f67a31b0bb6c00f4be7b77487344090a69599d5400114e5fe807c9dc4a37b247ce34fe4829283c7bcbeed5059f17140c07c003"
     },
     "amount_minor": 2100,
     "currency": "USD",
@@ -21,11 +21,11 @@
     "token_id": "tok-0001"
   },
   "mandate": {
-    "digest": "39808589e29aa9daaba1aca851e00b10c4e512383cb3fb132fa61450b47f8db8",
+    "digest": "23b6d9102937efbada0f6a8b4ae6e72e2a5cd249038a7f77843fd17ac5b262e2",
     "signature": {
       "alg": "ed25519",
       "key_id": "issuer-key-1",
-      "value": "3547a6401212f2c1c9ae14ab4995122afcd089f9ff69787be27b1445843627694894c68f6b73b225199d9808be685f5138bb87e7866e063af61c113eebe30709"
+      "value": "843871a38a83cb0cdf299345c3399447be7d13af4358c4ed6a95b4c9f8577618c774ce928990037b7d7e9a275800020fddde59344cb25c9a089dc308b5672709"
     },
     "terms": {
       "agent": {
@@ -39,6 +39,7 @@
       "kind": "seller-bound-token",
       "max_amount_minor": 2500,
       "merchant": "merchant-c.example",
+      "post_checkout_evidence_required": [],
       "post_checkout_required": [
         "capture",
         "fulfilment"
@@ -60,13 +61,13 @@
     ]
   },
   "receipt": {
-    "execution_digest": "f8875f8026030b430e8f398c15a2082eb5394c1377fdbc6400f69c63fa337446",
-    "mandate_digest": "39808589e29aa9daaba1aca851e00b10c4e512383cb3fb132fa61450b47f8db8",
+    "execution_digest": "eb6e1703240c5c5933cbd415a34361738bf89f8ea920cbf8c281f545f2cd311e",
+    "mandate_digest": "23b6d9102937efbada0f6a8b4ae6e72e2a5cd249038a7f77843fd17ac5b262e2",
     "receipt_id": "rcpt-0002",
     "signature": {
       "alg": "ed25519",
       "key_id": "witness-key-1",
-      "value": "b65bd3e83e6cc5f9631bf635e3c2c4cf5455f7c26bb133b83abb50e9b69d4617eb2e1977b613593cabda7db772e1a1679a2dcdfe96045269bc5eee5e89f36908"
+      "value": "a885912c47f7319d46aaf90cceb38ea0b83ae0d6cb7d9c00e8ef632ff84c4db8e8cbc681d54994d86361dbd2c5b61a58d83207f27c884bcf061cf4606cfce90e"
     },
     "token_use_seq": 2
   },

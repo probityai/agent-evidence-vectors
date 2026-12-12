@@ -45,7 +45,7 @@
       },
       "x402Version": 2
     },
-    "mandate_digest": "e3f9c6f5ba114aff9665c88333c7f9867cc7af728f8f5688688de2375eb12dd9"
+    "mandate_digest": "e25876e0bce7c84bea3a78271bdcfa86f537afb861bf3d6f1841a078764c6b73"
   },
   "execution": {
     "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
@@ -64,11 +64,11 @@
     }
   },
   "mandate": {
-    "digest": "e3f9c6f5ba114aff9665c88333c7f9867cc7af728f8f5688688de2375eb12dd9",
+    "digest": "e25876e0bce7c84bea3a78271bdcfa86f537afb861bf3d6f1841a078764c6b73",
     "signature": {
       "alg": "ed25519",
       "key_id": "issuer-key-1",
-      "value": "ed62f6f83838882c23343bfc0e446c76867faf06042ebcdc3c1b86155fcb5ea015b3f6299e89d7fd625ba049783dd8279debd5b1cfcc7ea648545dec2aa7510c"
+      "value": "3223c0ae6aefffc93a8612aff4e81129086927aeb2f99e94c758ab4bd580a2a5a6fce5cbcf62fcc5f005e5ed3573a55d9ce280666f51912419d1254c2e436d0a"
     },
     "terms": {
       "agent": {
@@ -82,6 +82,7 @@
       "max_amount_minor": 50000,
       "merchant": "0xDbc6A366a4500de0461454a4c6ad5C21E5c4777E",
       "network": "eip155:84532",
+      "post_checkout_evidence_required": [],
       "post_checkout_required": [],
       "rails": [
         "x402"
@@ -91,7 +92,7 @@
   },
   "receipt": {
     "execution_digest": "7163a7302c3d83feb85edf7103f4d75c9a72f27b0753d4009a6112cbd576533a",
-    "mandate_digest": "e3f9c6f5ba114aff9665c88333c7f9867cc7af728f8f5688688de2375eb12dd9",
+    "mandate_digest": "e25876e0bce7c84bea3a78271bdcfa86f537afb861bf3d6f1841a078764c6b73",
     "receipt_id": "rcpt-x402-0001",
     "settlement_response": {
       "amount": "10000",
@@ -103,7 +104,7 @@
     "signature": {
       "alg": "ed25519",
       "key_id": "witness-key-1",
-      "value": "b505de4845a89b89136b321900c744e9f2fd0066edd95f1b6b64272cf8fc40f3dd748af5f5c86708ce66c16cae1f02cc9568a456d686b04c2ceb324a605ccc0c"
+      "value": "65078a29e5c090af0d81345c17a5b8aa1bbf443e4b93684f7fb9a47b47a25b7349922410cb7d64e2a69c81bf8e4d2818a946c4b8a28aedab79fa3a46fcd65a05"
     }
   },
   "schema": "agent-payment-mandate-record/v1",

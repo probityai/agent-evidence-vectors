@@ -1,0 +1,93 @@
+{
+  "case_id": "vectors-agent-payment-mandate-delivery-file-not-supplied",
+  "credential": {
+    "consumed_token_ids": [],
+    "mandate_digest": "e84385cfbcb8d804293abea3f50e4f943cbec9a061f017e27670fee111dd0b18",
+    "single_use": true,
+    "token_id": "tok-0001"
+  },
+  "execution": {
+    "agent_key_id": "agent-key-1",
+    "agent_signature": {
+      "alg": "ed25519",
+      "key_id": "agent-key-1",
+      "value": "c16e99d75f655ee6696b9128305ddf8904e7c93350967e0dc8116f55787a344a2001c40217696ab869adbb2375f494919c073288f62a30ca84d9d01c0bdb8a01"
+    },
+    "amount_minor": 12500,
+    "currency": "USD",
+    "executed_at": "2026-11-02T10:15:00Z",
+    "merchant": "merchant-a.example",
+    "rail": "card",
+    "token_id": "tok-0001"
+  },
+  "mandate": {
+    "digest": "e84385cfbcb8d804293abea3f50e4f943cbec9a061f017e27670fee111dd0b18",
+    "signature": {
+      "alg": "ed25519",
+      "key_id": "issuer-key-1",
+      "value": "085a2b7a4f20adce1748ef38cc6a5dea0f67f80de16cf4cf9f3dc837125a4ac5d22ba7719c41b2a591559db973746270a958efd54fa83e048adc1672e7f18a05"
+    },
+    "terms": {
+      "agent": {
+        "key_id": "agent-key-1",
+        "public_key": "17cb79fb2b4120f2b1ec65e4198d6e08b28e813feb01e4a400839b85e18080ce"
+      },
+      "currency": "USD",
+      "expires_at": "2026-11-30T00:00:00Z",
+      "issued_at": "2026-11-01T09:00:00Z",
+      "issuer": "did:example:issuer-1",
+      "kind": "cart",
+      "max_amount_minor": 12900,
+      "merchant": "merchant-a.example",
+      "post_checkout_evidence_required": [
+        "fulfilment"
+      ],
+      "post_checkout_required": [
+        "capture",
+        "fulfilment"
+      ],
+      "rails": [
+        "card"
+      ],
+      "single_use": true
+    }
+  },
+  "post_checkout": {
+    "evidence": [
+      {
+        "action": "fulfilment",
+        "binds": {
+          "execution_digest": "f4c280caa16e03dfa851899dee15cf81e813bb870796c7322b346f388b48a156",
+          "mandate_digest": "e84385cfbcb8d804293abea3f50e4f943cbec9a061f017e27670fee111dd0b18"
+        },
+        "file": {
+          "media_type": "text/plain",
+          "name": "delivery-note.txt",
+          "sha256": "b7fa3f7cd8081dc59d947634496abbdb37d3369af184867d14c1b517431b2394",
+          "size": 139
+        }
+      }
+    ],
+    "recorded": [
+      "capture",
+      "fulfilment"
+    ],
+    "required": [
+      "capture",
+      "fulfilment"
+    ]
+  },
+  "receipt": {
+    "execution_digest": "f4c280caa16e03dfa851899dee15cf81e813bb870796c7322b346f388b48a156",
+    "mandate_digest": "e84385cfbcb8d804293abea3f50e4f943cbec9a061f017e27670fee111dd0b18",
+    "receipt_id": "rcpt-0001",
+    "signature": {
+      "alg": "ed25519",
+      "key_id": "witness-key-1",
+      "value": "5f632893be5be1b738ee1a64c81ac82ee2a58c59d47ecc1b3e6b2185d44c35432a1421a2450d523e7823a9db0faec7f9a55824c257fa25929247d10200e55300"
+    },
+    "token_use_seq": 1
+  },
+  "schema": "agent-payment-mandate-record/v1",
+  "scheme": "ap2-cart-mandate"
+}

@@ -40,6 +40,7 @@ ACCEPT_REASON = "mandate_chain_holds"
 MANDATE_DOMAIN = b"agent-payment-mandate/v1:mandate:"
 RECEIPT_DOMAIN = b"agent-payment-mandate/v1:receipt:"
 AGENT_DOMAIN = b"agent-payment-mandate/v1:agent:"
+DELIVERY_DOMAIN = b"agent-payment-mandate/v1 delivery evidence\n"
 PACK_SCHEMA = "agent-payment-mandate-pack/v1"
 # Deterministic synthetic keys; the seeds are public on purpose (fixtures, not secrets).
 _SEEDS = {
@@ -50,6 +51,8 @@ _SEEDS = {
     "issuer-key-rotated": "55" * 32,
     "issuer-key-revoked": "66" * 32,
     "issuer-key-unpinned": "77" * 32,
+    "merchant-key-1": "88" * 32,
+    "merchant-key-unpinned": "99" * 32,
 }
 _SK = {k: Ed25519PrivateKey.from_private_bytes(bytes.fromhex(v)) for k, v in _SEEDS.items()}
 _PK = {
@@ -65,9 +68,9 @@ _ISSUER_DATES = {
 POLICY = {
     "note": (
         "The relying party's trust root for this corpus: the issuer keys that may sign a "
-        "mandate, with the dates each was valid (its key history), and the settlement-witness "
-        "keys that may sign a receipt. In deployment it comes from the relying party, never "
-        "from the evidence pack."
+        "mandate, with the dates each was valid (its key history), the settlement-witness "
+        "keys that may sign a receipt, and the merchant keys that may sign a delivery evidence "
+        "file. In deployment it comes from the relying party, never from the evidence pack."
     ),
     "issuer_keys": {
         key_id: {
@@ -79,6 +82,7 @@ POLICY = {
         for key_id, (valid_from, valid_until, revoked_from) in _ISSUER_DATES.items()
     },
     "witness_keys": {"witness-key-1": _PK["witness-key-1"]},
+    "merchant_keys": {"merchant-key-1": _PK["merchant-key-1"]},
 }
 
 
@@ -187,6 +191,11 @@ PROFILE = {
             "which settlement of the token this is": "receipt.token_use_seq",
             "rails the mandate may be spent on": "mandate.terms.rails",
             "actions the mandate requires after checkout": "mandate.terms.post_checkout_required",
+            "what file shows a post-checkout action": "post_checkout.evidence",
+            "actions that must carry file evidence": (
+                "mandate.terms.post_checkout_evidence_required"
+            ),
+            "the merchant keys that may sign a delivery file": "the relying party's policy",
             "when the mandate was signed": "mandate.terms.issued_at",
             "the issuer keys and the dates each was valid": "the relying party's policy",
         },
@@ -356,6 +365,7 @@ def _base(
     rails: list[str] | None = None,
     issuer: str = "issuer-key-1",
     issued_at: str = "2026-11-01T09:00:00Z",
+    evidence_required: list[str] | None = None,
 ) -> dict[str, Any]:
     kind, merchant, currency, limit, scheme_rails = _SCHEME_TERMS[scheme]
     mandated = rails or scheme_rails
@@ -376,6 +386,7 @@ def _base(
                 "rails": mandated,
                 "single_use": True,
                 "post_checkout_required": ["capture", "fulfilment"],
+                "post_checkout_evidence_required": list(evidence_required or []),
             }
         },
         "credential": {"token_id": "tok-0001", "single_use": True, "consumed_token_ids": []},
@@ -426,6 +437,7 @@ def _x402_base(
                 "rails": ["x402"],
                 "single_use": True,
                 "post_checkout_required": [],
+                "post_checkout_evidence_required": [],
             }
         },
         "credential": {
@@ -778,6 +790,109 @@ def _x_response_other_payer(r: dict[str, Any]) -> None:
     _seal(r)
 
 
+
+
+# --- delivery evidence: a file the merchant's record names, held beside the case -------------
+
+DELIVERY_FILE = "delivery-note.txt"
+DELIVERY_NOTE = (
+    b"Delivery note\nOrder 0001, one parcel, left with the recipient at the address on the order.\n"
+    b"Signed for by the recipient on 2 November 2026.\n"
+)
+OTHER_NOTE = DELIVERY_NOTE.replace(b"2 November", b"3 November")  # one byte differs
+
+
+def delivery_message(mandate_digest: str, execution_digest: str, file_sha256: str) -> bytes:
+    """What a merchant signs: this file, joined to this mandate and this payment."""
+    return DELIVERY_DOMAIN + f"{mandate_digest}:{execution_digest}:{file_sha256}".encode("ascii")
+
+
+def evidence_entry(
+    r: dict[str, Any],
+    data: bytes,
+    signer: str | None = None,
+    name: str = DELIVERY_FILE,
+    action: str = "fulfilment",
+) -> dict[str, Any]:
+    """The evidence entry for ``data``, bound to the record's mandate and charge."""
+    file_sha256 = sha256_hex(data)
+    mandate_digest, execution_digest = r["mandate"]["digest"], r["receipt"]["execution_digest"]
+    entry: dict[str, Any] = {
+        "action": action,
+        "file": {"name": name, "sha256": file_sha256, "size": len(data), "media_type": "text/plain"},
+        "binds": {"mandate_digest": mandate_digest, "execution_digest": execution_digest},
+    }
+    if signer is not None:
+        message = delivery_message(mandate_digest, execution_digest, file_sha256)
+        entry["merchant_signature"] = {
+            "alg": "ed25519",
+            "key_id": signer,
+            "value": _SK[signer].sign(message).hex(),
+        }
+    return entry
+
+
+def _delivery(signer: str | None = None) -> dict[str, Any]:
+    """A cart mandate whose signed terms require file evidence of the fulfilment, supplied."""
+    r = _base("ap2-cart-mandate", evidence_required=["fulfilment"])
+    r["post_checkout"]["evidence"] = [evidence_entry(r, DELIVERY_NOTE, signer)]
+    return r
+
+
+BASES["delivery"] = _delivery
+BASES["delivery-signed"] = lambda: _delivery("merchant-key-1")
+
+
+def _entry(r: dict[str, Any]) -> dict[str, Any]:
+    entry: dict[str, Any] = r["post_checkout"]["evidence"][0]
+    return entry
+
+
+def _file_not_supplied(_r: dict[str, Any]) -> None:
+    """The record is the honest one; generate() writes no file beside it."""
+
+
+def _file_changed(_r: dict[str, Any]) -> None:
+    """The record is the honest one; generate() writes the file with one word changed."""
+
+
+def _evidence_required_absent(r: dict[str, Any]) -> None:
+    del r["post_checkout"]["evidence"]
+
+
+def _evidence_other_payment(r: dict[str, Any]) -> None:
+    _entry(r)["binds"]["execution_digest"] = sha256_hex(b"another charge")
+
+
+def _pair_replaced(r: dict[str, Any]) -> None:
+    """File and its digest and size replaced together; the merchant's signature kept."""
+    entry = _entry(r)
+    entry["file"]["sha256"] = sha256_hex(OTHER_NOTE)
+    entry["file"]["size"] = len(OTHER_NOTE)
+
+
+def _signed_by_unpinned_key(r: dict[str, Any]) -> None:
+    r["post_checkout"]["evidence"] = [evidence_entry(r, DELIVERY_NOTE, "merchant-key-unpinned")]
+
+
+def _name_escapes(r: dict[str, Any]) -> None:
+    _entry(r)["file"]["name"] = "../case.json"
+
+
+def _digest_upper_case(r: dict[str, Any]) -> None:
+    _entry(r)["file"]["sha256"] = _entry(r)["file"]["sha256"].upper()
+
+
+# The files a member holds beside its case.json, by member id; every other member holds none.
+SIDECARS: dict[str, dict[str, bytes]] = {
+    "delivery-uploaded-file-unsigned": {DELIVERY_FILE: DELIVERY_NOTE},
+    "delivery-uploaded-file-merchant-signed": {DELIVERY_FILE: DELIVERY_NOTE},
+    "delivery-file-does-not-match": {DELIVERY_FILE: OTHER_NOTE},
+    "delivery-file-and-digest-replaced-signed": {DELIVERY_FILE: OTHER_NOTE},
+    "delivery-signed-by-unpinned-key": {DELIVERY_FILE: DELIVERY_NOTE},
+    "delivery-evidence-other-payment": {DELIVERY_FILE: DELIVERY_NOTE},
+    "delivery-digest-not-lowercase-hex": {DELIVERY_FILE: DELIVERY_NOTE},
+}
 
 
 # (id, base, mutation or None for an accepted member, refusal code, description, twin)
@@ -1169,6 +1284,41 @@ MEMBERS: tuple[tuple[str, str, Callable[[dict[str, Any]], Any] | None, str, str,
      "receipt_not_bound_to_execution",
      "the facilitator's response names a payer other than the signer",
      "x402-exact-evm-settled-once"),
+    ("delivery-uploaded-file-unsigned", "delivery", None, "",
+     "AP2 cart, the terms require file evidence of the fulfilment, the uploaded file is named by "
+     "its SHA-256 and joined to the mandate and the payment, no merchant signature, no gateway "
+     "member", ""),
+    ("delivery-uploaded-file-merchant-signed", "delivery-signed", None, "",
+     "the same record with the merchant's Ed25519 signature over the file, the mandate and the "
+     "payment, checked against a merchant key the relying party pins", ""),
+    ("delivery-file-does-not-match", "delivery", _file_changed, "delivery_evidence_digest_mismatch",
+     "the record is the unsigned twin's, and one byte of the uploaded file is changed",
+     "delivery-uploaded-file-unsigned"),
+    ("delivery-file-not-supplied", "delivery", _file_not_supplied, "delivery_evidence_missing",
+     "the record names the uploaded file and no file is beside it",
+     "delivery-uploaded-file-unsigned"),
+    ("delivery-evidence-required-absent", "delivery", _evidence_required_absent,
+     "delivery_evidence_missing",
+     "the signed terms require file evidence of the fulfilment and the record carries none",
+     "delivery-uploaded-file-unsigned"),
+    ("delivery-evidence-other-payment", "delivery", _evidence_other_payment,
+     "delivery_evidence_not_bound",
+     "the file is the right one and the entry binds it to the execution digest of another charge",
+     "delivery-uploaded-file-unsigned"),
+    ("delivery-file-and-digest-replaced-signed", "delivery-signed", _pair_replaced,
+     "delivery_signature_invalid",
+     "file, SHA-256 and size replaced together; the merchant's signature over the original stays",
+     "delivery-uploaded-file-merchant-signed"),
+    ("delivery-signed-by-unpinned-key", "delivery-signed", _signed_by_unpinned_key,
+     "delivery_signer_unknown",
+     "a valid signature by a merchant key the relying party's policy does not pin",
+     "delivery-uploaded-file-merchant-signed"),
+    ("delivery-file-name-escapes-case-dir", "delivery", _name_escapes, "record_malformed",
+     "the file name is ../case.json, a path out of the case directory",
+     "delivery-uploaded-file-unsigned"),
+    ("delivery-digest-not-lowercase-hex", "delivery", _digest_upper_case, "record_malformed",
+     "the file's SHA-256 is written in upper case, a spelling one reader folds and another does not",
+     "delivery-uploaded-file-unsigned"),
 )  # fmt: skip
 
 _ACCEPT_IDS = {name for name, _b, mutate, *_ in MEMBERS if mutate is None}
@@ -1217,10 +1367,14 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         if mutate is _duplicate_member:
             data = _with_duplicate_amount(data, record["execution"]["amount_minor"])
         (directory / "case.json").write_bytes(data)
+        files = {"case.json": sha256_hex(data)}
+        for file_name, content in SIDECARS.get(name, {}).items():
+            (directory / file_name).write_bytes(content)
+            files[file_name] = sha256_hex(content)
         entry: dict[str, Any] = {
             "id": name,
             "path": f"cases/{name}",
-            "files": {"case.json": sha256_hex(data)},
+            "files": files,
             "description": description,
             "expected": {
                 "decision": "accepted" if mutate is None else "rejected",
