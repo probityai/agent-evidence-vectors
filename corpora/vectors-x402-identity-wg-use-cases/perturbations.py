@@ -543,7 +543,7 @@ def _time_grammar(t: _Table) -> None:
 def _equal_instants(t: _Table) -> None:
     g = "equal-instants"
 
-    def checked(value: str) -> dict[str, Any]:
+    def checked(value: str) -> list[dict[str, Any]]:
         return t.resealed(PAIR, "decisionRecord", [(["revocationState", "checkedAt"], value)])
 
     t.add(g, "checked-at-equals-action-time", PAIR, [checked(TX)], PAIR_OK)
