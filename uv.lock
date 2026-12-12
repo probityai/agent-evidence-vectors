@@ -90,7 +90,7 @@ requires-dist = [
 provides-extras = ["generators", "artifact-binding", "dev"]
 
 [package.metadata.requires-dev]
-crosscheck = [{ name = "agent-evidence-verify", marker = "python_full_version >= '3.12'", specifier = "==0.11.0" }]
+crosscheck = [{ name = "agent-evidence-verify", marker = "python_full_version >= '3.12'", specifier = "==0.14.0" }]
 dev = [
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "packaging", specifier = "==26.3" },
@@ -101,16 +101,16 @@ dev = [
 
 [[package]]
 name = "agent-evidence-verify"
-version = "0.11.0"
+version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "agent-evidence-vocabulary" },
     { name = "cryptography" },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/35/5b/063ac072999875d7b981c120b260c07da7b13c7921a7c87058ddbf13d96a/agent_evidence_verify-0.11.0.tar.gz", hash = "sha256:0c05747cfc95205522a98ba63cc88368fb71bcb1cf5f66900869f189cd3d88b1", size = 1970530, upload-time = "2026-11-30T14:47:18.085Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a8/6f/514e589d26aec58394f562309a2272f72edbe5496f8240b217c07c2c0dde/agent_evidence_verify-0.14.0.tar.gz", hash = "sha256:73e76251a687b989cce959f0c7a629d498fa10abe131e965e20737468f986036", size = 2240888, upload-time = "2026-12-10T23:56:31.256Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6f/b2/92547014f09cbaf65b1485485c20e97e7a1fa03f33b63e0a647a25d87dd4/agent_evidence_verify-0.11.0-py3-none-any.whl", hash = "sha256:e5f3596493bdda1a97104d70ce13f8118095845b21d21329ca4a05e929f225de", size = 440613, upload-time = "2026-11-30T14:47:16.528Z" },
+    { url = "https://files.pythonhosted.org/packages/65/36/2bf2320cfe269b27a3cfea6674c92cc4a2c833c1306e121d680ab8ef03a5/agent_evidence_verify-0.14.0-py3-none-any.whl", hash = "sha256:60e381134c3748d6c6445efd80900a73f46d071760485feec839e03087b88423", size = 495605, upload-time = "2026-12-10T23:56:30.035Z" },
 ]
 
 [[package]]
