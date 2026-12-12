@@ -167,7 +167,7 @@
       {
         "path": "pyproject.toml",
         "serialization": "bytes",
-        "sha256": "84c6bd5080369106af987eac1f85977ff65c550bec9807a99c0c0fb7410fd4aa"
+        "sha256": "6d90b223bc1a02c0f16639b2c88db9da583ba733d83f8c3baee012cd50bef3ba"
       },
       {
         "path": "uv.lock",
