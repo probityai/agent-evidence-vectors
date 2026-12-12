@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"math/big"
+	"os"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -29,6 +30,14 @@ func init() { register(paymentMandateReader{}) }
 // carries the facilitator request in x402 v2 field names; its agent's proof is the EIP-3009
 // signature, whose signer is recovered (evmsig.go), never read from a field. The rules and
 // their order are those of packaging/agent_evidence_vectors/paymentmandate.py.
+//
+// A post-checkout action may be shown by an uploaded file, named in post_checkout.evidence and
+// held beside case.json. After every rule above, five rules read it: the file is absent, the
+// entry is joined to another mandate or another payment, its length or SHA-256 is not the one
+// the record names, its merchant signer is not pinned in the policy's merchant_keys, or the
+// signature does not verify. Each file is read once and never through a link. Without a
+// merchant signature nobody vouches for the file, and a holder who replaces the file and its
+// digest together cannot be told from the honest record.
 type paymentMandateReader struct{}
 
 func (paymentMandateReader) Suite() string { return "agent-payment-mandate/v1" }
@@ -40,20 +49,30 @@ const (
 	pmPack       = "agent-payment-mandate-pack/v1"
 	pmX402Scheme = "x402-exact-evm-eip3009"
 	pmX402Rail   = "x402"
+	pmCaseFile   = "case.json"
+	// pmMaxFileSize is the largest file size a record may state (2^53 - 1), so both readers
+	// refuse the same integers whatever width their number type has.
+	pmMaxFileSize = 1<<53 - 1
 )
+
+// pmDeliveryDomain is what a merchant's signature over a delivery file begins with.
+const pmDeliveryDomain = "agent-payment-mandate/v1 delivery evidence\n"
 
 var (
 	pmHex64       = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	pmHex128      = regexp.MustCompile(`^[0-9a-f]{128}$`)
 	pmRFC3339     = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$`)
 	pmSignatureRe = regexp.MustCompile(`^0x[0-9a-fA-F]{130}$`)
+	// pmFileNameRe is one path segment beside case.json: lower case, no leading dot, at most 100 characters.
+	pmFileNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,99}$`)
 )
 
 // pmPolicy is the relying party's trust root: each issuer key with the dates it was valid,
-// and the witness keys.
+// the witness keys, and the merchant keys that may sign a delivery file.
 type pmPolicy struct {
-	Issuer  map[string]map[string]any `json:"issuer_keys"`
-	Witness map[string]string         `json:"witness_keys"`
+	Issuer   map[string]map[string]any `json:"issuer_keys"`
+	Witness  map[string]string         `json:"witness_keys"`
+	Merchant map[string]string         `json:"merchant_keys"`
 }
 
 type pmCheck func(r any, p pmPolicy) bool
@@ -177,7 +196,8 @@ func pmSignedLimitsOK(terms map[string]any) bool {
 	_, singleUse := terms["single_use"].(bool)
 	return pmPositiveInt(terms["max_amount_minor"]) && issued && expires &&
 		pmStrList(terms["rails"]) && len(rlList(terms["rails"])) > 0 &&
-		singleUse && pmStrList(terms["post_checkout_required"])
+		singleUse && pmStrList(terms["post_checkout_required"]) &&
+		pmStrList(terms["post_checkout_evidence_required"])
 }
 
 func pmCardShapeOK(r any) bool {
@@ -200,9 +220,109 @@ func pmX402ShapeOK(r any) bool {
 	return ok && evmAddressRe.MatchString(address) && block
 }
 
+// pmOnlyMembers reports whether v is an object with every required member and no member
+// beyond the required and optional ones.
+func pmOnlyMembers(v any, required []string, optional ...string) bool {
+	object := rlMap(v)
+	if object == nil {
+		return false
+	}
+	allowed := map[string]bool{}
+	for _, name := range required {
+		if _, ok := object[name]; !ok {
+			return false
+		}
+		allowed[name] = true
+	}
+	for _, name := range optional {
+		allowed[name] = true
+	}
+	for name := range object {
+		if !allowed[name] {
+			return false
+		}
+	}
+	return true
+}
+
+func pmIsHex(v any, pattern *regexp.Regexp) bool {
+	s, ok := v.(string)
+	return ok && pattern.MatchString(s)
+}
+
+func pmEvidenceFileOK(v any) bool {
+	if !pmOnlyMembers(v, []string{"name", "sha256", "size", "media_type"}) {
+		return false
+	}
+	file := rlMap(v)
+	name, isString := file["name"].(string)
+	size, whole := pmWhole(file["size"])
+	_, mediaType := file["media_type"].(string)
+	return isString && pmFileNameRe.MatchString(name) && name != pmCaseFile &&
+		pmIsHex(file["sha256"], pmHex64) && whole && size > 0 && size <= pmMaxFileSize && mediaType
+}
+
+func pmEvidenceSignatureOK(v any) bool {
+	if !pmOnlyMembers(v, []string{"alg", "key_id", "value"}) {
+		return false
+	}
+	sig := rlMap(v)
+	_, keyID := sig["key_id"].(string)
+	return sig["alg"] == "ed25519" && keyID && pmIsHex(sig["value"], pmHex128)
+}
+
+func pmEvidenceEntryOK(v any) bool {
+	if !pmOnlyMembers(v, []string{"action", "file", "binds"}, "merchant_signature") {
+		return false
+	}
+	entry := rlMap(v)
+	_, action := entry["action"].(string)
+	binds := rlMap(entry["binds"])
+	if !action || !pmEvidenceFileOK(entry["file"]) ||
+		!pmOnlyMembers(binds, []string{"mandate_digest", "execution_digest"}) ||
+		!pmIsHex(binds["mandate_digest"], pmHex64) || !pmIsHex(binds["execution_digest"], pmHex64) {
+		return false
+	}
+	sig, signed := entry["merchant_signature"]
+	return !signed || pmEvidenceSignatureOK(sig)
+}
+
+// pmEvidenceShapeOK holds post_checkout.evidence and evidence_required, when present, each to
+// their one form: at most one entry per action, each action one the record shows as recorded.
+func pmEvidenceShapeOK(r any) bool {
+	postCheckout := rlMap(rlGet(r, "post_checkout"))
+	if postCheckout == nil {
+		return true
+	}
+	if added, present := postCheckout["evidence_required"]; present && !pmStrList(added) {
+		return false
+	}
+	listed, present := postCheckout["evidence"]
+	if !present {
+		return true
+	}
+	entries, isList := listed.([]any)
+	if !isList {
+		return false
+	}
+	actions := map[string]bool{}
+	for _, entry := range entries {
+		if !pmEvidenceEntryOK(entry) {
+			return false
+		}
+		action := rlStr(rlMap(entry)["action"])
+		if actions[action] {
+			return false
+		}
+		actions[action] = true
+	}
+	return len(actions) == 0 ||
+		(pmStrList(postCheckout["recorded"]) && rlSubset(actions, rlStringSet(postCheckout["recorded"])))
+}
+
 func pmMalformedRecord(r any, _ pmPolicy) bool {
 	terms := rlMap(rlGet(r, "mandate.terms"))
-	if terms == nil || !pmSignedLimitsOK(terms) {
+	if terms == nil || !pmSignedLimitsOK(terms) || !pmEvidenceShapeOK(r) {
 		return true
 	}
 	if pmIsX402(r) {
@@ -538,6 +658,164 @@ func pmPostCheckoutMissing(r any, _ pmPolicy) bool {
 	return !rlSubset(required, rlStringSet(rlGet(r, "post_checkout.recorded")))
 }
 
+// --- the uploaded file a post-checkout action is shown by ----------------------------
+
+// pmFiles holds the bytes of each file a record's evidence names, by file name. A name is
+// present only when the file was read as a regular file beside the case.
+type pmFiles map[string][]byte
+
+type pmDeliveryRule struct {
+	code  string
+	check func(r any, p pmPolicy, files pmFiles) bool
+}
+
+func pmEntries(r any) []map[string]any {
+	var entries []map[string]any
+	for _, entry := range rlList(rlGet(r, "post_checkout.evidence")) {
+		if object := rlMap(entry); object != nil {
+			entries = append(entries, object)
+		}
+	}
+	return entries
+}
+
+func pmFileName(entry map[string]any) string { return rlStr(rlGet(entry, "file.name")) }
+
+// pmReadRegularFile reads at most limit bytes of a regular file of the case directory. The
+// name is held to the grammar here whatever the shape rule did, a link is never followed (the
+// file is checked by Lstat, opened without following one, and checked again on the open
+// descriptor against the first look), and one read supplies the length and the hash.
+func pmReadRegularFile(caseDir, name string, limit int64) ([]byte, bool) {
+	if caseDir == "" || !pmFileNameRe.MatchString(name) || name == pmCaseFile {
+		return nil, false
+	}
+	path := filepath.Join(caseDir, name)
+	before, err := os.Lstat(path)
+	if err != nil || !before.Mode().IsRegular() {
+		return nil, false
+	}
+	file, err := os.OpenFile(path, os.O_RDONLY|pmOpenFlags, 0) // #nosec G304 -- the name is one validated path segment
+	if err != nil {
+		return nil, false
+	}
+	defer func() { _ = file.Close() }()
+	opened, err := file.Stat()
+	if err != nil || !opened.Mode().IsRegular() || !os.SameFile(before, opened) {
+		return nil, false
+	}
+	body, err := io.ReadAll(io.LimitReader(file, limit))
+	if err != nil {
+		return nil, false
+	}
+	return body, true
+}
+
+// pmReadFiles reads every file the evidence names once, each no further than its size + 1.
+func pmReadFiles(r any, caseDir string) pmFiles {
+	files := pmFiles{}
+	for _, entry := range pmEntries(r) {
+		name := pmFileName(entry)
+		if _, done := files[name]; done {
+			continue
+		}
+		var limit int64
+		if size, ok := pmWhole(rlGet(entry, "file.size")); ok && size > 0 && size <= pmMaxFileSize {
+			limit = size + 1
+		}
+		if body, ok := pmReadRegularFile(caseDir, name, limit); ok {
+			files[name] = body
+		}
+	}
+	return files
+}
+
+// pmRequiredEvidence is the actions that must carry a file: the signed terms' list plus any
+// the record adds; never fewer.
+func pmRequiredEvidence(r any) map[string]bool {
+	required := rlStringSet(rlGet(r, "mandate.terms.post_checkout_evidence_required"))
+	for action := range rlStringSet(rlGet(r, "post_checkout.evidence_required")) {
+		required[action] = true
+	}
+	return required
+}
+
+func pmDeliveryMissing(r any, _ pmPolicy, files pmFiles) bool {
+	shown := map[string]bool{}
+	for _, entry := range pmEntries(r) {
+		shown[rlStr(entry["action"])] = true
+	}
+	if !rlSubset(pmRequiredEvidence(r), shown) {
+		return true
+	}
+	for _, entry := range pmEntries(r) {
+		if _, read := files[pmFileName(entry)]; !read {
+			return true
+		}
+	}
+	return false
+}
+
+func pmDeliveryNotBound(r any, _ pmPolicy, _ pmFiles) bool {
+	for _, entry := range pmEntries(r) {
+		if !pmSame(rlGet(entry, "binds.mandate_digest"), rlGet(r, "mandate.digest")) ||
+			!pmSame(rlGet(entry, "binds.execution_digest"), rlGet(r, "receipt.execution_digest")) {
+			return true
+		}
+	}
+	return false
+}
+
+func pmDeliveryDigestMismatch(r any, _ pmPolicy, files pmFiles) bool {
+	for _, entry := range pmEntries(r) {
+		body, read := files[pmFileName(entry)]
+		size, ok := pmWhole(rlGet(entry, "file.size"))
+		if !read || !ok || int64(len(body)) != size || sha(body) != rlStr(rlGet(entry, "file.sha256")) {
+			return true
+		}
+	}
+	return false
+}
+
+func pmDeliverySignerUnknown(r any, p pmPolicy, _ pmFiles) bool {
+	for _, entry := range pmEntries(r) {
+		if sig, signed := entry["merchant_signature"]; signed {
+			if _, pinned := p.Merchant[rlStr(rlMap(sig)["key_id"])]; !pinned {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func pmDeliverySignatureInvalid(r any, p pmPolicy, _ pmFiles) bool {
+	for _, entry := range pmEntries(r) {
+		raw, signed := entry["merchant_signature"]
+		if !signed {
+			continue
+		}
+		sig := rlMap(raw)
+		message := pmDeliveryDomain + rlStr(rlGet(entry, "binds.mandate_digest")) + ":" +
+			rlStr(rlGet(entry, "binds.execution_digest")) + ":" + rlStr(rlGet(entry, "file.sha256"))
+		key, pinned := p.Merchant[rlStr(sig["key_id"])]
+		if sig == nil || !pinned || !pmVerifies(key, sig, []byte(message)) {
+			return true
+		}
+	}
+	return false
+}
+
+// pmDeliveryRules follow every rule of pmRules, on every scheme, in the order of
+// DELIVERY_CHECKS in paymentmandate.py.
+func pmDeliveryRules() []pmDeliveryRule {
+	return []pmDeliveryRule{
+		{"delivery_evidence_missing", pmDeliveryMissing},
+		{"delivery_evidence_not_bound", pmDeliveryNotBound},
+		{"delivery_evidence_digest_mismatch", pmDeliveryDigestMismatch},
+		{"delivery_signer_unknown", pmDeliverySignerUnknown},
+		{"delivery_signature_invalid", pmDeliverySignatureInvalid},
+	}
+}
+
 // pmRules is the one table both profiles share, in the order of paymentmandate.py: each row
 // names the check for the AP2, Verifiable Intent and shared-token records and the one for x402.
 func pmRules() []pmRule {
@@ -574,7 +852,7 @@ func pmRules() []pmRule {
 	}
 }
 
-func pmDecideOne(record any, p pmPolicy) rlExpected {
+func pmDecideOne(record any, p pmPolicy, caseDir string) rlExpected {
 	if rlMap(record) == nil {
 		return rlExpected{Decision: "rejected", Reason: pmMalformed}
 	}
@@ -585,6 +863,12 @@ func pmDecideOne(record any, p pmPolicy) rlExpected {
 			check = rule.x402
 		}
 		if check(record, p) {
+			return rlExpected{Decision: "rejected", Reason: rule.code}
+		}
+	}
+	files := pmReadFiles(record, caseDir)
+	for _, rule := range pmDeliveryRules() {
+		if rule.check(record, p, files) {
 			return rlExpected{Decision: "rejected", Reason: rule.code}
 		}
 	}
@@ -615,16 +899,16 @@ func pmSpentTwice(records []any) bool {
 	return false
 }
 
-func pmDecide(record any, p pmPolicy) rlExpected {
+func pmDecide(record any, p pmPolicy, caseDir string) rlExpected {
 	if rlStr(rlGet(record, "schema")) != pmPack {
-		return pmDecideOne(record, p)
+		return pmDecideOne(record, p, caseDir)
 	}
 	members := rlList(rlGet(record, "records"))
 	if len(members) < 2 {
 		return rlExpected{Decision: "rejected", Reason: pmMalformed}
 	}
 	for _, member := range members {
-		if got := pmDecideOne(member, p); got.Decision == "rejected" {
+		if got := pmDecideOne(member, p, caseDir); got.Decision == "rejected" {
 			return got
 		}
 	}
@@ -741,7 +1025,7 @@ func pmJudgeMember(caseDir string, v rlVector, policy pmPolicy) []string {
 		if err != nil {
 			return append(findings, "case.json does not parse: "+err.Error())
 		}
-		got = pmDecide(record, policy)
+		got = pmDecide(record, policy, caseDir)
 	}
 	if got != v.Expected {
 		findings = append(findings, fmt.Sprintf("derived %s/%s, the manifest declares %s/%s",
