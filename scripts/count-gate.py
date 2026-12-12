@@ -1689,6 +1689,7 @@ _DRAFT_1105_SPANS = (
         '| 4.1 | `SHA256SUMS` `c720c68a`; 11 of 13 files identical | same; the other two are '
         '`run.json` and `SHA256SUMS` | `fbbbd4ac` | R4 |'
     ),
+    '150,006 checks, 93,731 pass, 56,269 fail, 6 not-exercised',
     (
         '| 4.3, 8 R3 | 48 checks, three accepting seeds, all pass; 44 of 192 mutants | 48 of '
         '48 pass; 44 fixtures; `mutants_total` 192 | eatf `c421dadc` | R3, R3-v01 |'
