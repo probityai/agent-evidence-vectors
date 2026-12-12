@@ -289,7 +289,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.13'
       - name: Set fresh report destination
@@ -458,7 +458,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Set fresh report destination
         run: printf 'ACTION_REF_ATTEMPT=%s/action-ref-v2-attempt\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Install locked development dependencies
@@ -494,7 +494,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Set fresh report destination
         run: printf 'AGENTID_ATTEMPT=%s/agentid-offline-attempt\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Install locked development dependencies
@@ -808,7 +808,7 @@ jobs:
       UV_LINK_MODE: copy
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.13'
       - name: install the pinned signature verifier
@@ -857,7 +857,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.13'
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -926,7 +926,7 @@ jobs:
       # obligation proof also loads the reject generator to re-sign a record,
       # so this job needs its declared dependencies. The separate Python
       # job's sync cannot supply this runner.
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.13'
       - name: sync the Python readers' generator dependencies
@@ -1165,7 +1165,7 @@ jobs:
       # The package floor is 3.11 (the held-out runner workflow proves it), so
       # an unpinned sync would pick the runner's system 3.12. The development
       # environment, and the pre-push hook this job tests, require 3.13.
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.13'
       - name: sync toolchain
@@ -1694,6 +1694,11 @@ jobs:
       # environment that runs this workflow has the generator extras and would
       # therefore pass a check that a fresh clone fails. v0.10.0 shipped exactly
       # that way.
+      # A corpus added without a Go reader, a PYTHON_CHECKERS entry, an installed-wheel
+      # replay branch, a step that runs its checker or a place in the strict-JSON list
+      # failed only in the queue. pre_queue runs this line too.
+      - name: every corpus is registered where something judges it
+        run: uv run --locked --extra dev --extra generators python -m pytest -q tests/test_corpus_registration.py
       - name: the digest check runs with no third-party package
         run: python3 scripts/scitt-digest-isolation-test.py
       - name: every published count is derived, and no new one is hand-written
@@ -1871,6 +1876,16 @@ jobs:
       # measurement, kept.
       - name: the shared JSON encoding table holds against the Python encoders
         run: python3 scripts/json-encoding-differential-test.py
+      # One number grammar, corpusreaders/JSON-NUMBERS.md, for every reader of a
+      # record. This script is its reference: it decides each token by exact
+      # arithmetic, refuses vectors that differ from that, and refuses a Python
+      # reader that differs from the vectors. The go job's
+      # corpusreaders/strictrecord_test.go holds the Go readers to the same
+      # file. A rule of one profile was once put into the other profile's
+      # decoder, and the readers of 1e400 parted; this is the check that would
+      # have named it.
+      - name: both number profiles hold against the grammar's vectors
+        run: python3 scripts/json-number-grammar-test.py
       # The corpus revision has one home, the newest heading in
       # vectors/CHANGES.md, and the manifest copies it. Before it was a field an
       # outside implementer read the suite NAME for it, because that was the only
@@ -1881,6 +1896,12 @@ jobs:
       # ambiguity.
       - name: the manifest's suite revision is the changelog's
         run: python3 scripts/manifest-revision-test.py
+      # corpusreaders/JSON-NESTING.md is the depth rule of the record readers.
+      # The script builds documents of known depth, refuses vectors or a Python
+      # reader that drifted, and the go job's strictnesting_test.go holds the Go
+      # reader to the same file.
+      - name: the nesting rule holds against its vectors
+        run: python3 scripts/json-nesting-test.py
       # Three members carry a Statement-layer verdict beside the AEE one: the
       # empty predicate, spelled three ways, is an invalid AEE statement and a
       # valid in-toto Statement. A verdict written into a manifest and never
@@ -2125,6 +2146,8 @@ jobs:
           uv run --extra dev pytest corpora/vectors-connector-scope/tests -q
           uv run python corpora/vectors-connector-scope/check_vectors.py
           uv run python corpora/vectors-connector-scope/mutation_check.py
+      - name: agent-registration-classification cases are judged by their own checker
+        run: uv run python corpora/vectors-agent-registration-classification/check_vectors.py
       - name: grade-floor cases regenerate, agree and every rule is load-bearing
         run: |
           set -euo pipefail
@@ -3666,7 +3689,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
       - name: Read the checker pin
@@ -3700,7 +3723,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Run the three cases through the pinned verifier
         run: uv run --no-project --python 3.13 --with probity-verify==0.2.2 python interop/event-absence-c1-sergeev/run.py
     needs:
@@ -3721,7 +3744,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
       - name: Read the checker pin
@@ -3762,7 +3785,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: every check state is reached by its own case
         run: python3 scripts/field-readiness-test.py
       # The live read measures the field (outside workflows, adopter records), which no
@@ -3916,7 +3939,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: sync toolchain
         run: uv sync --extra dev
@@ -4062,7 +4085,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: lint and type-check the reader, generator and checker
         run: |
           uv run --extra dev ruff check interop/govops-trace-profile
@@ -4445,7 +4468,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: lint and type-check the extractor, generator, checker and tests
         run: |
           uv run --locked --extra dev ruff check interop/nist-ai-300-1
@@ -5147,7 +5170,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Retain and check the immutable upstream verifier
         run: |
           set -euo pipefail
@@ -5201,7 +5224,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: The README table matches the recorded pins
         run: python3 interop/trace-anchor-tr-anc/test_record.py
       - name: Replay the corpus through TRACE's TR-ANC-002 at each pinned commit
@@ -5394,7 +5417,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.13'
       - name: Refusal paths
@@ -5449,7 +5472,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.13'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -5493,7 +5516,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.13'
       - name: Mutants change what they say, and the tables agree with matrix.json
@@ -5517,7 +5540,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.13'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -5628,7 +5651,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.13'
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0

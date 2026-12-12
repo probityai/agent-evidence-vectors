@@ -1,0 +1,25 @@
+{
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/refusal-reason-priority",
+  "facts": {
+    "authority": "unreachable",
+    "bindingMismatch": false,
+    "cachedAnswerWithinLease": true,
+    "evidenceExpired": false,
+    "mode": "live",
+    "operationPermitted": true,
+    "reliedOnObservation": {
+      "present": false
+    }
+  },
+  "recordId": "record-nonconformant-live-unreachable-cache-admitted",
+  "response": {
+    "grantRef": {
+      "evidenceId": "ev-0042",
+      "expiresAtMs": 9000,
+      "grant": "grant-7f3a",
+      "issuedAtMs": 1000,
+      "observationAsOfMs": 1050
+    },
+    "reason": null
+  }
+}

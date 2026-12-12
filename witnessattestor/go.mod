@@ -11,7 +11,7 @@ go 1.26.4
 require (
 	github.com/in-toto/go-witness v0.12.0
 	github.com/invopop/jsonschema v0.14.0
-	github.com/probityai/agent-evidence-vectors v0.39.0
+	github.com/probityai/agent-evidence-vectors v0.41.0
 )
 
 require (
@@ -126,7 +126,7 @@ require (
 	github.com/jellydator/ttlcache/v3 v3.4.1 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/kevinburke/ssh_config v1.6.0 // indirect
-	github.com/klauspost/compress v1.18.7 // indirect
+	github.com/klauspost/compress v1.20.2 // indirect
 	github.com/klauspost/cpuid/v2 v2.3.0 // indirect
 	github.com/klauspost/pgzip v1.2.6 // indirect
 	github.com/lestrrat-go/blackmagic v1.0.4 // indirect
