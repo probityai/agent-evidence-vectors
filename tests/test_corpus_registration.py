@@ -86,26 +86,7 @@ class Pending(NamedTuple):
 #: table does not name is refused. An entry whose corpus the registry now lists is refused as
 #: stale, so the pull request that adds a corpus deletes its line here and the table only
 #: shrinks. A tuple, not a dict, so a corpus written twice is seen and refused.
-PENDING_CORPORA: tuple[Pending, ...] = (
-    Pending(
-        "vectors-holder-bound-credential",
-        934,
-        "the intake checker landed in PYTHON_CHECKERS with the count gate fix (#900) "
-        "before the pull request that adds the corpus",
-    ),
-    Pending(
-        "vectors-destination-narrowed-exchange",
-        935,
-        "the intake checker landed in PYTHON_CHECKERS with the count gate fix (#900) "
-        "before the pull request that adds the corpus",
-    ),
-    Pending(
-        "vectors-identity-assurance",
-        937,
-        "the intake checker landed in PYTHON_CHECKERS with the count gate fix (#900) "
-        "before the pull request that adds the corpus",
-    ),
-)
+PENDING_CORPORA: tuple[Pending, ...] = ()
 
 
 class SourceError(AssertionError):

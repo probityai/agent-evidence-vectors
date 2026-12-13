@@ -92,6 +92,10 @@ CASE_READERS = (
     "x402identityusecases",
     "x402join",
     "gatewayreplay",
+    "assurancelevels",
+    "descriptordigest",
+    "destexchange",
+    "holderbound",
 )
 ACCEPTING = {"accepted", "allow", "verified", "supported", "anchored", "conformant", "exempt"}
 HOSTILE = ("repeated-member", "non-finite-member", "first-number-nan")

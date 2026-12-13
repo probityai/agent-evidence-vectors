@@ -106,11 +106,7 @@ class EveryPythonCheckedCorpusIsRegistered(unittest.TestCase):
     def test_each_manifest_counted_corpus_names_counts_its_manifest_declares(self) -> None:
         registered = G.registry_paths()
         for directory, (_pattern, verdicts) in G.MANIFEST_COUNTED.items():
-            if directory not in registered:
-                # A corpus whose reader is declared before its corpus lands: its
-                # own pull request adds the registry row and so brings it here.
-                self.assertIn(directory, (G.HOLDER_BOUND, G.ASSURANCE, G.DESTINATION_EXCHANGE))
-                continue
+            self.assertIn(directory, registered)
             declared = manifest_counts(directory)
             for name in verdicts.values():
                 self.assertIn(name, declared, f"{directory}: {name}")

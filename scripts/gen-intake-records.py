@@ -134,11 +134,7 @@ DELEGATION = "vectors-delegation-chain"
 REGISTRATION = "vectors-agent-registration-classification"
 GATEWAY = "vectors-gateway-revocation-replay"
 #: Corpora whose checker is a Python script in the corpus directory, not aee-verify.
-HOLDER_BOUND = "vectors-holder-bound-credential"
-ASSURANCE = "vectors-identity-assurance"
-DESTINATION_EXCHANGE = "vectors-destination-narrowed-exchange"
-PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, GATEWAY, HOLDER_BOUND, ASSURANCE,
-                   DESTINATION_EXCHANGE)
+PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, GATEWAY)
 PYTHON_DEPENDENCIES = ["pyproject.toml", "uv.lock"]
 
 REFUSAL_VERDICTS = ["contradicted", "failed", "must-reject", "reject", "rejected"]
@@ -590,9 +586,6 @@ MANIFEST_COUNTED: dict[str, tuple[re.Pattern[str], dict[str, str]]] = {
                              "indeterminate": "not_established"}),
     REGISTRATION: (REGISTRATION_LINE, {"accept": "registration_credit",
                                        "reject": "no_registration_credit"}),
-    HOLDER_BOUND: (DELEGATION_LINE, {"accept": "accept", "reject": "reject"}),
-    ASSURANCE: (DELEGATION_LINE, {"accept": "accept", "reject": "reject"}),
-    DESTINATION_EXCHANGE: (DELEGATION_LINE, {"accept": "accept", "reject": "reject"}),
 }
 
 
