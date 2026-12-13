@@ -5134,7 +5134,8 @@ jobs:
         with:
           python-version: '3.13.15'
       - name: Install pinned control dependencies
-        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install pytest==9.2.0 hypothesis==6.168.3
+        shell: bash
+        run: sh scripts/fetch-retry.sh python -m pip install pytest==9.2.0 hypothesis==6.168.3
       - name: Test frozen bytes and refusal paths on Windows
         run: python -m pytest -q scripts/remora-e7-reader-test.py
       - name: Run the reader against the packaged upstream on Windows
