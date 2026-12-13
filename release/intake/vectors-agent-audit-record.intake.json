@@ -92,7 +92,7 @@
       },
       "path": "corpora/vectors-agent-audit-record/README.md",
       "serialization": "bytes",
-      "sha256": "6efaa123f5a8532a4eeeb1acb45d0421701e939aef5ecb1e397987c406eb49b4"
+      "sha256": "f17b6192e9ed376b66f9c15f625de4fe680ae962fc5fe36f8a975d80263775f3"
     },
     {
       "consumed": "unconsumed",
@@ -2859,7 +2859,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "01776c710ef53f2180f7c84be8d3b26c8437651ed2e9e092542ddd9c54d5b958"
+    "sha256": "872630bb82e2893db632e7049489c96154f9fb6c5e75f192ba5d3e436e1e6ace"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
