@@ -192,6 +192,7 @@ only-include = [
     "corpora/vectors-gateway-revocation-replay",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
+    "corpora/vectors-holder-bound-credential",
     "corpora/vectors-htx-cases",
     "corpora/vectors-identity-binding",
     "corpora/vectors-ietf-agent-record-drafts",
@@ -302,6 +303,7 @@ exclude = [
     "corpora/vectors-gateway-revocation-replay/**/*.py",
     "corpora/vectors-grade-floor/**/*.py",
     "corpora/vectors-grader-isolation/**/*.py",
+    "corpora/vectors-holder-bound-credential/**/*.py",
     "corpora/vectors-htx-cases/**/*.py",
     "corpora/vectors-identity-binding/**/*.py",
     "corpora/vectors-ietf-agent-record-drafts/**/*.py",
@@ -411,6 +413,7 @@ exclude = [
 "corpora/vectors-gateway-revocation-replay" = "agent_evidence_vectors/corpora/vectors-gateway-revocation-replay"
 "corpora/vectors-grade-floor" = "agent_evidence_vectors/corpora/vectors-grade-floor"
 "corpora/vectors-grader-isolation" = "agent_evidence_vectors/corpora/vectors-grader-isolation"
+"corpora/vectors-holder-bound-credential" = "agent_evidence_vectors/corpora/vectors-holder-bound-credential"
 "corpora/vectors-htx-cases" = "agent_evidence_vectors/corpora/vectors-htx-cases"
 "corpora/vectors-identity-binding" = "agent_evidence_vectors/corpora/vectors-identity-binding"
 "corpora/vectors-ietf-agent-record-drafts" = "agent_evidence_vectors/corpora/vectors-ietf-agent-record-drafts"
@@ -595,6 +598,7 @@ only-include = [
     "corpora/vectors-gateway-revocation-replay",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
+    "corpora/vectors-holder-bound-credential",
     "corpora/vectors-htx-cases",
     "corpora/vectors-identity-binding",
     "corpora/vectors-ietf-agent-record-drafts",
