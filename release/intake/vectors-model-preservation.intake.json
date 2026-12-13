@@ -48,7 +48,7 @@
       },
       "path": "corpora/vectors-model-preservation/README.md",
       "serialization": "bytes",
-      "sha256": "84a6447dc5eb6c7450b8c1331f37c60a72f38b383abab8bf0e087f028baa6b45"
+      "sha256": "d0e1f0ea94bc3e2f501cf70a4beda9ed885bf35dc49d1a5a8c4ce767998368f4"
     },
     {
       "consumed": "unconsumed",
@@ -327,7 +327,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "ccafff6285d16fdde00669616fcb8cba15e1a73a5065c26059b7980178075f4b"
+      "sha256": "f3205b6bf0d7a689a29cfc59dec3da72e30e9e271688c0531e4e185990283169"
     },
     "runtime": {
       "name": "go",
@@ -694,7 +694,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "3acc1e0d96c8ca90eee598ca71c7b0c31ce21aecd0c31e338f14308ae1d62fa5"
+    "sha256": "1f35f2adb1962fa09f600407490e6f0bd0b2dcaa1833bf6a6da38f38179a2720"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

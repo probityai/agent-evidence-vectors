@@ -15,8 +15,8 @@
       "path": "release/CORPUS-DIGESTS.txt",
       "uri": "https://github.com/probityai/agent-evidence-vectors/blob/main/release/CORPUS-DIGESTS.txt"
     },
-    "routine": "corpus_digest in corpora/vectors-gateway-revocation-replay/gen_vectors.py",
-    "routine-file": "corpora/vectors-gateway-revocation-replay/gen_vectors.py",
+    "routine": "corpus_digest in corpora/vectors-gateway-revocation-replay/digest.py",
+    "routine-file": "corpora/vectors-gateway-revocation-replay/digest.py",
     "serialization": "corpus-routine",
     "sha256": "edaed58b7975538aa7d93053a7e0b34fbcb3feac6814ad272d56b8bb6fa75f39",
     "verdicts": {
@@ -69,7 +69,7 @@
       },
       "path": "corpora/vectors-gateway-revocation-replay/README.md",
       "serialization": "bytes",
-      "sha256": "35c2849994e6b0583225f90089952972569b823c34accb045b8edbe9ff279944"
+      "sha256": "08150933d46843f1a34663d19a4b3648f56692d65f41fbf5fe1ac6ab88396ba6"
     },
     {
       "consumed": "consumed",
@@ -107,12 +107,35 @@
           "exit-code": 0,
           "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
         },
+        "swapped-in": "2425da2ae8797a1ea5c05c40b67df860920761097f76bed8bbe2b5c41450bb28",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-gateway-revocation-replay/digest.py",
+      "serialization": "bytes",
+      "sha256": "dab9f86a16866b72fd19386ab7cd4760071612a8424a25cc8afbbf4fc96bb03e"
+    },
+    {
+      "consumed": "unconsumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
         "swapped-in": "870c7d550093d5a60cb5090fcac4179188f0e8f439aeac341feee119bfb05799",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-gateway-revocation-replay/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "54d6a115d8eccd55dadddd36015afa4b115cd6e561b1a485e2122deb91781bbf"
+      "sha256": "43b5eba4b949f8e9dcebf0e467599ae83e8f4909ecf2057d0d66baccb776328b"
     },
     {
       "consumed": "unconsumed",
@@ -1163,7 +1186,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "69294beec2d8598fc74de741932dea44097da7d2447a16228de11c4e30812d6b"
+    "sha256": "c57e7a9eb5c901beea1f4ac5102060ddf268b88be199a0e9cec8b13682cb9b1a"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
