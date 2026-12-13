@@ -100,7 +100,15 @@ fi
 python3 - "$wheel" <<'PY'
 import sys, zipfile
 names = zipfile.ZipFile(sys.argv[1]).namelist()
-stray = [n for n in names if n.startswith("agent_evidence_vectors/corpora/") and n.endswith(".py")]
+# One .py file is corpus data, not a script: the model-preservation manifest pins the
+# reference copy's loader by digest, and pyproject.toml carries it by name.
+fixtures = {
+    "agent_evidence_vectors/corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
+}
+stray = [
+    n for n in names
+    if n.startswith("agent_evidence_vectors/corpora/") and n.endswith(".py") and n not in fixtures
+]
 if stray:
     sys.exit("the wheel ships corpus-directory scripts: " + ", ".join(stray))
 print("the wheel carries corpus data and the packaged readers only")
