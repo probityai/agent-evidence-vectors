@@ -71,6 +71,37 @@ seen, and reads a key the list does not cover as no statement.
 - Field semantics: defined here, as a proposal; the check order and reason tokens are this corpus's own.
 - Example: `corpora/vectors-key-revocation-list/cases/revoked-in-list/list.json`.
 
+### `predicate/v1/identity-assurance-levels`
+
+- Document: `spec/predicates/identity-assurance-levels.md`
+- Corpus: `corpora/vectors-identity-assurance/`, suite `identity-assurance-levels/v1`
+- Rails: `corpusreaders/identityassurance.go`, `packaging/agent_evidence_vectors/assurancelevels.py`
+
+The predicate carries the findings about one subject that an identity assurance statement rests
+on. The document names seven levels, 0 to 6, each with one deciding test, and a level is claimed
+only with every lower level. A verifier prints the highest level the set proves and the first
+test above it that fails, and never skips a gap.
+
+- Envelope: a JSON record of findings about one subject, not an in-toto Statement.
+- Field semantics: defined here, as a proposal; the levels and their tests are this document's own.
+- Example: `corpora/vectors-identity-assurance/cases/bearer-credential/record.json`.
+
+### `predicate/v1/holder-bound-credential`
+
+- Document: `corpora/vectors-holder-bound-credential/README.md`
+- Corpus: `corpora/vectors-holder-bound-credential/`, suite `holder-bound-credential/v1`
+- Rails: `corpusreaders/holderbound.go`, `packaging/agent_evidence_vectors/holderbound.py`
+
+The predicate carries a credential and the presentations a relying party saw, each with its DPoP
+proof. A verifier decides whether the presenter held the key the credential confirms: it refuses
+a credential that confirms no key, a proof signed by another key, and every way a proof can be
+stale, replayed, aimed at another request or made unsigned. The credential's own signature is out
+of scope; this contract tests possession only.
+
+- Envelope: a JSON record of one credential and its presentations, not an in-toto Statement.
+- Field semantics: defined here, as a proposal; the check order and reason tokens are this corpus's own.
+- Example: `corpora/vectors-holder-bound-credential/cases/accept-single-presentation/record.json`.
+
 ### `predicate/v1/model-swap`
 
 - Document: `corpora/vectors-model-preservation/README.md`
