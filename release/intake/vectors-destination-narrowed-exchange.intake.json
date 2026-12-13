@@ -4,7 +4,7 @@
       "accept": 7,
       "reject": 39
     },
-    "line": "answered 46 of 46 cases",
+    "line": "verdict: every member behaves as MANIFEST.json declares",
     "total": 46
   },
   "anchor": {
@@ -29,7 +29,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+          "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -38,7 +38,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+          "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
         },
         "swapped-in": "89e90db0e56810741b8b44f5222157fe141de9d0dbff7eefb690d09bb48bbc7f",
         "test": "swap-and-re-pin"
@@ -52,14 +52,14 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+          "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [
           "corpora/vectors-destination-narrowed-exchange/MANIFEST.json"
         ],
         "swapped": {
-          "exit-code": 1,
+          "exit-code": 2,
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         },
         "swapped-in": "490c092de27b9e071ee588ce5da1add77fec0b65b4a77cc87d20d5080f8fe63c",
@@ -70,17 +70,20 @@
       "sha256": "54d1ee0341bcc30ed23e672b8862101c0e5a3320cd199e8bea0195fb79f67e99"
     },
     {
-      "consumed": "consumed",
+      "consumed": "unconsumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+          "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          "exit-code": 0,
+          "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
         },
         "swapped-in": "e3fb266aa781f007a0bb20f7123a6cff6deada3bbb8f449756b2e39ed8c271c8",
         "test": "swap-and-re-pin"
@@ -94,7 +97,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+          "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -103,7 +106,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+          "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
         },
         "swapped-in": "772285c5b92a426d0e718cb841e9987c6c841dde7b92b728e35771ce76e424c2",
         "test": "swap-and-re-pin"
@@ -117,7 +120,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+          "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -126,7 +129,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+          "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
         },
         "swapped-in": "bfc97ff0136594636b326d4732ac4afcfe2ff835dc152791f2efbfe708cc7df4",
         "test": "swap-and-re-pin"
@@ -140,7 +143,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+          "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -149,7 +152,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+          "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
         },
         "swapped-in": "871cb457dec13d615b4b763b5337b8d21be07d439f2ebc5c3a606ea3e12d2067",
         "test": "swap-and-re-pin"
@@ -179,83 +182,365 @@
   },
   "checker": {
     "commands": [
-      "uv sync --locked --extra generators",
-      "PYTHONHASHSEED=0 python corpora/vectors-destination-narrowed-exchange/check_vectors.py --json",
-      "PYTHONHASHSEED=0 python corpora/vectors-destination-narrowed-exchange/check_vectors.py --json",
-      "PYTHONHASHSEED=0 python corpora/vectors-destination-narrowed-exchange/check_vectors.py"
+      "go build -o aee-verify ./cmd/aee-verify",
+      "aee-verify -json corpora/vectors-destination-narrowed-exchange",
+      "aee-verify -json corpora/vectors-destination-narrowed-exchange",
+      "aee-verify corpora/vectors-destination-narrowed-exchange"
     ],
     "dependencies": [
       {
-        "path": "pyproject.toml",
+        "path": "go.mod",
         "serialization": "bytes",
-        "sha256": "2a870d2979d41f2ff7122fb57bc033913d1f149c4f11e4370addc71e8acf32e1"
+        "sha256": "bdaced9786d1897a3423a12ea42b0a348eb81d75be40c67321e9f6cf8c701365"
       },
       {
-        "path": "uv.lock",
+        "path": "go.work",
         "serialization": "bytes",
-        "sha256": "0738dd68d023912b785ccff55f7bf1b0324584e7c217e7b73d446b0742ec435f"
+        "sha256": "bba3245567badf24ef1d4e89bfbd02355dbe5786ab709b4299e2c006db2b9093"
       }
     ],
     "helpers": [],
-    "name": "corpora/vectors-destination-narrowed-exchange/check_vectors.py",
+    "name": "aee-verify",
     "relationship": "same-implementation",
     "revision": {
       "kind": "source-listing",
       "paths": [
-        "corpora/vectors-destination-narrowed-exchange/check_vectors.py"
+        "aee/admission.go",
+        "aee/carried_base64.go",
+        "aee/codes.go",
+        "aee/commitments.go",
+        "aee/jcs.go",
+        "aee/merkle.go",
+        "aee/pae.go",
+        "aee/recompute.go",
+        "aee/revocationlist.go",
+        "aee/runbinding.go",
+        "aee/statement.go",
+        "aee/tier.go",
+        "aee/types.go",
+        "aee/validity.go",
+        "aee/verify.go",
+        "cmd/aee-verify/corpus.go",
+        "cmd/aee-verify/main.go",
+        "corpusreaders/a2ajcs.go",
+        "corpusreaders/aci.go",
+        "corpusreaders/acscore.go",
+        "corpusreaders/actormarker.go",
+        "corpusreaders/admission.go",
+        "corpusreaders/aeecorpus.go",
+        "corpusreaders/agentaction.go",
+        "corpusreaders/agentaction_chain.go",
+        "corpusreaders/agentdecision.go",
+        "corpusreaders/agenticprocess.go",
+        "corpusreaders/agentidentity.go",
+        "corpusreaders/agentregistrationclassification.go",
+        "corpusreaders/agentrequestproof.go",
+        "corpusreaders/aggregateaccounting.go",
+        "corpusreaders/aigeneration.go",
+        "corpusreaders/anchoredchain.go",
+        "corpusreaders/anchorstream.go",
+        "corpusreaders/approvalbinding.go",
+        "corpusreaders/artifactbinding.go",
+        "corpusreaders/assertiongrade.go",
+        "corpusreaders/auditrecord.go",
+        "corpusreaders/auditrecord_consumption.go",
+        "corpusreaders/auditrecord_datasubject.go",
+        "corpusreaders/auditrecord_dating.go",
+        "corpusreaders/auditrecord_principal.go",
+        "corpusreaders/auditrecord_sequence.go",
+        "corpusreaders/authoritydispatch.go",
+        "corpusreaders/authorityepoch.go",
+        "corpusreaders/aveidresolution.go",
+        "corpusreaders/badgevc.go",
+        "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
+        "corpusreaders/canonical_base64.go",
+        "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardmandate.go",
+        "corpusreaders/cardreceipt.go",
+        "corpusreaders/catalogtrust.go",
+        "corpusreaders/cborreceiptchain.go",
+        "corpusreaders/changeadmission.go",
+        "corpusreaders/chunkedexport.go",
+        "corpusreaders/common.go",
+        "corpusreaders/completionconfirmation.go",
+        "corpusreaders/connectorscope.go",
+        "corpusreaders/containmentjournal.go",
+        "corpusreaders/contextdiscovery.go",
+        "corpusreaders/controldecision.go",
+        "corpusreaders/convertedargs.go",
+        "corpusreaders/credreach.go",
+        "corpusreaders/decisionclient.go",
+        "corpusreaders/decisionrecord.go",
+        "corpusreaders/decisionrecord_binding.go",
+        "corpusreaders/decisionrecord_json.go",
+        "corpusreaders/decisionrecord_read.go",
+        "corpusreaders/definitiondigest.go",
+        "corpusreaders/delegationchain.go",
+        "corpusreaders/delegationlifecycle.go",
+        "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
+        "corpusreaders/destexchange.go",
+        "corpusreaders/dispatchfence.go",
+        "corpusreaders/dnsaid.go",
+        "corpusreaders/doneargv.go",
+        "corpusreaders/donechecks.go",
+        "corpusreaders/donerecords.go",
+        "corpusreaders/donerun.go",
+        "corpusreaders/emptyinterval.go",
+        "corpusreaders/evidencecell.go",
+        "corpusreaders/evidencestate.go",
+        "corpusreaders/evmsig.go",
+        "corpusreaders/executionbilling.go",
+        "corpusreaders/gatewayrevocationreplay.go",
+        "corpusreaders/gradefloor.go",
+        "corpusreaders/holderbound.go",
+        "corpusreaders/htxcases.go",
+        "corpusreaders/identityassurance.go",
+        "corpusreaders/identitybinding.go",
+        "corpusreaders/ietfagentrecord.go",
+        "corpusreaders/keydirectory.go",
+        "corpusreaders/keyrevocation.go",
+        "corpusreaders/lifecyclebinding.go",
+        "corpusreaders/mcpauthz.go",
+        "corpusreaders/mcpowasp.go",
+        "corpusreaders/mcprecord.go",
+        "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/modelpreservation.go",
+        "corpusreaders/monitorcoverage.go",
+        "corpusreaders/oasfrecord.go",
+        "corpusreaders/observedeffect.go",
+        "corpusreaders/ocsfdecision.go",
+        "corpusreaders/ocsfjson.go",
+        "corpusreaders/ocsfrecord.go",
+        "corpusreaders/ocsfstream.go",
+        "corpusreaders/openweight.go",
+        "corpusreaders/paymentmandate.go",
+        "corpusreaders/physicalcompletion.go",
+        "corpusreaders/principalaction.go",
+        "corpusreaders/principalbinding.go",
+        "corpusreaders/printwitness.go",
+        "corpusreaders/propagationstep.go",
+        "corpusreaders/pyjson.go",
+        "corpusreaders/receiptchainend.go",
+        "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
+        "corpusreaders/recorded.go",
+        "corpusreaders/refundconnected.go",
+        "corpusreaders/refundconnected_aps.go",
+        "corpusreaders/refundconnected_run.go",
+        "corpusreaders/refundconnected_steps.go",
+        "corpusreaders/refundconnected_trust.go",
+        "corpusreaders/refundconnected_value.go",
+        "corpusreaders/refusalreason.go",
+        "corpusreaders/registry.go",
+        "corpusreaders/responsibilityescalation.go",
+        "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationfence.go",
+        "corpusreaders/revocationlist.go",
+        "corpusreaders/rsadigestinfo.go",
+        "corpusreaders/rulecorpus.go",
+        "corpusreaders/runmetrics.go",
+        "corpusreaders/scittcose.go",
+        "corpusreaders/selfreported.go",
+        "corpusreaders/signaturecoverage.go",
+        "corpusreaders/sourcecoverage.go",
+        "corpusreaders/statusreceipt.go",
+        "corpusreaders/strictjson.go",
+        "corpusreaders/strictrecord.go",
+        "corpusreaders/telemetryevidence.go",
+        "corpusreaders/traceanchor.go",
+        "corpusreaders/uncertaineffect.go",
+        "corpusreaders/verdictlines.go",
+        "corpusreaders/w3cintake.go",
+        "corpusreaders/w3cjcs.go",
+        "corpusreaders/w3creport.go",
+        "corpusreaders/x402binding.go",
+        "corpusreaders/x402identityusecases.go",
+        "corpusreaders/x402join.go",
+        "internal/identifiers/identifiers.go",
+        "internal/treecopy/open_other.go",
+        "internal/treecopy/open_unix.go",
+        "internal/treecopy/regular.go",
+        "internal/treecopy/treecopy.go",
+        "observedeffect/ijson.go",
+        "observedeffect/rules.go",
+        "observedeffect/verify.go",
+        "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "5d8561171aeef02d12abde0463c5a8f544381f4000a75a63f17d756cac43620f"
+      "sha256": "ccafff6285d16fdde00669616fcb8cba15e1a73a5065c26059b7980178075f4b"
     },
     "runtime": {
-      "name": "cpython",
-      "version": "3.13"
+      "name": "go",
+      "version": "1.26"
     },
     "shared-verification-code": [
-      "corpora/vectors-destination-narrowed-exchange/check_vectors.py"
+      "aee/admission.go",
+      "aee/carried_base64.go",
+      "aee/codes.go",
+      "aee/commitments.go",
+      "aee/jcs.go",
+      "aee/merkle.go",
+      "aee/pae.go",
+      "aee/recompute.go",
+      "aee/revocationlist.go",
+      "aee/runbinding.go",
+      "aee/statement.go",
+      "aee/tier.go",
+      "aee/types.go",
+      "aee/validity.go",
+      "aee/verify.go",
+      "cmd/aee-verify/corpus.go",
+      "cmd/aee-verify/main.go",
+      "corpusreaders/a2ajcs.go",
+      "corpusreaders/aci.go",
+      "corpusreaders/acscore.go",
+      "corpusreaders/actormarker.go",
+      "corpusreaders/admission.go",
+      "corpusreaders/aeecorpus.go",
+      "corpusreaders/agentaction.go",
+      "corpusreaders/agentaction_chain.go",
+      "corpusreaders/agentdecision.go",
+      "corpusreaders/agenticprocess.go",
+      "corpusreaders/agentidentity.go",
+      "corpusreaders/agentregistrationclassification.go",
+      "corpusreaders/agentrequestproof.go",
+      "corpusreaders/aggregateaccounting.go",
+      "corpusreaders/aigeneration.go",
+      "corpusreaders/anchoredchain.go",
+      "corpusreaders/anchorstream.go",
+      "corpusreaders/approvalbinding.go",
+      "corpusreaders/artifactbinding.go",
+      "corpusreaders/assertiongrade.go",
+      "corpusreaders/auditrecord.go",
+      "corpusreaders/auditrecord_consumption.go",
+      "corpusreaders/auditrecord_datasubject.go",
+      "corpusreaders/auditrecord_dating.go",
+      "corpusreaders/auditrecord_principal.go",
+      "corpusreaders/auditrecord_sequence.go",
+      "corpusreaders/authoritydispatch.go",
+      "corpusreaders/authorityepoch.go",
+      "corpusreaders/aveidresolution.go",
+      "corpusreaders/badgevc.go",
+      "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
+      "corpusreaders/canonical_base64.go",
+      "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardmandate.go",
+      "corpusreaders/cardreceipt.go",
+      "corpusreaders/catalogtrust.go",
+      "corpusreaders/cborreceiptchain.go",
+      "corpusreaders/changeadmission.go",
+      "corpusreaders/chunkedexport.go",
+      "corpusreaders/common.go",
+      "corpusreaders/completionconfirmation.go",
+      "corpusreaders/connectorscope.go",
+      "corpusreaders/containmentjournal.go",
+      "corpusreaders/contextdiscovery.go",
+      "corpusreaders/controldecision.go",
+      "corpusreaders/convertedargs.go",
+      "corpusreaders/credreach.go",
+      "corpusreaders/decisionclient.go",
+      "corpusreaders/decisionrecord.go",
+      "corpusreaders/decisionrecord_binding.go",
+      "corpusreaders/decisionrecord_json.go",
+      "corpusreaders/decisionrecord_read.go",
+      "corpusreaders/definitiondigest.go",
+      "corpusreaders/delegationchain.go",
+      "corpusreaders/delegationlifecycle.go",
+      "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
+      "corpusreaders/destexchange.go",
+      "corpusreaders/dispatchfence.go",
+      "corpusreaders/dnsaid.go",
+      "corpusreaders/doneargv.go",
+      "corpusreaders/donechecks.go",
+      "corpusreaders/donerecords.go",
+      "corpusreaders/donerun.go",
+      "corpusreaders/emptyinterval.go",
+      "corpusreaders/evidencecell.go",
+      "corpusreaders/evidencestate.go",
+      "corpusreaders/evmsig.go",
+      "corpusreaders/executionbilling.go",
+      "corpusreaders/gatewayrevocationreplay.go",
+      "corpusreaders/gradefloor.go",
+      "corpusreaders/holderbound.go",
+      "corpusreaders/htxcases.go",
+      "corpusreaders/identityassurance.go",
+      "corpusreaders/identitybinding.go",
+      "corpusreaders/ietfagentrecord.go",
+      "corpusreaders/keydirectory.go",
+      "corpusreaders/keyrevocation.go",
+      "corpusreaders/lifecyclebinding.go",
+      "corpusreaders/mcpauthz.go",
+      "corpusreaders/mcpowasp.go",
+      "corpusreaders/mcprecord.go",
+      "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/modelpreservation.go",
+      "corpusreaders/monitorcoverage.go",
+      "corpusreaders/oasfrecord.go",
+      "corpusreaders/observedeffect.go",
+      "corpusreaders/ocsfdecision.go",
+      "corpusreaders/ocsfjson.go",
+      "corpusreaders/ocsfrecord.go",
+      "corpusreaders/ocsfstream.go",
+      "corpusreaders/openweight.go",
+      "corpusreaders/paymentmandate.go",
+      "corpusreaders/physicalcompletion.go",
+      "corpusreaders/principalaction.go",
+      "corpusreaders/principalbinding.go",
+      "corpusreaders/printwitness.go",
+      "corpusreaders/propagationstep.go",
+      "corpusreaders/pyjson.go",
+      "corpusreaders/receiptchainend.go",
+      "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
+      "corpusreaders/recorded.go",
+      "corpusreaders/refundconnected.go",
+      "corpusreaders/refundconnected_aps.go",
+      "corpusreaders/refundconnected_run.go",
+      "corpusreaders/refundconnected_steps.go",
+      "corpusreaders/refundconnected_trust.go",
+      "corpusreaders/refundconnected_value.go",
+      "corpusreaders/refusalreason.go",
+      "corpusreaders/registry.go",
+      "corpusreaders/responsibilityescalation.go",
+      "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationfence.go",
+      "corpusreaders/revocationlist.go",
+      "corpusreaders/rsadigestinfo.go",
+      "corpusreaders/rulecorpus.go",
+      "corpusreaders/runmetrics.go",
+      "corpusreaders/scittcose.go",
+      "corpusreaders/selfreported.go",
+      "corpusreaders/signaturecoverage.go",
+      "corpusreaders/sourcecoverage.go",
+      "corpusreaders/statusreceipt.go",
+      "corpusreaders/strictjson.go",
+      "corpusreaders/strictrecord.go",
+      "corpusreaders/telemetryevidence.go",
+      "corpusreaders/traceanchor.go",
+      "corpusreaders/uncertaineffect.go",
+      "corpusreaders/verdictlines.go",
+      "corpusreaders/w3cintake.go",
+      "corpusreaders/w3cjcs.go",
+      "corpusreaders/w3creport.go",
+      "corpusreaders/x402binding.go",
+      "corpusreaders/x402identityusecases.go",
+      "corpusreaders/x402join.go",
+      "internal/identifiers/identifiers.go",
+      "internal/treecopy/open_other.go",
+      "internal/treecopy/open_unix.go",
+      "internal/treecopy/regular.go",
+      "internal/treecopy/treecopy.go",
+      "observedeffect/ijson.go",
+      "observedeffect/rules.go",
+      "observedeffect/verify.go",
+      "go.mod"
     ]
   },
   "checks": [
-    {
-      "check": "accept-exchange-a-second-before-expiry",
-      "native": {
-        "reasons": [],
-        "verdict": "accept"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "accept-one-actor-chain",
-      "native": {
-        "reasons": [],
-        "verdict": "accept"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "accept-revocation-of-another-token",
-      "native": {
-        "reasons": [],
-        "verdict": "accept"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "accept-revoked-after-exchange",
-      "native": {
-        "reasons": [],
-        "verdict": "accept"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "accept-rights-equal-to-delegation",
-      "native": {
-        "reasons": [],
-        "verdict": "accept"
-      },
-      "state": "pass"
-    },
     {
       "check": "accept-single-destination",
       "native": {
@@ -273,26 +558,42 @@
       "state": "pass"
     },
     {
-      "check": "actor-lost-at-exchange",
+      "check": "accept-one-actor-chain",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "accept"
       },
       "state": "pass"
     },
     {
-      "check": "agent-marker-dropped",
+      "check": "accept-rights-equal-to-delegation",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "accept"
       },
       "state": "pass"
     },
     {
-      "check": "chain-reordered-at-exchange",
+      "check": "accept-revoked-after-exchange",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "accept-exchange-a-second-before-expiry",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "accept-revocation-of-another-token",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
       },
       "state": "pass"
     },
@@ -313,7 +614,7 @@
       "state": "pass"
     },
     {
-      "check": "delegated-lifetime-over-limit",
+      "check": "token-carried-in-cookie",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -321,215 +622,7 @@
       "state": "pass"
     },
     {
-      "check": "delegated-token-bearer",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "delegated-token-edited-by-holder",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "delegated-token-in-query",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "delegated-token-revoked-before-exchange",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "delegated-token-unmarked",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "destination-off-allowlist",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "exchange-checked-another-list",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "exchange-path-skips-destination-list",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "exchange-unrecorded",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "exchanged-after-expiry",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "exchanged-at-expiry",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "exchanged-by-hop-outside-intermediaries",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "exchanged-token-aimed-at-another-verifier",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "exchanged-token-in-form-body",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "exchanged-token-used-after-expiry",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "exchanger-not-in-chain",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "forwarded-token-at-another-destination",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "holder-proof-for-another-exchanger",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "holder-proof-for-another-token",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "holder-proof-missing",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "holder-proof-other-key",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "holder-proof-signature-invalid",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "previous-hop-dropped",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "revoked-at-the-second-of-exchange",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "rights-beyond-destination",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "rights-not-narrowed",
-      "native": {
-        "reasons": [],
-        "verdict": "reject"
-      },
-      "state": "pass"
-    },
-    {
-      "check": "rights-widened-while-destination-narrowed",
+      "check": "writer-not-in-trust-bundle",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -561,6 +654,182 @@
       "state": "pass"
     },
     {
+      "check": "exchange-unrecorded",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegated-token-edited-by-holder",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "forwarded-token-at-another-destination",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegated-token-in-query",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanged-token-in-form-body",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegated-token-unmarked",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanged-by-hop-outside-intermediaries",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegated-token-revoked-before-exchange",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "revoked-at-the-second-of-exchange",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanged-after-expiry",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanged-at-expiry",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegated-lifetime-over-limit",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "delegated-token-bearer",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "holder-proof-missing",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "holder-proof-other-key",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "holder-proof-signature-invalid",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "holder-proof-for-another-token",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "holder-proof-for-another-exchanger",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-path-skips-destination-list",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-checked-another-list",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "destination-off-allowlist",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanged-token-aimed-at-another-verifier",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
       "check": "subject-replaced-at-exchange",
       "native": {
         "reasons": [],
@@ -569,7 +838,7 @@
       "state": "pass"
     },
     {
-      "check": "token-carried-in-cookie",
+      "check": "actor-lost-at-exchange",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -577,7 +846,63 @@
       "state": "pass"
     },
     {
-      "check": "writer-not-in-trust-bundle",
+      "check": "agent-marker-dropped",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "previous-hop-dropped",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanger-not-in-chain",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "chain-reordered-at-exchange",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "rights-beyond-destination",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "rights-not-narrowed",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "rights-widened-while-destination-narrowed",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchanged-token-used-after-expiry",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -1645,7 +1970,7 @@
     "process-status": {
       "exit-code": 0
     },
-    "summary": null
+    "summary": "native-text"
   },
   "non-author-runs": [],
   "observations": [
@@ -1655,7 +1980,7 @@
       "reference": {
         "path": "release/intake/native/vectors-destination-narrowed-exchange.json",
         "serialization": "bytes",
-        "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
       }
     },
     {
@@ -1664,7 +1989,7 @@
       "reference": {
         "path": "release/intake/native/vectors-destination-narrowed-exchange.txt",
         "serialization": "bytes",
-        "sha256": "e40736da10c30c172d876a306f7c7ccad67775a5a8e810b6624eb7e89bb09bba"
+        "sha256": "8ab11e2c0acc8283b73eddd5fc2941dc5e4c3195221fa6a1960aca5ee7010a85"
       }
     },
     {
@@ -1683,30 +2008,6 @@
   ],
   "refusals": [
     {
-      "check": "actor-lost-at-exchange",
-      "inputs": [
-        "member:actor-lost-at-exchange",
-        "check:actor-lost-at-exchange"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"actor_lost_at_exchange\"}}"
-    },
-    {
-      "check": "agent-marker-dropped",
-      "inputs": [
-        "member:agent-marker-dropped",
-        "check:agent-marker-dropped"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"agent_marker_dropped\"}}"
-    },
-    {
-      "check": "chain-reordered-at-exchange",
-      "inputs": [
-        "member:chain-reordered-at-exchange",
-        "check:chain-reordered-at-exchange"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"chain_altered_at_exchange\"}}"
-    },
-    {
       "check": "contract-id-missing",
       "inputs": [
         "member:contract-id-missing",
@@ -1723,228 +2024,20 @@
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"contract_id_unknown\"}}"
     },
     {
-      "check": "delegated-lifetime-over-limit",
+      "check": "token-carried-in-cookie",
       "inputs": [
-        "member:delegated-lifetime-over-limit",
-        "check:delegated-lifetime-over-limit"
+        "member:token-carried-in-cookie",
+        "check:token-carried-in-cookie"
       ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_lifetime_over_limit\"}}"
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"record_malformed\"}}"
     },
     {
-      "check": "delegated-token-bearer",
+      "check": "writer-not-in-trust-bundle",
       "inputs": [
-        "member:delegated-token-bearer",
-        "check:delegated-token-bearer"
+        "member:writer-not-in-trust-bundle",
+        "check:writer-not-in-trust-bundle"
       ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_unbound\"}}"
-    },
-    {
-      "check": "delegated-token-edited-by-holder",
-      "inputs": [
-        "member:delegated-token-edited-by-holder",
-        "check:delegated-token-edited-by-holder"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"received_not_sent\"}}"
-    },
-    {
-      "check": "delegated-token-in-query",
-      "inputs": [
-        "member:delegated-token-in-query",
-        "check:delegated-token-in-query"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"token_in_request_parameter\"}}"
-    },
-    {
-      "check": "delegated-token-revoked-before-exchange",
-      "inputs": [
-        "member:delegated-token-revoked-before-exchange",
-        "check:delegated-token-revoked-before-exchange"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_revoked\"}}"
-    },
-    {
-      "check": "delegated-token-unmarked",
-      "inputs": [
-        "member:delegated-token-unmarked",
-        "check:delegated-token-unmarked"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_unmarked\"}}"
-    },
-    {
-      "check": "destination-off-allowlist",
-      "inputs": [
-        "member:destination-off-allowlist",
-        "check:destination-off-allowlist"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"destination_not_allowlisted\"}}"
-    },
-    {
-      "check": "exchange-checked-another-list",
-      "inputs": [
-        "member:exchange-checked-another-list",
-        "check:exchange-checked-another-list"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"destination_check_skipped\"}}"
-    },
-    {
-      "check": "exchange-path-skips-destination-list",
-      "inputs": [
-        "member:exchange-path-skips-destination-list",
-        "check:exchange-path-skips-destination-list"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"destination_check_skipped\"}}"
-    },
-    {
-      "check": "exchange-unrecorded",
-      "inputs": [
-        "member:exchange-unrecorded",
-        "check:exchange-unrecorded"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"exchange_unrecorded\"}}"
-    },
-    {
-      "check": "exchanged-after-expiry",
-      "inputs": [
-        "member:exchanged-after-expiry",
-        "check:exchanged-after-expiry"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_expired\"}}"
-    },
-    {
-      "check": "exchanged-at-expiry",
-      "inputs": [
-        "member:exchanged-at-expiry",
-        "check:exchanged-at-expiry"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_expired\"}}"
-    },
-    {
-      "check": "exchanged-by-hop-outside-intermediaries",
-      "inputs": [
-        "member:exchanged-by-hop-outside-intermediaries",
-        "check:exchanged-by-hop-outside-intermediaries"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"exchanger_not_intermediary\"}}"
-    },
-    {
-      "check": "exchanged-token-aimed-at-another-verifier",
-      "inputs": [
-        "member:exchanged-token-aimed-at-another-verifier",
-        "check:exchanged-token-aimed-at-another-verifier"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"destination_verifier_mismatch\"}}"
-    },
-    {
-      "check": "exchanged-token-in-form-body",
-      "inputs": [
-        "member:exchanged-token-in-form-body",
-        "check:exchanged-token-in-form-body"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"token_in_request_parameter\"}}"
-    },
-    {
-      "check": "exchanged-token-used-after-expiry",
-      "inputs": [
-        "member:exchanged-token-used-after-expiry",
-        "check:exchanged-token-used-after-expiry"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"exchanged_token_expired_at_use\"}}"
-    },
-    {
-      "check": "exchanger-not-in-chain",
-      "inputs": [
-        "member:exchanger-not-in-chain",
-        "check:exchanger-not-in-chain"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"exchanger_not_in_chain\"}}"
-    },
-    {
-      "check": "forwarded-token-at-another-destination",
-      "inputs": [
-        "member:forwarded-token-at-another-destination",
-        "check:forwarded-token-at-another-destination"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"token_presented_off_destination\"}}"
-    },
-    {
-      "check": "holder-proof-for-another-exchanger",
-      "inputs": [
-        "member:holder-proof-for-another-exchanger",
-        "check:holder-proof-for-another-exchanger"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_invalid\"}}"
-    },
-    {
-      "check": "holder-proof-for-another-token",
-      "inputs": [
-        "member:holder-proof-for-another-token",
-        "check:holder-proof-for-another-token"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_invalid\"}}"
-    },
-    {
-      "check": "holder-proof-missing",
-      "inputs": [
-        "member:holder-proof-missing",
-        "check:holder-proof-missing"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_missing\"}}"
-    },
-    {
-      "check": "holder-proof-other-key",
-      "inputs": [
-        "member:holder-proof-other-key",
-        "check:holder-proof-other-key"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_invalid\"}}"
-    },
-    {
-      "check": "holder-proof-signature-invalid",
-      "inputs": [
-        "member:holder-proof-signature-invalid",
-        "check:holder-proof-signature-invalid"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_invalid\"}}"
-    },
-    {
-      "check": "previous-hop-dropped",
-      "inputs": [
-        "member:previous-hop-dropped",
-        "check:previous-hop-dropped"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"previous_hop_dropped\"}}"
-    },
-    {
-      "check": "revoked-at-the-second-of-exchange",
-      "inputs": [
-        "member:revoked-at-the-second-of-exchange",
-        "check:revoked-at-the-second-of-exchange"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_revoked\"}}"
-    },
-    {
-      "check": "rights-beyond-destination",
-      "inputs": [
-        "member:rights-beyond-destination",
-        "check:rights-beyond-destination"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"rights_beyond_destination\"}}"
-    },
-    {
-      "check": "rights-not-narrowed",
-      "inputs": [
-        "member:rights-not-narrowed",
-        "check:rights-not-narrowed"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"rights_not_narrowed\"}}"
-    },
-    {
-      "check": "rights-widened-while-destination-narrowed",
-      "inputs": [
-        "member:rights-widened-while-destination-narrowed",
-        "check:rights-widened-while-destination-narrowed"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"rights_widened\"}}"
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"statement_writer_unknown\"}}"
     },
     {
       "check": "signature-forged",
@@ -1971,6 +2064,182 @@
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"hop_link_broken\"}}"
     },
     {
+      "check": "exchange-unrecorded",
+      "inputs": [
+        "member:exchange-unrecorded",
+        "check:exchange-unrecorded"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"exchange_unrecorded\"}}"
+    },
+    {
+      "check": "delegated-token-edited-by-holder",
+      "inputs": [
+        "member:delegated-token-edited-by-holder",
+        "check:delegated-token-edited-by-holder"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"received_not_sent\"}}"
+    },
+    {
+      "check": "forwarded-token-at-another-destination",
+      "inputs": [
+        "member:forwarded-token-at-another-destination",
+        "check:forwarded-token-at-another-destination"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"token_presented_off_destination\"}}"
+    },
+    {
+      "check": "delegated-token-in-query",
+      "inputs": [
+        "member:delegated-token-in-query",
+        "check:delegated-token-in-query"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"token_in_request_parameter\"}}"
+    },
+    {
+      "check": "exchanged-token-in-form-body",
+      "inputs": [
+        "member:exchanged-token-in-form-body",
+        "check:exchanged-token-in-form-body"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"token_in_request_parameter\"}}"
+    },
+    {
+      "check": "delegated-token-unmarked",
+      "inputs": [
+        "member:delegated-token-unmarked",
+        "check:delegated-token-unmarked"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_unmarked\"}}"
+    },
+    {
+      "check": "exchanged-by-hop-outside-intermediaries",
+      "inputs": [
+        "member:exchanged-by-hop-outside-intermediaries",
+        "check:exchanged-by-hop-outside-intermediaries"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"exchanger_not_intermediary\"}}"
+    },
+    {
+      "check": "delegated-token-revoked-before-exchange",
+      "inputs": [
+        "member:delegated-token-revoked-before-exchange",
+        "check:delegated-token-revoked-before-exchange"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_revoked\"}}"
+    },
+    {
+      "check": "revoked-at-the-second-of-exchange",
+      "inputs": [
+        "member:revoked-at-the-second-of-exchange",
+        "check:revoked-at-the-second-of-exchange"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_revoked\"}}"
+    },
+    {
+      "check": "exchanged-after-expiry",
+      "inputs": [
+        "member:exchanged-after-expiry",
+        "check:exchanged-after-expiry"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_expired\"}}"
+    },
+    {
+      "check": "exchanged-at-expiry",
+      "inputs": [
+        "member:exchanged-at-expiry",
+        "check:exchanged-at-expiry"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_expired\"}}"
+    },
+    {
+      "check": "delegated-lifetime-over-limit",
+      "inputs": [
+        "member:delegated-lifetime-over-limit",
+        "check:delegated-lifetime-over-limit"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_lifetime_over_limit\"}}"
+    },
+    {
+      "check": "delegated-token-bearer",
+      "inputs": [
+        "member:delegated-token-bearer",
+        "check:delegated-token-bearer"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"delegated_token_unbound\"}}"
+    },
+    {
+      "check": "holder-proof-missing",
+      "inputs": [
+        "member:holder-proof-missing",
+        "check:holder-proof-missing"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_missing\"}}"
+    },
+    {
+      "check": "holder-proof-other-key",
+      "inputs": [
+        "member:holder-proof-other-key",
+        "check:holder-proof-other-key"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_invalid\"}}"
+    },
+    {
+      "check": "holder-proof-signature-invalid",
+      "inputs": [
+        "member:holder-proof-signature-invalid",
+        "check:holder-proof-signature-invalid"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_invalid\"}}"
+    },
+    {
+      "check": "holder-proof-for-another-token",
+      "inputs": [
+        "member:holder-proof-for-another-token",
+        "check:holder-proof-for-another-token"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_invalid\"}}"
+    },
+    {
+      "check": "holder-proof-for-another-exchanger",
+      "inputs": [
+        "member:holder-proof-for-another-exchanger",
+        "check:holder-proof-for-another-exchanger"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"holder_proof_invalid\"}}"
+    },
+    {
+      "check": "exchange-path-skips-destination-list",
+      "inputs": [
+        "member:exchange-path-skips-destination-list",
+        "check:exchange-path-skips-destination-list"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"destination_check_skipped\"}}"
+    },
+    {
+      "check": "exchange-checked-another-list",
+      "inputs": [
+        "member:exchange-checked-another-list",
+        "check:exchange-checked-another-list"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"destination_check_skipped\"}}"
+    },
+    {
+      "check": "destination-off-allowlist",
+      "inputs": [
+        "member:destination-off-allowlist",
+        "check:destination-off-allowlist"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"destination_not_allowlisted\"}}"
+    },
+    {
+      "check": "exchanged-token-aimed-at-another-verifier",
+      "inputs": [
+        "member:exchanged-token-aimed-at-another-verifier",
+        "check:exchanged-token-aimed-at-another-verifier"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"destination_verifier_mismatch\"}}"
+    },
+    {
       "check": "subject-replaced-at-exchange",
       "inputs": [
         "member:subject-replaced-at-exchange",
@@ -1979,20 +2248,76 @@
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"subject_replaced\"}}"
     },
     {
-      "check": "token-carried-in-cookie",
+      "check": "actor-lost-at-exchange",
       "inputs": [
-        "member:token-carried-in-cookie",
-        "check:token-carried-in-cookie"
+        "member:actor-lost-at-exchange",
+        "check:actor-lost-at-exchange"
       ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"record_malformed\"}}"
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"actor_lost_at_exchange\"}}"
     },
     {
-      "check": "writer-not-in-trust-bundle",
+      "check": "agent-marker-dropped",
       "inputs": [
-        "member:writer-not-in-trust-bundle",
-        "check:writer-not-in-trust-bundle"
+        "member:agent-marker-dropped",
+        "check:agent-marker-dropped"
       ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"statement_writer_unknown\"}}"
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"agent_marker_dropped\"}}"
+    },
+    {
+      "check": "previous-hop-dropped",
+      "inputs": [
+        "member:previous-hop-dropped",
+        "check:previous-hop-dropped"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"previous_hop_dropped\"}}"
+    },
+    {
+      "check": "exchanger-not-in-chain",
+      "inputs": [
+        "member:exchanger-not-in-chain",
+        "check:exchanger-not-in-chain"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"exchanger_not_in_chain\"}}"
+    },
+    {
+      "check": "chain-reordered-at-exchange",
+      "inputs": [
+        "member:chain-reordered-at-exchange",
+        "check:chain-reordered-at-exchange"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"chain_altered_at_exchange\"}}"
+    },
+    {
+      "check": "rights-beyond-destination",
+      "inputs": [
+        "member:rights-beyond-destination",
+        "check:rights-beyond-destination"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"rights_beyond_destination\"}}"
+    },
+    {
+      "check": "rights-not-narrowed",
+      "inputs": [
+        "member:rights-not-narrowed",
+        "check:rights-not-narrowed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"rights_not_narrowed\"}}"
+    },
+    {
+      "check": "rights-widened-while-destination-narrowed",
+      "inputs": [
+        "member:rights-widened-while-destination-narrowed",
+        "check:rights-widened-while-destination-narrowed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"rights_widened\"}}"
+    },
+    {
+      "check": "exchanged-token-used-after-expiry",
+      "inputs": [
+        "member:exchanged-token-used-after-expiry",
+        "check:exchanged-token-used-after-expiry"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"decision\":\"reject\",\"reason\":\"exchanged_token_expired_at_use\"}}"
     }
   ],
   "relaxed-controls": [],
@@ -2002,14 +2327,14 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
       },
       {
         "process": "run-2",
-        "sha256": "25610c2ea83d120ba29999c3ca06dd948ec35fb86ea502ff90f974b3f42ccb8e"
+        "sha256": "341b450e12e8d4d33756705eb30f8fa02d268709b3b00873d975c3f015a7b37e"
       }
     ],
-    "seed": "PYTHONHASHSEED=0",
+    "seed": null,
     "state": "stable"
   },
   "scope": {
@@ -2020,7 +2345,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "corpora/vectors-destination-narrowed-exchange/check_vectors.py, at the source listing named here, judges each of the 46 pinned members of destination-narrowed-exchange/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 46 pinned members of destination-narrowed-exchange/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
