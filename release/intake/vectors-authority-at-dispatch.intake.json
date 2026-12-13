@@ -114,7 +114,7 @@
       },
       "path": "corpora/vectors-authority-at-dispatch/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "e75b6a1246dbd1212a0b9e63898f9f6183ebbd0af962a7a98f08f51caa0fce7a"
+      "sha256": "23a251f12496c69390214fec1e6d7896fff7b724ef73b0995908a19637ea309e"
     }
   ],
   "boundary": {
@@ -230,10 +230,12 @@
         "corpusreaders/decisionrecord_binding.go",
         "corpusreaders/decisionrecord_json.go",
         "corpusreaders/decisionrecord_read.go",
+        "corpusreaders/definitiondigest.go",
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
         "corpusreaders/descriptordigest.go",
+        "corpusreaders/destexchange.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -247,7 +249,9 @@
         "corpusreaders/executionbilling.go",
         "corpusreaders/gatewayrevocationreplay.go",
         "corpusreaders/gradefloor.go",
+        "corpusreaders/holderbound.go",
         "corpusreaders/htxcases.go",
+        "corpusreaders/identityassurance.go",
         "corpusreaders/identitybinding.go",
         "corpusreaders/ietfagentrecord.go",
         "corpusreaders/keydirectory.go",
@@ -310,13 +314,17 @@
         "corpusreaders/x402identityusecases.go",
         "corpusreaders/x402join.go",
         "internal/identifiers/identifiers.go",
+        "internal/treecopy/open_other.go",
+        "internal/treecopy/open_unix.go",
+        "internal/treecopy/regular.go",
+        "internal/treecopy/treecopy.go",
         "observedeffect/ijson.go",
         "observedeffect/rules.go",
         "observedeffect/verify.go",
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "41a7a97e35c638e707b4ef07f9e62898a64040e2abc76c2d1e8964754bfa1a96"
+      "sha256": "ccafff6285d16fdde00669616fcb8cba15e1a73a5065c26059b7980178075f4b"
     },
     "runtime": {
       "name": "go",
@@ -393,10 +401,12 @@
       "corpusreaders/decisionrecord_binding.go",
       "corpusreaders/decisionrecord_json.go",
       "corpusreaders/decisionrecord_read.go",
+      "corpusreaders/definitiondigest.go",
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
       "corpusreaders/descriptordigest.go",
+      "corpusreaders/destexchange.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -410,7 +420,9 @@
       "corpusreaders/executionbilling.go",
       "corpusreaders/gatewayrevocationreplay.go",
       "corpusreaders/gradefloor.go",
+      "corpusreaders/holderbound.go",
       "corpusreaders/htxcases.go",
+      "corpusreaders/identityassurance.go",
       "corpusreaders/identitybinding.go",
       "corpusreaders/ietfagentrecord.go",
       "corpusreaders/keydirectory.go",
@@ -473,6 +485,10 @@
       "corpusreaders/x402identityusecases.go",
       "corpusreaders/x402join.go",
       "internal/identifiers/identifiers.go",
+      "internal/treecopy/open_other.go",
+      "internal/treecopy/open_unix.go",
+      "internal/treecopy/regular.go",
+      "internal/treecopy/treecopy.go",
       "observedeffect/ijson.go",
       "observedeffect/rules.go",
       "observedeffect/verify.go",
@@ -715,7 +731,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "e6711a2cb5ef3ec285d47ab0ff2a117ac411f41cb79436c65eedc59c9e2748f2"
+    "sha256": "09936eb4cdfa8d0c114438ae6803cf405231c6b24ac5b332b71bae106970da17"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
