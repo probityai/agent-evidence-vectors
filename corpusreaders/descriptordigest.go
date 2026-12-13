@@ -61,7 +61,7 @@ type tddVector struct {
 	Path     string            `json:"path"`
 	Files    map[string]string `json:"files"`
 	Expected scDecision        `json:"expected"`
-	Retained tddRetained        `json:"retained"`
+	Retained tddRetained       `json:"retained"`
 }
 
 // tddSide is one side of a record. profile and digest are nil, and descriptor is
