@@ -96,6 +96,7 @@ b3c47a5974eefa98dace6fe23957eb286d4ba5f57eed46c3c22cc8cc49c754e9  vectors-spoofe
 94fa1607e2c3044a1d4c5c984a6ac2be6c8beef7ec3f09a33767e736539263d8  vectors-status-receipt-binding/MANIFEST.json  status-receipt-binding/v1  vectors=24  no-suiteRevision
 345b94589c79fa21f2a01c055c7e5da2f7d37137666cf345aa1661a4152eb50c  vectors-telemetry-evidence/MANIFEST.json  telemetry-evidence/v1  vectors=36  no-suiteRevision
 5134e32c0684bb929503e9487ba35e8b7b256429dfd096e53435be031dfe304d  vectors-test-tampering/MANIFEST.json  test-tampering/v2  vectors=34  no-suiteRevision
+b241ffccd1b3b9d1ee5e4d206e3c4907d7f20928fd265fc769d1d08afe7d75dd  vectors-tool-descriptor-digest/MANIFEST.json  tool-descriptor-digest/v1  vectors=45  no-suiteRevision
 bda9952cc553d78d4315e6119e745bb15bb0078fe70c2de29d196679d0582144  vectors-trace-anchor/MANIFEST.json  trace-registry-anchor/v1  vectors=27  no-suiteRevision
 81e840e8585c20b07bf86394e2d0976f5b7db7801609ca7dc4af3c385d226bca  vectors-uncertain-effect/MANIFEST.json  uncertain-effect/v1  vectors=54  no-suiteRevision
 4adf466724c9188ad6833ac30249c75c3e7000a8dabf70e175fe59a7abd06b85  vectors-w3c-intake/MANIFEST.json  w3c-intake-v2-conformance  vectors=142  no-suiteRevision

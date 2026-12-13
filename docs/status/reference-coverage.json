@@ -150,7 +150,7 @@
     {
       "id": "vectors-authority-at-dispatch",
       "checked": 0,
-      "total": 14,
+      "total": 29,
       "disagreements": 0
     },
     {
@@ -577,6 +577,12 @@
       "id": "vectors-test-tampering",
       "checked": 34,
       "total": 34,
+      "disagreements": 0
+    },
+    {
+      "id": "vectors-tool-descriptor-digest",
+      "checked": 0,
+      "total": 45,
       "disagreements": 0
     },
     {

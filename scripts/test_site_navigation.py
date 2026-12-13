@@ -192,6 +192,7 @@ def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "spec/predicates/credential-reachability.md",
         "corpora/vectors-credential-reachability/README.md",
         "corpora/vectors-cbor-receipt-chain/README.md",
+        "corpora/vectors-tool-descriptor-digest/README.md",
         "corpora/vectors-monitor-coverage/README.md",
         "corpora/vectors-signature-coverage/README.md",
         "corpora/vectors-evidence-state/README.md",

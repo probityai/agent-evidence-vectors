@@ -36,6 +36,11 @@ The Go twin of the double profile is ``decodeStrictJSON`` in ``corpusreaders/str
 the Go twin of the token profile is ``decodeJSONNumbers``. Both languages are held to the
 vectors ``scripts/json-number-grammar-test.py`` writes from the grammar, and that script's
 ``--fuzz`` mode compares them over documents no list names.
+
+:func:`check_record` is the record grammar a corpus reader applies before it reads a record at
+all, written once here as ``readRecord`` is written once in ``corpusreaders/record.go``: one
+JSON text, nested at most :data:`MAX_DEPTH` deep, every string I-JSON text
+(:class:`NotIJsonText`), no repeated member and no number past the range of a double.
 """
 
 from __future__ import annotations
@@ -43,9 +48,14 @@ from __future__ import annotations
 import json
 import math
 import re
+from collections.abc import Iterator
 from typing import IO, Any
 
 __all__ = [
+    "MAX_DEPTH",
+    "NOT_IJSON",
+    "NotIJsonText",
+    "check_record",
     "MAX_INTEGER_DIGITS",
     "MAX_NESTING_DEPTH",
     "NotStrictJson",
@@ -78,9 +88,25 @@ _STRING_MARKS = re.compile(r'["\\]')
 #: can be configured with (640), so no setting of that limit changes what this module reads.
 _INT_CHUNK = 500
 
+MAX_DEPTH = 128
+"""The deepest nesting of objects and arrays a record may carry, as ``maxRecordDepth`` in Go."""
+
+# The code points RFC 7493 section 2.1 keeps out of every string: the surrogates (a lone
+# one is all a parsed string can still hold) and the 66 noncharacters. Go's aee.CheckIJSON
+# refuses the same set (isNoncharacter in aee/jcs.go).
+NOT_IJSON = re.compile(
+    "[\ud800-\udfff\ufdd0-\ufdef"
+    + "".join(chr(plane * 0x10000 + low) for plane in range(17) for low in (0xFFFE, 0xFFFF))
+    + "]"
+)
+
 
 class NotStrictJson(json.JSONDecodeError):
     """Bytes a strict reader refuses: not JSON, a non-finite number, or a repeated member."""
+
+
+class NotIJsonText(NotStrictJson):
+    """A record that is one JSON text but carries a string that is not I-JSON text."""
 
 
 def _refused(message: str) -> NotStrictJson:
@@ -234,3 +260,65 @@ def loads_record(data: str | bytes | bytearray) -> Any:
 def load(fp: IO[str] | IO[bytes]) -> Any:
     """:func:`loads` over a file object's whole contents."""
     return loads(fp.read())
+
+
+class Pairs(list):  # type: ignore[type-arg]
+    """One object's members as spelled, repeated ones included."""
+
+
+def walk(node: Any) -> Iterator[tuple[Any, int]]:
+    """Every value and member name in a parsed record with the number of containers
+    it sits in, itself included. Iterative, so no record overflows the stack.
+
+    A :class:`Pairs` list is an object as spelled, so a member a later one of the same
+    name would hide is walked too."""
+    stack: list[tuple[Any, int]] = [(node, 0)]
+    while stack:
+        value, depth = stack.pop()
+        if isinstance(value, dict):
+            depth += 1
+            stack.extend((item, depth) for pair in value.items() for item in pair)
+        elif isinstance(value, Pairs):
+            depth += 1
+            stack.extend((item, depth) for pair in value for item in pair)
+        elif isinstance(value, list):
+            depth += 1
+            stack.extend((item, depth) for item in value)
+        yield value, depth
+
+
+def _within_double(token: str) -> str:
+    if not math.isfinite(float(token)):
+        raise _refused(f"number {token[:40]} is past the range of a double")
+    return token
+
+
+def check_record(text: str) -> None:
+    """Apply the record grammar, in the order Go's ``readRecord`` applies it.
+
+    Raises :class:`NotStrictJson` for text that is not one JSON text or is nested deeper
+    than :data:`MAX_DEPTH`; then :class:`NotIJsonText` for a string, member names
+    included, that is not I-JSON text; then :class:`NotStrictJson` for a repeated member
+    or a number past the range of a double. Strings are checked before the repeated-member
+    rule, which a reader that decodes a lone surrogate to U+FFFD would apply to two
+    different names.
+    """
+    try:
+        spelled = json.loads(
+            text,
+            object_pairs_hook=Pairs,
+            parse_constant=refuse_constant,
+            parse_int=str,
+            parse_float=str,
+        )
+    except RecursionError:
+        raise _refused("nested past the parser's stack") from None
+    except NotStrictJson:
+        raise
+    except json.JSONDecodeError as exc:
+        raise NotStrictJson(exc.msg, exc.doc, exc.pos) from None
+    if any(depth > MAX_DEPTH for _, depth in walk(spelled)):
+        raise _refused(f"nested deeper than {MAX_DEPTH}")
+    if any(isinstance(value, str) and NOT_IJSON.search(value) for value, _ in walk(spelled)):
+        raise NotIJsonText("a string of the record is not I-JSON text", "", 0)
+    loads(text, parse_int=_within_double, parse_float=_within_double)
