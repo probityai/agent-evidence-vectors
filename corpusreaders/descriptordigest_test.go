@@ -12,21 +12,21 @@ import (
 	"github.com/probityai/agent-evidence-vectors/corpusreaders"
 )
 
-const ddDir = "vectors-tool-descriptor-digest"
+const tddDir = "vectors-tool-descriptor-digest"
 
-func ddStage(t *testing.T, member, body string) string {
+func tddStage(t *testing.T, member, body string) string {
 	t.Helper()
-	copied := filepath.Join(t.TempDir(), ddDir)
-	copyTree(t, corpusPath(ddDir), copied)
+	copied := filepath.Join(t.TempDir(), tddDir)
+	copyTree(t, corpusPath(tddDir), copied)
 	if err := os.WriteFile(filepath.Join(copied, "cases", member, "record.json"), []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	return copied
 }
 
-func ddRead(t *testing.T, member string) string {
+func tddRead(t *testing.T, member string) string {
 	t.Helper()
-	body, err := os.ReadFile(filepath.Join(corpusPath(ddDir), "cases", member, "record.json")) // #nosec G304 -- a test reading its own corpus
+	body, err := os.ReadFile(filepath.Join(corpusPath(tddDir), "cases", member, "record.json")) // #nosec G304 -- a test reading its own corpus
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +34,7 @@ func ddRead(t *testing.T, member string) string {
 }
 
 func TestDescriptorDigestCommittedCorpusIsClean(t *testing.T) {
-	result, err := corpusreaders.Judge(corpusPath(ddDir))
+	result, err := corpusreaders.Judge(corpusPath(tddDir))
 	if err != nil {
 		t.Fatalf("judge: %v", err)
 	}
@@ -64,20 +64,20 @@ func TestDescriptorDigestEachCheckMovesTheVerdict(t *testing.T) {
 	}
 	for from, want := range moved {
 		t.Run("the control with the record of "+from, func(t *testing.T) {
-			dir := ddStage(t, control, ddRead(t, from))
+			dir := tddStage(t, control, tddRead(t, from))
 			if got := scDerived(t, dir, control); !strings.Contains(got, "derived "+want) {
 				t.Fatalf("want derived %s, got %q", want, got)
 			}
 		})
 	}
-	dir := ddStage(t, "refused-profile-unknown", ddRead(t, control))
+	dir := tddStage(t, "refused-profile-unknown", tddRead(t, control))
 	if got := scDerived(t, dir, "refused-profile-unknown"); !strings.Contains(got, "derived match/descriptor_unchanged") {
 		t.Fatalf("want a derived match, got %q", got)
 	}
 }
 
 func TestDescriptorDigestUnreadableInputsAreFindings(t *testing.T) {
-	dir := ddStage(t, "match-descriptor-unchanged", "{")
+	dir := tddStage(t, "match-descriptor-unchanged", "{")
 	if got := scDerived(t, dir, "match-descriptor-unchanged"); !strings.Contains(got, "record.json does not parse") {
 		t.Fatalf("want a parse finding, got %q", got)
 	}
@@ -87,7 +87,7 @@ func TestDescriptorDigestRetainedRowTheRecordDoesNotGiveIsAFinding(t *testing.T)
 	member := "match-descriptor-unchanged"
 	for _, field := range []string{`"digestsEqual": "true"`, `"observation": "`, `"pin": "`} {
 		t.Run(field, func(t *testing.T) {
-			dir := ddStage(t, member, ddRead(t, member))
+			dir := tddStage(t, member, tddRead(t, member))
 			path := filepath.Join(dir, "MANIFEST.json")
 			body, err := os.ReadFile(path) // #nosec G304 -- a test reading its own staged corpus
 			if err != nil {
@@ -125,13 +125,13 @@ func TestDescriptorDigestBytesThatHoldNoRecordAreFindings(t *testing.T) {
 	member := "match-descriptor-unchanged"
 	for name, body := range cases {
 		t.Run(name, func(t *testing.T) {
-			if got := scDerived(t, ddStage(t, member, body), member); !strings.Contains(got, "record.json does not parse") {
+			if got := scDerived(t, tddStage(t, member, body), member); !strings.Contains(got, "record.json does not parse") {
 				t.Fatalf("want a parse finding, got %q", got)
 			}
 		})
 	}
-	atBound := strings.Replace(ddRead(t, member), "{", `{"extra": `+strings.Repeat("[", 127)+strings.Repeat("]", 127)+",", 1)
-	sealed := ddStage(t, member, atBound)
+	atBound := strings.Replace(tddRead(t, member), "{", `{"extra": `+strings.Repeat("[", 127)+strings.Repeat("]", 127)+",", 1)
+	sealed := tddStage(t, member, atBound)
 	resealRecord(t, sealed, member, []byte(atBound))
 	if got := scDerived(t, sealed, member); got != "" {
 		t.Fatalf("nesting at the bound is read and decides as before, got %q", got)
@@ -148,7 +148,7 @@ func TestDescriptorDigestStringRuleOutranksTheRepeatedMemberRule(t *testing.T) {
 		"a nested faulty name spelled twice":    `{"a": {"\uffff": 1, "\uffff": 1}}`,
 	} {
 		t.Run(name, func(t *testing.T) {
-			if got := scDerived(t, ddStage(t, member, body), member); !strings.Contains(got, "derived refused/record_not_ijson") {
+			if got := scDerived(t, tddStage(t, member, body), member); !strings.Contains(got, "derived refused/record_not_ijson") {
 				t.Fatalf("want record_not_ijson, got %q", got)
 			}
 		})

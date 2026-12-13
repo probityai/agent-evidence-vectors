@@ -42,34 +42,34 @@ func init() { register(descriptorDigest{}) }
 type descriptorDigest struct{}
 
 const (
-	ddContractID = "https://probityai.github.io/agent-evidence-vectors/predicate/v1/tool-descriptor-digest"
-	ddNDI        = "name-description-inputschema.omit-absent.jcs"
-	ddNDIO       = "name-description-inputschema-outputschema.empty-description.jcs"
-	ddWhole      = "whole-descriptor.omit-absent.jcs"
+	tddContractID = "https://probityai.github.io/agent-evidence-vectors/predicate/v1/tool-descriptor-digest"
+	tddNDI        = "name-description-inputschema.omit-absent.jcs"
+	tddNDIO       = "name-description-inputschema-outputschema.empty-description.jcs"
+	tddWhole      = "whole-descriptor.omit-absent.jcs"
 )
 
 func (descriptorDigest) Suite() string { return "tool-descriptor-digest/v1" }
 
-type ddRetained struct {
+type tddRetained struct {
 	DigestsEqual string `json:"digestsEqual"`
 	Observation  string `json:"observation"`
 	Pin          string `json:"pin"`
 }
 
-type ddVector struct {
+type tddVector struct {
 	ID       string            `json:"id"`
 	Path     string            `json:"path"`
 	Files    map[string]string `json:"files"`
 	Expected scDecision        `json:"expected"`
-	Retained ddRetained        `json:"retained"`
+	Retained tddRetained        `json:"retained"`
 }
 
-// ddSide is one side of a record. profile and digest are nil, and descriptor is
+// tddSide is one side of a record. profile and digest are nil, and descriptor is
 // nil, when the member is absent or is not of the type the side needs; named says
 // whether a profile member is there at all. profileNotIJSON and digestNotIJSON say
 // that the member is a string which is not I-JSON text: encoding/json holds a lone
 // surrogate as U+FFFD, so the decoded value is not what the record spells.
-type ddSide struct {
+type tddSide struct {
 	named           bool
 	profile         *string
 	profileNotIJSON bool
@@ -78,16 +78,16 @@ type ddSide struct {
 	descriptor      rawObject
 }
 
-type ddRecord struct {
+type tddRecord struct {
 	notIJSON    bool
 	contractID  json.RawMessage
-	pin         ddSide
-	observation ddSide
+	pin         tddSide
+	observation tddSide
 }
 
-func ddReadSide(raw json.RawMessage) ddSide {
+func tddReadSide(raw json.RawMessage) tddSide {
 	members, _ := objectOf(raw)
-	var side ddSide
+	var side tddSide
 	profile, named := members["profile"]
 	side.named = named
 	if text, ok := stringOf(profile); ok {
@@ -102,19 +102,19 @@ func ddReadSide(raw json.RawMessage) ddSide {
 	return side
 }
 
-// ddRead reads one record. An error means the bytes hold no record, so there is no
+// tddRead reads one record. An error means the bytes hold no record, so there is no
 // decision to give.
-func ddRead(raw []byte) (ddRecord, error) {
+func tddRead(raw []byte) (tddRecord, error) {
 	err := readRecord(raw)
 	if err != nil && !errors.Is(err, errNotIJSON) {
-		return ddRecord{}, err
+		return tddRecord{}, err
 	}
 	members, _ := objectOf(raw)
-	return ddRecord{
+	return tddRecord{
 		notIJSON:    errors.Is(err, errNotIJSON),
 		contractID:  members["contractId"],
-		pin:         ddReadSide(members["pin"]),
-		observation: ddReadSide(members["observation"]),
+		pin:         tddReadSide(members["pin"]),
+		observation: tddReadSide(members["observation"]),
 	}, nil
 }
 
@@ -125,13 +125,13 @@ func (descriptorDigest) Judge(dir string, raw []byte) (*Result, error) {
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
-		var v ddVector
+		var v tddVector
 		if err := strictUnmarshal(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
 		member := Member{ID: v.ID, Kind: v.Expected.Decision}
-		member.Findings = ddJudgeMember(filepath.Join(dir, v.Path), v)
+		member.Findings = tddJudgeMember(filepath.Join(dir, v.Path), v)
 		result.Members = append(result.Members, member)
 	}
 	if finding := scCorpusDigest(manifest); finding != "" {
@@ -140,27 +140,27 @@ func (descriptorDigest) Judge(dir string, raw []byte) (*Result, error) {
 	return result, nil
 }
 
-func ddJudgeMember(caseDir string, v ddVector) []string {
+func tddJudgeMember(caseDir string, v tddVector) []string {
 	findings := acFileFindings(caseDir, v.Files)
 	body, err := readIn(caseDir, "record.json")
 	if err != nil {
 		return append(findings, fmt.Sprintf("record.json cannot be read: %v", err))
 	}
-	record, err := ddRead(body)
+	record, err := tddRead(body)
 	if err != nil {
 		return append(findings, fmt.Sprintf("record.json does not parse: %v", err))
 	}
-	if kept := ddRetain(record); !reflect.DeepEqual(kept, v.Retained) {
+	if kept := tddRetain(record); !reflect.DeepEqual(kept, v.Retained) {
 		findings = append(findings, "retained fields: the record gives something other than the manifest declares")
 	}
-	if got := ddDecide(record); got != v.Expected {
+	if got := tddDecide(record); got != v.Expected {
 		findings = append(findings, fmt.Sprintf("derived %s/%s, the manifest declares %s/%s",
 			got.Decision, got.Reason, v.Expected.Decision, v.Expected.Reason))
 	}
 	return findings
 }
 
-func ddStated(s ddSide) string {
+func tddStated(s tddSide) string {
 	switch {
 	case !s.named:
 		return "absent"
@@ -172,29 +172,29 @@ func ddStated(s ddSide) string {
 	return *s.profile
 }
 
-// ddSameDigest says whether both digests are I-JSON strings and equal. Two strings
+// tddSameDigest says whether both digests are I-JSON strings and equal. Two strings
 // that are not I-JSON text are never equal: "\ud800" and "\udc00" differ, and both
 // decode to U+FFFD.
-func ddSameDigest(a, b ddSide) bool {
+func tddSameDigest(a, b tddSide) bool {
 	return a.digest != nil && b.digest != nil && !a.digestNotIJSON && !b.digestNotIJSON && *a.digest == *b.digest
 }
 
-func ddRetain(r ddRecord) ddRetained {
-	return ddRetained{
-		DigestsEqual: strconv.FormatBool(ddSameDigest(r.pin, r.observation)),
-		Observation:  ddStated(r.observation),
-		Pin:          ddStated(r.pin),
+func tddRetain(r tddRecord) tddRetained {
+	return tddRetained{
+		DigestsEqual: strconv.FormatBool(tddSameDigest(r.pin, r.observation)),
+		Observation:  tddStated(r.observation),
+		Pin:          tddStated(r.pin),
 	}
 }
 
-func ddKnown(profile *string) bool {
-	return profile != nil && (*profile == ddNDI || *profile == ddNDIO || *profile == ddWhole)
+func tddKnown(profile *string) bool {
+	return profile != nil && (*profile == tddNDI || *profile == tddNDIO || *profile == tddWhole)
 }
 
-// ddProject is the members a profile covers, with its absent-member rule applied.
-func ddProject(descriptor rawObject, profile string) rawObject {
+// tddProject is the members a profile covers, with its absent-member rule applied.
+func tddProject(descriptor rawObject, profile string) rawObject {
 	out := rawObject{}
-	if profile == ddWhole {
+	if profile == tddWhole {
 		for key, value := range descriptor {
 			if key != "_meta" {
 				out[key] = value
@@ -203,7 +203,7 @@ func ddProject(descriptor rawObject, profile string) rawObject {
 		return out
 	}
 	covered := []string{"name", "description", "inputSchema"}
-	if profile == ddNDIO {
+	if profile == tddNDIO {
 		covered = append(covered, "outputSchema")
 	}
 	for _, key := range covered {
@@ -211,7 +211,7 @@ func ddProject(descriptor rawObject, profile string) rawObject {
 			out[key] = value
 		}
 	}
-	if profile == ddNDIO {
+	if profile == tddNDIO {
 		if _, ok := stringOf(out["description"]); !ok {
 			out["description"] = json.RawMessage(`""`)
 		}
@@ -219,11 +219,11 @@ func ddProject(descriptor rawObject, profile string) rawObject {
 	return out
 }
 
-// ddDigest is sha256- and the base64 of the SHA-256 of the RFC 8785 bytes of the
+// tddDigest is sha256- and the base64 of the SHA-256 of the RFC 8785 bytes of the
 // projection. The caller has passed the record through readRecord, so no name here
 // was changed by a decode.
-func ddDigest(descriptor rawObject, profile string) (string, error) {
-	projected, err := json.Marshal(ddProject(descriptor, profile))
+func tddDigest(descriptor rawObject, profile string) (string, error) {
+	projected, err := json.Marshal(tddProject(descriptor, profile))
 	if err != nil {
 		return "", err
 	}
@@ -235,44 +235,44 @@ func ddDigest(descriptor rawObject, profile string) (string, error) {
 	return "sha256-" + base64.StdEncoding.EncodeToString(sum[:]), nil
 }
 
-type ddCheck struct {
+type tddCheck struct {
 	reason string
 	fails  bool
 }
 
-// ddSides is the two sides, for the checks that read both.
-func ddSides(r ddRecord) []ddSide { return []ddSide{r.pin, r.observation} }
+// tddSides is the two sides, for the checks that read both.
+func tddSides(r tddRecord) []tddSide { return []tddSide{r.pin, r.observation} }
 
-func ddIncomplete(r ddRecord) bool {
-	return slices.ContainsFunc(ddSides(r), func(s ddSide) bool { return s.descriptor == nil || s.digest == nil })
+func tddIncomplete(r tddRecord) bool {
+	return slices.ContainsFunc(tddSides(r), func(s tddSide) bool { return s.descriptor == nil || s.digest == nil })
 }
 
-func ddUnknownProfile(r ddRecord) bool {
-	return slices.ContainsFunc(ddSides(r), func(s ddSide) bool { return s.named && !ddKnown(s.profile) })
+func tddUnknownProfile(r tddRecord) bool {
+	return slices.ContainsFunc(tddSides(r), func(s tddSide) bool { return s.named && !tddKnown(s.profile) })
 }
 
-// ddProfiled reports whether the side's digest can be recomputed: a known profile
+// tddProfiled reports whether the side's digest can be recomputed: a known profile
 // over a descriptor.
-func ddProfiled(s ddSide) bool { return ddKnown(s.profile) && s.descriptor != nil }
+func tddProfiled(s tddSide) bool { return tddKnown(s.profile) && s.descriptor != nil }
 
-func ddUncanonicalizable(r ddRecord) bool {
-	for _, side := range ddSides(r) {
-		if !ddProfiled(side) {
+func tddUncanonicalizable(r tddRecord) bool {
+	for _, side := range tddSides(r) {
+		if !tddProfiled(side) {
 			continue
 		}
-		if _, err := ddDigest(side.descriptor, *side.profile); err != nil {
+		if _, err := tddDigest(side.descriptor, *side.profile); err != nil {
 			return true
 		}
 	}
 	return false
 }
 
-func ddNotRecomputed(r ddRecord) bool {
-	for _, side := range ddSides(r) {
-		if !ddProfiled(side) {
+func tddNotRecomputed(r tddRecord) bool {
+	for _, side := range tddSides(r) {
+		if !tddProfiled(side) {
 			continue
 		}
-		got, err := ddDigest(side.descriptor, *side.profile)
+		got, err := tddDigest(side.descriptor, *side.profile)
 		if err != nil || side.digest == nil || got != *side.digest {
 			return true
 		}
@@ -280,16 +280,16 @@ func ddNotRecomputed(r ddRecord) bool {
 	return false
 }
 
-func ddDecide(r ddRecord) scDecision {
+func tddDecide(r tddRecord) scDecision {
 	contract, isText := stringOf(r.contractID)
-	checks := []ddCheck{
+	checks := []tddCheck{
 		{"record_not_ijson", r.notIJSON},
 		{"contract_id_missing", r.contractID == nil},
-		{"contract_id_unknown", r.contractID != nil && (!isText || contract != ddContractID)},
-		{"side_incomplete", ddIncomplete(r)},
-		{"profile_unknown", ddUnknownProfile(r)},
-		{"descriptor_not_canonicalizable", ddUncanonicalizable(r)},
-		{"digest_not_recomputed", ddNotRecomputed(r)},
+		{"contract_id_unknown", r.contractID != nil && (!isText || contract != tddContractID)},
+		{"side_incomplete", tddIncomplete(r)},
+		{"profile_unknown", tddUnknownProfile(r)},
+		{"descriptor_not_canonicalizable", tddUncanonicalizable(r)},
+		{"digest_not_recomputed", tddNotRecomputed(r)},
 	}
 	for _, check := range checks {
 		if check.fails {
@@ -301,7 +301,7 @@ func ddDecide(r ddRecord) scDecision {
 		return scDecision{"gap", "profile_absent"}
 	case *r.pin.profile != *r.observation.profile:
 		return scDecision{"gap", "profiles_differ"}
-	case !ddSameDigest(r.pin, r.observation):
+	case !tddSameDigest(r.pin, r.observation):
 		return scDecision{"contradicted", "descriptor_changed"}
 	}
 	return scDecision{"match", "descriptor_unchanged"}

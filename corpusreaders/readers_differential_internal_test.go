@@ -96,7 +96,7 @@ func fragments() []string {
 		"0e1000000000000000000", "-0e1000000000000000000", "0e-1000000000000000000", "0e9223372036854775807",
 		"0.5e-9223372036854775808",
 		"1" + strings.Repeat("0", 5000), "1" + strings.Repeat("0", 400), "01", "+1", "1.", ".5", "NaN", "Infinity", "-Infinity",
-		`""`, `"x"`, `"absent"`, `"not-a-digest"`, `"` + ddNDI + `"`, `"` + ddNDIO + `"`, `"` + ddWhole + `"`,
+		`""`, `"x"`, `"absent"`, `"not-a-digest"`, `"` + tddNDI + `"`, `"` + tddNDIO + `"`, `"` + tddWhole + `"`,
 		`"\ud800"`, `"\udc00x"`, `"\ud800\ud800"`, `"😀"`, `"﷐"`, `"﷏"`, `"ﷰ"`,
 		`"￿"`, `"￾"`, `"🿾"`, `"􏿿"`, `"�"`, `"\u0000"`, `"<>&"`,
 		`"  "`, `"\/\b\f\n\r\t"`, "\"﷐\"", "\"\U0001FFFF\"", "\"\U0001F600\"", "\"\xff\"",
@@ -245,11 +245,11 @@ func TestDifferentialDescriptorDigestReaders(t *testing.T) {
 	// One fragment at one position cannot make the two sides disagree with each other:
 	// set both sides' digest, then both sides' profile, to every pair of strings.
 	strs := []string{`"x"`, `"\ud800"`, `"\udc00"`, `"\ufffd"`, "\"\ufffd\"", `"\ufdd0"`, "\"\ufdd0\"",
-		`"\ud83f\udffe"`, `"` + ddNDI + `"`, `"` + ddWhole + `"`}
+		`"\ud83f\udffe"`, `"` + tddNDI + `"`, `"` + tddWhole + `"`}
 	for _, member := range []string{"digest", "profile"} {
 		for _, first := range strs {
 			for _, second := range strs {
-				inputs = append(inputs, string(ddSeedWith(t, member, first, second)))
+				inputs = append(inputs, string(tddSeedWith(t, member, first, second)))
 			}
 		}
 	}
@@ -258,11 +258,11 @@ func TestDifferentialDescriptorDigestReaders(t *testing.T) {
 	seen := map[string]bool{}
 	for i, input := range inputs {
 		lines[i] = base64.StdEncoding.EncodeToString([]byte(input))
-		record, err := ddRead([]byte(input))
+		record, err := tddRead([]byte(input))
 		if err != nil {
 			mine[i] = "unreadable"
 		} else {
-			got, kept := ddDecide(record), ddRetain(record)
+			got, kept := tddDecide(record), tddRetain(record)
 			mine[i] = fmt.Sprintf("%s %s %s %x %x", got.Decision, got.Reason, kept.DigestsEqual, kept.Pin, kept.Observation)
 		}
 		seen[strings.Join(strings.Fields(mine[i])[:min(2, len(strings.Fields(mine[i])))], " ")] = true
