@@ -54,7 +54,7 @@ jobs:
           python-version: '3.13'
       - name: sync toolchain
         if: steps.heads.outputs.head != steps.heads.outputs.pinned
-        run: uv sync --locked --extra dev --extra generators
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --locked --extra dev --extra generators
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.heads.outputs.head != steps.heads.outputs.pinned
         with:
