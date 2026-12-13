@@ -10,7 +10,7 @@ published standards text only (RFC 8693, RFC 9449, RFC 7800, RFC 7638, RFC 8705)
 corpora in this repository, so a verifier from any vendor can print the same number from the
 same files.
 
-Identity level N and record grade I, W+, W or S are different scales; see [the record grades page](record-grades.md). <!-- crosslink -->
+Identity level N and record grade I, W+, W or S are different scales. <!-- crosslink -->
 
 A level says how far an agent's identity is proven. Customer-held identity and authority
 roots change the inputs to a level and never change what a record is marked with elsewhere.
