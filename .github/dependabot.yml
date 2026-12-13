@@ -94,6 +94,10 @@ updates:
       - dependency-name: cbor2
         versions: [">=6"]
       - dependency-name: pymupdf
+      # packages/admission/requirements-vectors.txt pins the vectors release the registry,
+      # the projection and the profile maps were measured against; a new release is
+      # re-measured by hand and moved together with VECTORS_CORPUS_DIGEST.
+      - dependency-name: agent-evidence-vectors
   - package-ecosystem: cargo
     directories:
       - /crates/dsse
