@@ -1,0 +1,27 @@
+{
+  "f7311c85d6e454abaae03029629483f0a6ccb650b095de846bf20a66ca88f352": [
+    {
+      "fieldKey": "65b765c1596b353767ef2e5e2caa81034560265f827b2471effc2794939d4e36",
+      "leaf": "155d46c32d43169b3870e47cd9bdbae6",
+      "path": "intent",
+      "value": {
+        "action_id": "call-01",
+        "tool": "synthetic-tool"
+      }
+    },
+    {
+      "fieldKey": "8926783cc52aeb5544a0848f4ddb31498643beb8a97b636f65c43469925436f1",
+      "leaf": "155d46c32d43169b3870e47cd9bdbae6",
+      "path": "revocation.subjects",
+      "value": {
+        "agents": [
+          "agent-z"
+        ],
+        "builds": [],
+        "grants": [],
+        "sponsors": [],
+        "streams": []
+      }
+    }
+  ]
+}

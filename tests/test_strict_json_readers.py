@@ -90,6 +90,7 @@ CASE_READERS = (
     "telemetryevidence",
     "x402identityusecases",
     "x402join",
+    "gatewayreplay",
 )
 ACCEPTING = {"accepted", "allow", "verified", "supported", "anchored", "conformant", "exempt"}
 HOSTILE = ("repeated-member", "non-finite-member", "first-number-nan")
