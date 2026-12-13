@@ -869,7 +869,7 @@ def default_clock_is_utc_in_any_zone_check() -> list[str]:
     def due(day: datetime.date) -> str:
         return f"{NEW_URI}  # pending until {day}: x"
 
-    def observe() -> tuple[datetime.date, datetime.datetime, list[str]]:
+    def observe() -> tuple[datetime.date, Any, list[str | None]]:
         today = datetime.datetime.now(utc).date()
         now = module.utc_now()
         problems = [
