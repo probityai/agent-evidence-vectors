@@ -108,6 +108,25 @@ regexTarget = "line"
 regexes = ['''signing_key: Ed25519PrivateKey\b''']
 
 [[allowlists]]
+description = "Signed offers and receipts recorded from a public x402 gateway (aimarket receipt reader fixtures)"
+# Each file under fixtures/real is a recorded 402 challenge, receipt or settlement. The signed
+# tokens are compact JWS whose payloads hold public terms only (amount, asset, network, payTo,
+# resourceUrl, payer address, validUntil) and are signed by the service's did:key, whose public
+# key the token names. They grant nothing. Scoped to the jwt rule and these fixture files only.
+targetRules = ["jwt"]
+paths = ['''^interop/aimarket-receipt/fixtures/real/[a-z0-9-]+\.json\z''']
+
+[[allowlists]]
+description = "Type annotation in the aimarket test helpers, not a value"
+# tests/world.py takes an Ed25519PrivateKey parameter; the generic rule reads the
+# "key: Ed25519PrivateKey" annotation as a key assignment. Only this file, only that annotation.
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^interop/aimarket-receipt/tests/world\.py\z''']
+regexTarget = "line"
+regexes = ['''\bkey: Ed25519PrivateKey\b''']
+
+[[allowlists]]
 description = "A public signed JWT fixture, by path"
 paths = [
   '''^interop/agentid-offline/fixtures/positive\.raw\.json$''',
