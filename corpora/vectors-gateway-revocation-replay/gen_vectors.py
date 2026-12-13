@@ -25,6 +25,7 @@ import base64
 import copy
 import hashlib
 import hmac
+import importlib.util
 import json
 import shutil
 import sys
@@ -43,6 +44,20 @@ sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
 
 from agent_evidence_vectors import gatewayreplay as reader  # noqa: E402
 
+
+def _load_digest() -> Any:
+    """The preimage lives in digest.py beside this file, loaded by path: it imports only the
+    standard library, so release-digests.py can recompute the digest for a reader who installed
+    nothing."""
+    spec = importlib.util.spec_from_file_location("gateway_replay_digest", ROOT / "digest.py")
+    if spec is None or spec.loader is None:
+        raise SystemExit("FAIL: digest.py beside this generator cannot be loaded")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_DIGEST = _load_digest()
 SUITE = reader.SUITE
 PREFIX = b"agent-evidence-vectors/gateway-revocation-replay/v1/"
 TENANT = "tenant-a"
@@ -2651,7 +2666,7 @@ def generate(root: Path = ROOT) -> list[str]:
             "seedLabelPrefix": PREFIX.decode(),
         },
         "counts": dict(sorted(counts.items())),
-        "corpusDigest": _sha(_json(vectors)),
+        "corpusDigest": _DIGEST.entries_digest(vectors),
         "vectors": vectors,
     }
     (root / "MANIFEST.json").write_bytes(_json(manifest))
@@ -2660,18 +2675,7 @@ def generate(root: Path = ROOT) -> list[str]:
 
 def corpus_digest(manifest: dict[str, Any], root: str) -> str:
     """Recompute the digest from the committed files, not their declared hashes."""
-    base_dir = Path(root)
-    entries: list[dict[str, Any]] = []
-    for entry in manifest["vectors"]:
-        directory = base_dir / entry["path"]
-        declared = entry["files"]
-        if {p.name for p in directory.iterdir() if p.is_file()} != set(declared):
-            raise ValueError(f"{entry['id']}: file set changed")
-        files = {name: _sha((directory / name).read_bytes()) for name in declared}
-        if files != declared:
-            raise ValueError(f"{entry['id']}: file digest mismatch")
-        entries.append({**entry, "files": files})
-    return _sha(_json(entries))
+    return str(_DIGEST.corpus_digest(manifest, root))
 
 
 if __name__ == "__main__":
