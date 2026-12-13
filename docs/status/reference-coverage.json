@@ -418,6 +418,12 @@
       "disagreements": 0
     },
     {
+      "id": "vectors-model-preservation",
+      "checked": 0,
+      "total": 24,
+      "disagreements": 0
+    },
+    {
       "id": "vectors-monitor-coverage",
       "checked": 0,
       "total": 18,

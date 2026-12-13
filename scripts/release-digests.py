@@ -175,6 +175,7 @@ RECOMPUTERS: dict[str, Callable[[Path, dict[str, Any]], str]] = {
     "vectors-anchored-chain": _recompute_from_generator,
     "vectors-empty-interval-statement": _recompute_from_generator,
     "vectors-key-revocation-list": _recompute_from_generator,
+    "vectors-model-preservation": _recompute_from_generator,
     "vectors-revocation-fence": _recompute_from_generator,
     "vectors-authority-epoch-fence": _recompute_from_generator,
     "vectors-receipt-chain-end": _recompute_from_generator,
