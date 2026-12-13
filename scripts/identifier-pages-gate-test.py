@@ -869,17 +869,21 @@ def default_clock_is_utc_in_any_zone_check() -> list[str]:
     def due(day: datetime.date) -> str:
         return f"{NEW_URI}  # pending until {day}: x"
 
+    def observe() -> tuple[datetime.date, datetime.datetime, list[str]]:
+        today = datetime.datetime.now(utc).date()
+        now = module.utc_now()
+        problems = [
+            verdict(stale_on(due(today), None), None),
+            verdict(stale_on(due(today - datetime.timedelta(days=1)), None), past),
+        ]
+        return today, now, problems
+
     for zone in ("KIR-14", "SST+11", "UTC0"):  # POSIX forms: 14 h east, 11 h west, UTC
         with runner_zone(zone):
-            for _ in range(2):  # a second pass when the UTC date turned over during the first
-                today = datetime.datetime.now(utc).date()
-                now = module.utc_now()
-                problems = [
-                    verdict(stale_on(due(today), None), None),
-                    verdict(stale_on(due(today - datetime.timedelta(days=1)), None), past),
-                ]
-                if today == datetime.datetime.now(utc).date():
-                    break
+            today, now, problems = observe()
+            if today != datetime.datetime.now(utc).date():
+                # The UTC date turned over during the first pass: observe again.
+                today, now, problems = observe()
         lag = abs(now - datetime.datetime.now(utc))
         if now.tzinfo != utc or lag > datetime.timedelta(minutes=1):
             problems.append(f"utc_now gave {now!r}")

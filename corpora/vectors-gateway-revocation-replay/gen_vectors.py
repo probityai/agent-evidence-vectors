@@ -406,7 +406,8 @@ class Writer:
             kept, erasure, digest = seal(schema, rules, predicate, keys, call, "user", leaf, {})
         else:
             leaf = self._leaf(f"line {predicate['sequence']}")
-            kept, erasure, _ = seal(schema, rules, predicate, {}, None, None, leaf, {})
+            keys = {}
+            kept, erasure, _ = seal(schema, rules, predicate, keys, None, None, leaf, {})
             digest = subject_digest
         self._pending = (leaf, keys if kind == "decision" else {})
         return f"probity-record/{leaf.hex()}", digest, {**kept, "erasure": erasure}
@@ -642,7 +643,7 @@ def answer(
             "judgedLines": 0,
             "namedWithoutDecision": 0,
         }
-    status = dict.fromkeys(reader.FACES, "verified")
+    status: dict[str, str] = dict.fromkeys(reader.FACES, "verified")
     if decision == reader.DENY and reason in sum(reader.FACE_CODES.values(), ()):
         face = next(f for f, codes in reader.FACE_CODES.items() if reason in codes)
         status[face] = "failed"

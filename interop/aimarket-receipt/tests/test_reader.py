@@ -391,5 +391,6 @@ def test_the_selected_keys_are_the_ones_the_service_publishes() -> None:
     receipt = reader.receipt_of(
         json.loads((ROOT / "fixtures/real/settlement-reconstructed-7818f7ba.json").read_text())
     )
+    assert receipt is not None
     header = json.loads(reader.b64url_decode(receipt.split(".")[0], "x"))
     assert reader.key_of_kid(header["kid"]) == base64.b64decode(hub["public_key_b64"])
