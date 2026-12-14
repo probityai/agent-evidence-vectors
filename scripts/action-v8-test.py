@@ -939,8 +939,13 @@ def case_a_not_attempted_list_is_taken_only_whole(work: Path) -> None:
         assert got["result"] == "fail", f"{label}: {got}"
         assert int(got["missing-cases"]) >= left, f"{label}: {got}"
         assert "list was refused" in (work / "summary.md").read_text(encoding="utf-8"), label
+
+    def remove_ids(copy: dict[str, Any]) -> None:
+        for row in copy["notAttempted"]:
+            row.pop("ids")
+
     # Counts with no ids exclude nothing, so every member outside it is missing.
-    counts_only = broken(lambda c: [row.pop("ids") for row in c["notAttempted"]])
+    counts_only = broken(remove_ids)
     got = summarize(work, counts_only, "0", CORPUS_DIR=str(W3C))
     assert got["result"] == "fail" and got["missing-cases"] == str(left), got
 

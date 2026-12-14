@@ -96,6 +96,19 @@ def test_the_subprocess_run_arguments_keep_their_meaning(tmp_path: Path) -> None
         boundedrun.run(["true"], timeout=1, input="x", stdin=subprocess.PIPE)
 
 
+def test_binary_mode_preserves_non_utf8_input() -> None:
+    payload = bytes([0, 255, 13, 10])
+    done = boundedrun.run(
+        [sys.executable, "-c", "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())"],
+        input=payload,
+        capture_output=True,
+        timeout=30,
+        check=True,
+    )
+    assert done.stdout == payload
+    assert done.stderr == b""
+
+
 def test_a_missing_executable_raises_as_subprocess_run_does(tmp_path: Path) -> None:
     with pytest.raises(OSError):
         boundedrun.run([str(tmp_path / "absent")], timeout=5)

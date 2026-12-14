@@ -34,6 +34,11 @@ from typing import Any
 _WINDOWS = sys.platform == "win32"
 
 
+def _start(args: Sequence[str], options: dict[str, Any]) -> subprocess.Popen[Any]:
+    """Start the verifier in its own group. The caller's options select text or bytes."""
+    return subprocess.Popen(args, **new_group(options))  # noqa: S603 - the caller's verifier
+
+
 def run(
     args: Sequence[str],
     *,
@@ -53,7 +58,7 @@ def run(
         if "stdin" in kwargs:
             raise ValueError("stdin and input may not both be used")
         kwargs["stdin"] = subprocess.PIPE
-    with subprocess.Popen(args, **new_group(kwargs)) as proc:  # noqa: S603 - the caller's verifier
+    with _start(args, kwargs) as proc:
         try:
             stdout, stderr = proc.communicate(input, timeout=timeout)
         except subprocess.TimeoutExpired:
