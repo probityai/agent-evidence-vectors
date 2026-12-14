@@ -2712,9 +2712,12 @@ def sparse_checkout_failures(full_output: str) -> list[str]:
 def judge(case: Case, want_refusal: bool, root: Path, template: Path) -> str | None:
     """Run one case in its own copy and return its failure, or None if it holds."""
     name, mutate, phrases = case
-    copy_staged(template, root)
-    mutate(root)
-    code, output = run(root)
+    # Keep only the active workers' checkouts, not a full tree per completed case.
+    with tempfile.TemporaryDirectory(dir=root.parent) as workspace:
+        checkout = Path(workspace) / root.name
+        copy_staged(template, checkout)
+        mutate(checkout)
+        code, output = run(checkout)
     if want_refusal and code == 0:
         return f"{name}: the gate accepted it"
     if not want_refusal and code != 0:
