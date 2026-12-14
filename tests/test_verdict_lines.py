@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import copy
 import json
+import runpy
 import sys
 from pathlib import Path
 
@@ -204,14 +205,13 @@ def _schema_valid(line: dict) -> bool:
 
 
 def test_v2_validator_and_jsonschema_agree_on_every_sample_and_mutant() -> None:
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import schema_counts
+    mutants = runpy.run_path(str(ROOT / "scripts" / "schema_counts.py"))["mutants"]
 
     checked = 0
     for version in ("v1", "v2"):
         for path in sorted((ROOT / f"spec/schemas/samples/verdict-line-{version}").glob("*.json")):
             sample = json.loads(path.read_text(encoding="utf-8"))
-            for doc in [sample, *schema_counts.mutants(sample)]:
+            for doc in [sample, *mutants(sample)]:
                 stdlib = not verdictlines.validate_line(doc)
                 assert stdlib == _schema_valid(doc), (path.name, doc)
                 checked += 1
