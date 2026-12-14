@@ -68,7 +68,7 @@
       },
       "path": "corpora/vectors-mcp-authz/README.md",
       "serialization": "bytes",
-      "sha256": "cb6148d8a9ad5dcdfd23d196a1b3a93d1ea7f5f0746fbdb0d2ffa3de24fb669e"
+      "sha256": "cdf95806e250d48a532b33ab7be52dfcd858f5aa46bc9777bdc2738b64dd21d5"
     },
     {
       "consumed": "unconsumed",
@@ -181,11 +181,14 @@
         "corpusreaders/auditrecord_principal.go",
         "corpusreaders/auditrecord_sequence.go",
         "corpusreaders/authoritydispatch.go",
+        "corpusreaders/authorityepoch.go",
         "corpusreaders/aveidresolution.go",
         "corpusreaders/badgevc.go",
         "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardmandate.go",
         "corpusreaders/cardreceipt.go",
         "corpusreaders/catalogtrust.go",
         "corpusreaders/cborreceiptchain.go",
@@ -257,6 +260,7 @@
         "corpusreaders/registry.go",
         "corpusreaders/responsibilityescalation.go",
         "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationfence.go",
         "corpusreaders/revocationlist.go",
         "corpusreaders/rsadigestinfo.go",
         "corpusreaders/rulecorpus.go",
@@ -275,6 +279,7 @@
         "corpusreaders/w3cjcs.go",
         "corpusreaders/w3creport.go",
         "corpusreaders/x402binding.go",
+        "corpusreaders/x402identityusecases.go",
         "corpusreaders/x402join.go",
         "internal/identifiers/identifiers.go",
         "observedeffect/ijson.go",
@@ -283,7 +288,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "01552bf8d806f52436040a176461e8d37d6b5a8b3cda52ce8bb3b2aa4308d15b"
+      "sha256": "41a7a97e35c638e707b4ef07f9e62898a64040e2abc76c2d1e8964754bfa1a96"
     },
     "runtime": {
       "name": "go",
@@ -334,11 +339,14 @@
       "corpusreaders/auditrecord_principal.go",
       "corpusreaders/auditrecord_sequence.go",
       "corpusreaders/authoritydispatch.go",
+      "corpusreaders/authorityepoch.go",
       "corpusreaders/aveidresolution.go",
       "corpusreaders/badgevc.go",
       "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardmandate.go",
       "corpusreaders/cardreceipt.go",
       "corpusreaders/catalogtrust.go",
       "corpusreaders/cborreceiptchain.go",
@@ -410,6 +418,7 @@
       "corpusreaders/registry.go",
       "corpusreaders/responsibilityescalation.go",
       "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationfence.go",
       "corpusreaders/revocationlist.go",
       "corpusreaders/rsadigestinfo.go",
       "corpusreaders/rulecorpus.go",
@@ -428,6 +437,7 @@
       "corpusreaders/w3cjcs.go",
       "corpusreaders/w3creport.go",
       "corpusreaders/x402binding.go",
+      "corpusreaders/x402identityusecases.go",
       "corpusreaders/x402join.go",
       "internal/identifiers/identifiers.go",
       "observedeffect/ijson.go",
@@ -528,7 +538,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "d6068a528efd9ee0a860b32df1fe26a24efbaaa22a8e513ba8959b8e0165e99f"
+    "sha256": "9b9fc38a8e7e017e3e2c0c0046d906af94e80ef39535616472cf68238c666bc0"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

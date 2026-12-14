@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>absence_reason: Agent Evidence vocabulary</title>
+<meta name="description" content="The absence_reason term of the Agent Evidence vocabulary.">
+<link rel="canonical" href="https://w3id.org/agent-evidence/vocab/v1/absence_reason">
+<script type="application/ld+json">
+{
+ "@context": {
+  "owl": "http://www.w3.org/2002/07/owl#",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "skos": "http://www.w3.org/2004/02/skos/core#"
+ },
+ "@graph": [
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/absence_reason",
+   "@type": "skos:Concept",
+   "skos:definition": "Why a member of an incident assessment holds no value. No member is left blank: each carries either a value with its source or an absence with one of these reasons, so a reader can tell a value nobody looked for from one that was looked for and not found, and a question the assessment never answered from one it answered with an absence. An absence is a finding about the record and never a finding about the event: not_stated says the sources are silent, not that the thing did not happen. It is not posture_and_coverage.does_not_assert, which lists what a whole statement cannot claim; this says why one member is empty. Closed and fail-closed: an absent or unregistered value makes the statement malformed.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "absence_reason",
+   "skos:prefLabel": "absence_reason",
+   "skos:scopeNote": "Check: A verifier refuses a member whose value is null, an empty string, an empty list or an empty object, a member that carries both a value and an absence, and an assessment that leaves out a question it covers where it should carry an absence. It never reads an absence of any reason as a negative finding about the event.",
+   "skos:topConceptOf": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   }
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/absence_reason#not_recorded",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/absence_reason"
+   },
+   "skos:definition": "No system or person recorded the value at the time.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "not_recorded"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/absence_reason#not_known",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/absence_reason"
+   },
+   "skos:definition": "The value exists, and no source read says what it is.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "not_known"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/absence_reason#not_stated",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/absence_reason"
+   },
+   "skos:definition": "The sources read were searched for the value and none states it.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "not_stated"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/absence_reason#not_applicable",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/absence_reason"
+   },
+   "skos:definition": "The question does not arise for this event.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "not_applicable"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/absence_reason#withheld",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/absence_reason"
+   },
+   "skos:definition": "A source says the value exists and declines to give it.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "withheld"
+  }
+ ]
+}
+</script>
+<style>
+:root{color-scheme:light dark;--page:#f6f8fb;--surface:#fff;--ink:#14202e;--body:#33404f;--link:#1f4fd1;--rule:#cfd8e3;font-family:system-ui,sans-serif;color:var(--ink);background:var(--page)}
+@media (prefers-color-scheme:dark){:root{--page:#10151b;--surface:#18202a;--ink:#e8edf3;--body:#c3ccd6;--link:#8fb0ff;--rule:#2c3846}}
+*{box-sizing:border-box}body{margin:0;font:400 1rem/1.6 system-ui,sans-serif;background:var(--page)}
+.shell{max-width:52rem;margin-inline:auto;padding-inline:16px}
+header,footer{padding-block:1.25rem}header a{font-weight:700;color:var(--ink);text-decoration:none}
+footer{border-top:1px solid var(--rule);color:var(--body);font-size:.9375rem;margin-top:3rem}
+a{color:var(--link)}p,li,td{color:var(--body)}h1{line-height:1.2}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.875em}code{overflow-wrap:anywhere}
+pre{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:1rem;overflow-x:auto}
+blockquote{margin:1rem 0;padding:.25rem 1rem;border-left:4px solid var(--rule);background:var(--surface)}
+table{border-collapse:collapse;display:block;overflow-x:auto}
+th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<header class="shell"><a href="https://github.com/probityai/agent-evidence-vectors">Agent Evidence</a></header>
+<main class="shell">
+<h1><code>absence_reason</code></h1>
+<p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/absence_reason">https://w3id.org/agent-evidence/vocab/v1/absence_reason</a></p>
+<p>Section: <code>incident_assessment</code>. Criticality: <code>critical</code>.</p>
+<p>Why a member of an incident assessment holds no value. No member is left blank: each carries either a value with its source or an absence with one of these reasons, so a reader can tell a value nobody looked for from one that was looked for and not found, and a question the assessment never answered from one it answered with an absence. An absence is a finding about the record and never a finding about the event: not_stated says the sources are silent, not that the thing did not happen. It is not posture_and_coverage.does_not_assert, which lists what a whole statement cannot claim; this says why one member is empty. Closed and fail-closed: an absent or unregistered value makes the statement malformed.</p>
+<h2>Registered values</h2>
+<ul>
+<li id="not_recorded"><code>https://w3id.org/agent-evidence/vocab/v1/absence_reason#not_recorded</code>: No system or person recorded the value at the time.</li>
+<li id="not_known"><code>https://w3id.org/agent-evidence/vocab/v1/absence_reason#not_known</code>: The value exists, and no source read says what it is.</li>
+<li id="not_stated"><code>https://w3id.org/agent-evidence/vocab/v1/absence_reason#not_stated</code>: The sources read were searched for the value and none states it.</li>
+<li id="not_applicable"><code>https://w3id.org/agent-evidence/vocab/v1/absence_reason#not_applicable</code>: The question does not arise for this event.</li>
+<li id="withheld"><code>https://w3id.org/agent-evidence/vocab/v1/absence_reason#withheld</code>: A source says the value exists and declines to give it.</li>
+</ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier refuses a member whose value is null, an empty string, an empty list or an empty object, a member that carries both a value and an absence, and an assessment that leaves out a question it covers where it should carry an absence. It never reads an absence of any reason as a negative finding about the event.</p>
+</main>
+<footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
+</body>
+</html>

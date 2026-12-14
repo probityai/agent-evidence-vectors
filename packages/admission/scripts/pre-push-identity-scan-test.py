@@ -48,27 +48,25 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
-
-# The scanner only imports `views`, `GUARD_SPANS` and `GUARD_MATERIAL` from
-# `_decoding`; `_descend` and `Budget` are reached here directly, for the
-# nested-document cases below that assert the cycle guard at the mechanism
-# and not only through the scanner's own surface. This resolves because
-# Python puts this file's own directory -- `scripts/` -- at the front of
-# `sys.path` when the file is run directly, which is the only way this suite
-# is ever invoked (see the module docstring's Usage line).
-import _decoding as decoding
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("scan", HERE / "pre-push-identity-scan.py")
 assert _spec is not None and _spec.loader is not None
 scan = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(scan)
+# The scanner loads the repository's one decoder, scripts/_decoding.py, by its
+# path; `_descend` and `Budget` are reached through it here directly, for the
+# nested-document cases below that assert the cycle guard at the mechanism
+# and not only through the scanner's own surface.
+decoding = scan.decoding
 
 
 def _hex(value: str) -> str:
@@ -397,22 +395,29 @@ def _fixture_git(repo: Path, env: dict[str, str], *arguments: str) -> str:
 
 
 def _push_hook_fixture(root: Path, env: dict[str, str]) -> tuple[Path, Path]:
-    """Create a tiny real linked worktree with a different common-clone guard."""
-    repo = root / "common clone"
-    repo.mkdir()
+    """Create a tiny real linked worktree with a different common-clone guard.
+
+    The scanner loads the repository's one decoder three directories above its
+    own file, as `packages/admission/scripts/` sits under the repository root,
+    so the fixture checkouts sit two levels under `root` and the decoder is
+    written to `root/scripts/`, where both checkouts' scanners resolve it.
+    """
+    (root / "scripts").mkdir()
+    (root / "scripts" / "_decoding.py").write_bytes(Path(decoding.__file__).read_bytes())
+    repo = root / "packages" / "common clone"
+    repo.mkdir(parents=True)
     _fixture_git(repo, env, "init", "-q", "--template=")
     _fixture_git(repo, env, "config", "user.email", "hook-test@invalid")
     _fixture_git(repo, env, "config", "user.name", "Hook Test")
     _fixture_git(repo, env, "config", "commit.gpgsign", "false")
     (repo / "scripts").mkdir()
     (repo / ".githooks").mkdir()
-    for name in ("pre-push-identity-scan.py", "_decoding.py"):
-        (repo / "scripts" / name).write_bytes((HERE / name).read_bytes())
+    (repo / "scripts" / "pre-push-identity-scan.py").write_bytes(SCANNER.read_bytes())
     (repo / ".githooks/commit-msg.forbidden-words").write_bytes(scan.SIDECAR.read_bytes())
     (repo / "base.txt").write_text("base\n", encoding="utf-8")
     _fixture_git(repo, env, "add", "-A")
     _fixture_git(repo, env, "commit", "-q", "-m", "add the selected guard fixture")
-    worktree = root / "active worktree"
+    worktree = root / "packages" / "active worktree"
     _fixture_git(repo, env, "worktree", "add", "-q", "--detach", str(worktree), "HEAD")
     # Only the common checkout gets the obsolete additional bare-name rule.
     # The active worktree retains the unmodified production scanner and sidecar.
@@ -791,6 +796,111 @@ def _encoding_cases() -> tuple[int, list[str]]:
     return ran, bad
 
 
+def _deep_document_cases() -> tuple[int, list[str]]:
+    """A document nested past the recursion limit is scanned, never a crash.
+
+    A reader corpus commits payloads nested 2000 and 20000 deep to hold its
+    readers' depth refusal. The string walk recursed once per level, so with
+    the decoding layers above it on the stack such a payload raised
+    RecursionError and the push was refused as if it carried a forbidden name.
+    The walk is held here directly, in order, and through the real scanner:
+    a deep clean payload is clean, and a forbidden URI at the bottom of a deep
+    document is still found.
+    """
+    bad: list[str] = []
+    leaf: object = "bottom"
+    for _ in range(50_000):
+        leaf = [leaf]
+    walked = list(decoding._json_strings({"a": "first", "b": leaf, "c": ["last"]}, "$"))
+    deepest = "$.b" + "[0]" * 50_000
+    if [v for _, v in walked] != ["first", "bottom", "last"] or walked[1][0] != deepest:
+        bad.append("the string walk over a 50000-deep document lost a string or its order")
+    else:
+        print("ok   deep       the string walk reaches a 50000-deep string in document order")
+    for depth in (900, 2000, 20_000):
+        status = history_status("[" * depth + '"deep"' + "]" * depth)
+        if status != 0:
+            bad.append(f"a clean document nested {depth} deep: exit {status}, expected a clean 0")
+        else:
+            print(f"ok   deep       a clean document nested {depth} deep is clean")
+    hidden = json.dumps({"x": [[[{"href": FORBIDDEN_URI}]]]})
+    for depth in (900, 20_000):
+        status = history_status("[" * depth + hidden + "]" * depth)
+        if status != 1:
+            bad.append(f"a forbidden URI under {depth} levels: exit {status}, expected a hit (1)")
+        else:
+            print(f"ok   deep       a forbidden URI under {depth} levels is found")
+
+    def raising(*_args: object) -> object:
+        raise RecursionError("a walk that ran out of stack")
+
+    with mock.patch.object(scan, "scan_range", raising):
+        status = scan.entry(["scan", "--range", "HEAD~1..HEAD"])
+    if status != 2:
+        bad.append(f"a scan that raised: exit {status}, expected 2 (did not scan), never a hit")
+    else:
+        print("ok   deep       a scan that raised answers 2, did not scan")
+    return 7, bad
+
+
+def _percent_span_cases() -> tuple[int, list[str]]:
+    """The percent-encoding pattern costs time linear in a line's length.
+
+    Without its lookbehind every start position inside a long run of ordinary
+    characters re-read the rest of the run, so one line of a million such
+    characters outlasted the push gate. The pattern is held to linear time on
+    that line and to the matches the old pattern found where the two could differ.
+    """
+    bad: list[str] = []
+    started = time.monotonic()
+    matches = list(decoding.PERCENT_SPAN.finditer("x" * (1 << 20)))
+    elapsed = time.monotonic() - started
+    if matches or elapsed > 10:
+        bad.append(f"a one-million-character run: {len(matches)} matches in {elapsed:.1f}s")
+    else:
+        print(f"ok   linear     a one-million-character run read in {elapsed:.2f}s")
+    before = re.compile(r"(?:[A-Za-z0-9._~/:-]*%[0-9a-fA-F]{2})+[A-Za-z0-9._~/:-]*")
+    strings = ("a%41b", "%41", "%%41", "%4", "x%zz y%41z", "ab%41%42cd ef%43", "a/b%2Fc:d",
+               "%41%4", "-%41-", "  %41", "q" * 40 + "%41" + "r" * 40, "no escape here", "")
+    differing = [t for t in strings
+                 if [m.group(0) for m in before.finditer(t)]
+                 != [m.group(0) for m in decoding.PERCENT_SPAN.finditer(t)]]
+    if differing:
+        bad.append(f"the percent-encoding pattern changed its matches on {differing!r}")
+    else:
+        print("ok   linear     the percent-encoding pattern matches what it matched before")
+    return 2, bad
+
+
+#: Every character `str.splitlines` ends a line at besides "\n". Git ends a diff
+#: line at "\n" alone, so to git each of these sits inside an added line.
+LINE_BREAKS = ("\x0b", "\x0c", "\r", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")
+
+
+def _line_break_cases() -> tuple[int, list[str]]:
+    """A forbidden host after a line-breaking character in an added line is still read.
+
+    The scan cut `git log -p` with `str.splitlines`, so `+ok<FF><host>` came out as
+    two lines, and the second, which does not begin with "+", was skipped unscanned.
+    Each case commits one such line to a throwaway repository and runs the real
+    scanner over it. The control commits the same line with a harmless host, which
+    must stay clean, or the fix is only a scan that refuses every such character.
+    """
+    bad: list[str] = []
+    ran = 0
+    for char in LINE_BREAKS:
+        shown = f"U+{ord(char):04X}"
+        for host, expected in ((SITE, 1), ("example.invalid", 0)):
+            ran += 1
+            status = history_status(f"ok{char}https://{host}/docs")
+            if status != expected:
+                bad.append(f"a host after {shown} in an added line: exit {status}, "
+                           f"expected {expected}")
+            else:
+                print(f"ok   line-break {shown} {'refused' if expected else 'clean control'}")
+    return ran, bad
+
+
 def main() -> int:
     total, failures = _run_cases(refused, PERMITTED, REFUSED + HISTORY_REFUSED, "")
     more, bad = _pattern_cases()
@@ -802,7 +912,8 @@ def main() -> int:
         failures += bad
     else:
         print("skip content scanner: this repository does not carry one")
-    for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases):
+    for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases,
+                  _deep_document_cases, _percent_span_cases, _line_break_cases):
         more, bad = cases()
         total += more
         failures += bad

@@ -57,10 +57,12 @@ type arTreeHead struct {
 	height    uint64
 }
 
-// arRootResult is the delegation root's result (R13 to R15, R25). A key set
-// records the key the chain verifier held, its algorithm family and, for a set
+// arRootResult is the delegation root's result (R13 to R15, R25 to R28). A key
+// set records the key the chain verifier held, the curve its JWK "crv" names as
+// Algorithm (never "alg", a JOSE identifier or a composed name) and, for a set
 // of one key, its RFC 7638 thumbprint; it names no party, so Binding is
-// not-established for every key set.
+// not-established for every key set. A set naming no single curve of
+// arJWKAlgorithms is unreadable (R26 to R28).
 type arRootResult struct {
 	Result        string `json:"result"`
 	Algorithm     string `json:"algorithm,omitempty"`
@@ -739,7 +741,7 @@ func arUnwrapRetained(raw []byte) ([]byte, map[string]any, error) {
 
 // arVerifyRetained judges a retained record: the envelope's verdict and the
 // dating result. disabled names one record rule or one dating rule to skip.
-func arVerifyRetained(raw []byte, predicateType, observerKey string, heads []arTreeHead, disabled string) (arReport, arDating) {
+func arVerifyRetained(raw []byte, predicateType, observerKey, text string, heads []arTreeHead, disabled string) (arReport, arDating) {
 	unreadable := arDating{Entry: "malformed", Codes: []string{"retained-unreadable"}, DelegationRoot: arNotEstablished}
 	envelope, bundle, err := arUnwrapRetained(raw)
 	if err != nil {
@@ -750,7 +752,7 @@ func arVerifyRetained(raw []byte, predicateType, observerKey string, heads []arT
 	if !hasEnvelope || !hasRetention {
 		return arReport{verdict: "malformed", code: "retained-unreadable"}, unreadable
 	}
-	report := arVerify(envelope, predicateType, observerKey, disabled)
+	report := arVerify(envelope, predicateType, observerKey, text, disabled)
 	var parsed struct {
 		Payload string `json:"payload"`
 	}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 import subprocess
 import sys
@@ -13,7 +14,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packaging"))
 
-from agent_evidence_vectors import boundedrun
+boundedrun = importlib.import_module("agent_evidence_vectors.boundedrun")
 
 # Starts a grandchild that sleeps, records its pid, then answers or hangs.
 PARENT = """

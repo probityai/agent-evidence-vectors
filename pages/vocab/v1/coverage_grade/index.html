@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>coverage_grade: Agent Evidence vocabulary</title>
+<meta name="description" content="The coverage_grade term of the Agent Evidence vocabulary.">
+<link rel="canonical" href="https://w3id.org/agent-evidence/vocab/v1/coverage_grade">
+<script type="application/ld+json">
+{
+ "@context": {
+  "owl": "http://www.w3.org/2002/07/owl#",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "skos": "http://www.w3.org/2004/02/skos/core#"
+ },
+ "@graph": [
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/coverage_grade",
+   "@type": "skos:Concept",
+   "skos:definition": "How far a negative finding can be trusted: the grade of the coverage record behind a statement that something did not happen or was excluded within the reviewed scope. A coverage record names the observables searched, the interval and the method. The grades say what a reader can check without trusting the investigator: at G1 the quoted retrieval, at G2 the quoted obligation, at G3 the gap test itself. It is not posture_and_coverage.coverage_denominator, which partitions the population a claim is drawn from, and not incident_response.evidence_state, whose ES1 says that monitor coverage was measured; this grades the record one negative rests on. A G3 record is what record_binding.sequence_number and record_binding.trajectory_head make checkable. Closed and fail-closed.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "coverage_grade",
+   "skos:prefLabel": "coverage_grade",
+   "skos:scopeNote": "Check: A verifier refuses an excluded claim_verdict whose coverage record is missing, graded G0, or does not name observables, interval and method, and refuses a G2 record that does not quote its obligation and a G3 record whose gap test finds a gap inside the interval the negative covers. A negative is read only over the scope its grade supports.",
+   "skos:topConceptOf": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   }
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/coverage_grade#G0",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/coverage_grade"
+   },
+   "skos:definition": "No coverage record, or one that does not name the observables searched, the interval and the method. No negative rests on it.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "G0"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/coverage_grade#G1",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/coverage_grade"
+   },
+   "skos:definition": "A retrieval the investigator specified and the record quotes: the observables searched, the interval and the method. A negative holds only for what was retrieved.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "G1"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/coverage_grade#G2",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/coverage_grade"
+   },
+   "skos:definition": "A reporting obligation the record quotes, under which the event would have been reported had it happened inside the obligation's scope. A negative holds only inside that scope.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "G2"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/coverage_grade#G3",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/coverage_grade"
+   },
+   "skos:definition": "Records that are integrity-protected and numbered in sequence or by heartbeat over the interval, with a gap test a reader can run. A negative holds over the interval the gap test covers.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "G3"
+  }
+ ]
+}
+</script>
+<style>
+:root{color-scheme:light dark;--page:#f6f8fb;--surface:#fff;--ink:#14202e;--body:#33404f;--link:#1f4fd1;--rule:#cfd8e3;font-family:system-ui,sans-serif;color:var(--ink);background:var(--page)}
+@media (prefers-color-scheme:dark){:root{--page:#10151b;--surface:#18202a;--ink:#e8edf3;--body:#c3ccd6;--link:#8fb0ff;--rule:#2c3846}}
+*{box-sizing:border-box}body{margin:0;font:400 1rem/1.6 system-ui,sans-serif;background:var(--page)}
+.shell{max-width:52rem;margin-inline:auto;padding-inline:16px}
+header,footer{padding-block:1.25rem}header a{font-weight:700;color:var(--ink);text-decoration:none}
+footer{border-top:1px solid var(--rule);color:var(--body);font-size:.9375rem;margin-top:3rem}
+a{color:var(--link)}p,li,td{color:var(--body)}h1{line-height:1.2}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.875em}code{overflow-wrap:anywhere}
+pre{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:1rem;overflow-x:auto}
+blockquote{margin:1rem 0;padding:.25rem 1rem;border-left:4px solid var(--rule);background:var(--surface)}
+table{border-collapse:collapse;display:block;overflow-x:auto}
+th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<header class="shell"><a href="https://github.com/probityai/agent-evidence-vectors">Agent Evidence</a></header>
+<main class="shell">
+<h1><code>coverage_grade</code></h1>
+<p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/coverage_grade">https://w3id.org/agent-evidence/vocab/v1/coverage_grade</a></p>
+<p>Section: <code>incident_assessment</code>. Criticality: <code>critical</code>.</p>
+<p>How far a negative finding can be trusted: the grade of the coverage record behind a statement that something did not happen or was excluded within the reviewed scope. A coverage record names the observables searched, the interval and the method. The grades say what a reader can check without trusting the investigator: at G1 the quoted retrieval, at G2 the quoted obligation, at G3 the gap test itself. It is not posture_and_coverage.coverage_denominator, which partitions the population a claim is drawn from, and not incident_response.evidence_state, whose ES1 says that monitor coverage was measured; this grades the record one negative rests on. A G3 record is what record_binding.sequence_number and record_binding.trajectory_head make checkable. Closed and fail-closed.</p>
+<h2>Registered values</h2>
+<ul>
+<li id="G0"><code>https://w3id.org/agent-evidence/vocab/v1/coverage_grade#G0</code>: No coverage record, or one that does not name the observables searched, the interval and the method. No negative rests on it.</li>
+<li id="G1"><code>https://w3id.org/agent-evidence/vocab/v1/coverage_grade#G1</code>: A retrieval the investigator specified and the record quotes: the observables searched, the interval and the method. A negative holds only for what was retrieved.</li>
+<li id="G2"><code>https://w3id.org/agent-evidence/vocab/v1/coverage_grade#G2</code>: A reporting obligation the record quotes, under which the event would have been reported had it happened inside the obligation&#x27;s scope. A negative holds only inside that scope.</li>
+<li id="G3"><code>https://w3id.org/agent-evidence/vocab/v1/coverage_grade#G3</code>: Records that are integrity-protected and numbered in sequence or by heartbeat over the interval, with a gap test a reader can run. A negative holds over the interval the gap test covers.</li>
+</ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier refuses an excluded claim_verdict whose coverage record is missing, graded G0, or does not name observables, interval and method, and refuses a G2 record that does not quote its obligation and a G3 record whose gap test finds a gap inside the interval the negative covers. A negative is read only over the scope its grade supports.</p>
+</main>
+<footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
+</body>
+</html>

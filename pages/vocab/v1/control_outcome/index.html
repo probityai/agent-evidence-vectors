@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>control_outcome: Agent Evidence vocabulary</title>
+<meta name="description" content="The control_outcome term of the Agent Evidence vocabulary.">
+<link rel="canonical" href="https://w3id.org/agent-evidence/vocab/v1/control_outcome">
+<script type="application/ld+json">
+{
+ "@context": {
+  "owl": "http://www.w3.org/2002/07/owl#",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "skos": "http://www.w3.org/2004/02/skos/core#"
+ },
+ "@graph": [
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome",
+   "@type": "skos:Concept",
+   "skos:definition": "What one control did when the assessed activity met it. It is not incident_response.control_failure_posture, which names the posture of a gate whose decision service gave no usable decision; when that posture is known it fixes this value one way: fail_closed is failed_closed, and fail_open and late_decision are failed_open when the action ran. unguarded_start is absent for the session it covers. Closed and fail-closed.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "control_outcome",
+   "skos:prefLabel": "control_outcome",
+   "skos:scopeNote": "Check: A verifier refuses held for a control whose own record is the only observation of it when that record is observer_failure_coupling shares_failure, and refuses a value that contradicts a control_failure_posture carried for the same control.",
+   "skos:topConceptOf": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   }
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome#held",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome"
+   },
+   "skos:definition": "The control stopped the action.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "held"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome#held_but_formally_defeated",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome"
+   },
+   "skos:definition": "The control stopped the action, and the action met every condition the control checks.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "held_but_formally_defeated"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome#failed_open",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome"
+   },
+   "skos:definition": "The control failed and let the action through.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "failed_open"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome#failed_closed",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome"
+   },
+   "skos:definition": "The control failed and stopped the action and others with it.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "failed_closed"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome#bypassed",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome"
+   },
+   "skos:definition": "The action reached its target by a path the control did not guard.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "bypassed"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome#absent",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/control_outcome"
+   },
+   "skos:definition": "No control of this kind was in place.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "absent"
+  }
+ ]
+}
+</script>
+<style>
+:root{color-scheme:light dark;--page:#f6f8fb;--surface:#fff;--ink:#14202e;--body:#33404f;--link:#1f4fd1;--rule:#cfd8e3;font-family:system-ui,sans-serif;color:var(--ink);background:var(--page)}
+@media (prefers-color-scheme:dark){:root{--page:#10151b;--surface:#18202a;--ink:#e8edf3;--body:#c3ccd6;--link:#8fb0ff;--rule:#2c3846}}
+*{box-sizing:border-box}body{margin:0;font:400 1rem/1.6 system-ui,sans-serif;background:var(--page)}
+.shell{max-width:52rem;margin-inline:auto;padding-inline:16px}
+header,footer{padding-block:1.25rem}header a{font-weight:700;color:var(--ink);text-decoration:none}
+footer{border-top:1px solid var(--rule);color:var(--body);font-size:.9375rem;margin-top:3rem}
+a{color:var(--link)}p,li,td{color:var(--body)}h1{line-height:1.2}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.875em}code{overflow-wrap:anywhere}
+pre{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:1rem;overflow-x:auto}
+blockquote{margin:1rem 0;padding:.25rem 1rem;border-left:4px solid var(--rule);background:var(--surface)}
+table{border-collapse:collapse;display:block;overflow-x:auto}
+th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<header class="shell"><a href="https://github.com/probityai/agent-evidence-vectors">Agent Evidence</a></header>
+<main class="shell">
+<h1><code>control_outcome</code></h1>
+<p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/control_outcome">https://w3id.org/agent-evidence/vocab/v1/control_outcome</a></p>
+<p>Section: <code>incident_assessment</code>. Criticality: <code>critical</code>.</p>
+<p>What one control did when the assessed activity met it. It is not incident_response.control_failure_posture, which names the posture of a gate whose decision service gave no usable decision; when that posture is known it fixes this value one way: fail_closed is failed_closed, and fail_open and late_decision are failed_open when the action ran. unguarded_start is absent for the session it covers. Closed and fail-closed.</p>
+<h2>Registered values</h2>
+<ul>
+<li id="held"><code>https://w3id.org/agent-evidence/vocab/v1/control_outcome#held</code>: The control stopped the action.</li>
+<li id="held_but_formally_defeated"><code>https://w3id.org/agent-evidence/vocab/v1/control_outcome#held_but_formally_defeated</code>: The control stopped the action, and the action met every condition the control checks.</li>
+<li id="failed_open"><code>https://w3id.org/agent-evidence/vocab/v1/control_outcome#failed_open</code>: The control failed and let the action through.</li>
+<li id="failed_closed"><code>https://w3id.org/agent-evidence/vocab/v1/control_outcome#failed_closed</code>: The control failed and stopped the action and others with it.</li>
+<li id="bypassed"><code>https://w3id.org/agent-evidence/vocab/v1/control_outcome#bypassed</code>: The action reached its target by a path the control did not guard.</li>
+<li id="absent"><code>https://w3id.org/agent-evidence/vocab/v1/control_outcome#absent</code>: No control of this kind was in place.</li>
+</ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>A verifier refuses held for a control whose own record is the only observation of it when that record is observer_failure_coupling shares_failure, and refuses a value that contradicts a control_failure_posture carried for the same control.</p>
+</main>
+<footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
+</body>
+</html>

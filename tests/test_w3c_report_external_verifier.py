@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import subprocess
 import sys
@@ -14,7 +15,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packaging"))
 
-from agent_evidence_vectors import w3creport
+w3creport = importlib.import_module("agent_evidence_vectors.w3creport")
 
 CORPUS = ROOT / "corpora" / "vectors-w3c-report"
 HARNESS = ROOT / "packaging" / "run_vectors.py"

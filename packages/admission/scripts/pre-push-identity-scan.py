@@ -24,7 +24,7 @@ look" must never print the same way:
     0  scanned, nothing found (the scanned-commit count is printed)
     1  scanned, at least one hit (commit, file and line are printed)
     2  did not scan -- malformed stdin, a remote sha this clone does not hold,
-       a missing rule sidecar, or git failing
+       a missing rule sidecar, git failing, or the scan raising
 
 What is matched, and where each rule comes from:
 
@@ -64,19 +64,27 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import re
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 
-# A sibling module in this directory, resolved from this file and never from
-# the caller's path, so the hook still imports it when git runs it from a
-# detached worktree. The same insert-then-import is how scripts/forcing-gate.py
-# reaches scripts/_lockfile.py. The sidecar loader below is still copied rather
-# than imported, for the reason its own comment gives.
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from _decoding import GUARD_MATERIAL, GUARD_SPANS, views
+# THE DECODER IS THE REPOSITORY'S ONE COPY, scripts/_decoding.py, loaded by
+# its path from this file and never from the caller's path. A copy kept in this
+# directory drifted from it: the copy here still walked a parsed document by
+# recursion and still matched percent-encoding in quadratic time, so a vector
+# nested 100000 levels deep stopped the scan of a whole push range with a
+# RecursionError while the root copy read it. scripts/pre-push-identity-scan-test.py
+# refuses a second decoder anywhere in the tree.
+_DECODING_PATH = Path(__file__).resolve().parents[3] / "scripts" / "_decoding.py"
+_decoding_spec = importlib.util.spec_from_file_location("_decoding", _DECODING_PATH)
+if _decoding_spec is None or _decoding_spec.loader is None:
+    raise SystemExit(f"no decoder at {_DECODING_PATH}")
+decoding = importlib.util.module_from_spec(_decoding_spec)
+_decoding_spec.loader.exec_module(decoding)
+GUARD_MATERIAL, GUARD_SPANS, views = decoding.GUARD_MATERIAL, decoding.GUARD_SPANS, decoding.views
 
 HOOK_DIR = Path(__file__).resolve().parent.parent / ".githooks"
 SIDECAR = HOOK_DIR / "commit-msg.forbidden-words"
@@ -337,9 +345,13 @@ def _scan_added_lines(rev_args: list[str], sidecar: Sidecar) -> list[str]:
     sha = ""
     path = ""
     number = 0
+    # Cut where git ends a diff line, at "\n" alone. `str.splitlines` also cuts
+    # at VT, FF, a lone CR, FS, GS, RS, NEL, U+2028 and U+2029, so an added line
+    # `+ok<FF><name>` came out as `+ok` and `<name>`, and the second part, which
+    # does not begin with "+", was skipped unscanned.
     for raw in _git(
         "log", "-p", "-U0", "--no-color", "--no-ext-diff", "--format=%x02%H", *rev_args
-    ).splitlines():
+    ).split("\n"):
         if raw.startswith("\x02"):
             sha = raw[1:].strip()
             path = ""
@@ -478,5 +490,19 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+def entry(argv: list[str]) -> int:
+    """main, with a scan that raised reported as 2, did not scan.
+
+    An uncaught exception exits 1, which the hook reads as a hit and reports as
+    a forbidden name in the history; a scanner that could not look must say so.
+    """
+    try:
+        return main(argv)
+    except Exception:  # noqa: BLE001 -- every failure to scan is the same answer: 2
+        traceback.print_exc()
+        print("identity-scan: the scan raised; nothing was verified", file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(entry(sys.argv))

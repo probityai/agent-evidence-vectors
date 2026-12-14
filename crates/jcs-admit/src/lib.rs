@@ -88,6 +88,7 @@ mod number;
 mod parse;
 
 pub use error::Error;
+pub use parse::Node as Value;
 
 /// The default depth cap: at most 128 nested arrays and objects.
 ///
@@ -350,11 +351,38 @@ pub fn admit_ijson(input: &[u8]) -> Result<Vec<u8>, Error> {
 ///
 /// As [`admit`], under the supplied [`Options`].
 pub fn admit_with(input: &[u8], opts: &Options) -> Result<Vec<u8>, Error> {
+    admit_value_with(input, opts).map(|(_, canonical)| canonical)
+}
+
+/// Admit one JSON document under explicit options, and return the admitted
+/// value together with its canonical bytes, both from the one parse.
+///
+/// For a verifier that must both compare the bytes it received with their
+/// canonical form and read the document's structure (its member names, its
+/// nesting, its value kinds). Reading the structure with a second JSON parser
+/// would put a second reading of the same signed bytes in the path; this gives
+/// the caller the tree the admission checks ran on.
+///
+/// ```
+/// use jcs_admit::{admit_value_with, Options, Value};
+/// let (value, canonical) = admit_value_with(br#"{"b":[true],"a":null}"#, &Options::rfc8785())?;
+/// assert_eq!(canonical, br#"{"a":null,"b":[true]}"#);
+/// let Value::Object(members) = value else { unreachable!() };
+/// assert_eq!(members[0], ("b".to_owned(), Value::Array(vec![Value::Bool(true)])));
+/// # Ok::<(), jcs_admit::Error>(())
+/// ```
+///
+/// # Errors
+///
+/// As [`admit_with`].
+pub fn admit_value_with(input: &[u8], opts: &Options) -> Result<(Value, Vec<u8>), Error> {
     opts.check_input_length(input.len())?;
     let node = parse::Parser::new(input, opts).document()?;
-    serde_json_canonicalizer::to_vec(&node).map_err(|e| Error::Canonicalization {
-        detail: e.to_string(),
-    })
+    let canonical =
+        serde_json_canonicalizer::to_vec(&node).map_err(|e| Error::Canonicalization {
+            detail: e.to_string(),
+        })?;
+    Ok((node, canonical))
 }
 
 /// Whether `input` is admissible AND already its own canonical form.
