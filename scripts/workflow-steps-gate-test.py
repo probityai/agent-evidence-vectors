@@ -528,6 +528,7 @@ def corpus_harness_outputs_are_owned_by_the_job() -> None:
                 env = {
                     "PATH": f"{tools}:/usr/bin:/bin",
                     "RUNNER_TEMP": str(directory),
+                    "TMPDIR": str(directory),
                     # The step runs the retry wrapper from the real checkout.
                     "GITHUB_WORKSPACE": str(HERE.parent),
                 }

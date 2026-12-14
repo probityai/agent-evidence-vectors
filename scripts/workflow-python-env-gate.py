@@ -1421,13 +1421,13 @@ class Gate:
             if not words:
                 return words, cwd
             head = Path(words[0]).name
-            if head == "command" and words[1:2] in (["-v"], ["-V"]):
-                return words, cwd
             wrapped = self.retry_wrapped(words)
             if wrapped is not None:
                 words = wrapped
                 continue
-            if head not in PREFIX_COMMANDS:
+            if head not in PREFIX_COMMANDS or (
+                head == "command" and words[1:2] in (["-v"], ["-V"])
+            ):
                 return words, cwd
             rest = words[1:]
             if head == "env":
