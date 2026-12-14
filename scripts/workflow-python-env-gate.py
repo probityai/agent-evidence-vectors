@@ -144,6 +144,8 @@ PREFIX_COMMANDS = {"env", "timeout", "exec", "time", "nice", "nohup", "sudo", "c
 KEYWORDS = {"if", "then", "elif", "else", "while", "until", "do", "!", "{", "time"}
 CLOSERS = {"fi", "done", "}", "esac"}
 SHELLS = {"bash", "sh", "zsh", "dash"}
+# The checkout script that reruns a fetching command when a registry throttles it.
+RETRY_WRAPPER = "fetch-retry.sh"
 # Commands that never start a program named among their arguments.
 INERT = {
     "[", "[[", "test", "echo", "printf", "ls", "cat", "rm", "cp", "mv", "chmod", "mkdir", "grep",
@@ -1421,6 +1423,10 @@ class Gate:
             head = Path(words[0]).name
             if head == "command" and words[1:2] in (["-v"], ["-V"]):
                 return words, cwd
+            wrapped = self.retry_wrapped(words)
+            if wrapped is not None:
+                words = wrapped
+                continue
             if head not in PREFIX_COMMANDS:
                 return words, cwd
             rest = words[1:]
@@ -1446,6 +1452,19 @@ class Gate:
                     rest = rest[2:] if rest[0] in takes else rest[1:]
             words = rest
         return words, cwd
+
+    @staticmethod
+    def retry_wrapped(words: list[str]) -> list[str] | None:
+        """The command a `fetch-retry.sh <command>` call runs, or None when words is not one.
+
+        The wrapper only reruns its command after a registry throttle, so the command
+        sees the same interpreter and packages as when it is written bare.
+        """
+        if Path(words[0]).name in SHELLS and len(words) > 1:
+            words = words[1:]
+        if Path(words[0]).name != RETRY_WRAPPER:
+            return None
+        return words[1:]
 
     @staticmethod
     def shell_c(words: list[str]) -> str | None:

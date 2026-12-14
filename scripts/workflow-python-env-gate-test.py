@@ -399,8 +399,23 @@ def wrappers() -> None:
         "true && python3 scripts/gate.py || exit 1",
         "for f in a b; do python3 scripts/gate.py; done",
         'case "$X" in a) python3 scripts/gate.py ;; *) true ;; esac',
+        # The registry retry wrapper runs the command it is given unchanged.
+        'sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python3 scripts/gate.py',
+        "bash scripts/fetch-retry.sh timeout 60 python3 scripts/gate.py",
+        "scripts/fetch-retry.sh python3 scripts/gate.py",
     ):
         refused(fixture(run_step(command)), "needs markdown")
+    # What the wrapper installs is installed: the install it wraps provides the package.
+    passed(
+        fixture(
+            run_step(
+                "python3 -m venv .venv\n"
+                'sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" '
+                ".venv/bin/python -m pip install markdown\n"
+                ".venv/bin/python scripts/gate.py"
+            )
+        )
+    )
     # Commands that only look Python up run nothing.
     passed(fixture(run_step("command -v python3\nwhich python3\npython3 --version")))
     # A heredoc body is data unless Python reads it.
