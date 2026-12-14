@@ -69,8 +69,8 @@ from a primary source before it was encoded.
 
 `fixtures/real` holds recordings made on 2026-12-12 by `capture.py`, plus the public work
 receipt the maintainer linked. The files he offered (the 402, the paid answer with headers
-and `PAYMENT-RESPONSE`) had not arrived, and the offer in his message is masked in the copy
-this lane could read. So the first real case is a composite, and says so:
+and `PAYMENT-RESPONSE`) had not arrived. The available copy of his message masks the offer,
+so the first case combines evidence from several sources:
 
 * the receipt JWS: signed on 30 Nov by the hub, read from the public work receipt;
 * the settlement response: reconstructed from that receipt, the hash and the payer of his
