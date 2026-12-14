@@ -3864,6 +3864,7 @@
         "corpusreaders/aveidresolution.go",
         "corpusreaders/badgevc.go",
         "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
         "corpusreaders/cardmandate.go",
@@ -3957,6 +3958,7 @@
         "corpusreaders/w3cjcs.go",
         "corpusreaders/w3creport.go",
         "corpusreaders/x402binding.go",
+        "corpusreaders/x402identityusecases.go",
         "corpusreaders/x402join.go",
         "internal/identifiers/identifiers.go",
         "observedeffect/ijson.go",
@@ -3965,7 +3967,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "7e3c5d727fdbe3adffa3bde40c22c9fd610c71094fef4e4e8b89ee3c3de72225"
+      "sha256": "41a7a97e35c638e707b4ef07f9e62898a64040e2abc76c2d1e8964754bfa1a96"
     },
     "runtime": {
       "name": "go",
@@ -4020,6 +4022,7 @@
       "corpusreaders/aveidresolution.go",
       "corpusreaders/badgevc.go",
       "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
       "corpusreaders/cardmandate.go",
@@ -4113,6 +4116,7 @@
       "corpusreaders/w3cjcs.go",
       "corpusreaders/w3creport.go",
       "corpusreaders/x402binding.go",
+      "corpusreaders/x402identityusecases.go",
       "corpusreaders/x402join.go",
       "internal/identifiers/identifiers.go",
       "observedeffect/ijson.go",

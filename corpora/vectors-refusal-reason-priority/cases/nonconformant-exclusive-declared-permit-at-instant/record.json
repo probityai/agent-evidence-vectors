@@ -10,7 +10,7 @@
     },
     "operationPermitted": true
   },
-  "recordId": "record-open-exclusive-declared-permit-at-instant",
+  "recordId": "record-nonconformant-exclusive-declared-permit-at-instant",
   "response": {
     "grantRef": {
       "evidenceId": "ev-0042",

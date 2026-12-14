@@ -7420,7 +7420,7 @@
         "gate1": "-",
         "recompute": "-",
         "tier": "-",
-        "self-check": "PASS"
+        "self-check": "-"
       },
       "observed": {
         "verdict": "invalid",
@@ -7463,7 +7463,7 @@
         "gate1": "-",
         "recompute": "-",
         "tier": "-",
-        "self-check": "PASS"
+        "self-check": "-"
       },
       "observed": {
         "verdict": "invalid",
@@ -7506,7 +7506,7 @@
         "gate1": "-",
         "recompute": "-",
         "tier": "-",
-        "self-check": "PASS"
+        "self-check": "-"
       },
       "observed": {
         "verdict": "invalid",
@@ -12427,7 +12427,7 @@
     "versionSource": "checkout",
     "corpus": "adversarial-execution-evidence-conformance",
     "corpusDigest": "bf3e5befd71640757ff1b3f0af63507364b823b5e3f9059678f72f64a46e11c1",
-    "corpusRevision": "be00e4d27be2178e9e7d743a405c1b1001cc620e",
+    "corpusRevision": "34b99c0919ec22b39ef44db7dfbe17f321001a62",
     "corpusRevisionKind": "git-commit"
   }
 }
