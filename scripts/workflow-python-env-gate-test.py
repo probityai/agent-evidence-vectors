@@ -411,7 +411,7 @@ def wrappers() -> None:
             run_step(
                 "python3 -m venv .venv\n"
                 'sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" '
-                ".venv/bin/python -m pip install markdown\n"
+                ".venv/bin/python -m pip install markdown==3.9\n"
                 ".venv/bin/python scripts/gate.py"
             )
         )
