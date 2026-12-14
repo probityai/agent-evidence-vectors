@@ -88,4 +88,30 @@ tool lists exactly as the dataset serves them, and the generator checks that eac
 reproduces its recorded set digest (SHA-256 of the RFC 8785 bytes of the tool list) before it
 builds a member from it.
 
+## Reasons and rules
+
+The reasons of the comparison, from `packaging/agent_evidence_vectors/descriptordigest.py`:
+
+| Reason | Decision | Meaning |
+| --- | --- | --- |
+| `descriptor_unchanged` | `match` | equal profiles and equal recomputed digests |
+| `descriptor_changed` | `contradicted` | equal profiles and different recomputed digests |
+| `profile_absent` | `gap` | a side carries no `profile` member, so the pair is not comparable |
+| `profiles_differ` | `gap` | the two profiles differ, even when the digest strings are equal |
+
+Each case in `MANIFEST.json` carries the rule id (`rule`) of the corpus rule it exercises. The
+ids are this corpus's own, assigned in `gen_vectors.py`. The reasons column lists every
+reason a case under the rule expects.
+
+| Rule | What the cases under it force | Reasons expected |
+| --- | --- | --- |
+| `R-COMPARE` | a pin and an observation are compared only under one profile; a rewritten description or widened schema is contradicted, and two profiles or none are a gap | `descriptor_changed`, `descriptor_unchanged`, `profile_absent`, `profiles_differ` |
+| `R-COVERAGE` | only the members a profile covers count: a change outside it is no change, and a change inside it is seen only by a profile that covers it | `descriptor_changed`, `descriptor_unchanged`, `profiles_differ` |
+| `R-ABSENT` | an absent or non-string description is read by the profile's one absent-member rule, and two profiles with different rules are a gap | `descriptor_unchanged`, `profiles_differ` |
+| `R-JCS` | the RFC 8785 bytes decide: UTF-16 key order, integer-valued number notation and the largest safe integer give one digest | `descriptor_unchanged` |
+| `R-PROFILES` | a profile that is not one of the three cannot be recomputed | `profile_unknown` |
+| `R-RECOMPUTE` | the stated digest must be what the descriptor gives under the stated profile, and the descriptor must have an RFC 8785 form | `descriptor_not_canonicalizable`, `digest_not_recomputed` |
+| `R-ENVELOPE` | the record must name this suite's contract | `contract_id_missing`, `contract_id_unknown` |
+| `R-READ` | how a record is read: I-JSON text, complete sides and profile members spelled exactly | `contract_id_missing`, `descriptor_not_canonicalizable`, `digest_not_recomputed`, `profile_absent`, `profile_unknown`, `record_not_ijson`, `side_incomplete` |
+
 Counts are in `MANIFEST.json`.

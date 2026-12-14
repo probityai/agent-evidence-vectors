@@ -56,7 +56,9 @@ passing record with one edit:
 | `proof_replayed` | two requests that carry the same `jti` |
 
 Five accepting members are the controls: one request, two requests, a proof exactly 60
-seconds old, one 5 seconds ahead, and a request exactly at the credential's start.
+seconds old, one 5 seconds ahead, and a request exactly at the credential's start. Each is
+`accept` with the reason `holder_bound`, the one accept reason: every presentation passed every
+check (`packaging/agent_evidence_vectors/holderbound.py`, `ACCEPT_REASON`).
 
 Every member is synthetic and every key is derived from a public seed in `gen_vectors.py`.
 `python3 gen_vectors.py` regenerates the corpus byte for byte.

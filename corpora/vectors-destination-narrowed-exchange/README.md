@@ -44,6 +44,46 @@ Keys, roles, the reviewed list and the lifetime limit come from `TRUST.json`, wh
 first that fails is named. Every member is synthetic: keys come from public seeds in
 `gen_vectors.py`.
 
+## Reasons
+
+A record that passes every check is `accept` with the reason `exchange_narrowed`. Every other
+answer is `reject` with the reason of the first check that fails, in this order. The meanings
+are those of the reference reader, `packaging/agent_evidence_vectors/destexchange.py`
+(`CHECKS` and the methods of `_Chain`, `classify` and `rights`).
+
+| Reason | The first check that fails |
+| --- | --- |
+| `contract_id_missing`, `contract_id_unknown` | the record names no contract, or another contract |
+| `record_malformed` | the record does not have the shape above (no origin first, fewer than two statements, a bad member, statements out of time order) |
+| `statement_writer_unknown` | a statement's writer is not in `TRUST.json` with the role its kind needs |
+| `statement_signature_invalid` | a statement's signature does not verify under its writer's key |
+| `hop_link_broken` | a statement's `prev` is not the SHA-256 of the previous statement's signed bytes |
+| `exchange_unrecorded` | a presentation does not directly follow an exchange |
+| `received_not_sent` | the token an exchange received is not the token the origin sent, or the token a presentation received is not the one the exchange sent |
+| `token_presented_off_destination` | the presenting writer is not the verifier the exchange sent the token to, or not the token's `aud` |
+| `token_in_request_parameter` | an exchange or presentation carried the token in a query or form parameter, not the Authorization header |
+| `delegated_token_unmarked` | the delegated token carries no actor marker |
+| `exchanger_not_intermediary` | an exchange was written by a party the delegated token's `aud` does not name |
+| `delegated_token_revoked` | the issuer revoked the delegated token's `jti` at or before an exchange received it |
+| `delegated_token_expired` | an exchange received the delegated token at or after its `exp` |
+| `delegated_lifetime_over_limit` | the delegated token's `exp` minus `iat` exceeds `maxDelegatedLifetimeSeconds` of `TRUST.json` |
+| `delegated_token_unbound` | the delegated token carries no `cnf.jkt`, so no key is confirmed |
+| `holder_proof_missing` | an exchange received the token with no holder proof |
+| `holder_proof_invalid` | the proof key's thumbprint is not `cnf.jkt`, its signature fails, its `ath` is not the hash of the token, or its `aud` or `iat` do not match the exchange |
+| `destination_check_skipped` | the exchange applied no destination check, or read an allowlist other than the one `TRUST.json` pins |
+| `destination_not_allowlisted` | the checked destination is not on the reviewed list |
+| `destination_verifier_mismatch` | the exchanged token is aimed at a verifier other than the one the list gives for that destination |
+| `subject_replaced` | the exchanged token's subject differs from the received token's |
+| `actor_lost_at_exchange` | the exchanged token carries no actor chain |
+| `agent_marker_dropped` | the received chain's last actor, the agent, is not in the exchanged token's chain |
+| `previous_hop_dropped` | the exchanged chain is the owed chain with its earliest hops cut off |
+| `exchanger_not_in_chain` | the exchanged chain equals the received chain: the exchanger was not appended as the current actor |
+| `chain_altered_at_exchange` | the exchanged chain is any other change from the received chain plus the exchanger |
+| `rights_beyond_destination` | the exchanged token carries a right not named `<destination>:<right>` |
+| `rights_not_narrowed` | the exchanged token carries the user's full rights at the destination, more than the delegation names |
+| `rights_widened` | the exchanged token carries rights the delegation does not name for the destination, without being the full rights |
+| `exchanged_token_expired_at_use` | a presentation received the exchanged token at or after its `exp` |
+
 ## Regenerate
 
 ```sh

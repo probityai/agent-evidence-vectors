@@ -35,30 +35,30 @@ the cases below add the rules a reader of either record gets wrong.
 
 | Case | Record | Expected | Reason |
 | --- | --- | --- | --- |
-| reference-copy-matches | reference | verified | copy_matches_record |
-| reference-copy-file-tampered | reference | mismatch | file_digest_mismatch |
-| reference-copy-file-missing | reference | mismatch | file_missing |
-| reference-copy-extra-file | reference | mismatch | file_not_in_record |
-| reference-record-digest-tampered | reference | rejected | signature_invalid |
-| reference-wrong-signer | reference | rejected | signer_not_trusted |
-| reference-wrong-signer-names-trusted-keyid | reference | rejected | signature_invalid |
-| reference-root-digest-inconsistent | reference | rejected | root_digest_inconsistent |
-| reference-gated-pointer-matches | reference | verified | copy_matches_record |
-| reference-gated-pointer-mismatch | reference | mismatch | file_digest_mismatch |
-| reference-recorded-after-withdrawal | reference | not_established | record_after_withdrawal |
-| reference-record-is-a-swap-record | reference | rejected | unexpected_predicate_type |
-| swap-passed | swap | verified | swap_passed |
-| swap-passed-hosted-old-model | swap | verified | swap_passed_old_model_unproven |
-| swap-failed-test | swap | failed | swap_failed_test |
-| swap-verdict-tampered | swap | rejected | signature_invalid |
-| swap-wrong-signer | swap | rejected | signer_not_trusted |
-| swap-signed-by-another-trusted-party | swap | rejected | signer_not_swapper |
-| swap-deployed-model-differs | swap | mismatch | deployed_model_not_swapped_in |
-| swap-test-set-not-required | swap | mismatch | test_set_not_required |
-| swap-old-model-not-identified | swap | not_established | old_model_not_identified |
-| bom-hash-unknown-completed-from-record | bom | verified | bom_hash_completed_from_record |
-| bom-hash-unknown-record-of-another-revision | bom | not_established | record_not_for_bom_model |
-| bom-hash-stated-differs-from-record | bom | mismatch | bom_hash_mismatch |
+| reference-copy-matches | reference | verified | `copy_matches_record` |
+| reference-copy-file-tampered | reference | mismatch | `file_digest_mismatch` |
+| reference-copy-file-missing | reference | mismatch | `file_missing` |
+| reference-copy-extra-file | reference | mismatch | `file_not_in_record` |
+| reference-record-digest-tampered | reference | rejected | `signature_invalid` |
+| reference-wrong-signer | reference | rejected | `signer_not_trusted` |
+| reference-wrong-signer-names-trusted-keyid | reference | rejected | `signature_invalid` |
+| reference-root-digest-inconsistent | reference | rejected | `root_digest_inconsistent` |
+| reference-gated-pointer-matches | reference | verified | `copy_matches_record` |
+| reference-gated-pointer-mismatch | reference | mismatch | `file_digest_mismatch` |
+| reference-recorded-after-withdrawal | reference | not_established | `record_after_withdrawal` |
+| reference-record-is-a-swap-record | reference | rejected | `unexpected_predicate_type` |
+| swap-passed | swap | verified | `swap_passed` |
+| swap-passed-hosted-old-model | swap | verified | `swap_passed_old_model_unproven` |
+| swap-failed-test | swap | failed | `swap_failed_test` |
+| swap-verdict-tampered | swap | rejected | `signature_invalid` |
+| swap-wrong-signer | swap | rejected | `signer_not_trusted` |
+| swap-signed-by-another-trusted-party | swap | rejected | `signer_not_swapper` |
+| swap-deployed-model-differs | swap | mismatch | `deployed_model_not_swapped_in` |
+| swap-test-set-not-required | swap | mismatch | `test_set_not_required` |
+| swap-old-model-not-identified | swap | not_established | `old_model_not_identified` |
+| bom-hash-unknown-completed-from-record | bom | verified | `bom_hash_completed_from_record` |
+| bom-hash-unknown-record-of-another-revision | bom | not_established | `record_not_for_bom_model` |
+| bom-hash-stated-differs-from-record | bom | mismatch | `bom_hash_mismatch` |
 
 These cases carry the points a reader tends to get wrong:
 

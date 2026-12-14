@@ -85,6 +85,36 @@ For one record set the reference reader prints `accept` with the reason
 do two that put one digest under different suites or about different subjects: one record is
 one suite's record about one agent, so a single digest cannot prove several levels.
 
+### Answer codes
+
+Every `accept` answer the corpus pins, with the evidence that produces it. The shape and the
+causes are those of the reference reader (`packaging/agent_evidence_vectors/assurancelevels.py`);
+the sets are built in `corpora/vectors-identity-assurance/gen_vectors.py`. The refusal reasons a
+finding carries (`signature_invalid`, `marker_stripped` and the others) are the reasons of the
+suite that read the evidence, defined in that suite's corpus README, not codes this contract
+defines.
+
+| Answer | Meaning |
+|---|---|
+| `level=0 next=T1:no_finding` | The set names a subject and holds no verified binding finding, so level 0. |
+| `level=0 next=T1:finding_refused:signature_invalid` | The binding finding is a `reject` with `signature_invalid` (a binding signed by another key), so T1 fails. |
+| `level=1 next=T2:no_finding` | T1 holds and no marker-survival finding exists. |
+| `level=1 next=T2:finding_refused:marker_stripped` | A marker-survival finding is a `reject` with `marker_stripped` (the marker was dropped at a hop), so T2 fails. |
+| `level=2 next=T3:no_finding` | T2 holds and no holder-bound finding exists. |
+| `level=2 next=T3:finding_refused:credential_not_holder_bound` | A holder-bound finding is a `reject` with `credential_not_holder_bound` (a bearer credential confirms no key). |
+| `level=2 next=T3:finding_refused:proof_key_not_bound` | A holder-bound `reject` with `proof_key_not_bound` (the proof was signed by another key) outvotes an accepting finding for the same test. |
+| `level=2 next=T3:subject_mismatch` | The holder-bound finding is about another subject, so it does not lift this one. |
+| `level=3 next=T4:no_finding` | T3 holds and no entitlement finding exists. |
+| `level=3 next=T4:finding_refused:delegate_exceeds_delegator` | An entitlement finding is a `reject` with `delegate_exceeds_delegator` (a delegate holds more than its delegator). |
+| `level=4 next=T5:no_finding` | T4 holds and no reachability finding exists. |
+| `level=4 next=T5:finding_refused:signed_by_agent_key` | A reachability finding is a `reject` with `signed_by_agent_key` (the probe was signed with a key the agent holds). |
+| `level=4 next=T5:reason_not_proving:exposed_verified` | The reachability finding is an `accept` with `exposed_verified`: a verified exposure, which no test names as proof. |
+| `level=5 next=T6:no_finding` | T5 holds and no evidence-floor finding exists. |
+| `level=5 next=T6:finding_refused:e1_no_external_observer` | An evidence-floor finding is a `reject` with `e1_no_external_observer` (a record that stamped itself). |
+| `level=5 next=T6:rung_below_floor:E1` | The evidence-floor finding accepts at rung E1, below the E2 floor. |
+| `level=5 next=T6:rung_missing` | The evidence-floor finding accepts and carries no rung. |
+| `level=6 next=none` | Every test holds; no test remains. |
+
 ## Mapping the marks that exist today
 
 | Existing mark | Where | Level inputs it feeds |
