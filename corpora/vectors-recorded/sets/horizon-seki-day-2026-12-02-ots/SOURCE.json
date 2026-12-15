@@ -1,0 +1,40 @@
+{
+  "bindings": [
+    {
+      "proof": "ledger_batch_425.json.ots",
+      "subject": "ledger_batch_425.json",
+      "type": "opentimestamps-file-digest"
+    },
+    {
+      "height": 978556,
+      "proof": "ledger_batch_425.json.ots",
+      "subject": "ledger_batch_425.json",
+      "type": "opentimestamps-bitcoin-header"
+    },
+    {
+      "proof": "ledger_batch_428.json.ots",
+      "subject": "ledger_batch_428.json",
+      "type": "opentimestamps-file-digest"
+    },
+    {
+      "height": 978556,
+      "proof": "ledger_batch_428.json.ots",
+      "subject": "ledger_batch_428.json",
+      "type": "opentimestamps-bitcoin-header"
+    }
+  ],
+  "commit": "7bee2f9fdf6b46ff5daeb31ea6999b367c6f617c",
+  "contributor": "Toshikatsu Oga (HORIZON SHIELD, The HORIZONs Co., Ltd., GitHub ogasurfproject-jpg)",
+  "headerView": {
+    "file": "header_view.json",
+    "member": "horizon-seki-day-2026-12-02-ots",
+    "pointer": "/headers"
+  },
+  "licence": "MIT, copyright notice in LICENSE beside bytes/",
+  "path": "workers/hs-ledger/nenrin/seki-heartbeat/recorded/2026-12-02-ots",
+  "publishedDigests": {},
+  "publishedIn": "https://github.com/probityai/agent-evidence-vectors/issues/857#issuecomment-7473946589",
+  "repository": "https://github.com/ogasurfproject-jpg/horizon-shield",
+  "scope": "The check says the retained bytes match the digests their publisher listed, that each of the two ledger batches (entries 425 and 428) is the subject its OpenTimestamps proof header names, and that each proof reaches a Bitcoin attestation committing to the Merkle root of the header held for block 978556, taken from the header view in header_view.json, with that header carrying its own proof of work. These are the bindings the publisher declared in BINDINGS.json. The listings there (each record's SHA-256 under a field of its batch) are the publisher's own step and are not read by this check. The block's place on the chain with the most work is a trust input. It says nothing about whether the door's decisions were right.",
+  "sumsSha256": "f92cb294bed4d4efe8f76d248f6b99bebed95af39c193a456169032f4f85da19"
+}
