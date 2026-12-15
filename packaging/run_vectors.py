@@ -146,6 +146,7 @@ from agent_evidence_vectors import (
     authoritydispatch,
     authorityepoch,
     badgevc,
+    boundedrun,
     budgetlineage,
     capabilityrequirement,
     cardmandate,
@@ -2995,7 +2996,7 @@ def run_external(
 ) -> dict[str, Any]:
     name = f"{os.path.basename(vector_path)} ({label})"
     try:
-        proc = subprocess.run(
+        proc = boundedrun.run(
             cmd + [vector_path],
             capture_output=True,
             timeout=120,
@@ -4091,6 +4092,7 @@ def _run_non_reference_suite(
         agenticprocess.SUITE: agenticprocess.run,
         sourcecoverage.SUITE: sourcecoverage.run_or_refuse,
         a2ajcs.SUITE: a2ajcs.run,
+        w3creport.SUITE: w3creport.run,
     }.get(suite)
     if full_reader is not None:
         return full_reader(suite_dir, external_cmd, report_path, rail_note)
@@ -4124,15 +4126,13 @@ def _run_non_reference_suite(
         return 2
     # Each remaining suite has a reader of its own that judges the directory and
     # prints in the same words its Go reader prints, so the two rails can be
-    # diffed. The W3C per-check report corpus is judged by its own validator;
-    # the agent audit record corpus states an Internet-Draft's rules in the
+    # diffed. The agent audit record corpus states an Internet-Draft's rules in the
     # order its verification section gives them; the OWASP MCP corpus holds
     # one rule per draft acceptance test; and a suite named by none of them is
     # the Observed Effect corpus, a predicate of its own with a reader of its
     # own.
     reader = {
         receiptsignature.SUITE: receiptsignature,
-        w3creport.SUITE: w3creport,
         w3cintake.SUITE: w3cintake,
         auditrecord.SUITE: auditrecord,
         mcpowasp.SUITE: mcpowasp,
@@ -6303,7 +6303,10 @@ def rail_main() -> int:
         help="command line for an external verifier to run differentially, e.g. "
         "'./aee-verify -validity-only -json' (also read from AEE_EXTERNAL_VERIFIER); it always "
         "runs, and a verifier that cannot be started exits 2 rather than falling "
-        f"back to the reference rail; the key policy is handed to it in ${EXTERNAL_KEYS_ENV}",
+        f"back to the reference rail; the key policy is handed to it in ${EXTERNAL_KEYS_ENV}. "
+        "Under --corpus vectors-w3c-report it runs once per section 10 member on a "
+        "directory holding that member, and a reject passes only when its rejects name "
+        "exactly the rows the member expects (corpora/vectors-w3c-report/README.md)",
     )
     parser.add_argument(
         "--report",

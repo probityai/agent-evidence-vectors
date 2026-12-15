@@ -45,7 +45,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from . import strictjson
+from . import boundedrun, strictjson
 
 SUITE = "adversarial-execution-evidence-admission"
 POLICY_ENV = "AEE_CONSUMER_POLICY"
@@ -426,7 +426,7 @@ def ask(cmd: list[str], statement: str, policy: str) -> tuple[dict[str, Any] | N
     env.pop("AEE_SUBSTRATE_KEYS", None)
     env[POLICY_ENV] = policy
     try:
-        proc = subprocess.run(
+        proc = boundedrun.run(
             [*cmd, statement], capture_output=True, timeout=120, env=env, check=False
         )
     except subprocess.TimeoutExpired:
