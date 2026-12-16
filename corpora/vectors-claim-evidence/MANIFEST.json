@@ -1,0 +1,374 @@
+{
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/claim-evidence",
+  "corpusDigest": "468b394e8124e1dcf8af3d40f9a06a43f511f51ad184718858c82090424a1f80",
+  "counts": {
+    "incomplete": 6,
+    "refused": 10,
+    "verified": 2
+  },
+  "provenance": {
+    "delegated-read": "the delegated Kubernetes read manpreet712 described in the review of the evidence outline for distributed agentic systems, December 2026; written for this corpus",
+    "exchange": "the shape of the order-recovery experiment at github.com/AAkhtanin/radiolaria-experiments, commit e31f1923977d269352350e1783693f88dae07f4b, experiments/order-recovery-kars/swap-attempts.mjs; written for this corpus, no record is copied",
+    "note": "Synthetic orders, reads and keys. The claim, state and reason tokens are this corpus's own proposal."
+  },
+  "suite": "claim-evidence/v1",
+  "synthetic": true,
+  "vectors": [
+    {
+      "edit": "control: the first reply was lost; a lookup and a second submission each returned the same receipt, and each reply is filed under the request it names",
+      "expected": {
+        "claims": {
+          "original_attribution": "established",
+          "receipt": "established",
+          "reply_attribution": "established",
+          "reply_signatures": "established"
+        },
+        "decision": "verified",
+        "reason": "every_claim_established"
+      },
+      "files": {
+        "record.json": "ff636ace238dfa03b3816e090a3abcb02b9396e42ecb2436e8c3665066927902"
+      },
+      "id": "exchange-as-issued",
+      "path": "cases/exchange-as-issued",
+      "retained": {
+        "kind": "exchange"
+      }
+    },
+    {
+      "edit": "the two signed replies of the control are swapped, byte for byte: both signatures verify and each reply names the other request",
+      "expected": {
+        "claims": {
+          "original_attribution": "established",
+          "receipt": "established",
+          "reply_attribution": "refused",
+          "reply_signatures": "established"
+        },
+        "decision": "refused",
+        "reason": "reply_attribution_mismatch"
+      },
+      "files": {
+        "record.json": "d64feca6e9b170e2e6307775a7b945f849bc37b722d3bdb5d5550f4a2f93aa01"
+      },
+      "id": "exchange-replies-crossed",
+      "path": "cases/exchange-replies-crossed",
+      "retained": {
+        "kind": "exchange"
+      }
+    },
+    {
+      "edit": "only the receipt and the later lookup with its reply are left: the ticket exists, and nothing left says which attempt it was issued for",
+      "expected": {
+        "claims": {
+          "original_attribution": "incomplete",
+          "receipt": "established",
+          "reply_attribution": "established",
+          "reply_signatures": "established"
+        },
+        "decision": "incomplete",
+        "reason": "original_attribution_missing"
+      },
+      "files": {
+        "record.json": "9aaaaeb4eefbae37601edd3658c1ce22cd3d90e8c6285eeed7a8f99f2c92454c"
+      },
+      "id": "exchange-receipt-and-lookup-only",
+      "path": "cases/exchange-receipt-and-lookup-only",
+      "retained": {
+        "kind": "exchange"
+      }
+    },
+    {
+      "edit": "the lookup's reply was edited after it was signed, so it names no request for anyone",
+      "expected": {
+        "claims": {
+          "original_attribution": "established",
+          "receipt": "established",
+          "reply_attribution": "incomplete",
+          "reply_signatures": "refused"
+        },
+        "decision": "refused",
+        "reason": "reply_signatures_invalid"
+      },
+      "files": {
+        "record.json": "d89f37a1fc5b7a3abdd41fadb2097474461c40717fb177da91b884282d019e05"
+      },
+      "id": "exchange-reply-altered",
+      "path": "cases/exchange-reply-altered",
+      "retained": {
+        "kind": "exchange"
+      }
+    },
+    {
+      "edit": "no reply was retained; the receipt and the commit record stand without them",
+      "expected": {
+        "claims": {
+          "original_attribution": "established",
+          "receipt": "established",
+          "reply_attribution": "incomplete",
+          "reply_signatures": "incomplete"
+        },
+        "decision": "incomplete",
+        "reason": "reply_signatures_missing"
+      },
+      "files": {
+        "record.json": "e5870f08e3cd73b5f41be97e5616374e8c3aac099f70319295221a902fca1efd"
+      },
+      "id": "exchange-replies-lost",
+      "path": "cases/exchange-replies-lost",
+      "retained": {
+        "kind": "exchange"
+      }
+    },
+    {
+      "edit": "the receipt is gone, so there is nothing to attribute to the original attempt; the replies still name their requests",
+      "expected": {
+        "claims": {
+          "original_attribution": "incomplete",
+          "receipt": "incomplete",
+          "reply_attribution": "established",
+          "reply_signatures": "established"
+        },
+        "decision": "incomplete",
+        "reason": "receipt_missing"
+      },
+      "files": {
+        "record.json": "2509b992e79be0276e7d12a25548161aee3943fed449bed3ef29ca2132c4337c"
+      },
+      "id": "exchange-receipt-removed",
+      "path": "cases/exchange-receipt-removed",
+      "retained": {
+        "kind": "exchange"
+      }
+    },
+    {
+      "edit": "the owner's commit record is signed and names the receipt of another ticket",
+      "expected": {
+        "claims": {
+          "original_attribution": "refused",
+          "receipt": "established",
+          "reply_attribution": "established",
+          "reply_signatures": "established"
+        },
+        "decision": "refused",
+        "reason": "original_attribution_mismatch"
+      },
+      "files": {
+        "record.json": "1a61f32e8720a25fad0dfc558532108219a7f5dd80db47af1f3f613cc4f266a9"
+      },
+      "id": "exchange-commit-names-other-receipt",
+      "path": "cases/exchange-commit-names-other-receipt",
+      "retained": {
+        "kind": "exchange"
+      }
+    },
+    {
+      "edit": "control: two handoff receipts, an allow decision for all three participants and the backend's read record",
+      "expected": {
+        "claims": {
+          "decision": "established",
+          "handoff_history": "established",
+          "read": "established"
+        },
+        "decision": "verified",
+        "reason": "every_claim_established"
+      },
+      "files": {
+        "record.json": "6f6bf3b09b881c8bc34939109401858293d7f8b9b505f6ac471933dd9091c905"
+      },
+      "id": "read-complete",
+      "path": "cases/read-complete",
+      "retained": {
+        "kind": "delegated-read"
+      }
+    },
+    {
+      "edit": "the planner's handoff receipt is gone: the history is incomplete, and the decision and the read stand on their own records",
+      "expected": {
+        "claims": {
+          "decision": "established",
+          "handoff_history": "incomplete",
+          "read": "established"
+        },
+        "decision": "incomplete",
+        "reason": "handoff_history_missing"
+      },
+      "files": {
+        "record.json": "2aaf180c82db29be9463cddb50a8a87bdd839536259be75cc2bb20db73706f59"
+      },
+      "id": "read-handoff-removed",
+      "path": "cases/read-handoff-removed",
+      "retained": {
+        "kind": "delegated-read"
+      }
+    },
+    {
+      "edit": "the only record of the read is gone: an intact chain and an allow decision do not say that the read happened",
+      "expected": {
+        "claims": {
+          "decision": "established",
+          "handoff_history": "established",
+          "read": "unknown"
+        },
+        "decision": "incomplete",
+        "reason": "read_missing"
+      },
+      "files": {
+        "record.json": "d4d4f2f99ace5942d1c7ca62a4288399d8127c442e291b48507ebbb5fa4a3354"
+      },
+      "id": "read-record-removed",
+      "path": "cases/read-record-removed",
+      "retained": {
+        "kind": "delegated-read"
+      }
+    },
+    {
+      "edit": "the decision is gone: a read that happened does not say that it was allowed",
+      "expected": {
+        "claims": {
+          "decision": "incomplete",
+          "handoff_history": "established",
+          "read": "established"
+        },
+        "decision": "incomplete",
+        "reason": "decision_missing"
+      },
+      "files": {
+        "record.json": "ca6527a035844d88e7cc8c7fdcfc5ce90fd781e820eaa020f1d707ebd1366b14"
+      },
+      "id": "read-decision-removed",
+      "path": "cases/read-decision-removed",
+      "retained": {
+        "kind": "delegated-read"
+      }
+    },
+    {
+      "edit": "the first handoff receipt is signed by the one who handed over, not by the receiver",
+      "expected": {
+        "claims": {
+          "decision": "established",
+          "handoff_history": "refused",
+          "read": "established"
+        },
+        "decision": "refused",
+        "reason": "handoff_history_invalid"
+      },
+      "files": {
+        "record.json": "49f23aafd8596efd6fe6e541ae9f80ad62155ddce57701b34391896dd41d9d07"
+      },
+      "id": "read-handoff-signed-by-sender",
+      "path": "cases/read-handoff-signed-by-sender",
+      "retained": {
+        "kind": "delegated-read"
+      }
+    },
+    {
+      "edit": "the first handoff receipt verifies and names another request",
+      "expected": {
+        "claims": {
+          "decision": "established",
+          "handoff_history": "refused",
+          "read": "established"
+        },
+        "decision": "refused",
+        "reason": "handoff_history_mismatch"
+      },
+      "files": {
+        "record.json": "286b0d3baacee1760a2ffc4666f2a40209479e519098218cec517ca8f903e9d6"
+      },
+      "id": "read-handoff-for-other-request",
+      "path": "cases/read-handoff-for-other-request",
+      "retained": {
+        "kind": "delegated-read"
+      }
+    },
+    {
+      "edit": "the signed decision covers the user and the worker and not the planner",
+      "expected": {
+        "claims": {
+          "decision": "refused",
+          "handoff_history": "established",
+          "read": "established"
+        },
+        "decision": "refused",
+        "reason": "decision_mismatch"
+      },
+      "files": {
+        "record.json": "e9e4667e03108158c28940a7d3024941ca6e0f984d2b2ba83c0708c1c5f85266"
+      },
+      "id": "read-participant-unchecked",
+      "path": "cases/read-participant-unchecked",
+      "retained": {
+        "kind": "delegated-read"
+      }
+    },
+    {
+      "edit": "the backend recorded the read for the planner, not the worker",
+      "expected": {
+        "claims": {
+          "decision": "established",
+          "handoff_history": "established",
+          "read": "refused"
+        },
+        "decision": "refused",
+        "reason": "read_mismatch"
+      },
+      "files": {
+        "record.json": "68e53a800ecd93abf162a39526ac4cb15017a716f818ce82737451270e35916f"
+      },
+      "id": "read-by-other-participant",
+      "path": "cases/read-by-other-participant",
+      "retained": {
+        "kind": "delegated-read"
+      }
+    },
+    {
+      "edit": "the record names no contract",
+      "expected": {
+        "claims": {},
+        "decision": "refused",
+        "reason": "contract_id_missing"
+      },
+      "files": {
+        "record.json": "7c414cfb975a4c2bb3935b8dec98a6b4393698c340f6534fa6fbfa2599799e41"
+      },
+      "id": "contract-id-missing",
+      "path": "cases/contract-id-missing",
+      "retained": {
+        "kind": "exchange"
+      }
+    },
+    {
+      "edit": "the record names a contract version that does not exist",
+      "expected": {
+        "claims": {},
+        "decision": "refused",
+        "reason": "contract_id_unknown"
+      },
+      "files": {
+        "record.json": "2da6d2081b08b40d42e2f0326802d3ea92b21c6bd43b37a2a601c760125bd4d5"
+      },
+      "id": "contract-id-unknown",
+      "path": "cases/contract-id-unknown",
+      "retained": {
+        "kind": "exchange"
+      }
+    },
+    {
+      "edit": "the record carries a member the contract does not name",
+      "expected": {
+        "claims": {},
+        "decision": "refused",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "record.json": "6fda42e441229dbc97ab06dd4be3afd098e81b5ff8a758c12c73d842b6fae251"
+      },
+      "id": "record-member-unexpected",
+      "path": "cases/record-member-unexpected",
+      "retained": {
+        "kind": "exchange"
+      }
+    }
+  ],
+  "verifierContract": "verifier record.json --json; exit 0 verified, 1 refused, 2 incomplete"
+}

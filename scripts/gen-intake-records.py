@@ -133,15 +133,19 @@ REGISTRATION = "vectors-agent-registration-classification"
 HOLDER_BOUND = "vectors-holder-bound-credential"
 ASSURANCE = "vectors-identity-assurance"
 DESTINATION_EXCHANGE = "vectors-destination-narrowed-exchange"
-PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, HOLDER_BOUND, ASSURANCE, DESTINATION_EXCHANGE)
+CLAIM_EVIDENCE = "vectors-claim-evidence"
+PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, HOLDER_BOUND, ASSURANCE, DESTINATION_EXCHANGE,
+                   CLAIM_EVIDENCE)
 #: Python checkers whose text run prints one "answered N of M cases" line, with the
-#: manifest count keys that name their accept and reject totals. A missing key is a
+#: manifest count keys that name their accept and reject totals; a third key names
+#: members that are not accepted because evidence is missing. A missing key is a
 #: malformed manifest and stops the run; it is never read as zero cases.
 ANSWERED_LINE_CHECKERS = {
     DELEGATION: ("allow", "deny"),
     HOLDER_BOUND: ("accept", "reject"),
     ASSURANCE: ("accept", "reject"),
     DESTINATION_EXCHANGE: ("accept", "reject"),
+    CLAIM_EVIDENCE: ("verified", "refused", "incomplete"),
 }
 PYTHON_DEPENDENCIES = ["pyproject.toml", "uv.lock"]
 
@@ -589,11 +593,11 @@ def _answered_aggregate(directory: str, output: str) -> dict[str, Any]:
     if match is None:
         raise SystemExit(f"FAIL: {directory} printed no summary line: {output!r}")
     declared = json.loads(read(f"{where(directory)}/MANIFEST.json"))["counts"]
-    accept_key, reject_key = ANSWERED_LINE_CHECKERS[directory]
-    if accept_key not in declared or reject_key not in declared:
-        raise SystemExit(f"FAIL: {directory} manifest counts lack {accept_key!r} or "
-                         f"{reject_key!r}: {declared!r}")
-    counts = {"accept": declared[accept_key], "reject": declared[reject_key]}
+    accept_key, *reject_keys = ANSWERED_LINE_CHECKERS[directory]
+    if any(key not in declared for key in (accept_key, *reject_keys)):
+        raise SystemExit(f"FAIL: {directory} manifest counts lack one of "
+                         f"{(accept_key, *reject_keys)!r}: {declared!r}")
+    counts = {"accept": declared[accept_key], "reject": sum(declared[k] for k in reject_keys)}
     if int(match[1]) != sum(counts.values()):
         raise SystemExit(f"FAIL: {directory} summary counts {match[1]} cases, "
                          f"its manifest declares {sum(counts.values())}")

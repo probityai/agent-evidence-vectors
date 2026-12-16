@@ -15,6 +15,7 @@ https://probityai.github.io/agent-evidence-vectors/contract/delegator-right/v0
 https://probityai.github.io/agent-evidence-vectors/contract/oasf-record/v0
 https://probityai.github.io/agent-evidence-vectors/contract/v0/blast-radius-receipt
 https://probityai.github.io/agent-evidence-vectors/contract/v0/capability-requirement
+https://probityai.github.io/agent-evidence-vectors/contract/v0/claim-evidence
 https://probityai.github.io/agent-evidence-vectors/contract/v0/containment-journal
 https://probityai.github.io/agent-evidence-vectors/contract/v0/evidence-state
 https://probityai.github.io/agent-evidence-vectors/contract/v0/monitor-coverage
