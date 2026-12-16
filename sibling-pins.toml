@@ -22,4 +22,4 @@ file = "interop/event-absence-c1-sergeev/CHECKER-PIN.json"
 
 [sibling.probity]
 repository = "probityai/probity"
-commit = "0f31c5fe8a6bda5332712fb5f9a4983a41f3c916"
+commit = "05562ec4e33464105d32ab9808522bb277180167"
