@@ -1,5 +1,5 @@
 suite: recorded-set-conformance/v1
-members: 21
-  recorded: 5
+members: 23
+  recorded: 7
   synthetic: 16
 verdict: every member behaves as MANIFEST.json declares

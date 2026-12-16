@@ -139,6 +139,26 @@ def test_corpus_registration_runs_before_the_queue() -> None:
     )
 
 
+def test_registry_and_typecheck_run_before_the_queue() -> None:
+    """The corpus registry and the pyright gate run before the queue, not in it."""
+    jobs = pre_queue.load_jobs()
+    labels = [label for label, *_ in pre_queue.CHECKS]
+    check("corpus registry" in labels, "pre-queue carries the corpus registry check")
+    check("pyright" in labels, "pre-queue carries the pyright type-check gate")
+    _, job, step, only = next(c for c in pre_queue.CHECKS if c[0] == "corpus registry")
+    command = pre_queue.find_command(jobs, job, step, only)
+    check(
+        "scripts/corpus-registry.py" in command and "--check" in command,
+        "the corpus registry check runs scripts/corpus-registry.py --check",
+    )
+    _, job, step, only = next(c for c in pre_queue.CHECKS if c[0] == "pyright")
+    command = pre_queue.find_command(jobs, job, step, only)
+    check(
+        "scripts/typecheck-gate.py" in command,
+        "the pyright check runs scripts/typecheck-gate.py",
+    )
+
+
 def test_squash_subject_limit() -> None:
     title = "feat(audit-record): add an external-verifier contract for the corpus"
     check(
@@ -406,6 +426,7 @@ def main() -> int:
     test_failure_does_not_hide_later_checks()
     test_line_filter_runs_only_the_named_line()
     test_corpus_registration_runs_before_the_queue()
+    test_registry_and_typecheck_run_before_the_queue()
     test_squash_subject_limit()
     test_dependabot_subject_is_left_out()
     test_wiring_into_the_required_aggregator()

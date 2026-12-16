@@ -107,7 +107,7 @@ package = false
 # every done member through the released package, pinned by version and locked with
 # hashes in uv.lock. A dependency group, so it never reaches the published package's
 # metadata.
-crosscheck = ["agent-evidence-verify==0.11.0; python_full_version >= '3.12'"]
+crosscheck = ["agent-evidence-verify==0.14.0; python_full_version >= '3.12'"]
 # The repository tools of the imported parts (scripts/workspace.py and the other
 # tests under tests/). The packages under packages/ are standalone projects built
 # by directory (`uv build packages/<name>`); none of them has a runtime dependency. Their ruff run
@@ -222,6 +222,7 @@ only-include = [
     "corpora/vectors-revocation-fence",
     "corpora/vectors-revocation-list",
     "corpora/vectors-rsa-digestinfo",
+    "corpora/vectors-rttp-route-shard",
     "corpora/vectors-scitt-cose",
     "corpora/vectors-self-reported-record",
     "corpora/vectors-signature-coverage",
@@ -235,6 +236,7 @@ only-include = [
     "corpora/vectors-w3c-intake",
     "corpora/vectors-w3c-report",
     "corpora/vectors-x402-evidence-join",
+    "corpora/vectors-x402-identity-wg-use-cases",
     "corpora/vectors-x402-payment-binding",
 ]
 exclude = [
@@ -329,6 +331,7 @@ exclude = [
     "corpora/vectors-revocation-fence/**/*.py",
     "corpora/vectors-revocation-list/**/*.py",
     "corpora/vectors-rsa-digestinfo/**/*.py",
+    "corpora/vectors-rttp-route-shard/**/*.py",
     "corpora/vectors-scitt-cose/**/*.py",
     "corpora/vectors-self-reported-record/**/*.py",
     "corpora/vectors-signature-coverage/**/*.py",
@@ -342,6 +345,7 @@ exclude = [
     "corpora/vectors-w3c-intake/**/*.py",
     "corpora/vectors-w3c-report/**/*.py",
     "corpora/vectors-x402-evidence-join/**/*.py",
+    "corpora/vectors-x402-identity-wg-use-cases/**/*.py",
     "corpora/vectors-x402-payment-binding/**/*.py",
 ]
 
@@ -435,6 +439,7 @@ exclude = [
 "corpora/vectors-revocation-fence" = "agent_evidence_vectors/corpora/vectors-revocation-fence"
 "corpora/vectors-revocation-list" = "agent_evidence_vectors/corpora/vectors-revocation-list"
 "corpora/vectors-rsa-digestinfo" = "agent_evidence_vectors/corpora/vectors-rsa-digestinfo"
+"corpora/vectors-rttp-route-shard" = "agent_evidence_vectors/corpora/vectors-rttp-route-shard"
 "corpora/vectors-scitt-cose" = "agent_evidence_vectors/corpora/vectors-scitt-cose"
 "corpora/vectors-self-reported-record" = "agent_evidence_vectors/corpora/vectors-self-reported-record"
 "corpora/vectors-signature-coverage" = "agent_evidence_vectors/corpora/vectors-signature-coverage"
@@ -448,6 +453,7 @@ exclude = [
 "corpora/vectors-w3c-intake" = "agent_evidence_vectors/corpora/vectors-w3c-intake"
 "corpora/vectors-w3c-report" = "agent_evidence_vectors/corpora/vectors-w3c-report"
 "corpora/vectors-x402-evidence-join" = "agent_evidence_vectors/corpora/vectors-x402-evidence-join"
+"corpora/vectors-x402-identity-wg-use-cases" = "agent_evidence_vectors/corpora/vectors-x402-identity-wg-use-cases"
 "corpora/vectors-x402-payment-binding" = "agent_evidence_vectors/corpora/vectors-x402-payment-binding"
 
 [tool.hatch.build.targets.wheel.force-include]
@@ -616,6 +622,7 @@ only-include = [
     "corpora/vectors-revocation-fence",
     "corpora/vectors-revocation-list",
     "corpora/vectors-rsa-digestinfo",
+    "corpora/vectors-rttp-route-shard",
     "corpora/vectors-scitt-cose",
     "corpora/vectors-self-reported-record",
     "corpora/vectors-signature-coverage",
@@ -629,6 +636,7 @@ only-include = [
     "corpora/vectors-w3c-intake",
     "corpora/vectors-w3c-report",
     "corpora/vectors-x402-evidence-join",
+    "corpora/vectors-x402-identity-wg-use-cases",
     "corpora/vectors-x402-payment-binding",
 ]
 exclude = [
