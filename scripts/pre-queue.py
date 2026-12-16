@@ -63,6 +63,13 @@ CHECKS: tuple[tuple[str, str, str, str | None], ...] = (
         None,
     ),
     (
+        "corpus registry",
+        "ci__installed-wheel",
+        "the corpus registry is valid and its derived files are current",
+        None,
+    ),
+    ("pyright", "ci__python", "type-check every python file", None),
+    (
         "derived files",
         "ci__go",
         "every derived file is what a fresh run writes "
