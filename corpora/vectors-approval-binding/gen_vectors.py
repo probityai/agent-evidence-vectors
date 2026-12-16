@@ -102,6 +102,18 @@ def renewal_with_conflicting_predecessor() -> dict[str, Any]:
     return body
 
 
+def in_session(body: dict[str, Any], approval_session: str, use_session: str,
+               register: list[str]) -> dict[str, Any]:
+    """``body`` with the approval issued in ``approval_session``, the use made in
+    ``use_session``, and ``register`` as the approvals the server holds for the
+    use's session. The session members are context for the reader of the record;
+    the decision comes from the register, the server's own state."""
+    body["approval"]["sessionId"] = approval_session
+    body["use"]["sessionId"] = use_session
+    body["issuedApprovalIds"] = register
+    return body
+
+
 def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -200,6 +212,17 @@ def cases() -> list[Case]:
          "approval_not_issued",
          "the approval is well formed and names the approver's trusted key, but the "
          "server's register holds no such approval: the client built and presented it"),
+        ("allow-approval-used-in-issuing-session",
+         in_session(record(), "sess-0001", "sess-0001", ["appr-0000", "appr-0001"]),
+         APPROVED, "allow", "bound",
+         "control: the approval is used in the session that issued it, and that session's "
+         "register holds it"),
+        ("approval-from-earlier-session",
+         in_session(record(), "sess-0001", "sess-0002", ["appr-0000", "appr-0002"]),
+         APPROVED, "deny", "approval_not_issued",
+         "the approval was issued in an earlier session and is used in a later one; it is "
+         "unexpired, unconsumed, correctly keyed and bound to the use, but the later "
+         "session's register does not hold it"),
         ("approval-request-completed-twice",
          record(presented=[approval(), approval(approvalId="appr-0002",
                                                 outcome="denied")]),
