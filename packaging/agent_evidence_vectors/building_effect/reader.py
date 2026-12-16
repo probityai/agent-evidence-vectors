@@ -174,7 +174,22 @@ def _freshness(trail: dict[str, Any], dispatch: int | None) -> str:
     return ESTABLISHED if _fresh(trail, dispatch) else CONTRADICTED
 
 
+def _observed_without_dispatch(trail: dict[str, Any]) -> bool:
+    """A trail whose every dispatch was refused, with a live independent read of the target
+    value: the change happened though no command began."""
+    want = trail["target"]["value"]
+    refused_only = bool(trail["dispatches"]) and all(
+        d["outcome"] == REFUSED for d in trail["dispatches"]
+    )
+    return refused_only and any(
+        o["source"] == "independent_reader" and not o["cached"] and o["value"] == want
+        for o in trail["observations"]
+    )
+
+
 def _effect(trail: dict[str, Any], dispatch: int | None) -> str:
+    if dispatch is None and _observed_without_dispatch(trail):
+        return CONTRADICTED
     fresh = [] if dispatch is None else _fresh(trail, dispatch)
     if not fresh:
         return NOT_ESTABLISHED

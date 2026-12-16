@@ -1,0 +1,182 @@
+[
+ {
+  "authority": "f3b2a1c4.pillar.example",
+  "canonical": true,
+  "why": "the example authority of section 4.1"
+ },
+ {
+  "authority": "a.b.c",
+  "canonical": true,
+  "why": "the shortest three labels"
+ },
+ {
+  "authority": "0-0.node-7.example-net",
+  "canonical": true,
+  "why": "digits and hyphens"
+ },
+ {
+  "authority": "f3b2a1c4.xn--pillr-0qa.example",
+  "canonical": true,
+  "why": "an A-label typed as given"
+ },
+ {
+  "authority": "",
+  "canonical": false,
+  "why": "empty"
+ },
+ {
+  "authority": "a",
+  "canonical": false,
+  "why": "one label"
+ },
+ {
+  "authority": "a.b",
+  "canonical": false,
+  "why": "two labels"
+ },
+ {
+  "authority": "a.b.c.d",
+  "canonical": false,
+  "why": "four labels"
+ },
+ {
+  "authority": "a..c",
+  "canonical": false,
+  "why": "an empty middle label"
+ },
+ {
+  "authority": ".b.c",
+  "canonical": false,
+  "why": "an empty first label"
+ },
+ {
+  "authority": "a.b.",
+  "canonical": false,
+  "why": "an empty last label"
+ },
+ {
+  "authority": "a.b.c.",
+  "canonical": false,
+  "why": "a trailing dot"
+ },
+ {
+  "authority": "a.b.c ",
+  "canonical": false,
+  "why": "a trailing space"
+ },
+ {
+  "authority": " a.b.c",
+  "canonical": false,
+  "why": "a leading space"
+ },
+ {
+  "authority": "a.b .c",
+  "canonical": false,
+  "why": "an inner space"
+ },
+ {
+  "authority": "a.b.c\t",
+  "canonical": false,
+  "why": "a trailing tab"
+ },
+ {
+  "authority": "a.b.c\n",
+  "canonical": false,
+  "why": "a trailing newline, which a regular-expression dollar would admit"
+ },
+ {
+  "authority": "a.b.c\r\n",
+  "canonical": false,
+  "why": "a trailing carriage return and newline"
+ },
+ {
+  "authority": "a.b.c:443",
+  "canonical": false,
+  "why": "a port"
+ },
+ {
+  "authority": "a.b.c:",
+  "canonical": false,
+  "why": "an empty port"
+ },
+ {
+  "authority": "user@a.b.c",
+  "canonical": false,
+  "why": "userinfo"
+ },
+ {
+  "authority": "user:pw@a.b.c",
+  "canonical": false,
+  "why": "userinfo with a password"
+ },
+ {
+  "authority": "a.b.c?x=1",
+  "canonical": false,
+  "why": "a query"
+ },
+ {
+  "authority": "a.b.c#f",
+  "canonical": false,
+  "why": "a fragment"
+ },
+ {
+  "authority": "a.b.c%2e",
+  "canonical": false,
+  "why": "a percent-encoded octet"
+ },
+ {
+  "authority": "a.b.%63",
+  "canonical": false,
+  "why": "a percent-encoded label"
+ },
+ {
+  "authority": "a.b.c\\",
+  "canonical": false,
+  "why": "a backslash"
+ },
+ {
+  "authority": "[::1]",
+  "canonical": false,
+  "why": "an address literal"
+ },
+ {
+  "authority": "A.b.c",
+  "canonical": false,
+  "why": "uppercase"
+ },
+ {
+  "authority": "a.b.c\u00e9",
+  "canonical": false,
+  "why": "a non-ASCII letter"
+ },
+ {
+  "authority": "a.b.c\u0000",
+  "canonical": false,
+  "why": "a NUL"
+ },
+ {
+  "authority": "a.b.c\u2028",
+  "canonical": false,
+  "why": "a line separator"
+ },
+ {
+  "authority": "a.b.c\u200b",
+  "canonical": false,
+  "why": "a zero-width space"
+ },
+ {
+  "authority": "\uff41.b.c",
+  "canonical": false,
+  "why": "a full-width letter"
+ },
+ {
+  "authority": "a\u3002b.c",
+  "canonical": false,
+  "why": "an ideographic full stop in place of a dot"
+ },
+ {
+  "authority": "\u0663.b.c",
+  "canonical": false,
+  "why": "an Arabic-Indic digit, which a Unicode digit class would admit"
+ }
+]

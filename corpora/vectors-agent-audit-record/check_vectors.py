@@ -27,7 +27,8 @@ Three checks, each able to fail on its own.
 7. The binding sweep: a delegation-root element that is a key set records the
    key the chain verifier held and names no party, so every member carrying one
    declares the binding not established, and the scoring refuses an answer that
-   reports it established (R13, R25).
+   reports it established (R13, R25). Its algorithm is the curve the key's JWK
+   names, and a set naming no single curve is unreadable (R26 to R28).
 
 6. The aggregation check: FR14 lists the two values of one input a decision
    depended on. The reference aggregation must reproduce FR14's entry, and the
@@ -63,7 +64,6 @@ import sys
 from collections.abc import Callable, Iterator
 from typing import Any
 
-from agent_evidence_vectors import strictjson
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -73,7 +73,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "packaging"))
 
 import run_vectors  # noqa: E402,F401  (the reader resolves the rail's Ed25519 through it)
-from agent_evidence_vectors import auditrecord  # noqa: E402
+from agent_evidence_vectors import auditrecord, strictjson  # noqa: E402
 from canonical import canonical_bytes  # noqa: E402
 
 
@@ -640,7 +640,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "the v2 URI read with the v1 input set",
         _v2_without_extension,
-        "PS1,PS1c,PS3,PS4,PS5",
+        "PS1,PS1c,PS3,PS4,PS5,PS6",
     ),
     (
         "agent.authentication without api-key",
