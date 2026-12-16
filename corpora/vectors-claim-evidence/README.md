@@ -95,13 +95,11 @@ reason names are this repository's proposal and no working group's agreed text.
 ## What it does not test
 
 Whether a signer told the truth, whether the pinned keys belong to the parties named, or
-whether a retained set holds every attempt that was made. For resends and duplicate effects
-after a lost reply, see [vectors-uncertain-effect](../vectors-uncertain-effect/).
+whether a retained set holds every attempt that was made.
 
 ## Registration
 
-- URI: `https://probityai.github.io/agent-evidence-vectors/predicate/v1/claim-evidence`, defined here.
-- Envelope: a bare JSON record, not an in-toto Statement.
+- URI, defined here: `https://probityai.github.io/agent-evidence-vectors/predicate/v1/claim-evidence`.
 - Reader: `packaging/agent_evidence_vectors/claimevidence.py`. `aee-verify` knows the suite and
   refuses it by name. `tests/edits.json` lists edits and the reason each must give, for a
   second reader to agree with.

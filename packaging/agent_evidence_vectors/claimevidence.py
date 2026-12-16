@@ -11,10 +11,6 @@ Evidence that is not there makes a claim ``incomplete`` (``unknown`` for ``read`
 evidence that fails its signature or names something else makes it ``refused``. The reason
 names the first claim with the worst state and its fault: ``missing``, ``invalid`` or
 ``mismatch``. The corpus README states what establishes each claim.
-
-The external-verifier contract: ``<verifier> <case-dir>/record.json --json`` prints one JSON
-object carrying ``decision``, ``reason`` and ``claims`` (each claim's state), and exits 0
-for ``verified``, 1 for ``refused`` and 2 for ``incomplete``.
 """
 
 from __future__ import annotations

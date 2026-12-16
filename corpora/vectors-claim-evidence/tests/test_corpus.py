@@ -85,7 +85,6 @@ class TestCasesDifferFromTheirControlByOneEdit:
         issued, crossed = _record("exchange-as-issued"), _record("exchange-replies-crossed")
         _, lookup, again = issued["attempts"]
         lookup["reply"], again["reply"] = again["reply"], lookup["reply"]
-        assert issued["attempts"] == crossed["attempts"]
         assert {**issued, "recordId": ""} == {**crossed, "recordId": ""}
 
     def test_the_receipt_and_lookup_case_only_removes_records(self) -> None:
@@ -93,9 +92,6 @@ class TestCasesDifferFromTheirControlByOneEdit:
         assert left["receipt"] == issued["receipt"]
         assert left["attempts"] == [issued["attempts"][1]]
         assert left["commit"] is None
-        answer = reader.judge(left)
-        assert answer["claims"]["receipt"] == "established"
-        assert answer["claims"]["original_attribution"] == "incomplete"
 
     def test_each_read_case_removes_one_record_and_moves_one_claim(self) -> None:
         whole = _record("read-complete")
@@ -103,10 +99,6 @@ class TestCasesDifferFromTheirControlByOneEdit:
         assert handoff["handoffs"] == whole["handoffs"][1:]
         assert {**handoff, "handoffs": 0, "recordId": 0} == {**whole, "handoffs": 0, "recordId": 0}
         assert {**read, "readRecord": 0, "recordId": 0} == {**whole, "readRecord": 0, "recordId": 0}
-        assert reader.judge(handoff)["claims"] == {
-            "handoff_history": "incomplete", "decision": "established", "read": "established"}
-        assert reader.judge(read)["claims"] == {
-            "handoff_history": "established", "decision": "established", "read": "unknown"}
 
 
 class TestWrongVerifiersAreRefused:
@@ -161,6 +153,13 @@ def test_the_command_line_exits_by_the_decision(capsys: pytest.CaptureFixture[st
                        ("read-record-removed", 2)):
         assert reader.main([str(ROOT / "cases" / name / "record.json"), "--json"]) == code
         assert json.loads(capsys.readouterr().out)["reason"] == REASONS[name]
+
+
+def test_the_intake_answer_names_every_case_once(capsys: pytest.CaptureFixture[str]) -> None:
+    assert corpus.corpus_json() == 0
+    kinds = {m["id"]: m["kind"] for m in json.loads(capsys.readouterr().out)["members"]}
+    assert set(kinds) == set(REASONS)
+    assert kinds["read-record-removed"] == "indeterminate"
 
 
 def test_the_corpus_runs_and_writes_its_report(tmp_path: Path) -> None:

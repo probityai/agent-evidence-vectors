@@ -137,8 +137,8 @@ CLAIM_EVIDENCE = "vectors-claim-evidence"
 PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, HOLDER_BOUND, ASSURANCE, DESTINATION_EXCHANGE,
                    CLAIM_EVIDENCE)
 #: Python checkers whose text run prints one "answered N of M cases" line, with the
-#: manifest count keys that name their accept and reject totals; a third key names
-#: members that are not accepted because evidence is missing. A missing key is a
+#: manifest count keys that name their accept and reject totals, and a
+#: third key their indeterminate total when the corpus has one. A missing key is a
 #: malformed manifest and stops the run; it is never read as zero cases.
 ANSWERED_LINE_CHECKERS = {
     DELEGATION: ("allow", "deny"),
@@ -593,11 +593,11 @@ def _answered_aggregate(directory: str, output: str) -> dict[str, Any]:
     if match is None:
         raise SystemExit(f"FAIL: {directory} printed no summary line: {output!r}")
     declared = json.loads(read(f"{where(directory)}/MANIFEST.json"))["counts"]
-    accept_key, *reject_keys = ANSWERED_LINE_CHECKERS[directory]
-    if any(key not in declared for key in (accept_key, *reject_keys)):
-        raise SystemExit(f"FAIL: {directory} manifest counts lack one of "
-                         f"{(accept_key, *reject_keys)!r}: {declared!r}")
-    counts = {"accept": declared[accept_key], "reject": sum(declared[k] for k in reject_keys)}
+    keys = ANSWERED_LINE_CHECKERS[directory]
+    if any(key not in declared for key in keys):
+        raise SystemExit(f"FAIL: {directory} manifest counts lack one of {keys!r}: {declared!r}")
+    counts = {name: declared[key]
+              for name, key in zip(("accept", "reject", "indeterminate"), keys, strict=False)}
     if int(match[1]) != sum(counts.values()):
         raise SystemExit(f"FAIL: {directory} summary counts {match[1]} cases, "
                          f"its manifest declares {sum(counts.values())}")

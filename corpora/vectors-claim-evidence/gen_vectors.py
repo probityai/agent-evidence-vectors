@@ -4,9 +4,7 @@ Each family has one control whose every claim is established, and each other cas
 control with one edit: two intact signed replies swapped, a record removed, or one record
 signed over something else. The edit says which claim it should move, and every other claim
 keeps the state its own evidence gives it.
-
-Keys are Ed25519 seeds derived from published labels, so anyone can rebuild every
-signature. They are test keys and protect nothing.
+Keys come from published labels and protect nothing.
 """
 
 from __future__ import annotations
