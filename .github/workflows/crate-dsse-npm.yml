@@ -68,7 +68,7 @@ jobs:
         run: cargo test --locked --test no_private_names
         env:
           DSSE_SCAN_ROOT: ${{ github.workspace }}/crates/dsse/npm/dist
-      - run: npx --no-install playwright install --with-deps chromium --only-shell
+      - run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" npx --no-install playwright install --with-deps chromium --only-shell
         working-directory: crates/dsse/npm
       - run: npm test --prefix npm
       - run: python3 npm/test/release-guard.py

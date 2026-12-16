@@ -58,7 +58,7 @@ jobs:
       - run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" cargo build --locked --features serde --example wasm_oracle
       - run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" npm ci --prefix npm --ignore-scripts --no-audit --no-fund
       - run: python3 npm/build.py --require-clean
-      - run: npx --no-install playwright install --with-deps chromium --only-shell
+      - run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" npx --no-install playwright install --with-deps chromium --only-shell
         working-directory: crates/jcs-admit/npm
       - run: npm test --prefix npm
       - run: python3 npm/test/release-guard.py

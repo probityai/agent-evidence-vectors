@@ -70,6 +70,12 @@ def test_x_registry_429_retried(tmp_path: pathlib.Path) -> None:
         "ERROR: HTTP error 502 while getting https://files.pythonhosted.org/x",
         "toomanyrequests: You have reached your pull rate limit",
         "error: failed to get `x` ... HTTP status 429 (Too Many Requests)",
+        "E: Failed to fetch https://packages.microsoft.com/ubuntu/26.04/prod/dists/resolute/InRelease  403  Forbidden",
+        "E: The repository 'https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease' is no longer signed.",
+        "E: Failed to fetch http://archive.ubuntu.com/x  Hash Sum mismatch",
+        "Temporary failure resolving 'archive.ubuntu.com'",
+        "npm error code ECONNRESET",
+        "curl: (7) Connection refused",
     ],
 )
 def test_other_registry_signatures_retried(tmp_path: pathlib.Path, line: str) -> None:
@@ -117,6 +123,15 @@ def test_x_real_divergence_not_retried(tmp_path: pathlib.Path, body: str) -> Non
     assert "retrying" not in proc.stderr
 
 
+def test_apt_fault_retries_then_gives_up_in_plain_words(tmp_path: pathlib.Path) -> None:
+    body = 'echo "E: Failed to fetch http://m.example/x  503  Service Unavailable"; exit 100'
+    proc, runs = run(tmp_path, body, attempts=3)
+    assert runs == 3
+    assert proc.returncode == 100
+    assert "giving up" in proc.stderr
+    assert "package-mirror fault" in proc.stderr
+
+
 def test_stdin_is_not_passed_to_the_command(tmp_path: pathlib.Path) -> None:
     proc, _ = run(tmp_path, "cat | wc -c")
     assert proc.returncode == 0
@@ -155,3 +170,31 @@ def test_no_wrapped_command_is_a_test_runner() -> None:
 def test_harness_run_scripts_wrap_their_fetch() -> None:
     for run_sh in sorted((ROOT / "interop" / "mcp-sdks").glob("*/run.sh")):
         assert "fetch-retry" in run_sh.read_text(), run_sh
+
+
+def test_every_fetch_step_on_windows_runs_under_bash() -> None:
+    """A step that calls the wrapper through "$GITHUB_WORKSPACE" needs bash; the
+    Windows default shell expands the variable to nothing and the step fails at once."""
+    import yaml
+
+    bad = []
+    for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        doc = yaml.safe_load(wf.read_text())
+        for name, job in (doc.get("jobs") or {}).items():
+            runs_on = str(job.get("runs-on", "")) + str(job.get("strategy", ""))
+            if "windows" not in runs_on:
+                continue
+            default = ((job.get("defaults") or {}).get("run") or {}).get("shell")
+            for step in job.get("steps") or []:
+                uses_wrapper = "fetch-retry" in str(step.get("run", ""))
+                if uses_wrapper and (step.get("shell") or default) != "bash":
+                    bad.append(f"{wf.name}:{name}:{step.get('name', step.get('run'))}")
+    assert bad == []
+
+
+def test_playwright_browser_install_is_wrapped() -> None:
+    for wf in ("crate-jcs-admit-npm.yml", "crate-dsse-npm.yml"):
+        text = (ROOT / ".github" / "workflows" / wf).read_text()
+        for line in text.splitlines():
+            if "playwright install" in line:
+                assert "fetch-retry.sh" in line, (wf, line)
