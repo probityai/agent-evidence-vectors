@@ -66,6 +66,7 @@ RUNS_A_VERIFIER = (
     "vectors-print-witness",
     "vectors-assertion-grade",
     "vectors-uncertain-effect",
+    "vectors-claim-evidence",
     "vectors-monitor-coverage",
     "vectors-signature-coverage",
     "vectors-evidence-state",

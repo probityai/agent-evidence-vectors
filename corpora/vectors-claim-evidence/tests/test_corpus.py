@@ -1,0 +1,183 @@
+"""The corpus regenerates, forces every reason it names, and refuses a verifier that checks
+signatures alone, merges the claims into one verdict or stops at the first failing claim."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+EDITS = ROOT.parents[1] / "corpusreaders" / "testdata" / "claim-evidence-edits.json"
+
+
+def _load(name: str, path: Path):  # type: ignore[no-untyped-def]
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+corpus = _load("claim_evidence_corpus", ROOT / "check_vectors.py")
+generator = _load("claim_evidence_generator", ROOT / "gen_vectors.py")
+from agent_evidence_vectors import claimevidence as reader  # noqa: E402
+
+REASONS = {case[0]: case[3] for case in generator.cases()}
+FAULTS = {name: reason for name, reason in REASONS.items() if reason != reader.VERIFIED_REASON}
+
+
+def _record(name: str) -> dict:  # type: ignore[type-arg]
+    return json.loads((ROOT / "cases" / name / "record.json").read_text(encoding="utf-8"))
+
+
+def _failed(errors: list[str]) -> set[str]:
+    return {error.split(":", 1)[0] for error in errors}
+
+
+def _stub(tmp_path: Path, change: str) -> str:
+    """A verifier that answers as the reference reader does, after ``change`` to its answer."""
+    script = tmp_path / "stub.py"
+    script.write_text(
+        "import json, sys\n"
+        f"sys.path.insert(0, {str(ROOT.parents[1] / 'packaging')!r})\n"
+        "from pathlib import Path\n"
+        "from agent_evidence_vectors import claimevidence as m\n"
+        "path = Path(sys.argv[1])\n"
+        "a = m.verify(path)\n"
+        f"{change}\n"
+        "print(json.dumps(a))\n"
+        "sys.exit(m.EXIT_FOR[a['decision']])\n",
+        encoding="ascii",
+    )
+    return f"{sys.executable} {script}"
+
+
+class TestCorpus:
+    def test_regeneration_is_byte_identical(self, tmp_path: Path) -> None:
+        generator.generate(tmp_path)
+        committed = {p.relative_to(ROOT): p.read_bytes()
+                     for p in [ROOT / "MANIFEST.json", *(ROOT / "cases").rglob("*")]
+                     if p.is_file()}
+        regenerated = {p.relative_to(tmp_path): p.read_bytes()
+                       for p in tmp_path.rglob("*") if p.is_file()}
+        assert regenerated == committed
+        manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))
+        assert generator.corpus_digest(manifest, str(ROOT)) == manifest["corpusDigest"]
+
+    def test_reference_reader_agrees_directly_and_through_the_contract(
+        self, tmp_path: Path
+    ) -> None:
+        for verifier in (None, _stub(tmp_path, "pass")):
+            assert corpus.check(verifier) == (len(REASONS), [])
+
+    @pytest.mark.parametrize("name", sorted(FAULTS))
+    def test_every_reason_is_forced_by_its_case(self, name: str) -> None:
+        _, errors = corpus.check(skip=frozenset({FAULTS[name]}))
+        assert name in _failed(errors)
+
+    def test_a_changed_fixture_is_refused(self, tmp_path: Path) -> None:
+        copied = tmp_path / "corpus"
+        shutil.copytree(ROOT, copied, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+        path = copied / "cases" / "read-complete" / "record.json"
+        path.write_bytes(path.read_bytes() + b" ")
+        _, errors = corpus.check(root=copied)
+        assert errors == ["read-complete: fixture digest mismatch"]
+
+
+class TestCasesDifferFromTheirControlByOneEdit:
+    def test_the_crossed_case_is_the_issued_one_with_two_replies_swapped(self) -> None:
+        issued, crossed = _record("exchange-as-issued"), _record("exchange-replies-crossed")
+        _, lookup, again = issued["attempts"]
+        lookup["reply"], again["reply"] = again["reply"], lookup["reply"]
+        assert issued["attempts"] == crossed["attempts"]
+        assert {**issued, "recordId": ""} == {**crossed, "recordId": ""}
+
+    def test_the_receipt_and_lookup_case_only_removes_records(self) -> None:
+        issued, left = _record("exchange-as-issued"), _record("exchange-receipt-and-lookup-only")
+        assert left["receipt"] == issued["receipt"]
+        assert left["attempts"] == [issued["attempts"][1]]
+        assert left["commit"] is None
+        answer = reader.judge(left)
+        assert answer["claims"]["receipt"] == "established"
+        assert answer["claims"]["original_attribution"] == "incomplete"
+
+    def test_each_read_case_removes_one_record_and_moves_one_claim(self) -> None:
+        whole = _record("read-complete")
+        handoff, read = _record("read-handoff-removed"), _record("read-record-removed")
+        assert handoff["handoffs"] == whole["handoffs"][1:]
+        assert {**handoff, "handoffs": 0, "recordId": 0} == {**whole, "handoffs": 0, "recordId": 0}
+        assert {**read, "readRecord": 0, "recordId": 0} == {**whole, "readRecord": 0, "recordId": 0}
+        assert reader.judge(handoff)["claims"] == {
+            "handoff_history": "incomplete", "decision": "established", "read": "established"}
+        assert reader.judge(read)["claims"] == {
+            "handoff_history": "established", "decision": "established", "read": "unknown"}
+
+
+class TestWrongVerifiersAreRefused:
+    def test_one_that_checks_signatures_alone(self) -> None:
+        skip = frozenset(r for r in FAULTS.values() if r.endswith("_mismatch"))
+        _, errors = corpus.check(skip=skip)
+        assert "exchange-replies-crossed" in _failed(errors)
+
+    def test_one_that_gives_every_claim_the_merged_verdict(self, tmp_path: Path) -> None:
+        merged = "a['claims'] = {k: a['decision'] for k in a['claims']}"
+        _, errors = corpus.check(_stub(tmp_path, merged))
+        assert {"exchange-replies-crossed", "exchange-receipt-and-lookup-only",
+                "read-handoff-removed", "read-record-removed"} <= _failed(errors)
+
+    def test_one_that_stops_at_the_first_failing_claim(self, tmp_path: Path) -> None:
+        stops = ("names = list(a['claims'])\n"
+                 "bad = [n for n in names if a['claims'][n] != 'established']\n"
+                 "for n in names[names.index(bad[0]) + 1:] if bad else []:\n"
+                 "    a['claims'][n] = 'incomplete'")
+        _, errors = corpus.check(_stub(tmp_path, stops))
+        assert {"exchange-replies-crossed", "read-handoff-removed"} <= _failed(errors)
+
+    def test_one_that_reads_an_allow_decision_as_a_read(self, tmp_path: Path) -> None:
+        assumes = ("if a['claims'].get('read') == 'unknown':\n"
+                   "    a = {'claims': {**a['claims'], 'read': 'established'},\n"
+                   "         'decision': 'verified', 'reason': m.VERIFIED_REASON}")
+        _, errors = corpus.check(_stub(tmp_path, assumes))
+        assert _failed(errors) == {"read-record-removed"}
+
+    def test_one_that_did_not_run_answers_nothing(self, tmp_path: Path) -> None:
+        answered, errors = corpus.check(str(tmp_path / "no-such-verifier"))
+        assert answered == 0
+        assert all("verifier did not run" in error for error in errors)
+
+
+@pytest.mark.parametrize(
+    "row", json.loads(EDITS.read_text(encoding="utf-8")), ids=lambda row: row["why"])
+def test_the_edit_table_the_go_reader_shares(row: dict) -> None:  # type: ignore[type-arg]
+    record = _record(row["case"])
+    node = record
+    for step in row["at"][:-1]:
+        node = node[step]
+    node[row["at"][-1]] = row["value"]
+    assert reader.judge(record)["reason"] == row["reason"]
+
+
+def test_a_commit_that_names_the_lookup_does_not_settle_the_original_attempt() -> None:
+    record = _record("exchange-as-issued")
+    record["commit"] = generator.sign("owner", "commit", **{
+        **record["commit"]["claims"],
+        "requestDigest": reader.digest(record["attempts"][1]["request"])})
+    assert reader.judge(record)["reason"] == "original_attribution_mismatch"
+
+
+def test_the_command_line_exits_by_the_decision(capsys: pytest.CaptureFixture[str]) -> None:
+    for name, code in (("read-complete", 0), ("exchange-replies-crossed", 1),
+                       ("read-record-removed", 2)):
+        assert reader.main([str(ROOT / "cases" / name / "record.json"), "--json"]) == code
+        assert json.loads(capsys.readouterr().out)["reason"] == REASONS[name]
+
+
+def test_the_corpus_runs_and_writes_its_report(tmp_path: Path) -> None:
+    report = tmp_path / "report.json"
+    assert reader.run(str(ROOT), None, str(report), "") == 0
+    assert json.loads(report.read_text(encoding="utf-8"))["failures"] == []

@@ -1,0 +1,48 @@
+{
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/claim-evidence",
+  "decision": null,
+  "handoffs": [
+    {
+      "claims": {
+        "from": "user",
+        "requestDigest": "58a5b5107afb4fc60a3d2ad1c46fe4cdd4888c5f421a7409eaed849781299ada",
+        "to": "planner"
+      },
+      "sig": "KTN911KHHorhMjhUk4nB31GDe5peGfA5HRNCVhk4rPhraYeJpeti5YcGOxaCYeoQZeJVBUcTqzi1IXqO9RePBw=="
+    },
+    {
+      "claims": {
+        "from": "planner",
+        "requestDigest": "58a5b5107afb4fc60a3d2ad1c46fe4cdd4888c5f421a7409eaed849781299ada",
+        "to": "worker"
+      },
+      "sig": "1qTe1D25zhJMoZY1F1Z2M/qtQsXGr9/0Jb4ofmakeufN7sucWPzW31R4+T06TpgrFpfcmTYEL7o+mM82YiZJCw=="
+    }
+  ],
+  "keys": {
+    "backend": "0NuU9yEjCCgdflRU4A5hhzmtAVcqzOFowGwijLg/4bE=",
+    "gateway": "1MrwdrfnbBaQaRtiglRT64O+iVMuxRNwxMpA4nAr9cQ=",
+    "planner": "eNh/93cH3GWAnwtr1Bd3qK+PkBgq2Cph8Uss0fI7cgo=",
+    "user": "x9Bl6LAHKAfNZqwE2qD2Xyqpbej13wDWlMCEvD7wgwk=",
+    "worker": "HiF9jXKfuQWFDFake+x4up6QlnyEC03Dlyfs60eSU9g="
+  },
+  "kind": "delegated-read",
+  "participants": [
+    "user",
+    "planner",
+    "worker"
+  ],
+  "readRecord": {
+    "claims": {
+      "reader": "worker",
+      "requestDigest": "58a5b5107afb4fc60a3d2ad1c46fe4cdd4888c5f421a7409eaed849781299ada"
+    },
+    "sig": "w3NoNOYD26g+/XPDcmLp36YWVDD2pGc1pD7ICYJGt5XSSPl+g71GCrOmoa6Gc0RInFYkjfQ9bmdOppTd5XrLDg=="
+  },
+  "recordId": "read-decision-removed",
+  "request": {
+    "object": "configmaps/payments",
+    "requestId": "read-1",
+    "verb": "get"
+  }
+}
