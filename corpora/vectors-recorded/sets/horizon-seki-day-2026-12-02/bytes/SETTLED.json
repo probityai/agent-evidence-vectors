@@ -1,0 +1,28 @@
+{
+  "schema": "seki-heartbeat-settled-v0",
+  "settle": "v1.20 (v1.12 agrees on the verdict)",
+  "verdict": "within_grant",
+  "status": "final",
+  "view": {
+    "from": 970715,
+    "to": 978829
+  },
+  "ledger_entries": [
+    425,
+    428
+  ],
+  "settlement_sha256": "90f34b974c1d0543ae4e8a7314a1fe1bfb005b22366ec0b7f01079558f9cd7c3",
+  "recompute": "anchor_compose.py for each record against its ledger entry (?format=raw and /ots), header_view_fetch.py --to 978829 (from runs/<date>/, the tools are in ../../../musubi-v0), then settle_v1_20.py --settle ../../../musubi-v0/seki_demo_v2/contract.json --event execution_report.anchored.json --admission admission_*.anchored.json --relying-key shield.the-horizons-innovation.com=<keys/seki-door.json> --view view.json",
+  "run_result": "NOT as expected: compare: HTTP 403; compare: the door named its signed record (decision refuse)",
+  "calls_settled": [
+    "report",
+    "audit"
+  ],
+  "calls_not_in_settlement": [
+    {
+      "service": "compare",
+      "status": 402,
+      "why": "answered HTTP 402 with no decision and no record; the balance before it (40) was under its price (50), so the gateway answered before asking the door"
+    }
+  ]
+}
