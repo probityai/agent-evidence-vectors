@@ -529,6 +529,18 @@ standards = []
 shapes = ["scope-overreach", "coverage-gap"]
 
 [[corpus]]
+id = "vectors-claim-evidence"
+path = "corpora/vectors-claim-evidence"
+wheel = true
+sdist = true
+title = "Claim evidence"
+summary = "A verifier must judge each claim on its own evidence: two valid signed replies filed under each other's requests fail attribution alone, and one missing record leaves every other claim standing."
+record_class = "record"
+domains = ["effects", "provenance"]
+standards = ["rfc8785"]
+shapes = ["missing-binding", "uncertainty"]
+
+[[corpus]]
 id = "vectors-completion-confirmation"
 path = "corpora/vectors-completion-confirmation"
 wheel = true

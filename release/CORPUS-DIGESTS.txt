@@ -34,6 +34,7 @@ e9f39729e43f3200958350bd3bf2151ead073dabfccc03db37c72292887ac12e  vectors-budget
 04f647bf141ae53e48b35e78f6411a5c1134055aec7e6abfa40b6a3eb5c68848  vectors-catalog-trust-manifest/MANIFEST.json  catalog-trust-manifest/v1  vectors=115  no-suiteRevision
 a2e52b0c14afab41ef76dd50d6417d5e3006859eb8d7fbbd484a473cb7d956de  vectors-cbor-receipt-chain/MANIFEST.json  cbor-receipt-chain/v1  vectors=18  no-suiteRevision
 8d9e15ebf4e6a6b76960491fff189ccdad8521479fff71de1da8ddc43f22b12a  vectors-chunked-export/MANIFEST.json  chunked-export/v1  vectors=12  no-suiteRevision
+468b394e8124e1dcf8af3d40f9a06a43f511f51ad184718858c82090424a1f80  vectors-claim-evidence/MANIFEST.json  claim-evidence/v1  vectors=18  no-suiteRevision
 96b6a79576ee8d4ffcdbb88bbddd00d4a91b2a471744064843e6e934cca445bb  vectors-completion-confirmation/MANIFEST.json  completion-confirmation/v1  vectors=28  no-suiteRevision
 873332850e34c4edad77f2ca89cfb25247a940e106f67f045acbe7186b3d7ca5  vectors-connector-scope/MANIFEST.json  connector-scope-record/v1  vectors=13  no-suiteRevision
 12a950150e65350d3dd0acb848c014536a16c8520705cdbe742e77d8d389b63c  vectors-containment-journal/MANIFEST.json  containment-journal/v1  vectors=91  suiteRevision=6
