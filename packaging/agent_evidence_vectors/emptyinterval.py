@@ -55,7 +55,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from agent_evidence_vectors import strictjson
+from agent_evidence_vectors import boundedrun, strictjson
 from agent_evidence_vectors.anchoredchain import _fixture_error, _sha, _signed
 from agent_evidence_vectors.monitorcoverage import _validated_entries, run_corpus
 
@@ -225,7 +225,7 @@ def retained(case_path: Path) -> dict[str, Any]:
 
 def _external_answer(command: list[str], case_path: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, str(case_path), "--json"],
             capture_output=True,
             text=True,

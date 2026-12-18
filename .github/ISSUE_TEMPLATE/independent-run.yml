@@ -75,6 +75,7 @@ body:
         - "corpora/vectors-capability-requirement/"
         - "corpora/vectors-decision-client-failure-modes/"
         - "corpora/vectors-refusal-reason-priority/"
+        - "corpora/vectors-rttp-route-shard/"
         - "corpora/vectors-responsibility-escalation/"
         - "corpora/vectors-htx-cases/"
         - "corpora/vectors-telemetry-evidence/"
@@ -114,6 +115,8 @@ body:
         - "corpora/vectors-x402-evidence-join/"
         - "corpora/vectors-x402-payment-binding/"
         - "corpora/vectors-verification-fee/"
+
+        - "corpora/vectors-x402-identity-wg-use-cases/"
         - "corpora/vectors-agent-change-admission/"
         - "corpora/vectors-agentic-process-evidence/"
         - "corpora/vectors-delegation-lifecycle/"

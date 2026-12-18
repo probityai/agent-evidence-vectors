@@ -201,6 +201,7 @@ RECOMPUTERS: dict[str, Callable[[Path, dict[str, Any]], str]] = {
     "vectors-capability-requirement": _recompute_from_generator,
     "vectors-decision-client-failure-modes": _recompute_from_generator,
     "vectors-refusal-reason-priority": _recompute_from_generator,
+    "vectors-rttp-route-shard": _recompute_from_generator,
     "vectors-responsibility-escalation": _recompute_from_generator,
     "vectors-htx-cases": _recompute_from_generator,
     "vectors-execution-billing-finality": _recompute_from_generator,
@@ -235,6 +236,8 @@ RECOMPUTERS: dict[str, Callable[[Path, dict[str, Any]], str]] = {
     "vectors-x402-evidence-join": _recompute_from_generator,
     "vectors-x402-payment-binding": _recompute_from_generator,
     "vectors-verification-fee": _recompute_from_generator,
+
+    "vectors-x402-identity-wg-use-cases": _recompute_from_generator,
     "vectors-agent-change-admission": _recompute_from_generator,
     "vectors-agentic-process-evidence": _recompute_from_generator,
     "vectors-delegation-lifecycle": _recompute_from_generator,

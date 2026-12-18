@@ -75,6 +75,7 @@ RUNS_A_VERIFIER = (
     "vectors-capability-requirement",
     "vectors-decision-client-failure-modes",
     "vectors-refusal-reason-priority",
+    "vectors-rttp-route-shard",
     "vectors-responsibility-escalation",
     "vectors-htx-cases",
     "vectors-telemetry-evidence",
@@ -100,6 +101,8 @@ RUNS_A_VERIFIER = (
     "vectors-x402-evidence-join",
     "vectors-x402-payment-binding",
     "vectors-verification-fee",
+
+    "vectors-x402-identity-wg-use-cases",
     "vectors-identity-binding",
     "vectors-key-directory-observation",
     "vectors-status-receipt-binding",
@@ -111,6 +114,7 @@ RUNS_A_VERIFIER = (
     "vectors-open-weight-art53",
     "vectors-trace-anchor",
     "vectors-mcp-authz",
+    "vectors-w3c-report",
 )
 
 #: Corpora judged only by a reader of their own (``aee-verify <dir>`` or this
@@ -145,7 +149,6 @@ REFUSES_A_VERIFIER = (
     "vectors-ocsf-decision",
     "vectors-refund-connected",
     "vectors-self-reported-record",
-    "vectors-w3c-report",
     "vectors-w3c-intake",
 )
 
