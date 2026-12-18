@@ -75,7 +75,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import strictjson
+from . import boundedrun, strictjson
 
 SUITE = "delegation-chain/v1"
 CONTRACT_ID = "https://probityai.github.io/agent-evidence-vectors/contract/delegation-chain/v1"
@@ -393,7 +393,7 @@ def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
 
 def _external_answer(command: list[str], path: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, str(path), "--json"], capture_output=True, text=True, timeout=90, check=False
         )
     except (OSError, subprocess.TimeoutExpired) as exc:

@@ -85,7 +85,7 @@ c4a4e7e9486da01099af900dedda951dcabffdde05c42ef0dd95c997bb073fd9  vectors-print-
 f915bb42e8f77b0d8cd0a775d500318bbc87f600635fd5bb9e3ec2d389f73efd  vectors-propagation-step/MANIFEST.json  propagation-step/v1  vectors=12  no-suiteRevision
 73babeef6e8be17cd20cc65de636f1c36a1b92946fe5fe880d2b6a9ff29241bf  vectors-receipt-chain-end/MANIFEST.json  receipt-chain-end/v1  vectors=24  no-suiteRevision
 54c2d588c2bcb52c2056f5d6faab6c48d059517301e87c84c4115e866d88e330  vectors-receipt-signature/MANIFEST.json  receipt-signature-conformance  vectors=29  no-suiteRevision
-ed23afe0af6c5216efb84296c986c296d946441ea1250b9352d9cba7e9c1c6a9  vectors-recorded/MANIFEST.json  recorded-set-conformance/v1  vectors=21  no-suiteRevision
+36c011fe2355ec4b136d40a1b9c4540c1ee8e20340ad61322a5c61cd1370d26e  vectors-recorded/MANIFEST.json  recorded-set-conformance/v1  vectors=23  no-suiteRevision
 1588224056bb6f7f5971386164b4a737c422ec6b16bcdea3ca8dc559adb5f9a5  vectors-refund-connected/MANIFEST.json  refund-connected/v1  vectors=12  no-suiteRevision
 9061634d5bca138640e14b85b4f137d2ad1894ac7e498e3eb38c366205c658d1  vectors-refusal-reason-priority/MANIFEST.json  refusal-reason-priority/v1  vectors=46  no-suiteRevision
 d8372db7e2425d6d86a33a175e894afb4c63f344ab70828c89bdcf9826f90686  vectors-responsibility-escalation/MANIFEST.json  responsibility-escalation/v1  vectors=9  no-suiteRevision
@@ -93,6 +93,7 @@ d8372db7e2425d6d86a33a175e894afb4c63f344ab70828c89bdcf9826f90686  vectors-respon
 35e0062eb881fd87f10807e4dd1077986300a3ce1e059595d13fc8329437a44f  vectors-revocation-fence/MANIFEST.json  revocation-fence/v1  vectors=140  no-suiteRevision
 87dfad7dbf20b990cad89a83c05a0d76cd1c8d31cfa613b71c739e436d89be95  vectors-revocation-list/MANIFEST.json  revocation-list/v1  vectors=87  no-suiteRevision
 74ece9efabfaee28f046dc0cdc615195548df3eaaffc4e2e0fa2d1462c482bee  vectors-rsa-digestinfo/MANIFEST.json  rsa-digestinfo/v1  vectors=8  no-suiteRevision
+9344139f503180f66d0274d9cb2bd3ac69477746a80c0e080df186cd35104a2f  vectors-rttp-route-shard/MANIFEST.json  rttp-route-shard/v1  vectors=30  no-suiteRevision
 60b394b6d6202ef6e734d4e00ca82e85437877c35cc62214f2f9560d1f5ecfd4  vectors-scitt-cose/MANIFEST.json  scitt-cose-carriage-conformance  vectors=28  no-suiteRevision
 75393685568336f1ca2a5b1836f42d7e498b4927930234e7cc11d8f4aa81a064  vectors-self-reported-record/MANIFEST.json  self-reported-record-conformance  vectors=11  no-suiteRevision
 9675d858355f9ceaf071380551de090ddec20ea5cbf6605241601712e882523d  vectors-signature-coverage/MANIFEST.json  signature-coverage/v1  vectors=37  no-suiteRevision

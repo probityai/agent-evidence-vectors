@@ -1242,6 +1242,18 @@ standards = []
 shapes = ["forged-signature", "malformed-input"]
 
 [[corpus]]
+id = "vectors-rttp-route-shard"
+path = "corpora/vectors-rttp-route-shard"
+wheel = true
+sdist = true
+title = "Rttp route shard"
+summary = "A client derives the rttp ROUTE_SHARD from the lowercase US-ASCII authority alone, refuses uppercase, non-ASCII, port, userinfo and dot or space input unrepaired, accepts an A-label as given, and never routes by the display form."
+record_class = "record"
+domains = ["authority", "provenance"]
+standards = ["ietf-draft"]
+shapes = ["malformed-input", "self-report"]
+
+[[corpus]]
 id = "vectors-scitt-cose"
 path = "corpora/vectors-scitt-cose"
 wheel = true
