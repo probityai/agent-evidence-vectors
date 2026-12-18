@@ -502,8 +502,10 @@ def classify(case: dict[str, Any], got: str) -> str:
 def load_reference(repo: Path) -> Any:
     path = repo / "test-vectors/closure/v0.1/check.py"
     spec = importlib.util.spec_from_file_location("closure_check_ref", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load the reference checker at {path}")
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)  # type: ignore[union-attr]
+    spec.loader.exec_module(module)
     return module
 
 
