@@ -515,11 +515,11 @@ def known_answer_selfcheck() -> list[str]:
         f"selfcheck blake2b-512('abc') hashlib == RFC 7693 literal: {got == BLAKE2B_ABC}"
     )
     try:
-        import blake3  # declared in this lane's pyproject.toml
-
-        lines.append(
-            f"selfcheck blake3('') library == BLAKE3 literal: {blake3.blake3(b'').hexdigest() == BLAKE3_EMPTY}"
-        )
+        # The library is declared in this directory's own pyproject.toml, not the repository's,
+        # so the repository's type check cannot resolve it: load it by name.
+        blake3 = importlib.import_module("blake3")
+        same = blake3.blake3(b"").hexdigest() == BLAKE3_EMPTY
+        lines.append(f"selfcheck blake3('') library == BLAKE3 literal: {same}")
     except ImportError as exc:
         lines.append(f"selfcheck blake3: library missing ({exc})")
     return lines
@@ -583,7 +583,8 @@ def main() -> int:
     )
     for r in rows:
         print(
-            f"{r['id'].ljust(width)}  {r['spec_expected'].ljust(16)} {r['reference'].ljust(18)} {r['result']}"
+            f"{r['id'].ljust(width)}  {r['spec_expected'].ljust(16)} "
+            f"{r['reference'].ljust(18)} {r['result']}"
         )
     tally: dict[str, int] = {}
     for r in rows:
