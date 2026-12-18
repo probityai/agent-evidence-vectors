@@ -84,7 +84,17 @@
     "measured": [
       "codes"
     ],
-    "note": "A verifier conforms on a member when its verdict equals expected.verdict, or, for an indeterminate member, is one of the verdicts its readings list. The codes name the reference reader's first refusal; the drafts define none. A rule marked [corpus] is one the draft's text does not state, and draftReading is the verdict the draft's own procedure reaches without it: every member where the two differ is a case the draft's verification steps do not catch."
+    "note": "A verifier conforms on a member when its verdict equals expected.verdict, or, for an indeterminate member, is one of the verdicts its readings list. The codes name the reference reader's first refusal; the drafts define none. A rule marked [corpus] is one the draft's text does not state, and draftReading is the verdict the draft's own procedure reaches without it: every member where the two differ is a case the draft's verification steps do not catch.",
+    "verdictFields": [
+      "verdict"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case"
+    ],
+    "otherAnswerFields": [
+      "codes"
+    ]
   },
   "note": "Each member is one case file: the bytes a verifier reads, as hex, and the state it reads them against. What the verifier must decide lives here and never beside the input. does_not_assert lists what the expected verdict does not establish, so a verdict is never read as more than it is.",
   "vectors": [

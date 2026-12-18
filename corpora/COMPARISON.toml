@@ -292,7 +292,7 @@ comparison = ["single-case"]
 ["vectors-dns-aid-sig-v01"]
 suite = "dns-aid-sig-binding/v1"
 scope = "expected"
-verdict = ["decision", "reason"]
+verdict = ["decision"]
 comparison = ["single-case"]
 
 ["vectors-done-contract"]
@@ -542,6 +542,7 @@ suite = "scitt-cose-carriage-conformance"
 scope = "expected"
 verdict = ["verdict"]
 comparison = ["single-case", "set"]
+also = ["readings"]
 
 ["vectors-self-reported-record"]
 suite = "self-reported-record-conformance"

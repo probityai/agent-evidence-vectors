@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-observer/contract/authority-at-dispatch/v1",
   "contractSource": {
     "commit": "00e92b0a3fcf53376ebafc6cc9b4abde7e9fdc8c",

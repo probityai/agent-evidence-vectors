@@ -343,12 +343,6 @@ def suite_files(cases: dict[str, bytes]) -> dict[str, bytes]:
         "vectors": [{"id": cid, "file": f"cases/{cid}.json"} for cid in sorted(cases)],
     }
     files = {f"suite/cases/{cid}.json": body for cid, body in cases.items()}
-    import sys
-    from pathlib import Path as _Path
-
-    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
-    from comparison_declarations import declared
-    manifest = declared(manifest)
     files["suite/MANIFEST.json"] = jdump(manifest)
     files["anchor/DIGESTS.txt"] = digest_line(routine_digest(cases), len(cases))
     return files
@@ -1437,6 +1431,10 @@ def build(out: str) -> dict[str, Any]:
                 "implementation, and these vectors, not any reader, are the shared test.",
         "vectors": entries,
     }
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from comparison_declarations import declared
+
+    manifest = declared(manifest)
     manifest["corpusDigest"] = w3cintake.corpus_digest(manifest, out)
     with open(os.path.join(out, "MANIFEST.json"), "wb") as handle:
         handle.write(jdump(manifest))
