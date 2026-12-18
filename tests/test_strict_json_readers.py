@@ -60,6 +60,7 @@ CASE_READERS = (
     "propagationstep",
     "receiptchainend",
     "refusalreason",
+    "routeshard",
     "signaturecoverage",
     "actormarker",
     "statusreceipt",
@@ -88,6 +89,7 @@ CASE_READERS = (
     "revocationfence",
     "rsadigestinfo",
     "telemetryevidence",
+    "x402identityusecases",
     "x402join",
 )
 ACCEPTING = {"accepted", "allow", "verified", "supported", "anchored", "conformant", "exempt"}
