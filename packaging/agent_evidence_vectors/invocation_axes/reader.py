@@ -231,16 +231,21 @@ def _dispatch_gate(
         raise MalformedInput(f"execution bundle schema is not {EXECUTION_SCHEMA}")
     if bundle.get("call_binding") != binding:
         return _result(CONTRADICTED, "bundle_bound_to_other_call")
-    outcome = (bundle.get("dispatch") or {}).get("outcome")
+    _shape(bundle)
+    outcome = _member(bundle, "dispatch").get("outcome")
     if outcome not in DISPATCH_OUTCOMES:
         return _result(NOT_ESTABLISHED, "dispatch_outcome_unrecognised", outcome=outcome)
     dispatched = outcome != REFUSED
     if dispatched and correspondence.get("decision") == "deny":
         return _result(CONTRADICTED, "dispatched_after_deny")
-    report = bundle.get("execution_report") or {}
+    report = _member(bundle, "execution_report")
     if not dispatched:
         if report.get("status") == "success":
             return _result(CONTRADICTED, "success_reported_without_dispatch")
+        # A refused dispatch still carries the bundle's observation. An independent read that
+        # shows every declared field is a change that happened though the call never ran.
+        if _observation(bundle)["result"] == ESTABLISHED:
+            return _result(CONTRADICTED, "effect_observed_without_dispatch")
         return _result(NOT_ESTABLISHED, "not_dispatched")
     return None
 
@@ -254,15 +259,40 @@ def judge_effect(
     gate = _dispatch_gate(bundle, binding, correspondence)
     if gate is not None:
         return gate
-    declared = (bundle.get("postcondition") or {}).get("expected_fields") or {}
+    return _observation(bundle)
+
+
+def _member(owner: dict[str, Any], key: str) -> dict[str, Any]:
+    """An optional member that must be a JSON object when present; absent reads as empty."""
+    value = owner.get(key)
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise MalformedInput(f"{key} is not a JSON object")
+    return value
+
+
+def _shape(bundle: dict[str, Any]) -> None:
+    """Every member the dispatch gate and the observation read has the shape they read, on the
+    refused and the dispatched path alike, so a malformed bundle is refused, never crashed on."""
+    for key in ("dispatch", "execution_report"):
+        _member(bundle, key)
+    _member(_member(bundle, "postcondition"), "expected_fields")
+    _member(_member(bundle, "observation"), "fields")
+
+
+def _observation(bundle: dict[str, Any]) -> dict[str, Any]:
+    """Whether an independent observation shows the declared delta, whatever the dispatch."""
+    _shape(bundle)
+    declared = _member(_member(bundle, "postcondition"), "expected_fields")
     if not declared:
         return _result(NOT_ESTABLISHED, "vacuous_postcondition")
-    observation = bundle.get("observation")
-    if observation is None:
+    if bundle.get("observation") is None:
         return _result(NOT_ESTABLISHED, "effect_unobservable")
+    observation = _member(bundle, "observation")
     if observation.get("source") != INDEPENDENT_SOURCE:
         return _result(NOT_ESTABLISHED, "observation_not_independent")
-    fields = observation.get("fields") or {}
+    fields = _member(observation, "fields")
     for name, value in declared.items():
         if name not in fields or not _same(value, fields[name]):
             return _result(CONTRADICTED, "observed_contradicts_declared_delta", field=name)

@@ -17,7 +17,7 @@ func init() { register(refusalReason{}) }
 
 // refusalReason judges corpora/vectors-refusal-reason-priority/. Each member is
 // one attestation response and the facts it answered over, anchored to
-// draft-li-rttp-iqa-addressing-02 sections 6.1, 7.2, 8.1 and 8.2. The reader
+// draft-li-rttp-iqa-addressing-03 sections 6.1, 6.2, 7.2, 8.1 and 8.2. The reader
 // derives each member's decision with the checks the Python reader applies, in
 // the same order:
 //
@@ -26,17 +26,22 @@ func init() { register(refusalReason{}) }
 //  4. reason_outside_closed_set: the reason is null or one of the five values;
 //  5. answer_outside_both_boundary_readings: at the lease instant the answer
 //     is a permit or evidence_expired;
-//  6. refusal_without_condition: no value is emitted when no condition applies;
-//  7. condition_ignored: a permit is not emitted while a condition applies;
-//  8. later_value_emitted: the value emitted is the first applicable one;
-//  9. observation_backfilled: the observation member is null when the relied-on
+//  6. declaration_contradicts_use: at the lease instant the answer matches the
+//     boundary the deployment declared;
+//  7. refusal_without_condition: no value is emitted when no condition applies;
+//  8. condition_ignored: a permit is not emitted while a condition applies;
+//  9. later_value_emitted: the value emitted is the first applicable one;
+//  10. observation_backfilled: the observation member is null when the relied-on
 //     observation is absent or not fresh;
-//  10. evidence_renewed_by_diagnostic_read: a diagnostic read does not move the
+//  11. evidence_renewed_by_diagnostic_read: a diagnostic read does not move the
 //     grant's expiry.
 //
-// A record that passes all ten is conformant, except at the lease instant,
-// where an undeclared boundary or a declaration that contradicts the answer is
-// ambiguous: the draft leaves both open.
+// An unreachable organ is refused as authority_not_determined in live mode and
+// in cached-lease mode under a policy that demands a current observation. In
+// cached-lease mode under a lease-fresh policy a permit and that refusal are
+// both licensed (section 6.2, "may admit it"). A record that passes all eleven
+// is conformant, except at the lease instant with no declared boundary, which
+// the draft leaves open and the reader scores ambiguous.
 type refusalReason struct{}
 
 var rsnContractID = identifiers.Identifier("agent-evidence-vectors/predicate/v1/refusal-reason-priority")
@@ -60,6 +65,8 @@ type rsnRecord struct {
 	ContractID json.RawMessage `json:"contractId"`
 	Facts      struct {
 		Authority          string    `json:"authority"`
+		Mode               string    `json:"mode"`
+		DeclaredPolicy     string    `json:"declaredPolicy"`
 		BindingMismatch    bool      `json:"bindingMismatch"`
 		EvidenceExpired    bool      `json:"evidenceExpired"`
 		OperationPermitted *bool     `json:"operationPermitted"`
@@ -138,6 +145,17 @@ func rsnReason(r rsnRecord) (value string, present, null bool) {
 	return text, true, false
 }
 
+// rsnPolicyAdmits: cached-lease mode, a lease-fresh policy and an unreachable organ.
+func rsnPolicyAdmits(r rsnRecord) bool {
+	f := r.Facts
+	return f.Mode == "cached" && f.DeclaredPolicy == "leaseFresh" && f.Authority == "unreachable"
+}
+
+// rsnPolicyOnly: the only open question is whether the lease-fresh policy admits the call.
+func rsnPolicyOnly(r rsnRecord) bool {
+	return rsnPolicyAdmits(r) && len(rsnApplicable(r)) == 0 && r.Facts.LeaseInstant == nil
+}
+
 func rsnApplicable(r rsnRecord) []string {
 	f := r.Facts
 	var found []string
@@ -147,7 +165,7 @@ func rsnApplicable(r rsnRecord) []string {
 	if f.EvidenceExpired {
 		found = append(found, "evidence_expired")
 	}
-	if f.Authority == "unreachable" || f.Authority == "staleObservation" {
+	if (f.Authority == "unreachable" || f.Authority == "staleObservation") && !rsnPolicyAdmits(r) {
 		found = append(found, "authority_not_determined")
 	}
 	if f.Authority == "revoked" {
@@ -165,6 +183,9 @@ func rsnLeaseOnly(r rsnRecord) bool { return r.Facts.LeaseInstant != nil && len(
 func rsnOwed(r rsnRecord) []string {
 	if rsnLeaseOnly(r) {
 		return []string{"evidence_expired", "null"}
+	}
+	if rsnPolicyOnly(r) {
+		return []string{"authority_not_determined", "null"}
 	}
 	if found := rsnApplicable(r); len(found) > 0 {
 		return []string{found[0]}
@@ -214,7 +235,7 @@ func rsnDecide(r rsnRecord) scDecision {
 		}
 	}
 	if leaseOnly {
-		if d, ok := rsnLeaseVerdict(r, emitted); ok {
+		if d, ok := rsnLeaseVerdict(r); ok {
 			return d
 		}
 	}
@@ -237,6 +258,7 @@ func rsnChecks(r rsnRecord, emitted string, owed []string, leaseOnly bool) []rsn
 		{"reason_member_absent", emitted == "absent"},
 		{"reason_outside_closed_set", emitted != "absent" && emitted != "null" && !slices.Contains(rsnFive, emitted)},
 		{"answer_outside_both_boundary_readings", leaseOnly && emitted != "null" && emitted != "evidence_expired"},
+		{"declaration_contradicts_use", leaseOnly && rsnContradicts(r, emitted)},
 		{"refusal_without_condition", wrong && len(owed) == 1 && owed[0] == "null" && emitted != "null"},
 		{"condition_ignored", wrong && emitted == "null"},
 		{"later_value_emitted", wrong && emitted != "null" && (len(owed) != 1 || owed[0] != "null")},
@@ -245,19 +267,23 @@ func rsnChecks(r rsnRecord, emitted string, owed []string, leaseOnly bool) []rsn
 	}
 }
 
-// rsnLeaseVerdict returns an ambiguous decision when the lease boundary is
-// undeclared or the declaration contradicts the emitted answer.
-func rsnLeaseVerdict(r rsnRecord, emitted string) (scDecision, bool) {
+// rsnContradicts: a declared boundary the emitted answer does not follow.
+func rsnContradicts(r rsnRecord, emitted string) bool {
 	declared := r.Facts.LeaseInstant.Declared
 	if declared == nil {
-		return scDecision{"ambiguous", "boundary_undeclared"}, true
+		return false
 	}
 	owes := "evidence_expired"
 	if *declared == "inclusive" {
 		owes = "null"
 	}
-	if emitted != owes {
-		return scDecision{"ambiguous", "declaration_contradicts_use"}, true
+	return emitted != owes
+}
+
+// rsnLeaseVerdict returns an ambiguous decision when the lease boundary is undeclared.
+func rsnLeaseVerdict(r rsnRecord) (scDecision, bool) {
+	if r.Facts.LeaseInstant.Declared == nil {
+		return scDecision{"ambiguous", "boundary_undeclared"}, true
 	}
 	return scDecision{}, false
 }

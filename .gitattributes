@@ -44,3 +44,12 @@ corpora/vectors-x402-payment-binding/cases/** pr-bloat=generated
 corpora/vectors-x402-payment-binding/MANIFEST.json pr-bloat=generated
 corpora/vectors-x402-payment-binding/INDEX.md pr-bloat=generated
 corpora/vectors-x402-payment-binding/profile.json pr-bloat=generated
+# Files the levels corpus generators write that #879's cases and manifest globs do not cover, and the reader
+# vectors that scripts/json-number-grammar-test.py --write and scripts/json-nesting-test.py --write write: each
+# is a function of its generator, so a change to them is read through it.
+corpora/vectors-destination-narrowed-exchange/TRUST.json pr-bloat=generated
+corpora/vectors-identity-assurance/reuse.json pr-bloat=generated
+corpusreaders/testdata/json-number-vectors.json pr-bloat=generated
+corpusreaders/testdata/json-number-fuzz.jsonl pr-bloat=generated
+corpusreaders/testdata/json-nesting-vectors.json pr-bloat=generated
+corpusreaders/testdata/json-nesting-fuzz.jsonl pr-bloat=generated
