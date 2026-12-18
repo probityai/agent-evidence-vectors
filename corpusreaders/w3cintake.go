@@ -22,10 +22,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/probityai/agent-evidence-vectors/internal/treecopy"
 )
 
 func init() { register(w3cIntake{}) }
@@ -186,84 +188,101 @@ func intakeSafePath(v any) bool {
 	return true
 }
 
-func intakeRead(root string, rel any) ([]byte, bool) {
+// intakeRead reads the record path rel under root. intakeSafePath is the first gate; the
+// read through the root is the second: a directory component that is a symlink, and an
+// entry that is not a regular file (a symlink, a FIFO, a socket), read nothing.
+func intakeRead(root *os.Root, rel any) ([]byte, bool) {
 	if !intakeSafePath(rel) {
 		return nil, false
 	}
-	path := filepath.Join(root, filepath.FromSlash(rel.(string)))
-	if !existsIn(root, filepath.FromSlash(rel.(string))) {
-		return nil, false
-	}
-	body, err := os.ReadFile(path) // #nosec G304,G703 -- a path intakeSafePath admitted, which the record names, under the root the operator named
+	body, err := treecopy.ReadPath(root, rel.(string))
 	if err != nil {
 		return nil, false
 	}
 	return body, true
 }
 
-// intakeWalk lists the files under root/rel whose names end in suffix, as
-// record paths, sorted. A rel that is not a record path lists nothing, so a
-// manifest root such as ".." cannot walk outside the directory the operator
-// named.
-func intakeWalk(root, rel, suffix string, recursive bool) []string {
-	if !intakeSafePath(rel) {
-		return nil
+// intakeList lists the regular files of the directory dir, as paths below prefix. A
+// directory is entered when recursive is set. complete is false when an entry could not
+// be listed as a file: a symlink, a FIFO, a socket or any other entry that is neither a
+// regular file nor a directory, or a directory that could not be read or entered, so a
+// caller that hashes the listing never hashes a tree it only partly saw.
+func intakeList(dir *os.Root, prefix string, recursive bool) (found []string, complete bool) {
+	entries, err := fs.ReadDir(dir.FS(), ".")
+	if err != nil {
+		return nil, false
 	}
-	base := filepath.Join(root, filepath.FromSlash(rel))
-	// #nosec G703 -- base is under root: intakeSafePath refused rel otherwise.
-	info, err := os.Stat(base)
-	if err != nil || !info.IsDir() {
-		return nil
-	}
-	var found []string
-	if recursive {
-		// #nosec G703 -- base is under root (see above).
-		_ = filepath.WalkDir(base, func(path string, d os.DirEntry, err error) error {
-			if err != nil || d.IsDir() {
-				return nil
+	complete = true
+	for _, e := range entries {
+		path := e.Name()
+		if prefix != "" {
+			path = prefix + "/" + path
+		}
+		switch {
+		case e.IsDir():
+			if !recursive {
+				continue
 			}
-			if st, err := os.Stat(path); err != nil || st.IsDir() {
-				return nil
+			sub, err := treecopy.OpenSub(dir, e.Name())
+			if err != nil {
+				complete = false
+				continue
 			}
-			relPath, err := filepath.Rel(root, path)
-			if err == nil {
-				found = append(found, filepath.ToSlash(relPath))
-			}
-			return nil
-		})
-	} else {
-		entries, _ := os.ReadDir(base)
-		for _, e := range entries {
-			// #nosec G703 -- a directory entry of base, which is under root.
-			if st, err := os.Stat(filepath.Join(base, e.Name())); err == nil && !st.IsDir() {
-				found = append(found, rel+"/"+e.Name())
-			}
+			more, ok := intakeList(sub, path, true)
+			_ = sub.Close()
+			found = append(found, more...)
+			complete = complete && ok
+		case e.Type().IsRegular():
+			found = append(found, path)
+		default:
+			complete = false
 		}
 	}
-	out := found[:0]
+	return found, complete
+}
+
+// intakeWalk lists the files under root/rel whose names end in suffix, as record paths,
+// sorted. A rel that is not a record path lists nothing, so a manifest root such as ".."
+// cannot walk outside the directory the operator named, and neither can a rel with a
+// symlinked directory in it: the directory is opened through the root one component at a
+// time. complete is false when the tree holds an entry that cannot be listed as a file
+// (see intakeList) or rel itself is a symlink; the listing is then not the tree.
+func intakeWalk(root *os.Root, rel, suffix string, recursive bool) (out []string, complete bool) {
+	if !intakeSafePath(rel) {
+		return nil, true
+	}
+	dir, err := treecopy.OpenSub(root, rel)
+	if err != nil {
+		var refused *treecopy.NotRegularError
+		return nil, !errors.As(err, &refused)
+	}
+	defer func() { _ = dir.Close() }()
+	found, complete := intakeList(dir, rel, recursive)
 	for _, f := range found {
 		if strings.HasSuffix(f, suffix) {
 			out = append(out, f)
 		}
 	}
 	sort.Strings(out)
-	return out
+	return out, complete
 }
 
-func intakeSourceListing(root string, paths []string) (string, bool) {
+func intakeSourceListing(root *os.Root, paths []string) (string, bool) {
 	var entries []listingEntry
 	for _, rel := range paths {
 		if !intakeSafePath(rel) {
 			return "", false
 		}
-		full := filepath.Join(root, filepath.FromSlash(rel))
-		info, err := os.Stat(full)
+		info, err := treecopy.LstatPath(root, rel)
 		if err != nil {
 			return "", false
 		}
 		files := []string{rel}
 		if info.IsDir() {
-			files = intakeWalk(root, rel, "", true)
+			var complete bool
+			if files, complete = intakeWalk(root, rel, "", true); !complete {
+				return "", false
+			}
 		}
 		for _, name := range files {
 			body, ok := intakeRead(root, name)
@@ -396,7 +415,7 @@ func intakeCorpusDigest(record map[string]any, f intakeFound) {
 	}
 }
 
-func intakePinsOnDisk(record map[string]any, root string, f intakeFound) {
+func intakePinsOnDisk(record map[string]any, root *os.Root, f intakeFound) {
 	for _, e := range intakeMemberFiles(record) {
 		body, ok := intakeRead(root, e.path)
 		if !ok || sha(body) != e.digest {
@@ -475,7 +494,7 @@ func intakeBoundary(record map[string]any, f intakeFound) []intakeLocation {
 	return out
 }
 
-func intakeBoundaryOnDisk(record map[string]any, locations []intakeLocation, root string, f intakeFound) {
+func intakeBoundaryOnDisk(record map[string]any, locations []intakeLocation, root *os.Root, f intakeFound) {
 	boundary, _ := iObj(record["boundary"])
 	if boundary["complete"] != true {
 		return
@@ -490,7 +509,11 @@ func intakeBoundaryOnDisk(record map[string]any, locations []intakeLocation, roo
 		if loc.dir != "" {
 			rel = base + "/" + loc.dir
 		}
-		for _, path := range intakeWalk(root, rel, loc.suffix, loc.recursive) {
+		paths, complete := intakeWalk(root, rel, loc.suffix, loc.recursive)
+		if !complete {
+			f.add(8)
+		}
+		for _, path := range paths {
 			if !pinned[path] {
 				f.add(8)
 			}
@@ -787,7 +810,7 @@ func intakeObservation(record map[string]any, id any) (map[string]any, bool) {
 	return nil, false
 }
 
-func intakeObservedBytes(record map[string]any, id any, root string) ([]byte, bool) {
+func intakeObservedBytes(record map[string]any, id any, root *os.Root) ([]byte, bool) {
 	item, ok := intakeObservation(record, id)
 	if !ok {
 		return nil, false
@@ -852,7 +875,7 @@ func intakeParseSummary(text string) (intakeSummary, bool) {
 	return out, haveTotal && haveLine
 }
 
-func intakeNativeOnDisk(record map[string]any, root string, f intakeFound) {
+func intakeNativeOnDisk(record map[string]any, root *os.Root, f intakeFound) {
 	native, isObj := iObj(record["native"])
 	if !isObj || !iIn(native["format"], intakeNativeFormats) {
 		return
@@ -872,7 +895,7 @@ func intakeNativeOnDisk(record map[string]any, root string, f intakeFound) {
 
 // intakeNativeMembers decodes the observed native cases document and returns
 // its member list.
-func intakeNativeMembers(record map[string]any, cases any, root string) ([]any, bool) {
+func intakeNativeMembers(record map[string]any, cases any, root *os.Root) ([]any, bool) {
 	var document any
 	if body, ok := intakeObservedBytes(record, cases, root); ok {
 		document, _ = intakeDecodeStrict(body)
@@ -907,7 +930,7 @@ func intakeCarriedLines(record map[string]any) []any {
 
 // intakeSummaryMatches reports whether the observed native summary parses and
 // prints the same line, total and counts as the record's aggregate.
-func intakeSummaryMatches(record map[string]any, summary any, root string) bool {
+func intakeSummaryMatches(record map[string]any, summary any, root *os.Root) bool {
 	text, ok := intakeObservedBytes(record, summary, root)
 	if !ok {
 		return false
@@ -1103,7 +1126,7 @@ func intakeBinds(line string, digest, manifest any) bool {
 	return len(fields) >= 2 && iEq(digest, fields[0]) && iEq(manifest, fields[1])
 }
 
-func intakeAnchorOnDisk(record map[string]any, root string, f intakeFound) {
+func intakeAnchorOnDisk(record map[string]any, root *os.Root, f intakeFound) {
 	anchor := record["anchor"]
 	path := iField(iField(anchor, "reference"), "path")
 	if !intakeSafePath(path) {
@@ -1179,7 +1202,7 @@ func intakeEd25519PublicKey(pem []byte) ([]byte, bool) {
 
 // intakeSignatureOnDisk is _signature_on_disk: the signature over the list's
 // exact bytes, under the key the record pins.
-func intakeSignatureOnDisk(anchor map[string]any, list []byte, root string, f intakeFound) {
+func intakeSignatureOnDisk(anchor map[string]any, list []byte, root *os.Root, f intakeFound) {
 	signature := anchor["signature"].(map[string]any)
 	raw, rawOK := intakeRead(root, signature["path"])
 	pem, pemOK := intakeRead(root, signature["key"])
@@ -1199,7 +1222,7 @@ func intakeSignatureOnDisk(anchor map[string]any, list []byte, root string, f in
 }
 
 // intakeRoutineOnDisk is _routine_on_disk: a routine named by its file is here.
-func intakeRoutineOnDisk(record map[string]any, root string, f intakeFound) {
+func intakeRoutineOnDisk(record map[string]any, root *os.Root, f intakeFound) {
 	routineFile := iField(record["anchor"], "routine-file")
 	if !intakeSafePath(routineFile) {
 		return
@@ -1350,7 +1373,7 @@ func intakeReaderRelationship(reader any, f intakeFound) {
 	}
 }
 
-func intakeCheckerOnDisk(record map[string]any, root string, f intakeFound) {
+func intakeCheckerOnDisk(record map[string]any, root *os.Root, f intakeFound) {
 	checker := record["checker"]
 	revision := iField(checker, "revision")
 	if paths, ok := iStrs(iField(revision, "paths")); ok && iEq(iField(revision, "kind"), "source-listing") {
@@ -1506,7 +1529,7 @@ func intakeScope(record map[string]any, f intakeFound) {
 
 // intakeRejections is rejections() of the Python reader: the sorted grounds a
 // record is refused under, reading bytes on disk only when hasRoot is set.
-func intakeRejections(value any, root string, hasRoot bool) []string {
+func intakeRejections(value any, root *os.Root, hasRoot bool) []string {
 	f := intakeFound{}
 	record, ok := iObj(value)
 	if !ok || !iEq(record["format"], intakeFormat) {
@@ -1561,13 +1584,23 @@ func intakeSorted(f intakeFound) []string {
 // The judge.
 // ---------------------------------------------------------------------------
 
-func intakeTreeDigest(dir, rel string) string {
-	var entries []listingEntry
-	for _, path := range intakeWalk(dir, rel, "", true) {
-		body, _ := intakeRead(dir, path)
-		entries = append(entries, listingEntry{path[len(rel)+1:], sha(body)})
+// intakeTreeDigest is the listing digest of every file under the member root, and false
+// when the tree holds an entry that cannot be read as a file, which no pinned digest
+// matches.
+func intakeTreeDigest(member *os.Root) (string, bool) {
+	paths, complete := intakeList(member, "", true)
+	if !complete {
+		return "", false
 	}
-	return intakeListing(entries)
+	var entries []listingEntry
+	for _, path := range paths {
+		body, ok := intakeRead(member, path)
+		if !ok {
+			return "", false
+		}
+		entries = append(entries, listingEntry{path, sha(body)})
+	}
+	return intakeListing(entries), true
 }
 
 func intakeIdentify(document map[string]any) (string, bool) {
@@ -1593,6 +1626,11 @@ func (w3cIntake) Judge(dir string, raw []byte) (*Result, error) {
 		return nil, fmt.Errorf("%s is not a JSON object", ManifestName)
 	}
 	result := &Result{Suite: w3cIntake{}.Suite(), Dir: dir}
+	corpus, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = corpus.Close() }()
 	known := map[string]bool{}
 	var knownOrder []string
 	for _, row := range iList(manifest, "requirements") {
@@ -1604,7 +1642,7 @@ func (w3cIntake) Judge(dir string, raw []byte) (*Result, error) {
 			knownOrder = append(knownOrder, id)
 		}
 		known[id] = true
-		result.Findings = append(result.Findings, intakeRequirementFindings(dir, row)...)
+		result.Findings = append(result.Findings, intakeRequirementFindings(corpus, row)...)
 	}
 	seen := map[string]bool{}
 	for _, entry := range iList(manifest, "vectors") {
@@ -1615,14 +1653,14 @@ func (w3cIntake) Judge(dir string, raw []byte) (*Result, error) {
 			member.Findings = append(member.Findings, "duplicate identifier")
 		}
 		seen[id] = true
-		member.Findings = append(member.Findings, intakeMemberFindings(dir, manifest, entry, known)...)
+		member.Findings = append(member.Findings, intakeMemberFindings(corpus, manifest, entry, known)...)
 		result.Members = append(result.Members, member)
 	}
-	result.Findings = append(result.Findings, intakeCorpusFindings(dir, manifest, knownOrder)...)
+	result.Findings = append(result.Findings, intakeCorpusFindings(corpus, manifest, knownOrder)...)
 	return result, nil
 }
 
-func intakeRequirementFindings(dir string, row any) []string {
+func intakeRequirementFindings(dir *os.Root, row any) []string {
 	rid := pyRepr(iField(row, "id"))
 	vendored := iField(row, "vendored")
 	body, ok := intakeRead(dir, vendored)
@@ -1678,7 +1716,7 @@ func pyRepr(v any) string {
 	return string(raw)
 }
 
-func intakeMemberFindings(dir string, manifest map[string]any, entry any, known map[string]bool) []string {
+func intakeMemberFindings(dir *os.Root, manifest map[string]any, entry any, known map[string]bool) []string {
 	var out []string
 	want := intakeEntryVocabulary(manifest, entry, known, &out)
 	document, ok := intakeLoadDocument(dir, entry, &out)
@@ -1688,6 +1726,9 @@ func intakeMemberFindings(dir string, manifest map[string]any, entry any, known 
 	root, hasRoot, usable := intakeMemberRoot(dir, document, &out)
 	if !usable {
 		return out
+	}
+	if hasRoot {
+		defer func() { _ = root.Close() }()
 	}
 	observed := intakeRejections(document["record"], root, hasRoot)
 	sort.Strings(want)
@@ -1746,7 +1787,7 @@ func intakeEntryVocabulary(manifest map[string]any, entry any, known map[string]
 	return want
 }
 
-func intakeLoadDocument(dir string, entry any, out *[]string) (map[string]any, bool) {
+func intakeLoadDocument(dir *os.Root, entry any, out *[]string) (map[string]any, bool) {
 	body, ok := intakeRead(dir, iField(entry, "file"))
 	if !ok {
 		*out = append(*out, "the manifest names a vector file that does not exist")
@@ -1778,32 +1819,30 @@ func intakeLoadDocument(dir string, entry any, out *[]string) (map[string]any, b
 
 // intakeMemberRoot is the directory a member's record is judged under. The
 // third result is false when the member names a root that is not here.
-func intakeMemberRoot(dir string, document map[string]any, out *[]string) (string, bool, bool) {
+func intakeMemberRoot(corpus *os.Root, document map[string]any, out *[]string) (*os.Root, bool, bool) {
 	rel := document["root"]
 	if rel == nil {
 		if document["tree"] != nil {
 			*out = append(*out, "the member carries a tree digest and no root")
 		}
-		return "", false, true
+		return nil, false, true
 	}
 	if !intakeSafePath(rel) {
 		*out = append(*out, "the member names a root "+pyRepr(rel)+" that is not a directory here")
-		return "", false, false
+		return nil, false, false
 	}
-	full := filepath.Join(dir, filepath.FromSlash(rel.(string)))
-	// #nosec G703 -- intakeSafePath above refused absolute, empty, "." and ".."
-	// segments, so full stays under the corpus directory the operator named.
-	if info, err := os.Stat(full); err != nil || !info.IsDir() {
+	member, err := treecopy.OpenSub(corpus, rel.(string))
+	if err != nil {
 		*out = append(*out, "the member names a root "+pyRepr(rel)+" that is not a directory here")
-		return "", false, false
+		return nil, false, false
 	}
-	if !iEq(document["tree"], intakeTreeDigest(dir, rel.(string))) {
+	if digest, ok := intakeTreeDigest(member); !ok || !iEq(document["tree"], digest) {
 		*out = append(*out, "the tree under the member's root does not match its tree digest")
 	}
-	return full, true, true
+	return member, true, true
 }
 
-func intakeCorpusDigestOf(dir string, manifest map[string]any) string {
+func intakeCorpusDigestOf(dir *os.Root, manifest map[string]any) (string, bool) {
 	var entries []listingEntry
 	roots := map[string]bool{}
 	for _, entry := range iList(manifest, "vectors") {
@@ -1815,20 +1854,27 @@ func intakeCorpusDigestOf(dir string, manifest map[string]any) string {
 		}
 	}
 	for root := range roots {
-		for _, path := range intakeWalk(dir, root, "", true) {
-			body, _ := intakeRead(dir, path)
+		paths, complete := intakeWalk(dir, root, "", true)
+		if !complete {
+			return "", false
+		}
+		for _, path := range paths {
+			body, ok := intakeRead(dir, path)
+			if !ok {
+				return "", false
+			}
 			entries = append(entries, listingEntry{path, sha(body)})
 		}
 	}
-	return intakeListing(entries)
+	return intakeListing(entries), true
 }
 
-func intakeCorpusFindings(dir string, manifest map[string]any, known []string) []string {
+func intakeCorpusFindings(dir *os.Root, manifest map[string]any, known []string) []string {
 	out := intakeCoverageFindings(manifest, known)
 	out = append(out, intakeFamilyFindings(manifest)...)
 	out = append(out, intakeVendoredFindings(dir, manifest)...)
 	out = append(out, intakeCountFindings(manifest)...)
-	if !iEq(manifest["corpusDigest"], intakeCorpusDigestOf(dir, manifest)) {
+	if digest, ok := intakeCorpusDigestOf(dir, manifest); !ok || !iEq(manifest["corpusDigest"], digest) {
 		out = append(out, "corpusDigest does not match the vector files on disk")
 	}
 	return out
@@ -1924,7 +1970,7 @@ func intakeRenderCounts(counts map[string]any) string {
 	return "{" + strings.Join(parts, ", ") + "}"
 }
 
-func intakeVendoredFindings(dir string, manifest map[string]any) []string {
+func intakeVendoredFindings(dir *os.Root, manifest map[string]any) []string {
 	pins, _ := iObj(manifest["specVendored"])
 	keys := make([]string, 0, len(pins))
 	for k := range pins {
