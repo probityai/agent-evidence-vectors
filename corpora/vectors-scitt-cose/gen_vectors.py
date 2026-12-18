@@ -890,6 +890,31 @@ def build_accept() -> None:
         ),
     )
 
+    odd, payload_odd = signed_statement(
+        statement=aee_statement("9" * 64),
+        observer_position=OBSERVER_POSITION,
+        crit=[LBL_OBSERVER_POSITION],
+    )
+    add(
+        "odd-tree-right-edge",
+        "accept",
+        statement_bytes=transparent(
+            odd, [receipt(leaf=odd, tree_size=7, leaf_index=5)]
+        ),
+        payload=payload_odd,
+        detached=False,
+        conditions=["sc-c-2", "sc-c-14"],
+        expected={"verdict": "valid", "observerPosition": "host_vmi"},
+        cites=(
+            "RFC 9162 Section 2.1.3 defines PATH for the exact tree size: this "
+            "is the three-sibling proof for leaf index 5 in a seven-leaf tree. "
+            "It forces the non-power-of-two right-edge case that the size-one "
+            "and size-eight members do not reach. The receipt authenticates the "
+            "recomputed root, not the tree-size integer; a relying party that "
+            "needs the size itself authenticated also needs a signed checkpoint."
+        ),
+    )
+
 
 # ---------------------------------------------------------------------------
 # Reject members. Each is the base with one mutation and declares it.

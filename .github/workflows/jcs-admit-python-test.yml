@@ -2,8 +2,8 @@ name: jcs-admit-python-test
 
 # Installs a jcs-admit wheel that jcs-admit-python-build.yml built in this run,
 # alone and with nothing from the source tree, and runs the whole binding suite
-# against it. Two callers, one matrix: crate-jcs-admit.yml after its build, and
-# release.yml after the build it publishes, where publishing waits for this test.
+# against it. One caller: release.yml, after the build it publishes, where publishing waits for
+# this test. crate-jcs-admit.yml keeps its own inline job with the same macOS rule.
 #
 # Four of the seven wheels are tested, each on its own platform: manylinux
 # x86_64 (CPython 3.10 and 3.14), manylinux aarch64, macOS aarch64 and Windows

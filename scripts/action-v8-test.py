@@ -38,6 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
 FIXTURES = SCRIPTS / "fixtures" / "action-v8"
 A2A = ROOT / "corpora" / "vectors-a2a-jcs-v01"
+W3C = ROOT / "corpora" / "vectors-w3c-report"
 sys.path.insert(0, str(SCRIPTS))
 import action_checks  # noqa: E402
 
@@ -474,6 +475,11 @@ def _copy_with(work: Path, script: str, anchor: str, replacement: str) -> Path:
     mutant.write_text(source.replace(anchor, replacement), encoding="utf-8")
     shutil.copy(SCRIPTS / "action_checks.py", mutant.parent / "action_checks.py")
     shutil.copy(SCRIPTS / "action-reference-stage.py", mutant.parent / "action-reference-stage.py")
+    # The copied reference stage imports identifiers relative to its own checkout.
+    package = Path("packaging") / "agent_evidence_vectors"
+    (work / package).mkdir(parents=True, exist_ok=True)
+    for filename in ("__init__.py", "identifiers.py"):
+        shutil.copy(ROOT / package / filename, work / package / filename)
     return mutant
 
 
@@ -517,9 +523,7 @@ def case_a_profile_that_excuses_everything_goes_red(work: Path) -> None:
 
 
 def case_a_missing_case_tolerant_count_goes_red(work: Path) -> None:
-    mutant = _copy_with(
-        work, "action-conformance.py", "bool(missing) and fail_on_missing", "False"
-    )
+    mutant = _copy_with(work, "action-conformance.py", "bool(missing) and fail_on_missing", "False")
     fixture = FIXTURES / "conformance"
     done = run(
         [
@@ -851,6 +855,273 @@ def case_a_runtime_replay_is_counted_by_scenario(work: Path) -> None:
     assert action_checks.count_cases(copy)["missingOnDisk"] == [first["path"]]
 
 
+def _w3c_report(work: Path) -> dict[str, Any]:
+    """The report the harness writes for a verifier that answers every member right.
+
+    ``run_external`` writes it; only the call of the verifier is replaced, by
+    the member's expected answer, so the report has the shape the Action reads.
+    """
+    sys.path.insert(0, str(ROOT / "packaging"))
+    from agent_evidence_vectors import w3creport  # noqa: PLC0415
+
+    manifest = action_checks.manifest_of(W3C) or {}
+    expected = {e["id"]: e["expected"] for e in manifest["vectors"]}
+
+    def answer(command: list[str], directory: str) -> Any:
+        (name,) = os.listdir(directory)
+        want = expected[name.removesuffix(".json")]
+        line = json.dumps({"verdict": want["verdict"], "rejects": want["rejects"]})
+        return w3creport._Reply(True, True, line, want["verdict"], want["rejects"])
+
+    path = work / "w3c-report.json"
+    saved, w3creport._ask = w3creport._ask, answer
+    try:
+        code = w3creport.run_external(str(W3C), ["oracle"], str(path), "test")
+    finally:
+        w3creport._ask = saved
+    assert code == 0, f"the harness exited {code} on a verifier that answers every member right"
+    report: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return report
+
+
+def case_members_outside_a_selection_are_not_missing(work: Path) -> None:
+    # The v0.1 report corpus asks a verifier about its section 10 members
+    # only. The first count read the 104 others as missing, so a verifier that
+    # passed every member it was asked about failed the job.
+    report = _w3c_report(work)
+    left = [i for row in report["notAttempted"] for i in row["ids"]]
+    assert left, "the report names no member outside the selection"
+    got = summarize(work, report, "0", CORPUS_DIR=str(W3C))
+    assert got["result"] == "pass" and got["missing-cases"] == "0", got
+    summary = (work / "summary.md").read_text(encoding="utf-8")
+    assert f"**Outside the run:** {len(left)} listed members" in summary, summary
+    short = json.loads(json.dumps(report))
+    dropped = short["vectors"].pop()
+    short["totals"]["vectors"] -= 1
+    short["totals"]["pass"] -= 1
+    got = summarize(work, short, "0", CORPUS_DIR=str(W3C))
+    assert got["result"] == "fail" and got["missing-cases"] == "1", got
+    assert f"`{dropped['id']}`" in (work / "summary.md").read_text(encoding="utf-8")
+
+
+def case_a_not_attempted_list_is_taken_only_whole(work: Path) -> None:
+    report = _w3c_report(work)
+    scored = report["vectors"][0]["id"]
+    left = sum(row["members"] for row in report["notAttempted"])
+
+    def broken(edit: Callable[[dict[str, Any]], None]) -> dict[str, Any]:
+        copy: dict[str, Any] = json.loads(json.dumps(report))
+        edit(copy)
+        return copy
+
+    def add_id(name: str) -> Callable[[dict[str, Any]], None]:
+        def edit(copy: dict[str, Any]) -> None:
+            copy["notAttempted"][0]["ids"].append(name)
+            copy["notAttempted"][0]["members"] += 1
+
+        return edit
+
+    def repeat(copy: dict[str, Any]) -> None:
+        entry = copy["notAttempted"][0]
+        entry["ids"].append(entry["ids"][0])
+        entry["members"] += 1
+
+    def miscount(copy: dict[str, Any]) -> None:
+        copy["notAttempted"][0]["members"] += 1
+
+    for label, edit in (
+        ("an unlisted id", add_id("not-a-member")),
+        ("a scored id", add_id(scored)),
+        ("an id named twice", repeat),
+        ("a count that is not its ids", miscount),
+    ):
+        got = summarize(work, broken(edit), "0", CORPUS_DIR=str(W3C))
+        assert got["result"] == "fail", f"{label}: {got}"
+        assert int(got["missing-cases"]) >= left, f"{label}: {got}"
+        assert "list was refused" in (work / "summary.md").read_text(encoding="utf-8"), label
+
+    def remove_ids(copy: dict[str, Any]) -> None:
+        for row in copy["notAttempted"]:
+            row.pop("ids")
+
+    # Counts with no ids exclude nothing, so every member outside it is missing.
+    counts_only = broken(remove_ids)
+    got = summarize(work, counts_only, "0", CORPUS_DIR=str(W3C))
+    assert got["result"] == "fail" and got["missing-cases"] == str(left), got
+
+
+# ---------------------------------------------------------------- one case per report shape
+#
+# The package's readers do not write one report shape. The rail, the a2a suite
+# and the runtime replays write per-member rows under `vectors` with PASS and
+# FAIL; the agent audit record suite writes them under `rows` with pass and
+# fail and no `pass` total; most other suites write totals and failures and no
+# row at all. The action's v0.40.0 readers knew the first shape only, so the
+# audit record corpus, replayed by a verifier that answered every member,
+# read as every member not scored and failed the job.
+
+AUDIT = ROOT / "corpora" / "vectors-agent-audit-record"
+#: Members the corpus lists, read from its manifest so the cases below hold a derived count.
+LISTED = json.loads((AUDIT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"]
+MEMBERS = len(LISTED)
+#: The report the audit record suite wrote in a hosted run of the v0.40.0 action
+#: (the mi-24 conformance workflow, artifact mi24-audit-record-report), with the
+#: `controls` and `reference` blocks the action adds afterwards taken out. The
+#: file is a recording, so it names the members the corpus listed that day.
+AUDIT_REPORT = FIXTURES / "audit-record-report.json"
+
+
+def _audit_report() -> dict[str, Any]:
+    """The recorded report, plus a passing row for each member the corpus has gained since.
+
+    The cases below score a report against the corpus on disk, which grows
+    with each member a draft revision adds. Reading the recording alone would
+    leave every later member unscored and fail the cases on the count; each
+    gained member is therefore added as the row a conforming replay writes,
+    and the totals follow, so the report always names every listed member.
+    """
+    report = json.loads(AUDIT_REPORT.read_text(encoding="utf-8"))
+    scored = {row["id"] for row in report["rows"]}
+    for member in LISTED:
+        if member["id"] in scored:
+            continue
+        report["rows"].append(
+            {
+                "conformance": "conform",
+                "conformanceReasons": [],
+                "draftId": member["draftId"],
+                "id": member["id"],
+                "kind": member["kind"],
+                "reasonParityFindings": [],
+                "status": "pass",
+                "text": "proposed" if "proposed" in member else "published",
+            }
+        )
+        text = report["rows"][-1]["text"]
+        report["totals"]["vectors"] += 1
+        report["totals"]["conform"] += 1
+        report["totals"][text] += 1
+        report["verifier"]["vectorsExecuted"] += 1
+    return report
+
+
+def _totals_only(report: dict[str, Any], answered: int | None) -> dict[str, Any]:
+    """The report a suite writes when it names no member: totals, a verifier block, failures."""
+    out = {k: v for k, v in report.items() if k not in ("rows", "vectors")}
+    out["totals"] = {**report["totals"]}
+    if answered is None:
+        out["totals"].pop("vectors")
+        out["verifier"] = {"command": "x"}
+    else:
+        out["totals"]["vectors"] = answered
+        out["verifier"] = {**report["verifier"], "vectorsExecuted": answered}
+    return out
+
+
+def case_a_rows_report_is_counted_by_its_rows(work: Path) -> None:
+    report = _audit_report()
+    assert "vectors" not in report and len(report["rows"]) == MEMBERS
+    got = summarize(work, report, "0", CORPUS_DIR=str(AUDIT))
+    assert got["result"] == "pass" and got["missing-cases"] == "0", got
+    assert got["vectors-found"] == str(MEMBERS) and got["executed"] == str(MEMBERS), got
+    row = f"| {MEMBERS} | {MEMBERS} | 0 | {MEMBERS} |"
+    assert row in (work / "summary.md").read_text(), "the pass column"
+    # The bypass: a replay that scored one member fewer, with its totals
+    # edited to agree, still names the member it dropped and fails.
+    dropped = _audit_report()
+    gone = dropped["rows"].pop()
+    dropped["totals"]["vectors"] -= 1
+    dropped["totals"]["conform"] -= 1
+    dropped["verifier"]["vectorsExecuted"] -= 1
+    got = summarize(work, dropped, "0", CORPUS_DIR=str(AUDIT))
+    assert got["result"] == "fail" and got["missing-cases"] == "1", got
+    assert f"`{gone['id']}`" in (work / "summary.md").read_text(), "the dropped member is named"
+
+
+def case_a_rows_report_keeps_its_failures_and_profile_split(work: Path) -> None:
+    report = _audit_report()
+    bad = report["rows"][0]
+    bad.update(status="fail", conformance="fail", conformanceReasons=["wrong verdict"])
+    report["totals"]["fail"], report["totals"]["conform"] = 1, MEMBERS - 1
+    got = summarize(work, report, "1", CORPUS_DIR=str(AUDIT))
+    assert got["result"] == "fail", got
+    table = (work / "summary.md").read_text()
+    assert f"| `{bad['id']}` | {bad['kind']} | wrong verdict |" in table, "the failure table"
+    split = action_checks.split_by_profile(
+        report, {}, {"name": "x", "excludes": frozenset(), "ids": frozenset()}
+    )
+    assert split["inProfile"] == {"vectors": MEMBERS, "pass": MEMBERS - 1, "fail": 1}, split
+    assert split["inProfileFailures"] == [bad["id"]], split
+    outside = action_checks.split_by_profile(
+        report, {}, {"name": "x", "excludes": frozenset(), "ids": frozenset({bad["id"]})}
+    )
+    assert outside["outOfProfile"] == {"vectors": 1, "pass": 0, "fail": 1}, outside
+
+
+def case_the_pass_count_is_never_a_missing_number_read_as_zero(work: Path) -> None:
+    rows = _audit_report()
+    assert action_checks.report_pass_count(rows) == MEMBERS
+    assert action_checks.report_pass_count({"totals": {"pass": 7}, "vectors": []}) == 7
+    assert action_checks.report_pass_count(_totals_only(rows, MEMBERS)) is None
+    controls = work / "controls"
+    controls.mkdir()
+    (controls / "always-accept.json").write_text(json.dumps(_audit_report()))
+    (controls / "always-reject.json").write_text(json.dumps(_totals_only(rows, MEMBERS)))
+    got = summarize(work, _audit_report(), "0", CORPUS_DIR=str(AUDIT), CONTROLS_DIR=str(controls))
+    assert got["control-always-accept"] == str(MEMBERS), got
+    assert got["control-always-reject"] == "" and got["discriminates"] == "", got
+
+
+def case_a_report_with_no_rows_is_counted_from_its_totals(work: Path) -> None:
+    whole = _totals_only(_audit_report(), MEMBERS)
+    got = summarize(work, whole, "0", CORPUS_DIR=str(AUDIT))
+    assert got["result"] == "pass" and got["missing-cases"] == "0", got
+    assert got["discriminates"] == "", "a report with no member kind showed it discriminates"
+    assert "counted from its totals" in (work / "summary.md").read_text()
+    short = _totals_only(_audit_report(), MEMBERS - 1)
+    got = summarize(work, short, "0", CORPUS_DIR=str(AUDIT))
+    assert got["result"] == "fail" and got["missing-cases"] == "1", got
+    unsaid = action_checks.count_cases(AUDIT, {"totals": {}, "verifier": {"command": "x"}})
+    assert unsaid["reportGap"] == MEMBERS and unsaid["missingFromReport"] == [], unsaid
+    # Two counts, and the smaller one decides.
+    split = _totals_only(_audit_report(), MEMBERS)
+    split["verifier"]["vectorsExecuted"] = 200
+    got = summarize(work, split, "0", CORPUS_DIR=str(AUDIT))
+    assert got["result"] == "fail" and got["missing-cases"] == str(MEMBERS - 200), got
+
+
+def case_the_v0400_row_reader_goes_red_on_the_audit_record_report(work: Path) -> None:
+    """Putting the v0.40.0 reader back (rows read from `vectors` only) fails the real report."""
+    scripts = work / "scripts"
+    scripts.mkdir()
+    shutil.copy(SCRIPTS / "action-summary.py", scripts / "action-summary.py")
+    old_reader = (
+        "\n\ndef report_rows(report):\n"
+        '    return [row for row in report.get("vectors") or [] if isinstance(row, dict)]\n'
+    )
+    source = (SCRIPTS / "action_checks.py").read_text(encoding="utf-8")
+    (scripts / "action_checks.py").write_text(source + old_reader, encoding="utf-8")
+    report = work / "report.json"
+    report.write_text(AUDIT_REPORT.read_text(encoding="utf-8"))
+    out = work / "out"
+    out.write_text("")
+    run(
+        [sys.executable, str(scripts / "action-summary.py")],
+        {
+            **os.environ,
+            "REPORT": str(report),
+            "STATUS": "0",
+            "CORPUS_DIR": str(AUDIT),
+            "GITHUB_STEP_SUMMARY": str(work / "s.md"),
+            "GITHUB_OUTPUT": str(out),
+        },
+    )
+    got = outputs(out)
+    assert got["result"] == "fail" and got["missing-cases"] == str(MEMBERS), (
+        "the v0.40.0 reader no longer fails the audit record report; the cases above prove nothing"
+    )
+
+
 CASES: list[Case] = [
     case_inputs_exist_with_strict_defaults,
     case_conformance_mode_installs_nothing,
@@ -890,6 +1161,13 @@ CASES: list[Case] = [
     case_a_control_tolerant_stage_goes_red,
     case_a_profile_excuse_without_its_cause_goes_red,
     case_a_runtime_replay_is_counted_by_scenario,
+    case_members_outside_a_selection_are_not_missing,
+    case_a_not_attempted_list_is_taken_only_whole,
+    case_a_rows_report_is_counted_by_its_rows,
+    case_a_rows_report_keeps_its_failures_and_profile_split,
+    case_the_pass_count_is_never_a_missing_number_read_as_zero,
+    case_a_report_with_no_rows_is_counted_from_its_totals,
+    case_the_v0400_row_reader_goes_red_on_the_audit_record_report,
 ]
 
 

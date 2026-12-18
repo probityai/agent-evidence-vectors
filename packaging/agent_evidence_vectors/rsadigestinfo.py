@@ -30,7 +30,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from agent_evidence_vectors import strictjson
+from agent_evidence_vectors import boundedrun, strictjson
 from agent_evidence_vectors.monitorcoverage import _fixture_error, _validated_entries, run_corpus
 
 SUITE = "rsa-digestinfo/v1"
@@ -76,7 +76,7 @@ def verify(record_path: Path) -> dict[str, str]:
 
 def _external(command: list[str], path: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, str(path), "--json"], capture_output=True, text=True, timeout=90, check=False
         )
     except (OSError, subprocess.TimeoutExpired) as exc:

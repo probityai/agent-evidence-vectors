@@ -35,7 +35,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from agent_evidence_vectors import a2ajcs, strictjson
+from agent_evidence_vectors import a2ajcs, boundedrun, strictjson
 from agent_evidence_vectors.monitorcoverage import _fixture_error, _validated_entries, run_corpus
 
 SUITE = "telemetry-evidence/v1"
@@ -402,7 +402,7 @@ def verify(record_path: Path) -> dict[str, str]:
 
 def _external(command: list[str], path: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, str(path), "--json"], capture_output=True, text=True, timeout=90, check=False
         )
     except (OSError, subprocess.TimeoutExpired) as exc:

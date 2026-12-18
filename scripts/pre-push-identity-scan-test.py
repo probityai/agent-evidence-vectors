@@ -69,6 +69,7 @@ import tempfile
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from unittest import mock
 
 # The scanner only imports `views`, `GUARD_SPANS` and `GUARD_MATERIAL` from
 # `_decoding`; `_descend` and `Budget` are reached here directly, for the
@@ -811,6 +812,54 @@ def _encoding_cases() -> tuple[int, list[str]]:
     return ran, bad
 
 
+def _deep_document_cases() -> tuple[int, list[str]]:
+    """A document nested past the recursion limit is scanned, never a crash.
+
+    A reader corpus commits payloads nested 2000 and 20000 deep to hold its
+    readers' depth refusal. The string walk recursed once per level, so with
+    the decoding layers above it on the stack such a payload raised
+    RecursionError and the push was refused as if it carried a forbidden name.
+    The walk is held here directly, in order, and through the real scanner:
+    a deep clean payload is clean, and a forbidden URI at the bottom of a deep
+    document is still found.
+    """
+    import _decoding
+
+    bad: list[str] = []
+    leaf: object = "bottom"
+    for _ in range(50_000):
+        leaf = [leaf]
+    walked = list(_decoding._json_strings({"a": "first", "b": leaf, "c": ["last"]}, "$"))
+    deepest = "$.b" + "[0]" * 50_000
+    if [v for _, v in walked] != ["first", "bottom", "last"] or walked[1][0] != deepest:
+        bad.append("the string walk over a 50000-deep document lost a string or its order")
+    else:
+        print("ok   deep       the string walk reaches a 50000-deep string in document order")
+    for depth in (900, 2000, 20_000):
+        status = history_status("[" * depth + '"deep"' + "]" * depth)
+        if status != 0:
+            bad.append(f"a clean document nested {depth} deep: exit {status}, expected a clean 0")
+        else:
+            print(f"ok   deep       a clean document nested {depth} deep is clean")
+    hidden = json.dumps({"x": [[[{"href": FORBIDDEN_URI}]]]})
+    for depth in (900, 20_000):
+        status = history_status("[" * depth + hidden + "]" * depth)
+        if status != 1:
+            bad.append(f"a forbidden URI under {depth} levels: exit {status}, expected a hit (1)")
+        else:
+            print(f"ok   deep       a forbidden URI under {depth} levels is found")
+    def raising(*_args: object) -> object:
+        raise RecursionError("a walk that ran out of stack")
+
+    with mock.patch.object(scan, "scan_range", raising):
+        status = scan.entry(["scan", "--range", "HEAD~1..HEAD"])
+    if status != 2:
+        bad.append(f"a scan that raised: exit {status}, expected 2 (did not scan), never a hit")
+    else:
+        print("ok   deep       a scan that raised answers 2, did not scan")
+    return 7, bad
+
+
 def _long_line_cases() -> tuple[int, list[str]]:
     """A single very long line costs time linear in its length, not its square.
 
@@ -917,6 +966,35 @@ def _import_exemption_cases() -> tuple[int, list[str]]:
     return len(checks), bad
 
 
+#: Every character `str.splitlines` ends a line at besides "\n". Git ends a diff
+#: line at "\n" alone, so to git each of these sits inside an added line.
+LINE_BREAKS = ("\x0b", "\x0c", "\r", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")
+
+
+def _line_break_cases() -> tuple[int, list[str]]:
+    """A forbidden host after a line-breaking character in an added line is still read.
+
+    The scan cut `git log -p` with `str.splitlines`, so `+ok<FF><host>` came out as
+    two lines, and the second, which does not begin with "+", was skipped unscanned.
+    Each case commits one such line to a throwaway repository and runs the real
+    scanner over it. The control commits the same line with a harmless host, which
+    must stay clean, or the fix is only a scan that refuses every such character.
+    """
+    bad: list[str] = []
+    ran = 0
+    for char in LINE_BREAKS:
+        shown = f"U+{ord(char):04X}"
+        for host, expected in ((SITE, 1), ("example.invalid", 0)):
+            ran += 1
+            status = history_status(f"ok{char}https://{host}/docs")
+            if status != expected:
+                bad.append(f"a host after {shown} in an added line: exit {status}, "
+                           f"expected {expected}")
+            else:
+                print(f"ok   line-break {shown} {'refused' if expected else 'clean control'}")
+    return ran, bad
+
+
 def main() -> int:
     total, failures = _run_cases(refused, PERMITTED, REFUSED + HISTORY_REFUSED, "")
     more, bad = _pattern_cases()
@@ -929,7 +1007,8 @@ def main() -> int:
     else:
         print("skip content scanner: this repository does not carry one")
     for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases,
-                  _long_line_cases, _import_exemption_cases, _one_decoder_cases):
+                  _long_line_cases, _deep_document_cases, _import_exemption_cases,
+                  _one_decoder_cases, _line_break_cases):
         more, bad = cases()
         total += more
         failures += bad

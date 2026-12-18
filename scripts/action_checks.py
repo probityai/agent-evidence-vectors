@@ -19,6 +19,13 @@ here, each answering one question a green run used to leave open:
   and the summary says so.
 * ``read_expected``: the expected-verdicts file of the conformance mode.
 * ``ACCEPT_KINDS``: the member kinds that expect acceptance, across readers.
+* ``report_rows``, ``row_passed`` and ``report_pass_count``: the one place a
+  report's per-member rows are read. The package's readers do not write one
+  report shape (the rail and a few suites write ``vectors`` with ``PASS`` and
+  ``FAIL``; the agent audit record suite writes ``rows`` with ``pass`` and
+  ``fail``; most suites write totals and failures and no rows), and a reader of
+  the report that knew only the first shape counted a replay that answered
+  every member as a replay that answered none.
 * ``split_command``: a verifier command line as argv, on Windows too.
 """
 
@@ -53,6 +60,63 @@ FEATURES = frozenset(
 
 _NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
 _STRING = re.compile(r'"(?:[^"\\]|\\.)*"', re.DOTALL)
+
+
+# ---------------------------------------------------------------- report rows
+
+#: The keys a suite writes its per-member rows under, in the order they are read.
+ROW_KEYS = ("vectors", "rows")
+
+
+def report_rows(report: dict[str, Any]) -> list[dict[str, Any]] | None:
+    """The per-member rows a report carries, or None when it carries none.
+
+    None and an empty list differ on purpose: an empty list is a replay that
+    scored no member, and None is a suite that wrote totals and failures and
+    named no member at all. Every reader of a report's rows goes through here,
+    so a suite that spells its row list another way is read the same way by
+    the case count, the profile split, the controls and the failure table.
+    """
+    found: list[dict[str, Any]] | None = None
+    for key in ROW_KEYS:
+        rows = report.get(key)
+        if isinstance(rows, list):
+            kept = [row for row in rows if isinstance(row, dict)]
+            if kept:
+                return kept
+            found = []
+    return found
+
+
+def row_status(row: dict[str, Any]) -> str:
+    """A row's status in upper case: the rail writes ``PASS``, the audit record suite ``pass``."""
+    return str(row.get("status", "")).upper()
+
+
+def row_passed(row: dict[str, Any]) -> bool:
+    """Whether a row passed. Anything but a pass counts against the replay."""
+    return row_status(row) == "PASS"
+
+
+def row_reasons(row: dict[str, Any]) -> list[Any]:
+    """Why a row failed, under the name its suite uses for it."""
+    reasons = row.get("reasons") or row.get("conformanceReasons") or []
+    return reasons if isinstance(reasons, list) else [reasons]
+
+
+def report_pass_count(report: dict[str, Any]) -> int | None:
+    """How many members the report says passed, or None when it does not say.
+
+    A reader that writes no ``pass`` total is counted from its rows. A report
+    with neither says nothing about passes, and the answer is None, never 0:
+    a missing count read as zero is a score nobody observed.
+    """
+    totals = report.get("totals")
+    stated = totals.get("pass") if isinstance(totals, dict) else None
+    if isinstance(stated, int) and not isinstance(stated, bool):
+        return stated
+    rows = report_rows(report)
+    return None if rows is None else sum(1 for row in rows if row_passed(row))
 
 
 # ---------------------------------------------------------------- corpus members
@@ -114,7 +178,10 @@ def count_cases(
     scores only the members that target owns, so for it the count gap is given
     and no member is named. ``filesOnDisk`` counts every file under the
     directory, so a directory with files and no MANIFEST.json is never read as
-    an empty one.
+    an empty one. ``notAttempted`` counts the members the report names as
+    outside its run (``not_attempted``), which are not missing; when that list
+    is refused, ``notAttemptedRefused`` says why and those members count as
+    missing.
     """
     manifest = manifest_of(corpus_dir)
     disk = files_on_disk(corpus_dir) if os.path.isdir(corpus_dir) else set()
@@ -127,24 +194,40 @@ def count_cases(
             "missingOnDisk": [],
             "missingFromReport": [],
             "reportGap": 0,
+            "notAttempted": 0,
+            "notAttemptedRefused": [],
+            "rowsCarried": report is None or report_rows(report) is not None,
             "os": os.name,
         }
     members = listed_members(manifest)
     missing_disk = sorted(m["path"] for m in members if not _member_on_disk(m, disk))
     missing_report: list[str] = []
     gap = 0
+    excluded: set[str] = set()
+    refusals: list[str] = []
+    rows_carried = True
     if report is not None:
-        rows = report.get("vectors") or []
-        scored = {str(row.get("id")) for row in rows if isinstance(row, dict)}
+        rows = report_rows(report)
+        rows_carried = rows is not None
+        scored = {str(row.get("id")) for row in rows or []}
+        answered = len(rows) if rows is not None else _answered_without_rows(report)
         target = report.get("target")
         if isinstance(target, str):
             declared = ((manifest.get("targets") or {}).get(target) or {}).get("vectors")
             if isinstance(declared, int):
-                gap = max(declared - len(rows), 0)
+                gap = max(declared - answered, 0)
         else:
+            excluded, refusals = not_attempted(report, members, scored)
             expected = _report_units(members, report.get("unit"))
-            missing_report = sorted(i for i in expected if i not in scored)
-            gap = len(missing_report)
+            if rows is None:
+                # No member is named, so none can be named missing: the gap is
+                # the listed members the report's own counts leave unanswered.
+                gap = max(len(expected) - answered, 0)
+            else:
+                missing_report = sorted(
+                    i for i in expected if i not in scored and i not in excluded
+                )
+                gap = len(missing_report)
     return {
         "manifest": True,
         "listed": len(members),
@@ -153,8 +236,80 @@ def count_cases(
         "missingOnDisk": missing_disk,
         "missingFromReport": missing_report,
         "reportGap": gap,
+        "notAttempted": len(excluded),
+        "notAttemptedRefused": refusals,
+        "rowsCarried": rows_carried,
         "os": os.name,
     }
+
+
+def not_attempted(
+    report: dict[str, Any], members: list[dict[str, Any]], scored: set[str]
+) -> tuple[set[str], list[str]]:
+    """The members a report names as outside its run, and why that list was refused.
+
+    A reader whose contract asks a verifier about a selection of the corpus (the
+    v0.1 report corpus asks about its section 10 members) lists the rest under
+    ``notAttempted``, each entry as ``{"reason", "members", "ids"}``. Those
+    members are not missing cases. The list is taken only whole: every id must
+    be a listed member, appear once, and not also be scored, and each entry's
+    ``members`` must equal the number of its ids. One fault refuses the whole
+    list, so every member it named counts as missing again; an entry with no
+    ``ids`` excludes nothing.
+    """
+    entries = report.get("notAttempted")
+    if entries is None:
+        return set(), []
+    listed = {m["id"] for m in members}
+    seen: set[str] = set()
+    faults: list[str] = []
+    if not isinstance(entries, list):
+        return set(), ["notAttempted is not a list"]
+    for entry in entries:
+        ids = entry.get("ids") if isinstance(entry, dict) else None
+        if ids is None:
+            continue
+        if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+            faults.append("an entry's ids is not a list of member ids")
+            continue
+        if entry.get("members") != len(ids):
+            faults.append(f"an entry counts {entry.get('members')!r} members and names {len(ids)}")
+        faults.extend(_id_faults(ids, listed, scored, seen))
+    return (set(), faults) if faults else (seen, [])
+
+
+def _id_faults(ids: list[str], listed: set[str], scored: set[str], seen: set[str]) -> list[str]:
+    """Why each id of one ``notAttempted`` entry cannot be excluded; adds them to ``seen``."""
+    faults: list[str] = []
+    for member_id in ids:
+        if member_id not in listed:
+            faults.append(f"`{member_id}` is not a listed member")
+        elif member_id in scored:
+            faults.append(f"`{member_id}` is both scored and not attempted")
+        elif member_id in seen:
+            faults.append(f"`{member_id}` is named twice")
+        seen.add(member_id)
+    return faults
+
+
+def _answered_without_rows(report: dict[str, Any]) -> int:
+    """How many members a report with no rows says it answered: the smaller of its two counts.
+
+    The totals say how many members the suite judged and the verifier block
+    says how many the named verifier answered. A report that gives neither
+    answered none, so the gap is every listed member and the count fails.
+    """
+    totals = report.get("totals")
+    verifier = report.get("verifier")
+    counts = [
+        value
+        for value in (
+            totals.get("vectors") if isinstance(totals, dict) else None,
+            verifier.get("vectorsExecuted") if isinstance(verifier, dict) else None,
+        )
+        if isinstance(value, int) and not isinstance(value, bool)
+    ]
+    return max(min(counts), 0) if counts else 0
 
 
 def _member_on_disk(member: dict[str, Any], disk: set[str]) -> bool:
@@ -427,13 +582,13 @@ def split_by_profile(
     }
     out_ids: list[str] = []
     in_failures: list[str] = []
-    for row in report.get("vectors") or []:
+    for row in report_rows(report) or []:
         row_id = str(row.get("id"))
         feats = features.get(row_id, set())
         outside = bool(feats & profile["excludes"]) or row_id in profile["ids"]
         side = counts["out" if outside else "in"]
         side["vectors"] += 1
-        passed = row.get("status") == "PASS"
+        passed = row_passed(row)
         side["pass" if passed else "fail"] += 1
         if outside:
             out_ids.append(row_id)
@@ -486,7 +641,9 @@ def controls(
         "mustReject": reject,
         "alwaysAccept": accept_passed,
         "alwaysReject": reject_passed,
-        "discriminates": (not findings) if scored else None,
+        # With no member kinds there is no share to hold a control against: a
+        # report that names no member cannot show the corpus discriminates.
+        "discriminates": (not findings) if scored and total else None,
         "findings": findings,
     }
 
@@ -517,7 +674,10 @@ def controls_line(result: dict[str, Any]) -> str:
         f"(must-accept {result['mustAccept']}, must-reject {result['mustReject']})."
     )
     if result["discriminates"] is None:
-        return head + " A control was not scored, so whether the corpus discriminates is unknown."
+        return (
+            head + " A control was not scored, or the report names no member kind, so whether the "
+            "corpus discriminates is unknown."
+        )
     if result["discriminates"]:
         return head + " The corpus discriminates: neither control passes more than its share."
     return head + " **The corpus does not discriminate:** " + "; ".join(result["findings"]) + "."

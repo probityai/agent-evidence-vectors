@@ -4,7 +4,7 @@ Use this page to choose an installation route or identify the corpus you ran. Fo
 
 ## The tag to cite
 
-`v0.40.0`, the published version named by the preferred citation in [CITATION.cff](CITATION.cff). Cite its signed tag or full source commit and corpus digest when reporting a result.
+`v0.41.0`, the published version named by the preferred citation in [CITATION.cff](CITATION.cff). Cite its signed tag or full source commit and corpus digest when reporting a result.
 
 The installation examples are pinned to the version above. The corpus table
 describes this checkout; a release tag or installed wheel identifies its own
@@ -12,8 +12,8 @@ population.
 
 This checkout prepares an unreleased source version with package metadata and
 criterion-document repairs. Those changes are not part of the published release.
-For a release run, select the matching [GitHub release](https://github.com/probityai/agent-evidence-vectors/releases/tag/v0.40.0) and
-[PyPI wheel and source archive](https://pypi.org/project/agent-evidence-vectors/0.40.0/).
+For a release run, select the matching [GitHub release](https://github.com/probityai/agent-evidence-vectors/releases/tag/v0.41.0) and
+[PyPI wheel and source archive](https://pypi.org/project/agent-evidence-vectors/0.41.0/).
 Use the installation route below or build from a reviewed source checkout.
 The [source-wheel recipe](README.md#try-it) builds the verifier and harness
 from a reviewed checkout, then runs the installed harness outside it. Record
@@ -26,15 +26,15 @@ unchanged as historical evidence.
 Install matching published versions:
 
 ```bash
-go install github.com/probityai/agent-evidence-vectors/cmd/aee-verify@v0.40.0
-uvx agent-evidence-vectors==0.40.0 --verifier "aee-verify -validity-only -json"
+go install github.com/probityai/agent-evidence-vectors/cmd/aee-verify@v0.41.0
+uvx agent-evidence-vectors==0.41.0 --verifier "aee-verify -validity-only -json"
 ```
 
 Run the same harness from the published release checkout:
 
 ```bash
 git clone https://github.com/probityai/agent-evidence-vectors
-cd agent-evidence-vectors && git checkout v0.40.0
+cd agent-evidence-vectors && git checkout v0.41.0
 python3 packaging/run_vectors.py --verifier "aee-verify -validity-only -json"
 ```
 
@@ -48,7 +48,7 @@ Recompute the corpus digests, then check the signature and timestamp proofs:
 
 ```bash
 git clone https://github.com/probityai/agent-evidence-vectors && cd agent-evidence-vectors
-git checkout v0.40.0
+git checkout v0.41.0
 
 # 1. the digest list is what the vector files on disk hash to, recomputed
 python3 scripts/release-digests.py --check
@@ -100,18 +100,22 @@ Choose a corpus for the format your verifier supports. Each has its own manifest
 | `corpora/vectors-anchored-chain/` | `anchored-record-chain/v1` | signed agent memory records whose head is anchored outside the store: the storage-level edits of draft-khandelwal-bmwg-agent-memory-integrity, including the ones that pass every signature check and fail only against the chain links or the anchor |
 | `corpora/vectors-empty-interval-statement/` | `empty-interval-statement/v1` | a revocation ledger's signed statement that a credential has no revocation between two positions: an empty interval over an unbroken, signed and timestamped chain, a recorded revocation the statement omits, a failed query, a ledger in an unsynchronised federation, and every statement that fails to verify read as undetermined |
 | `corpora/vectors-key-revocation-list/` | `key-revocation-list/v1` | a signed list of revoked keys with effective times, coverage and a next-update time: a revoked key, a covered key with no entry, an uncovered key, a signer that is not trusted or claims a trusted thumbprint, a tampered list, a replayed older list, a stale list and revocations kept from an earlier list |
+| `corpora/vectors-revocation-fence/` | `revocation-fence/v1` | an effect permit that names the subject's revocation epoch, the epoch update that revokes, and the signed outcome of the target that commits only when its own epoch equals the permit's: a gateway or registry that alone knows of a revocation does not stop a permit already on its way |
+| `corpora/vectors-authority-epoch-fence/` | `authority-epoch-fence/v1` | a signed, chained authority log closed by a signed head, and requests that name an epoch: a request of a closed epoch is refused whatever its time, and a revocation that is open, partial, suspended or unreadable never reads as closed |
 | `corpora/vectors-receipt-chain-end/` | `receipt-chain-end/v1` | signed agent action receipt chains in the ActionReceipt v1 wire format, judged on whether the chain held is the whole chain: tail cuts, forks, re-rooted rotations and stale heads that keep every signature and link valid, and the close or retained head that proves the end |
 | `corpora/vectors-trace-anchor/` | `trace-registry-anchor/v1` | the TRACE Level 2 anchor check, Registry Anchor Format v1 with trace-spec#533: a missing or malformed registry entry, a receipt that anchors itself, and receipt fields that lie about the entry, graded against TRACE's own TR-ANC-002 at pinned commits |
 | `corpora/vectors-assertion-grade/` | `assertion-grade/v1` | every assertion of a record bundle graded by who could have written its content (I, W+, W, S), naming whom it is independent of, the witnesses and their coverage: counterparty receipts with domain-bound keys and (permit id, stage) map proofs, notaries, measured enclaves, hardware key-use counters, and the attacks each must fail closed on |
 | `corpora/vectors-grade-floor/` | `evidence-grade-floor/v1` | the E0-E4 evidence ladder of AAIF Observability WG issue #37, with the grade derived by the consumer: a producer-declared grade or integrity boolean never raises it, and an operationally-conformant claim needs E3 and no contradiction |
 | `corpora/vectors-connector-scope/` | `connector-scope-record/v1` | A health-system connector's scope record: what it can read, what it can change and what it refused, with synthetic PHI-free fixtures, refusing a change under a read grant, an unlisted action that ran, a permitted action refused as out of scope and a refusal with no recorded reason |
 | `corpora/vectors-mcp-authz/` | `mcp-authz-observation/v1` | what an MCP server publishes about its OAuth protection, read from outside: Protected Resource Metadata, Authorization Server metadata, the Bearer challenge on an unauthenticated request and the settings behind them, each case carrying the verdict and finding codes a verifier must return |
+| `corpora/vectors-card-mandate/` | `card-mandate/v1` | a cardholder mandate carried with an x402 card authorization (`auth-capture` on a `card:` network) judged in a fixed order at the authorize settle: a type the facilitator does not list, a reference that does not resolve yet (retry, never accept), an issuer signature that fails, a digest one bit off, a merchant one byte off, a hold one minor unit over the limit or in another currency, a hold at or one nanosecond after the expiry, and a capture judged against the hold rather than the mandate; unreadable input is never accepted |
 | `corpora/vectors-agent-payment-mandate/` | `agent-payment-mandate/v1` | An agent-initiated payment judged from its own dispute evidence pack: the mandate the user signed, the credential presented, the charge that ran and the receipt that binds them, with the issuer and the settlement witness verified by Ed25519 signature under the relying party's pinned keys and their validity dates, and the mandated agent by Ed25519 or, on x402 exact EVM payments, by the recovered EIP-3009 signer; refused when the charge leaves the mandate in agent, amount, currency, merchant, rail, network, time or token, the issuer key was unknown, not yet valid, rotated out or revoked, a single-use mandate settles twice (on one rail or across two), an unsigned field relaxes a signed limit, the record could be read two ways, or the post-checkout actions are not all recorded |
 | `corpora/vectors-x402-evidence-join/` | `x402-evidence-join/v1` | One x402 evidence package judged from its own record: the seller key bound to the resource domain, the signed offer, the payment construction, the facilitator settlement against a ledger read, the delivered body and the fulfilment evaluation, rejected when the evidence contradicts the offer-to-settlement join and indeterminate when the evidence needed to establish it is absent |
+| `corpora/vectors-x402-identity-wg-use-cases/` | `x402-identity-wg-use-cases/v1` | Three use cases from the x402 identity working group judged from the records a relying party keeps: a decision and its settlement that must share one attestation, an order whose authority is judged at the time of the transaction through the authority-at-dispatch reader, and a liability holder's demonstration that must not rest on its issuer's signature alone, rejecting status read at dispute time and indeterminate where the evidence is absent |
 | `corpora/vectors-x402-payment-binding/` | `x402-payment-binding/v1` | One x402 evidence record judged as two verdicts: whether it identifies one EIP-3009 authorization by network, asset contract, payer and nonce, and whether a chain read identifies the Transfer log that settled it, separating a pending authorization from one that can never settle and a failed read from a read that found nothing |
 | `corpora/vectors-agent-change-admission/` | `agent-change-admission/v1` | signed decisions that admit or reject a change to an AI agent's harness, in a bare DSSE carriage and an in-toto Statement carriage: pinned keys, the predicate's required fields, the gate record against the admitted flag, and stored reports against the digests the decision names |
 | `corpora/vectors-agentic-process-evidence/` | `agentic-process-evidence/v0.1` | signed in-toto Statements carrying the Agentic Process Evidence predicate proposed in in-toto/attestation#609: provider stacks, result, accountable owner, timestamps, session logs, tools and context artifacts, each field rule taken from the predicate's own specification |
-| `corpora/vectors-delegation-lifecycle/` | `delegation-lifecycle/v1` | signed grants, revocations, disputes and identifier links, each case asking whether a presenter holds delegated authority when the relying party observed it: revocation across a delegation tree, a disputed revocation, re-registration of an agent under a new identifier, recovery after a lost or compromised key, and sub-agents bound to the parent's lifespan |
+| `corpora/vectors-delegation-lifecycle/` | `delegation-lifecycle/v1` | signed grants, revocations, disputes and identifier links, each case asking whether a presenter holds delegated authority when the relying party observed it: revocation across a delegation tree, a disputed revocation, re-registration of an agent under a new identifier, recovery after a lost or compromised key, a retired identifier registered again to a new holder, and sub-agents bound to the parent's lifespan, including a parent's deprovisioning |
 | `corpora/vectors-restart-records/` | `restart-records/v1` | synthetic unsigned in-toto Statements of the restoration-evidence/v1 profile and bundles of them: who authorised an incident response action, which credentials a revocation sweep covered, the decision to resume a stopped agent system with each evidence slot cited or declared not addressed, joint authority across organisations, and the revocation boundary at one sink, each reject changing one value so that the rule it names fails first |
 | `corpora/vectors-authority-at-dispatch/` | `authority-at-dispatch/v1` | delegated authority judged at the moment of dispatch: revocation, expiry, stale evidence and scope amplification across hops, including denied records that dispatch exactly the approved bytes |
 | `corpora/vectors-approval-binding/` | `approval-binding/v1` | an approval presented for a use, refused when it is not bound to that use: a reused approval identifier, a consumed approval, a key that is not the approver's, another user behind the same OAuth client, a different event or phase, a payload changed after approval, a use outside the validity window, a failed policy lookup, a policy release not served at the decision time, a use citing another approval or none, an approval replaced by a later one, a renewal claim without a transition accepted by the use, a predecessor that does not resolve to one record, and a closed effect reopened by a new grant |
@@ -124,7 +128,8 @@ Choose a corpus for the format your verifier supports. Each has its own manifest
 | `corpora/vectors-print-witness/` | `print-witness/v1` | a machine-job log signed by a witness between the controlling agent and the machine: a log that stops early, a job file changed after the witness signed it, and a log signed by a different witness than the one that took the job in, each refused while every record verifies under a trusted key |
 | `corpora/vectors-propagation-step/` | `propagation-step/v1` | one hop between agents: propagation attributed only through a message digest chain that reaches the receiver before it acted, and a common-cause exposure with no edge refused as propagation |
 | `corpora/vectors-containment-journal/` | `containment-journal/v1` | a multi-agent defence's containment recomputed from its hash-chained journal: a cut edge that still delivers under an enforcing router, a detector that reads fields the router never writes or isolates on uniform risk, a return without an external score below its threshold, a closure claimed over an advisory topology, an isolated agent's tool call that was not refused, an admitted document outside the attested snapshot, and a blast-radius receipt that misstates an agent's reach |
-| `corpora/vectors-refusal-reason-priority/` | `refusal-reason-priority/v1` | an attestation answer's refusal reason against the closed five-value vocabulary of draft-li-rttp-iqa-addressing-02: the first applicable value and not a later one, no reason when no condition applies, null as the only permit, a diagnostic read that does not authorize, and the lease instant as a declared convention, with three questions the draft leaves open scored ambiguous |
+| `corpora/vectors-refusal-reason-priority/` | `refusal-reason-priority/v1` | an attestation answer's refusal reason against the closed five-value vocabulary of draft-li-rttp-iqa-addressing-03: the first applicable value and not a later one, no reason when no condition applies, null as the only permit, a diagnostic read that does not authorize, the lease instant as a declared convention that a contradicting answer violates, the answer mode and declared policy for an unreachable organ, and the one question the draft leaves open scored ambiguous |
+| `corpora/vectors-rttp-route-shard/` | `rttp-route-shard/v1` | a client's derivation of the rttp ROUTE_SHARD address of draft-li-rttp-iqa-addressing-02: the authority alone hashed, uppercase, non-ASCII, a port, userinfo, a trailing dot and a trailing space refused and never normalised or repaired, an A-label typed as given accepted and never reached by mapping, and the display form never the sole identifier |
 | `corpora/vectors-responsibility-escalation/` | `responsibility-escalation/v1` | an agent's authority read at the decision or referral instant and its escalation to a designated human role: a referral without evidenced receipt, acknowledgement without acceptance, an unanswered escalation, an unavailable or current-record reference, a step by the wrong role, and closure on time or late, each scored established, partial, unresolved or not established |
 | `corpora/vectors-htx-cases/` | `htx-cases/v1` | case pairs for requirements of the Trust over IP HTX patterns, each reject differing from its accept control by one field: a changed beneficiary, amount, currency or scope after a confirmation (P18.01 section 6), an unconfirmed request, and a disclosure beyond the fields, purpose or recipient the person agreed to |
 | `corpora/vectors-telemetry-evidence/` | `telemetry-evidence/v1` | a digest manifest against the copies a consumer reads (N of N, a declared canonical form, a repeated member, a self-carried key, 0 of 0 never a pass) and an event log against a retained signed head (drop, swap, status flip, link rewrite, body edit, tail cut) |
