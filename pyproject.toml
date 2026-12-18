@@ -817,6 +817,12 @@ root = "interop/govops-capability-id"
 [[tool.pyright.executionEnvironments]]
 root = "interop/nist-ai-300-1"
 
+# The owner-checks corpus imports its own check_vectors and gen_vectors, which corpora on the
+# global extraPaths also define, and the reference rail from packaging.
+[[tool.pyright.executionEnvironments]]
+root = "corpora/vectors-owner-checks"
+extraPaths = ["packaging"]
+
 # Scope the signed-map reader's shared definition import to its own tree.
 # A global path would make its generic run.py shadow unrelated native readers.
 [[tool.pyright.executionEnvironments]]
