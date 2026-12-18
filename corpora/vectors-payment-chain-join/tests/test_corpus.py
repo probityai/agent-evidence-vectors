@@ -131,13 +131,16 @@ def test_missing_verifier_does_not_count_as_answered(tmp_path: Path) -> None:
     assert answered == 0 and errors
 
 
-@pytest.mark.parametrize("body", [
-    "[]",
-    '{"contractId": "%s"}' % reader.CONTRACT_ID,
-    '{"contractId": "%s", "approval": 3, "execution": 3, "settlement": 3}' % reader.CONTRACT_ID,
-    '{"contractId": "%s", "claim": 7, "approval": {}, "execution": {}, "settlement": {}}'
-    % reader.CONTRACT_ID,
-])
+_ID = {"contractId": reader.CONTRACT_ID}
+MALFORMED = [
+    [],
+    _ID,
+    {**_ID, "approval": 3, "execution": 3, "settlement": 3},
+    {**_ID, "claim": 7, "approval": {}, "execution": {}, "settlement": {}},
+]
+
+
+@pytest.mark.parametrize("body", [json.dumps(item) for item in MALFORMED])
 def test_a_malformed_chain_is_refused_not_crashed(tmp_path: Path, body: str) -> None:
     path = tmp_path / "record.json"
     path.write_text(body, encoding="utf-8")

@@ -66,7 +66,8 @@ from agent_evidence_vectors.monitorcoverage import (
 from . import strictjson
 
 SUITE = "payment-chain-join/v1"
-CONTRACT_ID = "https://probityai.github.io/agent-evidence-vectors/predicate/v1/payment-chain-join"
+CONTRACT_ID = (
+    "https://probityai.github.io/agent-evidence-vectors/predicate/v1/payment-chain-join")
 ALLOWED_REASON = "chain_consistent"
 CHECKS = (
     "contract_id_missing",
@@ -87,8 +88,9 @@ OUTCOMES = ("settled", "partially_settled", "refused")
 CLAIMS = ("settled", "not_established")
 __all__ = ["ALLOW", "CONTRACT_ID", "DENY", "EXIT_FOR", "SUITE", "check", "digest", "main", "verify"]
 _HERE = Path(__file__).resolve().parent
-ROOT = (_HERE / "corpora" / "vectors-payment-chain-join" if
-        (_HERE / "corpora").exists() else _HERE.parents[1] / "corpora" / "vectors-payment-chain-join")
+_CORPUS = "vectors-payment-chain-join"
+ROOT = (_HERE / "corpora" / _CORPUS if
+        (_HERE / "corpora").exists() else _HERE.parents[1] / "corpora" / _CORPUS)
 
 Record = dict[str, Any]
 _VALUE = re.compile(r"(0|[1-9][0-9]*)\Z")
