@@ -440,7 +440,7 @@ def base_record(tree: dict[str, bytes]) -> dict[str, Any]:
             "path": "suite/README.md",
             "sha256": sha(tree["suite/README.md"]),
             "serialization": "bytes",
-            "consumed": "unconsumed",
+            "consumed": "no-observed-effect",
             "evidence": {
                 "test": "swap-and-re-pin",
                 "baseline": {"sha256": sha(tree["out/cases.json"]), "exit-code": 0},
@@ -865,8 +865,10 @@ def build_consumption(m: Members) -> None:
           "declared consumed", consumed("consumed", True))
     m.add(47, "reject", "the README declared consumed while its swap with every pin moved "
           "leaves the native result byte for byte the baseline", consumed("consumed", False))
-    m.add(47, "reject", "the README declared unconsumed while its swap changes the native "
-          "result", consumed("unconsumed", True))
+    m.add(47, "reject", "the README declared no-observed-effect while its swap changes the "
+          "native result", consumed("no-observed-effect", True))
+    m.add(46, "reject", "the README declared unconsumed from an unchanged native result, which "
+          "asserts a non-consumption no swap establishes", consumed("unconsumed", False))
 
     def unnamed(r: dict[str, Any]) -> None:
         readme(r)["evidence"].pop("refused-by")
@@ -874,9 +876,9 @@ def build_consumption(m: Members) -> None:
     def by_a_check(r: dict[str, Any]) -> None:
         readme(r)["evidence"]["refused-by"] = ["the signature check"]
 
-    m.add(48, "accept", "the README enters no verdict, and the record names the artifact pin's "
+    m.add(48, "accept", "the README shows no observed effect on the native result, and the record names the artifact pin's "
           "ground as what refuses its swap")
-    m.add(48, "reject", "the README enters no verdict and the record does not say which ground "
+    m.add(48, "reject", "the README shows no observed effect on the native result and the record does not say which ground "
           "refused its swap", unnamed)
     m.add(48, "reject", "the README enters no verdict and the record credits a check, not a "
           "ground, with refusing its swap", by_a_check)
