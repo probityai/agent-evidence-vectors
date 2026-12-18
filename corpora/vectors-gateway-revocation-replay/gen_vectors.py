@@ -392,6 +392,7 @@ class Writer:
     ) -> tuple[str, str, dict[str, Any]]:
         schema, rules = SCHEMAS[kind]
         call = {"name": subject, "sha256": subject_digest}
+        keys: dict[str, bytes] = {}
         if kind == "decision":
             leaf = self._leaf(f"line {predicate['sequence']}")
             keys = {"user": seed(f"user key {subject}"), "agent": seed(f"agent key {subject}")}
@@ -642,7 +643,7 @@ def answer(
             "judgedLines": 0,
             "namedWithoutDecision": 0,
         }
-    status = dict.fromkeys(reader.FACES, "verified")
+    status: dict[str, str] = {face: "verified" for face in reader.FACES}
     if decision == reader.DENY and reason in sum(reader.FACE_CODES.values(), ()):
         face = next(f for f, codes in reader.FACE_CODES.items() if reason in codes)
         status[face] = "failed"
