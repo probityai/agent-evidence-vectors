@@ -57,7 +57,7 @@
    },
    "id": "accept-reroute-total-equal-to-ceiling",
    "level": "MUST",
-   "quote": "provided the collector's total rate to the site did not rise and stayed at or below its ceiling",
+   "quote": "total rate to the site did not rise and stayed at or below its ceiling",
    "section": "6.3",
    "sha256": "c129e999f24b5c0acfd00aad702667f99509873d9959fe37f4b08f7a7b3b3154"
   },
@@ -69,7 +69,7 @@
    },
    "id": "accept-reroute-total-fell",
    "level": "MUST",
-   "quote": "Rerouting changes the path, never the rate: the collector's total rate to the site stays within its ceiling.",
+   "quote": "Rerouting changes the path, never the rate",
    "section": "6.1.1",
    "sha256": "c8ea20ad62d7eef3b0f76e430d68ed318699d38d0f9e4aa737f0c651fe652097"
   },
@@ -93,7 +93,7 @@
    },
    "id": "accept-unslowed-run-counted",
    "level": "SHOULD",
-   "quote": "A run that could not be slowed SHOULD be recorded as such, with the number of requests affected.",
+   "quote": "A run that could not be slowed SHOULD be recorded as such",
    "section": "6.1.1",
    "sha256": "7cfebd9cf1919d724014ee243b012d134e65de0564694dfe49fd1125a6864530"
   },
@@ -117,7 +117,7 @@
    },
    "id": "accept-shared-pseudonym-checkable",
    "level": "reading",
-   "quote": "A pseudonym that both statements carry keeps appraisals checkable per collector and per interval",
+   "quote": "A pseudonym that both statements carry keeps appraisals checkable",
    "section": "9 (Open Question 1)",
    "sha256": "645d890c1e82ceb6397d5fcdb41ba4724a82c15f1e56df28fd45abf98085055b"
   },
@@ -129,7 +129,7 @@
    },
    "id": "accept-appraisal-names-statements-and-policy",
    "level": "SHOULD",
-   "quote": "A Certifier SHOULD record each appraisal result with references to the statements it relied on and to the version of its policy it applied",
+   "quote": "A Certifier SHOULD record each appraisal result with references",
    "section": "6.3",
    "sha256": "d106b779b988f03c002a727dfaa16b2cdb3913ebb10fbecdb376702d8f65d139"
   },
@@ -141,7 +141,7 @@
    },
    "id": "reject-site-reference-is-a-host-name",
    "level": "MUST",
-   "quote": "Site references MUST be keyed so that the log does not reveal which sites a collector visits",
+   "quote": "Site references MUST be keyed so that the log does not reveal which sites",
    "section": "10",
    "sha256": "dd195afd1f1b98faad752fb23f9f2bae1c26139c2bcba6a124cb6258449e88c0"
   },
@@ -153,7 +153,7 @@
    },
    "id": "reject-two-records-for-one-interval",
    "level": "MUST",
-   "quote": "A collector MUST NOT be able to present one record of its conduct to a site, Certifier or Anchor and a different record to a recipient.",
+   "quote": "A collector MUST NOT be able to present one record of its conduct to a site",
    "section": "4 (R3)",
    "sha256": "7a2f067d9a1ef8a6d7203235dc89131c862c0b2caaca64ff913b9dbc93067ec0"
   },
@@ -265,7 +265,7 @@
    },
    "id": "flag-unslowed-run-without-a-count",
    "level": "SHOULD",
-   "quote": "A run that could not be slowed SHOULD be recorded as such, with the number of requests affected.",
+   "quote": "A run that could not be slowed SHOULD be recorded as such",
    "section": "6.1.1",
    "sha256": "e86a8ff32564a704272710398305cca26abbfd8443d2596bfd870a608c1cfef0"
   },
@@ -319,7 +319,7 @@
    },
    "id": "flag-appraisal-without-policy-version",
    "level": "SHOULD",
-   "quote": "A Certifier SHOULD record each appraisal result with references to the statements it relied on and to the version of its policy it applied",
+   "quote": "A Certifier SHOULD record each appraisal result with references",
    "section": "6.3",
    "sha256": "9a5ec5cb0de9c0298943f0423e88dfb8b7372b253c85ad8816aab372a1c6ef08"
   },
@@ -333,7 +333,7 @@
    },
    "id": "flag-appraisal-omits-a-statement",
    "level": "SHOULD",
-   "quote": "A Certifier SHOULD record each appraisal result with references to the statements it relied on and to the version of its policy it applied",
+   "quote": "A Certifier SHOULD record each appraisal result with references",
    "section": "6.3",
    "sha256": "ee34e43d2463bbb9b67dcdfaf8268c615d8d6e7746914f9a7229e707a920cca9"
   },
@@ -357,7 +357,7 @@
    },
    "id": "open-no-shared-pseudonym",
    "level": "reading",
-   "quote": "A pseudonym that both statements carry keeps appraisals checkable per collector and per interval",
+   "quote": "A pseudonym that both statements carry keeps appraisals checkable",
    "section": "9 (Open Question 1)",
    "sha256": "ad954d26cc5fe025bca5c061ae8e17f8ca13be03e16d7921bf1e063a52cea937"
   },
@@ -369,7 +369,7 @@
    },
    "id": "open-corroboration-disagrees-beyond-tolerance",
    "level": "reading",
-   "quote": "What should happen to a collector's endorsement when its logged conduct and a site's corroborating statements disagree?",
+   "quote": "What should happen to a collector's endorsement when its logged conduct",
    "section": "9 (Open Question 5)",
    "sha256": "77731044a27ff0aab2b30f3b4aa1ddba6d872dbaeafba149b29e58ca5ca244cb"
   }

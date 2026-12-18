@@ -1,7 +1,7 @@
-"""Reference reader for the conduct-statement cases written against -03 of the Attested Conduct draft.
+"""Reference reader for the conduct-statement cases written against revision 03 of the draft.
 
-The draft defines no wire format, so the record shape read here is this corpus's own and is described
-in README.md. The reader performs the mechanical checks section 6.3 says a party that does not trust
+The draft defines no wire format, so the record shape read here is this corpus's own, described in
+README.md. The reader performs the mechanical checks section 6.3 says a party that does not trust
 the Certifier can re-run, and it reports three kinds of outcome:
 
     reject         a MUST of the draft is broken; ``code`` names the first check that failed
@@ -9,7 +9,8 @@ the Certifier can re-run, and it reports three kinds of outcome:
     indeterminate  the draft leaves the question open (Section 9); ``code`` names the reading
 
 A member is one object: ``policy``, ``statements`` (the collector's Conduct Statements), and
-optionally ``corroboration`` (a site or witness statement) and ``appraisal`` (the Certifier's record).
+optionally ``corroboration`` (a site or witness statement) and ``appraisal`` (the Certifier's
+record).
 """
 
 from __future__ import annotations
@@ -59,22 +60,27 @@ def _equivocation(statements: list[dict[str, Any]]) -> str | None:
     return None
 
 
+def _path_event(event: dict[str, Any], ceiling: float, flags: list[str]) -> str | None:
+    """An event the collector called path-specific: Section 6.1.1 classification, 6.3 reroute."""
+    total, affected = _vendors(event)
+    if affected * 2 > total:
+        return "site_slowdown_classified_as_path"
+    if affected * 2 == total:
+        flags.append("between_case_not_cautious")
+    if event.get("rerouted"):
+        if event["totalRateAfterPerMin"] > event["totalRateBeforePerMin"]:
+            return "reroute_raised_total_rate"
+        if event["totalRateAfterPerMin"] > ceiling:
+            return "reroute_total_above_ceiling"
+    return None
+
+
 def _event(
     event: dict[str, Any], ceiling: float, policy: dict[str, Any], flags: list[str]
 ) -> str | None:
     """One overload or refusal event under the Section 6.1.1 and 6.3 rules."""
-    total, affected = _vendors(event)
     if event["classification"] == "path":
-        if affected * 2 > total:
-            return "site_slowdown_classified_as_path"
-        if affected * 2 == total:
-            flags.append("between_case_not_cautious")
-        if event.get("rerouted"):
-            if event["totalRateAfterPerMin"] > event["totalRateBeforePerMin"]:
-                return "reroute_raised_total_rate"
-            if event["totalRateAfterPerMin"] > ceiling:
-                return "reroute_total_above_ceiling"
-        return None
+        return _path_event(event, ceiling, flags)
     if event.get("couldNotSlow"):
         if "affectedRequests" not in event:
             flags.append("unslowed_run_without_count")
@@ -122,9 +128,7 @@ def _appraisal(
         flags.append("appraisal_statement_unreferenced")
 
 
-def _corroboration(
-    member: dict[str, Any], statements: list[dict[str, Any]]
-) -> tuple[str, str]:
+def _corroboration(member: dict[str, Any], statements: list[dict[str, Any]]) -> tuple[str, str]:
     """Tier 1: ``(kind, code)`` where kind is reject, indeterminate or an empty string."""
     site = member.get("corroboration")
     if site is None:
