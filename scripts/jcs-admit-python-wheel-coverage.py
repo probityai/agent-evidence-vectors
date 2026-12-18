@@ -73,7 +73,8 @@ def macos_test_legs(test_text: str) -> list[dict]:
     )
     if line is None:
         raise ValueError("no literal include list after 'python-wheel-test-macos:'")
-    return json.loads(line.split("include:", 1)[1])
+    legs: list[dict] = json.loads(line.split("include:", 1)[1])
+    return legs
 
 
 def macos_skip_findings(build_text: str, test_text: str) -> list[str]:
@@ -83,11 +84,11 @@ def macos_skip_findings(build_text: str, test_text: str) -> list[str]:
         ("test", test_text, "python-wheel-test-macos:"),
     ):
         start = text.index(key)
-        cond = next(
-            (ln for ln in text[start:].splitlines() if ln.strip().startswith("if:")), ""
-        )
+        cond = next((ln for ln in text[start:].splitlines() if ln.strip().startswith("if:")), "")
         if not all(word in cond for word in MACOS_SKIP):
-            found.append(f"the macOS {label} job does not skip a pull request, a merge group and a push")
+            found.append(
+                f"the macOS {label} job does not skip a pull request, a merge group and a push"
+            )
     return found
 
 
@@ -151,7 +152,10 @@ def check(build_text: str, test_text: str) -> list[str]:
             found.append(f"test leg for {wheel}, which the build does not make")
     for leg in pr_tests + linux_tests:
         if str(leg.get("runner", "")).startswith("macos-"):
-            found.append(f"the pull request arm or the Linux and Windows arm of the test matrix takes a macOS runner: {leg}")
+            found.append(
+                "the pull request arm or the Linux and Windows arm of the test matrix"
+                f" takes a macOS runner: {leg}"
+            )
     return found
 
 
