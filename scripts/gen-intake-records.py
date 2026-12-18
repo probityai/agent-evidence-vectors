@@ -561,7 +561,7 @@ def consumption(directory: str, binary: str, farm: Farm, first: Run,
 
 
 def refused_by(document: dict[str, Any], farm: Farm) -> None:
-    """For each no-observed-effect artifact, the grounds that refuse its swap while its pin stays."""
+    """For each no-observed-effect artifact, the grounds that refuse its swap, its pin staying."""
     unobserved = [a for a in document["artifacts"] if a["consumed"] == "no-observed-effect"]
     for item in unobserved:
         item["evidence"]["refused-by"] = [w3cintake.G[2]]

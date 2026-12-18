@@ -876,10 +876,10 @@ def build_consumption(m: Members) -> None:
     def by_a_check(r: dict[str, Any]) -> None:
         readme(r)["evidence"]["refused-by"] = ["the signature check"]
 
-    m.add(48, "accept", "the README shows no observed effect on the native result, and the record names the artifact pin's "
-          "ground as what refuses its swap")
-    m.add(48, "reject", "the README shows no observed effect on the native result and the record does not say which ground "
-          "refused its swap", unnamed)
+    m.add(48, "accept", "the README shows no observed effect on the native result, and the record names "
+          "the artifact pin's ground as what refuses its swap")
+    m.add(48, "reject", "the README shows no observed effect on the native result and the record does not "
+          "say which ground refused its swap", unnamed)
     m.add(48, "reject", "the README enters no verdict and the record credits a check, not a "
           "ground, with refusing its swap", by_a_check)
 
