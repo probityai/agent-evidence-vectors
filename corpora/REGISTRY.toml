@@ -421,6 +421,18 @@ standards = []
 shapes = ["stale-authority", "scope-overreach", "missing-binding"]
 
 [[corpus]]
+id = "vectors-authority-epoch-fence"
+path = "corpora/vectors-authority-epoch-fence"
+wheel = true
+sdist = true
+title = "Authority epoch fence"
+summary = "A verifier must refuse a request of a closed authority epoch whatever its time, and must read a revocation that is open, partial, suspended, unreadable or cut short as anything but closed."
+record_class = "record"
+domains = ["authority", "identity"]
+standards = []
+shapes = ["stale-authority", "uncertainty", "missing-binding"]
+
+[[corpus]]
 id = "vectors-ave-id-resolution"
 path = "corpora/vectors-ave-id-resolution"
 wheel = true
@@ -1141,6 +1153,18 @@ standards = ["in-toto"]
 shapes = ["missing-binding", "malformed-input", "stale-authority"]
 
 [[corpus]]
+id = "vectors-revocation-fence"
+path = "corpora/vectors-revocation-fence"
+wheel = true
+sdist = true
+title = "Revocation fence"
+summary = "A target must commit an effect only when the epoch it holds for the subject equals the permit's epoch, so that a revocation known only to a gateway or a registry cannot be overtaken by a permit already on its way."
+record_class = "record"
+domains = ["authority", "effects"]
+standards = []
+shapes = ["race-condition", "stale-authority", "missing-binding"]
+
+[[corpus]]
 id = "vectors-revocation-list"
 path = "corpora/vectors-revocation-list"
 wheel = true
@@ -1163,6 +1187,18 @@ record_class = "receipt"
 domains = ["provenance"]
 standards = []
 shapes = ["forged-signature", "malformed-input"]
+
+[[corpus]]
+id = "vectors-rttp-route-shard"
+path = "corpora/vectors-rttp-route-shard"
+wheel = true
+sdist = true
+title = "Rttp route shard"
+summary = "A client derives the rttp ROUTE_SHARD from the lowercase US-ASCII authority alone, refuses uppercase, non-ASCII, port, userinfo and dot or space input unrepaired, accepts an A-label as given, and never routes by the display form."
+record_class = "record"
+domains = ["authority", "provenance"]
+standards = ["ietf-draft"]
+shapes = ["malformed-input", "self-report"]
 
 [[corpus]]
 id = "vectors-scitt-cose"
@@ -1319,6 +1355,18 @@ record_class = "record"
 domains = ["payments", "provenance"]
 standards = ["x402"]
 shapes = ["missing-binding", "tampering", "uncertainty"]
+
+[[corpus]]
+id = "vectors-x402-identity-wg-use-cases"
+path = "corpora/vectors-x402-identity-wg-use-cases"
+wheel = true
+sdist = true
+title = "x402 identity working group use cases"
+summary = "A verifier must judge x402 identity use cases from kept records: a decision joined to its settlement by one attestation, an order judged at transaction time, and a demonstration that does not rest on its issuer."
+record_class = "record"
+domains = ["payments", "authority", "provenance"]
+standards = ["x402"]
+shapes = ["missing-binding", "stale-authority", "uncertainty"]
 
 [[corpus]]
 id = "vectors-x402-payment-binding"

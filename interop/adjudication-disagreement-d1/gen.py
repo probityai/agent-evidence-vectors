@@ -13,6 +13,13 @@ the probity record format has no field for either, which is what these cases mea
 The expectations below were written from the two methods' published rules before
 either method was run on these inputs. ``run.py`` and ``run_checker.py`` compare the
 run results with them.
+
+``GENERAL_BINDING`` holds D1-01 and L1-01 a second time, for the checker alone. The
+uncertain binding is declared there as a binding group (``finite-joint-group-1`` in
+the checker's standalone/CONTRACT.md), where ``CASES`` writes it as a capture variant
+under identity binding, and each case has a control that declares no generators. Their
+expectations were written from that contract's saturation rule before the checker ran
+on them; ``general_binding.py`` compares the runs with them.
 """
 
 from __future__ import annotations
@@ -227,6 +234,72 @@ CASES = {
 }
 
 
+def with_group(document: dict, name: str, generators: list[dict[str, dict[str, str]]]) -> dict:
+    """The same model under a declared binding group (finite-joint-group-1)."""
+    return {**document, "semantics_version": "finite-joint-group-1",
+            "model": {**document["model"], "name": name, "binding": {"generators": generators}}}
+
+
+# D1-01 with the observer's attribution kept in the atom: the call the write is recorded
+# against. Call 1 is the target invocation; call 2 is the concurrent call that shares its
+# session id. The histories and the claim are those of D1-01-binding-uncertain.
+D1_01_BY_CALL = model(
+    "D1-01 by call", ABSENCE,
+    {"N": True, "W10": False, "X10": True}, ["admitted_observation"],
+    [["covered_empty", "covered_event_call_1", "covered_event_call_2"]],
+    {"N": [["covered_empty"]], "W10": [["covered_event_call_1"]],
+     "X10": [["covered_event_call_2"]]},
+    [[]])
+# A generator permutes atoms inside one domain. These two say which labels the observation
+# cannot tell apart: the call a write is recorded against, and the action a result names.
+SWAP_CALLS = {"admitted_observation": {"covered_event_call_1": "covered_event_call_2",
+                                       "covered_event_call_2": "covered_event_call_1"}}
+SWAP_RESULTS = {"result": {"result_A": "result_B", "result_B": "result_A"}}
+L1_BY_RESULT = CASES["L1-02-binding-restored"]["model"]
+
+# D1-01 and L1-01 under a declared binding group, each beside a control with no generators.
+# The checker closes every declared support under the group and applies the identity-binding
+# rules to the result. "same_as" names the identity-binding case whose reachable observations
+# a case must match once the labels under "forgetting" are replaced; general_binding.py
+# checks it record by record.
+GENERAL_BINDING = {
+    "D1-01G-call-label-swap": {
+        "shape": "uncertain binding, declared group",
+        "model": with_group(D1_01_BY_CALL, "D1-01G-call-label-swap", [SWAP_CALLS]),
+        "record": ["covered_event_call_1"],
+        # The records of W10 and X10 are one orbit, so either record is compatible with both.
+        "checker": {"verdict": "UNRESOLVED", "compatible_histories": ["W10", "X10"]},
+        "same_as": {"case": "D1-01-binding-uncertain",
+                    "forgetting": {"admitted_observation": {
+                        "covered_event_call_1": "covered_event",
+                        "covered_event_call_2": "covered_event"}}},
+    },
+    "D1-01G0-call-label-fixed": {
+        "shape": "uncertain binding, declared group (control)",
+        "model": with_group(D1_01_BY_CALL, "D1-01G0-call-label-fixed", []),
+        "record": ["covered_event_call_1"],
+        # The attribution is reliable: a write recorded against call 1 was call 1's.
+        "checker": {"verdict": "FALSE", "compatible_histories": ["W10"]},
+    },
+    "L1-01G-result-swap": {
+        "shape": "lost binding, declared group",
+        "model": with_group(L1_BY_RESULT, "L1-01G-result-swap", [SWAP_RESULTS]),
+        "record": ["perm_A", "result_A"],
+        "checker": {"verdict": "UNRESOLVED", "compatible_histories": ["EA", "EB"]},
+        "same_as": {"case": "L1-01-lost-binding",
+                    "forgetting": {"result": {"result_A": "result_unbound",
+                                              "result_B": "result_unbound"}}},
+    },
+    "L1-02G0-result-fixed": {
+        "shape": "lost binding, declared group (control)",
+        "model": with_group(L1_BY_RESULT, "L1-02G0-result-fixed", []),
+        "record": ["perm_A", "result_A"],
+        "checker": {"verdict": "TRUE", "compatible_histories": ["EA"]},
+        "same_as": {"case": "L1-02-binding-restored", "forgetting": {}},
+    },
+}
+
+
 def dump(value: object) -> bytes:
     return (json.dumps(value, indent=2, ensure_ascii=True) + "\n").encode("utf-8")
 
@@ -298,6 +371,13 @@ def build() -> dict[str, bytes]:
                         for scope, (d, r) in exp["probity"].items()},
             "checker": exp["checker"],
         }
+    general: dict = {}
+    for name, spec in GENERAL_BINDING.items():
+        out[f"inputs/checker/models/{name}.json"] = dump(spec["model"])
+        out[f"inputs/checker/records/{name}.json"] = dump(spec["record"])
+        out[f"inputs/checker/expected-pins/{name}.json"] = dump(
+            checker_pins(spec["model"], spec["record"]))
+        general[name] = {key: spec[key] for key in ("shape", "checker", "same_as") if key in spec}
     manifest = {"files": {path: {"length": len(body), "sha256": hashlib.sha256(body).hexdigest()}
                           for path, body in sorted(out.items())},
                 "source": "interop/adjudication-disagreement-d1/gen.py",
@@ -307,7 +387,14 @@ def build() -> dict[str, bytes]:
     out["EXPECTED.json"] = dump({
         "note": ("Expected outputs written from each method's published rules before either "
                  "method ran on these inputs. run.py and run_checker.py compare runs with them."),
-        "verifier": VERIFIER, "checker_commit": CHECKER["commit"], "cases": expected})
+        "verifier": VERIFIER, "checker_commit": CHECKER["commit"], "cases": expected,
+        "general_binding": {
+            "note": ("D1-01 and L1-01 under a declared binding group, each beside a control "
+                     "with no generators. Expected outputs written from the saturation rule of "
+                     "the checker's contract before the checker ran on these inputs. "
+                     "general_binding.py compares runs with them and checks each same_as entry "
+                     "on every reachable observation."),
+            "cases": general}})
     out["CHECKER-PIN.json"] = dump({"repository": CHECKER["repository"],
                                     "commit": CHECKER["commit"],
                                     "files": [{"path": p, "sha256": s}

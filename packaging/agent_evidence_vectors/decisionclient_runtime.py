@@ -51,6 +51,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from agent_evidence_vectors import boundedrun
 from agent_evidence_vectors import decisionclient as reader
 
 from . import strictjson
@@ -212,7 +213,7 @@ def drive(command: list[str], scenario: dict[str, Any]) -> tuple[bool, list[str]
         path.write_text(json.dumps(scenario, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         env = {**os.environ, ENV_POINT: point, ENV_SINK: sink, ENV_RECORD: str(record)}
         try:
-            result = subprocess.run([*command, str(path)], capture_output=True, text=True,
+            result = boundedrun.run([*command, str(path)], capture_output=True, text=True,
                                     timeout=TIMEOUT_SECONDS, check=False, env=env)
         except (OSError, subprocess.TimeoutExpired) as exc:
             return False, [f"client did not run: {exc}"], counts.summary()

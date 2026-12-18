@@ -139,7 +139,7 @@ def cli(suite: str, case: Path) -> tuple[int, str]:
 
 
 def test_the_table_states_the_profile_the_parser_holds() -> None:
-    assert TABLE["profile"] == {"maxDepth": strictjson.MAX_DEPTH,
+    assert TABLE["profile"] == {"maxDepth": strictjson.MAX_NESTING_DEPTH,
                                 "maxIntegerDigits": strictjson.MAX_INTEGER_DIGITS}
 
 

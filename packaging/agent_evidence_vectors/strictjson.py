@@ -11,49 +11,80 @@ Python's ``json`` module reads three things a JSON text may not carry and keeps 
   may keep the first, and a signature covers the bytes, so the record one reader verified is
   not the record another reader judged.
 
-A strict reader refuses all three. :func:`loads` and :func:`load` raise :class:`NotStrictJson`
+A strict reader also refuses a string, or a member name, holding a lone surrogate (an escape
+such as ``\\ud800`` with no partner, or its UTF-8 bytes): it is not a Unicode scalar value, it
+cannot be written as UTF-8, and RFC 8785 signing input cannot be built from it. Go's decoder folds
+every such escape to U+FFFD, so two distinct names would read as one there.
+
+A strict reader refuses all of these. :func:`loads` and :func:`load` raise :class:`NotStrictJson`
 for them, and for anything else ``json`` refuses. It subclasses ``json.JSONDecodeError``, so
 every reader that already maps a parse failure to its own malformed-input refusal maps these
 bytes to the same refusal without a second handler.
 
-The Go readers under ``corpusreaders/`` refuse the same bytes: ``encoding/json`` refuses the
-three constants and an overflowing literal, and ``strictUnmarshal`` there refuses a repeated
-member.
+Numbers follow one written grammar, ``corpusreaders/JSON-NUMBERS.md``. :func:`loads` with no
+number hook reads the grammar's *double* profile: an integer token of at most
+:data:`MAX_INTEGER_DIGITS` digits is that exact integer, a longer one is refused, and a token
+with a fraction or an exponent is the nearest double, refused when that is not finite. A caller
+that passes ``parse_int`` or ``parse_float`` reads the *token* profile for that class of token:
+nothing is refused here and its own encoder decides.
 
-Those three are not every place the two languages part. :func:`loads_profiled` is the byte
-profile a reader with a Go twin uses, and ``decodeProfiled`` in corpusreaders/strictjson.go
-is the same rule, held to one table of probes (corpusreaders/testdata/reader-byte-probes.json)
-on both rails. On top of :func:`loads` it refuses:
+A record reader calls :func:`loads_record`, which also holds the nesting rule of
+``corpusreaders/JSON-NESTING.md``: at most :data:`MAX_NESTING_DEPTH` levels of arrays and
+objects, counted on the text before the parser runs.
 
-* bytes that are not UTF-8, and a byte order mark. ``json.loads`` on bytes detects UTF-16
-  and UTF-32 and drops a UTF-8 BOM, and decodes with ``surrogatepass``; Go reads only UTF-8,
-  refuses a BOM and turns invalid bytes into U+FFFD. RFC 8259 section 8.1.
-* a ``\\u`` escape naming half of a surrogate pair, in a value or a member name. Python
-  keeps it as a lone surrogate and Go turns it into U+FFFD, so two different escapes compare
-  unequal in one reader and equal in the other. RFC 7493 section 2.1.
-* nesting deeper than :data:`MAX_DEPTH` (128), arrays and objects together. Python's limit
-  is its recursion limit and Go's is 10000.
-* an integer literal of more than :data:`MAX_INTEGER_DIGITS` digits, and a literal with a
-  fraction or exponent that overflows a double. Within the profile numbers stay exact:
-  Python reads an integer as ``int``, the Go readers as ``json.Number``.
+A reader with a Go twin that reads bytes it did not write calls :func:`loads_profiled`: the
+record reader over bytes only, held to one table of probes
+(``corpusreaders/testdata/reader-byte-probes.json``) on both rails. It refuses a byte order mark
+and bytes that are not UTF-8 (``json.loads`` on bytes would detect UTF-16 and UTF-32), and an
+escape naming half of a surrogate pair, in a value or a member name (RFC 7493 section 2.1; Go
+folds each such escape to U+FFFD, so two names would read as one).
+
+The Go twin of the double profile is ``decodeStrictJSON`` in ``corpusreaders/strictrecord.go``;
+the Go twin of the token profile is ``decodeJSONNumbers``. Both languages are held to the
+vectors ``scripts/json-number-grammar-test.py`` writes from the grammar, and that script's
+``--fuzz`` mode compares them over documents no list names.
 """
 
 from __future__ import annotations
 
 import json
 import math
+import re
 from typing import IO, Any
 
-__all__ = ["MAX_DEPTH", "MAX_INTEGER_DIGITS", "NotStrictJson", "load", "loads",
-           "loads_profiled", "refuse_constant", "refuse_repeated"]
+__all__ = [
+    "MAX_INTEGER_DIGITS",
+    "MAX_NESTING_DEPTH",
+    "NotStrictJson",
+    "load",
+    "loads",
+    "loads_profiled",
+    "loads_record",
+    "nesting_depth",
+    "refuse_constant",
+    "refuse_repeated",
+]
 
-#: The deepest nesting of arrays and objects the profile reads.
-MAX_DEPTH = 128
-#: The most digits an integer literal may carry: CPython's default
-#: ``sys.get_int_max_str_digits``, stated here so neither rail inherits it.
+#: The longest integer token the double profile reads (JSON-NUMBERS.md rule D2). It is the
+#: figure CPython's own integer parser stops at by default, written down here so the Go reader
+#: can hold the same line and so an interpreter started with another limit reads no differently.
 MAX_INTEGER_DIGITS = 4300
-_HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
-_NUMBER_CHARS = frozenset("+-.eE0123456789")
+
+#: The deepest a record's arrays and objects may nest (``corpusreaders/JSON-NESTING.md``). It is
+#: ``maxNestingDepth`` in ``corpusreaders/strictrecord.go``. It sits far below the first point
+#: either language fails on its own: Go's ``encoding/json`` stops at 10000 levels, CPython's
+#: ``json`` near 10000, and this package's RFC 8785 canonicalizer near 500 under the default
+#: recursion limit.
+MAX_NESTING_DEPTH = 128
+
+#: The characters :func:`nesting_depth` acts on outside a string, and inside one: everything
+#: else it steps over. Outside a string a backslash is not JSON and counts nothing.
+_NESTING_MARKS = re.compile(r'["\[\]{}]')
+_STRING_MARKS = re.compile(r'["\\]')
+
+#: Digits converted per step in :func:`_exact_int`: below the smallest limit an interpreter
+#: can be configured with (640), so no setting of that limit changes what this module reads.
+_INT_CHUNK = 500
 
 
 class NotStrictJson(json.JSONDecodeError):
@@ -84,10 +115,38 @@ def refuse_constant(name: str) -> Any:
 
 
 def _finite_float(literal: str) -> float:
+    """Rules D3 and D4: the nearest double, refused when it is not finite."""
     value = float(literal)
     if not math.isfinite(value):
-        raise _refused(f"number {literal} overflows to a non-finite value")
+        raise _refused(f"number-not-finite: {literal[:40]}")
     return value
+
+
+def _exact_int(literal: str) -> int:
+    """Rules D1 and D2: the exact integer, refused past :data:`MAX_INTEGER_DIGITS` digits."""
+    digits = literal.removeprefix("-")
+    if len(digits) > MAX_INTEGER_DIGITS:
+        raise _refused(f"integer-too-long: {len(digits)} digits")
+    value = 0
+    for start in range(0, len(digits), _INT_CHUNK):
+        chunk = digits[start : start + _INT_CHUNK]
+        value = value * 10 ** len(chunk) + int(chunk)
+    return -value if literal.startswith("-") else value
+
+
+def _refuse_lone_surrogates(value: Any) -> None:
+    """Raise when any string or member name in ``value`` holds a lone surrogate."""
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, str):
+            if any(0xD800 <= ord(c) <= 0xDFFF for c in item):
+                raise _refused("string holds a lone surrogate")
+        elif isinstance(item, dict):
+            stack.extend(item.keys())
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
 
 
 def _text(data: str | bytes | bytearray) -> str:
@@ -99,17 +158,20 @@ def _text(data: str | bytes | bytearray) -> str:
 def loads(data: str | bytes | bytearray, *, parse_float: Any = None, parse_int: Any = None) -> Any:
     """Parse one JSON text, refusing what :mod:`json` lets through.
 
-    ``parse_float`` and ``parse_int`` pass through for readers that keep numbers exact
-    (``decimal.Decimal``); the constant and repeated-member refusals cannot be turned off.
+    ``parse_float`` and ``parse_int`` pass through for readers that keep a number's token
+    (the token profile of ``corpusreaders/JSON-NUMBERS.md``); without them a number is read by
+    the double profile. The constant and repeated-member refusals cannot be turned off.
     """
     try:
-        return json.loads(
+        value = json.loads(
             data,
             object_pairs_hook=refuse_repeated,
             parse_constant=refuse_constant,
             parse_float=parse_float or _finite_float,
-            parse_int=parse_int,
+            parse_int=parse_int or _exact_int,
         )
+        _refuse_lone_surrogates(value)
+        return value
     except NotStrictJson as exc:
         raise NotStrictJson(exc.msg, _text(data), 0) from None
     except json.JSONDecodeError as exc:
@@ -120,102 +182,77 @@ def loads(data: str | bytes | bytearray, *, parse_float: Any = None, parse_int: 
         raise NotStrictJson(str(exc) or type(exc).__name__, _text(data), 0) from None
 
 
+def nesting_depth(text: str) -> int:
+    """The depth of ``corpusreaders/JSON-NESTING.md``, counted on the text before any parser runs.
+
+    It is the largest number of arrays and objects open at one point. Outside a string ``[``
+    or ``{`` opens a level and ``]`` or ``}`` closes one; a closer with no level open counts
+    nothing. A string runs from a ``"`` outside a string to the next ``"`` no backslash takes,
+    and a backslash takes the character after it. The scan stops one level past
+    :data:`MAX_NESTING_DEPTH`. ``nestingDepth`` in ``corpusreaders/strictrecord.go`` is the Go
+    twin, step for step; the structural characters are ASCII and no UTF-8 multi-byte sequence
+    holds an ASCII byte, so counting code points here and bytes there counts the same.
+    """
+    depth = deepest = 0
+    at: int | None = 0
+    while at is not None and (mark := _NESTING_MARKS.search(text, at)) is not None:
+        c, at = mark.group(), mark.end()
+        if c == '"':
+            at = _past_string(text, at)
+        elif c in "[{":
+            depth += 1
+            if depth > deepest:
+                deepest = depth
+                if deepest > MAX_NESTING_DEPTH:
+                    return deepest
+        elif depth > 0:
+            depth -= 1
+    return deepest
+
+
+def _past_string(text: str, at: int) -> int | None:
+    """Where the string that opened just before ``at`` ends, or None when it never does."""
+    while (mark := _STRING_MARKS.search(text, at)) is not None:
+        if mark.group() == '"':
+            return mark.end()
+        at = mark.end() + 1  # a backslash takes the character after it
+    return None
+
+
+def loads_record(data: str | bytes | bytearray) -> Any:
+    """Read a record's bytes the way ``decodeStrictJSON`` in ``corpusreaders/strictrecord.go`` does.
+
+    Bytes must be UTF-8 (never the UTF-16 or UTF-32 :mod:`json` would detect on its own), the
+    text may nest at most :data:`MAX_NESTING_DEPTH` deep, and the rest is :func:`loads` with no
+    number hook: the double profile. The depth is refused before the parser runs, so neither the
+    parser's own limit nor the interpreter's recursion limit decides a deeper record.
+    """
+    if isinstance(data, str):
+        text = data
+    else:
+        try:
+            text = bytes(data).decode("utf-8")
+        except UnicodeDecodeError:
+            raise NotStrictJson("the document is not valid UTF-8", "", 0) from None
+    if nesting_depth(text) > MAX_NESTING_DEPTH:
+        raise NotStrictJson(f"nesting-too-deep: more than {MAX_NESTING_DEPTH} levels", "", 0)
+    return loads(text)
+
+
 def load(fp: IO[str] | IO[bytes]) -> Any:
     """:func:`loads` over a file object's whole contents."""
     return loads(fp.read())
 
 
-def _hex4(text: str, at: int) -> int | None:
-    digits = text[at:at + 4]
-    if len(digits) != 4 or not set(digits) <= _HEX_DIGITS:
-        return None
-    return int(digits, 16)
-
-
-def _scan_string(text: str, at: int) -> int:
-    """The index after the string whose content starts at ``at``; refuses a lone surrogate.
-
-    Malformed escapes are left to the parser, which refuses them.
-    """
-    end = len(text)
-    while at < end:
-        char = text[at]
-        if char == '"':
-            return at + 1
-        if char != "\\":
-            at += 1
-            continue
-        if text[at + 1:at + 2] != "u":
-            at += 2
-            continue
-        code = _hex4(text, at + 2)
-        if code is not None and 0xD800 <= code <= 0xDBFF:
-            low = _hex4(text, at + 8) if text[at + 6:at + 8] == "\\u" else None
-            if low is None or not 0xDC00 <= low <= 0xDFFF:
-                raise _refused(f"lone surrogate escape \\u{code:04x}")
-            at += 12
-            continue
-        if code is not None and 0xDC00 <= code <= 0xDFFF:
-            raise _refused(f"lone surrogate escape \\u{code:04x}")
-        at += 6
-    return end
-
-
-def _check_number(literal: str) -> None:
-    if set(literal) & set(".eE"):
-        try:
-            value = float(literal)
-        except ValueError:
-            return  # not a JSON number; the parser refuses it
-        if not math.isfinite(value):
-            raise _refused(f"number {literal} overflows to a non-finite value")
-    elif len(literal.removeprefix("-")) > MAX_INTEGER_DIGITS:
-        raise _refused(f"an integer of {len(literal.removeprefix('-'))} digits exceeds "
-                       f"{MAX_INTEGER_DIGITS}")
-
-
-def _utf8(data: bytes | bytearray) -> str:
-    """The text of ``data`` when it is UTF-8 with no byte order mark."""
-    if not isinstance(data, (bytes, bytearray)):
-        raise _refused("the profile reads bytes, not decoded text")
-    raw = bytes(data)
-    if raw.startswith(b"\xef\xbb\xbf"):
-        raise _refused("a byte order mark")
-    try:
-        return raw.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise _refused(f"not UTF-8: {exc.reason} at byte {exc.start}") from None
-
-
-def _profiled_text(data: bytes | bytearray) -> str:
-    """The text of ``data`` when it meets the profile's byte rules, or :class:`NotStrictJson`."""
-    text = _utf8(data)
-    depth, at, end = 0, 0, len(text)
-    while at < end:
-        char = text[at]
-        if char == '"':
-            at = _scan_string(text, at + 1)
-            continue
-        if char in "[{":
-            depth += 1
-            if depth > MAX_DEPTH:
-                raise _refused(f"nesting deeper than {MAX_DEPTH}")
-        elif char in "]}":
-            depth -= 1
-        elif char == "-" or "0" <= char <= "9":
-            start = at
-            while at < end and text[at] in _NUMBER_CHARS:
-                at += 1
-            _check_number(text[start:at])
-            continue
-        at += 1
-    return text
-
-
 def loads_profiled(data: bytes | bytearray) -> Any:
     """Parse one JSON text under the two-rail byte profile (see the module docstring).
 
-    The Go readers' ``decodeProfiled`` accepts exactly the bytes this accepts. Integers are
-    ``int`` and every other number a finite ``float``.
+    The text must arrive as bytes: a reader that decoded it first has already chosen the
+    encoding and the byte order mark policy this profile states. The rest is
+    :func:`loads_record`: UTF-8 only, the nesting rule, the double profile of numbers, no
+    repeated member and no lone surrogate. ``decodeProfiled`` in ``corpusreaders/strictjson.go``
+    accepts exactly these bytes.
     """
-    return loads(_profiled_text(data))
+    if not isinstance(data, (bytes, bytearray)):
+        raise _refused("the profile reads bytes, not decoded text")
+    return loads_record(data)
