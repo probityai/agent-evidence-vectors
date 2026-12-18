@@ -61,6 +61,11 @@ wheel = "corpora/docs/INTEROP-EVIDENCE.md"
 purpose = "A source document a directory reader checks recorded criteria against."
 
 [[data]]
+src = "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py"
+wheel = "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py"
+purpose = "A fixture the model-preservation manifest pins by digest: the held copy of the\nreference-copy-extra-file case carries a Python loader file. The wheel leaves out every\ncorpus .py file, so this one is carried by name and the installed directory route finds it."
+
+[[data]]
 src = "docs/mcp-response-phase.md"
 wheel = "corpora/docs/mcp-response-phase.md"
 purpose = "A source document a directory reader checks recorded criteria against."
@@ -673,6 +678,18 @@ standards = []
 shapes = ["missing-binding", "tampering", "coverage-gap"]
 
 [[corpus]]
+id = "vectors-destination-narrowed-exchange"
+path = "corpora/vectors-destination-narrowed-exchange"
+wheel = true
+sdist = true
+title = "Destination-narrowed token exchange"
+summary = "A verifier must refuse an exchanged destination token unless the holder proved its key, the exchanger checked the reviewed list and kept the actor chain, and the rights narrowed with the destination."
+record_class = "chain"
+domains = ["identity", "delegation"]
+standards = ["rfc8785"]
+shapes = ["broken-chain", "missing-binding", "replay"]
+
+[[corpus]]
 id = "vectors-dispatch-fence"
 path = "corpora/vectors-dispatch-fence"
 wheel = true
@@ -781,6 +798,18 @@ standards = []
 shapes = ["uncertainty", "replay", "self-report"]
 
 [[corpus]]
+id = "vectors-gateway-revocation-replay"
+path = "corpora/vectors-gateway-revocation-replay"
+wheel = true
+sdist = true
+title = "Gateway revocation replay"
+summary = "A verifier must replay a gateway journal's revocation records against its decisions and outcomes from the journal and the signed list chain alone, refusing a forward or relay of anything a list the gateway had already taken up revokes."
+record_class = "record"
+domains = ["authority", "effects", "provenance"]
+standards = []
+shapes = ["broken-chain", "coverage-gap", "self-report"]
+
+[[corpus]]
 id = "vectors-grade-floor"
 path = "corpora/vectors-grade-floor"
 wheel = true
@@ -805,6 +834,18 @@ standards = []
 shapes = ["tampering", "wrong-grade", "missing-binding"]
 
 [[corpus]]
+id = "vectors-holder-bound-credential"
+path = "corpora/vectors-holder-bound-credential"
+wheel = true
+sdist = true
+title = "Holder-bound credentials"
+summary = "A verifier must accept a request only when a fresh proof signed by the credential's own confirmed key covers that request, and refuse a proof that chose its key, downgrades its algorithm or is stale, replayed or aimed elsewhere."
+record_class = "record"
+domains = ["identity", "authority"]
+standards = []
+shapes = ["forged-signature", "replay", "missing-binding"]
+
+[[corpus]]
 id = "vectors-htx-cases"
 path = "corpora/vectors-htx-cases"
 wheel = true
@@ -815,6 +856,18 @@ record_class = "record"
 domains = ["approval", "authority"]
 standards = []
 shapes = ["missing-binding", "scope-overreach"]
+
+[[corpus]]
+id = "vectors-identity-assurance"
+path = "corpora/vectors-identity-assurance"
+wheel = true
+sdist = true
+title = "Identity assurance levels"
+summary = "A verifier must grade an agent identity at the highest level whose test and every lower test pass, never outvote a refusal, and refuse a finding set it cannot read."
+record_class = "record"
+domains = ["identity", "authority"]
+standards = []
+shapes = ["self-report", "missing-binding", "malformed-input"]
 
 [[corpus]]
 id = "vectors-identity-binding"
@@ -935,6 +988,18 @@ record_class = "policy"
 domains = ["agent-protocols", "effects"]
 standards = ["mcp"]
 shapes = ["coverage-gap", "ordering"]
+
+[[corpus]]
+id = "vectors-model-preservation"
+path = "corpora/vectors-model-preservation"
+wheel = true
+sdist = true
+title = "Model preservation records"
+summary = "A verifier must check a held model copy file by file against a reference record signed before the model went, and accept a swap record only from the swapper with the required test set, keeping a failed swap on record."
+record_class = "record"
+domains = ["model-governance", "provenance"]
+standards = ["in-toto"]
+shapes = ["tampering", "forged-signature", "coverage-gap"]
 
 [[corpus]]
 id = "vectors-monitor-coverage"
@@ -1283,6 +1348,18 @@ record_class = "execution-evidence"
 domains = ["grading", "completion"]
 standards = []
 shapes = ["tampering", "coverage-gap"]
+
+[[corpus]]
+id = "vectors-tool-descriptor-digest"
+path = "corpora/vectors-tool-descriptor-digest"
+wheel = true
+sdist = true
+title = "Tool descriptor digest"
+summary = "A pin and an observation of a tool descriptor are compared only when both carry a profile and the profiles are equal; profiles that differ or are missing are a gap, a stated digest the descriptor does not give is refused."
+record_class = "record"
+domains = ["provenance", "approval"]
+standards = ["owasp"]
+shapes = ["missing-binding", "self-report"]
 
 [[corpus]]
 id = "vectors-trace-anchor"

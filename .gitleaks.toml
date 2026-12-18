@@ -108,6 +108,25 @@ regexTarget = "line"
 regexes = ['''signing_key: Ed25519PrivateKey\b''']
 
 [[allowlists]]
+description = "Signed offers and receipts recorded from a public x402 gateway (aimarket receipt reader fixtures)"
+# Each file under fixtures/real is a recorded 402 challenge, receipt or settlement. The signed
+# tokens are compact JWS whose payloads hold public terms only (amount, asset, network, payTo,
+# resourceUrl, payer address, validUntil) and are signed by the service's did:key, whose public
+# key the token names. They grant nothing. Scoped to the jwt rule and these fixture files only.
+targetRules = ["jwt"]
+paths = ['''^interop/aimarket-receipt/fixtures/real/[a-z0-9-]+\.json\z''']
+
+[[allowlists]]
+description = "Type annotation in the aimarket test helpers, not a value"
+# tests/world.py takes an Ed25519PrivateKey parameter; the generic rule reads the
+# "key: Ed25519PrivateKey" annotation as a key assignment. Only this file, only that annotation.
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^interop/aimarket-receipt/tests/world\.py\z''']
+regexTarget = "line"
+regexes = ['''\bkey: Ed25519PrivateKey\b''']
+
+[[allowlists]]
 description = "A public signed JWT fixture, by path"
 paths = [
   '''^interop/agentid-offline/fixtures/positive\.raw\.json$''',
@@ -378,6 +397,18 @@ condition = "AND"
 paths = ['''^(corpora/)?vectors-actor-marker-survival/TRUST\.json$''']
 regexTarget = "match"
 regexes = ['''key"\s*:\s*"(6u-4h_FKsEp4zItPdJFa_DrmaHVAiVt4frww42pfudo|ojuNdiZ-Y96TCP8fLPW86JL89c2LQIFtm_bZoaJ1BJQ|eYH24yhsIF5f8QY2d_So64YHeJAx6grKd2TYcL9SLpQ|XIot846rHq3eno56PetnXmHJ3bsYDHeIPoNlkoFDFvg|mbrVmGamyI0XZ8R3fGQ8LYe5s5NwXhncyipcsliO21g|A1FDEw7pxa9CGhe1FAxhV9WrJliSRNgUl0SgL2_U3Ko|ywcgKBs8VG84u-mviUvpzfop7iadzd42m8A6ermMk1Y|Pu8FJnMUFaC6MDLFlZEgBsWHUPcyVcriltHq7UZTxuM)"''']
+
+[[allowlists]]
+description = "Base64url Ed25519 public keys in the destination-narrowed-exchange trust bundle"
+# TRUST.json gives the verifier each writer's public key under writers.<name>.key.
+# Each signing seed is the SHA-256 of "destination-narrowed-exchange/v1 test key " plus
+# the writer's name (gen_vectors.py, key()), so the keys are public by construction.
+# The values are pinned: AND, only that one file, and only these exact members.
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^(corpora/)?vectors-destination-narrowed-exchange/TRUST\.json$''']
+regexTarget = "match"
+regexes = ['''key"\s*:\s*"(dt7PnsITVQWg8N1yeH5TmBexm7GNGIR1cxYSV6eA7tg|KZFQQt5gY2CNzblT5ye2HOCXtTNH8O1Wu6_RU0vk5iA|aognfLV7gMg8564GpQNI5NC7A7hsVubCRT8wlOrjpT8|1DG6wvxX2F6lVTlSfSmSkcsHVf-8bWJlyz3kwunaYks|p04LZQTVRW8_jW0q6OqH1ayrYvfjNYrgZ4MNTiJKwoU|1op793z4A8OuTIBPLg5sAdMMukktvlg8Hltfeaor08E|7QALoDWb0PxMa5BBKXc1leOHnfkkmUHIPmaj9Tzs1sE)"''']
 
 [[allowlists]]
 description = "Published demo provenance keys in the ocsf-audit sample output"

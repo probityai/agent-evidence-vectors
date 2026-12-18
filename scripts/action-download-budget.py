@@ -32,7 +32,11 @@ DESCRIPTION = "Fail when the archive an Action user downloads grows past its bud
 # physical completion, agent request proof, CBOR receipt chain, OCSF decision, key
 # revocation list and the rest) plus their readers, to 17,103,444 bytes. The growth is case
 # bytes an adopter's run judges, so it is kept.
-BUDGET_BYTES = 19_000_000
+# Raised from 19 MB to 21 MB for the December batch (2026-12-13): origin/main at 170ca4daf
+# archives to 18,575,954 bytes and the batch, which merges the waiting corpus and reader pull
+# requests, to 19,281,802 bytes. The growth is case bytes an adopter's run judges, so it
+# is kept.
+BUDGET_BYTES = 21_000_000
 
 
 def archive_size(ref: str) -> int:

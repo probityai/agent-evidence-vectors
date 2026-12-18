@@ -180,6 +180,7 @@ only-include = [
     "corpora/vectors-delegation-lifecycle",
     "corpora/vectors-delegator-right",
     "corpora/vectors-dependency-selection",
+    "corpora/vectors-destination-narrowed-exchange",
     "corpora/vectors-dispatch-fence",
     "corpora/vectors-dns-aid-rrset-v01",
     "corpora/vectors-dns-aid-sig-v01",
@@ -189,9 +190,12 @@ only-include = [
     "corpora/vectors-empty-interval-statement",
     "corpora/vectors-evidence-state",
     "corpora/vectors-execution-billing-finality",
+    "corpora/vectors-gateway-revocation-replay",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
+    "corpora/vectors-holder-bound-credential",
     "corpora/vectors-htx-cases",
+    "corpora/vectors-identity-assurance",
     "corpora/vectors-identity-binding",
     "corpora/vectors-ietf-agent-record-drafts",
     "corpora/vectors-incident-evidence-cell",
@@ -202,6 +206,7 @@ only-include = [
     "corpora/vectors-mcp-owasp",
     "corpora/vectors-mcp-record-contract",
     "corpora/vectors-mcp-response-phase",
+    "corpora/vectors-model-preservation",
     "corpora/vectors-monitor-coverage",
     "corpora/vectors-oasf-record",
     "corpora/vectors-observed-effect",
@@ -231,6 +236,7 @@ only-include = [
     "corpora/vectors-status-receipt-binding",
     "corpora/vectors-telemetry-evidence",
     "corpora/vectors-test-tampering",
+    "corpora/vectors-tool-descriptor-digest",
     "corpora/vectors-trace-anchor",
     "corpora/vectors-uncertain-effect",
     "corpora/vectors-w3c-intake",
@@ -289,6 +295,7 @@ exclude = [
     "corpora/vectors-delegation-lifecycle/**/*.py",
     "corpora/vectors-delegator-right/**/*.py",
     "corpora/vectors-dependency-selection/**/*.py",
+    "corpora/vectors-destination-narrowed-exchange/**/*.py",
     "corpora/vectors-dispatch-fence/**/*.py",
     "corpora/vectors-dns-aid-rrset-v01/**/*.py",
     "corpora/vectors-dns-aid-sig-v01/**/*.py",
@@ -298,9 +305,12 @@ exclude = [
     "corpora/vectors-empty-interval-statement/**/*.py",
     "corpora/vectors-evidence-state/**/*.py",
     "corpora/vectors-execution-billing-finality/**/*.py",
+    "corpora/vectors-gateway-revocation-replay/**/*.py",
     "corpora/vectors-grade-floor/**/*.py",
     "corpora/vectors-grader-isolation/**/*.py",
+    "corpora/vectors-holder-bound-credential/**/*.py",
     "corpora/vectors-htx-cases/**/*.py",
+    "corpora/vectors-identity-assurance/**/*.py",
     "corpora/vectors-identity-binding/**/*.py",
     "corpora/vectors-ietf-agent-record-drafts/**/*.py",
     "corpora/vectors-incident-evidence-cell/**/*.py",
@@ -311,6 +321,7 @@ exclude = [
     "corpora/vectors-mcp-owasp/**/*.py",
     "corpora/vectors-mcp-record-contract/**/*.py",
     "corpora/vectors-mcp-response-phase/**/*.py",
+    "corpora/vectors-model-preservation/**/*.py",
     "corpora/vectors-monitor-coverage/**/*.py",
     "corpora/vectors-oasf-record/**/*.py",
     "corpora/vectors-observed-effect/**/*.py",
@@ -340,6 +351,7 @@ exclude = [
     "corpora/vectors-status-receipt-binding/**/*.py",
     "corpora/vectors-telemetry-evidence/**/*.py",
     "corpora/vectors-test-tampering/**/*.py",
+    "corpora/vectors-tool-descriptor-digest/**/*.py",
     "corpora/vectors-trace-anchor/**/*.py",
     "corpora/vectors-uncertain-effect/**/*.py",
     "corpora/vectors-w3c-intake/**/*.py",
@@ -397,6 +409,7 @@ exclude = [
 "corpora/vectors-delegation-lifecycle" = "agent_evidence_vectors/corpora/vectors-delegation-lifecycle"
 "corpora/vectors-delegator-right" = "agent_evidence_vectors/corpora/vectors-delegator-right"
 "corpora/vectors-dependency-selection" = "agent_evidence_vectors/corpora/vectors-dependency-selection"
+"corpora/vectors-destination-narrowed-exchange" = "agent_evidence_vectors/corpora/vectors-destination-narrowed-exchange"
 "corpora/vectors-dispatch-fence" = "agent_evidence_vectors/corpora/vectors-dispatch-fence"
 "corpora/vectors-dns-aid-rrset-v01" = "agent_evidence_vectors/corpora/vectors-dns-aid-rrset-v01"
 "corpora/vectors-dns-aid-sig-v01" = "agent_evidence_vectors/corpora/vectors-dns-aid-sig-v01"
@@ -406,9 +419,12 @@ exclude = [
 "corpora/vectors-empty-interval-statement" = "agent_evidence_vectors/corpora/vectors-empty-interval-statement"
 "corpora/vectors-evidence-state" = "agent_evidence_vectors/corpora/vectors-evidence-state"
 "corpora/vectors-execution-billing-finality" = "agent_evidence_vectors/corpora/vectors-execution-billing-finality"
+"corpora/vectors-gateway-revocation-replay" = "agent_evidence_vectors/corpora/vectors-gateway-revocation-replay"
 "corpora/vectors-grade-floor" = "agent_evidence_vectors/corpora/vectors-grade-floor"
 "corpora/vectors-grader-isolation" = "agent_evidence_vectors/corpora/vectors-grader-isolation"
+"corpora/vectors-holder-bound-credential" = "agent_evidence_vectors/corpora/vectors-holder-bound-credential"
 "corpora/vectors-htx-cases" = "agent_evidence_vectors/corpora/vectors-htx-cases"
+"corpora/vectors-identity-assurance" = "agent_evidence_vectors/corpora/vectors-identity-assurance"
 "corpora/vectors-identity-binding" = "agent_evidence_vectors/corpora/vectors-identity-binding"
 "corpora/vectors-ietf-agent-record-drafts" = "agent_evidence_vectors/corpora/vectors-ietf-agent-record-drafts"
 "corpora/vectors-incident-evidence-cell" = "agent_evidence_vectors/corpora/vectors-incident-evidence-cell"
@@ -419,6 +435,7 @@ exclude = [
 "corpora/vectors-mcp-owasp" = "agent_evidence_vectors/corpora/vectors-mcp-owasp"
 "corpora/vectors-mcp-record-contract" = "agent_evidence_vectors/corpora/vectors-mcp-record-contract"
 "corpora/vectors-mcp-response-phase" = "agent_evidence_vectors/corpora/vectors-mcp-response-phase"
+"corpora/vectors-model-preservation" = "agent_evidence_vectors/corpora/vectors-model-preservation"
 "corpora/vectors-monitor-coverage" = "agent_evidence_vectors/corpora/vectors-monitor-coverage"
 "corpora/vectors-oasf-record" = "agent_evidence_vectors/corpora/vectors-oasf-record"
 "corpora/vectors-observed-effect" = "agent_evidence_vectors/corpora/vectors-observed-effect"
@@ -448,6 +465,7 @@ exclude = [
 "corpora/vectors-status-receipt-binding" = "agent_evidence_vectors/corpora/vectors-status-receipt-binding"
 "corpora/vectors-telemetry-evidence" = "agent_evidence_vectors/corpora/vectors-telemetry-evidence"
 "corpora/vectors-test-tampering" = "agent_evidence_vectors/corpora/vectors-test-tampering"
+"corpora/vectors-tool-descriptor-digest" = "agent_evidence_vectors/corpora/vectors-tool-descriptor-digest"
 "corpora/vectors-trace-anchor" = "agent_evidence_vectors/corpora/vectors-trace-anchor"
 "corpora/vectors-uncertain-effect" = "agent_evidence_vectors/corpora/vectors-uncertain-effect"
 "corpora/vectors-w3c-intake" = "agent_evidence_vectors/corpora/vectors-w3c-intake"
@@ -475,6 +493,10 @@ exclude = [
 "docs/proposals/ai-generation-v01-findings.md" = "agent_evidence_vectors/corpora/docs/proposals/ai-generation-v01-findings.md"
 # A source document a directory reader checks recorded criteria against.
 "docs/INTEROP-EVIDENCE.md" = "agent_evidence_vectors/corpora/docs/INTEROP-EVIDENCE.md"
+# A fixture the model-preservation manifest pins by digest: the held copy of the
+# reference-copy-extra-file case carries a Python loader file. The wheel leaves out every
+# corpus .py file, so this one is carried by name and the installed directory route finds it.
+"corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py" = "agent_evidence_vectors/corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py"
 # A source document a directory reader checks recorded criteria against.
 "docs/mcp-response-phase.md" = "agent_evidence_vectors/corpora/docs/mcp-response-phase.md"
 # The RFC 8785 byte cases an SDK's CI reads after `pip install
@@ -522,6 +544,7 @@ only-include = [
     "spec/self-reported-record/v1.md",
     "docs/proposals/ai-generation-v01-findings.md",
     "docs/INTEROP-EVIDENCE.md",
+    "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
     "docs/mcp-response-phase.md",
     "corpora/jcs-byte-vectors/cases.json",
     "corpora/jcs-byte-vectors/README.md",
@@ -580,6 +603,7 @@ only-include = [
     "corpora/vectors-delegation-lifecycle",
     "corpora/vectors-delegator-right",
     "corpora/vectors-dependency-selection",
+    "corpora/vectors-destination-narrowed-exchange",
     "corpora/vectors-dispatch-fence",
     "corpora/vectors-dns-aid-rrset-v01",
     "corpora/vectors-dns-aid-sig-v01",
@@ -589,9 +613,12 @@ only-include = [
     "corpora/vectors-empty-interval-statement",
     "corpora/vectors-evidence-state",
     "corpora/vectors-execution-billing-finality",
+    "corpora/vectors-gateway-revocation-replay",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
+    "corpora/vectors-holder-bound-credential",
     "corpora/vectors-htx-cases",
+    "corpora/vectors-identity-assurance",
     "corpora/vectors-identity-binding",
     "corpora/vectors-ietf-agent-record-drafts",
     "corpora/vectors-incident-evidence-cell",
@@ -602,6 +629,7 @@ only-include = [
     "corpora/vectors-mcp-owasp",
     "corpora/vectors-mcp-record-contract",
     "corpora/vectors-mcp-response-phase",
+    "corpora/vectors-model-preservation",
     "corpora/vectors-monitor-coverage",
     "corpora/vectors-oasf-record",
     "corpora/vectors-observed-effect",
@@ -631,6 +659,7 @@ only-include = [
     "corpora/vectors-status-receipt-binding",
     "corpora/vectors-telemetry-evidence",
     "corpora/vectors-test-tampering",
+    "corpora/vectors-tool-descriptor-digest",
     "corpora/vectors-trace-anchor",
     "corpora/vectors-uncertain-effect",
     "corpora/vectors-w3c-intake",
@@ -754,6 +783,13 @@ pythonVersion = "3.13"
 # own directory. The self-reported-record corpus therefore gets its own
 # execution root, so its `from canonical import jcs` resolves to the module
 # beside it -- the one Python itself imports when the script runs.
+# The appendix tests import `matrix`, which is both a directory beside them and
+# the module matrix.py inside it. At run time the test puts that directory first
+# on sys.path, so the module wins; without this the checker picks the directory.
+[[tool.pyright.executionEnvironments]]
+root = "interop/w3c-v01-appendix/tests"
+extraPaths = ["interop/w3c-v01-appendix", "interop/w3c-v01-appendix/matrix"]
+
 [[tool.pyright.executionEnvironments]]
 root = "vectors-poc-evidence"
 extraPaths = ["vectors-poc-evidence/package", "vectors-poc-evidence/build/spec-93d0e28/impl", "vectors-poc-evidence/build/spec-93d0e28/schema"]
@@ -819,6 +855,12 @@ root = "interop/nist-ai-300-1"
 root = "interop/agentavow-signed-map-v1"
 extraPaths = ["packaging", "interop/agentavow-live-mcp", "interop/agentavow-signed-map-v1"]
 
+# Scope the offer-receipt reader's own modules (reader, world) to its tree, so its short module
+# names do not shadow the generic ones of other readers on the global paths.
+[[tool.pyright.executionEnvironments]]
+root = "interop/aimarket-receipt"
+extraPaths = ["packaging", "interop/aimarket-receipt", "interop/aimarket-receipt/tests"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"
@@ -829,6 +871,9 @@ extend-exclude = [
   # spend ledger the execution-billing-finality mutants are spliced into. An
   # edit would break the pin, so it is not ours to lint.
   "corpora/vectors-execution-billing-finality/tests/p04/exposure_ledger.py",
+  # Fixture bytes pinned by the model-preservation manifest: a reference copy that
+  # carries an extra file. Reformatting it would change its digest.
+  "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
   "scripts/workspace.py",
   "scripts/build_predicate_pages.py",
   "scripts/build_vocabulary_pages.py",

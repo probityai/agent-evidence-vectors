@@ -1,0 +1,5 @@
+suite: identity-assurance-levels/v1
+members: 44
+  accept: 27
+  reject: 17
+verdict: every member behaves as MANIFEST.json declares

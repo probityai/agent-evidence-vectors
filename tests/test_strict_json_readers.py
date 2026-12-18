@@ -54,6 +54,7 @@ CASE_READERS = (
     "evidencestate",
     "gradefloor",
     "identitybinding",
+    "modelpreservation",
     "monitorcoverage",
     "openweight",
     "paymentmandate",
@@ -91,6 +92,11 @@ CASE_READERS = (
     "telemetryevidence",
     "x402identityusecases",
     "x402join",
+    "gatewayreplay",
+    "assurancelevels",
+    "descriptordigest",
+    "destexchange",
+    "holderbound",
 )
 ACCEPTING = {"accepted", "allow", "verified", "supported", "anchored", "conformant", "exempt"}
 HOSTILE = ("repeated-member", "non-finite-member", "first-number-nan")
@@ -241,6 +247,11 @@ OWN_PROFILE = {
     # it; with duplicate_member skipped, the catalog is read keep-the-last. The strict path
     # ahead of each (strict_loads) refuses both spellings.
     ("packaging/agent_evidence_vectors/catalogtrust.py", "_lenient_jws"),
+    # The descriptor digest reader names a record whose strings are not I-JSON:
+    # strictjson.check_record refused it for that reason before any repeated-member
+    # rule, and judge() needs its members to say which string it was, which the
+    # strict parser would refuse outright.
+    ("packaging/agent_evidence_vectors/descriptordigest.py", "parse_record"),
     ("packaging/agent_evidence_vectors/catalogtrust.py", "load"),
     # The lenient parse runs only when the corpus mutation check switches the strict-JSON
     # rule off, to prove a repeated-member payload is refused by that rule and no other.

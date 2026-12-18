@@ -15,8 +15,9 @@
 # refused by name (exit 2) because its suite has no reader here. A third state
 # -- a verdict printed by a rail that does not implement the suite -- fails.
 # The refused suites also run through the Go directory reader against the
-# installed wheel data. SCITT-COSE explicitly needs a CBOR reader, and delegation-chain
-# has only its Python reference reader, so the Go directory route refuses it by name.
+# installed wheel data. SCITT-COSE explicitly needs a CBOR reader, and delegation-chain and
+# gateway-revocation-replay have only their Python reference readers, so the Go directory
+# route refuses them by name.
 set -euo pipefail
 if [ "$#" -ne 2 ]; then
   echo "usage: $0 <wheel> <aee-verify binary>" >&2
@@ -43,6 +44,9 @@ while read -r corpus; do
        grep -q 'no reader here carries a CBOR decoder' "directory-$corpus.txt"; then
       echo "$corpus: explicitly requires a CBOR reader"
     elif [ "$corpus" = vectors-delegation-chain ] && [ "$directory_rc" = 2 ] && \
+       grep -q 'its only reader is the Python reference reader' "directory-$corpus.txt"; then
+      echo "$corpus: judged by its Python reference reader, refused by name here"
+    elif [ "$corpus" = vectors-gateway-revocation-replay ] && [ "$directory_rc" = 2 ] && \
        grep -q 'its only reader is the Python reference reader' "directory-$corpus.txt"; then
       echo "$corpus: judged by its Python reference reader, refused by name here"
     elif [ "$corpus" = vectors-agent-registration-classification ] && [ "$directory_rc" = 2 ] && \
@@ -96,7 +100,15 @@ fi
 python3 - "$wheel" <<'PY'
 import sys, zipfile
 names = zipfile.ZipFile(sys.argv[1]).namelist()
-stray = [n for n in names if n.startswith("agent_evidence_vectors/corpora/") and n.endswith(".py")]
+# One .py file is corpus data, not a script: the model-preservation manifest pins the
+# reference copy's loader by digest, and pyproject.toml carries it by name.
+fixtures = {
+    "agent_evidence_vectors/corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
+}
+stray = [
+    n for n in names
+    if n.startswith("agent_evidence_vectors/corpora/") and n.endswith(".py") and n not in fixtures
+]
 if stray:
     sys.exit("the wheel ships corpus-directory scripts: " + ", ".join(stray))
 print("the wheel carries corpus data and the packaged readers only")

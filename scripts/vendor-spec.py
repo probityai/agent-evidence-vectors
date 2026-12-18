@@ -499,7 +499,7 @@ def snap(n: int, lines: list[str], *, forward: bool) -> int:
 
 
 def remap_token(token: str, mapping: dict[int, int], lines: list[str]) -> str:
-    """Rewrite one citation token (`115`, `115-118`, `67-70,627`) onto the new
+    """Rewrite one citation token (`115`, `115-118`, `67-70,629`) onto the new
     line numbers, preserving the token's own comma spacing."""
     total = len(lines)
     parts: list[str] = []

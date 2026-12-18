@@ -536,6 +536,51 @@ reaches the one R3 edits. This row records his run as he posted it; it adds no
 figure to any row above and says nothing about whether a second reading of the
 specification agrees.
 
+### vendrell46, `vendrell46/near-spend-guard`, the approval binding corpus, projected onto an on-chain guard
+
+| | |
+| --- | --- |
+| Reporter | `vendrell46` |
+| Implementation | [`vendrell46/near-spend-guard`](https://github.com/vendrell46/near-spend-guard) at `9178176`, `contracts/guard/src/lib.rs`, `approve`, near-sdk 5.30.0, Rust 1.97.0, run in near-sdk's unit-test VM on macOS; the projection harness `aev_projection.rs` drives the real `approve` once per case that maps |
+| Posted at | [#870](https://github.com/probityai/agent-evidence-vectors/issues/870), with four attached files: `aev_projection.rs` (6654 bytes, SHA-256 `516b5833dfa11ff750d14d6521801279bf1f2ffb03b023c0e9b737fc1924fa00`), `run-tests.sh` (2800, `8911e6adf49dd94858073e04fdc2a0958a863c741f4a8b0434e2511b331bfa26`), `order_check.py` (1466, `3287f9c6bb5a8447df1a71f6ed60e9c18e3b9ed7842cef24bb0e9858c671c798`), `rerun-9dec-aev9762a9f.txt` (19418, `630fd51667b3ef5858dff8774d387b3c4ab3176935f421a2d972d6edb0391fee`) |
+| Corpus | `approval-binding/v1`, `corpora/vectors-approval-binding` at `9762a9fca`, `corpusDigest` `f437f61e0ded596bcf50cfcc9be88044b47a50db1f1d271dfbc92be223c5d593`, 10 allow and 37 deny. This corpus carries no `suiteRevision`; the digest names the corpus |
+| Result | 12 of 47 cases projected (3 allow, 9 deny), 14 checks, every decision agrees with `MANIFEST.json`; 35 cases not exercised, each changing a field the guard has no counterpart for |
+| Label, by its author | **directed** ("Mode A, directed") |
+
+In his words, the figure:
+
+> 12 of 47 cases projected (3 allow, 9 deny), 14 checks. Every decision agrees.
+
+and its limits:
+
+> a unit-test VM, not a deployed contract.
+
+> The projection is mine: a different mapping of `tool` or `principal` could
+> change which cases apply.
+
+Both quotations are transcribed with the posting's markdown emphasis removed. The guard's repository takes no commits for now, so the harness, both scripts and the log are attached to the issue rather than committed; the hashes above are the attachments as posted. The figure was not reproduced here before this row was written.
+
+### avp9-nexus, `avp9-nexus/aee-verifier-avp9`, suiteRevision 32 of the AEE corpus, head 3304a6f
+
+| | |
+| --- | --- |
+| Reporter | `avp9-nexus` |
+| Implementation | `avp9-nexus/aee-verifier-avp9`, the build 2849417 (`aee-verify.mjs` SHA-256 `3950c6f494fa97674e8596d1b4b5c3725b1437a5859a422a1386ce03a9a2dd97`) repaired in fab419b and then 3304a6f (`aee-verify.mjs` SHA-256 `3e61d81d4de5d3dc5639a26a6e0665d43dc5e1a0ffb34c8216410a687f51384c`), each run behind the verdict wrapper `adapt_verdict.mjs`, which renames the one verdict word; as posted, each build scores 0/288 on that word alone |
+| Posted at | [#850](https://github.com/probityai/agent-evidence-vectors/issues/850), record [runs/2026-12-06-v0.40.0](https://github.com/avp9-nexus/aee-verifier-avp9/tree/4bf292831a5d05d5ce5b4d65a8fd868515ec0e51/runs/2026-12-06-v0.40.0) |
+| Corpus | `vectors/` at release 0.40.0 (commit `67bf0158`), 288 members |
+| suiteRevision | 32 |
+| Result | at 2849417: 283/288 conform; accepts 63/63, rejects 220/223, indeterminate 0/2. At head 3304a6f: 286/288 conform; accepts 63/63, rejects 223/223, indeterminate 0/2 |
+| Reason parity | 63/288 pass with reason parity counted, at both builds, since the build's codes are its own names |
+| Label, by its author | at 2849417, **part blind, part directed**; at head 3304a6f, **directed** |
+
+In his words, the head run:
+
+> The head, 3304a6f, run the same way, gives 286/288 conform: it rejects the
+> three vectors listed above and answers the indeterminate pair as this build
+> does. That run is directed, and its report is in the same record.
+
+The indeterminate pair, v78efec12284a51d6 and v7cd4ebe08eb1605a of the family signature-count-vs-payload-decode, is answered invalid by both builds with one code, `RECORD_ENVELOPE_MALFORMED`, under a reading he names whole-envelope, which none of the family's declared readings is. They are the two members outside the 286 that conform at head. The head figures are from the README of his record (the table row for 3304a6f behind the adapter). The figure was not reproduced here before this row was written.
+
 ## The ledger this file is not
 
 [`docs/INDEPENDENT-RUNS.json`](docs/INDEPENDENT-RUNS.json) is the gated record
