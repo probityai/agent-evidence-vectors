@@ -8,7 +8,7 @@ Registry test keyid: `7f6c8321f0eeae36edef6b77c72ab0a49b7700cbaecf5a1ffa3c5ed6d5
 
 Relying party test keyid: `d1fd80151b3f6cb5d08587bfa3e1a345bcb37958330760ea9d8592b81ec1b71a`
 
-Corpus digest: `9ca18b93dfa3b02d331c6831b994bf0b176bc87d587754c7f7a3716d6ed6ad0f`
+Corpus digest: `a80e549192bf9419ce58a8558fe850af869fc1e72a3ed865193bf5857d0783f0`
 
 ## Revocation across a delegation tree
 
@@ -83,3 +83,15 @@ Corpus digest: `9ca18b93dfa3b02d331c6831b994bf0b176bc87d587754c7f7a3716d6ed6ad0f
 | `subagent-succession-history-only` | accept | `authority_valid_with_history` | agent-v1 revoked sub-agent-v1's grant and confirmed the revocation over sub-agent-v1's dispute; agent-v1 is retired at redeployment, the registry records the successions to agent-v2 and sub-agent-v2, and sub-agent-v2 presents new grants. | Proposed: a sub-agent redeployed under the successor follows its predecessor through the registry's succession record as history only, so the predecessor sub-agent's adverse records resolve from it. |
 | `subagent-succession-grant-not-carried` | reject | `presenter_not_delegate` | After the same successions, sub-agent-v2 presents the grants made to agent-v1 and sub-agent-v1. | Proposed: a succession record carries no grant, so the successor sub-agent cannot present the grants made to its predecessor. |
 | `subagent-respawn-unrecorded` | reject | `succession_unrecorded` | The same redeployment, and the registry records no succession from sub-agent-v1 to sub-agent-v2; sub-agent-v2 presents new grants. | Proposed: a sub-agent that ended with its parent is a retired agent for the succession rule, so a matching sub-agent registered later with no succession record joining them is refused. |
+| `subagent-parent-deprovisioned` | reject | `parent_inactive` | The registry revokes agent-v1's identifier at 12:00, after a distrust signal, and sub-agent-v1 presents the same unrevoked grants at 13:00. | Proposed: when the registry revokes a parent agent's identifier at deprovisioning, the sub-agents it registered under that parent end with it, so a presenter whose parent was revoked at or before the observation is refused, though none of its own grants was revoked. |
+| `subagent-presented-before-deprovisioning` | accept | `authority_valid` | The same revocation of agent-v1's identifier, and the relying party observed sub-agent-v1's presentation at 11:00, before it took effect. | A sub-agent holds its grants until the registry revokes its parent's identifier, and the revocation binds from its revoked_at, never from before. |
+| `subagent-deprovisioned-at-observed-instant` | reject | `parent_inactive` | The same revocation of agent-v1's identifier, and the relying party observed sub-agent-v1's presentation at 12:00, the instant it took effect. | Proposed: an identifier revocation binds at its revoked_at instant, so a presentation observed at that instant is refused, as it is for a retirement. |
+| `subagent-grandchild-of-deprovisioned` | reject | `parent_inactive` | The registry revokes agent-v1's identifier, and a sub-agent of sub-agent-v1 presents its chain at 13:00. | Proposed: the end of a parent reaches every sub-agent below it, through each level, so a sub-agent of a sub-agent is refused when the top parent was revoked. |
+
+## Reassignment of a retired identifier
+
+| id | outcome | reason | situation | rule |
+| --- | --- | --- | --- | --- |
+| `reassign-old-record-resolves` | accept | `authority_valid` | agent-v1 presents its grant at 11:00; the registry retires agent-v1 at 12:00 and registers the same identifier to a new key at 12:30, and the relying party judges the presentation after that. | A presentation the relying party observed while the registry had the identifier active is judged under the key its holder then held, so a later registration of the same identifier to a new key does not change it. |
+| `reassign-new-holder-presents` | reject | `presenter_inactive` | After the same reassignment, the new holder of agent-v1 presents agent-v1's grant at 13:00. | Proposed: a retirement ends the identifier, and registering it again to a new key does not reactivate it, so the new holder presents nothing under the grants made to the old holder. |
+| `reassign-new-holder-at-retirement-instant` | reject | `presenter_inactive` | The registry retires agent-v1 and registers the identifier to a new key at 12:00, and the new holder presents agent-v1's grant at 12:00. | Proposed: a retirement binds at its retired_at instant, so a new holder registered at that instant is refused as the old holder is. |

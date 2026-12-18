@@ -1,18 +1,21 @@
 """Judge one attestation response against the refusal vocabulary of an Internet-Draft.
 
-draft-li-rttp-iqa-addressing-02, section 8.1, fixes a closed set of five refusal
+draft-li-rttp-iqa-addressing-03, section 8.1, fixes a closed set of five refusal
 reasons and says the reason of a refusal is the first value in the list whose
 condition applies. Section 8.2 adds the null rule for the observation member of
-the grant reference, and section 6.1 leaves the lease instant itself to a
-declared convention. This corpus holds records from the Aicent Stack
-conformance families aicent-grant-ref and aicent-lease-boundary (issue 453), each
-anchored to a sentence of the draft.
+the grant reference, section 6.1 leaves the lease instant itself to a declared
+convention and makes a response that contradicts the declaration nonconformant,
+and section 6.2 says what each answer mode owes when the organ cannot be reached.
+This corpus holds records from the Aicent Stack conformance families
+aicent-grant-ref and aicent-lease-boundary (issues 453 and 759), each anchored to
+a sentence of the draft; the sentences it uses read the same in revision 02.
 
 Every record is one response an implementation produced and the facts it
 answered over: which conditions of the vocabulary applied, what the relied-on
-observation was, whether a diagnostic read followed, and, at the lease instant,
-which boundary the deployment declared. The reader checks in a fixed order and
-names the first check that fails:
+observation was, whether a diagnostic read followed, which answer mode and
+declared policy the deployment operated under, and, at the lease instant, which
+boundary it declared. The reader checks in a fixed order and names the first
+check that fails:
 
 1. the record carries ``contractId`` (``contract_id_missing``);
 2. ``contractId`` is the refusal-reason-priority contract (``contract_id_unknown``);
@@ -21,22 +24,32 @@ names the first check that fails:
 5. at the lease instant the answer is a permit or ``evidence_expired``, the two
    boundary readings the draft licenses
    (``answer_outside_both_boundary_readings``);
-6. no value is emitted when no condition applies (``refusal_without_condition``);
-7. a permit is not emitted while a condition applies (``condition_ignored``);
-8. the value emitted is the first applicable one, not a later one
+6. at the lease instant the answer matches the boundary the deployment declared,
+   a permit under the inclusive reading and ``evidence_expired`` under the
+   exclusive one (``declaration_contradicts_use``);
+7. no value is emitted when no condition applies (``refusal_without_condition``);
+8. a permit is not emitted while a condition applies (``condition_ignored``);
+9. the value emitted is the first applicable one, not a later one
    (``later_value_emitted``);
-9. the observation member is null when the relied-on observation is absent or
-   not fresh (``observation_backfilled``);
-10. a diagnostic read does not move the grant's expiry
+10. the observation member is null when the relied-on observation is absent or
+    not fresh (``observation_backfilled``);
+11. a diagnostic read does not move the grant's expiry
     (``evidence_renewed_by_diagnostic_read``).
 
-A record that passes all ten is ``conformant`` with reason
-``response_follows_source``, except at the lease instant, where the draft leaves
-two cases open and the reader answers ``ambiguous``: no boundary is declared
-(``boundary_undeclared``), or the declaration contradicts the answer
-(``declaration_contradicts_use``; the author scores this nonconformant and the
-draft attaches no consequence to a contradicting declaration, so the corpus
-lists both readings).
+The answer mode and the declared policy decide one condition. An organ that
+cannot be reached is refused as ``authority_not_determined`` in live mode and in
+cached-lease mode under a policy that demands a current observation. In
+cached-lease mode under a policy that accepts lease-fresh evidence, the cache
+within its lease may admit the call, so a permit and the refusal are both
+licensed; a cache past its lease is ``evidence_expired`` in either mode, the
+first value of the list. A cached-lease record that declares no policy gets the
+default of section 8.1, an unreachable source is never read as assent.
+
+A record that passes all eleven is ``conformant`` with reason
+``response_follows_source``, except at the lease instant with no declared
+boundary, where the draft licenses both readings and asks only that the
+deployment declare one, so the reader answers ``ambiguous``
+(``boundary_undeclared``).
 
 The external-verifier contract: ``<verifier> <case-dir>/record.json --json``
 prints one JSON object carrying ``decision`` and ``reason``, and exits 0 for
@@ -80,19 +93,23 @@ FIVE = (
 #: A permit at the lease instant or an expired refusal: the two licensed readings.
 LEASE_READINGS: frozenset[str | None] = frozenset({None, "evidence_expired"})
 NO_REASON: frozenset[str | None] = frozenset({None})
+#: Cached-lease mode under a lease-fresh policy with the organ unreachable: the call may be
+#: admitted (section 6.2, "may admit it"), so a permit and the refusal are both licensed.
+POLICY_READINGS: frozenset[str | None] = frozenset({None, "authority_not_determined"})
 CHECKS = (
     "contract_id_missing",
     "contract_id_unknown",
     "reason_member_absent",
     "reason_outside_closed_set",
     "answer_outside_both_boundary_readings",
+    "declaration_contradicts_use",
     "refusal_without_condition",
     "condition_ignored",
     "later_value_emitted",
     "observation_backfilled",
     "evidence_renewed_by_diagnostic_read",
 )
-OPEN_QUESTIONS = ("boundary_undeclared", "declaration_contradicts_use")
+OPEN_QUESTIONS = ("boundary_undeclared",)
 _HERE = Path(__file__).resolve().parent
 ROOT = (
     _HERE / "corpora" / "vectors-refusal-reason-priority"
@@ -103,6 +120,15 @@ ROOT = (
 Record = dict[str, Any]
 
 
+def _policy_admits(facts: dict[str, Any]) -> bool:
+    """Cached-lease mode, a lease-fresh policy and an unreachable organ: admission is licensed."""
+    return (
+        facts.get("mode") == "cached"
+        and facts.get("declaredPolicy") == "leaseFresh"
+        and facts.get("authority") == "unreachable"
+    )
+
+
 def applicable(facts: dict[str, Any]) -> list[str]:
     """The values of the closed set whose condition applies, in the draft's list order."""
     found = []
@@ -110,7 +136,7 @@ def applicable(facts: dict[str, Any]) -> list[str]:
         found.append("evidence_binding_mismatch")
     if facts.get("evidenceExpired"):
         found.append("evidence_expired")
-    if facts.get("authority") in ("unreachable", "staleObservation"):
+    if facts.get("authority") in ("unreachable", "staleObservation") and not _policy_admits(facts):
         found.append("authority_not_determined")
     if facts.get("authority") == "revoked":
         found.append("authority_revoked")
@@ -124,10 +150,17 @@ def lease_only(facts: dict[str, Any]) -> bool:
     return facts.get("leaseInstant") is not None and not applicable(facts)
 
 
+def policy_only(facts: dict[str, Any]) -> bool:
+    """A record whose only open question is whether the lease-fresh policy admits the call."""
+    return _policy_admits(facts) and not applicable(facts) and facts.get("leaseInstant") is None
+
+
 def owed_values(facts: dict[str, Any]) -> frozenset[str | None]:
     """The values the draft licenses as the reason: the first applicable one, or none."""
     if lease_only(facts):
         return LEASE_READINGS
+    if policy_only(facts):
+        return POLICY_READINGS
     found = applicable(facts)
     return frozenset({found[0]}) if found else NO_REASON
 
@@ -170,8 +203,6 @@ def _open_question(record: Record) -> str | None:
         return None
     if lease.get("declaredBoundary") is None:
         return "boundary_undeclared"
-    if _emitted(record) != _derived_boundary(lease):
-        return "declaration_contradicts_use"
     return None
 
 
@@ -210,6 +241,11 @@ def _first_failure(record: Record, skip: frozenset[str]) -> str | None:
         ),
         "answer_outside_both_boundary_readings": lambda: (
             lease_only(facts) and emitted() not in LEASE_READINGS
+        ),
+        "declaration_contradicts_use": lambda: (
+            lease_only(facts)
+            and facts["leaseInstant"].get("declaredBoundary") is not None
+            and emitted() != _derived_boundary(facts["leaseInstant"])
         ),
         "refusal_without_condition": lambda: (
             wrong_value() and owed_values(facts) == NO_REASON and emitted() is not None
