@@ -1,0 +1,18 @@
+{
+  "claims": {
+    "at_ns": "1795000003000000000",
+    "cause": "",
+    "epoch": 0,
+    "kid": "96483eace3eaba79080a8125a49635a654752809274c9f105045ce6f35556e42",
+    "kind": "revoke",
+    "log_id": "authority-log-1",
+    "parent": "",
+    "previous": "b75a5c07d4d915ae264d4a1d8f10d9db28418cabf0cc5c81b1b35cd8a8ef4f77",
+    "ref": "",
+    "scope": "all",
+    "seq": 3,
+    "subject": "agent-c",
+    "v": 1
+  },
+  "sig": "zEJ/U9qLGjsIOpcXwiJctCumm1Z5TeiVpyYksPqjeCA41WdTgPohk8G40ObHx5FWImXIqEik2Zthgw3mXkceDw=="
+}
