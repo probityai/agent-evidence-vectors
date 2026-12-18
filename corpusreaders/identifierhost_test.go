@@ -36,6 +36,7 @@ import (
 	"testing"
 
 	"github.com/probityai/agent-evidence-vectors/corpusreaders"
+	"github.com/probityai/agent-evidence-vectors/internal/treecopy"
 )
 
 var identifierHostCorpora = []string{
@@ -80,17 +81,14 @@ func stageRewritten(t *testing.T, dir, to string) (string, int) {
 	copied := filepath.Join(root, "corpora", dir)
 	copyTree(t, corpusPath(dir), copied)
 	copyTree(t, filepath.Join("..", "spec"), filepath.Join(root, "spec"))
-	files := map[string][]byte{}
-	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() {
-			return err
-		}
-		body, err := os.ReadFile(path) // #nosec G304,G122 -- a test reading its own temporary copy, which copyTree wrote as regular files, so it holds no symlink
-		files[path] = body
-		return err
-	})
+	staged, err := treecopy.ReadAll(root)
 	if err != nil {
 		t.Fatal(err)
+	}
+	// The files are keyed by their path in the temporary root, as they were before.
+	files := make(map[string][]byte, len(staged))
+	for rel, body := range staged {
+		files[filepath.Join(root, filepath.FromSlash(rel))] = body
 	}
 	digest := func(body []byte) []byte {
 		sum := sha256.Sum256(body)

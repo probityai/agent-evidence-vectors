@@ -113,6 +113,7 @@ selftest() {
     "missing colon"
   expect fail "" $'Fix\n\nSigned-off-by: Ada <>' \
     "an author with no email"
+  retry_selftest || failed=1
   import_selftest || failed=1
   head_selftest || failed=1
   origin_selftest || failed=1
@@ -167,34 +168,63 @@ base_selftest() {
 }
 
 # check_pr refuses a pull request into another branch before it fetches
-# anything, so a refused run reaches no verdict. gh and git are stubbed: gh
-# answers with a fixed pull request, git records every call and fails.
+# anything, so a refused run reaches no verdict, and it asks again after a read
+# that failed. gh and git are stubbed: gh fails its first GH_FAILS calls and
+# then answers with a fixed pull request; git records every call and fails.
+# Calls are counted in files because the stubs run in a subshell. Each stub
+# answers a named runaway marker once it has been called 20 times, so a retry
+# that never ends fails its case by name instead of hanging the job.
 check_pr_base_selftest() {
   local failed=0 dir
   dir=$(mktemp -d) || return 1
   cexpect() {
-    local base=$1 want_rc=$2 want_fetch=$3 want_text=$4 label=$5 rc out fetched=no
+    local base=$1 gh_fails=$2 want_rc=$3 want_fetches=$4 want_gh=$5 want_text=$6 label=$7
+    local rc out fetches gh_calls
     : >"$dir/git.log"
+    echo 0 >"$dir/gh.calls"
     out=$(
       DCO_PR_FIXTURE="{\"base\":{\"ref\":\"$base\",\"sha\":\"0123456789abcdef0123456789abcdef01234567\",\"repo\":{\"id\":7,\"full_name\":\"owner/repo\",\"default_branch\":\"main\"}},\"head\":{\"sha\":\"89abcdef0123456789abcdef0123456789abcdef\",\"repo\":{\"id\":7,\"full_name\":\"owner/repo\"}},\"user\":{\"login\":\"a\"},\"author_association\":\"NONE\",\"commits\":1}"
-      gh() { printf '%s\n' "$DCO_PR_FIXTURE"; }
-      git() { printf '%s\n' "$*" >>"$dir/git.log"; return 1; }
+      gh() {
+        local n
+        n=$(($(cat "$dir/gh.calls") + 1))
+        echo "$n" >"$dir/gh.calls"
+        if [ "$n" -gt 20 ]; then
+          echo "RUNAWAY: gh was called $n times"
+          return 0
+        fi
+        [ "$n" -gt "$gh_fails" ] || return 1
+        printf '%s\n' "$DCO_PR_FIXTURE"
+      }
+      git() {
+        printf '%s\n' "$*" >>"$dir/git.log"
+        if [ "$(wc -l <"$dir/git.log")" -gt 20 ]; then
+          echo "RUNAWAY: git was called more than 20 times"
+          return 0
+        fi
+        return 1
+      }
       sleep() { :; }
       DCO_EXPECT_HEAD="" DCO_DEFAULT_BRANCH="" check_pr owner/repo 5 2>&1
     )
     rc=$?
-    grep -q '^fetch' "$dir/git.log" && fetched=yes
-    if [ "$rc" = "$want_rc" ] && [ "$fetched" = "$want_fetch" ] && [[ "$out" == *"$want_text"* ]]; then
+    fetches=$(grep -c '^fetch' "$dir/git.log")
+    gh_calls=$(cat "$dir/gh.calls")
+    if [ "$rc" = "$want_rc" ] && [ "$fetches" = "$want_fetches" ] && [ "$gh_calls" = "$want_gh" ] \
+      && [[ "$out" == *"$want_text"* ]]; then
       echo "ok    $label"
     else
-      echo "FAIL  $label: expected status $want_rc, fetch $want_fetch, '$want_text'; got status $rc, fetch $fetched, '$out'"
+      echo "FAIL  $label: expected status $want_rc, fetches $want_fetches, gh calls $want_gh, '$want_text'; got status $rc, fetches $fetches, gh calls $gh_calls, '$out'"
       failed=1
     fi
   }
-  cexpect x 2 no "::error::the pull request's base 'x' is not the default branch 'main'; nothing was verified" \
+  cexpect x 0 2 0 1 "::error::the pull request's base 'x' is not the default branch 'main'; nothing was verified" \
     "a pull request into another branch is refused before any fetch"
-  cexpect main 2 yes "could not fetch the commits" \
-    "a pull request into the default branch goes on to fetch (control)"
+  cexpect main 0 2 4 1 "could not fetch the commits" \
+    "a pull request into the default branch goes on to fetch, four times in all (control)"
+  cexpect main 2 2 4 3 "could not fetch the commits" \
+    "a pull request read that fails twice is read again and then judged"
+  cexpect main 99 2 0 4 "could not read pull request owner/repo#5; nothing was verified" \
+    "a pull request read that never answers ends red after four reads, with no fetch"
   rm -rf "$dir"
   return "$failed"
 }
@@ -362,9 +392,80 @@ head_selftest() {
 
 IMPORT_SUBJECT='^chore\([^)]+\): import [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+ with its history$'
 
-# commit_login SHA: the GitHub login of a commit's author, or "" when none.
+# retry_net COMMAND...: run COMMAND, and run it again after a pause when it fails,
+# at most DCO_NET_ATTEMPTS times in all (default 4), pausing DCO_NET_PAUSE seconds
+# times the attempt number (default 3). A read that timed out at the runner is
+# not an answer about the commit, so it is asked again before the run gives up;
+# the last attempt's status is the result, and the caller still refuses (exit 2)
+# when every attempt failed. Only the answer of the attempt that succeeded is
+# printed.
+retry_net() {
+  local attempts=${DCO_NET_ATTEMPTS:-4} pause=${DCO_NET_PAUSE:-3} n=1 out rc
+  while :; do
+    if out=$("$@"); then
+      printf '%s\n' "$out"
+      return 0
+    else
+      rc=$?
+    fi
+    [ "$n" -lt "$attempts" ] || return "$rc"
+    echo "::warning::a read failed (status $rc, try $n of $attempts); asking again" >&2
+    sleep "$((n * pause))"
+    n=$((n + 1))
+  done
+}
+
+# commit_login SHA: the GitHub login of a commit's author, or "" when none. The
+# login is GitHub's reading of the author email and git does not hold it, so it
+# is asked of the API, again after a failed read.
 commit_login() {
-  gh api "repos/$DCO_REPO/commits/$1" --jq '.author.login // ""'
+  retry_net gh api "repos/$DCO_REPO/commits/$1" --jq '.author.login // ""'
+}
+
+# retry_selftest: a read that times out is asked again and only a read that
+# never answers ends the run, after the bound. gh is replaced by a function
+# that fails the first FAILS calls and then answers; this runs before the other
+# self-tests because import_selftest replaces commit_login.
+retry_selftest() {
+  local failed=0 dir
+  dir=$(mktemp -d)
+  # The calls are counted in a file because commit_login runs in a subshell.
+  gh() {
+    local n
+    n=$(($(cat "$dir/calls") + 1))
+    echo "$n" > "$dir/calls"
+    # A read that never answers must end by its bound. A loop that does not is
+    # given this marker as an answer on the 21st call, and its case fails by name.
+    if [ "$n" -gt 20 ]; then
+      echo "RUNAWAY"
+      return 0
+    fi
+    [ "$n" -gt "$(cat "$dir/fails")" ] || return 1
+    echo "$(cat "$dir/answer")"
+  }
+  rcase() {
+    local fails=$1 answer=$2 want_rc=$3 want_out=$4 want_calls=$5 label=$6 out status n
+    echo 0 > "$dir/calls"; echo "$fails" > "$dir/fails"; echo "$answer" > "$dir/answer"
+    out=$(DCO_NET_PAUSE=0 DCO_REPO=o/r commit_login abc 2>/dev/null)
+    status=$?
+    n=$(cat "$dir/calls")
+    if [ "$status" = "$want_rc" ] && [ "$out" = "$want_out" ] && [ "$n" = "$want_calls" ]; then
+      echo "ok    $label"
+    else
+      echo "FAIL  $label: expected rc=$want_rc out='$want_out' calls=$want_calls, got rc=$status out='$out' calls=$n"
+      failed=1
+    fi
+  }
+  rcase 0 maint 0 maint 1 "an answer on the first read is asked once"
+  rcase 0 "" 0 "" 1 "an author with no login is an answer, not a failure"
+  rcase 2 maint 0 maint 3 "two timeouts then an answer pass"
+  rcase 3 maint 0 maint 4 "three timeouts then an answer pass on the last try"
+  rcase 4 maint 1 "" 4 "four timeouts end red after exactly four reads"
+  rcase 99 maint 1 "" 4 "a read that never answers ends red after the bound"
+  DCO_NET_ATTEMPTS=2 rcase 99 maint 1 "" 2 "the bound follows DCO_NET_ATTEMPTS"
+  rm -rf "$dir"
+  unset -f gh rcase
+  return "$failed"
 }
 
 # head_matches EXPECTED ACTUAL: succeed when no head is expected, or when
@@ -497,7 +598,7 @@ check_pr() {
   # never leaves a failed check on the current head.
   local attempt
   for attempt in 1 2 3 4; do
-    if ! pr_json=$(gh api "repos/$repo/pulls/$pr"); then
+    if ! pr_json=$(retry_net gh api "repos/$repo/pulls/$pr"); then
       echo "::error::could not read pull request $repo#$pr; nothing was verified"
       return 2
     fi
@@ -516,7 +617,7 @@ check_pr() {
   # Only a pull request into the default branch is judged, and the refusal
   # comes before anything is fetched.
   base_is_default "$pr_json" || return 2
-  if ! git fetch --quiet --no-tags origin "+refs/pull/$pr/head:refs/dco/head" "$base"; then
+  if ! retry_net git fetch --quiet --no-tags origin "+refs/pull/$pr/head:refs/dco/head" "$base"; then
     echo "::error::could not fetch the commits of $repo#$pr; nothing was verified"
     return 2
   fi

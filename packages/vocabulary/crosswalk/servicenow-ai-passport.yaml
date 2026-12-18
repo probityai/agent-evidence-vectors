@@ -1,0 +1,26 @@
+system: ServiceNow AI Passport
+system_url: https://github.com/ServiceNow/ai-passport
+crosswalk_version: "0.1.0"
+vocabulary_version_targeted: "0.10.0"
+
+maintainer:
+  github: probityai
+  third_party_authored: true
+
+summary_of_system: >
+  A signed credential per AI asset stating what it may do, AI Passport v1 (1.0-draft.1, commit
+  67083c60fa0c5b12171c05bfae136dcb7fe00e04 of the specification repository), issued for ServiceNow
+  customers by its control tower product, which coverage of the October 2026 briefing reports
+  (capture SHA-256 f699298eda525e9bb988b4a045f0d568589278f10e81d21d4f0a99fe788a5d85 of its text,
+  a863fe9620cc7be8024d77bbddccdde2152a3d4cb22d8496af132a757187e1f8 of the page). This filing is
+  written from outside the project and promotes nothing.
+
+principal_identity:
+  signer_stake:
+    match: partial
+    evidence: inferred
+    source_path: https://github.com/ServiceNow/ai-passport/blob/67083c60fa0c5b12171c05bfae136dcb7fe00e04/spec/passport-v1.md#81-attributes
+    notes: "Section 8.1 names who built the subject (business_context.vendor, and the vendor of every composition entry) and who hosts it (issuance_class) separately from the issuer, so a verifier that binds the issuer to a party it knows derives the stake from the signed Passport: self when that party is a named vendor or issues for subjects its organisation deploys, partner when the relying party's table links it to a named vendor, none only when the table lists it as independent. An organisation's own issuer is self."
+    divergences:
+      - "The specification carries no signer_stake member and does not define one; a declared value at business_context.signer_stake.value is an extension that a v1 verifier ignores under section 8.5, so it can only restrict."
+      - "A vendor named by name alone is a reference only within its issuer's namespace (section 8.3), which a relying party's table cannot compare with another issuer's references, so such a Passport leaves the stake undetermined, never none."
