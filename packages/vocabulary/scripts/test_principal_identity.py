@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hold the registry, the validator and the guide to the principal_identity section.
 
-The section's three terms each carry a `check`, the rule a verifier applies to decide
+The section's four terms each carry a `check`, the rule a verifier applies to decide
 the term. This checks that every term starts proposed with no issuer, carries a
 criticality, a review date, a definition and a promotion trigger, that a term declaring
 closed values defines each of them, that every term has a non-empty check, that the guide
@@ -9,7 +9,8 @@ at docs/principal-identity.md names every term and every value, that every regis
 of every closed term is accepted and an unregistered one refused through
 registry.check_value, and runs the real validator over one crosswalk that maps the
 section and one that files its term under the wrong section, and holds
-registry.identity_provider to a table of issuers. Nothing is restated here.
+registry.identity_provider to a table of issuers and registry.signer_stake to a table
+of signers, parties and stake tables. Nothing is restated here.
 
 Exit 0 every case behaves, 1 at least one does not, 2 the check could not run.
 """
@@ -31,7 +32,7 @@ _VOCAB = _ROOT / "vocabulary.yaml"
 _REGISTRY = _ROOT / "registry.py"
 _INDEX = _ROOT / "registry.json"
 _PAGE = _ROOT / "docs" / "principal-identity.md"
-_EXPECTED_TERMS = {"identity_provider", "issuer_key_pinning", "key_publisher"}
+_EXPECTED_TERMS = {"identity_provider", "issuer_key_pinning", "key_publisher", "signer_stake"}
 _REQUIRED_KEYS = ("criticality", "review_by", "definition", "promotion_trigger", "source_path")
 
 
@@ -142,7 +143,7 @@ def _check_terms(section: dict, page: str) -> list[str]:
     failures = []
     if set(section) != _EXPECTED_TERMS:
         differ = sorted(set(section) ^ _EXPECTED_TERMS)
-        failures.append(f"terms {differ} differ from the three the section carries")
+        failures.append(f"terms {differ} differ from the four the section carries")
     for name, term in section.items():
         failures.extend(_check_fields(name, term))
         failures.extend(_check_definitions(name, term))
@@ -184,6 +185,91 @@ def _check_derivations(registry) -> list[str]:
     return failures
 
 
+#: Stake tables by name, as keyword arguments of registry.StakeTable.
+_TABLES = {
+    "empty": {},
+    "own": {"own": frozenset({"org:signer"})},
+    "partner": {"partners": {"org:signer": frozenset({"org:vendor"})}},
+    "partner-other-side": {"partners": {"org:vendor": frozenset({"org:signer"})}},
+    "independent": {"independent": frozenset({"org:signer"})},
+    "alias-vendor": {"aliases": {"org:vendor": frozenset({"org:signer"})}},
+    "alias-partner": {"aliases": {"org:vendor": frozenset({"urn:vendor"})},
+                      "partners": {"org:signer": frozenset({"org:vendor"})}},
+    "independent-long": {"independent": frozenset({"s" * 2048})},
+}
+
+#: (signer, parties, host_named, table, declared, expected outcome, expected value)
+_STAKES = (
+    ("org:vendor", ("org:vendor",), True, "empty", None, "ok", "self"),
+    ("org:signer", ("org:vendor",), True, "own", None, "ok", "self"),
+    ("org:signer", ("org:vendor", None), True, "own", None, "ok", "self"),
+    ("org:vendor", ("org:other", "org:vendor"), False, "empty", None, "ok", "self"),
+    ("org:vendor", ("org:vendor", "org:vendor", "org:other"), True, "empty", None, "ok", "self"),
+    ("org:signer", ("org:vendor",), True, "partner", None, "ok", "partner"),
+    ("org:signer", ("org:vendor",), True, "partner-other-side", None, "ok", "partner"),
+    ("org:signer", ("org:other", "org:vendor"), True, "partner", None, "ok", "partner"),
+    ("org:signer", ("urn:vendor",), True, "alias-partner", None, "ok", "partner"),
+    ("org:signer", ("org:vendor",), True, "alias-vendor", None, "ok", "self"),
+    ("org:signer", ("org:vendor",), True, "independent", None, "ok", "none"),
+    ("org:signer", (), True, "independent", None, "ok", "none"),
+    ("org:signer", ("org:vendor",), False, "independent", None, "undetermined", "undetermined"),
+    ("org:signer", ("org:vendor", None), True, "independent", None, "undetermined", "undetermined"),
+    ("org:signer", ("org:vendor", "v" * 2049), True, "independent", None, "undetermined", "undetermined"),
+    ("org:signer", ("org:vendor", ""), True, "independent", None, "undetermined", "undetermined"),
+    ("org:signer", ("org:vendor", None), True, "partner", None, "undetermined", "undetermined"),
+    ("org:signer", ("org:vendor",), True, "empty", None, "undetermined", "undetermined"),
+    (None, ("org:vendor",), True, "independent", None, "undetermined", "undetermined"),
+    ("ORG:signer", ("org:vendor",), True, "independent", None, "undetermined", "undetermined"),
+    ("org:signer ", ("org:vendor",), True, "independent", None, "undetermined", "undetermined"),
+    ("org:vendor", ("ORG:VENDOR",), True, "empty", None, "undetermined", "undetermined"),
+    ("org:vendor", ("org:vendor ",), True, "empty", None, "undetermined", "undetermined"),
+    ("s" * 2048, ("org:vendor",), True, "independent-long", None, "ok", "none"),
+    ("org:signer", ("org:vendor",), True, "partner", "partner", "ok", "partner"),
+    ("org:signer", ("org:vendor",), True, "partner", "none", "malformed", "none"),
+    ("org:signer", ("org:vendor",), True, "independent", "self", "malformed", "self"),
+    ("org:signer", ("org:vendor",), True, "empty", "none", "malformed", "none"),
+    ("org:signer", ("org:vendor",), True, "independent", "None", "malformed", "None"),
+    ("org:signer", ("org:vendor",), True, "independent", "undetermined", "malformed", "undetermined"),
+)
+
+#: Tables that let one party be independent under one reference and staked under another, or are not tables.
+_BAD_TABLES = (
+    {"own": frozenset({"org:signer"}), "independent": frozenset({"org:signer"})},
+    {"partners": {"org:vendor": frozenset({"org:signer"})}, "independent": frozenset({"org:signer"})},
+    {"partners": {"org:signer": frozenset({"org:vendor"})}, "independent": frozenset({"org:signer"})},
+    {"aliases": {"org:vendor": frozenset({"org:signer"})}, "independent": frozenset({"org:signer"})},
+    {"aliases": {"org:alias": frozenset({"org:signer"})}, "own": frozenset({"org:alias"}),
+     "independent": frozenset({"org:alias"})},
+    {"aliases": {"org:a": frozenset({"org:x"}), "org:b": frozenset({"org:x"})}},
+    {"aliases": {"org:a": frozenset({"org:a"})}},
+    {"independent": frozenset({"s" * 2049})},
+    {"independent": frozenset({""})},
+    {"own": ["org:signer"]},
+    {"partners": {"org:signer": ["org:vendor"]}},
+)
+
+
+def _check_stakes(registry) -> list[str]:
+    """registry.signer_stake gives the expected outcome and value for each case, and a table that lets one party be
+    independent and staked is refused when it is built."""
+    failures = []
+    for signer, parties, host, name, declared, outcome, value in _STAKES:
+        table = registry.StakeTable(**_TABLES[name])
+        judged = registry.signer_stake(signer, parties, host_named=host, table=table, declared=declared)
+        if (judged.outcome, judged.value) != (outcome, value):
+            failures.append(f"signer_stake({signer!r:.40}, {parties!r:.60}, {host}, {name}, {declared!r}) gave "
+                            f"{judged.outcome} {judged.value!r}, expected {outcome} {value!r}")
+    for kwargs in _BAD_TABLES:
+        try:
+            registry.StakeTable(**kwargs)
+        except ValueError:
+            continue
+        failures.append(f"StakeTable({kwargs!r:.120}) was built, not refused")
+    if tuple(registry.SIGNER_STAKES) != ("self", "partner", "none"):
+        failures.append(f"SIGNER_STAKES is {registry.SIGNER_STAKES}, not strongest first")
+    return failures
+
+
 def main() -> int:
     os.environ["VALIDATE_CROSSWALKS_OFFLINE"] = "1"
     try:
@@ -206,6 +292,7 @@ def main() -> int:
     failures = _check_terms(section, page)
     failures.extend(_check_closed_values(registry, index, section))
     failures.extend(_check_derivations(registry))
+    failures.extend(_check_stakes(registry))
     ok = _run(validator, _crosswalk("principal_identity"))
     if ok:
         failures.append(f"a valid mapping was refused: {ok}")
@@ -219,7 +306,7 @@ def main() -> int:
         return 1
     print(f"test_principal_identity: {len(section)} terms and the guide agree; "
           "closed values accept and refuse as registered, both validator cases behave, "
-          f"{len(_DERIVATIONS)} issuer derivations agree")
+          f"{len(_DERIVATIONS)} issuer derivations and {len(_STAKES)} signer stakes agree")
     return 0
 
 
