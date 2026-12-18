@@ -275,14 +275,5 @@
       "sha256": "b43026c697e087b2fb62f11d21e6fe624fa1289c2778ff2efac155cf2b6250f9"
     }
   ],
-  "corpusDigest": "29b3f2c5a9c2e6b07dc7e925b13c81563e2efd407a62ce05df513fca04e9361c",
-  "comparisonSurface": {
-    "verdictFields": [
-      "sha256"
-    ],
-    "fieldScope": "entry",
-    "comparison": [
-      "digest"
-    ]
-  }
+  "corpusDigest": "29b3f2c5a9c2e6b07dc7e925b13c81563e2efd407a62ce05df513fca04e9361c"
 }

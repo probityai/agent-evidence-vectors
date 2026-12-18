@@ -7,6 +7,8 @@
 
 ["vectors-a2a-jcs-v01"]
 suite = "a2a-agent-card-canonicalization-conformance"
+# Vendored byte for byte: upstream's corpusDigest covers the manifest, so it carries no block.
+vendored = true
 scope = "entry"
 verdict = ["sha256"]
 comparison = ["digest"]

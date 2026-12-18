@@ -51,7 +51,9 @@ def declared(manifest: dict[str, Any]) -> dict[str, Any]:
     """The manifest with its corpus's row merged into `comparisonSurface` (created when absent)."""
     row = row_for_suite(manifest.get("suite", ""))
     if row is None:
-        raise KeyError(f"corpora/COMPARISON.toml has no single row for suite {manifest.get('suite')!r}")
+        raise KeyError(
+            f"corpora/COMPARISON.toml has no single row for suite {manifest.get('suite')!r}"
+        )
     surface = dict(manifest.get("comparisonSurface") or {})
     surface.update(block(row))
     out = dict(manifest)
