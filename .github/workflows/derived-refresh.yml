@@ -1,0 +1,83 @@
+# After a merge to main, rebuild the derived files and land the result as a pull request.
+#
+# The derived files (the `derived` attribute in .gitattributes: intake records, the digest list,
+# the shared-source lock, reference coverage) are a function of the whole tree, so two pull
+# requests that each change a corpus disagree on them. The merge queue therefore lets them be
+# stale (ci.yml skips the strict check in a merge group), and this workflow makes main exact
+# again: on every push to main it runs scripts/regenerate-derived.py and, when anything changed,
+# opens or updates one pull request from derived-refresh/main with the pin-refresh App and hands
+# it to the merge queue. Only paths that carry the `derived` attribute may change; any other
+# path fails the run untouched. The strict check still runs on main and in release.yml, so a
+# release is never cut from a tree whose derived files are stale.
+name: derived-refresh
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: derived-refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          client-id: ${{ vars.PIN_REFRESH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PIN_REFRESH_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.13'
+      - name: rebuild the derived files
+        run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived.py
+      - name: open or update the refresh pull request
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          BRANCH: derived-refresh/main
+        run: |
+          set -euo pipefail
+          changed="$(git status --porcelain=v1 --untracked-files=all | cut -c4-)"
+          if [ -z "$changed" ]; then
+            echo "every derived file on main is what a run writes now"
+            exit 0
+          fi
+          stray="$(printf '%s\n' "$changed" | git check-attr --stdin derived | grep -v ': derived: set$' || true)"
+          if [ -n "$stray" ]; then
+            printf '%s\n' "$stray"
+            echo "::error::regenerate-derived.py changed a path that is not marked derived"
+            exit 1
+          fi
+          bot="${APP_SLUG}[bot]"
+          id="$(gh api "users/${bot}" --jq .id)"
+          git config user.name "$bot"
+          git config user.email "${id}+${bot}@users.noreply.github.com"
+          git add -A
+          git commit -q -m "chore: rebuild the derived files on main" \
+            -m "scripts/regenerate-derived.py run on $(git rev-parse --short=12 HEAD); only paths that carry the derived attribute changed."
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+          number="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$number" ]; then
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+              --title "chore: rebuild the derived files on main" \
+              --body "derived-refresh.yml rebuilt the derived files after a merge to main. Every changed path carries the derived attribute."
+            number="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number')"
+          fi
+          gh pr merge --repo "$GITHUB_REPOSITORY" --auto --squash "$number"

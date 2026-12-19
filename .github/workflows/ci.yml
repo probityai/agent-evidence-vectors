@@ -995,7 +995,12 @@ jobs:
       # rebuilds every record and native output, refuses any byte that differs,
       # and reads each record back with the intake checker under the repository
       # root. It needs the Go toolchain, so it lives in this job.
+      # A merge group does not run it: derived files are a function of the whole tree, so two
+      # queued pull requests that each change a corpus always disagree on them, and a strict
+      # check there refused every group of two. Main and release.yml still run it strictly, and
+      # derived-refresh.yml rebuilds them on main after every merge and lands the result.
       - name: every derived file is what a fresh run writes (intake records, digest list, source lock, reference coverage)
+        if: ${{ github.event_name != 'merge_group' }}
         run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived.py --check
       # The derived files (digest list, intake records, shared-source lock) are
       # marked in .gitattributes; this holds that marking, the ruff layout and
