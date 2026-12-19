@@ -62,12 +62,14 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("scan", HERE / "pre-push-identity-scan.py")
@@ -723,6 +725,82 @@ def _encoding_cases() -> tuple[int, list[str]]:
     return ran, bad
 
 
+def _deep_document_cases() -> tuple[int, list[str]]:
+    """A document nested past the recursion limit is scanned, never a crash.
+
+    A reader corpus commits payloads nested 2000 and 20000 deep to hold its
+    readers' depth refusal. The string walk recursed once per level, so with
+    the decoding layers above it on the stack such a payload raised
+    RecursionError and the push was refused as if it carried a forbidden name.
+    The walk is held here directly, in order, and through the real scanner:
+    a deep clean payload is clean, and a forbidden URI at the bottom of a deep
+    document is still found.
+    """
+    bad: list[str] = []
+    leaf: object = "bottom"
+    for _ in range(50_000):
+        leaf = [leaf]
+    walked = list(decoding._json_strings({"a": "first", "b": leaf, "c": ["last"]}, "$"))
+    deepest = "$.b" + "[0]" * 50_000
+    if [v for _, v in walked] != ["first", "bottom", "last"] or walked[1][0] != deepest:
+        bad.append("the string walk over a 50000-deep document lost a string or its order")
+    else:
+        print("ok   deep       the string walk reaches a 50000-deep string in document order")
+    for depth in (900, 2000, 20_000):
+        status = history_status("[" * depth + '"deep"' + "]" * depth)
+        if status != 0:
+            bad.append(f"a clean document nested {depth} deep: exit {status}, expected a clean 0")
+        else:
+            print(f"ok   deep       a clean document nested {depth} deep is clean")
+    hidden = json.dumps({"x": [[[{"href": FORBIDDEN_URI}]]]})
+    for depth in (900, 20_000):
+        status = history_status("[" * depth + hidden + "]" * depth)
+        if status != 1:
+            bad.append(f"a forbidden URI under {depth} levels: exit {status}, expected a hit (1)")
+        else:
+            print(f"ok   deep       a forbidden URI under {depth} levels is found")
+
+    def raising(*_args: object) -> object:
+        raise RecursionError("a walk that ran out of stack")
+
+    with mock.patch.object(scan, "scan_range", raising):
+        status = scan.entry(["scan", "--range", "HEAD~1..HEAD"])
+    if status != 2:
+        bad.append(f"a scan that raised: exit {status}, expected 2 (did not scan), never a hit")
+    else:
+        print("ok   deep       a scan that raised answers 2, did not scan")
+    return 7, bad
+
+
+def _percent_span_cases() -> tuple[int, list[str]]:
+    """The percent-encoding pattern costs time linear in a line's length.
+
+    Without its lookbehind every start position inside a long run of ordinary
+    characters re-read the rest of the run, so one line of a million such
+    characters outlasted the push gate. The pattern is held to linear time on
+    that line and to the matches the old pattern found where the two could differ.
+    """
+    bad: list[str] = []
+    started = time.monotonic()
+    matches = list(decoding.PERCENT_SPAN.finditer("x" * (1 << 20)))
+    elapsed = time.monotonic() - started
+    if matches or elapsed > 10:
+        bad.append(f"a one-million-character run: {len(matches)} matches in {elapsed:.1f}s")
+    else:
+        print(f"ok   linear     a one-million-character run read in {elapsed:.2f}s")
+    before = re.compile(r"(?:[A-Za-z0-9._~/:-]*%[0-9a-fA-F]{2})+[A-Za-z0-9._~/:-]*")
+    strings = ("a%41b", "%41", "%%41", "%4", "x%zz y%41z", "ab%41%42cd ef%43", "a/b%2Fc:d",
+               "%41%4", "-%41-", "  %41", "q" * 40 + "%41" + "r" * 40, "no escape here", "")
+    differing = [t for t in strings
+                 if [m.group(0) for m in before.finditer(t)]
+                 != [m.group(0) for m in decoding.PERCENT_SPAN.finditer(t)]]
+    if differing:
+        bad.append(f"the percent-encoding pattern changed its matches on {differing!r}")
+    else:
+        print("ok   linear     the percent-encoding pattern matches what it matched before")
+    return 2, bad
+
+
 #: Every character `str.splitlines` ends a line at besides "\n". Git ends a diff
 #: line at "\n" alone, so to git each of these sits inside an added line.
 LINE_BREAKS = ("\x0b", "\x0c", "\r", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")
@@ -764,7 +842,7 @@ def main() -> int:
     else:
         print("skip content scanner: this repository does not carry one")
     for cases in (_material_cases, _nested_document_cases, _cycle_guard_cases, _encoding_cases,
-                  _line_break_cases):
+                  _deep_document_cases, _percent_span_cases, _line_break_cases):
         more, bad = cases()
         total += more
         failures += bad
