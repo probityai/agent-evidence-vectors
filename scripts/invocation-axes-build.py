@@ -414,6 +414,22 @@ def _cases() -> list[dict[str, Any]]:
             None,
             _expect(E, E, N, N),
         ),
+        (
+            "refused_dispatch_change_observed",
+            "observed_effect",
+            "A bound deny and a refused dispatch, yet an independent read shows every declared"
+            " field: the change happened though the call never ran.",
+            _capture(_objects(verdict="deny")),
+            _execution(
+                dispatch=not_dispatched,
+                execution_report=None,
+                observation={
+                    "source": INDEPENDENT_SOURCE,
+                    "fields": {"status": "closed", "reopen_count": 0},
+                },
+            ),
+            _expect(E, E, C, C),
+        ),
     ]
     return [
         {"id": cid, "axis": axis, "note": note, "capture": cap, "execution": ex, "expected": exp}

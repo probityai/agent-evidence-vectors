@@ -1,0 +1,37 @@
+{
+  "accountable": {
+    "keyId": "key:principal-1",
+    "legalIdentity": {
+      "basis": "declared",
+      "name": "Example Deployer Ltd"
+    }
+  },
+  "claims": [
+    {
+      "assertedBy": "party:deployer",
+      "claim": "mandate",
+      "corroboratedBy": [
+        "party:mandate-registry"
+      ],
+      "observedAt": "2026-11-03T13:59:00Z"
+    },
+    {
+      "assertedBy": "party:deployer",
+      "claim": "identity",
+      "corroboratedBy": [
+        "party:key-directory"
+      ],
+      "observedAt": "2026-11-03T13:59:10Z"
+    }
+  ],
+  "completeness": {
+    "claimed": false,
+    "committedBy": "party:counterparty-1",
+    "parties": [
+      "party:principal",
+      "party:counterparty-1"
+    ]
+  },
+  "kind": "demonstration",
+  "transactionTime": "2026-11-03T14:00:00Z"
+}

@@ -39,7 +39,7 @@ from datetime import datetime
 from itertools import pairwise
 from typing import Any
 
-from . import strictb64, strictjson
+from . import boundedrun, strictb64, strictjson
 
 SUITE = "receipt-signature-conformance"
 KEYS_ENV = "AEV_RECEIPT_JWKS"
@@ -853,7 +853,7 @@ def ask(cmd: list[str], receipt: str, keys: str,
     if context is not None:
         env[CONTEXT_ENV] = context
     try:
-        proc = subprocess.run(
+        proc = boundedrun.run(
             [*cmd, receipt], capture_output=True, timeout=120, env=env, check=False
         )
     except subprocess.TimeoutExpired:
