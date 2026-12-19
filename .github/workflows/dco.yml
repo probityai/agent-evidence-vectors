@@ -120,8 +120,11 @@ jobs:
       - name: Check the sign-off on every commit
         env:
           GH_TOKEN: ${{ github.token }}
-          # Logins whose own commits need no sign-off, space separated.
-          DCO_MAINTAINERS: astrogilda
+          # Logins whose own commits need no sign-off, space separated. claude is the
+          # login of the maintainer's coding assistant (noreply@anthropic.com); its
+          # commits reach a branch here only when a maintainer pushes them, and the
+          # maintainer licenses them by publishing, as CONTRIBUTING.md says.
+          DCO_MAINTAINERS: astrogilda claude
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           QUEUE_REF: ${{ github.event.merge_group.head_ref }}
