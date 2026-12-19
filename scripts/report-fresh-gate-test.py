@@ -68,6 +68,35 @@ def case_a_changed_total_fails(work: Path) -> None:
     assert judge(work, BASE, fresh) == 1, "a stale total passed the gate"
 
 
+def case_a_missing_null_member_fails(work: Path) -> None:
+    committed = {**BASE, "skipped": None}
+    assert judge(work, committed, dict(BASE)) == 1, "a member left out passed as the committed null"
+    assert judge(work, dict(BASE), committed) == 1, "a new null member passed as one left out"
+    row = {**BASE, "vectors": [{"id": "a", "note": None}]}
+    assert judge(work, row, dict(BASE)) == 1, "a vector row missing a null member passed"
+
+
+def case_false_in_place_of_zero_fails(work: Path) -> None:
+    committed = {**BASE, "totals": {"vectors": 2, "failed": 0}}
+    fresh = {**BASE, "totals": {"vectors": 2, "failed": False}}
+    assert judge(work, committed, fresh) == 1, "false passed where the record has 0"
+    fresh = {**BASE, "totals": {"vectors": 2.0}}
+    assert judge(work, BASE, fresh) == 1, "2.0 passed where the record has 2"
+
+
+def case_a_member_written_twice_is_not_a_pass(work: Path) -> None:
+    gate = load_gate()
+    (work / "fresh.json").write_text('{"suite": "s", "suite": "t"}', encoding="utf-8")
+    (work / "committed.json").write_text(json.dumps(BASE), encoding="utf-8")
+    gate.COMMITTED = work / "committed.json"
+    argv = sys.argv
+    sys.argv = [str(GATE), "--fresh", str(work / "fresh.json")]
+    try:
+        assert gate.main() == 2, "a report with a member written twice was read"
+    finally:
+        sys.argv = argv
+
+
 def case_an_unreadable_report_is_not_a_pass(work: Path) -> None:
     gate = load_gate()
     (work / "fresh.json").write_text("[1]", encoding="utf-8")
@@ -86,6 +115,9 @@ CASES: list[Callable[[Path], None]] = [
     case_only_the_header_may_differ,
     case_a_changed_vector_row_fails,
     case_a_changed_total_fails,
+    case_a_missing_null_member_fails,
+    case_false_in_place_of_zero_fails,
+    case_a_member_written_twice_is_not_a_pass,
     case_an_unreadable_report_is_not_a_pass,
 ]
 
