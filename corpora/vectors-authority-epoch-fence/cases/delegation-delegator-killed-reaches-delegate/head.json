@@ -1,0 +1,12 @@
+{
+  "claims": {
+    "at_ns": "1795000004000000000",
+    "digest": "bbf58246f139a24f8e81bf365e223d39cff21344c7ef65aa59ce124e27e169ce",
+    "epoch": 0,
+    "kid": "96483eace3eaba79080a8125a49635a654752809274c9f105045ce6f35556e42",
+    "log_id": "authority-log-1",
+    "seq": 3,
+    "v": 1
+  },
+  "sig": "3B1unr2cgH9nAuqjaKb+Umk7Y6yR9VCmVHrv8BpLy7lad80hJhJr7v9daP229yDp+JCDDgQkzGYSCpVPIT/MDQ=="
+}

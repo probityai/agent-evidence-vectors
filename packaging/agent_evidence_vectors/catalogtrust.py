@@ -42,7 +42,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from . import p256, strictjson
+from . import boundedrun, p256, strictjson
 
 SUITE = "catalog-trust-manifest/v1"
 SUITES = (SUITE,)
@@ -1012,7 +1012,7 @@ def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
 
 def _external_answer(command: list[str], directory: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run([*command, SUITE, str(directory), "--json"],
+        result = boundedrun.run([*command, SUITE, str(directory), "--json"],
                                 capture_output=True, text=True, timeout=90, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return False, f"verifier did not run: {exc}"

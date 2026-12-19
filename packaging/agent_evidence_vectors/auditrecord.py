@@ -93,7 +93,11 @@ from urllib.parse import urlsplit
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from agent_evidence_vectors import strictb64, strictjson  # noqa: E402
+from agent_evidence_vectors import (  # noqa: E402
+    boundedrun,
+    strictb64,
+    strictjson,
+)
 from agent_evidence_vectors.identifiers import identifier, same_identifier
 
 SUITE = "agent-audit-record-conformance"
@@ -2205,8 +2209,10 @@ def _dating_anchor_late(r: _Retained) -> None:
 
 
 def _jwk_root(material: bytes) -> dict[str, Any]:
-    """What a key set shows of the root: the algorithm family its keys name and,
-    for a set of one key, that key's RFC 7638 thumbprint. A key set names no
+    """What a key set shows of the root: the curve its keys' JWK "crv" names,
+    reported as written (never "alg", a JOSE identifier or a composed name), and,
+    for a set of one key, that key's RFC 7638 thumbprint. A set that names no
+    single curve of JWK_ALGORITHMS is unreadable (R26 to R28). A key set names no
     party, so the binding of the key to one is never established by it."""
     keys = json.loads(
         material, object_pairs_hook=_no_duplicates, parse_constant=strictjson.refuse_constant
@@ -3329,7 +3335,7 @@ def contract_findings(entry: dict[str, Any], answer: dict[str, Any]) -> tuple[li
 
 def _external_answer(command: list[str], path: str) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, path, "--json"], capture_output=True, text=True, timeout=90, check=False
         )
     except (OSError, subprocess.TimeoutExpired) as exc:

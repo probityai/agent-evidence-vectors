@@ -18,4 +18,4 @@ This repository runs the kyverno command-line binary over a fixed corpus of \
 local files and never admits anything into a cluster, so no policy it \
 evaluates carries an apiCall and no request leaves the runner.\
 """
-expires = 2026-12-16
+expires = 2027-03-16
