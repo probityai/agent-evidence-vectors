@@ -37,17 +37,48 @@ REGENERATE = (
 )
 
 
+def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError(f"member {key!r} appears twice")
+        out[key] = value
+    return out
+
+
+def _no_constant(name: str) -> Any:
+    raise ValueError(f"{name} is not JSON")
+
+
 def load(path: Path) -> dict[str, Any]:
-    document = json.loads(path.read_text(encoding="utf-8"))
+    document = json.loads(
+        path.read_text(encoding="utf-8"), object_pairs_hook=_unique, parse_constant=_no_constant
+    )
     if not isinstance(document, dict):
         raise ValueError(f"{path} is not a JSON object")
     return document
 
 
+def canonical(value: Any) -> str:
+    """One spelling per JSON value, so false and 0, or 1 and 1.0, stay apart as JSON keeps them.
+
+    Python's == calls False equal to 0 and 1.0 equal to 1, so comparing the parsed values
+    would pass a record whose count reads false where the harness writes 0."""
+    return json.dumps(
+        value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+    )
+
+
+def _differs(fresh: dict[str, Any], committed: dict[str, Any], key: str) -> bool:
+    if (key in fresh) != (key in committed):
+        return True  # a member that is null on one side is not one left out on the other
+    return canonical(fresh[key]) != canonical(committed[key]) if key in fresh else False
+
+
 def differences(fresh: dict[str, Any], committed: dict[str, Any]) -> list[str]:
     """The top-level members that differ, ignoring the stamped header."""
     keys = sorted((set(fresh) | set(committed)) - {HEADER})
-    return [key for key in keys if fresh.get(key) != committed.get(key)]
+    return [key for key in keys if _differs(fresh, committed, key)]
 
 
 def vector_differences(fresh: dict[str, Any], committed: dict[str, Any]) -> list[str]:
@@ -55,8 +86,8 @@ def vector_differences(fresh: dict[str, Any], committed: dict[str, Any]) -> list
     fresh_rows, committed_rows = fresh.get("vectors"), committed.get("vectors")
     if not (isinstance(fresh_rows, list) and isinstance(committed_rows, list)):
         return []
-    mine = {str(v.get("id")): v for v in fresh_rows if isinstance(v, dict)}
-    theirs = {str(v.get("id")): v for v in committed_rows if isinstance(v, dict)}
+    mine = {str(v.get("id")): canonical(v) for v in fresh_rows if isinstance(v, dict)}
+    theirs = {str(v.get("id")): canonical(v) for v in committed_rows if isinstance(v, dict)}
     return [i for i in sorted(set(mine) | set(theirs)) if mine.get(i) != theirs.get(i)]
 
 
