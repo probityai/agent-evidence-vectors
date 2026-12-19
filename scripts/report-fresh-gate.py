@@ -22,8 +22,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -50,9 +52,19 @@ def _no_constant(name: str) -> Any:
     raise ValueError(f"{name} is not JSON")
 
 
+def _finite(text: str) -> float:
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError(f"{text} is out of range for a JSON number")
+    return value
+
+
 def load(path: Path) -> dict[str, Any]:
     document = json.loads(
-        path.read_text(encoding="utf-8"), object_pairs_hook=_unique, parse_constant=_no_constant
+        path.read_text(encoding="utf-8"),
+        object_pairs_hook=_unique,
+        parse_constant=_no_constant,
+        parse_float=_finite,
     )
     if not isinstance(document, dict):
         raise ValueError(f"{path} is not a JSON object")
@@ -81,14 +93,32 @@ def differences(fresh: dict[str, Any], committed: dict[str, Any]) -> list[str]:
     return [key for key in keys if _differs(fresh, committed, key)]
 
 
+def _rows(rows: list[Any]) -> dict[tuple[int, str | int], str]:
+    """Each row by its id when that id is a string no other row shares, else by its position."""
+    ids = [row.get("id") if isinstance(row, dict) else None for row in rows]
+    count = Counter(i for i in ids if isinstance(i, str))
+    keyed: dict[tuple[int, str | int], str] = {}
+    for position, (row, row_id) in enumerate(zip(rows, ids, strict=True)):
+        key: tuple[int, str | int]
+        if isinstance(row_id, str) and count[row_id] == 1:
+            key = (0, row_id)
+        else:
+            key = (1, position)
+        keyed[key] = canonical(row)
+    return keyed
+
+
 def vector_differences(fresh: dict[str, Any], committed: dict[str, Any]) -> list[str]:
-    """The ids of vector rows that differ, when both reports carry a vectors list."""
+    """The vector rows that differ, when both reports carry a vectors list.
+
+    A row is named by its id, or as "row N" when it has no id, shares its id, or is not an
+    object, so no differing row is left out of the count."""
     fresh_rows, committed_rows = fresh.get("vectors"), committed.get("vectors")
     if not (isinstance(fresh_rows, list) and isinstance(committed_rows, list)):
         return []
-    mine = {str(v.get("id")): canonical(v) for v in fresh_rows if isinstance(v, dict)}
-    theirs = {str(v.get("id")): canonical(v) for v in committed_rows if isinstance(v, dict)}
-    return [i for i in sorted(set(mine) | set(theirs)) if mine.get(i) != theirs.get(i)]
+    mine, theirs = _rows(fresh_rows), _rows(committed_rows)
+    keys = sorted(set(mine) | set(theirs))
+    return [str(k[1]) if k[0] == 0 else f"row {k[1]}" for k in keys if mine.get(k) != theirs.get(k)]
 
 
 def main() -> int:
