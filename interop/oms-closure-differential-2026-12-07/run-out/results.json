@@ -1,0 +1,281 @@
+[
+ {
+  "check": "binding",
+  "cite": "6.2",
+  "id": "B01-full-list-control",
+  "note": "The list the closure was produced for.",
+  "reference": "established",
+  "result": "agree",
+  "spec_expected": "established"
+ },
+ {
+  "check": "binding",
+  "cite": "4, 6.2",
+  "id": "B02-model-entry-dropped-config.json",
+  "note": "One resource of the verified OMS statement is gone; the manifest digest must differ.",
+  "reference": "not established",
+  "result": "agree",
+  "spec_expected": "not established"
+ },
+ {
+  "check": "binding",
+  "cite": "4, 6.2",
+  "id": "B03-model-entry-dropped-extra.json",
+  "note": "One resource of the verified OMS statement is gone; the manifest digest must differ.",
+  "reference": "not established",
+  "result": "agree",
+  "spec_expected": "not established"
+ },
+ {
+  "check": "binding",
+  "cite": "4, 6.2",
+  "id": "B04-model-entry-dropped-model.safetensors",
+  "note": "One resource of the verified OMS statement is gone; the manifest digest must differ.",
+  "reference": "not established",
+  "result": "agree",
+  "spec_expected": "not established"
+ },
+ {
+  "check": "binding",
+  "cite": "4, 6.2",
+  "id": "B05-model-entry-added",
+  "note": "One extra resource; the manifest digest must differ.",
+  "reference": "not established",
+  "result": "agree",
+  "spec_expected": "not established"
+ },
+ {
+  "check": "binding",
+  "cite": "4 step 1",
+  "id": "B06-list-reversed-control",
+  "note": "Order of the list is not part of the identity; only names are sorted.",
+  "reference": "established",
+  "result": "agree",
+  "spec_expected": "established"
+ },
+ {
+  "check": "binding",
+  "cite": "4 step 1, 6.2",
+  "id": "B07-duplicate-resource-name",
+  "note": "Section 4 says reject the list when two descriptors share a name. A rejected list has no manifest digest, so the binding is not established.",
+  "reference": "CRASH ValueError",
+  "result": "NO VERDICT",
+  "spec_expected": "not established"
+ },
+ {
+  "check": "binding",
+  "cite": "4 step 3",
+  "id": "B08-odd-length-digest",
+  "note": "Section 4 decodes the digest from hex; the OMS schema pattern accepts odd lengths. The text gives no result for a digest that cannot decode.",
+  "reference": "CRASH ValueError",
+  "result": "NO VERDICT",
+  "spec_expected": "spec silent"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3",
+  "id": "F01-declared-control",
+  "note": "A declared file, right bytes.",
+  "reference": "match",
+  "result": "agree",
+  "spec_expected": "match"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3 step 1",
+  "id": "F02-dependency-dropped",
+  "note": "The whole dependency entry is gone; the fetch is undeclared.",
+  "reference": "undeclared",
+  "result": "agree",
+  "spec_expected": "undeclared"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3 step 2",
+  "id": "F03-resource-dropped",
+  "note": "One file of the dependency is gone; the fetch is undeclared.",
+  "reference": "undeclared",
+  "result": "agree",
+  "spec_expected": "undeclared"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3",
+  "id": "F04-resource-dropped-sibling-control",
+  "note": "The sibling file that stayed in the list still matches.",
+  "reference": "match",
+  "result": "agree",
+  "spec_expected": "match"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3 step 2, OMS 6.1.2 item 6",
+  "id": "F05-case-differs",
+  "note": "Path comparison is byte-exact and case-sensitive.",
+  "reference": "undeclared",
+  "result": "agree",
+  "spec_expected": "undeclared"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3, registry",
+  "id": "F06-blake2b-known-answer",
+  "note": "blake2b is a registered optional algorithm; RFC 7693 gives the digest of 'abc'.",
+  "reference": "match",
+  "result": "agree",
+  "spec_expected": "match"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3, registry",
+  "id": "F07-blake3-known-answer",
+  "note": "blake3 is a registered optional algorithm and is in the schema enum; the BLAKE3 test vectors give the digest of the empty input. The text gives no fourth result for a consumer that does not implement it.",
+  "reference": "CRASH ValueError",
+  "result": "NO VERDICT",
+  "spec_expected": "match"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3, 3.3.3 + 3.4",
+  "id": "F08-traversal-name-declared",
+  "note": "The statement names ../../etc/passwd, which S10 holds invalid; the text defines no fetch result for an invalid statement. The reference compares the name byte for byte.",
+  "reference": "match",
+  "result": "SPEC SILENT",
+  "spec_expected": "spec silent"
+ },
+ {
+  "check": "statement",
+  "cite": "3",
+  "id": "S00-valid-control",
+  "note": "The draft's code-and-model example, rebuilt.",
+  "reference": "accepted",
+  "result": "agree",
+  "spec_expected": "accepted"
+ },
+ {
+  "check": "statement",
+  "cite": "3.3",
+  "id": "S01-dependencies-dropped",
+  "note": "dependencies is REQUIRED.",
+  "reference": "rejected",
+  "result": "agree",
+  "spec_expected": "rejected"
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3",
+  "id": "S02-resource-digest-dropped",
+  "note": "A resource descriptor needs name, digest and algorithm.",
+  "reference": "rejected",
+  "result": "agree",
+  "spec_expected": "rejected"
+ },
+ {
+  "check": "statement",
+  "cite": "3.2",
+  "id": "S03-subject-digest-dropped",
+  "note": "The subject digest carries exactly one key, omsManifest.",
+  "reference": "rejected",
+  "result": "agree",
+  "spec_expected": "rejected"
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3",
+  "id": "S04-resources-empty",
+  "note": "resources MUST contain at least one entry.",
+  "reference": "rejected",
+  "result": "agree",
+  "spec_expected": "rejected"
+ },
+ {
+  "check": "statement",
+  "cite": "3.3",
+  "id": "S05-kind-dropped",
+  "note": "kind is REQUIRED.",
+  "reference": "rejected",
+  "result": "agree",
+  "spec_expected": "rejected"
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.4",
+  "id": "S06-claimed-signer-dropped-control",
+  "note": "claimed_signer is OPTIONAL.",
+  "reference": "accepted",
+  "result": "agree",
+  "spec_expected": "accepted"
+ },
+ {
+  "check": "statement",
+  "cite": "3.2",
+  "id": "S07-two-subjects",
+  "note": "subject MUST contain exactly one entry.",
+  "reference": "rejected",
+  "result": "agree",
+  "spec_expected": "rejected"
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3, OMS 5.2.1",
+  "id": "S08-uppercase-resource-digest",
+  "note": "Digests are lowercase hex.",
+  "reference": "rejected",
+  "result": "agree",
+  "spec_expected": "rejected"
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3",
+  "id": "S09-unregistered-algorithm",
+  "note": "algorithm MUST be an identifier from the algorithm registry.",
+  "reference": "rejected",
+  "result": "agree",
+  "spec_expected": "rejected"
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3 + 3.4, OMS 6.1.2",
+  "id": "S10-name-parent-traversal",
+  "note": "Section 3.3.3 requires names canonicalized per OMS 6.1.2 (item 2: no ../ components); Section 3.4 says a consumer MUST reject a statement that violates it.",
+  "reference": "accepted",
+  "result": "DISAGREE",
+  "spec_expected": "rejected"
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3 + 3.4, OMS 6.1.2",
+  "id": "S11-name-absolute",
+  "note": "Section 3.3.3 requires names canonicalized per OMS 6.1.2 (item 2: no leading /); Section 3.4 says a consumer MUST reject a statement that violates it.",
+  "reference": "accepted",
+  "result": "DISAGREE",
+  "spec_expected": "rejected"
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3 + 3.4, OMS 6.1.2",
+  "id": "S12-name-not-normalized",
+  "note": "Section 3.3.3 requires names canonicalized per OMS 6.1.2 (item 3: collapse ./ and //); Section 3.4 says a consumer MUST reject a statement that violates it.",
+  "reference": "accepted",
+  "result": "DISAGREE",
+  "spec_expected": "rejected"
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3 + 3.4, OMS 6.1.2",
+  "id": "S13-name-trailing-slash",
+  "note": "Section 3.3.3 requires names canonicalized per OMS 6.1.2 (item 4: no trailing /); Section 3.4 says a consumer MUST reject a statement that violates it.",
+  "reference": "accepted",
+  "result": "DISAGREE",
+  "spec_expected": "rejected"
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3 + 3.4, OMS 6.1.2",
+  "id": "S14-name-lone-surrogate",
+  "note": "Section 3.3.3 requires names canonicalized per OMS 6.1.2 (item 7: names must be valid UTF-8); Section 3.4 says a consumer MUST reject a statement that violates it.",
+  "reference": "accepted",
+  "result": "DISAGREE",
+  "spec_expected": "rejected"
+ }
+]
