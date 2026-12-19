@@ -1,0 +1,101 @@
+{
+  "scope": "What the fixtures, the reader and its tests were written against. Upstream entries name bytes held elsewhere; file entries name bytes in this repository and are refreshed by lock_sources.py.",
+  "upstream": [
+    {
+      "what": "the signer's implementation of the offer and the receipt",
+      "repository": "alexar76/aimarket-hub",
+      "revision": "27555abf0a3c5b62286233fc737ebca2d87593bb",
+      "path": "aimarket_hub/x402_offer_receipt.py",
+      "url": "https://github.com/alexar76/aimarket-hub/blob/27555abf0a3c5b62286233fc737ebca2d87593bb/aimarket_hub/x402_offer_receipt.py",
+      "sha256": "426a99acecee48c01d4b9ef091a55ebf485226cc2b1ce0d79b0129d701f73736"
+    },
+    {
+      "what": "the x402 offer and receipt extension",
+      "repository": "x402-foundation/x402",
+      "revision": "69652a69798f0b08f95bef33318896e36e210f7e (last change of the file; main was 5a7491165101cfeb52125fed3e7dd364978ed236 on 2026-12-12)",
+      "path": "specs/extensions/extension-offer-and-receipt.md",
+      "url": "https://github.com/x402-foundation/x402/blob/69652a69798f0b08f95bef33318896e36e210f7e/specs/extensions/extension-offer-and-receipt.md",
+      "sha256": "51151bd2b7dd174bc4a44b712234c074e45ca6c752c44ce077a94a4d97596ae9"
+    },
+    {
+      "what": "the consumption and settled members this reader maps onto",
+      "document": "draft-gilda-audit-agent-audit-record-04",
+      "section": "5.9",
+      "vectors": "CS43 to CS52 of corpora/vectors-agent-audit-record"
+    }
+  ],
+  "captures": [
+    {
+      "file": "fixtures/real/challenge-hub-invoke-2026-12-12.json",
+      "taken": "2026-12-12",
+      "how": "capture.py challenge, an unpaid POST to the hub's invoke route"
+    },
+    {
+      "file": "fixtures/real/challenge-gateway-weather-now-2026-12-12.json",
+      "taken": "2026-12-12",
+      "how": "capture.py challenge, an unpaid POST to the stock x402 route"
+    },
+    {
+      "file": "fixtures/real/chain-7818f7ba.json",
+      "taken": "2026-12-12",
+      "how": "capture.py chain against a public Base RPC"
+    },
+    {
+      "file": "fixtures/real/chain-a4e32ab7.json",
+      "taken": "2026-12-12",
+      "how": "capture.py chain against a public Base RPC"
+    },
+    {
+      "file": "fixtures/real/awr-work-receipt-c3662af5.json",
+      "taken": "2026-12-12",
+      "how": "GET of the public work receipt the maintainer linked on 2026-11-30"
+    },
+    {
+      "file": "fixtures/real/settlement-reconstructed-7818f7ba.json",
+      "taken": "2026-12-12",
+      "how": "reconstructed, not captured: see README"
+    }
+  ],
+  "files": [
+    {
+      "file": "selection.json",
+      "sha256": "d90aa52ba055282acc0b3021815a22ea1b7400d4ed88dad7756e7fb1f44e47de"
+    },
+    {
+      "file": "../../packaging/agent_evidence_vectors/evmsig.py",
+      "sha256": "8845ca1527f9a94d7c6259eb0861b8f9fdfc4b6dc0add5a441fa3103e6887db8"
+    },
+    {
+      "file": "../../packaging/agent_evidence_vectors/caip2.py",
+      "sha256": "e177995e7ff07c3749cc9b1502b59db08bb5c4a0d80d6cbcf46ded2dbba50d85"
+    },
+    {
+      "file": "../../corpora/vectors-agent-audit-record/spec-vendored/draft-gilda-audit-agent-audit-record-04.txt",
+      "sha256": "5592994311a3db303405eacebcb203f589b7aa083d81bcdb291a3a78d4adbde6"
+    },
+    {
+      "file": "fixtures/real/awr-work-receipt-c3662af5.json",
+      "sha256": "e7f33b963bd17388176b90c9bb466c5c31d109055ec176a4e953e671f8fd1a04"
+    },
+    {
+      "file": "fixtures/real/chain-7818f7ba.json",
+      "sha256": "26332b89bf3aef5c0f7e35a4003b0d13364aea93903d0c888d3038e310dc91ee"
+    },
+    {
+      "file": "fixtures/real/chain-a4e32ab7.json",
+      "sha256": "dedc412cc5e46cad0f9089172b4108bd3e79a6f5d0db8c309159f757827e5129"
+    },
+    {
+      "file": "fixtures/real/challenge-gateway-weather-now-2026-12-12.json",
+      "sha256": "4e0455978c5bcf1f0175ab604abc138662095b3926978e80f8cc428cb169f883"
+    },
+    {
+      "file": "fixtures/real/challenge-hub-invoke-2026-12-12.json",
+      "sha256": "52a62a67fa0b24381f39537354fabfa6a297ea513028e9151072038e04839c4a"
+    },
+    {
+      "file": "fixtures/real/settlement-reconstructed-7818f7ba.json",
+      "sha256": "236c10a91047d9e0bf047cc9ab7c66f5794f6d2fd3fe32c73746ed7068811e9c"
+    }
+  ]
+}
