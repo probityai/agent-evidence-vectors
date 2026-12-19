@@ -223,6 +223,7 @@ def check_round_trip(tmp: Path) -> list[str]:
     # The first run brings the staged file up to date, since a merge group and a
     # push to main may carry the committed list stale (DERIVED_STALE_OK in ci.yml);
     # the second run on that untouched tree must then write the same bytes.
+    before = ""
     for _ in range(2):
         before = (root / OUTPUT).read_text(encoding="utf-8")
         done = subprocess.run(
