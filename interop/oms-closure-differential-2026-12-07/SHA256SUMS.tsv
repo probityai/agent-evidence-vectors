@@ -1,0 +1,14 @@
+path	size	sha256	source	captured_at
+run-out/cases.json	50728	6c55bf8b1ac8da96ec380332f64f3e487845bbb73ee22df2c486a5d51ca96aaf	box run misc-mss21-1206 (BOX_RUN_ID 9badffce9baa866f4f48db8f6451439f), produced by oms_closure_differential.py	2026-12-07T07:05Z
+run-out/results.json	8332	ee03e1ac4536b358b3033e8f41e7f95e08049b3ff9fe2c0303c699c1f369ab8d	same box run	2026-12-07T07:05Z
+run-out/run.log	5290	12471f746aa7bf0296fc96eebf8cc80e32e0b518ed113f209be14b11c523211a	same box run (tee of run_on_box.sh)	2026-12-07T07:05Z
+run-out/spec-head.txt	41	4bc874b7737c8880c6e45fe9625b0faf589da695e65d2560f743c108a8fd6f3b	git rev-parse HEAD of https://github.com/michikuehne/model-signing-spec branch spec/closure-predicate	2026-12-07T07:05Z
+_raw/pr21.json	19028	549509106e2b62db0da05753472e7febfdb4e916ab84641dbff263769da95192	https://api.github.com/repos/ossf/model-signing-spec/pulls/21	2026-12-07T07:05Z
+_raw/pr21-issue-comments.json	11140	5d5cfe27a37523155c9dc368ec2320f1dfee311e32aa562da0bd886809219e7a	https://api.github.com/repos/ossf/model-signing-spec/issues/21/comments	2026-12-07T07:05Z
+_raw/pr21-reviews.json	2	4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945	https://api.github.com/repos/ossf/model-signing-spec/pulls/21/reviews	2026-12-07T07:05Z
+_raw/pr21-review-comments.json	2	4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945	https://api.github.com/repos/ossf/model-signing-spec/pulls/21/comments	2026-12-07T07:05Z
+_raw/spec-dot-github-listing.txt	18	0f320336401efe82701a2c165b08ca7b0424a5f391e60cd8c0e72c2d485ba350	https://api.github.com/repos/ossf/model-signing-spec/contents (root and .github listing)	2026-12-07T07:05Z
+_raw/probe-oms-in-vectors-v0.41.0.txt	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	git grep over probityai/agent-evidence-vectors v0.41.0 (empty, exit 1)	2026-12-07T07:05Z
+_raw/graph-actor.txt	4658	79d4d66e58aaa00e9c30821ba037f2837c6a4f4678728d0b470fde97fafaad97	scripts/graph_query.py actor (local graph)	2026-12-07T07:05Z
+_raw/graph-open-cells.txt	21969	5be51ef467fc436eee132a4624d777d67d12c0bc5343b79fc3d236d32da4c5be	scripts/graph_query.py open-cells (local graph)	2026-12-07T07:05Z
+_raw/graph-venue.txt	990	93ced2f645dca04b08cfb4b7e3d2a6f2de1bac2709ad2abe0b4a41f598500824	scripts/graph_query.py venue (local graph)	2026-12-07T07:05Z
