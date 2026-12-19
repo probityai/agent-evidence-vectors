@@ -497,5 +497,18 @@
       "cites": "RFC 9052 Section 3.1: crit \"is used to indicate which protected header parameters an application that is processing a message is required to understand\". This profile defines no parameter at -70055, so a conforming verifier cannot understand it and must refuse rather than proceed on the part it did understand.",
       "parent": "v41d9bfda6adac0af"
     }
-  ]
+  ],
+  "comparisonSurface": {
+    "verdictFields": [
+      "verdict"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case",
+      "set"
+    ],
+    "otherAnswerFields": [
+      "readings"
+    ]
+  }
 }

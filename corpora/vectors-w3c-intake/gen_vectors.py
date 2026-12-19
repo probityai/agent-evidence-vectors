@@ -1431,6 +1431,10 @@ def build(out: str) -> dict[str, Any]:
                 "implementation, and these vectors, not any reader, are the shared test.",
         "vectors": entries,
     }
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from comparison_declarations import declared
+
+    manifest = declared(manifest)
     manifest["corpusDigest"] = w3cintake.corpus_digest(manifest, out)
     with open(os.path.join(out, "MANIFEST.json"), "wb") as handle:
         handle.write(jdump(manifest))

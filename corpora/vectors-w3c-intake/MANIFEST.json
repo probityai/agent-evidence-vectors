@@ -82,6 +82,15 @@
       "void"
     ]
   },
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "verdict"
+    ]
+  },
   "corpusDigest": "4adf466724c9188ad6833ac30249c75c3e7000a8dabf70e175fe59a7abd06b85",
   "counts": {
     "accept": 55,

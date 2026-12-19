@@ -291,5 +291,14 @@
       "cites": "a call that ran with no approval decision is recorded as approved",
       "twin": "v419a6804dbbe1516"
     }
-  ]
+  ],
+  "comparisonSurface": {
+    "verdictFields": [
+      "kind"
+    ],
+    "fieldScope": "entry",
+    "comparison": [
+      "single-case"
+    ]
+  }
 }

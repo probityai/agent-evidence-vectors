@@ -769,6 +769,12 @@ def generate(out: Path) -> None:
               "reject": sum(v["expected"]["decision"] == "reject" for v in vectors)}
     manifest = {"corpusDigest": sha(enc(vectors)), "counts": counts, "suite": reader.SUITE,
                 "vectors": vectors}
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (out / "MANIFEST.json").write_bytes(enc(manifest))
 
 

@@ -634,6 +634,12 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         "corpusDigest": _sha(_pretty(entries)),
         "vectors": entries,
     }
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_pretty(manifest))
     (root / "INDEX.md").write_text(_index(entries, counts), encoding="utf-8")
     return manifest

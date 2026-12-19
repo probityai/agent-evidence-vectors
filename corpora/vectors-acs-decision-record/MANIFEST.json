@@ -227,5 +227,14 @@
       "shows": "signed by a key the consumer did not name"
     }
   ],
-  "corpusDigest": "3f4bf1ae704a35b247e2292a98d861cdc082ec8fac50d275efc43436bbbe419f"
+  "corpusDigest": "3f4bf1ae704a35b247e2292a98d861cdc082ec8fac50d275efc43436bbbe419f",
+  "comparisonSurface": {
+    "verdictFields": [
+      "verdict"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case"
+    ]
+  }
 }
