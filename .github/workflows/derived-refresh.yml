@@ -86,9 +86,18 @@ jobs:
           # so push only when the derived bytes differ from the open refresh; otherwise a steady
           # stream of merges would keep the refresh from ever landing.
           # A refresh that conflicts with main is pushed again even with the same bytes.
-          if [ -n "$open_pr" ] && git fetch -q --depth=1 origin "refs/heads/${BRANCH}" \
-              && git diff --cached --quiet FETCH_HEAD -- ':(attr:derived)' \
-              && [ "$(gh pr view --repo "$GITHUB_REPOSITORY" "$open_pr" --json mergeable --jq .mergeable)" != CONFLICTING ]; then
+          # GitHub answers UNKNOWN until it has recomputed mergeability after the push to main.
+          mergeable=UNKNOWN
+          if [ -n "$open_pr" ]; then
+            for _ in 1 2 3 4 5; do
+              mergeable="$(gh pr view --repo "$GITHUB_REPOSITORY" "$open_pr" --json mergeable --jq .mergeable || echo UNKNOWN)"
+              [ "$mergeable" != UNKNOWN ] && break
+              sleep 3
+            done
+          fi
+          if [ -n "$open_pr" ] && [ "$mergeable" != CONFLICTING ] \
+              && git fetch -q --depth=1 origin "refs/heads/${BRANCH}" \
+              && git diff --cached --quiet FETCH_HEAD -- ':(attr:derived)'; then
             echo "the open refresh #${open_pr} already carries these derived bytes"
           else
             bot="${APP_SLUG}[bot]"
