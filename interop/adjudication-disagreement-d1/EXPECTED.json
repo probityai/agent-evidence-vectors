@@ -101,5 +101,70 @@
         ]
       }
     }
+  },
+  "general_binding": {
+    "note": "D1-01 and L1-01 under a declared binding group, each beside a control with no generators. Expected outputs written from the saturation rule of the checker's contract before the checker ran on these inputs. general_binding.py compares runs with them and checks each same_as entry on every reachable observation.",
+    "cases": {
+      "D1-01G-call-label-swap": {
+        "shape": "uncertain binding, declared group",
+        "checker": {
+          "verdict": "UNRESOLVED",
+          "compatible_histories": [
+            "W10",
+            "X10"
+          ]
+        },
+        "same_as": {
+          "case": "D1-01-binding-uncertain",
+          "forgetting": {
+            "admitted_observation": {
+              "covered_event_call_1": "covered_event",
+              "covered_event_call_2": "covered_event"
+            }
+          }
+        }
+      },
+      "D1-01G0-call-label-fixed": {
+        "shape": "uncertain binding, declared group (control)",
+        "checker": {
+          "verdict": "FALSE",
+          "compatible_histories": [
+            "W10"
+          ]
+        }
+      },
+      "L1-01G-result-swap": {
+        "shape": "lost binding, declared group",
+        "checker": {
+          "verdict": "UNRESOLVED",
+          "compatible_histories": [
+            "EA",
+            "EB"
+          ]
+        },
+        "same_as": {
+          "case": "L1-01-lost-binding",
+          "forgetting": {
+            "result": {
+              "result_A": "result_unbound",
+              "result_B": "result_unbound"
+            }
+          }
+        }
+      },
+      "L1-02G0-result-fixed": {
+        "shape": "lost binding, declared group (control)",
+        "checker": {
+          "verdict": "TRUE",
+          "compatible_histories": [
+            "EA"
+          ]
+        },
+        "same_as": {
+          "case": "L1-02-binding-restored",
+          "forgetting": {}
+        }
+      }
+    }
   }
 }
