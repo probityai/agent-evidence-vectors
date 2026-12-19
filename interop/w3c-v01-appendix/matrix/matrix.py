@@ -217,6 +217,11 @@ def build_inputs(work: Path) -> tuple[list[dict[str, Any]], dict[str, str]]:
 
 def _run(cmd: list[str], cwd: Path, log: Path, env: dict[str, str] | None = None,
          stdout: Path | None = None, timeout: int = 3600) -> int:
+    return rerun.retry_transport(lambda: _run_once(cmd, cwd, log, env, stdout, timeout), log)
+
+
+def _run_once(cmd: list[str], cwd: Path, log: Path, env: dict[str, str] | None,
+              stdout: Path | None, timeout: int) -> int:
     with log.open("a", encoding="utf-8") as handle:
         handle.write(f"\n$ (cd {cwd}) {' '.join(cmd)}\n")
         handle.flush()
