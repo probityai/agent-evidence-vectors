@@ -89,6 +89,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from agent_evidence_vectors import boundedrun
 from agent_evidence_vectors.monitorcoverage import _fixture_error, _validated_entries, run_corpus
 
 from . import a2ajcs, strictjson
@@ -537,7 +538,7 @@ def _external_answer(
     command: list[str], record: Path, trust: Path
 ) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, str(record), "--trust", str(trust), "--json"],
             capture_output=True,
             text=True,
@@ -686,7 +687,7 @@ def hop_check(command: str | list[str], root: Path = ROOT) -> tuple[int, int, li
     answered = 0
     for label, request, owed_principals in requests:
         try:
-            result = subprocess.run(
+            result = boundedrun.run(
                 argv,
                 input=json.dumps(request, sort_keys=True),
                 capture_output=True,
