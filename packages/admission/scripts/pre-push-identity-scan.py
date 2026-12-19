@@ -24,7 +24,7 @@ look" must never print the same way:
     0  scanned, nothing found (the scanned-commit count is printed)
     1  scanned, at least one hit (commit, file and line are printed)
     2  did not scan -- malformed stdin, a remote sha this clone does not hold,
-       a missing rule sidecar, or git failing
+       a missing rule sidecar, git failing, or the scan raising
 
 What is matched, and where each rule comes from:
 
@@ -68,6 +68,7 @@ import importlib.util
 import re
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 
 # THE DECODER IS THE REPOSITORY'S ONE COPY, scripts/_decoding.py, loaded by
@@ -489,5 +490,19 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+def entry(argv: list[str]) -> int:
+    """main, with a scan that raised reported as 2, did not scan.
+
+    An uncaught exception exits 1, which the hook reads as a hit and reports as
+    a forbidden name in the history; a scanner that could not look must say so.
+    """
+    try:
+        return main(argv)
+    except Exception:  # noqa: BLE001 -- every failure to scan is the same answer: 2
+        traceback.print_exc()
+        print("identity-scan: the scan raised; nothing was verified", file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(entry(sys.argv))

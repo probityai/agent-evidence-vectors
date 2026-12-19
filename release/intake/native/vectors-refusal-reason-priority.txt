@@ -1,6 +1,6 @@
 suite: refusal-reason-priority/v1
-members: 33
-  ambiguous: 3
-  conformant: 15
-  nonconformant: 15
+members: 46
+  ambiguous: 1
+  conformant: 21
+  nonconformant: 24
 verdict: every member behaves as MANIFEST.json declares
