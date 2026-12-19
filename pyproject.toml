@@ -168,6 +168,7 @@ only-include = [
     "corpora/vectors-catalog-trust-manifest",
     "corpora/vectors-cbor-receipt-chain",
     "corpora/vectors-chunked-export",
+    "corpora/vectors-claim-evidence",
     "corpora/vectors-completion-confirmation",
     "corpora/vectors-connector-scope",
     "corpora/vectors-containment-journal",
@@ -277,6 +278,7 @@ exclude = [
     "corpora/vectors-catalog-trust-manifest/**/*.py",
     "corpora/vectors-cbor-receipt-chain/**/*.py",
     "corpora/vectors-chunked-export/**/*.py",
+    "corpora/vectors-claim-evidence/**/*.py",
     "corpora/vectors-completion-confirmation/**/*.py",
     "corpora/vectors-connector-scope/**/*.py",
     "corpora/vectors-containment-journal/**/*.py",
@@ -385,6 +387,7 @@ exclude = [
 "corpora/vectors-catalog-trust-manifest" = "agent_evidence_vectors/corpora/vectors-catalog-trust-manifest"
 "corpora/vectors-cbor-receipt-chain" = "agent_evidence_vectors/corpora/vectors-cbor-receipt-chain"
 "corpora/vectors-chunked-export" = "agent_evidence_vectors/corpora/vectors-chunked-export"
+"corpora/vectors-claim-evidence" = "agent_evidence_vectors/corpora/vectors-claim-evidence"
 "corpora/vectors-completion-confirmation" = "agent_evidence_vectors/corpora/vectors-completion-confirmation"
 "corpora/vectors-connector-scope" = "agent_evidence_vectors/corpora/vectors-connector-scope"
 "corpora/vectors-containment-journal" = "agent_evidence_vectors/corpora/vectors-containment-journal"
@@ -568,6 +571,7 @@ only-include = [
     "corpora/vectors-catalog-trust-manifest",
     "corpora/vectors-cbor-receipt-chain",
     "corpora/vectors-chunked-export",
+    "corpora/vectors-claim-evidence",
     "corpora/vectors-completion-confirmation",
     "corpora/vectors-connector-scope",
     "corpora/vectors-containment-journal",
