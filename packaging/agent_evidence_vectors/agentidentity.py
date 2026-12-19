@@ -57,7 +57,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from . import strictb64, strictjson
+from . import boundedrun, strictb64, strictjson
 
 SUITE = "agent-identity-statement/v1"
 STATEMENT_TYPE = "https://in-toto.io/Statement/v1"
@@ -630,7 +630,7 @@ def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
 
 def _external_answer(command: list[str], directory: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run([*command, SUITE, str(directory), "--json"],
+        result = boundedrun.run([*command, SUITE, str(directory), "--json"],
                                 capture_output=True, text=True, timeout=90, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return False, f"verifier did not run: {exc}"

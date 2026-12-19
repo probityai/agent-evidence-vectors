@@ -57,6 +57,19 @@ CHECKS: tuple[tuple[str, str, str, str | None], ...] = (
         "scripts/count-gate.py",
     ),
     (
+        "corpus registration",
+        "ci__python",
+        "every corpus is registered where something judges it",
+        None,
+    ),
+    (
+        "corpus registry",
+        "ci__installed-wheel",
+        "the corpus registry is valid and its derived files are current",
+        None,
+    ),
+    ("pyright", "ci__python", "type-check every python file", None),
+    (
         "derived files",
         "ci__go",
         "every derived file is what a fresh run writes "

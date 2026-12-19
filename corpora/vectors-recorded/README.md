@@ -80,7 +80,14 @@ acceptance, a commit observed after revocation, and an incomplete observation wh
 unknown. Each case carries the Statement, the receiver's selection, the test plan, the observation
 and his reader's report. `horizon-furui-day-2026-11-03` holds the two leaf envelopes of the
 FURUI day record of 2026-11-03 and the runner keys, as Toshikatsu Oga's runner served them on its last day of keeping them; the leaf
-hashes and the root recompute from them, and the runner signature and Bitcoin anchor are not checked. A set lands as its own member when its
+hashes and the root recompute from them, and the runner signature and Bitcoin anchor are not checked.
+`horizon-seki-day-2026-12-02` holds one day of his SEKI heartbeat, contributed in
+[issue 857](https://github.com/probityai/agent-evidence-vectors/issues/857): the gateway answered a
+paid call HTTP 402 before asking the door, so the answer carries no decision and no record, beside the
+same day's admitted and refused calls with the door's signed records; it declares no bindings.
+`horizon-seki-day-2026-12-02-ots` holds the same files with the two ledger batches that list the
+door's records, each batch's OpenTimestamps proof, and the headers of blocks 978496 to 978556; the
+bindings its publisher declared check each proof against the held header of block 978556. A set lands as its own member when its
 publisher released it in its own directory with its own `SHA256SUMS`, so a
 check of each directory as its publisher keeps it stays exact.
 

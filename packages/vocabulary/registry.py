@@ -17,7 +17,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from importlib import resources
 from urllib.parse import urlsplit
 
@@ -141,6 +142,115 @@ def identity_provider(issuer: str, declared: str | None = None,
     if declared is not None and declared != "other":
         return Judgement(OK, declared, "declared for a custom-domain issuer, not derived", meaning=declared)
     return Judgement(OK, "other", "derived from the issuer", meaning="other")
+
+
+#: The signer_stake values, strongest first: the strongest that holds is the value.
+SIGNER_STAKES = ("self", "partner", "none")
+#: The outcome when no value can be derived. It is not a value of the term: it never satisfies a requirement and is
+#: never reported as none.
+UNDETERMINED = "undetermined"
+#: The longest party reference compared, in characters.
+MAX_REFERENCE = 2048
+
+
+def _reference(value: object) -> bool:
+    return isinstance(value, str) and 0 < len(value) <= MAX_REFERENCE
+
+
+def _references(value: object) -> bool:
+    return isinstance(value, frozenset) and all(_reference(ref) for ref in value)
+
+
+@dataclass(frozen=True)
+class StakeTable:
+    """The relying party's own record of who has a stake in what, fixed before any record arrives.
+
+    ``own``: parties that issue for subjects they deploy themselves. ``partners``: party to the parties it has a
+    commercial stake with; a pair listed from either side is the same partnership. ``independent``: parties the
+    relying party has found to have no stake, the only source of ``none``. ``aliases``: party to the other references
+    it goes by; after it, references compare exactly. A table in which one party could be independent under one
+    reference and staked under another raises ``ValueError`` when it is built.
+    """
+
+    own: frozenset[str] = frozenset()
+    partners: Mapping[str, frozenset[str]] = field(default_factory=dict)
+    independent: frozenset[str] = frozenset()
+    aliases: Mapping[str, frozenset[str]] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if not _references(self.own) or not _references(self.independent):
+            raise ValueError("own and independent are frozensets of references of 1 to 2048 characters")
+        for name, table in (("partners", self.partners), ("aliases", self.aliases)):
+            if not isinstance(table, Mapping) or not all(_reference(k) and _references(v) for k, v in table.items()):
+                raise ValueError(f"{name} maps references to frozensets of references of 1 to 2048 characters")
+        seen: set[str] = set()
+        for others in self.aliases.values():
+            for other in others:
+                if other in self.aliases or other in seen:
+                    raise ValueError(f"alias {other!r} is a party of the alias table, or the alias of two")
+                seen.add(other)
+        if not self.independent.isdisjoint(seen):
+            raise ValueError("an independent party is the alias of another party")
+        independent = {self.party_of(ref) for ref in self.independent}
+        own = {self.party_of(ref) for ref in self.own}
+        linked = {self.party_of(ref) for name, others in self.partners.items() for ref in (name, *others)}
+        if independent & own or independent & linked:
+            raise ValueError("an independent party is also own, or a partner of some party")
+
+    def party_of(self, ref: str) -> str:
+        """The party a reference names: the party it is an alias of, else the reference itself."""
+        for name, others in self.aliases.items():
+            if ref in others:
+                return name
+        return ref
+
+    def linked(self, one: str, other: str) -> bool:
+        """Whether the table lists the two parties as partners, from either side."""
+        for name, others in self.partners.items():
+            group = {self.party_of(ref) for ref in others}
+            if (self.party_of(name) == one and other in group) or (self.party_of(name) == other and one in group):
+                return True
+        return False
+
+
+def signer_stake(signer: str | None, parties: Sequence[str | None], *, host_named: bool,
+                 table: StakeTable | None = None, declared: str | None = None) -> Judgement:
+    """Judge the signer_stake of the party that signed a record.
+
+    ``signer`` is the party the relying party bound to the signer's key (None: it bound none). ``parties`` are the
+    references the record names as building, selling or hosting the subject; None, or anything that is not a
+    reference of 1 to 2048 characters, is a party named in a form the verifier cannot compare. ``host_named`` is
+    whether the record names who hosts the subject. ``self`` holds when the signer is a named party or an own issuer;
+    otherwise any party that cannot be compared leaves the stake undetermined; otherwise ``partner`` when the table
+    links the signer to a named party; otherwise ``none`` only when the table lists the signer as independent and the
+    host is named. A declared value outside the three, or other than the derived one, is malformed; undetermined with
+    no declared value is the outcome ``UNDETERMINED``, never a value.
+    """
+    if declared is not None and declared not in SIGNER_STAKES:
+        return Judgement(MALFORMED, declared, "declared value is not a registered signer_stake")
+    if signer is not None and not _reference(signer):
+        raise ValueError("the signer is None or a reference of 1 to 2048 characters")
+    table = table if table is not None else StakeTable()
+    derived = UNDETERMINED
+    if signer is not None:
+        me = table.party_of(signer)
+        named = {table.party_of(ref) for ref in parties if _reference(ref)}
+        hidden = any(not _reference(ref) for ref in parties)
+        if me in {table.party_of(ref) for ref in table.own} or me in named:
+            derived = "self"
+        elif hidden:
+            derived = UNDETERMINED
+        elif any(table.linked(me, party) for party in named):
+            derived = "partner"
+        elif me in {table.party_of(ref) for ref in table.independent} and host_named:
+            derived = "none"
+    if derived == UNDETERMINED:
+        if declared is not None:
+            return Judgement(MALFORMED, declared, f"declared {declared} while the stake is undetermined")
+        return Judgement(UNDETERMINED, UNDETERMINED, "no stake can be derived from the relying party's table")
+    if declared is not None and declared != derived:
+        return Judgement(MALFORMED, declared, f"declared {declared} contradicts {derived}, derived from the table")
+    return Judgement(OK, derived, "derived from the relying party's table", meaning=derived)
 
 
 # ---------------------------------------------------------------- decision_receipt
