@@ -77,7 +77,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import strictjson
+from . import boundedrun, strictjson
 
 SUITE = "agent-request-proof/v1"
 PREDICATE_TYPE = (
@@ -430,7 +430,7 @@ def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
 
 def _external_answer(command: list[str], case_path: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, str(case_path), "--json"],
             capture_output=True,
             text=True,

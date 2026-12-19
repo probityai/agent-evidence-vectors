@@ -1,0 +1,5 @@
+suite: rttp-route-shard/v1
+members: 30
+  conformant: 15
+  nonconformant: 15
+verdict: every member behaves as MANIFEST.json declares
