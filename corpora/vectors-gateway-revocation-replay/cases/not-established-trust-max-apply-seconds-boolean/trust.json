@@ -1,0 +1,9 @@
+{
+  "journalKeys": [
+    "IJVgKzy+07TZkV1jDm4xqua2rWJzX1DlKFR40kEY9xw="
+  ],
+  "maxApplySeconds": true,
+  "revocationRoots": [
+    "17e2b3e63796ab3c6fa74159cca5ab99500493c62f82286aa04b8de67138e4d8"
+  ]
+}
