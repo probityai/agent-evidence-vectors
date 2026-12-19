@@ -121,9 +121,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           # Logins whose own commits need no sign-off, space separated. claude is the
-          # login of the maintainer's coding assistant (noreply@anthropic.com); its
-          # commits reach a branch here only when a maintainer pushes them, and the
-          # maintainer licenses them by publishing, as CONTRIBUTING.md says.
+          # login GitHub maps noreply@anthropic.com to, the author email of the
+          # maintainer's coding assistant; its commits reach a branch here only when
+          # someone with write access pushes them, and the maintainer licenses them by
+          # publishing, as CONTRIBUTING.md says.
           DCO_MAINTAINERS: astrogilda claude
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}

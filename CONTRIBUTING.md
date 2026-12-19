@@ -320,9 +320,10 @@ merge in which you resolved a conflict carries your sign-off too: run
 this repository, which only maintainers can push, the check also does not ask
 for a sign-off on a merge commit, on a commit by a bot account, or on a
 maintainer's own commits, which the maintainers license by publishing them. The
-maintainer's coding assistant (GitHub login `claude`) counts as the maintainer
-here: its commits reach a branch of this repository only when the maintainer
-pushes them, and the maintainer licenses them by publishing them.
+maintainer's coding assistant, whose author email noreply@anthropic.com GitHub
+maps to the login `claude`, counts as the maintainer here: its commits reach a
+branch of this repository only when someone with write access pushes them, and
+the maintainer licenses them by publishing them.
 
 A sign-off is a statement a person makes. If a coding assistant or another tool
 wrote part of a change you contribute, you review the change, you are the

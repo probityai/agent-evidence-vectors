@@ -16,7 +16,9 @@ most often breaks here.
   separate fix with its own reason.
 - A question the specification leaves open goes in `vectors/indeterminate/`, never into a wider
   reject code set.
-- Sign off every commit (`git commit -s`); the DCO check refuses a commit without it.
+- Sign off every commit (`git commit -s`); the DCO check refuses a commit without it. A
+  coding assistant adds no sign-off line; on a branch of this repository its commits as
+  `claude` are exempt (see the sign-off section of CONTRIBUTING.md).
 - Keep `README.md` to the first screen. Detail goes in `docs/`, and
   `scripts/readme-lint.py` fails a README over 600 prose words, with no code block in its first
   45 lines, or with a relative link that resolves to no file.

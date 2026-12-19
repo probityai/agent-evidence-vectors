@@ -13,6 +13,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; these are the rules an agent most
   `tests/no_private_names.rs` decodes every shipped file and refuses the list CI supplies.
 - `verify` returns the payload it checked. Don't add a path that reads the payload from the
   envelope after verification.
-- Sign off every commit (`git commit -s`); the DCO check refuses a commit without it.
+- Sign off every commit (`git commit -s`); the DCO check refuses a commit without it. A
+  coding assistant adds no sign-off line; on a branch of this repository its commits as
+  `claude` are exempt (see the sign-off section of the root CONTRIBUTING.md).
 - Keep `README.md` to the first screen. Detail goes in `docs/`, and `scripts/readme-lint.py`
   fails a README over its word limit.
