@@ -19,15 +19,10 @@ import (
 // read from outside the tree (gosec G122). The root-scoped form is
 // internal/treecopy, or an fs.FS over os.OpenRoot or os.DirFS.
 
-// walkRootProductionFiles are the files that still hold the old form on purpose.
-// They read a corpus under judgement, so rooting them changes verdicts and belongs
-// to its own item: board row AEV-WALK-ROOT-PROD-1209. They are named here and
-// nowhere else, and a file that is not named fails.
-var walkRootProductionFiles = map[string]bool{
-	"recorded.go":        true,
-	"refundconnected.go": true,
-	"w3cintake.go":       true,
-}
+// walkRootProductionFiles are the files that may keep the old form on purpose. None may:
+// the three readers of a corpus under judgement read their trees through a root, so the
+// list is empty, and a file added to it needs a spec change.
+var walkRootProductionFiles = map[string]bool{}
 
 // walkOpeners are the os functions that open or stat a path by name.
 var walkOpeners = map[string]bool{
@@ -150,9 +145,8 @@ func TestNoTestWalkCallbackOpensItsWalkedPathByName(t *testing.T) {
 				}
 				if pkg, name := selectorOf(call); osName != "" && pkg == osName && walkOpeners[name] {
 					t.Errorf("%s: a walk callback calls %s.%s on a walked path, which can be raced into reading outside the tree (G122). "+
-						"Copy or read the tree through internal/treecopy, or walk an fs.FS over os.OpenRoot. Only %s may keep the old form, "+
-						"and only until board row AEV-WALK-ROOT-PROD-1209 closes",
-						where, pkg, name, strings.Join(censusNames(walkRootProductionFiles), ", "))
+						"Copy or read the tree through internal/treecopy, or walk an fs.FS over os.OpenRoot",
+						where, pkg, name)
 				}
 				return true
 			})
@@ -163,6 +157,48 @@ func TestNoTestWalkCallbackOpensItsWalkedPathByName(t *testing.T) {
 		}
 	}
 	t.Logf("the census read %d Go files and %d walks outside the named production files", len(files), walks)
+}
+
+// The three readers of a corpus under judgement read their trees through the root: no
+// gosec waiver in them names the walk findings, the exception list above is empty, and
+// no walk callback in them reads or stats a walked path by name.
+func TestProductionWalkCallbacksReadThroughTheRoot(t *testing.T) {
+	if len(walkRootProductionFiles) != 0 {
+		t.Errorf("the exception list still names %s", strings.Join(censusNames(walkRootProductionFiles), ", "))
+	}
+	fset, files := walkFiles(t)
+	waiver := "#no" + "sec"
+	for _, name := range []string{"recorded.go", "refundconnected.go", "w3cintake.go"} {
+		file := files[name]
+		if file == nil {
+			t.Fatalf("the census did not read %s", name)
+		}
+		for _, group := range file.Comments {
+			for _, c := range group.List {
+				text := strings.ToLower(c.Text)
+				if strings.Contains(text, waiver) && (strings.Contains(text, "g122") || strings.Contains(text, "g304")) {
+					t.Errorf("%s: a gosec waiver naming a walk or read finding: %q", fset.Position(c.Pos()), c.Text)
+				}
+			}
+		}
+		osName := localNames(file, "os", "os")
+		byName := map[string]bool{"ReadFile": true, "Open": true, "OpenFile": true, "Stat": true, "Lstat": true, "ReadDir": true}
+		for _, w := range walksOf(fset, file) {
+			lit, ok := w.callback.(*ast.FuncLit)
+			if !ok {
+				t.Errorf("%s: a walk whose callback is not a function literal", fset.Position(w.callback.Pos()))
+				continue
+			}
+			ast.Inspect(lit.Body, func(n ast.Node) bool {
+				if call, ok := n.(*ast.CallExpr); ok {
+					if pkg, fn := selectorOf(call); osName != "" && pkg == osName && byName[fn] {
+						t.Errorf("%s: a walk callback calls %s.%s by name", fset.Position(call.Pos()), pkg, fn)
+					}
+				}
+				return true
+			})
+		}
+	}
 }
 
 // rootedIn reports whether fn calls os.OpenRoot or os.DirFS.
