@@ -331,6 +331,7 @@
         "corpusreaders/evidencestate.go",
         "corpusreaders/evmsig.go",
         "corpusreaders/executionbilling.go",
+        "corpusreaders/gatewayrevocationreplay.go",
         "corpusreaders/gradefloor.go",
         "corpusreaders/htxcases.go",
         "corpusreaders/identitybinding.go",
@@ -399,7 +400,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "2da6669834c71b9df14802692a66af701e7ca14295581bf6ecc79572de4ffee7"
     },
     "runtime": {
       "name": "go",
@@ -490,6 +491,7 @@
       "corpusreaders/evidencestate.go",
       "corpusreaders/evmsig.go",
       "corpusreaders/executionbilling.go",
+      "corpusreaders/gatewayrevocationreplay.go",
       "corpusreaders/gradefloor.go",
       "corpusreaders/htxcases.go",
       "corpusreaders/identitybinding.go",

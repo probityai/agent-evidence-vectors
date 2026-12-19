@@ -52,6 +52,7 @@ CASE_READERS = (
     "dispatchfence",
     "evidencecell",
     "evidencestate",
+    "gatewayreplay",
     "gradefloor",
     "identitybinding",
     "monitorcoverage",

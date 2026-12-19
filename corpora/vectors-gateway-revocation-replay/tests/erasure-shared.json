@@ -1,0 +1,642 @@
+{
+ "source": {
+  "commit": "8b65ed35",
+  "path": "packages/probity-records/vectors/shared/erasure.json",
+  "repository": "https://github.com/probityai/probity",
+  "sha256": "065ae708b81e2a3c1df7fbac1a4178bb214aea9da38d570c1cfc809ed44d2330"
+ },
+ "vectors": [
+  {
+   "description": "a decision sealed: structural fields kept, the rest pseudonymized or encrypted per subject",
+   "expected": {
+    "blobs": {
+     "442b6bf9e108d21c16f551a2151cfef4f1259789c919b9e3211433885a56073b": "12c5de27248f2e1cdbb12b09e1f72484a31a2a1c7c760bb2c4647a9146b645393ea7e01f1d4e7ac5f44b73b7eb1cea0fb79d4d4dd1f92c81dd719822ca522a2461da396688c267886a4293eb5232ffc6576976648f6d81991637caa04d3ea771fb9383e482745433b9c4d4879a5ce7243c43c0d8600f2d6f13925221bd10786ba3ea112c794a849e0888bd8e0d5da4b23418a57e61c2d72a1c1d4d5095bb8be6d2643ef610ab791fc5aa7b7c6e44f6190a2c2f5f917d478fab15e0175ac4bba3949b85f253e6194a4502d9c1491206f14e7a9c900bdd9cf84b26f91de6623d91d6004603cc1604e7e71ff2e89464ccf78e0b43da1d75f2b43a95d5b1b90112ecba13f231a83b842e5e9bc4a03e95ae1d843fe39d6f93f19fa6cf697f",
+     "d5e374b2abb66e62bc71a88bcd1e4998cd767ac69ad586675053477ec6989b68": "520720529fac33e6e17ba34447d2fbe6c1eb2890a1a2f29aad06c1b6cc659fefb9cc43bdd41bb6cf95a2417c7d7ed4f5fbf6daa34a3681001a06a6572ba0df1fd51b1ed023e0418958459e0efb1c3a3e9905f92770c4dd9c2e2ed0fa0d1d8f12db53ad23b82fcc61dfcdfa8452eda0fd12abb52da7376f0fd56a5115283557623128cefbf23b2a6d95b2dcdb4dae6a0ba13ee6c0146b5f4b2562802dbb908ef646f4ec14c188c94be3529fe2879cdbb22959216a7f4b172d5fb1ce7f77b660797fae4489da3988a7b9ab404fc341abd2df775b032291b281e2ae2c0676de0302d8e6db3af02b42625c4897ecd5d6becac80cf16c92830939feb9e7552e352ef0015837c9eaa729d32d1c366f6d1526c3dade256220b847cdfa12fb82",
+     "e0250185a28d98681e9d9a14c31881e970b0ce4c88f7d868820a028520c81b2b": "b74817ab03a893cc345a3f45ac25cb83b337edb67bd143619bcff4136c3f61e7ef1b909360b012f89c56794f4a6229cf912908bab7ce49d16f4f1fa4606e4159b6e104a87c5bd81eb73b8e0f47ead298d94a8ddea3ed9ec47837fb6382cc3792a393fc13229d303bbdeff9b4e32478a05706de1ceebf6953c22cbc13b3fb529294d5f0535a0d2e03e923673d54672434f985ff9d18b49d6eb6c3e682ce57010ecb864958fc87e647fb636e593f20d42861ee5af7d908c3231e2ee838462147a4b9c2a611bb9792d47534d25f56dd8e8cf5d894eb85b1ea2f6f272e0bbbc4c548d36cf9788d520ae46b2b9c97f4ae79dbefe5fb32658149bc89712ced62bae0fc3b7ca996d851bafc5c78a442fbf5fc6766530f672027e62b8cfc1e3f",
+     "efb40d3de7bbd601ae68d4c8470669031a3776ee583b8b1db8a0ad23391e0559": "097464c836609e37d61710e9d126c6a4b1f2f4fde14149256ec21ad2c1629d24197fcc45bd5548a9a53cfc335c497c5ae94873466de5b75fbf86104d8d37f68f089e3fe54ca898243bb5c1814e6fea7ae122003467bca3df14829003effe6190c0145acf1b630dc316a311b625d8744323dd19e9608f78658849e545b7b7dea424e95bbee90145809b748636367e2a7c365739abc17d0cdae7d106d4441719db128ce4cc104755c9ac1055a44c5b2319c1be7226ce75a953365df21db70ad54f6cb018077f711072a9673faba682a002cae846a5470c820c29f72e396f4cece817ddd84c16e78c63cf95aca24214c529943375bd0b852ba7f7cfce4f62e62f8cb8b3b9078e06db340c229a3225c7d10c5212a0aef1bf3bd12bca222c"
+    },
+    "erasure": {
+     "ciphertexts": [
+      {
+       "bytes": 284,
+       "class": "payload",
+       "sha256": "e0250185a28d98681e9d9a14c31881e970b0ce4c88f7d868820a028520c81b2b",
+       "subject": "approver"
+      },
+      {
+       "bytes": 284,
+       "class": "pseudonym",
+       "sha256": "442b6bf9e108d21c16f551a2151cfef4f1259789c919b9e3211433885a56073b",
+       "subject": "approver"
+      },
+      {
+       "bytes": 284,
+       "class": "payload",
+       "sha256": "efb40d3de7bbd601ae68d4c8470669031a3776ee583b8b1db8a0ad23391e0559",
+       "subject": "user"
+      },
+      {
+       "bytes": 284,
+       "class": "pseudonym",
+       "sha256": "d5e374b2abb66e62bc71a88bcd1e4998cd767ac69ad586675053477ec6989b68",
+       "subject": "user"
+      }
+     ],
+     "classes": {
+      "approver": "payload",
+      "intent": "payload",
+      "previous_record_sha256": "kept",
+      "principals.approver": "pseudonym",
+      "principals.user": "pseudonym",
+      "reasons": "payload",
+      "record_kind": "kept",
+      "sequence": "kept",
+      "session_sha256": "pseudonym",
+      "verdict": "kept"
+     },
+     "commitments": {
+      "intent": "05496abdf10511d59b986e13c90f623319640912dda90d0b1e8b3b3287344c68"
+     },
+     "format": "probity-record-envelope/v2",
+     "leaf": "4f51855bba6e41641170c3bfcf2b3b79",
+     "pseudonyms": {
+      "principals.approver": "0f389ba7ad9530b3f9ebbb74697b371daf067a40b0edc781fc068ac2600b95fa",
+      "principals.user": "a1bbaca33ae6001b67d4a4a18fbd6bf246018ff857be823102313f733d65326b",
+      "session_sha256": "48fd206acc5888bd6af1c332d88db620d2a4c0491696ea59e1ef6cc79a2e0126"
+     },
+     "roles": {
+      "approver": "approver",
+      "intent": "user",
+      "principals.approver": "approver",
+      "principals.user": "user",
+      "reasons": "user",
+      "session_sha256": "user"
+     },
+     "schema": "example-decision@2",
+     "subjectRole": "user"
+    },
+    "kept": {
+     "previous_record_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "record_kind": "decision",
+     "sequence": 3,
+     "verdict": "allow"
+    },
+    "subjectDigest": "491a467fcf1c18fc2a0eecf8429facca3834523a04684367816d2e21c48e10dc"
+   },
+   "id": "S1",
+   "input": {
+    "keys": {
+     "approver": "6c2210d0bd21a245be7c598770e9ab6d571e17a4d20210ae50f567d959e6120e",
+     "user": "d8de16ea368e2439320864eefd1b6f0dc23bbc089198b99a9efa7a43f4cb69e0"
+    },
+    "leaf": "4f51855bba6e41641170c3bfcf2b3b79",
+    "nonces": {
+     "agent/payload": "02276f0be4106c57dae87730",
+     "agent/pseudonym": "3c0f040b13303517ec8576d0",
+     "approver/payload": "b74817ab03a893cc345a3f45",
+     "approver/pseudonym": "12c5de27248f2e1cdbb12b09",
+     "session/payload": "b23ad31043089a10dec0a6f4",
+     "session/pseudonym": "99aa1ca7d1813d2919e1907b",
+     "sponsor/payload": "106b5bdc441a793e2bb16d45",
+     "sponsor/pseudonym": "dfe165612cfbd6d508952663",
+     "user/payload": "097464c836609e37d61710e9",
+     "user/pseudonym": "520720529fac33e6e17ba344"
+    },
+    "record": {
+     "approver": "carol@example.com",
+     "intent": {
+      "args": {
+       "amount": 10,
+       "to": "bob"
+      },
+      "tool": "pay"
+     },
+     "previous_record_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "principals": {
+      "approver": {
+       "issuer": "https://idp.example",
+       "subject": "carol"
+      },
+      "user": {
+       "issuer": "https://idp.example",
+       "subject": "alice"
+      }
+     },
+     "reasons": [
+      "within limit"
+     ],
+     "record_kind": "decision",
+     "sequence": 3,
+     "session_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+     "verdict": "allow"
+    },
+    "schema": {
+     "fixed": {},
+     "name": "example-decision@2",
+     "rules": [
+      {
+       "class": "kept",
+       "commit": false,
+       "digestOfPersonal": false,
+       "path": "record_kind",
+       "personal": false,
+       "subject": null
+      },
+      {
+       "class": "kept",
+       "commit": false,
+       "digestOfPersonal": false,
+       "path": "sequence",
+       "personal": false,
+       "subject": null
+      },
+      {
+       "class": "kept",
+       "commit": false,
+       "digestOfPersonal": false,
+       "path": "previous_record_sha256",
+       "personal": false,
+       "subject": null
+      },
+      {
+       "class": "kept",
+       "commit": false,
+       "digestOfPersonal": false,
+       "path": "verdict",
+       "personal": false,
+       "subject": null
+      },
+      {
+       "class": "pseudonym",
+       "commit": false,
+       "digestOfPersonal": true,
+       "path": "session_sha256",
+       "personal": true,
+       "subject": "user"
+      },
+      {
+       "class": "payload",
+       "commit": true,
+       "digestOfPersonal": false,
+       "path": "intent",
+       "personal": true,
+       "subject": "user"
+      },
+      {
+       "class": "payload",
+       "commit": false,
+       "digestOfPersonal": false,
+       "path": "reasons",
+       "personal": true,
+       "subject": "user"
+      },
+      {
+       "class": "payload",
+       "commit": false,
+       "digestOfPersonal": false,
+       "members": true,
+       "path": "approver",
+       "personal": true,
+       "subject": "approver"
+      },
+      {
+       "class": "pseudonym",
+       "commit": false,
+       "digestOfPersonal": false,
+       "path": "principals.user",
+       "personal": true,
+       "subject": "user"
+      },
+      {
+       "class": "pseudonym",
+       "commit": false,
+       "digestOfPersonal": false,
+       "members": true,
+       "path": "principals.approver",
+       "personal": true,
+       "subject": "approver"
+      }
+     ],
+     "structural": [
+      "previous_record_sha256"
+     ]
+    },
+    "subjectRole": "user",
+    "subjectValue": {
+     "name": "act.1",
+     "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+   },
+   "op": "seal"
+  },
+  {
+   "description": "one committed field disclosed: its value and k_field, never the subject key",
+   "expected": {
+    "fieldKey": "bb4f67d05de4bbe55faa5b1f46fdc147b87597bae59354afce92d6d367fe79c6",
+    "leaf": "4f51855bba6e41641170c3bfcf2b3b79",
+    "path": "intent",
+    "value": {
+     "args": {
+      "amount": 10,
+      "to": "bob"
+     },
+     "tool": "pay"
+    }
+   },
+   "id": "D1",
+   "input": {
+    "erasure": {
+     "ciphertexts": [
+      {
+       "bytes": 284,
+       "class": "payload",
+       "sha256": "e0250185a28d98681e9d9a14c31881e970b0ce4c88f7d868820a028520c81b2b",
+       "subject": "approver"
+      },
+      {
+       "bytes": 284,
+       "class": "pseudonym",
+       "sha256": "442b6bf9e108d21c16f551a2151cfef4f1259789c919b9e3211433885a56073b",
+       "subject": "approver"
+      },
+      {
+       "bytes": 284,
+       "class": "payload",
+       "sha256": "efb40d3de7bbd601ae68d4c8470669031a3776ee583b8b1db8a0ad23391e0559",
+       "subject": "user"
+      },
+      {
+       "bytes": 284,
+       "class": "pseudonym",
+       "sha256": "d5e374b2abb66e62bc71a88bcd1e4998cd767ac69ad586675053477ec6989b68",
+       "subject": "user"
+      }
+     ],
+     "classes": {
+      "approver": "payload",
+      "intent": "payload",
+      "previous_record_sha256": "kept",
+      "principals.approver": "pseudonym",
+      "principals.user": "pseudonym",
+      "reasons": "payload",
+      "record_kind": "kept",
+      "sequence": "kept",
+      "session_sha256": "pseudonym",
+      "verdict": "kept"
+     },
+     "commitments": {
+      "intent": "05496abdf10511d59b986e13c90f623319640912dda90d0b1e8b3b3287344c68"
+     },
+     "format": "probity-record-envelope/v2",
+     "leaf": "4f51855bba6e41641170c3bfcf2b3b79",
+     "pseudonyms": {
+      "principals.approver": "0f389ba7ad9530b3f9ebbb74697b371daf067a40b0edc781fc068ac2600b95fa",
+      "principals.user": "a1bbaca33ae6001b67d4a4a18fbd6bf246018ff857be823102313f733d65326b",
+      "session_sha256": "48fd206acc5888bd6af1c332d88db620d2a4c0491696ea59e1ef6cc79a2e0126"
+     },
+     "roles": {
+      "approver": "approver",
+      "intent": "user",
+      "principals.approver": "approver",
+      "principals.user": "user",
+      "reasons": "user",
+      "session_sha256": "user"
+     },
+     "schema": "example-decision@2",
+     "subjectRole": "user"
+    },
+    "key": "d8de16ea368e2439320864eefd1b6f0dc23bbc089198b99a9efa7a43f4cb69e0",
+    "path": "intent",
+    "value": {
+     "args": {
+      "amount": 10,
+      "to": "bob"
+     },
+     "tool": "pay"
+    }
+   },
+   "op": "disclose"
+  },
+  {
+   "description": "a field without a commitment cannot be disclosed",
+   "expected": {
+    "refused": "field_not_committed"
+   },
+   "id": "D2",
+   "input": {
+    "erasure": {
+     "ciphertexts": [
+      {
+       "bytes": 284,
+       "class": "payload",
+       "sha256": "e0250185a28d98681e9d9a14c31881e970b0ce4c88f7d868820a028520c81b2b",
+       "subject": "approver"
+      },
+      {
+       "bytes": 284,
+       "class": "pseudonym",
+       "sha256": "442b6bf9e108d21c16f551a2151cfef4f1259789c919b9e3211433885a56073b",
+       "subject": "approver"
+      },
+      {
+       "bytes": 284,
+       "class": "payload",
+       "sha256": "efb40d3de7bbd601ae68d4c8470669031a3776ee583b8b1db8a0ad23391e0559",
+       "subject": "user"
+      },
+      {
+       "bytes": 284,
+       "class": "pseudonym",
+       "sha256": "d5e374b2abb66e62bc71a88bcd1e4998cd767ac69ad586675053477ec6989b68",
+       "subject": "user"
+      }
+     ],
+     "classes": {
+      "approver": "payload",
+      "intent": "payload",
+      "previous_record_sha256": "kept",
+      "principals.approver": "pseudonym",
+      "principals.user": "pseudonym",
+      "reasons": "payload",
+      "record_kind": "kept",
+      "sequence": "kept",
+      "session_sha256": "pseudonym",
+      "verdict": "kept"
+     },
+     "commitments": {
+      "intent": "05496abdf10511d59b986e13c90f623319640912dda90d0b1e8b3b3287344c68"
+     },
+     "format": "probity-record-envelope/v2",
+     "leaf": "4f51855bba6e41641170c3bfcf2b3b79",
+     "pseudonyms": {
+      "principals.approver": "0f389ba7ad9530b3f9ebbb74697b371daf067a40b0edc781fc068ac2600b95fa",
+      "principals.user": "a1bbaca33ae6001b67d4a4a18fbd6bf246018ff857be823102313f733d65326b",
+      "session_sha256": "48fd206acc5888bd6af1c332d88db620d2a4c0491696ea59e1ef6cc79a2e0126"
+     },
+     "roles": {
+      "approver": "approver",
+      "intent": "user",
+      "principals.approver": "approver",
+      "principals.user": "user",
+      "reasons": "user",
+      "session_sha256": "user"
+     },
+     "schema": "example-decision@2",
+     "subjectRole": "user"
+    },
+    "key": "d8de16ea368e2439320864eefd1b6f0dc23bbc089198b99a9efa7a43f4cb69e0",
+    "path": "reasons",
+    "value": [
+     "within limit"
+    ]
+   },
+   "op": "disclose"
+  },
+  {
+   "description": "the disclosure verifies against the commitment",
+   "expected": {
+    "valid": true
+   },
+   "id": "V1",
+   "input": {
+    "disclosure": {
+     "fieldKey": "bb4f67d05de4bbe55faa5b1f46fdc147b87597bae59354afce92d6d367fe79c6",
+     "leaf": "4f51855bba6e41641170c3bfcf2b3b79",
+     "path": "intent",
+     "value": {
+      "args": {
+       "amount": 10,
+       "to": "bob"
+      },
+      "tool": "pay"
+     }
+    },
+    "erasure": {
+     "ciphertexts": [
+      {
+       "bytes": 284,
+       "class": "payload",
+       "sha256": "e0250185a28d98681e9d9a14c31881e970b0ce4c88f7d868820a028520c81b2b",
+       "subject": "approver"
+      },
+      {
+       "bytes": 284,
+       "class": "pseudonym",
+       "sha256": "442b6bf9e108d21c16f551a2151cfef4f1259789c919b9e3211433885a56073b",
+       "subject": "approver"
+      },
+      {
+       "bytes": 284,
+       "class": "payload",
+       "sha256": "efb40d3de7bbd601ae68d4c8470669031a3776ee583b8b1db8a0ad23391e0559",
+       "subject": "user"
+      },
+      {
+       "bytes": 284,
+       "class": "pseudonym",
+       "sha256": "d5e374b2abb66e62bc71a88bcd1e4998cd767ac69ad586675053477ec6989b68",
+       "subject": "user"
+      }
+     ],
+     "classes": {
+      "approver": "payload",
+      "intent": "payload",
+      "previous_record_sha256": "kept",
+      "principals.approver": "pseudonym",
+      "principals.user": "pseudonym",
+      "reasons": "payload",
+      "record_kind": "kept",
+      "sequence": "kept",
+      "session_sha256": "pseudonym",
+      "verdict": "kept"
+     },
+     "commitments": {
+      "intent": "05496abdf10511d59b986e13c90f623319640912dda90d0b1e8b3b3287344c68"
+     },
+     "format": "probity-record-envelope/v2",
+     "leaf": "4f51855bba6e41641170c3bfcf2b3b79",
+     "pseudonyms": {
+      "principals.approver": "0f389ba7ad9530b3f9ebbb74697b371daf067a40b0edc781fc068ac2600b95fa",
+      "principals.user": "a1bbaca33ae6001b67d4a4a18fbd6bf246018ff857be823102313f733d65326b",
+      "session_sha256": "48fd206acc5888bd6af1c332d88db620d2a4c0491696ea59e1ef6cc79a2e0126"
+     },
+     "roles": {
+      "approver": "approver",
+      "intent": "user",
+      "principals.approver": "approver",
+      "principals.user": "user",
+      "reasons": "user",
+      "session_sha256": "user"
+     },
+     "schema": "example-decision@2",
+     "subjectRole": "user"
+    }
+   },
+   "op": "verify-disclosure"
+  },
+  {
+   "description": "another value under the same field key does not verify",
+   "expected": {
+    "valid": false
+   },
+   "id": "V2",
+   "input": {
+    "disclosure": {
+     "fieldKey": "bb4f67d05de4bbe55faa5b1f46fdc147b87597bae59354afce92d6d367fe79c6",
+     "leaf": "4f51855bba6e41641170c3bfcf2b3b79",
+     "path": "intent",
+     "value": {
+      "args": {
+       "amount": 10,
+       "to": "eve"
+      },
+      "tool": "pay"
+     }
+    },
+    "erasure": {
+     "ciphertexts": [
+      {
+       "bytes": 284,
+       "class": "payload",
+       "sha256": "e0250185a28d98681e9d9a14c31881e970b0ce4c88f7d868820a028520c81b2b",
+       "subject": "approver"
+      },
+      {
+       "bytes": 284,
+       "class": "pseudonym",
+       "sha256": "442b6bf9e108d21c16f551a2151cfef4f1259789c919b9e3211433885a56073b",
+       "subject": "approver"
+      },
+      {
+       "bytes": 284,
+       "class": "payload",
+       "sha256": "efb40d3de7bbd601ae68d4c8470669031a3776ee583b8b1db8a0ad23391e0559",
+       "subject": "user"
+      },
+      {
+       "bytes": 284,
+       "class": "pseudonym",
+       "sha256": "d5e374b2abb66e62bc71a88bcd1e4998cd767ac69ad586675053477ec6989b68",
+       "subject": "user"
+      }
+     ],
+     "classes": {
+      "approver": "payload",
+      "intent": "payload",
+      "previous_record_sha256": "kept",
+      "principals.approver": "pseudonym",
+      "principals.user": "pseudonym",
+      "reasons": "payload",
+      "record_kind": "kept",
+      "sequence": "kept",
+      "session_sha256": "pseudonym",
+      "verdict": "kept"
+     },
+     "commitments": {
+      "intent": "05496abdf10511d59b986e13c90f623319640912dda90d0b1e8b3b3287344c68"
+     },
+     "format": "probity-record-envelope/v2",
+     "leaf": "4f51855bba6e41641170c3bfcf2b3b79",
+     "pseudonyms": {
+      "principals.approver": "0f389ba7ad9530b3f9ebbb74697b371daf067a40b0edc781fc068ac2600b95fa",
+      "principals.user": "a1bbaca33ae6001b67d4a4a18fbd6bf246018ff857be823102313f733d65326b",
+      "session_sha256": "48fd206acc5888bd6af1c332d88db620d2a4c0491696ea59e1ef6cc79a2e0126"
+     },
+     "roles": {
+      "approver": "approver",
+      "intent": "user",
+      "principals.approver": "approver",
+      "principals.user": "user",
+      "reasons": "user",
+      "session_sha256": "user"
+     },
+     "schema": "example-decision@2",
+     "subjectRole": "user"
+    }
+   },
+   "op": "verify-disclosure"
+  },
+  {
+   "description": "a disclosure naming another leaf does not verify",
+   "expected": {
+    "valid": false
+   },
+   "id": "V3",
+   "input": {
+    "disclosure": {
+     "fieldKey": "bb4f67d05de4bbe55faa5b1f46fdc147b87597bae59354afce92d6d367fe79c6",
+     "leaf": "11111111111111111111111111111111",
+     "path": "intent",
+     "value": {
+      "args": {
+       "amount": 10,
+       "to": "bob"
+      },
+      "tool": "pay"
+     }
+    },
+    "erasure": {
+     "ciphertexts": [
+      {
+       "bytes": 284,
+       "class": "payload",
+       "sha256": "e0250185a28d98681e9d9a14c31881e970b0ce4c88f7d868820a028520c81b2b",
+       "subject": "approver"
+      },
+      {
+       "bytes": 284,
+       "class": "pseudonym",
+       "sha256": "442b6bf9e108d21c16f551a2151cfef4f1259789c919b9e3211433885a56073b",
+       "subject": "approver"
+      },
+      {
+       "bytes": 284,
+       "class": "payload",
+       "sha256": "efb40d3de7bbd601ae68d4c8470669031a3776ee583b8b1db8a0ad23391e0559",
+       "subject": "user"
+      },
+      {
+       "bytes": 284,
+       "class": "pseudonym",
+       "sha256": "d5e374b2abb66e62bc71a88bcd1e4998cd767ac69ad586675053477ec6989b68",
+       "subject": "user"
+      }
+     ],
+     "classes": {
+      "approver": "payload",
+      "intent": "payload",
+      "previous_record_sha256": "kept",
+      "principals.approver": "pseudonym",
+      "principals.user": "pseudonym",
+      "reasons": "payload",
+      "record_kind": "kept",
+      "sequence": "kept",
+      "session_sha256": "pseudonym",
+      "verdict": "kept"
+     },
+     "commitments": {
+      "intent": "05496abdf10511d59b986e13c90f623319640912dda90d0b1e8b3b3287344c68"
+     },
+     "format": "probity-record-envelope/v2",
+     "leaf": "4f51855bba6e41641170c3bfcf2b3b79",
+     "pseudonyms": {
+      "principals.approver": "0f389ba7ad9530b3f9ebbb74697b371daf067a40b0edc781fc068ac2600b95fa",
+      "principals.user": "a1bbaca33ae6001b67d4a4a18fbd6bf246018ff857be823102313f733d65326b",
+      "session_sha256": "48fd206acc5888bd6af1c332d88db620d2a4c0491696ea59e1ef6cc79a2e0126"
+     },
+     "roles": {
+      "approver": "approver",
+      "intent": "user",
+      "principals.approver": "approver",
+      "principals.user": "user",
+      "reasons": "user",
+      "session_sha256": "user"
+     },
+     "schema": "example-decision@2",
+     "subjectRole": "user"
+    }
+   },
+   "op": "verify-disclosure"
+  }
+ ]
+}
