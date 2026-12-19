@@ -135,6 +135,27 @@ right one. A sentence naming two revisions accepts a value belonging to either.
 Tightening that would mean parsing which clause a number belongs to, which is a
 reading rather than a match.
 
+A thousands-grouped figure is read by a grammar (scripts/countcensus.py, GROUPED
+and settle), and four of its readings lose something a reader might want:
+
+  - A comma list with no space whose later items have three digits cannot be
+    told from a thousands figure, so it is read whole: "602,627" reads as 602627
+    and "[140,129]" reads as 140129. A live count written only inside such a
+    list is not seen.
+  - An accepted figure that a prefix mask cuts keeps its runs as the masks left
+    them and is counted as split by a mask, with no per-figure notice:
+    "base.py:531,555" reads as 555, so a live 555 there is refused (fail-closed).
+  - An accepted figure that a unit mask meets from one of its groups is masked
+    whole with the unit, and its head run goes with it, counted only on the
+    summary line: "269,322 lines" reads as nothing, so a stale 269 written as
+    the head of a line count is not seen.
+  - A figure of five or more digits read whole is no count (the INTEGER bound),
+    and a figure split across a line break is read as its runs.
+
+A figure whose joins are not one accepted character (a plain space, a lookalike
+comma or quote, or two different joins) is not a residue: it is printed as
+COUNT_SPLIT_FIGURE and its runs are each read as before.
+
 Where the mechanism lives
 -------------------------
 The rule above is general and its subject is not. Everything below this line is
@@ -156,38 +177,95 @@ accounted for; 1 on any disagreement, naming each one.
 from __future__ import annotations
 
 import argparse
+import ast
+import atexit
 import importlib.util
 import json
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
+import types
 from dataclasses import dataclass
 from pathlib import Path
 
 from countcensus import (
+    FLAGGED,
+    READINGS,
+    SPLIT,
+    UNIT,
+    WHOLE,
+    WHOLE_OVER_ZERO,
     Census,
     Claim,
     Covered,
     Delegated,
+    Figure,
     Frozen,
     Quantities,
     Token,
+    TrackedTree,
     check_claims,
     check_declarations,
     read_tracked,
     run_census,
 )
 
-# ONE definition of a published identifier, imported rather than restated. A
-# commit that fixed four silent droppers shipped with five, because one reader
-# kept its own copy of a shared pattern; when identifiers changed shape that
-# copy stopped matching and dropped its rows without complaint.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vectors"))
-from gen_manifest import VECTOR_ID_PATTERN  # noqa: E402
-
 # The tree under check. `--root` points it at a staged copy, which is how
 # scripts/count-gate-test.py mutates one file and asserts the refusal without
 # ever editing the repository it is testing.
 REPO_ROOT = Path(__file__).resolve().parent.parent
+_TREE: tuple[Path, TrackedTree] | None = None
+
+
+def tree() -> TrackedTree:
+    """The tracked files of the tree under check, readable on or off disk.
+
+    A lane worktree is a sparse checkout, and a file outside its cone is in the
+    index and absent from disk. Every read of the tree under check goes through
+    this one object, so a sparse tree reads what a full one reads and no read
+    of the gate is a bare open() that dies on the first absent file. Keyed on
+    REPO_ROOT because `--root` and the gate's own tests move it after import.
+    """
+    global _TREE
+    if _TREE is None or _TREE[0] != REPO_ROOT:
+        _TREE = (REPO_ROOT, TrackedTree(REPO_ROOT))
+    return _TREE[1]
+
+
+def tracked_string_constant(repo_root: Path, rel: str, name: str) -> str:
+    """The one module-level string literal ``name`` is assigned in tracked ``rel``.
+
+    Read from the source text rather than imported, because importing needs the
+    file on disk and a sparse tree does not have it. Refuses when the file has
+    no such assignment or the right side is not a string literal: a gate that
+    guessed a pattern would match nothing and report that as clean.
+    """
+    text = TrackedTree(repo_root).read_text(rel)
+    for node in ast.parse(text, filename=rel).body:
+        targets: list[ast.expr] = []
+        if isinstance(node, ast.Assign):
+            targets = list(node.targets)
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            targets = [node.target]
+        if not any(isinstance(t, ast.Name) and t.id == name for t in targets):
+            continue
+        value = getattr(node, "value", None)
+        if isinstance(value, ast.Constant) and isinstance(value.value, str):
+            return value.value
+        raise SystemExit(f"FAIL: {rel} assigns {name} something other than a string literal.")
+    raise SystemExit(f"FAIL: {rel} has no module-level {name}, so the identifier shape is unread.")
+
+
+# ONE definition of a published identifier, read from the file that owns it
+# rather than restated. A commit that fixed four silent droppers shipped with
+# five, because one reader kept its own copy of a shared pattern; when
+# identifiers changed shape that copy stopped matching and dropped its rows
+# without complaint.
+VECTOR_ID_PATTERN = tracked_string_constant(
+    REPO_ROOT, "vectors/gen_manifest.py", "VECTOR_ID_PATTERN"
+)
 MANIFEST_REL = "vectors/MANIFEST.json"
 #: The second corpus. It arrived with release v0.8.0 and this gate did not model
 #: it, so the README could say `conformance vectors 272` -- correct for the only
@@ -230,8 +308,75 @@ BASELINE_REL = "docs/FORCING-BASELINE.json"
 RUNS_REL = "docs/INDEPENDENT-RUNS.json"
 
 
-def source(rel: str) -> Path:
-    return REPO_ROOT / rel
+def read_source(rel: str) -> str:
+    """The text of tracked file ``rel`` in the tree under check, on disk or not."""
+    return tree().read_text(rel)
+
+
+def corpus_files(rel_dir: str, suffix: str) -> set[str]:
+    """Names of the ``suffix`` files held directly in ``rel_dir``, on disk or off it by sparsity.
+
+    A tracked file missing from disk is one of two things. A sparse checkout
+    left it off on purpose, which git marks with the skip-worktree bit, and it
+    is still part of the corpus. Anything else was deleted, and a corpus that
+    lost a file without its manifest hearing about it is what the caller counts
+    to catch. The tracked names alone would call a deletion present; the disk
+    alone would call a sparse tree empty.
+    """
+    directory = REPO_ROOT / rel_dir
+    names: set[str] = set()
+    if directory.is_dir():
+        names = {
+            path.name
+            for path in directory.iterdir()
+            if path.is_file() and path.name.endswith(suffix)
+        }
+    listing = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "ls-files", "-v", "-z", "--", rel_dir],
+        capture_output=True,
+        check=True,
+    ).stdout
+    for entry in listing.split(b"\0"):
+        tag, _, path = entry.decode("utf-8", "surrogateescape").partition(" ")
+        parent, _, name = path.rpartition("/")
+        if tag == "S" and parent == rel_dir and name.endswith(suffix):
+            names.add(name)
+    return names
+
+
+def load_tracked_module(name: str, rel: str, support: tuple[str, ...]) -> types.ModuleType:
+    """Execute tracked ``rel`` as module ``name``, with the tracked ``support`` prefixes beside it.
+
+    The generators this gate borrows a rule from locate their own package by a
+    path relative to their file, so they cannot run from a blob. The module and
+    every tracked file under each ``support`` prefix are therefore written to a
+    scratch directory at the same relative paths, and the module runs there. A
+    file on disk is the bytes written, so a full checkout is read exactly as it
+    was when the module was loaded in place, and a sparse one is read the same.
+    The scratch directory lives as long as the process, because the module may
+    import a sibling later.
+    """
+    scratch = Path(tempfile.mkdtemp(prefix="count-gate-module-"))
+    atexit.register(shutil.rmtree, scratch, ignore_errors=True)
+    chosen = sorted(
+        path
+        for path in tree().modes
+        if tree().is_file(path) and (path == rel or path.startswith(support))
+    )
+    if rel not in chosen:
+        raise SystemExit(f"FAIL: {rel} is not tracked, so the rule it holds cannot be loaded.")
+    tree().prefetch(chosen)
+    for path in chosen:
+        target = scratch / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(tree().read_bytes(path))
+    spec = importlib.util.spec_from_file_location(name, scratch / rel)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"FAIL: {rel} cannot be loaded as a module.")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 # `## suiteRevision 16 (the corpus is regenerable, and was measured to prove it)`
@@ -417,8 +562,7 @@ def revision_ledger() -> dict[int, tuple[int, int, int, int]]:
     skip: a revision that declares no size makes every later reference to that
     revision's corpus unaccountable.
     """
-    changes = source(CHANGES_REL)
-    text = changes.read_text(encoding="utf-8")
+    text = read_source(CHANGES_REL)
     headings = list(REVISION_HEADING.finditer(text))
     if not headings:
         raise SystemExit(
@@ -472,11 +616,11 @@ def predicate_version(manifest: dict[str, object]) -> str:
 
 
 def load_sources() -> Sources:
-    manifest = json.loads(source(MANIFEST_REL).read_text(encoding="utf-8"))
-    agent_action = json.loads(source(AGENT_ACTION_MANIFEST_REL).read_text(encoding="utf-8"))
-    binding = json.loads(source(BINDING_MANIFEST_REL).read_text(encoding="utf-8"))
-    baseline = json.loads(source(BASELINE_REL).read_text(encoding="utf-8"))
-    runs = json.loads(source(RUNS_REL).read_text(encoding="utf-8"))
+    manifest = json.loads(read_source(MANIFEST_REL))
+    agent_action = json.loads(read_source(AGENT_ACTION_MANIFEST_REL))
+    binding = json.loads(read_source(BINDING_MANIFEST_REL))
+    baseline = json.loads(read_source(BASELINE_REL))
+    runs = json.loads(read_source(RUNS_REL))
     ledger = revision_ledger()
     counts = baseline["counts"]
     return Sources(
@@ -518,7 +662,7 @@ def extra_corpora() -> tuple[tuple[str, int, int, int], ...]:
     """
     rows: list[tuple[str, int, int, int]] = []
     for directory in EXTRA_CORPORA:
-        payload = json.loads(source(f"{directory}/MANIFEST.json").read_text(encoding="utf-8"))
+        payload = json.loads(read_source(f"{directory}/MANIFEST.json"))
         entries = payload["vectors"]
         accept = sum(1 for entry in entries if entry.get("kind") == "accept")
         reject = sum(1 for entry in entries if entry.get("kind") == "reject")
@@ -583,10 +727,10 @@ def manifest_integrity_failures(src: Sources) -> list[str]:
     the vector files on disk -- before any of them is used. A root that only
     agreed with itself would make the whole gate a check that cannot fail.
     """
-    manifest = json.loads(source(MANIFEST_REL).read_text(encoding="utf-8"))
+    manifest = json.loads(read_source(MANIFEST_REL))
     out: list[str] = []
     total_entries = len(manifest["vectors"])
-    on_disk = len(list((REPO_ROOT / "vectors" / "statements").glob("*.json")))
+    on_disk = len(corpus_files("vectors/statements", ".json"))
     if total_entries != on_disk:
         out.append(
             f"vectors/MANIFEST.json carries {total_entries} entr(ies) and "
@@ -699,7 +843,7 @@ def index_failures(texts: dict[str, str], covered: dict[str, list[Covered]]) -> 
     chain a row has to satisfy runs table, manifest, directory, and no link in it
     is checkable against itself.
     """
-    manifest = json.loads(source(MANIFEST_REL).read_text(encoding="utf-8"))
+    manifest = json.loads(read_source(MANIFEST_REL))
     by_family: dict[str, list[str]] = {}
     for vector in manifest["vectors"]:
         by_family.setdefault(str(vector["kind"]), []).append(str(vector["id"]))
@@ -811,7 +955,7 @@ def reply_claims(src: Sources) -> tuple[Claim, ...]:
     this gate refuses. The generated bodies carry the same sentences, so they carry the
     same claims.
     """
-    recorded = json.loads(Path(RECORDING).read_text(encoding="utf-8"))
+    recorded = json.loads(read_source(RECORDING))
     (members,) = recorded.values()
     agreeing = sum(1 for agrees in members.values() if agrees)
     figures = {
@@ -839,14 +983,12 @@ def w3c_selection_claims() -> tuple[Claim, ...]:
     renders INDEX.md with, so the rule has one implementation and the README
     sentence fails here the day the manifest's split moves.
     """
-    spec = importlib.util.spec_from_file_location(
-        "w3c_report_gen_vectors", source(f"{W3C_REPORT_DIR}/gen_vectors.py")
+    generator = load_tracked_module(
+        "w3c_report_gen_vectors",
+        f"{W3C_REPORT_DIR}/gen_vectors.py",
+        support=("packaging/agent_evidence_vectors/",),
     )
-    if spec is None or spec.loader is None:
-        raise SystemExit(f"cannot load {W3C_REPORT_DIR}/gen_vectors.py")
-    generator = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(generator)
-    manifest = json.loads(source(f"{W3C_REPORT_DIR}/MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = json.loads(read_source(f"{W3C_REPORT_DIR}/MANIFEST.json"))
     chosen = generator.selection(manifest)["selected"]
     total = chosen["reject"] + chosen["accept"]
     return (
@@ -871,7 +1013,7 @@ def nist_member_claims() -> tuple[Claim, ...]:
     corpus total walked onto the same integer (235), so they are claims here and
     fail the day the manifest's member list moves.
     """
-    manifest = json.loads(source(f"{NIST_AI_300_1_DIR}/MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = json.loads(read_source(f"{NIST_AI_300_1_DIR}/MANIFEST.json"))
     members = str(len(manifest["members"]))
     readme = f"{NIST_AI_300_1_DIR}/README.md"
     return (
@@ -913,11 +1055,11 @@ def telemetry_claims() -> tuple[Claim, ...]:
     from that case's record.json, so adding a case or a consumed item fails here
     until the prose says so.
     """
-    manifest = json.loads(source(f"{TELEMETRY_DIR}/MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = json.loads(read_source(f"{TELEMETRY_DIR}/MANIFEST.json"))
     vectors = manifest["vectors"]
     total = str(len(vectors))
-    record_path = source(f"{TELEMETRY_DIR}/cases/evidence-ref-zero-of-n/record.json")
-    consumed = str(len(json.loads(record_path.read_text(encoding="utf-8"))["consumed"]))
+    record = json.loads(read_source(f"{TELEMETRY_DIR}/cases/evidence-ref-zero-of-n/record.json"))
+    consumed = str(len(record["consumed"]))
     readme = f"{TELEMETRY_DIR}/README.md"
     rows = tuple(
         Claim(
@@ -985,8 +1127,7 @@ def scitt_cose_counts() -> dict[str, int]:
     manifest's entries, checked against the counts it declares, rather than from
     the declared field alone.
     """
-    manifest = source("corpora/vectors-scitt-cose/MANIFEST.json")
-    payload = json.loads(manifest.read_text(encoding="utf-8"))
+    payload = json.loads(read_source("corpora/vectors-scitt-cose/MANIFEST.json"))
     entries = payload["vectors"]
     tally = {kind: 0 for kind in ("accept", "reject", "indeterminate")}
     for position, entry in enumerate(entries, start=1):
@@ -1015,16 +1156,64 @@ def scitt_cose_counts() -> dict[str, int]:
     return {"total": len(entries), **tally}
 
 
+X402_IDENTITY = "corpora/vectors-x402-identity-wg-use-cases"
+
+
+def x402_identity_counts() -> dict[str, int]:
+    """The x402 identity use-case corpus counts, tallied from its entries' expected
+    decisions and checked against the counts object its manifest declares."""
+    payload = json.loads(read_source(f"{X402_IDENTITY}/MANIFEST.json"))
+    entries = payload["vectors"]
+    tally = {kind: 0 for kind in ("accepted", "rejected", "indeterminate")}
+    for position, entry in enumerate(entries, start=1):
+        expected = entry.get("expected") if isinstance(entry, dict) else None
+        decision = expected.get("decision") if isinstance(expected, dict) else None
+        if not isinstance(decision, str) or decision not in tally:
+            raise SystemExit(
+                f"FAIL: {X402_IDENTITY}/MANIFEST.json member {position} has unsupported "
+                f"decision {decision!r}; every member must be accepted, rejected or "
+                "indeterminate before its count can be claimed."
+            )
+        tally[decision] += 1
+    declared = payload.get("counts", {})
+    if not isinstance(declared, dict) or any(
+        isinstance(declared.get(kind), bool) or declared.get(kind) != tally[kind]
+        for kind in tally
+    ):
+        raise SystemExit(
+            f"FAIL: {X402_IDENTITY}/MANIFEST.json declares {declared} and carries {tally}. "
+            "The counts this gate claims for that corpus descend from this field, so it "
+            "may not disagree with the entries it counts."
+        )
+    return {"total": len(entries), **tally}
+
+
+def x402_identity_claims() -> tuple[Claim, ...]:
+    """The four figures of the change log's sentence on the corpus's members."""
+    counts = x402_identity_counts()
+    changes = f"{X402_IDENTITY}/CHANGES.md"
+    return (
+        Claim(changes, "the x402 identity corpus size", "Its ", " members are",
+              str(counts["total"])),
+        Claim(changes, "the x402 identity accepted members", " members are ", " accepted, ",
+              str(counts["accepted"])),
+        Claim(changes, "the x402 identity rejected members", " accepted, ", " rejected and",
+              str(counts["rejected"])),
+        Claim(changes, "the x402 identity indeterminate members", " rejected and ",
+              "\n  indeterminate", str(counts["indeterminate"])),
+    )
+
+
 def declared_claims(src: Sources) -> tuple[Claim, ...]:
     """The claim sites written out one at a time, each against its own sentence."""
-    gemara = json.loads(source("interop/gemara-method-link/MANIFEST.json").read_text())
+    gemara = json.loads(read_source("interop/gemara-method-link/MANIFEST.json"))
     scitt = scitt_cose_counts()
     rev = src.revision
     corpus = (
         f"{src.total} vectors ({src.accept} accept, {src.reject} reject, "
         f"{src.indeterminate} indeterminate)"
     )
-    audit = json.loads(source("corpora/vectors-agent-audit-record/MANIFEST.json").read_text())
+    audit = json.loads(read_source("corpora/vectors-agent-audit-record/MANIFEST.json"))
     published = str(audit["textCounts"]["published"])
     proposed = str(audit["textCounts"]["proposed"])
     return (
@@ -1085,6 +1274,9 @@ def declared_claims(src: Sources) -> tuple[Claim, ...]:
             " members, ",
             str(scitt["total"]),
         ),
+        # The x402 identity use-case corpus states its size and split in its change
+        # log; each figure is claimed against a tally of its manifest's entries.
+        *x402_identity_claims(),
         Claim(
             "profiles/scitt-cose.md",
             "the SCITT/COSE accept count the profile states",
@@ -3915,6 +4107,44 @@ MASKS = tuple(
     )
 )
 
+
+def named_mask(pattern: str) -> re.Pattern[str]:
+    """The one mask of MASKS written as ``pattern``, or a refusal naming it."""
+    found = [mask for mask in MASKS if mask.pattern == pattern]
+    if len(found) != 1:
+        raise SystemExit(
+            f"count-gate: {len(found)} masks are written {pattern!r}, expected exactly one; "
+            "the figure reader names its unit and zero-run masks by their text."
+        )
+    return found[0]
+
+
+# THE MASKS A GROUPED FIGURE IS READ AGAINST (scripts/countcensus.py, settle). A candidate
+# figure is found on the text before any mask runs and is then settled by how the masks left
+# it. A UNIT mask is one whose match begins with a digit run and ends in a unit word or sign:
+# when one runs from a group of an accepted figure past its end (`2,322 lines`, `3,792
+# seconds`, `12,345%`), the mask read that group as a measure, so the whole figure is that
+# measure and is masked with it, never left as a head run the census reads. Only the masks
+# named here are unit masks; a mask outside this tuple that meets a figure splits it.
+UNIT_MASKS = tuple(
+    named_mask(pattern)
+    for pattern in (
+        r"\b\d+(?:\.\d+)?%",
+        r"\b\d+\s*(?:ms|milliseconds?|seconds?|minutes?|hours?)\b",
+        r"\b\d+\s*[KMGT]i?B\b",
+        r"\b\d+[\s-]?bytes?\b",
+        r"\b\d+\s+(?:zero|null|NUL|random|raw)[\s-]bytes?\b",
+        r"\b\d+\s+lines?\b",
+        r"\b\d+\s+times\b",
+        r"\b\d+\s+days?\b",
+    )
+)
+# The zero-run mask blanks a zero-led group (`000` of `2,000`, `069` of `56,069`). Inside an
+# accepted figure it is the only mask that does not end the figure's reading: the figure is
+# read whole over its blanks, so `2,000 decisions` is 2000 and never the head 2.
+ZERO_RUN_MASKS = (named_mask(r"\b0\d+\b"),)
+
+
 # The contexts that make an integer a MEASUREMENT, read by the VALUE trigger only.
 #
 # Why this exists. The VALUE rule fires on an integer for its value alone, and
@@ -4200,13 +4430,15 @@ CENSUS = Census(
     attribution_why="revision-attributed by the sentence it sits in",
     scope_route=changelog_route,
     self_files=SELF,
+    unit_masks=UNIT_MASKS,
+    zero_run_masks=ZERO_RUN_MASKS,
 )
 
 
 # --------------------------------------------------------------------------
 
 
-def collect() -> tuple[list[str], int, int, int]:
+def collect() -> tuple[list[str], int, int, int, list[tuple[str, int, Figure]]]:
     src = load_sources()
     texts = read_tracked(REPO_ROOT, READ_SUFFIXES, EXEMPT, EXEMPT_PREFIXES)
     failures = manifest_integrity_failures(src)
@@ -4216,9 +4448,33 @@ def collect() -> tuple[list[str], int, int, int]:
     failures.extend(check_declarations(DELEGATED, FROZEN, texts, covered))
     failures.extend(index_failures(texts, covered))
     measured: list[tuple[str, int, int]] = []
-    census_out, examined = run_census(CENSUS, quantities(src), texts, covered, measured)
+    figures: list[tuple[str, int, Figure]] = []
+    census_out, examined = run_census(CENSUS, quantities(src), texts, covered, measured, figures)
     failures.extend(census_out)
-    return failures, len(texts), examined, len(measured)
+    return failures, len(texts), examined, len(measured), figures
+
+
+#: The notice code of a candidate figure outside the accepted set (a join of J minus A, or two
+#: different joins). Its runs are read separately, as they were before grouped figures existed.
+SPLIT_FIGURE = "COUNT_SPLIT_FIGURE"
+
+
+def figure_report(figures: list[tuple[str, int, Figure]]) -> tuple[list[str], str]:
+    """One notice line per flagged figure, and the four counts the summary line carries."""
+    notices = [
+        f"{SPLIT_FIGURE} {rel}:{line} '{figure.text}' read as its runs"
+        for rel, line, figure in figures
+        if figure.reading == FLAGGED
+    ]
+    tally = {reading: 0 for reading in READINGS}
+    for _rel, _line, figure in figures:
+        tally[figure.reading] += 1
+    counts = (
+        f"Grouped figures: {tally[WHOLE] + tally[WHOLE_OVER_ZERO]} read whole, "
+        f"{tally[FLAGGED]} flagged ({SPLIT_FIGURE}), {tally[SPLIT]} split by a mask, "
+        f"{tally[UNIT]} masked with a unit."
+    )
+    return notices, counts
 
 
 def main(argv: list[str]) -> int:
@@ -4231,7 +4487,10 @@ def main(argv: list[str]) -> int:
         help="the tree to check; a staged copy when the gate's own tests run it",
     )
     REPO_ROOT = parser.parse_args(argv[1:]).root.resolve()
-    failures, files, examined, measured = collect()
+    failures, files, examined, measured, figures = collect()
+    notices, counts = figure_report(figures)
+    for notice in notices:
+        print(notice)
     if failures:
         print(f"FAIL: {len(failures)} count claim(s) do not hold:", file=sys.stderr)
         for failure in failures:
@@ -4248,12 +4507,13 @@ def main(argv: list[str]) -> int:
             "which is right whenever it cannot be derived and is not history.",
             file=sys.stderr,
         )
+        print(counts, file=sys.stderr)
         return 1
     print(
         f"OK: every published count is derived from its source, and all {examined} "
         f"count-shaped integer(s) across {files} tracked file(s) are accounted for. "
         f"{measured} integer(s) equal to a published count were read as "
-        "measurements (a size, a width, a length or an index), not counts."
+        f"measurements (a size, a width, a length or an index), not counts. {counts}"
     )
     return 0
 
