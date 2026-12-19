@@ -31,11 +31,12 @@ never a real disagreement. This script is the one place that knows that:
       the plain pull request's form of --check (scripts/pre-queue.py): pass a
       derived file that is only stale and refuse one no generator run wrote.
 
-STALE OR HAND-MADE. The derived files are committed. A merge group does not
-judge them, since two queued pull requests that each change a corpus always
-disagree on them; instead .github/workflows/derived-refresh.yml rebuilds them on
-main after every merge and lands the result, and main and release.yml run
---check strictly, so no release is cut from stale files. A plain
+STALE OR HAND-MADE. The derived files are committed. Neither a merge group nor
+a push to main judges them, since two queued pull requests that each change a
+corpus always disagree on them; instead .github/workflows/derived-refresh.yml
+rebuilds them on main after every merge and lands the result. The nightly run,
+a release tag and release.yml's build-corpus job run --check strictly, so no
+corpus release is cut from stale files. A plain
 pull request goes stale the moment it touches a corpus or a checker, or merges
 main, and regenerating there only makes two open pull requests conflict. So
 --stale-ok regenerates the committed HEAD in a throwaway worktree and asks, for

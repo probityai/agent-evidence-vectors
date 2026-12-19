@@ -425,7 +425,9 @@ jobs:
           python-version: '3.13'
       - name: Install selected regression dependencies
         run: python -m pip install -r ../a2a-s3-retain-2026-10-01/requirements.txt
+      # Not in a merge group or on a push to main; see the derived-file step in ci__go.
       - name: Shared-source lock is current
+        if: ${{ github.event_name != 'merge_group' && !(github.event_name == 'push' && github.ref == 'refs/heads/main') }}
         run: python lock_sources.py --check
       - name: Exercise signed-map and mutation controls
         env:
@@ -995,12 +997,15 @@ jobs:
       # rebuilds every record and native output, refuses any byte that differs,
       # and reads each record back with the intake checker under the repository
       # root. It needs the Go toolchain, so it lives in this job.
-      # A merge group does not run it: derived files are a function of the whole tree, so two
-      # queued pull requests that each change a corpus always disagree on them, and a strict
-      # check there refused every group of two. Main and release.yml still run it strictly, and
-      # derived-refresh.yml rebuilds them on main after every merge and lands the result.
+      # Neither a merge group nor a push to main runs it: derived files are a function of the
+      # whole tree, so two queued pull requests that each change a corpus always disagree on
+      # them, and a strict check there refused every group of two. derived-refresh.yml rebuilds
+      # them on main after every merge and lands the result; the nightly run, a release tag and
+      # release.yml's build-corpus job still run it strictly. The three other derived-file
+      # checks in this file (shared-source lock, reference coverage, jcsvectors copies) carry
+      # the same condition.
       - name: every derived file is what a fresh run writes (intake records, digest list, source lock, reference coverage)
-        if: ${{ github.event_name != 'merge_group' }}
+        if: ${{ github.event_name != 'merge_group' && !(github.event_name == 'push' && github.ref == 'refs/heads/main') }}
         run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived.py --check
       # The derived files (digest list, intake records, shared-source lock) are
       # marked in .gitattributes; this holds that marking, the ruff layout and
@@ -2459,10 +2464,16 @@ jobs:
         run: uv run --group crosscheck python scripts/action-v8-test.py
       # The per-corpus N of M on the status shields (assets/status/reference/) is
       # recomputed from the reference verifier and must equal the committed files.
+      # The committed files are derived, so neither a merge group nor a push to main
+      # compares them (see the derived-file step in ci__go); the other cases still run.
       - name: the reference coverage shields match the reference verifier
+        env:
+          REFERENCE_COVERAGE_STALE_OK: ${{ (github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && '1' || '' }}
         run: |
           uv run --group crosscheck python scripts/reference-coverage-test.py
-          uv run --group crosscheck python scripts/reference-coverage.py --check
+          if [ -z "$REFERENCE_COVERAGE_STALE_OK" ]; then
+            uv run --group crosscheck python scripts/reference-coverage.py --check
+          fi
       # The release tag check accepts only a tag signed by the pinned key. The
       # test builds throwaway keys and ends by deleting the fingerprint pin in
       # a copy of the script and requiring itself to go red.
@@ -4314,7 +4325,9 @@ jobs:
         with:
           go-version: ${{ matrix.go }}
           cache: false
+      # Not in a merge group or on a push to main; see the derived-file step in ci__go.
       - name: The embedded copies match the corpora
+        if: ${{ github.event_name != 'merge_group' && !(github.event_name == 'push' && github.ref == 'refs/heads/main') }}
         run: |
           python3 scripts/gen-jcsvectors-data.py
           git status --porcelain -- jcsvectors crates/jcsvectors

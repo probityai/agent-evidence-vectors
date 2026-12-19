@@ -7,8 +7,8 @@
 # again: on every push to main it runs scripts/regenerate-derived.py and, when anything changed,
 # opens or updates one pull request from derived-refresh/main with the pin-refresh App and hands
 # it to the merge queue. Only paths that carry the `derived` attribute may change; any other
-# path fails the run untouched. The strict check still runs on main and in release.yml, so a
-# release is never cut from a tree whose derived files are stale.
+# path fails the run untouched. The strict check still runs nightly, on a release tag and in
+# release.yml's build-corpus job, so no corpus release is cut from stale derived files.
 name: derived-refresh
 
 on:
@@ -21,7 +21,9 @@ permissions:
 
 concurrency:
   group: derived-refresh
-  cancel-in-progress: true
+  # The workflow-concurrency gate refuses cancel-in-progress on a push workflow; each run
+  # checks out main itself, so a queued run still rebuilds the newest tree.
+  cancel-in-progress: false
 
 jobs:
   refresh:
@@ -54,30 +56,46 @@ jobs:
           BRANCH: derived-refresh/main
         run: |
           set -euo pipefail
+          open_pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
           changed="$(git status --porcelain=v1 --untracked-files=all | cut -c4-)"
           if [ -z "$changed" ]; then
             echo "every derived file on main is what a run writes now"
+            # An older refresh would only merge stale bytes back, or sit conflicted.
+            if [ -n "$open_pr" ]; then
+              gh pr close --repo "$GITHUB_REPOSITORY" "$open_pr" --delete-branch \
+                --comment "The derived files on main are already what a run writes; nothing to refresh."
+            fi
             exit 0
           fi
-          stray="$(printf '%s\n' "$changed" | git check-attr --stdin derived | grep -v ': derived: set$' || true)"
+          # check-attr failing fails the step (pipefail); a path whose attribute is not "set" is stray.
+          attrs="$(printf '%s\n' "$changed" | git check-attr --stdin derived)"
+          stray="$(printf '%s\n' "$attrs" | awk -F': derived: ' '$2 != "set"')"
           if [ -n "$stray" ]; then
             printf '%s\n' "$stray"
             echo "::error::regenerate-derived.py changed a path that is not marked derived"
             exit 1
           fi
-          bot="${APP_SLUG}[bot]"
-          id="$(gh api "users/${bot}" --jq .id)"
-          git config user.name "$bot"
-          git config user.email "${id}+${bot}@users.noreply.github.com"
           git add -A
-          git commit -q -m "chore: rebuild the derived files on main" \
-            -m "scripts/regenerate-derived.py run on $(git rev-parse --short=12 HEAD); only paths that carry the derived attribute changed."
-          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
-          number="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          # A push to a queued pull request takes it out of the queue and restarts its checks,
+          # so push only when the derived bytes differ from the open refresh; otherwise a steady
+          # stream of merges would keep the refresh from ever landing.
+          if [ -n "$open_pr" ] && git fetch -q --depth=1 origin "refs/heads/${BRANCH}" \
+              && git diff --cached --quiet FETCH_HEAD -- ':(attr:derived)'; then
+            echo "the open refresh #${open_pr} already carries these derived bytes"
+          else
+            bot="${APP_SLUG}[bot]"
+            id="$(gh api "users/${bot}" --jq .id)"
+            git config user.name "$bot"
+            git config user.email "${id}+${bot}@users.noreply.github.com"
+            git commit -q -m "chore: rebuild the derived files on main" \
+              -m "scripts/regenerate-derived.py run on $(git rev-parse --short=12 HEAD); only paths that carry the derived attribute changed."
+            git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+          fi
+          number="$open_pr"
           if [ -z "$number" ]; then
-            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+            url="$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
               --title "chore: rebuild the derived files on main" \
-              --body "derived-refresh.yml rebuilt the derived files after a merge to main. Every changed path carries the derived attribute."
-            number="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number')"
+              --body "derived-refresh.yml rebuilt the derived files after a merge to main. Every changed path carries the derived attribute.")"
+            number="${url##*/}"
           fi
           gh pr merge --repo "$GITHUB_REPOSITORY" --auto --squash "$number"
