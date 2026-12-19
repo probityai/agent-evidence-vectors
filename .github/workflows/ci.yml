@@ -37,6 +37,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Derived files (the `derived` attribute in .gitattributes) are a function of the whole tree,
+# so two queued pull requests that each change a corpus always disagree on them. A merge group
+# and a push to main therefore let them be stale: every check that compares them with a fresh
+# run skips (as a step, or as the one case that reads the committed bytes), and
+# derived-refresh.yml rebuilds them on main after each merge. A pull request, the nightly run,
+# a release tag and a manual run still judge them strictly.
+env:
+  DERIVED_STALE_OK: ${{ (github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && '1' || '' }}
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event.schedule || github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -425,9 +433,9 @@ jobs:
           python-version: '3.13'
       - name: Install selected regression dependencies
         run: python -m pip install -r ../a2a-s3-retain-2026-10-01/requirements.txt
-      # Not in a merge group or on a push to main; see the derived-file step in ci__go.
+      # Not in a merge group or on a push to main (DERIVED_STALE_OK, at the top of this file).
       - name: Shared-source lock is current
-        if: ${{ github.event_name != 'merge_group' && !(github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+        if: ${{ env.DERIVED_STALE_OK != '1' }}
         run: python lock_sources.py --check
       - name: Exercise signed-map and mutation controls
         env:
@@ -997,15 +1005,12 @@ jobs:
       # rebuilds every record and native output, refuses any byte that differs,
       # and reads each record back with the intake checker under the repository
       # root. It needs the Go toolchain, so it lives in this job.
-      # Neither a merge group nor a push to main runs it: derived files are a function of the
-      # whole tree, so two queued pull requests that each change a corpus always disagree on
-      # them, and a strict check there refused every group of two. derived-refresh.yml rebuilds
-      # them on main after every merge and lands the result; the nightly run, a release tag and
-      # release.yml's build-corpus job still run it strictly. The three other derived-file
-      # checks in this file (shared-source lock, reference coverage, jcsvectors copies) carry
-      # the same condition.
+      # Neither a merge group nor a push to main runs it (DERIVED_STALE_OK, at the top of this
+      # file): a strict check there refused every group of two corpus pull requests.
+      # derived-refresh.yml rebuilds the files on main after every merge; the nightly run, a
+      # release tag and release.yml's build-corpus job still run it strictly.
       - name: every derived file is what a fresh run writes (intake records, digest list, source lock, reference coverage)
-        if: ${{ github.event_name != 'merge_group' && !(github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+        if: ${{ env.DERIVED_STALE_OK != '1' }}
         run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived.py --check
       # The derived files (digest list, intake records, shared-source lock) are
       # marked in .gitattributes; this holds that marking, the ruff layout and
@@ -2465,13 +2470,11 @@ jobs:
       # The per-corpus N of M on the status shields (assets/status/reference/) is
       # recomputed from the reference verifier and must equal the committed files.
       # The committed files are derived, so neither a merge group nor a push to main
-      # compares them (see the derived-file step in ci__go); the other cases still run.
+      # compares them (DERIVED_STALE_OK, at the top of this file); the other cases still run.
       - name: the reference coverage shields match the reference verifier
-        env:
-          REFERENCE_COVERAGE_STALE_OK: ${{ (github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && '1' || '' }}
         run: |
           uv run --group crosscheck python scripts/reference-coverage-test.py
-          if [ -z "$REFERENCE_COVERAGE_STALE_OK" ]; then
+          if [ "$DERIVED_STALE_OK" != 1 ]; then
             uv run --group crosscheck python scripts/reference-coverage.py --check
           fi
       # The release tag check accepts only a tag signed by the pinned key. The
@@ -4325,9 +4328,9 @@ jobs:
         with:
           go-version: ${{ matrix.go }}
           cache: false
-      # Not in a merge group or on a push to main; see the derived-file step in ci__go.
+      # Not in a merge group or on a push to main (DERIVED_STALE_OK, at the top of this file).
       - name: The embedded copies match the corpora
-        if: ${{ github.event_name != 'merge_group' && !(github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+        if: ${{ env.DERIVED_STALE_OK != '1' }}
         run: |
           python3 scripts/gen-jcsvectors-data.py
           git status --porcelain -- jcsvectors crates/jcsvectors

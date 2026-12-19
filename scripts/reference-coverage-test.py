@@ -86,10 +86,10 @@ def case_every_corpus_has_its_own_shield() -> None:
 
 def case_the_committed_files_match_the_verifier() -> None:
     # The committed files are derived; a merge group and a push to main may carry
-    # them stale (ci.yml sets REFERENCE_COVERAGE_STALE_OK there), and
-    # derived-refresh.yml rebuilds them on main.
-    if os.environ.get("REFERENCE_COVERAGE_STALE_OK"):
-        print("skip the committed files may be stale here (REFERENCE_COVERAGE_STALE_OK)")
+    # them stale (ci.yml sets DERIVED_STALE_OK there), and derived-refresh.yml
+    # rebuilds them on main.
+    if os.environ.get("DERIVED_STALE_OK") == "1":
+        print("skip the committed files may be stale here (DERIVED_STALE_OK)")
         return
     files = COVERAGE.render(COVERAGE.build_status(ROOT))
     for path, text in files.items():

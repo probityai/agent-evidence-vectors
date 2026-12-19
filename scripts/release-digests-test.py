@@ -220,15 +220,19 @@ def check_round_trip(tmp: Path) -> list[str]:
         shutil.rmtree(root)
     root.mkdir(parents=True)
     stage(root)
-    before = (root / OUTPUT).read_text(encoding="utf-8")
-    done = subprocess.run(
-        [sys.executable, str(GENERATOR), "--root", str(root)],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if done.returncode != 0:
-        return [f"clean: the generator refused an untouched tree.\n{done.stdout}{done.stderr}"]
+    # The first run brings the staged file up to date, since a merge group and a
+    # push to main may carry the committed list stale (DERIVED_STALE_OK in ci.yml);
+    # the second run on that untouched tree must then write the same bytes.
+    for _ in range(2):
+        before = (root / OUTPUT).read_text(encoding="utf-8")
+        done = subprocess.run(
+            [sys.executable, str(GENERATOR), "--root", str(root)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if done.returncode != 0:
+            return [f"clean: the generator refused an untouched tree.\n{done.stdout}{done.stderr}"]
     after = (root / OUTPUT).read_text(encoding="utf-8")
     if before != after:
         return [

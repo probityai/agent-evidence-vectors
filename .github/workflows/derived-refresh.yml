@@ -56,7 +56,13 @@ jobs:
           BRANCH: derived-refresh/main
         run: |
           set -euo pipefail
-          open_pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          # scripts/workflow-steps-gate.py runs every shell step on a workstation with
+          # GITHUB_ACTIONS blanked; this step writes to GitHub, so there it does nothing.
+          if [ "${GITHUB_ACTIONS:-}" != true ]; then echo "not on a runner: opened nothing"; exit 0; fi
+          # Only this repository's own branch (head=owner:branch), opened by this App: a
+          # fork's pull request with the same head name must never be closed or queued.
+          open_pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${BRANCH}" \
+            --jq "map(select(.user.login == \"${APP_SLUG}[bot]\" and .head.repo.full_name == \"${GITHUB_REPOSITORY}\"))[0].number // empty")"
           changed="$(git status --porcelain=v1 --untracked-files=all | cut -c4-)"
           if [ -z "$changed" ]; then
             echo "every derived file on main is what a run writes now"
@@ -79,8 +85,10 @@ jobs:
           # A push to a queued pull request takes it out of the queue and restarts its checks,
           # so push only when the derived bytes differ from the open refresh; otherwise a steady
           # stream of merges would keep the refresh from ever landing.
+          # A refresh that conflicts with main is pushed again even with the same bytes.
           if [ -n "$open_pr" ] && git fetch -q --depth=1 origin "refs/heads/${BRANCH}" \
-              && git diff --cached --quiet FETCH_HEAD -- ':(attr:derived)'; then
+              && git diff --cached --quiet FETCH_HEAD -- ':(attr:derived)' \
+              && [ "$(gh pr view --repo "$GITHUB_REPOSITORY" "$open_pr" --json mergeable --jq .mergeable)" != CONFLICTING ]; then
             echo "the open refresh #${open_pr} already carries these derived bytes"
           else
             bot="${APP_SLUG}[bot]"
