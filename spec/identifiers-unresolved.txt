@@ -21,9 +21,10 @@ https://probityai.github.io/agent-evidence-vectors/contract/v0/monitor-coverage
 https://probityai.github.io/agent-evidence-vectors/contract/v0/physical-completion
 https://probityai.github.io/agent-evidence-vectors/contract/v0/propagation-step
 https://probityai.github.io/agent-evidence-vectors/contract/v0/refusal-reason-priority
+https://probityai.github.io/agent-evidence-vectors/contract/v0/rttp-route-shard
 https://probityai.github.io/agent-evidence-vectors/contract/v0/signature-coverage
 https://probityai.github.io/agent-evidence-vectors/contract/v0/uncertain-effect
 https://probityai.github.io/agent-evidence-vectors/predicate/v1/Observed-Effect
 https://probityai.github.io/agent-evidence-vectors/predicate/v1/actor-marker-survivax
 https://probityai.github.io/agent-evidence-vectors/predicate/v1/other
-https://probityai.github.io/agent-evidence-vectors/predicate/v1/passport-chek
+https://probityai.github.io/agent-evidence-vectors/predicate/v2/passport-chek

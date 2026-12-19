@@ -71,6 +71,64 @@ seen, and reads a key the list does not cover as no statement.
 - Field semantics: defined here, as a proposal; the check order and reason tokens are this corpus's own.
 - Example: `corpora/vectors-key-revocation-list/cases/revoked-in-list/list.json`.
 
+### `predicate/v1/rttp-route-shard`
+
+- Document: `corpora/vectors-rttp-route-shard/README.md`
+- Corpus: `corpora/vectors-rttp-route-shard/`, suite `rttp-route-shard/v1`
+- Rails: `packaging/agent_evidence_vectors/routeshard.py`
+
+The predicate carries one client's derivation of the ROUTE_SHARD address of an rttp
+authority: for each authority the client was given, the string it was presented with, whether
+it refused, the exact string it hashed and the address it produced, and how it identified the
+subject downstream. The address is the first 16 octets of the SHA-256 of the lowercase
+US-ASCII authority alone, exactly three dot-separated labels; uppercase and non-ASCII input,
+a port, userinfo, a trailing dot and a trailing space are refused and never normalised,
+coerced or repaired; an A-label typed as given derives an address and a Unicode label is never mapped to
+one; the 8-hex display form is never the sole identifier. Records are from
+draft-li-rttp-iqa-addressing-02 sections 4.1, 4.2, 4.4, 9.1 and 13.
+
+- Envelope: a bare JSON record (`contractId`, `recordId`, `derivations`, optional `routing`), not an in-toto Statement.
+- Field semantics: the derivation and the canonical form are normative in draft-li-rttp-iqa-addressing-02
+  and draft-li-rttp-iqa-addressing-03 (every quoted sentence reads the same in both, except the
+  ABNF line of the root label in section 4.1, which -03 tightens with a leading-character rule), owned by
+  Aicent-com, who confirmed the A-label reading on 1 Dec 2026 in
+  [#760](https://github.com/probityai/agent-evidence-vectors/issues/760). A later revision that keeps
+  the derivation and the canonical form is a new confirmation; any change to either is a new URI.
+- Example: `corpora/vectors-rttp-route-shard/cases/conformant-section-4-1-example-derives-the-published-address/record.json`.
+
+### `predicate/v1/revocation-fence`
+
+- Document: `corpora/vectors-revocation-fence/README.md`
+- Corpus: `corpora/vectors-revocation-fence/`, suite `revocation-fence/v1`
+- Rails: `corpusreaders/revocationfence.go`, `packaging/agent_evidence_vectors/revocationfence.py`
+
+The type names three records a target uses to enforce a revocation at its own commit: an
+authority's effect permit naming a revocation epoch, an authority's epoch update that installs
+the next epoch, and the target's signed outcome. A target commits an effect only when the epoch
+it holds for the subject equals the permit's, so a permit from a revoked epoch cannot commit,
+whatever its expiry. The corpus also fixes how a revocation's reach is reported (closed, partial
+or unknown, where an open or unresolved state never reads closed) and how CAEP and RISC security
+events map to a revocation, a rotation or nothing.
+
+- Envelope: a signed JSON claims object, `{"claims", "sig"}`, not an in-toto Statement. The
+  signing domain is this URI with the fragment `#effect-permit`, `#epoch-update` or `#target-outcome`.
+- Field semantics: defined here, as a proposal; the check order and reason tokens are this corpus's own.
+
+### `predicate/v1/authority-epoch-fence`
+
+- Document: `corpora/vectors-authority-epoch-fence/README.md`
+- Corpus: `corpora/vectors-authority-epoch-fence/`, suite `authority-epoch-fence/v1`
+- Rails: `corpusreaders/authorityepoch.go`, `packaging/agent_evidence_vectors/authorityepoch.py`
+
+The type names a signed, hash-chained authority log closed by a signed head, and the request an
+agent makes under it. Every request names the epoch of the log it was made in; a request of a
+closed epoch is refused whatever its time, an approval counts once, a revocation is never undone,
+and a log that does not reach its signed head reads unknown, never clean.
+
+- Envelope: signed JSON claims objects, not an in-toto Statement. The signing domain is this URI
+  with the fragment `#event`, `#head` or `#request`.
+- Field semantics: defined here, as a proposal; the check order and reason tokens are this corpus's own.
+
 ### `predicate/v1/signature-coverage`
 
 - Document: `corpora/vectors-signature-coverage/README.md`
@@ -230,13 +288,15 @@ and a token acted on despite an unknown critical header parameter (RFC 7515 sect
 
 The predicate carries one attestation response and the facts it answered over: which
 conditions of the closed refusal vocabulary applied, the observation the answer relied
-on, any diagnostic read, and at the lease instant the boundary the deployment declared.
+on, any diagnostic read, the answer mode and declared policy of the deployment, and at the
+lease instant the boundary it declared.
 The reason must be the first applicable value of the list, none when no condition
 applies, with null as the only permit; the observation member stays null when the relied-on
 observation is absent or not fresh, and a diagnostic read neither authorizes nor renews.
-Records are from draft-li-rttp-iqa-addressing-02 sections 6.1, 7.2, 8.1 and 8.2.
+Records are from draft-li-rttp-iqa-addressing-03 sections 6.1, 6.2, 6.3, 7.2, 8.1 and 8.2.
 
 - Envelope: a bare JSON record (`contractId`, `recordId`, `facts`, `response`), not an in-toto Statement.
+  `facts` may carry `mode` (`live` or `cached`) and `declaredPolicy` (`current` or `leaseFresh`), both optional.
 - Field semantics: the closed refusal set and its order are normative in draft-li-rttp-iqa-addressing-02
   and draft-li-rttp-iqa-addressing-03, owned by Aicent-com, who confirmed revision 02 (sha256 `02491c5a`)
   on 7 Nov 2026 in
@@ -669,8 +729,15 @@ when the record, its signature and the JWKS are judged offline.
 
 - Predicate body: one signed revocation list in delta form: a list carries only the subjects it newly revokes, chained to the previous list by sequence number and digest and signed by a pinned root key, and a reader folds each list into the state it already holds. An entry is published once and never changes; a list that repeats an earlier entry is refused, and an empty list is a freshness list. A list of the cumulative `predicate/v1/revocation-list` type is refused.
 - Document: the `probity-records` package from 0.10.0, [`revocation.py`](https://github.com/probityai/probity/blob/main/packages/probity-records/src/probity_records/revocation.py), which emits and verifies it.
-- Corpus: [`vectors/shared/revocation.json`](https://github.com/probityai/probity/blob/main/packages/probity-records/vectors/shared/revocation.json) of that package, cases RL01 to RL52.
+- Corpus: [`vectors/shared/revocation.json`](https://github.com/probityai/probity/blob/main/packages/probity-records/vectors/shared/revocation.json) of that package, cases RL01 to RL54. From 0.18.0 a reader pins the `listId` of the one chain it follows, and a first list of another chain is refused (`revocation_list_other_chain`, cases RL53 and RL54).
 - Status: current. `v1` and `v2` are both live: a list already signed under `v1` keeps its type, and the URI will not move, because a record carries it inside the bytes its producer signed.
+
+### `predicate/v2/revocation-head`
+
+- Predicate body: one signed statement of currency for a chain of `predicate/v2/revocation-list` lists: the chain's `listId`, the `seq` and digest of its newest list, an `issuedAt` and a `nextUpdate` at most 300 seconds later, and the issuer key, signed by a root of the chain over the domain `probity-revocation-head-v1\0` and the JCS bytes of the body. A reader holding the chain at some list judges a head as current (it names that list and its window has not ended, allowing a five-second clock skew), behind (it names a later list), stale (an earlier list), fork (the same seq with another digest), expired, other chain or unverified (shape, signer or signature), in that one order of checks, and admits work only under a current head. A list is never read as a head nor a head as a list.
+- Document: the `probity-records` package from 0.18.0, [`revocation.py`](https://github.com/probityai/probity/blob/main/packages/probity-records/src/probity_records/revocation.py) and [`revocation-head.md`](https://github.com/probityai/probity/blob/main/packages/probity-records/docs/revocation-head.md), which emit and verify it.
+- Corpus: [`vectors/shared/revocation_head.json`](https://github.com/probityai/probity/blob/main/packages/probity-records/vectors/shared/revocation_head.json) of that package (cases RH01 on), with [`vectors/shared/revocation_query.json`](https://github.com/probityai/probity/blob/main/packages/probity-records/vectors/shared/revocation_query.json) for the lookups a reader answers (an unknown kind is refused `unknown_revocation_kind`, never answered not revoked). Refusal codes: `revocation_head_*` under check `revocation.head`, `unknown_revocation_kind` under `revocation.query`.
+- Status: current. The URI will not move, because a record carries it inside the bytes its producer signed.
 
 ### `predicate/v1/passport-check`
 

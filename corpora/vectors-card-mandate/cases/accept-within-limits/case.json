@@ -1,0 +1,68 @@
+{
+  "authorizeAt": "2026-12-01T12:00:00Z",
+  "capture": {
+    "amount": "3650",
+    "at": "2026-12-01T12:20:00Z"
+  },
+  "facilitator": {
+    "issuerKeys": [
+      {
+        "keyid": "51cf7436dd2a3bc8eb2744be61ab220463a6cf827090a0d146afb0da39ad3d8d",
+        "publicKey": "fBho9StlozJW70L_OWe8ULjsnbINhQuWF8JeAO4qTgk"
+      }
+    ],
+    "supported": {
+      "extra": {
+        "mandateTypes": [
+          "urn:example:card-mandate:ed25519-jcs:v1"
+        ],
+        "psps": [
+          "examplepsp"
+        ]
+      },
+      "network": "card:visa",
+      "scheme": "auth-capture",
+      "x402Version": 2
+    }
+  },
+  "payload": {
+    "mandate": {
+      "digest": "uplVO1iqNxDbfyBT0R6LXsKtTRRiFyV97bHKniqgdzs",
+      "evidence": {
+        "keyid": "51cf7436dd2a3bc8eb2744be61ab220463a6cf827090a0d146afb0da39ad3d8d",
+        "record": {
+          "expiresAt": "2026-12-01T13:00:00.0000005Z",
+          "holder": "did:example:shopping-agent",
+          "issuer": "did:example:card-issuer",
+          "limit": {
+            "amount": "5000",
+            "currency": "USD"
+          },
+          "mandateId": "mandate-0001",
+          "merchants": [
+            {
+              "payTo": "acct_1CardMandateTest",
+              "psp": "examplepsp"
+            }
+          ]
+        },
+        "signature": "5BAtd0ofM62aia5jtajnUi0kN_2wz5vemPAS3Lu93w3Fx_NHXG5IxOw6a_yiuLD3jMxyw5Uzd4efdkV9olMhDA"
+      },
+      "type": "urn:example:card-mandate:ed25519-jcs:v1"
+    },
+    "paymentId": "pay_7d5d747be160e280504c099d984bcfe0",
+    "token": "pm_test_card_mandate"
+  },
+  "requirements": {
+    "amount": "4000",
+    "asset": "USD",
+    "extra": {
+      "paymentFlow": "escrow",
+      "psp": "examplepsp"
+    },
+    "maxTimeoutSeconds": 900,
+    "network": "card:visa",
+    "payTo": "acct_1CardMandateTest",
+    "scheme": "auth-capture"
+  }
+}

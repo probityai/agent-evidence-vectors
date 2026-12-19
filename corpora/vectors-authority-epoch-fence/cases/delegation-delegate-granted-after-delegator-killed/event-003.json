@@ -1,0 +1,18 @@
+{
+  "claims": {
+    "at_ns": "1795000003000000000",
+    "cause": "",
+    "epoch": 0,
+    "kid": "96483eace3eaba79080a8125a49635a654752809274c9f105045ce6f35556e42",
+    "kind": "grant",
+    "log_id": "authority-log-1",
+    "parent": "g1",
+    "previous": "4a58bd982f9dc8a6eab2998838d8ef89ac33f2b16d99938660189d597f30b46d",
+    "ref": "g2",
+    "scope": "",
+    "seq": 3,
+    "subject": "agent-a",
+    "v": 1
+  },
+  "sig": "Rct6J2eb9r31VgxU6RJ++uE3ibrsNgs70BOXzstkLjGEgzk9+c5NBzVfqVqDOCwEYXz1qUpZBD0AltvDaLtxDQ=="
+}

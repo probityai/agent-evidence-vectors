@@ -2188,10 +2188,10 @@ def selection(manifest: dict[str, Any]) -> dict[str, Any]:
     for entry in manifest["vectors"]:
         if entry["subjectType"] != "report":
             continue
-        proposed = [r for r in entry["requirements"] if status.get(r) != AGREED]
-        if not proposed:
+        if w3creport.outside_selection(entry, status) is None:
             chosen[entry["kind"]] += 1
             continue
+        proposed = [r for r in entry["requirements"] if status.get(r) != AGREED]
         key = ", ".join(sorted(proposed))
         counts = excluded.setdefault(key, {"accept": 0, "reject": 0})
         counts[entry["kind"]] += 1
