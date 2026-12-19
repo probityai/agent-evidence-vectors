@@ -47,7 +47,7 @@ var (
 	intakeExitRules        = set("zero-iff-every-check-passes", "undeclared")
 	intakeNativeFormats    = set("corpus-result-json-v1")
 	intakeCarry            = set("carried", "referenced", "absent")
-	intakeConsumed         = set("consumed", "unconsumed")
+	intakeConsumed         = set("consumed", "no-observed-effect")
 	intakeConsumptionTests = set("swap-and-re-pin")
 	intakeAnchorKinds      = set("digest-list-line", "signed-digest-list")
 	intakeSignatureSchemes = set("ed25519")
@@ -1041,7 +1041,7 @@ func intakeArtifacts(record map[string]any, f intakeFound) {
 		evidence := m["evidence"].(map[string]any)
 		beforeSHA, beforeCode, _ := intakeNativeResult(evidence["baseline"])
 		afterSHA, afterCode, _ := intakeNativeResult(evidence["swapped"])
-		state := "unconsumed"
+		state := "no-observed-effect"
 		if beforeSHA != afterSHA || beforeCode != afterCode {
 			state = "consumed"
 		}
@@ -1049,7 +1049,7 @@ func intakeArtifacts(record map[string]any, f intakeFound) {
 			f.add(47)
 			continue
 		}
-		if state == "unconsumed" && !intakeNamesGrounds(evidence["refused-by"]) {
+		if state == "no-observed-effect" && !intakeNamesGrounds(evidence["refused-by"]) {
 			f.add(48)
 		}
 	}
