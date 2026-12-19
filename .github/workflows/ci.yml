@@ -2085,6 +2085,12 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-delegation-chain/tests -q
       - name: identity-assurance cases regenerate, force every check and refuse a skipped level
         run: uv run --extra dev pytest corpora/vectors-identity-assurance/tests -q
+      - name: holder-bound-credential cases are judged by their own checker
+        run: uv run --extra generators python corpora/vectors-holder-bound-credential/check_vectors.py
+      - name: destination-narrowed-exchange cases are judged by their own checker
+        run: uv run --extra generators python corpora/vectors-destination-narrowed-exchange/check_vectors.py
+      - name: identity-assurance cases are judged by their own checker
+        run: uv run python corpora/vectors-identity-assurance/check_vectors.py
       - name: the delegation-chain corpus is judged by its own checker
         run: uv run --extra generators python corpora/vectors-delegation-chain/check_vectors.py
       - name: assurance vocabulary lint refuses each scale's word on the other's page
