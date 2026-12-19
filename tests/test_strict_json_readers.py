@@ -49,6 +49,8 @@ CASE_READERS = (
     "credreach",
     "decisionclient",
     "delegatorright",
+    "destexchange",
+    "holderbound",
     "dispatchfence",
     "evidencecell",
     "evidencestate",
