@@ -53,7 +53,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import strictjson
+from . import boundedrun, strictjson
 from .identifiers import identifier, same_identifier
 
 SUITE = "monitor-coverage/v1"
@@ -213,7 +213,7 @@ def external_answer(
 ) -> tuple[bool, dict[str, Any] | str]:
     """Run one external verifier on one record and read the named members of its answer."""
     try:
-        result = subprocess.run([*command, str(path), "--json"], capture_output=True,
+        result = boundedrun.run([*command, str(path), "--json"], capture_output=True,
                                 text=True, timeout=90, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return False, f"verifier did not run: {exc}"

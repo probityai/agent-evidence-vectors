@@ -113,6 +113,7 @@ RUNS_A_VERIFIER = (
     "vectors-open-weight-art53",
     "vectors-trace-anchor",
     "vectors-mcp-authz",
+    "vectors-w3c-report",
 )
 
 #: Corpora judged only by a reader of their own (``aee-verify <dir>`` or this
@@ -147,7 +148,6 @@ REFUSES_A_VERIFIER = (
     "vectors-ocsf-decision",
     "vectors-refund-connected",
     "vectors-self-reported-record",
-    "vectors-w3c-report",
     "vectors-w3c-intake",
 )
 
