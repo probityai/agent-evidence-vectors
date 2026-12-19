@@ -99,21 +99,21 @@ version = "1.0.107"
 criteria = "safe-to-deploy"
 
 [[exemptions.serde]]
-version = "1.0.229"
+version = "1.0.230"
 criteria = "safe-to-deploy"
 
 [[exemptions.serde_core]]
-version = "1.0.229"
+version = "1.0.230"
 criteria = "safe-to-deploy"
 
 [[exemptions.serde_derive]]
-version = "1.0.229"
+version = "1.0.230"
 criteria = "safe-to-deploy"
 
 [[exemptions.serde_json]]
-version = "1.0.154"
+version = "1.0.157"
 criteria = "safe-to-deploy"
-notes = "Patch bump from the exempted 1.0.151. Published by dtolnay, whom the imported isrg, mozilla and bytecode-alliance audit sets trust; no imported audit covers 1.0.154 yet."
+notes = "Patch bump from the exempted 1.0.154. Published by dtolnay, whom the imported isrg, mozilla and bytecode-alliance audit sets trust; no imported audit covers 1.0.157 yet."
 
 [[exemptions.sha2]]
 version = "0.11.3"
