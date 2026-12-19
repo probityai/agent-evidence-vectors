@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import strictjson
+from . import boundedrun, strictjson
 
 SUITE = "source-text-coverage/v1"
 _HERE = Path(__file__).resolve().parent
@@ -44,7 +44,7 @@ def _execute(
 ) -> tuple[bool, str | None]:
     """Return whether the process ran and any disagreement."""
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, str(directory / "case.json"), "--policy",
              str(directory / "policy.json"), "--json"],
             capture_output=True, text=True, timeout=90, check=False,

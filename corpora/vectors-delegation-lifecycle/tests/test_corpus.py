@@ -58,7 +58,7 @@ def test_every_refused_case_names_an_accepted_twin_in_its_own_set() -> None:
 
 def test_every_case_states_its_situation_and_rule() -> None:
     prefix = {"delegation-tree": "tree-", "re-registration": "rereg-", "recovery": "recovery-",
-              "sub-agent": "subagent-"}
+              "sub-agent": "subagent-", "reassignment": "reassign-"}
     for e in _manifest()["vectors"]:
         assert e["id"].startswith(prefix[e["set"]])
         assert e["description"].endswith("."), e["id"]
@@ -97,6 +97,13 @@ def test_both_sets_cover_the_situations_the_issue_names() -> None:
         "subagent-succession-history-only": "accept",
         "subagent-succession-grant-not-carried": "reject",
         "subagent-respawn-unrecorded": "reject",
+        "subagent-parent-deprovisioned": "reject",
+        "subagent-presented-before-deprovisioning": "accept",
+        "subagent-deprovisioned-at-observed-instant": "reject",
+        "subagent-grandchild-of-deprovisioned": "reject",
+        "reassign-old-record-resolves": "accept",
+        "reassign-new-holder-presents": "reject",
+        "reassign-new-holder-at-retirement-instant": "reject",
     }
     assert {i: ids[i]["decision"] for i in named} == named
 
@@ -121,8 +128,10 @@ def test_every_signature_the_generator_wrote_is_a_real_ed25519_signature() -> No
     for identifier in (generator.ORG, generator.PLANNER, generator.WORKER, generator.SUB,
                        generator.SIBLING, generator.V1, generator.V2, generator.V3,
                        generator.V2B, generator.B1, generator.OPERATOR,
-                       generator.OPERATOR_2, generator.SA1, generator.SA2):
+                       generator.OPERATOR_2, generator.SA1, generator.SA2, generator.GSA1):
         k = generator._identity_key(identifier)
+        keys[generator.keyid(k)] = k
+    for k in generator.LABELLED_KEYS:
         keys[generator.keyid(k)] = k
     public = {kid: Ed25519PublicKey.from_public_bytes(generator.public_raw(k))
               for kid, k in keys.items()}
@@ -141,3 +150,56 @@ def test_every_signature_the_generator_wrote_is_a_real_ed25519_signature() -> No
                         continue
                 tampered = case.name == "tree-grant-tampered"
                 assert verified or tampered, (case.name, sig["keyid"])
+
+
+def _payloads(case: Path, kind: str) -> list[dict[str, Any]]:
+    """The payloads of the records of one type in a case, in the order the case lists them."""
+    out = []
+    for env in _envelopes(case):
+        if "payloadType" not in env:
+            continue
+        payload = json.loads(base64.b64decode(env["payload"]))
+        if payload["type"] == kind:
+            out.append(payload)
+    return out
+
+
+def test_a_labelled_key_leaves_every_unlabelled_key_where_it_was() -> None:
+    """The register option adds a second key for one identifier and moves no existing key,
+    so every case written before it regenerates byte for byte."""
+    plain = generator._identity_key(generator.V1)
+    assert generator.public_raw(plain) == generator.public_raw(
+        generator.key(f"{generator.SUITE} test key for {generator.V1}"))
+    assert generator.public_raw(generator._identity_key(generator.V1, "")) == generator.public_raw(
+        plain)
+    labelled = generator._identity_key(generator.V1, generator.NEW_HOLDER)
+    assert generator.public_raw(labelled) != generator.public_raw(plain)
+    assert generator.public_raw(labelled) != generator.public_raw(
+        generator._identity_key(generator.V1, "another holder"))
+    assert generator.public_raw(labelled) != generator.public_raw(
+        generator._identity_key(generator.V2, generator.NEW_HOLDER))
+
+
+def test_a_reassigned_identifier_holds_two_keys_with_a_retirement_between_them() -> None:
+    """Each reassignment case registers agent-v1 twice, to two keys, and the registry
+    retires it in between; the later registration is never earlier than the retirement."""
+    for name in ("reassign-old-record-resolves", "reassign-new-holder-presents",
+                 "reassign-new-holder-at-retirement-instant"):
+        case = ROOT / "cases" / name
+        mine = [r for r in _payloads(case, "registration") if r["identifier"] == generator.V1]
+        retirements = [r for r in _payloads(case, "retirement")
+                       if r["identifier"] == generator.V1]
+        assert len(mine) == 2 and len(retirements) == 1, name
+        assert mine[0]["keyid"] != mine[1]["keyid"], name
+        assert mine[0]["registered_at"] < retirements[0]["retired_at"] <= mine[1]["registered_at"]
+        assert mine[1]["keyid"] == generator.keyid(generator.NEW_HOLDER_KEY), name
+
+
+def test_a_deprovisioned_parent_is_revoked_by_the_registry_with_grounds() -> None:
+    for name in ("subagent-parent-deprovisioned", "subagent-presented-before-deprovisioning",
+                 "subagent-deprovisioned-at-observed-instant",
+                 "subagent-grandchild-of-deprovisioned"):
+        revoked = _payloads(ROOT / "cases" / name, "identifier-revocation")
+        assert [r["identifier"] for r in revoked] == [generator.V1], name
+        assert revoked[0]["grounds"], name
+        assert _payloads(ROOT / "cases" / name, "retirement") == [], name

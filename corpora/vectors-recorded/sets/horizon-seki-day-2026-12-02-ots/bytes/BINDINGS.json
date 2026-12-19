@@ -1,0 +1,48 @@
+{
+ "note": "The bindings this set declares, in the form of agent-evidence-vectors' recorded corpus (corpora/vectors-recorded/README.md): for each ledger batch, its OpenTimestamps proof commits to the batch file and reaches the Merkle root of block 978556, whose header header_view.json holds. listings says which batch lists which record and under which field; that step needs only SHA-256 and JSON.",
+ "headerView": {
+  "file": "header_view.json",
+  "pointer": "/headers"
+ },
+ "bindings": [
+  {
+   "type": "opentimestamps-file-digest",
+   "subject": "ledger_batch_425.json",
+   "proof": "ledger_batch_425.json.ots"
+  },
+  {
+   "type": "opentimestamps-bitcoin-header",
+   "subject": "ledger_batch_425.json",
+   "proof": "ledger_batch_425.json.ots",
+   "height": 978556
+  },
+  {
+   "type": "opentimestamps-file-digest",
+   "subject": "ledger_batch_428.json",
+   "proof": "ledger_batch_428.json.ots"
+  },
+  {
+   "type": "opentimestamps-bitcoin-header",
+   "subject": "ledger_batch_428.json",
+   "proof": "ledger_batch_428.json.ots",
+   "height": 978556
+  }
+ ],
+ "listings": [
+  {
+   "record": "admission_report.json",
+   "batch": "ledger_batch_425.json",
+   "field": "canonical_sha256"
+  },
+  {
+   "record": "admission_audit.json",
+   "batch": "ledger_batch_425.json",
+   "field": "canonical_sha256"
+  },
+  {
+   "record": "execution_report.json",
+   "batch": "ledger_batch_428.json",
+   "field": "sha"
+  }
+ ]
+}
