@@ -1,0 +1,12 @@
+{
+  "bindings": [],
+  "commit": "9c2365912f7ba075e2886c875997f7781525c7c4",
+  "contributor": "Toshikatsu Oga (HORIZON SHIELD, The HORIZONs Co., Ltd., GitHub ogasurfproject-jpg)",
+  "licence": "MIT, copyright notice in LICENSE beside bytes/",
+  "path": "workers/hs-ledger/nenrin/seki-heartbeat/recorded/2026-12-02",
+  "publishedDigests": {},
+  "publishedIn": "https://github.com/probityai/agent-evidence-vectors/issues/857",
+  "repository": "https://github.com/ogasurfproject-jpg/horizon-shield",
+  "scope": "The check says the retained bytes match the digests their publisher listed. The set is one day of the SEKI heartbeat: the gateway answered compare HTTP 402 before asking the door, because the balance before the call (40 tickets) was under its price (50), so the answer carries no decision and no record; the same day's report (admitted) and audit (refused) carry the door's signed records. The set declares no bindings: its .anchored.json files are the publisher's own composition and are not read as timestamp proofs here, and the door's Ed25519 signatures are not checked. It says nothing about whether the door's decisions were right, and it does not show that the door was never asked.",
+  "sumsSha256": "1308708a251d0872082c69d6cfea5d7560c36e0c74dd1a7299894adf0e4da527"
+}

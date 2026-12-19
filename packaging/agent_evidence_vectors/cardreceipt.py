@@ -87,7 +87,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from agent_evidence_vectors import a2ajcs
+from agent_evidence_vectors import a2ajcs, boundedrun
 
 from . import strictb64, strictjson
 
@@ -736,7 +736,7 @@ def _validated_entries(suite: str, root: Path) -> tuple[list[dict[str, Any]], st
 def _external_answer(command: list[str], suite: str,
                      directory: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run([*command, suite, str(directory), "--json"],
+        result = boundedrun.run([*command, suite, str(directory), "--json"],
                                 capture_output=True, text=True, timeout=90, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return False, f"verifier did not run: {exc}"
