@@ -2075,6 +2075,10 @@ jobs:
         run: uv run --extra dev --extra generators pytest corpora/vectors-holder-bound-credential/tests -q
       - name: delegation-chain cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-delegation-chain/tests -q
+      - name: holder-bound-credential cases are judged by their own checker
+        run: uv run --extra generators python corpora/vectors-holder-bound-credential/check_vectors.py
+      - name: destination-narrowed-exchange cases are judged by their own checker
+        run: uv run --extra generators python corpora/vectors-destination-narrowed-exchange/check_vectors.py
       - name: the delegation-chain corpus is judged by its own checker
         run: uv run --extra generators python corpora/vectors-delegation-chain/check_vectors.py
       - name: badge-vc-verify cases regenerate and force every check
