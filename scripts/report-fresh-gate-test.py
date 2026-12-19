@@ -84,30 +84,51 @@ def case_false_in_place_of_zero_fails(work: Path) -> None:
     assert judge(work, BASE, fresh) == 1, "2.0 passed where the record has 2"
 
 
-def case_a_member_written_twice_is_not_a_pass(work: Path) -> None:
+def judge_text(work: Path, fresh_text: str) -> int:
+    """Run the gate on a fresh report written as raw text, against BASE as the record."""
     gate = load_gate()
-    (work / "fresh.json").write_text('{"suite": "s", "suite": "t"}', encoding="utf-8")
+    (work / "fresh.json").write_text(fresh_text, encoding="utf-8")
     (work / "committed.json").write_text(json.dumps(BASE), encoding="utf-8")
     gate.COMMITTED = work / "committed.json"
     argv = sys.argv
     sys.argv = [str(GATE), "--fresh", str(work / "fresh.json")]
     try:
-        assert gate.main() == 2, "a report with a member written twice was read"
+        return int(gate.main())
     finally:
         sys.argv = argv
+
+
+def case_a_member_written_twice_is_not_a_pass(work: Path) -> None:
+    code = judge_text(work, '{"suite": "s", "suite": "t"}')
+    assert code == 2, "a report with a member written twice was read"
 
 
 def case_an_unreadable_report_is_not_a_pass(work: Path) -> None:
+    assert judge_text(work, "[1]") == 2, "a report that is not an object passed the gate"
+
+
+def case_a_nan_literal_is_not_read(work: Path) -> None:
+    code = judge_text(work, '{"suite": NaN}')
+    assert code == 2, "a report holding NaN was read"
+
+
+def case_an_out_of_range_number_is_not_read(work: Path) -> None:
+    text = json.dumps(BASE).replace('"s"', "1e400", 1)  # the same member as the record
+    assert judge_text(work, text) == 2, "a report holding 1e400 was read"
+    assert judge_text(work, '{"suite": -1e400}') == 2, "a report holding -1e400 was read"
+
+
+def case_rows_without_unique_ids_are_named_by_position(work: Path) -> None:
     gate = load_gate()
-    (work / "fresh.json").write_text("[1]", encoding="utf-8")
-    (work / "committed.json").write_text(json.dumps(BASE), encoding="utf-8")
-    gate.COMMITTED = work / "committed.json"
-    argv = sys.argv
-    sys.argv = [str(GATE), "--fresh", str(work / "fresh.json")]
-    try:
-        assert gate.main() == 2, "a report that is not an object passed the gate"
-    finally:
-        sys.argv = argv
+
+    def rows(fresh: list[object], committed: list[object]) -> list[str]:
+        return list(gate.vector_differences({"vectors": fresh}, {"vectors": committed}))
+
+    one, two = {"id": "a", "v": 1}, {"id": "a", "v": 2}
+    assert rows([one, two], [two, one]) == ["row 0", "row 1"], "swapped rows sharing an id"
+    assert rows([1, {"id": "a"}], [2, {"id": "a"}]) == ["row 0"], "a row that is not an object"
+    assert rows([{"v": 1}, {"v": 2}], [{"v": 1}, {"v": 3}]) == ["row 1"], "rows with no id"
+    assert rows([{"id": "b", "v": 1}], [{"id": "b", "v": 2}]) == ["b"], "a row with a unique id"
 
 
 CASES: list[Callable[[Path], None]] = [
@@ -119,6 +140,9 @@ CASES: list[Callable[[Path], None]] = [
     case_false_in_place_of_zero_fails,
     case_a_member_written_twice_is_not_a_pass,
     case_an_unreadable_report_is_not_a_pass,
+    case_a_nan_literal_is_not_read,
+    case_an_out_of_range_number_is_not_read,
+    case_rows_without_unique_ids_are_named_by_position,
 ]
 
 
@@ -131,6 +155,9 @@ def main() -> int:
             except AssertionError as exc:
                 failed += 1
                 print(f"FAIL {case.__name__}: {exc}")
+            except Exception as exc:  # a crash in the gate is a failed case, not a pass
+                failed += 1
+                print(f"FAIL {case.__name__}: raised {type(exc).__name__}: {exc}")
             else:
                 print(f"ok   {case.__name__}")
     print(f"{len(CASES) - failed}/{len(CASES)} cases behave as described")
