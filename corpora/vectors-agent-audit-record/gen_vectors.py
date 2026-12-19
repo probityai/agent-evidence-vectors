@@ -3618,6 +3618,12 @@ def sequence_set(seqs: list[int]) -> Callable[[], Built]:
     return build
 
 
+def _rename_subjects(stmt: dict[str, Any]) -> None:
+    """Both subject names changed, each digest kept (Section 4.2: bind on the digest map)."""
+    stmt["subject"][0]["name"] = "urn:example:corr:renamed-first"
+    stmt["subject"][1]["name"] = "urn:example:corr:renamed-second"
+
+
 def define_audit_next() -> None:
     member(
         "A21",
@@ -3628,6 +3634,28 @@ def define_audit_next() -> None:
         mutate("A1", _set("agent.authentication", "api-key")),
         "valid",
         tier="authoritative",
+    )
+    member(
+        "A22",
+        "a22-issued-at-offset-not-z",
+        "A1",
+        "A1 with issuedAt written with a +02:00 offset, the same instant as A1: an RFC 3339 "
+        "date-time in any offset is accepted, and Z is only what a producer SHOULD write",
+        mutate("A1", _set("issuedAt", "2026-09-19T13:04:11+02:00")),
+        "valid",
+        tier="authoritative",
+        section="4.3",
+    )
+    member(
+        "A23",
+        "a23-subject-names-differ",
+        "A1",
+        "A1 with both subject names unlike the correlation identifier and unlike each other, "
+        "the digests unchanged: a verifier binds on the digest map and never reads either name",
+        _statement_edit("A1", _rename_subjects),
+        "valid",
+        tier="authoritative",
+        section="4.2",
     )
     member(
         "SQ1",
@@ -5812,7 +5840,7 @@ ORDER = (
     "CS18 CS19 CS20 CS21 CS22 CS23 CS24 CS25 "
     "CS26 CS27 CS28 CS29 CS30 CS31 CS32 CS33 CS34 CS35 CS36 CS37 CS38 CS39 CS40 "
     "CS41 CS42 CS43 CS44 CS45 CS46 CS47 CS48 CS49 CS50 CS51 CS52 CS53 CS54 CS55 "
-    "A21 SQ1 SQ2 SQ3 SQ4 SQ5 "
+    "A21 A22 A23 SQ1 SQ2 SQ3 SQ4 SQ5 "
     "R10 R11 R12 R13 R14 R15 R16 R19 R20 R21 R22 R23 R24 R25 R26 R27 R28 "
     "IS1 IS2 PS1 PS2 PS1b PS1c PS3 PS4 PS5 PS6 "
     "PR1 PR2 PR3 PR4 PR5 PR6 PR7 PR8 PR9 PR10 PR11 PR12 PR13 PR14 PR15 PR16 "
@@ -5885,6 +5913,7 @@ SECTION_REVISION: dict[str, str] = {
     **{d: "03" for d in ("X2", "X3", "X8", "X9", "X10", "X11", "X12", "X13", "X14")},
     **{d: "03" for d in ("X15", "X16")},
     "PS6": "04",
+    **{d: "04" for d in ("A22", "A23")},
 }
 
 
