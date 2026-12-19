@@ -1,11 +1,11 @@
 {
- "corpusDigest": "e4b706b02bec52dd9b6059d707686658ea7a2c5a45ec1b0b82cd5f136c07b2f2",
+ "corpusDigest": "8d5d633e447a703f7b958f9b170b6a07fe85cb5b5d7def6d25d3d0d184e6a711",
  "counts": {
-  "accept": 4,
-  "reject": 7
+  "accept": 5,
+  "reject": 13
  },
  "specification": {
-  "scope": "The SVCB RRset served for one DNS-AID agent name. The agent protocol of a record is its proto SvcParam when present and otherwise the alpn tokens that are not transports (h2, h3, h2c, http/1.1). A conforming RRset has exactly one record per agent protocol the publisher published, and no record names no protocol or two. All fixtures are synthetic.",
+  "scope": "The SVCB RRset served for one DNS-AID agent name. The agent protocol of a record is its proto SvcParam when that member is present, even when it is empty, and otherwise the alpn tokens that are not transports (h2, h3, h2c, http/1.1). Each is a comma-separated string or a list of strings, and alpn is read whenever it is present, so a malformed alpn beside a proto is refused too. A string is split on commas only and an empty token names nothing; a space stays part of a token, so \"mcp, h2\" names mcp and \" h2\", two protocols. Tokens compare exactly: \"MCP\" is not mcp, and \"H2\" is no transport. A repeat is a second name: \"mcp,mcp\" and [\"mcp\", \"mcp\"] name two protocols, while the published list is a set, so a published [\"mcp\", \"mcp\"] is the one protocol mcp. A conforming RRset has exactly one record per agent protocol the publisher published, and no record names no protocol or two. Any other shape, a published list that is not strings, a published name that is empty, or a member file that is not strict I-JSON (a name repeated exactly or under Unicode simple case folding, as Go's strings.EqualFold compares, read from one table written from Go's unicode.SimpleFold, so the long s and the Kelvin sign fold but the sharp s is never ss; a NaN literal or a number that overflows a double; a lone surrogate or a noncharacter in a name or a string, since Go reads a lone surrogate escape as U+FFFD) is rrset-malformed. All fixtures are synthetic.",
   "sources": [
    "RFC 9460 Service Binding and Parameter Specification via the DNS (SVCB)",
    "IETF draft on DNS-based agent discovery, revision 02, section 3.1.1 example records",
@@ -150,6 +150,96 @@
    "id": "after-delete-sibling-lost",
    "kind": "reject",
    "sha256": "60b54aaedccbc5185a3368891bde6762f6029293b797f9a0789c1d214deae509"
+  },
+  {
+   "description": "alpn as a list of ids (RFC 9460 7.1.1): reading its text form ['mcp', 'h2'] would find two protocols",
+   "expected": {
+    "codes": [],
+    "verdict": "valid"
+   },
+   "file": "cases/alpn-as-list.json",
+   "id": "alpn-as-list",
+   "kind": "accept",
+   "sha256": "ae30f348516af379bc6a5d5ab720212be49b2e5f92c201669d23c87d1c5b76d0"
+  },
+  {
+   "description": "proto is present and empty, so the record names no protocol; it does not fall back to alpn",
+   "expected": {
+    "codes": [
+     "protocol-record-missing",
+     "record-names-no-protocol"
+    ],
+    "verdict": "invalid"
+   },
+   "file": "cases/proto-empty.json",
+   "id": "proto-empty",
+   "kind": "reject",
+   "sha256": "39b818005138fbb80d7417741eb1bde21948af51eb5f8872f2d9ae39ac8814d0"
+  },
+  {
+   "description": "a record that is a string, not an object",
+   "expected": {
+    "codes": [
+     "rrset-malformed"
+    ],
+    "verdict": "invalid"
+   },
+   "file": "cases/record-not-object.json",
+   "id": "record-not-object",
+   "kind": "reject",
+   "sha256": "e9c430bab9cba873c0f2c5c52bfe1ad48971329851a3536f4efca4e8533d3922"
+  },
+  {
+   "description": "published is the string mcp, not a list; read as a set of characters it would be m, c and p",
+   "expected": {
+    "codes": [
+     "rrset-malformed"
+    ],
+    "verdict": "invalid"
+   },
+   "file": "cases/published-as-string.json",
+   "id": "published-as-string",
+   "kind": "reject",
+   "sha256": "4ddebe281498b9163520ef2f42158e477fc7989ce3f6a428962b5a53139d4fa2"
+  },
+  {
+   "description": "alpn is a list holding the number 5 beside mcp; a reader that drops what is not a string reads one mcp record",
+   "expected": {
+    "codes": [
+     "rrset-malformed"
+    ],
+    "verdict": "invalid"
+   },
+   "file": "cases/alpn-not-a-string.json",
+   "id": "alpn-not-a-string",
+   "kind": "reject",
+   "sha256": "de34c4130c0e85461799d964c92fd675b334e9e12f8dc05ca4eb43ae9881f1b7"
+  },
+  {
+   "description": "proto names mcp and alpn is the number 5: alpn is read whenever it is present, so the record is malformed",
+   "expected": {
+    "codes": [
+     "rrset-malformed"
+    ],
+    "verdict": "invalid"
+   },
+   "file": "cases/alpn-malformed-beside-proto.json",
+   "id": "alpn-malformed-beside-proto",
+   "kind": "reject",
+   "sha256": "c36912a67a5055cad6b9ebbd779e24a2ee075860a686f9155b510ee82eb5c8ef"
+  },
+  {
+   "description": "the member file names the first record's alpn twice; a first-wins reader sees h2 and no mcp record",
+   "expected": {
+    "codes": [
+     "rrset-malformed"
+    ],
+    "verdict": "invalid"
+   },
+   "file": "cases/member-duplicate-alpn.json",
+   "id": "member-duplicate-alpn",
+   "kind": "reject",
+   "sha256": "41840430d51b989eb781a1ccfb40a41a5ded3268ebac717587ac80f4e1c133f9"
   }
  ]
 }
