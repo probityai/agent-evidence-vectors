@@ -71,6 +71,7 @@ RUNS_A_VERIFIER = (
     "vectors-evidence-state",
     "vectors-incident-evidence-cell",
     "vectors-propagation-step",
+    "vectors-payment-chain-join",
     "vectors-containment-journal",
     "vectors-capability-requirement",
     "vectors-decision-client-failure-modes",

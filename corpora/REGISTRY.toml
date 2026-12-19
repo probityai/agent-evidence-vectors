@@ -997,6 +997,18 @@ standards = ["eu-ai-act"]
 shapes = ["coverage-gap", "uncertainty"]
 
 [[corpus]]
+id = "vectors-payment-chain-join"
+path = "corpora/vectors-payment-chain-join"
+wheel = true
+sdist = true
+title = "Payment chain joins"
+summary = "A checker must refuse the approval, execution, settlement and outcome records of one agent payment when they contradict each other in amount, currency, subject, citation or order, although each record passes alone."
+record_class = "record"
+domains = ["payments", "approval", "provenance"]
+standards = ["ietf-draft"]
+shapes = ["missing-binding", "broken-chain", "ordering"]
+
+[[corpus]]
 id = "vectors-physical-completion"
 path = "corpora/vectors-physical-completion"
 wheel = true

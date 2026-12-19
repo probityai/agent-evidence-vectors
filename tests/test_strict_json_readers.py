@@ -56,6 +56,7 @@ CASE_READERS = (
     "identitybinding",
     "monitorcoverage",
     "openweight",
+    "paymentchainjoin",
     "paymentmandate",
     "propagationstep",
     "receiptchainend",
