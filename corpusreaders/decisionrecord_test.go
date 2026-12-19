@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/probityai/agent-evidence-vectors/internal/treecopy"
 )
 
 const drecCorpusDir = "../corpora/vectors-decision-record"
@@ -89,21 +91,7 @@ func TestDecisionRecordAMemberJudgedOtherwiseIsNamed(t *testing.T) {
 
 func copyCorpus(t *testing.T, from, to string) {
 	t.Helper()
-	err := filepath.Walk(from, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, _ := filepath.Rel(from, path)
-		if info.IsDir() {
-			return os.MkdirAll(filepath.Join(to, rel), 0o750)
-		}
-		body, readErr := os.ReadFile(path) // #nosec G304,G122 -- the repository's own corpus
-		if readErr != nil {
-			return readErr
-		}
-		return os.WriteFile(filepath.Join(to, rel), body, 0o600)
-	})
-	if err != nil {
+	if err := treecopy.Copy(from, to); err != nil {
 		t.Fatal(err)
 	}
 }

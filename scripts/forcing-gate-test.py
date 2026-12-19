@@ -122,6 +122,43 @@ def structural_cases() -> Failures:
     agreed = fg.structural_errors(base, [site(K1)])
     if agreed:
         failures.append(f"a baseline that matches the rail was refused: {agreed}")
+    failures.extend(moved_site_cases())
+    return failures
+
+
+def moved_site_cases() -> Failures:
+    """An annotation follows its site to another function, and only when the move is certain."""
+    failures: Failures = []
+    old = "validity.go::checkOne::IF_OFF::aaaaaaaaaaaa"
+    new = "validity.go::checkMany::IF_OFF::aaaaaaaaaaaa"
+    twin = "validity.go::checkTwin::IF_OFF::aaaaaaaaaaaa"
+    note = {"status": "unkillable", "reason": "equivalent"}
+    previous = baseline({old: {"class": "DEAD", "snippet": "x"}}, {old: note})
+
+    # The annotation is not stale, and regenerating the baseline carries it to the new key.
+    moved = fg.structural_errors(previous, [site(new, "x")])
+    if any("STALE ANNOTATION" in e for e in moved):
+        failures.append(f"an annotation whose site moved was called stale: {moved}")
+    if not any("RETIRED" in e and old in e for e in moved):
+        failures.append(f"a moved site was not reported for regeneration: {moved}")
+    rebuilt = fg.build_baseline([site(new, "x")], {new: {"class": "DEAD"}}, {}, previous)
+    if rebuilt["annotations"] != {new: note}:
+        failures.append(f"the annotation did not follow its site: {rebuilt['annotations']}")
+
+    # Different snippet, operator or file is a different site: the annotation stays stale.
+    for label, other, snippet in (
+        ("a different snippet", new, "y"),
+        ("a different operator", "validity.go::checkMany::CASE_DEL::aaaaaaaaaaaa", "x"),
+        ("a different file", "statement.go::checkMany::IF_OFF::aaaaaaaaaaaa", "x"),
+    ):
+        stale = fg.structural_errors(previous, [site(other, snippet)])
+        if not any("STALE ANNOTATION" in e and old in e for e in stale):
+            failures.append(f"{label} followed the annotation: {stale}")
+
+    # Two sites claim the same move: neither is chosen.
+    both = fg.structural_errors(previous, [site(new, "x"), site(twin, "x")])
+    if not any("STALE ANNOTATION" in e and old in e for e in both):
+        failures.append(f"an ambiguous move followed the annotation: {both}")
     return failures
 
 

@@ -14,10 +14,10 @@
     "stated-after-anchor"
   ],
   "contract": "vectors-recorded/README.md",
-  "corpusDigest": "ed23afe0af6c5216efb84296c986c296d946441ea1250b9352d9cba7e9c1c6a9",
+  "corpusDigest": "36c011fe2355ec4b136d40a1b9c4540c1ee8e20340ad61322a5c61cd1370d26e",
   "counts": {
     "failed": 14,
-    "verified": 7
+    "verified": 9
   },
   "suite": "recorded-set-conformance/v1",
   "vectors": [
@@ -43,6 +43,83 @@
       },
       "sourceFile": "sets/horizon-furui-day-2026-11-03/SOURCE.json",
       "sumsSha256": "1365ea75e1f61c33814289c7d7a039340946f8705ba51b9896d7023111b1ce78"
+    },
+    {
+      "bindings": [],
+      "dir": "sets/horizon-seki-day-2026-12-02/bytes",
+      "expected": {
+        "codes": [],
+        "verdict": "verified"
+      },
+      "file": "sets/horizon-seki-day-2026-12-02/bytes/SHA256SUMS",
+      "id": "v57e9c78d92e920d4",
+      "kind": "recorded",
+      "licenceFile": "sets/horizon-seki-day-2026-12-02/LICENSE",
+      "name": "horizon-seki-day-2026-12-02",
+      "source": {
+        "commit": "9c2365912f7ba075e2886c875997f7781525c7c4",
+        "contributor": "Toshikatsu Oga (HORIZON SHIELD, The HORIZONs Co., Ltd., GitHub ogasurfproject-jpg)",
+        "licence": "MIT, copyright notice in LICENSE beside bytes/",
+        "path": "workers/hs-ledger/nenrin/seki-heartbeat/recorded/2026-12-02",
+        "publishedIn": "https://github.com/probityai/agent-evidence-vectors/issues/857",
+        "repository": "https://github.com/ogasurfproject-jpg/horizon-shield"
+      },
+      "sourceFile": "sets/horizon-seki-day-2026-12-02/SOURCE.json",
+      "sumsSha256": "1308708a251d0872082c69d6cfea5d7560c36e0c74dd1a7299894adf0e4da527"
+    },
+    {
+      "bindings": [
+        {
+          "proof": "ledger_batch_425.json.ots",
+          "subject": "ledger_batch_425.json",
+          "type": "opentimestamps-file-digest"
+        },
+        {
+          "block": {
+            "header": "00604921f853f8a2ebe8ea15f6413bf6a772ee378fcb74b19662010000000000000000003d1abaeba5c6d98b1c5fd11c78332d017e14d4c191607c80c7ecd6752778f00899cc106ba3f001177665b171",
+            "height": 978556,
+            "id": "00000000000000000001d757721003009980e0d935a028e5ba5c5fce361ec80e"
+          },
+          "proof": "ledger_batch_425.json.ots",
+          "subject": "ledger_batch_425.json",
+          "type": "opentimestamps-bitcoin-header"
+        },
+        {
+          "proof": "ledger_batch_428.json.ots",
+          "subject": "ledger_batch_428.json",
+          "type": "opentimestamps-file-digest"
+        },
+        {
+          "block": {
+            "header": "00604921f853f8a2ebe8ea15f6413bf6a772ee378fcb74b19662010000000000000000003d1abaeba5c6d98b1c5fd11c78332d017e14d4c191607c80c7ecd6752778f00899cc106ba3f001177665b171",
+            "height": 978556,
+            "id": "00000000000000000001d757721003009980e0d935a028e5ba5c5fce361ec80e"
+          },
+          "proof": "ledger_batch_428.json.ots",
+          "subject": "ledger_batch_428.json",
+          "type": "opentimestamps-bitcoin-header"
+        }
+      ],
+      "dir": "sets/horizon-seki-day-2026-12-02-ots/bytes",
+      "expected": {
+        "codes": [],
+        "verdict": "verified"
+      },
+      "file": "sets/horizon-seki-day-2026-12-02-ots/bytes/SHA256SUMS",
+      "id": "v739556df0e103a7b",
+      "kind": "recorded",
+      "licenceFile": "sets/horizon-seki-day-2026-12-02-ots/LICENSE",
+      "name": "horizon-seki-day-2026-12-02-ots",
+      "source": {
+        "commit": "7bee2f9fdf6b46ff5daeb31ea6999b367c6f617c",
+        "contributor": "Toshikatsu Oga (HORIZON SHIELD, The HORIZONs Co., Ltd., GitHub ogasurfproject-jpg)",
+        "licence": "MIT, copyright notice in LICENSE beside bytes/",
+        "path": "workers/hs-ledger/nenrin/seki-heartbeat/recorded/2026-12-02-ots",
+        "publishedIn": "https://github.com/probityai/agent-evidence-vectors/issues/857#issuecomment-7473946589",
+        "repository": "https://github.com/ogasurfproject-jpg/horizon-shield"
+      },
+      "sourceFile": "sets/horizon-seki-day-2026-12-02-ots/SOURCE.json",
+      "sumsSha256": "f92cb294bed4d4efe8f76d248f6b99bebed95af39c193a456169032f4f85da19"
     },
     {
       "bindings": [
