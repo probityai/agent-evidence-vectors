@@ -92,7 +92,7 @@ func TestAuditRecordRevisionOneRejectsFailForOneReason(t *testing.T) {
 }
 
 // TestAuditRecordKeySetBindsNoParty holds R13 and R25 to what a key set shows: the
-// key the chain verifier held, its algorithm family and its RFC 7638 thumbprint,
+// key the chain verifier held, the curve its JWK names and its RFC 7638 thumbprint,
 // and never the binding of that key to a party. A reader that reports the binding
 // established for a key set disagrees with the corpus.
 func TestAuditRecordKeySetBindsNoParty(t *testing.T) {
@@ -139,6 +139,9 @@ func TestAuditRecordKeySetBindsNoParty(t *testing.T) {
 		if len(keys) != 1 || keys[0]["x5c"] != nil || keys[0]["x5u"] != nil {
 			t.Fatalf("%s: want one key with no certificate, got %v", row, keys)
 		}
+		if want.Algorithm != keys[0]["crv"] {
+			t.Errorf("%s: algorithm %q is not the held key's JWK crv %v", row, want.Algorithm, keys[0]["crv"])
+		}
 		required := []string{"crv", "kty", "x"}
 		if keys[0]["kty"] == "EC" {
 			required = append(required, "y")
@@ -159,6 +162,38 @@ func TestAuditRecordKeySetBindsNoParty(t *testing.T) {
 		dated.DelegationRoot.Binding = "established"
 		if dated.equal(expected[row]) {
 			t.Errorf("%s: a reader reporting the binding established agrees with the corpus", row)
+		}
+		for _, name := range []string{"ECDSA-" + root.family, "ES256", "EdDSA"} {
+			named := dated
+			named.DelegationRoot = expected[row].DelegationRoot
+			named.DelegationRoot.Algorithm = name
+			if named.equal(expected[row]) {
+				t.Errorf("%s: a reader reporting the algorithm as %q agrees with the corpus", row, name)
+			}
+		}
+	}
+}
+
+// TestAuditRecordKeySetNamesOneCurve holds R26 to R28: a key set whose digest
+// equals delegation.rootDigest but that names no single curve of
+// arJWKAlgorithms (one X25519 key, two curves, no key) leaves the record valid,
+// the entry malformed as unreadable and the root not established.
+func TestAuditRecordKeySetNamesOneCurve(t *testing.T) {
+	manifest, heads, bodies, expected := arRetainedMembers(t)
+	key := manifest.Keys.Observer.PublicKey
+	for _, row := range []string{"R26", "R27", "R28"} {
+		body, ok := bodies[row]
+		if !ok {
+			t.Fatalf("the corpus carries no %s", row)
+		}
+		want := expected[row]
+		if want.Entry != "malformed" || len(want.Codes) != 1 || want.Codes[0] != "entry-delegation-root-unreadable" ||
+			want.DelegationRoot != arNotEstablished {
+			t.Errorf("%s: want the entry unreadable and the root not established, got %+v", row, want)
+		}
+		report, dated := arVerifyRetained(body, manifest.PredicateType, key, arTextProposed05, heads, "")
+		if report.verdict != "valid" || !dated.equal(want) {
+			t.Errorf("%s: got %s and %+v, want valid and %+v", row, report.verdict, dated, want)
 		}
 	}
 }

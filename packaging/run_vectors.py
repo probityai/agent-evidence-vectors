@@ -144,9 +144,12 @@ from agent_evidence_vectors import (
     assertiongrade,
     auditrecord,
     authoritydispatch,
+    authorityepoch,
     badgevc,
+    boundedrun,
     budgetlineage,
     capabilityrequirement,
+    cardmandate,
     cardreceipt,
     catalogtrust,
     cborreceiptchain,
@@ -190,6 +193,8 @@ from agent_evidence_vectors import (
     refundconnected,
     refusalreason,
     responsibilityescalation,
+    revocationfence,
+    routeshard,
     rsadigestinfo,
     selfreportedrecord,
     signaturecoverage,
@@ -203,6 +208,7 @@ from agent_evidence_vectors import (
     w3cintake,
     w3creport,
     x402binding,
+    x402identityusecases,
     x402join,
 )
 
@@ -2991,7 +2997,7 @@ def run_external(
 ) -> dict[str, Any]:
     name = f"{os.path.basename(vector_path)} ({label})"
     try:
-        proc = subprocess.run(
+        proc = boundedrun.run(
             cmd + [vector_path],
             capture_output=True,
             timeout=120,
@@ -3947,6 +3953,8 @@ def _run_non_reference_suite(
         assertiongrade.SUITE,
         emptyinterval.SUITE,
         keyrevocation.SUITE,
+        revocationfence.SUITE,
+        authorityepoch.SUITE,
         openweight.SUITE,
         receiptchainend.SUITE,
         identitybinding.SUITE,
@@ -3969,6 +3977,7 @@ def _run_non_reference_suite(
         capabilityrequirement.SUITE,
         refusalreason.SUITE,
         responsibilityescalation.SUITE,
+        routeshard.SUITE,
         htxcases.SUITE,
         telemetryevidence.SUITE,
         lifecyclebinding.SUITE,
@@ -3980,6 +3989,7 @@ def _run_non_reference_suite(
         actormarker.SUITE,
         credreach.SUITE,
         cborreceiptchain.SUITE,
+        cardmandate.SUITE,
         *cardreceipt.SUITES,
         agentidentity.SUITE,
         catalogtrust.SUITE,
@@ -3998,6 +4008,7 @@ def _run_non_reference_suite(
         paymentmandate.SUITE,
         x402join.SUITE,
         x402binding.SUITE,
+        x402identityusecases.SUITE,
         recorded.SUITE,
         changeadmission.SUITE,
         agenticprocess.SUITE,
@@ -4024,6 +4035,8 @@ def _run_non_reference_suite(
         assertiongrade.SUITE: assertiongrade.run,
         emptyinterval.SUITE: emptyinterval.run,
         keyrevocation.SUITE: keyrevocation.run,
+        revocationfence.SUITE: revocationfence.run,
+        authorityepoch.SUITE: authorityepoch.run,
         openweight.SUITE: openweight.run,
         receiptchainend.SUITE: receiptchainend.run,
         identitybinding.SUITE: identitybinding.run,
@@ -4046,6 +4059,7 @@ def _run_non_reference_suite(
         capabilityrequirement.SUITE: capabilityrequirement.run,
         refusalreason.SUITE: refusalreason.run,
         responsibilityescalation.SUITE: responsibilityescalation.run,
+        routeshard.SUITE: routeshard.run,
         htxcases.SUITE: htxcases.run,
         telemetryevidence.SUITE: telemetryevidence.run,
         lifecyclebinding.SUITE: lifecyclebinding.run,
@@ -4057,6 +4071,7 @@ def _run_non_reference_suite(
         actormarker.SUITE: actormarker.run,
         credreach.SUITE: credreach.run,
         cborreceiptchain.SUITE: cborreceiptchain.run,
+        cardmandate.SUITE: cardmandate.run,
         **{suite: cardreceipt.runner(suite) for suite in cardreceipt.SUITES},
         agentidentity.SUITE: agentidentity.run,
         catalogtrust.SUITE: catalogtrust.runner(catalogtrust.SUITE),
@@ -4074,11 +4089,13 @@ def _run_non_reference_suite(
         paymentmandate.SUITE: paymentmandate.run,
         x402join.SUITE: x402join.run,
         x402binding.SUITE: x402binding.run,
+        x402identityusecases.SUITE: x402identityusecases.run,
         recorded.SUITE: recorded.run,
         changeadmission.SUITE: changeadmission.run,
         agenticprocess.SUITE: agenticprocess.run,
         sourcecoverage.SUITE: sourcecoverage.run_or_refuse,
         a2ajcs.SUITE: a2ajcs.run,
+        w3creport.SUITE: w3creport.run,
     }.get(suite)
     if full_reader is not None:
         return full_reader(suite_dir, external_cmd, report_path, rail_note)
@@ -4112,15 +4129,13 @@ def _run_non_reference_suite(
         return 2
     # Each remaining suite has a reader of its own that judges the directory and
     # prints in the same words its Go reader prints, so the two rails can be
-    # diffed. The W3C per-check report corpus is judged by its own validator;
-    # the agent audit record corpus states an Internet-Draft's rules in the
+    # diffed. The agent audit record corpus states an Internet-Draft's rules in the
     # order its verification section gives them; the OWASP MCP corpus holds
     # one rule per draft acceptance test; and a suite named by none of them is
     # the Observed Effect corpus, a predicate of its own with a reader of its
     # own.
     reader = {
         receiptsignature.SUITE: receiptsignature,
-        w3creport.SUITE: w3creport,
         w3cintake.SUITE: w3cintake,
         auditrecord.SUITE: auditrecord,
         mcpowasp.SUITE: mcpowasp,
@@ -4239,8 +4254,34 @@ def run_suite(args: argparse.Namespace) -> int:
     )
     args.report_written = report_path
     shown = getattr(args, "report_shown", None) or report_path
-    _run_print_table(report, rows_out, suite_notes, rail_note, shown, report_base)
-    return _run_exit_status(failures, executed)
+    status = _run_exit_status(failures, executed)
+    _run_print_summary(report, rows_out, suite_notes, rail_note, shown, report_base)
+    return status
+
+
+def _run_print_summary(
+    report: dict[str, Any],
+    rows_out: list[dict[str, Any]],
+    suite_notes: list[str],
+    rail_note: str,
+    report_path: str,
+    report_base: str,
+) -> None:
+    """Print the summary table, and report on stderr a console that cannot take it.
+
+    The verdict and the report are decided before this runs. Printing the summary
+    is presentation, so a console that cannot take it (a closed pipe, a code page
+    that cannot encode a character, a report path on another drive) must not turn
+    a clean replay into exit 1.
+    """
+    try:
+        _run_print_table(report, rows_out, suite_notes, rail_note, report_path, report_base)
+    except (OSError, UnicodeError, ValueError) as exc:
+        _say_stderr(
+            "agent-evidence-vectors: the summary table could not be printed "
+            f"({type(exc).__name__}: {exc}); the report was written and the exit "
+            "status is the replay's"
+        )
 
 
 def _run_exit_status(failures: int, executed: int | None) -> int:
@@ -5888,8 +5929,37 @@ def shown_path(path: str, base: str) -> str:
     in the working directory is a chain of `..` from there, so a path that
     would leave the base is printed as given.
     """
-    rel = os.path.relpath(path, base)
+    try:
+        rel = os.path.relpath(path, base)
+    except ValueError:
+        # Windows: a path and its base on different drives have no relative form.
+        return path
     return path if rel.startswith(os.pardir) else rel
+
+
+def _say_stderr(message: str) -> None:
+    """Write one line to stderr, and drop it when stderr cannot take it."""
+    try:
+        print(message, file=sys.stderr)
+    except (OSError, UnicodeError, ValueError):
+        pass
+
+
+def tolerate_unencodable_output() -> None:
+    """Make stdout and stderr escape a character their encoding lacks instead of raising.
+
+    A Windows console on a legacy code page (gbk, cp1252) cannot encode every
+    character a vector's reason or path may hold. A stream that cannot be
+    reconfigured keeps its own behaviour.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(errors="backslashreplace")
+        except (OSError, ValueError):
+            continue
 
 
 def installed_layout() -> bool:
@@ -5988,6 +6058,7 @@ def print_corpora(form: str) -> int:
 
 
 def main() -> int:
+    tolerate_unencodable_output()
     if len(sys.argv) > 1 and sys.argv[1] == "produced":
         # Producer mode: check the records a project emits with the pinned reader
         # for their class, rather than replaying a corpus against a verifier.
@@ -6235,7 +6306,10 @@ def rail_main() -> int:
         help="command line for an external verifier to run differentially, e.g. "
         "'./aee-verify -validity-only -json' (also read from AEE_EXTERNAL_VERIFIER); it always "
         "runs, and a verifier that cannot be started exits 2 rather than falling "
-        f"back to the reference rail; the key policy is handed to it in ${EXTERNAL_KEYS_ENV}",
+        f"back to the reference rail; the key policy is handed to it in ${EXTERNAL_KEYS_ENV}. "
+        "Under --corpus vectors-w3c-report it runs once per section 10 member on a "
+        "directory holding that member, and a reject passes only when its rejects name "
+        "exactly the rows the member expects (corpora/vectors-w3c-report/README.md)",
     )
     parser.add_argument(
         "--report",

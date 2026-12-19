@@ -1,0 +1,261 @@
+{
+ "rule": "corpusreaders/JSON-NESTING.md",
+ "max-nesting-depth": 128,
+ "written-by": "scripts/json-nesting-test.py --write",
+ "vectors": [
+  {
+   "hex": "30",
+   "depth": 0,
+   "answer": "read",
+   "note": "a scalar has depth 0"
+  },
+  {
+   "hex": "225b5b5b5b22",
+   "depth": 0,
+   "answer": "read",
+   "note": "brackets inside a string do not count"
+  },
+  {
+   "hex": "5b5d",
+   "depth": 1,
+   "answer": "read",
+   "note": "an empty array is one level"
+  },
+  {
+   "hex": "7b7d",
+   "depth": 1,
+   "answer": "read",
+   "note": "an empty object is one level"
+  },
+  {
+   "hex": "5b5b5d5d",
+   "depth": 2,
+   "answer": "read",
+   "note": "two levels"
+  },
+  {
+   "hex": "7b2261223a5b5d7d",
+   "depth": 2,
+   "answer": "read",
+   "note": "an array in an object"
+  },
+  {
+   "hex": "5b5b5d2c5b5d2c5b5d5d",
+   "depth": 2,
+   "answer": "read",
+   "note": "siblings at one level do not add up"
+  },
+  {
+   "hex": "5b5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d2c5b5d5d",
+   "depth": 2,
+   "answer": "read",
+   "note": "three hundred siblings, still two levels"
+  },
+  {
+   "hex": "205b095b0d0a5b205d205d0a5d20",
+   "depth": 3,
+   "answer": "read",
+   "note": "whitespace between brackets"
+  },
+  {
+   "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b305d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 127,
+   "answer": "read",
+   "note": "one below the limit"
+  },
+  {
+   "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b305d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 128,
+   "answer": "read",
+   "note": "at the limit, arrays"
+  },
+  {
+   "hex": "7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a307d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d",
+   "depth": 128,
+   "answer": "read",
+   "note": "at the limit, objects"
+  },
+  {
+   "hex": "5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a307d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d",
+   "depth": 128,
+   "answer": "read",
+   "note": "at the limit, arrays and objects in turn"
+  },
+  {
+   "hex": "7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b305d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d",
+   "depth": 128,
+   "answer": "read",
+   "note": "at the limit, objects and arrays in turn"
+  },
+  {
+   "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b305d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 129,
+   "answer": "refused:nesting-too-deep",
+   "note": "one past the limit, arrays"
+  },
+  {
+   "hex": "7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a7b226b223a307d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d",
+   "depth": 129,
+   "answer": "refused:nesting-too-deep",
+   "note": "one past the limit, objects"
+  },
+  {
+   "hex": "5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b305d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d",
+   "depth": 129,
+   "answer": "refused:nesting-too-deep",
+   "note": "one past the limit, mixed"
+  },
+  {
+   "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b225b5b5b5b5b5b5b5b5d5d5d5d5d5d5d5d225d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 128,
+   "answer": "read",
+   "note": "at the limit with brackets inside the innermost string"
+  },
+  {
+   "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b225c5c225d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 128,
+   "answer": "read",
+   "note": "an escaped backslash before the closing quote"
+  },
+  {
+   "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b225c225d5d5d5d225d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 128,
+   "answer": "read",
+   "note": "an escaped quote, then closers, inside a string"
+  },
+  {
+   "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b225c75303035625c7530303762225d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 128,
+   "answer": "read",
+   "note": "escapes that name a bracket and a brace"
+  },
+  {
+   "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b22c3a9f09f98805b225d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 128,
+   "answer": "read",
+   "note": "characters of two and four UTF-8 bytes"
+  },
+  {
+   "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 128,
+   "answer": "refused:not-json",
+   "note": "two values of depth 128 one after the other: the deepest point, not the opens"
+  },
+  {
+   "hex": "5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b305d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 129,
+   "answer": "refused:nesting-too-deep",
+   "note": "closers with no level open do not hide the levels after them"
+  },
+  {
+   "hex": "7d7d7d7d7d5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b305d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 128,
+   "answer": "refused:not-json",
+   "note": "closers first, then a document at the limit"
+  },
+  {
+   "hex": "5b5d5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b",
+   "depth": 129,
+   "answer": "refused:nesting-too-deep",
+   "note": "data after the value, past the limit"
+  },
+  {
+   "hex": "5b225b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b",
+   "depth": 1,
+   "answer": "refused:not-json",
+   "note": "an unterminated string holds every bracket after it"
+  },
+  {
+   "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b305d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d225c",
+   "depth": 128,
+   "answer": "refused:not-json",
+   "note": "a backslash at the end of the text"
+  },
+  {
+   "hex": "efbbbf5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b305d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 129,
+   "answer": "refused:nesting-too-deep",
+   "note": "a byte order mark, then past the limit"
+  },
+  {
+   "hex": "efbbbf5b5d",
+   "depth": 1,
+   "answer": "refused:not-json",
+   "note": "a byte order mark is not JSON"
+  },
+  {
+   "hex": "5b312c7b2261223a312c2261223a327d5d",
+   "depth": 2,
+   "answer": "refused:not-json",
+   "note": "a repeated member under the limit is still refused"
+  },
+  {
+   "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b31653430305d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 128,
+   "answer": "refused:not-json",
+   "note": "a number the double profile refuses, at the limit"
+  },
+  {
+   "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b31653430305d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+   "depth": 129,
+   "answer": "refused:nesting-too-deep",
+   "note": "the depth is refused before the number"
+  },
+  {
+   "repeat": {
+    "open": "5b",
+    "count": 10000,
+    "core": "30",
+    "close": "5d"
+   },
+   "depth": 129,
+   "answer": "refused:nesting-too-deep",
+   "note": "Go's encoding/json stops at 10000 levels"
+  },
+  {
+   "repeat": {
+    "open": "5b",
+    "count": 10001,
+    "core": "30",
+    "close": "5d"
+   },
+   "depth": 129,
+   "answer": "refused:nesting-too-deep",
+   "note": "one past Go's encoding/json"
+  },
+  {
+   "repeat": {
+    "open": "7b226b223a",
+    "count": 100000,
+    "core": "30",
+    "close": "7d"
+   },
+   "depth": 129,
+   "answer": "refused:nesting-too-deep",
+   "note": "past every parser of both languages"
+  },
+  {
+   "repeat": {
+    "open": "5b",
+    "count": 1000000,
+    "core": "",
+    "close": ""
+   },
+   "depth": 129,
+   "answer": "refused:nesting-too-deep",
+   "note": "a million opens and nothing else"
+  },
+  {
+   "hex": "5b22ff5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b",
+   "depth": 1,
+   "answer": "refused:not-json",
+   "note": "bytes that are not UTF-8 are refused before the depth is counted"
+  },
+  {
+   "hex": "22eda080225b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b",
+   "depth": 129,
+   "answer": "refused:not-json",
+   "note": "the UTF-8 form of a surrogate is not UTF-8"
+  }
+ ]
+}

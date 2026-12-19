@@ -24,7 +24,7 @@ look" must never print the same way:
     0  scanned, nothing found (the scanned-commit count is printed)
     1  scanned, at least one hit (commit, file and line are printed)
     2  did not scan -- malformed stdin, a remote sha this clone does not hold,
-       a missing rule sidecar, or git failing
+       a missing rule sidecar, git failing, or the scan raising
 
 What is matched, and where each rule comes from:
 
@@ -67,6 +67,7 @@ import hashlib
 import re
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 
 # A sibling module in this directory, resolved from this file and never from
@@ -414,9 +415,13 @@ def _scan_added_lines(rev_args: list[str], sidecar: Sidecar) -> list[str]:
     sha = ""
     path = ""
     number = 0
+    # Cut where git ends a diff line, at "\n" alone. `str.splitlines` also cuts
+    # at VT, FF, a lone CR, FS, GS, RS, NEL, U+2028 and U+2029, so an added line
+    # `+ok<FF><name>` came out as `+ok` and `<name>`, and the second part, which
+    # does not begin with "+", was skipped unscanned.
     for raw in _git(
         "log", "-p", "-U0", "--no-color", "--no-ext-diff", "--format=%x02%H", *rev_args
-    ).splitlines():
+    ).split("\n"):
         if raw.startswith("\x02"):
             sha = raw[1:].strip()
             path = ""
@@ -538,5 +543,19 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+def entry(argv: list[str]) -> int:
+    """main, with a scan that raised reported as 2, did not scan.
+
+    An uncaught exception exits 1, which the hook reads as a hit and reports as
+    a forbidden name in the history; a scanner that could not look must say so.
+    """
+    try:
+        return main(argv)
+    except Exception:  # noqa: BLE001 -- every failure to scan is the same answer: 2
+        traceback.print_exc()
+        print("identity-scan: the scan raised; nothing was verified", file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(entry(sys.argv))

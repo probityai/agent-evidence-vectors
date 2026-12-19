@@ -55,7 +55,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from . import a2ajcs, strictjson
+from . import a2ajcs, boundedrun, strictjson
 from .identifiers import identifier, same_identifier
 
 SUITE = "converted-argument-binding/v1"
@@ -272,7 +272,7 @@ def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
 
 def _external_answer(command: list[str], path: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run([*command, str(path), "--json"], capture_output=True,
+        result = boundedrun.run([*command, str(path), "--json"], capture_output=True,
                                 text=True, timeout=90, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return False, f"verifier did not run: {exc}"
