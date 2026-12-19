@@ -35,12 +35,21 @@ def with_full_arm(legs: list[dict]) -> str:
     return TEST.replace(old, json.dumps(legs, separators=(",", ":")), 1)
 
 
-def without(wheel: str, runner: str | None = None) -> list[dict]:
-    return [
-        leg
-        for leg in full_test_arm()
-        if not (leg["wheel"] == wheel and (runner is None or leg["runner"] == runner))
-    ]
+def mac_legs() -> list[dict]:
+    return cov.macos_test_legs(TEST)
+
+
+def with_mac_legs(legs: list[dict]) -> str:
+    old = json.dumps(mac_legs(), separators=(",", ":"))
+    assert old in TEST, "the real macOS legs must be compact JSON for this test to rewrite it"
+    return TEST.replace(old, json.dumps(legs, separators=(",", ":")), 1)
+
+
+def without(wheel: str) -> str:
+    """TEST with every leg of `wheel` removed from whichever job holds it."""
+    if wheel.startswith("macos-"):
+        return with_mac_legs([leg for leg in mac_legs() if leg["wheel"] != wheel])
+    return with_full_arm([leg for leg in full_test_arm() if leg["wheel"] != wheel])
 
 
 FAILURES: list[str] = []
@@ -56,20 +65,22 @@ def case(label: str, got: list[str], want_words: tuple[str, ...]) -> None:
 def main() -> int:
     case("the real workflows are sound", cov.check(BUILD, TEST), ())
     built = [leg["name"] for leg in cov.arms_of(BUILD, "python-wheels:")[1]]
+    built += cov.macos_names(BUILD)
     case("the full build arm makes seven wheels", [] if len(built) == 7 else ["not seven"], ())
     for wheel in ("macos-x86_64", "musllinux-x86_64", "musllinux-aarch64"):
         case(
             f"a missing {wheel} test leg is refused",
-            cov.check(BUILD, with_full_arm(without(wheel))),
+            cov.check(BUILD, without(wheel)),
             (f"wheel {wheel} is built and published but has no test leg",),
         )
     legs = full_test_arm()
     wrong_intel = [
-        dict(leg, runner="macos-latest") if leg["wheel"] == "macos-x86_64" else leg for leg in legs
+        dict(leg, runner="macos-latest") if leg["wheel"] == "macos-x86_64" else leg
+        for leg in mac_legs()
     ]
     case(
         "macos-x86_64 on an Apple silicon runner is refused",
-        cov.check(BUILD, with_full_arm(wrong_intel)),
+        cov.check(BUILD, with_mac_legs(wrong_intel)),
         ("macos-x86_64", "macos-15-intel"),
     )
     no_image = [
@@ -107,6 +118,18 @@ def main() -> int:
         "a test leg for a wheel nobody builds is refused",
         cov.check(BUILD, with_full_arm(extra)),
         ("freebsd-x86_64",),
+    )
+    mac_in_queue = legs + [{"wheel": "macos-aarch64", "runner": "macos-latest", "python": "3.14"}]
+    case(
+        "a macOS leg in the Linux and Windows arm is refused",
+        cov.check(BUILD, with_full_arm(mac_in_queue)),
+        ("takes a macOS runner",),
+    )
+    no_skip = TEST.replace("|| github.event_name == 'merge_group' ||", "||", 1)
+    case(
+        "a macOS test job that runs in the merge queue is refused",
+        cov.check(BUILD, no_skip),
+        ("macOS test job does not skip",),
     )
     case(
         "an unreadable matrix is a finding, not a pass",

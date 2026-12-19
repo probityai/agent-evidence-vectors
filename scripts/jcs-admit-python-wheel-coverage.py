@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 """Refuse a jcs-admit Python wheel that is built and published but never tested on its own platform.
 
-jcs-admit-python-build.yml builds one abi3 wheel per platform (seven in all on main and on a
-release). crate-jcs-admit.yml's python-wheel-test installs each built wheel alone and runs the
+jcs-admit-python-build.yml builds one abi3 wheel per platform (seven in all on a nightly run and
+on a release): five in python-wheels and, only where macOS is allowed, the two macOS wheels in
+python-wheels-macos. crate-jcs-admit.yml's python-wheel-test (five platforms) and
+python-wheel-test-macos (the two macOS wheels) install each built wheel alone and run the
 binding's suite against it. A wheel with no test leg reaches PyPI untested: before this check
-the macOS x86_64 wheel and both musllinux wheels were such wheels. Both matrices hold a
-`fromJSON(<pull request arm> || <full arm>)` list; only the full arm builds all seven.
+the macOS x86_64 wheel and both musllinux wheels were such wheels. python-wheels and
+python-wheel-test hold a `fromJSON(<pull request arm> || <full arm>)` list; the macOS test job
+holds a literal list of legs.
 
 Rules, each a refusal:
   1. Every wheel the full build arm makes has a test leg of the full test arm that names it.
   2. A leg is on the platform of its wheel: a macOS wheel on a macOS runner (macos-x86_64 on an
      Intel one), a musllinux wheel in an Alpine image on a runner of its architecture, a
      manylinux or Windows wheel on a runner of its operating system and architecture.
-  3. The pull request arm of the test matrix names no macOS runner, so a pull request takes no
-     macOS slot (the free plan runs five at a time).
+  3. The pull request arm of the test matrix names no macOS runner, and every macOS job (the
+     build and the test) is skipped on a pull request, a merge group and a push to main, so
+     neither takes a macOS slot (the free plan runs five at a time).
 
 Exit 0 when the matrices are sound, 1 on a finding, 2 when a file could not be read.
 Usage: python3 scripts/jcs-admit-python-wheel-coverage.py [--workflows DIR]
@@ -48,6 +52,44 @@ def arms_of(text: str, key: str) -> tuple[list[dict], list[dict]]:
     if len(found) != 2:
         raise ValueError(f"expected a pull request arm and a full arm, found {len(found)}")
     return found[0], found[1]
+
+
+MACOS_SKIP = ("pull_request", "merge_group", "push")
+
+
+def macos_names(build_text: str) -> list[str]:
+    """The macOS wheels python-wheels-macos uploads, from its upload-artifact names."""
+    start = build_text.index("python-wheels-macos:")
+    end = build_text.find("\n  python-sdist:", start)
+    block = build_text[start : end if end != -1 else None]
+    return re.findall(r"name: python-wheel-(macos-[a-z0-9_]+)", block)
+
+
+def macos_test_legs(test_text: str) -> list[dict]:
+    """The literal legs of python-wheel-test-macos."""
+    start = test_text.index("python-wheel-test-macos:")
+    line = next(
+        (ln for ln in test_text[start:].splitlines() if ln.strip().startswith("include: [")), None
+    )
+    if line is None:
+        raise ValueError("no literal include list after 'python-wheel-test-macos:'")
+    legs: list[dict] = json.loads(line.split("include:", 1)[1])
+    return legs
+
+
+def macos_skip_findings(build_text: str, test_text: str) -> list[str]:
+    found = []
+    for label, text, key in (
+        ("build", build_text, "python-wheels-macos:"),
+        ("test", test_text, "python-wheel-test-macos:"),
+    ):
+        start = text.index(key)
+        cond = next((ln for ln in text[start:].splitlines() if ln.strip().startswith("if:")), "")
+        if not all(word in cond for word in MACOS_SKIP):
+            found.append(
+                f"the macOS {label} job does not skip a pull request, a merge group and a push"
+            )
+    return found
 
 
 def runner_ok(wheel: str, leg: dict) -> str | None:
@@ -86,9 +128,14 @@ def check(build_text: str, test_text: str) -> list[str]:
     try:
         _, built = arms_of(build_text, "python-wheels:")
         pr_tests, full_tests = arms_of(test_text, "python-wheel-test:")
+        mac_names = macos_names(build_text)
+        mac_tests = macos_test_legs(test_text)
+        found.extend(macos_skip_findings(build_text, test_text))
     except (ValueError, json.JSONDecodeError) as exc:
         return [f"could not read the wheel matrices: {exc}"]
-    names = [str(leg["name"]) for leg in built]
+    names = [str(leg["name"]) for leg in built] + mac_names
+    linux_tests = full_tests
+    full_tests = full_tests + mac_tests
     tested: dict[str, list[dict]] = {}
     for leg in full_tests:
         tested.setdefault(str(leg["wheel"]), []).append(leg)
@@ -103,9 +150,12 @@ def check(build_text: str, test_text: str) -> list[str]:
     for wheel in tested:
         if wheel not in names:
             found.append(f"test leg for {wheel}, which the build does not make")
-    for leg in pr_tests:
+    for leg in pr_tests + linux_tests:
         if str(leg.get("runner", "")).startswith("macos-"):
-            found.append(f"the pull request arm of the test matrix takes a macOS runner: {leg}")
+            found.append(
+                "the pull request arm or the Linux and Windows arm of the test matrix"
+                f" takes a macOS runner: {leg}"
+            )
     return found
 
 

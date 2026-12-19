@@ -8,6 +8,9 @@ name: actions-admission
 # with the opa the Action pins, installed by the Action's own installer.
 # self-test: the Action itself, called as `uses: ./` the way a consumer calls it, on
 # each runner it pins an opa for. It installs the checker wheel from PyPI by hash.
+# A pull request, a merge group and a push to main leave out the two macOS runners, so a
+# hosted macOS runner that is not acquired cannot fail the required check; every other
+# caller's event, a tag push and the release among them, takes every runner.
 
 on:
   workflow_call:
@@ -42,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel]
+        include: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') && '[{"os":"ubuntu-24.04"},{"os":"ubuntu-24.04-arm"}]' || '[{"os":"ubuntu-24.04"},{"os":"ubuntu-24.04-arm"},{"os":"macos-15"},{"os":"macos-15-intel"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
