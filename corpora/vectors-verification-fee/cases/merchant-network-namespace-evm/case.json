@@ -1,0 +1,56 @@
+{
+  "attempts": [
+    {
+      "access": "granted",
+      "fee": {
+        "authorization": {
+          "from": "0x79f991836536933674496441f2f0ec641ee5ca38",
+          "nonce": "0x88e2c18b4c9481c76cfdeaa63404ebe77e20c8ba37449dae9e6f12531a14c80e",
+          "to": "0x883c5ffa48b0d5e6cb79d1840fd0b23d2368b1bd",
+          "value": "10000"
+        },
+        "quote": {
+          "fetched_at": "2026-11-20T15:00:06Z",
+          "requirement": {
+            "amount": "10000",
+            "asset": "0x84bd5b68eb0c4da673c978290bc0c2c4ae6d71b8",
+            "network": "eip155:8453",
+            "payTo": "0x883c5ffa48b0d5e6cb79d1840fd0b23d2368b1bd"
+          }
+        },
+        "requirement": {
+          "amount": "10000",
+          "asset": "0x84bd5b68eb0c4da673c978290bc0c2c4ae6d71b8",
+          "network": "eip155:8453",
+          "payTo": "0x883c5ffa48b0d5e6cb79d1840fd0b23d2368b1bd"
+        },
+        "settlement": {
+          "status": "settled",
+          "transaction": "0x41357f6cd3d98347b3471f3f35f45bfcd37f642af83402a0e87e75b1a4a427ad"
+        }
+      },
+      "merchant_settlement": {
+        "status": "settled",
+        "transaction": "0x44333c9e632e729d3c725bfde756a73fb6ac679bcbecf14c93f77bed1c58f719"
+      },
+      "outcome": "approved",
+      "verify_requested_at": "2026-11-20T15:00:05Z"
+    }
+  ],
+  "case_id": "vectors-verification-fee-merchant-network-namespace-evm",
+  "merchant": {
+    "authorization": {
+      "from": "0x79f991836536933674496441f2f0ec641ee5ca38",
+      "nonce": "0x6e894a24872a0ede818a068fcd11511a3543990d86045539636ef9ee26233d24",
+      "to": "0x72fb2963f44517dc2054203805c880c3f85b0402",
+      "value": "2500000"
+    },
+    "requirement": {
+      "amount": "2500000",
+      "asset": "0x84bd5b68eb0c4da673c978290bc0c2c4ae6d71b8",
+      "network": "evm:8453",
+      "payTo": "0x72fb2963f44517dc2054203805c880c3f85b0402"
+    }
+  },
+  "schema": "verification-fee-record/v1"
+}
