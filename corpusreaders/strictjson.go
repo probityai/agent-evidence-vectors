@@ -6,6 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
+	"strconv"
+	"strings"
+	"unicode/utf8"
 )
 
 // errRepeatedMember is the refusal for an object that names one member twice.
@@ -58,6 +62,139 @@ func strictUnmarshalExcept(body []byte, v any, except string) error {
 		}
 	}
 	return json.Unmarshal(body, v)
+}
+
+// The two-rail byte profile: decodeProfiled accepts exactly the bytes the Python
+// readers' strictjson.loads_profiled accepts, and both are held to one table of
+// probes (testdata/reader-byte-probes.json). On top of strictUnmarshal's rules
+// it refuses bytes that are not UTF-8 and a byte order mark (encoding/json turns
+// invalid bytes into U+FFFD, Python's json.loads on bytes detects UTF-16 and
+// drops a BOM); a \u escape naming half of a surrogate pair, in a value or a
+// member name (encoding/json turns it into U+FFFD, Python keeps it, so two
+// different escapes compare equal here and unequal there); nesting deeper than
+// profileMaxDepth (encoding/json's own limit is 10000, Python's is its
+// recursion limit); an integer literal of more than profileMaxIntegerDigits
+// digits (CPython's default conversion limit, stated so neither rail inherits
+// it); and a literal with a fraction or exponent that overflows a float64.
+// Numbers are kept exact as json.Number.
+const (
+	profileMaxDepth         = 128
+	profileMaxIntegerDigits = 4300
+)
+
+var errNotProfile = errors.New("outside the two-rail JSON byte profile")
+
+// decodeProfiled is decodeJSONNumbers for bytes that meet the byte profile.
+func decodeProfiled(data []byte) (any, error) {
+	if err := checkProfile(data); err != nil {
+		return nil, err
+	}
+	return decodeJSONNumbers(data)
+}
+
+// checkProfile applies the profile's byte rules. Bytes the rules do not reach,
+// such as a malformed escape or literal, are left to the decoder, which refuses
+// them.
+func checkProfile(data []byte) error {
+	if bytes.HasPrefix(data, []byte{0xef, 0xbb, 0xbf}) {
+		return fmt.Errorf("%w: a byte order mark", errNotProfile)
+	}
+	if !utf8.Valid(data) {
+		return fmt.Errorf("%w: not UTF-8", errNotProfile)
+	}
+	depth := 0
+	for at := 0; at < len(data); {
+		switch c := data[at]; {
+		case c == '"':
+			next, err := profileString(data, at+1)
+			if err != nil {
+				return err
+			}
+			at = next
+			continue
+		case c == '[' || c == '{':
+			if depth++; depth > profileMaxDepth {
+				return fmt.Errorf("%w: nesting deeper than %d", errNotProfile, profileMaxDepth)
+			}
+		case c == ']' || c == '}':
+			depth--
+		case c == '-' || (c >= '0' && c <= '9'):
+			start := at
+			for at < len(data) && strings.IndexByte("+-.eE0123456789", data[at]) >= 0 {
+				at++
+			}
+			if err := profileNumber(string(data[start:at])); err != nil {
+				return err
+			}
+			continue
+		}
+		at++
+	}
+	return nil
+}
+
+func profileHex4(data []byte, at int) (rune, bool) {
+	if at+4 > len(data) {
+		return 0, false
+	}
+	var code rune
+	for _, c := range data[at : at+4] {
+		digit := strings.IndexByte("0123456789abcdef0123456789ABCDEF", c)
+		if digit < 0 {
+			return 0, false
+		}
+		code = code<<4 | rune(digit%16)
+	}
+	return code, true
+}
+
+// profileString returns the index after the string whose content starts at at,
+// and refuses a lone surrogate escape.
+func profileString(data []byte, at int) (int, error) {
+	for at < len(data) {
+		switch data[at] {
+		case '"':
+			return at + 1, nil
+		case '\\':
+			if at+1 >= len(data) || data[at+1] != 'u' {
+				at += 2
+				continue
+			}
+			code, ok := profileHex4(data, at+2)
+			if ok && code >= 0xd800 && code <= 0xdbff {
+				low, lowOK := rune(0), false
+				if at+8 <= len(data) && data[at+6] == '\\' && data[at+7] == 'u' {
+					low, lowOK = profileHex4(data, at+8)
+				}
+				if !lowOK || low < 0xdc00 || low > 0xdfff {
+					return 0, fmt.Errorf("%w: lone surrogate escape \\u%04x", errNotProfile, code)
+				}
+				at += 12
+				continue
+			}
+			if ok && code >= 0xdc00 && code <= 0xdfff {
+				return 0, fmt.Errorf("%w: lone surrogate escape \\u%04x", errNotProfile, code)
+			}
+			at += 6
+		default:
+			at++
+		}
+	}
+	return len(data), nil
+}
+
+func profileNumber(literal string) error {
+	if strings.ContainsAny(literal, ".eE") {
+		f, err := strconv.ParseFloat(literal, 64)
+		if math.IsInf(f, 0) && errors.Is(err, strconv.ErrRange) {
+			return fmt.Errorf("%w: number %s overflows to a non-finite value", errNotProfile, literal)
+		}
+		return nil // a literal ParseFloat refuses otherwise is not JSON; the decoder refuses it
+	}
+	if digits := len(strings.TrimPrefix(literal, "-")); digits > profileMaxIntegerDigits {
+		return fmt.Errorf("%w: an integer of %d digits exceeds %d", errNotProfile, digits, profileMaxIntegerDigits)
+	}
+	return nil
 }
 
 // refuseRepeatedMembers walks one JSON value and refuses an object, at any depth,
