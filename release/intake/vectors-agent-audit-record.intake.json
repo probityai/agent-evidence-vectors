@@ -92,7 +92,7 @@
       },
       "path": "corpora/vectors-agent-audit-record/README.md",
       "serialization": "bytes",
-      "sha256": "6efaa123f5a8532a4eeeb1acb45d0421701e939aef5ecb1e397987c406eb49b4"
+      "sha256": "f17b6192e9ed376b66f9c15f625de4fe680ae962fc5fe36f8a975d80263775f3"
     },
     {
       "consumed": "unconsumed",
@@ -464,6 +464,7 @@
         "corpusreaders/aveidresolution.go",
         "corpusreaders/badgevc.go",
         "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
         "corpusreaders/cardmandate.go",
@@ -540,6 +541,7 @@
         "corpusreaders/restartrecords.go",
         "corpusreaders/revocationfence.go",
         "corpusreaders/revocationlist.go",
+        "corpusreaders/routeshard.go",
         "corpusreaders/rsadigestinfo.go",
         "corpusreaders/rulecorpus.go",
         "corpusreaders/runmetrics.go",
@@ -558,6 +560,7 @@
         "corpusreaders/w3cjcs.go",
         "corpusreaders/w3creport.go",
         "corpusreaders/x402binding.go",
+        "corpusreaders/x402identityusecases.go",
         "corpusreaders/x402join.go",
         "internal/identifiers/identifiers.go",
         "observedeffect/ijson.go",
@@ -566,7 +569,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "1cf1e15d2ef7cc74c817667294c4a4509681a534b965f04468a5d0c951ec7e55"
+      "sha256": "22c8342baef00924b30d9c68d31d557010a2db52990c36a1ce389d2090f537d8"
     },
     "runtime": {
       "name": "go",
@@ -621,6 +624,7 @@
       "corpusreaders/aveidresolution.go",
       "corpusreaders/badgevc.go",
       "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
       "corpusreaders/cardmandate.go",
@@ -697,6 +701,7 @@
       "corpusreaders/restartrecords.go",
       "corpusreaders/revocationfence.go",
       "corpusreaders/revocationlist.go",
+      "corpusreaders/routeshard.go",
       "corpusreaders/rsadigestinfo.go",
       "corpusreaders/rulecorpus.go",
       "corpusreaders/runmetrics.go",
@@ -715,6 +720,7 @@
       "corpusreaders/w3cjcs.go",
       "corpusreaders/w3creport.go",
       "corpusreaders/x402binding.go",
+      "corpusreaders/x402identityusecases.go",
       "corpusreaders/x402join.go",
       "internal/identifiers/identifiers.go",
       "observedeffect/ijson.go",
@@ -2855,7 +2861,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "01776c710ef53f2180f7c84be8d3b26c8437651ed2e9e092542ddd9c54d5b958"
+    "sha256": "872630bb82e2893db632e7049489c96154f9fb6c5e75f192ba5d3e436e1e6ace"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
