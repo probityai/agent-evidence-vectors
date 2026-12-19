@@ -51,7 +51,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from . import strictb64, strictjson
+from . import boundedrun, strictb64, strictjson
 
 SUITE = "anchored-record-chain/v1"
 VERIFIED, REJECTED = "verified", "rejected"
@@ -225,7 +225,7 @@ def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
 
 def _external_answer(command: list[str], case_path: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run([*command, str(case_path), "--json"], capture_output=True,
+        result = boundedrun.run([*command, str(case_path), "--json"], capture_output=True,
                                 text=True, timeout=90, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return False, f"verifier did not run: {exc}"

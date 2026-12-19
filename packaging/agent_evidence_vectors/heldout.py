@@ -43,7 +43,7 @@ if __package__ in (None, ""):
     # The controls run this file by path as a child process: make the package importable.
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from agent_evidence_vectors import strictjson  # noqa: E402
+from agent_evidence_vectors import boundedrun, strictjson  # noqa: E402
 
 RUN_SCHEMA = "agent-evidence-vectors/heldout-run/v1"
 SEALED_SCHEMA = "agent-evidence-vectors/heldout-sealed/v1"
@@ -340,11 +340,12 @@ class Adapter:
         self.timeout = timeout
         self._stderr = open(stderr_path, "wb")
         try:
+            # A group of its own, so ending the adapter ends what it started.
             self.proc = subprocess.Popen(
                 argv,
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=self._stderr,
+                **boundedrun.new_group(
+                    {"stdin": subprocess.PIPE, "stdout": subprocess.PIPE, "stderr": self._stderr}
+                ),
             )
         except OSError as exc:
             self._stderr.close()
@@ -382,8 +383,10 @@ class Adapter:
         try:
             code = self.proc.wait(timeout=self.timeout)
         except subprocess.TimeoutExpired:
-            self.proc.kill()
+            boundedrun.end_group(self.proc)
             code = self.proc.wait()
+        else:
+            boundedrun.end_group(self.proc, reaped=True)
         self._stderr.close()
         return code
 

@@ -28,8 +28,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from agent_evidence_vectors import boundedrun, strictjson
 from agent_evidence_vectors import executionbilling as reader
-from agent_evidence_vectors import strictjson
 
 TIMEOUT_SECONDS = 120
 
@@ -52,7 +52,7 @@ def drive(command: list[str], scenario: dict[str, Any]) -> tuple[bool, list[str]
         path = Path(work) / "scenario.json"
         path.write_text(json.dumps(scenario, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         try:
-            result = subprocess.run([*command, str(path), "--json"], capture_output=True,
+            result = boundedrun.run([*command, str(path), "--json"], capture_output=True,
                                     text=True, timeout=TIMEOUT_SECONDS, check=False)
         except (OSError, subprocess.TimeoutExpired) as exc:
             return False, [f"runtime did not run: {exc}"], {}
