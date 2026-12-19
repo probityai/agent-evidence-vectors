@@ -32,6 +32,18 @@ uv run --no-project --with "$wheel" agent-evidence-vectors --self-test
 uv run --no-project --with "$wheel" agent-evidence-vectors --report report.json
 python3 -c "import json; t = json.load(open('report.json'))['totals']; assert t['fail'] == 0 and t['suiteRefusals'] == 0, t; print(t)"
 corpus_root="$(uv run --no-project --with "$wheel" python -c 'import pathlib, agent_evidence_vectors; print(pathlib.Path(agent_evidence_vectors.__file__).parent / "corpora")')"
+# A corpus its own Python checker judges is also replayed through the packaged Python
+# reader from the installed wheel: the rail must judge every member, refuse none and fail none.
+replay_python_reader() {
+  uv run --no-project --with "$wheel" agent-evidence-vectors --corpus "$1" \
+    --report "report-$1.json" > "out-$1.txt" 2>&1 || {
+      cat "out-$1.txt"
+      echo "::error::the packaged Python reader of $1 did not judge it clean"
+      exit 1
+    }
+  python3 -c "import json, sys; t = json.load(open(sys.argv[1]))['totals']; assert t['fail'] == 0 and t['suiteRefusals'] == 0, t" "report-$1.json"
+  echo "$1: judged clean by its packaged Python reader"
+}
 while read -r corpus; do
   # Exercise the advertised directory route against installed data.
   # Repository-only criterion files must not hide a broken wheel.
@@ -53,6 +65,10 @@ while read -r corpus; do
       echo "::error::installed directory route for $corpus exited $directory_rc"
       exit 1
     fi
+  fi
+  if [ "$corpus" = vectors-holder-bound-credential ]; then
+    replay_python_reader "$corpus"
+    continue
   fi
   if [ "$corpus" = vectors-source-coverage ]; then
     if uv run --no-project --with "$wheel" agent-evidence-vectors \
