@@ -183,6 +183,13 @@ jobs:
           # case. Offline.
           python3 scripts/test_evaluation_claim.py
 
+      - name: Hold the registry, the validator and the guide to agent_identity
+        run: |
+          # Each agent_identity term starts proposed with no issuer, carries its
+          # check, defines every value it lists, the guide names every term and
+          # value, and the validator files the section's terms under it. Offline.
+          python3 scripts/test_agent_identity.py
+
       - name: Hold the validator to reading every file in crosswalk/
         run: |
           # Every file in crosswalk/ is a crosswalk, a sidecar of one, or the
