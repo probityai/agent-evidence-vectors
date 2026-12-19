@@ -61,7 +61,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from agent_evidence_vectors import strictjson
+from agent_evidence_vectors import boundedrun, strictjson
 from agent_evidence_vectors.identifiers import identifier, same_identifier
 from agent_evidence_vectors.monitorcoverage import (
     _fixture_error,
@@ -290,7 +290,7 @@ def verify(record_path: Path, skip: frozenset[str] = frozenset()) -> dict[str, s
 def external_answer(command: list[str], path: Path) -> tuple[bool, dict[str, Any] | str]:
     """Run one external verifier on one record and read its decision."""
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, str(path), "--json"],
             capture_output=True,
             text=True,

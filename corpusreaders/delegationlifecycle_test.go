@@ -76,7 +76,7 @@ func TestDelegationLifecycleCommittedCorpusIsClean(t *testing.T) {
 		t.Fatalf("corpus findings: %v %v", result.Findings, result.Members)
 	}
 	counts := result.CountsByVerdict()
-	if counts["accept"] != 20 || counts["reject"] != 33 || counts["no_verdict"] != 1 {
+	if counts["accept"] != 22 || counts["reject"] != 38 || counts["no_verdict"] != 1 {
 		t.Fatalf("counts: %v", counts)
 	}
 	sets := map[string]int{}
@@ -84,7 +84,7 @@ func TestDelegationLifecycleCommittedCorpusIsClean(t *testing.T) {
 		sets[row.Set]++
 	}
 	if sets["delegation-tree"] != 23 || sets["re-registration"] != 12 || sets["recovery"] != 12 ||
-		sets["sub-agent"] != 7 {
+		sets["sub-agent"] != 11 || sets["reassignment"] != 3 {
 		t.Fatalf("sets: %v", sets)
 	}
 }

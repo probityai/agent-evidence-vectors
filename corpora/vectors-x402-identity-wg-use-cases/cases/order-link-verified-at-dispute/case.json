@@ -1,0 +1,44 @@
+{
+  "disputedAt": "2026-11-17T09:00:00Z",
+  "employment": {
+    "endedAt": "2026-11-13T10:00:00Z",
+    "person": "person:employee-41"
+  },
+  "keys": {
+    "key:acme-2026a": {
+      "validFrom": "2026-01-01T00:00:00Z",
+      "validUntil": "2026-11-06T00:00:00Z"
+    },
+    "key:acme-2026b": {
+      "validFrom": "2026-11-06T00:00:00Z",
+      "validUntil": "2027-11-06T00:00:00Z"
+    }
+  },
+  "kind": "authority-at-transaction",
+  "links": [
+    {
+      "grantId": "grant-1",
+      "verifiedAt": "2026-11-03T13:58:00Z"
+    },
+    {
+      "grantId": "grant-2",
+      "verifiedAt": "2026-11-17T09:00:00Z"
+    }
+  ],
+  "signatures": [
+    {
+      "grantId": "grant-1",
+      "keyId": "key:acme-2026a",
+      "signedAt": "2026-10-01T09:00:00Z"
+    },
+    {
+      "grantId": "grant-2",
+      "keyId": "key:acme-2026a",
+      "signedAt": "2026-10-01T09:05:00Z"
+    }
+  ],
+  "transaction": {
+    "amountUsd": "5000.00",
+    "id": "order-7731"
+  }
+}
