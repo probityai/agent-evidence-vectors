@@ -8,4 +8,9 @@
 # This is not an allowlist and it does not grow. It names the point of
 # adoption. Every commit after it is checked, and the run prints the baseline it
 # used so the scope is visible rather than assumed.
-15a9a30dfd2345f9dd3afe9bb4a81f4f9011bd72
+#
+# Moved on 2026-12-19 to ba50eb6a, the tip of main after #1017 and #1018 landed by squash merge with assistant
+# attribution trailers in their messages. Main cannot be rewritten, so those two messages stay as they are; every
+# commit after this point is checked by the same rules. Landings that squash commits from an assistant now go
+# through the owner's signing step, which writes the message the rules accept.
+ba50eb6a59290fbc548d5283c10c2941f64b55cc
