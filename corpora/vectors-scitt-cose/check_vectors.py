@@ -28,10 +28,13 @@ Exit 0 when every member behaves as its manifest entry claims.
 
 from __future__ import annotations
 
+import calendar
 import hashlib
 import json
 import os
+import re
 import sys
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -61,10 +64,19 @@ CWT_ISS = 1
 CWT_SUB = 2
 CWT_EXP = 4
 CWT_NBF = 5
+CWT_IAT = 6
 ALG_ED25519 = -19
 ALG_EDDSA_DEPRECATED = -8
 VDS_RFC9162_SHA256 = 1
-NOW_EPOCH = 1789041600
+#: RFC 3339 in UTC with a literal Z and whole seconds, the one form the
+#: generator writes. Anything else is refused rather than guessed at.
+INSTANT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+# This file carries no clock. Every time claim is measured against the member's
+# own verificationTime, read from the member file (check_clock below). Until
+# v0.41.0 this file held a typed epoch one day after the instant every member
+# declares, and a member whose exp sat 23 hours AFTER its verificationTime
+# passed as statement-expired because the checker and the generator shared the
+# same wrong number (agent-evidence-vectors issue 821).
 COSE_SIGN1_TAG = 18
 
 
@@ -260,6 +272,9 @@ class Read:
     issuer: dict[str, Any]
     issuer_key: OKPKey
     signature_ok: bool
+    #: The member's own verificationTime in seconds since the epoch. Every time
+    #: claim is judged against this and against nothing else.
+    verification_time: int
 
     @property
     def cwt(self) -> dict[Any, Any] | None:
@@ -295,6 +310,26 @@ class Read:
     def receipt_unprotected(self) -> list[dict[Any, Any]]:
         return [decode_sign1(receipt)[1] for receipt in self.receipts]
 
+    def claim(self, label: int) -> int | None:
+        """The statement's CWT claim `label` when it is an integer, else None."""
+        cwt = self.cwt
+        value = cwt.get(label) if cwt is not None else None
+        return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def epoch_seconds(instant: object) -> int | None:
+    """Seconds since the epoch for an RFC 3339 UTC instant, or None.
+
+    Derived by calendar.timegm and never typed: a typed epoch beside an ISO
+    string is the defect this file used to carry.
+    """
+    if not isinstance(instant, str) or INSTANT.fullmatch(instant) is None:
+        return None
+    try:
+        return calendar.timegm(time.strptime(instant, "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError:
+        return None
+
 
 def read_vector(entry: dict[str, Any], vector: dict[str, Any]) -> Read | None:
     raw = bytes.fromhex(vector["transparentStatement"])
@@ -315,6 +350,15 @@ def read_vector(entry: dict[str, Any], vector: dict[str, Any]) -> Read | None:
             "Statement at all",
         )
         return None
+    verification_time = epoch_seconds(vector.get("verificationTime"))
+    if verification_time is None:
+        fail(
+            entry["id"],
+            f"verificationTime {vector.get('verificationTime')!r} is not an RFC 3339 "
+            "UTC instant of the form YYYY-MM-DDTHH:MM:SSZ, so no time claim in this "
+            "member can be judged",
+        )
+        return None
     issuer = vector["trust"]["issuers"][0]
     issuer_key = okp_key(issuer["key"])
     return Read(
@@ -330,6 +374,7 @@ def read_vector(entry: dict[str, Any], vector: dict[str, Any]) -> Read | None:
         issuer=issuer,
         issuer_key=issuer_key,
         signature_ok=verify_sign1(raw, issuer_key, detached),
+        verification_time=verification_time,
     )
 
 
@@ -344,6 +389,70 @@ def check_encoding(read: Read) -> None:
             "the protected header is not in RFC 8949 Section 4.2.1 map order, so "
             "two conforming encoders would disagree about the signed bytes",
         )
+
+
+def check_clock(read: Read, declared: list[str]) -> None:
+    """Every time claim sits on the side of verificationTime its member declares.
+
+    Applied to every member, of every kind. RFC 8392 Section 3.1.4 gives exp the
+    meaning of RFC 7519 Section 4.1.4, "the expiration time on or after which
+    the JWT MUST NOT be accepted", so a statement is expired exactly when its
+    verificationTime is at or after exp. Section 3.1.5 does the same for nbf,
+    "the time before which the JWT MUST NOT be accepted", so it is not yet valid
+    exactly when verificationTime is before nbf. A member that declares one of
+    those faults must carry it, and a member that does not declare it must not
+    carry it, because a second fault the manifest does not name lets a verifier
+    reach the expected refusal for the wrong reason or refuse an accept member
+    for a reason nothing scores.
+
+    A receipt's iat (RFC 9597 claims in the receipt's protected header) is the
+    registration time. A receipt registered after the instant its statement is
+    verified at records an event from the future, so iat is at or before
+    verificationTime on every member that carries one.
+    """
+    vt = read.verification_time
+    exp = read.claim(CWT_EXP)
+    nbf = read.claim(CWT_NBF)
+    expired = exp is not None and vt >= exp
+    not_yet = nbf is not None and vt < nbf
+    if "statement-expired" in declared and not expired:
+        where = "is absent" if exp is None else f"sits {exp - vt:+d} s from it"
+        fail(
+            read.vid,
+            f"declares statement-expired, and its exp {exp} {where}: the statement "
+            f"is not expired at its own verificationTime {vt}",
+        )
+    if "statement-expired" not in declared and exp is not None and expired:
+        fail(
+            read.vid,
+            f"carries exp {exp}, {exp - vt:+d} s from its verificationTime {vt}, so "
+            "it is expired at that instant, and it does not declare "
+            "statement-expired",
+        )
+    if "statement-not-yet-valid" in declared and not not_yet:
+        where = "is absent" if nbf is None else f"sits {nbf - vt:+d} s from it"
+        fail(
+            read.vid,
+            f"declares statement-not-yet-valid, and its nbf {nbf} {where}: the "
+            f"statement is already valid at its own verificationTime {vt}",
+        )
+    if "statement-not-yet-valid" not in declared and nbf is not None and not_yet:
+        fail(
+            read.vid,
+            f"carries nbf {nbf}, {nbf - vt:+d} s from its verificationTime {vt}, so "
+            "it is not yet valid at that instant, and it does not declare "
+            "statement-not-yet-valid",
+        )
+    for index, header in enumerate(read.receipt_headers()):
+        claims = header.get(LBL_CWT_CLAIMS)
+        iat = claims.get(CWT_IAT) if isinstance(claims, dict) else None
+        if isinstance(iat, int) and not isinstance(iat, bool) and iat > vt:
+            fail(
+                read.vid,
+                f"receipt {index} carries iat {iat}, {iat - vt:+d} s after its "
+                f"verificationTime {vt}: a registration recorded after the instant "
+                "the statement is verified at",
+            )
 
 
 def check_accept(read: Read) -> None:
@@ -557,13 +666,13 @@ def _receipt_algorithm_mismatch(read: Read) -> bool:
 
 
 def _statement_expired(read: Read) -> bool:
-    cwt = read.cwt
-    return cwt is not None and CWT_EXP in cwt and cwt[CWT_EXP] < NOW_EPOCH
+    exp = read.claim(CWT_EXP)
+    return exp is not None and read.verification_time >= exp
 
 
 def _statement_not_yet_valid(read: Read) -> bool:
-    cwt = read.cwt
-    return cwt is not None and CWT_NBF in cwt and cwt[CWT_NBF] > NOW_EPOCH
+    nbf = read.claim(CWT_NBF)
+    return nbf is not None and read.verification_time < nbf
 
 
 def _issuer_identity_mismatch(read: Read) -> bool:
@@ -747,6 +856,7 @@ def check_member(entry: dict[str, Any]) -> None:
     if read is None:
         return
     check_encoding(read)
+    check_clock(read, list(entry["expected"].get("codes", [])))
     if entry["kind"] == "accept":
         check_accept(read)
     elif entry["kind"] == "reject":
