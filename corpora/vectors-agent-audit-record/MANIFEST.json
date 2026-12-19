@@ -117,11 +117,11 @@
       }
     ]
   },
-  "corpusDigest": "10b35b21e0067c500ef44ff9a8de458aaee81a13a9640944497b1ca6adf7c558",
+  "corpusDigest": "3ca4dae1b0e8e3ecdede04018c441a58131471cfc47b73ecdfb9040f1049754d",
   "counts": {
     "accept": 123,
     "indeterminate": 2,
-    "reject": 141
+    "reject": 144
   },
   "draft": "draft-gilda-audit-agent-audit-record-04",
   "emptyTree": {
@@ -174,7 +174,7 @@
   "suite": "agent-audit-record-conformance",
   "textCounts": {
     "proposed": 30,
-    "published": 236
+    "published": 239
   },
   "vectors": [
     {
@@ -5201,6 +5201,64 @@
       "parentDraftId": "A1",
       "row": "a set whose two records are each malformed under IS1 and IS2",
       "slug": "x18-set-of-malformed-records"
+    },
+    {
+      "draftId": "X19",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "4.9",
+      "expected": {
+        "codes": [],
+        "set": {
+          "codes": [
+            "set-unreadable"
+          ],
+          "verdict": "malformed"
+        },
+        "verdict": "malformed"
+      },
+      "file": "sets/v039c87040b37469f.json",
+      "id": "v039c87040b37469f",
+      "kind": "reject",
+      "parent": "vadd36be4ba786f38",
+      "parentDraftId": "SQ4",
+      "row": "a set whose records member is null, which is not an array",
+      "slug": "x19-set-records-null"
+    },
+    {
+      "draftId": "X20",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "4.1.1",
+      "expected": {
+        "codes": [
+          "value-not-representable"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/vca987876f3837bc9.json",
+      "id": "vca987876f3837bc9",
+      "kind": "reject",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "a number written 1.0, which equals an integer and is still refused",
+      "slug": "x20-integer-valued-fraction-in-statement"
+    },
+    {
+      "draftId": "X21",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "4.1.1",
+      "expected": {
+        "codes": [
+          "value-not-representable"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/vcbbc11d39ef9f192.json",
+      "id": "vcbbc11d39ef9f192",
+      "kind": "reject",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "a number written 1e2 with an exponent, which equals 100 and is still refused",
+      "slug": "x21-exponent-in-statement"
     }
   ]
 }
