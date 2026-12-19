@@ -38,6 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
 FIXTURES = SCRIPTS / "fixtures" / "action-v8"
 A2A = ROOT / "corpora" / "vectors-a2a-jcs-v01"
+W3C = ROOT / "corpora" / "vectors-w3c-report"
 sys.path.insert(0, str(SCRIPTS))
 import action_checks  # noqa: E402
 
@@ -474,6 +475,11 @@ def _copy_with(work: Path, script: str, anchor: str, replacement: str) -> Path:
     mutant.write_text(source.replace(anchor, replacement), encoding="utf-8")
     shutil.copy(SCRIPTS / "action_checks.py", mutant.parent / "action_checks.py")
     shutil.copy(SCRIPTS / "action-reference-stage.py", mutant.parent / "action-reference-stage.py")
+    # The copied reference stage imports identifiers relative to its own checkout.
+    package = Path("packaging") / "agent_evidence_vectors"
+    (work / package).mkdir(parents=True, exist_ok=True)
+    for filename in ("__init__.py", "identifiers.py"):
+        shutil.copy(ROOT / package / filename, work / package / filename)
     return mutant
 
 
@@ -849,6 +855,101 @@ def case_a_runtime_replay_is_counted_by_scenario(work: Path) -> None:
     assert action_checks.count_cases(copy)["missingOnDisk"] == [first["path"]]
 
 
+def _w3c_report(work: Path) -> dict[str, Any]:
+    """The report the harness writes for a verifier that answers every member right.
+
+    ``run_external`` writes it; only the call of the verifier is replaced, by
+    the member's expected answer, so the report has the shape the Action reads.
+    """
+    sys.path.insert(0, str(ROOT / "packaging"))
+    from agent_evidence_vectors import w3creport  # noqa: PLC0415
+
+    manifest = action_checks.manifest_of(W3C) or {}
+    expected = {e["id"]: e["expected"] for e in manifest["vectors"]}
+
+    def answer(command: list[str], directory: str) -> Any:
+        (name,) = os.listdir(directory)
+        want = expected[name.removesuffix(".json")]
+        line = json.dumps({"verdict": want["verdict"], "rejects": want["rejects"]})
+        return w3creport._Reply(True, True, line, want["verdict"], want["rejects"])
+
+    path = work / "w3c-report.json"
+    saved, w3creport._ask = w3creport._ask, answer
+    try:
+        code = w3creport.run_external(str(W3C), ["oracle"], str(path), "test")
+    finally:
+        w3creport._ask = saved
+    assert code == 0, f"the harness exited {code} on a verifier that answers every member right"
+    report: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return report
+
+
+def case_members_outside_a_selection_are_not_missing(work: Path) -> None:
+    # The v0.1 report corpus asks a verifier about its section 10 members
+    # only. The first count read the 104 others as missing, so a verifier that
+    # passed every member it was asked about failed the job.
+    report = _w3c_report(work)
+    left = [i for row in report["notAttempted"] for i in row["ids"]]
+    assert left, "the report names no member outside the selection"
+    got = summarize(work, report, "0", CORPUS_DIR=str(W3C))
+    assert got["result"] == "pass" and got["missing-cases"] == "0", got
+    summary = (work / "summary.md").read_text(encoding="utf-8")
+    assert f"**Outside the run:** {len(left)} listed members" in summary, summary
+    short = json.loads(json.dumps(report))
+    dropped = short["vectors"].pop()
+    short["totals"]["vectors"] -= 1
+    short["totals"]["pass"] -= 1
+    got = summarize(work, short, "0", CORPUS_DIR=str(W3C))
+    assert got["result"] == "fail" and got["missing-cases"] == "1", got
+    assert f"`{dropped['id']}`" in (work / "summary.md").read_text(encoding="utf-8")
+
+
+def case_a_not_attempted_list_is_taken_only_whole(work: Path) -> None:
+    report = _w3c_report(work)
+    scored = report["vectors"][0]["id"]
+    left = sum(row["members"] for row in report["notAttempted"])
+
+    def broken(edit: Callable[[dict[str, Any]], None]) -> dict[str, Any]:
+        copy: dict[str, Any] = json.loads(json.dumps(report))
+        edit(copy)
+        return copy
+
+    def add_id(name: str) -> Callable[[dict[str, Any]], None]:
+        def edit(copy: dict[str, Any]) -> None:
+            copy["notAttempted"][0]["ids"].append(name)
+            copy["notAttempted"][0]["members"] += 1
+
+        return edit
+
+    def repeat(copy: dict[str, Any]) -> None:
+        entry = copy["notAttempted"][0]
+        entry["ids"].append(entry["ids"][0])
+        entry["members"] += 1
+
+    def miscount(copy: dict[str, Any]) -> None:
+        copy["notAttempted"][0]["members"] += 1
+
+    for label, edit in (
+        ("an unlisted id", add_id("not-a-member")),
+        ("a scored id", add_id(scored)),
+        ("an id named twice", repeat),
+        ("a count that is not its ids", miscount),
+    ):
+        got = summarize(work, broken(edit), "0", CORPUS_DIR=str(W3C))
+        assert got["result"] == "fail", f"{label}: {got}"
+        assert int(got["missing-cases"]) >= left, f"{label}: {got}"
+        assert "list was refused" in (work / "summary.md").read_text(encoding="utf-8"), label
+
+    def remove_ids(copy: dict[str, Any]) -> None:
+        for row in copy["notAttempted"]:
+            row.pop("ids")
+
+    # Counts with no ids exclude nothing, so every member outside it is missing.
+    counts_only = broken(remove_ids)
+    got = summarize(work, counts_only, "0", CORPUS_DIR=str(W3C))
+    assert got["result"] == "fail" and got["missing-cases"] == str(left), got
+
+
 # ---------------------------------------------------------------- one case per report shape
 #
 # The package's readers do not write one report shape. The rail, the a2a suite
@@ -1060,6 +1161,8 @@ CASES: list[Case] = [
     case_a_control_tolerant_stage_goes_red,
     case_a_profile_excuse_without_its_cause_goes_red,
     case_a_runtime_replay_is_counted_by_scenario,
+    case_members_outside_a_selection_are_not_missing,
+    case_a_not_attempted_list_is_taken_only_whole,
     case_a_rows_report_is_counted_by_its_rows,
     case_a_rows_report_keeps_its_failures_and_profile_split,
     case_the_pass_count_is_never_a_missing_number_read_as_zero,

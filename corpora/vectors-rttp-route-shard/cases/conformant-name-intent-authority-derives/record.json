@@ -1,0 +1,13 @@
+{
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/rttp-route-shard",
+  "derivations": [
+    {
+      "input": "brain.epoekie.example",
+      "path": "typed",
+      "presented": "brain.epoekie.example",
+      "refused": false,
+      "routeShard": "1c9a4d9520e1a823ad60a7b367a33b8a"
+    }
+  ],
+  "recordId": "record-conformant-name-intent-authority-derives"
+}

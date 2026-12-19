@@ -1,0 +1,34 @@
+{
+  "decisionRecord": {
+    "actionTime": "2026-11-03T14:00:00Z",
+    "attestation": {
+      "jti": "att-7c1e",
+      "keyId": "key:agent-signer-1"
+    },
+    "decision": "permit",
+    "digest": "ad1116cc58e3bbc56723e73cc161046b25f66b3698f76db6c1a9b41f86efda33",
+    "policy": {
+      "runningState": "enforcing",
+      "version": "procurement-policy-14"
+    },
+    "revocationState": {
+      "checkedAt": "2026-11-03T13:59:58Z",
+      "listVersion": "rl-2026-11-03-0412"
+    },
+    "type": "authorisation-decision"
+  },
+  "kind": "accountability-pair",
+  "settlementRecord": {
+    "attestation": {
+      "jti": "att-7c1e",
+      "keyId": "key:agent-signer-2"
+    },
+    "digest": "cda44a456a2d3787e8e3cf0872171d3c715162561bef8a7aeb16fac76e3efed4",
+    "settledAt": "2026-11-03T14:00:09Z",
+    "transaction": {
+      "amount": "5000.00",
+      "network": "eip155:8453"
+    },
+    "type": "settlement-record"
+  }
+}

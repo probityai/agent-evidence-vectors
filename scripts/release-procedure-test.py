@@ -8,7 +8,7 @@ a serial mirror of every CI job. On one shared box it ran about 15 hours (job 41
 of about 220 after three and a half hours) and held v0.30.0 back, while the same
 jobs ran in parallel on GitHub in under 40 minutes.
 
-Four statements are checked:
+Five statements are checked:
 
 1. RELEASING.md, outside this test's own mention, never tells the releaser to run
    scripts/workflow-steps-gate.py or to set AEV_PRE_PUSH_VENUE to local or pool.
@@ -20,6 +20,8 @@ Four statements are checked:
    queue (--merge --admin) and names its subject. The queue squashes, and a
    squashed release pull request leaves the tagged commit off main: on
    2026-11-15 the queue landed batch A as one single-parent commit.
+5. Step 3c runs `python3 scripts/count-gate.py`, so a cut that rewords a claimed
+   sentence is refused before the tag is made, not by CI after it.
 """
 
 from __future__ import annotations
@@ -74,6 +76,24 @@ def merge_command_violations(text: str) -> list[str]:
         if missing:
             found.append(f"RELEASING.md:{number}: {line.strip()} (missing {' '.join(missing)})")
     return found
+
+
+def count_gate_step_violations(text: str) -> list[str]:
+    """Step 3c of the release procedure runs the count gate before the release commit.
+
+    A cut commit once reworded a sentence the gate claims, and the gate ran
+    only in CI after the tag existed. The command line must sit between the
+    "# 3c." heading and the "# 4." heading of the steps block, as its own line
+    and not inside a comment.
+    """
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines) if line.startswith("# 3c.")), None)
+    end = next((i for i, line in enumerate(lines) if line.startswith("# 4.")), None)
+    if start is None or end is None or end < start:
+        return ["RELEASING.md: the steps block has no '# 3c.' and '# 4.' headings in order"]
+    if "python3 scripts/count-gate.py" not in (line.strip() for line in lines[start:end]):
+        return ["RELEASING.md: step 3c does not run `python3 scripts/count-gate.py`"]
+    return []
 
 
 def _run_text(step: dict) -> str:
@@ -155,6 +175,7 @@ def main() -> int:
     problems = (
         releasing_violations((ROOT / "RELEASING.md").read_text(encoding="utf-8"))
         + merge_command_violations((ROOT / "RELEASING.md").read_text(encoding="utf-8"))
+        + count_gate_step_violations((ROOT / "RELEASING.md").read_text(encoding="utf-8"))
         + hook_default_violations((ROOT / ".githooks/pre-push").read_text(encoding="utf-8"))
         + go_timeout_violations((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
         + release_workflow_violations(
@@ -169,6 +190,9 @@ def main() -> int:
         releasing_violations("uv run python -B scripts/workflow-steps-gate.py"),
         releasing_violations("AEV_PRE_PUSH_VENUE=pool git push"),
         merge_command_violations("gh pr merge <n> --merge"),
+        count_gate_step_violations("# 3c. x\npython3 scripts/changed-cases.py\n# 4. y"),
+        count_gate_step_violations("# 3c. x\n# python3 scripts/count-gate.py\n# 4. y"),
+        count_gate_step_violations("# 3c. x\n# 4. y\npython3 scripts/count-gate.py"),
         hook_default_violations('venue="${AEV_PRE_PUSH_VENUE-local}"'),
         go_timeout_violations("go test ./... -race -count=1"),
         release_workflow_violations(MERGED_CHECKS_WORKFLOW),
