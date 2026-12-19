@@ -99,8 +99,12 @@ def _rows(rows: list[Any]) -> dict[tuple[int, str | int], str]:
     count = Counter(i for i in ids if isinstance(i, str))
     keyed: dict[tuple[int, str | int], str] = {}
     for position, (row, row_id) in enumerate(zip(rows, ids, strict=True)):
-        unique = isinstance(row_id, str) and count[row_id] == 1
-        keyed[(0, row_id) if unique else (1, position)] = canonical(row)
+        key: tuple[int, str | int]
+        if isinstance(row_id, str) and count[row_id] == 1:
+            key = (0, row_id)
+        else:
+            key = (1, position)
+        keyed[key] = canonical(row)
     return keyed
 
 
