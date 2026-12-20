@@ -1,0 +1,118 @@
+# After a merge to main, rebuild the derived files and land the result as a pull request.
+#
+# The derived files (the `derived` attribute in .gitattributes: intake records, the digest list,
+# the shared-source lock, reference coverage) are a function of the whole tree, so two pull
+# requests that each change a corpus disagree on them. The merge queue therefore lets them be
+# stale (ci.yml skips the strict check in a merge group), and this workflow makes main exact
+# again: on every push to main it runs scripts/regenerate-derived.py and, when anything changed,
+# opens or updates one pull request from derived-refresh/main with the pin-refresh App and hands
+# it to the merge queue. Only paths that carry the `derived` attribute may change; any other
+# path fails the run untouched. The strict check still runs nightly, on a release tag and in
+# release.yml's build-corpus job, so no corpus release is cut from stale derived files.
+name: derived-refresh
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: derived-refresh
+  # The workflow-concurrency gate refuses cancel-in-progress on a push workflow; each run
+  # checks out main itself, so a queued run still rebuilds the newest tree.
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          client-id: ${{ vars.PIN_REFRESH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PIN_REFRESH_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.13'
+      - name: rebuild the derived files
+        run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived.py
+      - name: open or update the refresh pull request
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          BRANCH: derived-refresh/main
+        run: |
+          set -euo pipefail
+          # scripts/workflow-steps-gate.py runs every shell step on a workstation with
+          # GITHUB_ACTIONS blanked; this step writes to GitHub, so there it does nothing.
+          if [ "${GITHUB_ACTIONS:-}" != true ]; then echo "not on a runner: opened nothing"; exit 0; fi
+          # Only this repository's own branch (head=owner:branch), opened by this App: a
+          # fork's pull request with the same head name must never be closed or queued.
+          open_pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${BRANCH}" \
+            --jq "map(select(.user.login == \"${APP_SLUG}[bot]\" and .head.repo.full_name == \"${GITHUB_REPOSITORY}\"))[0].number // empty")"
+          changed="$(git status --porcelain=v1 --untracked-files=all | cut -c4-)"
+          if [ -z "$changed" ]; then
+            echo "every derived file on main is what a run writes now"
+            # An older refresh would only merge stale bytes back, or sit conflicted.
+            if [ -n "$open_pr" ]; then
+              gh pr close --repo "$GITHUB_REPOSITORY" "$open_pr" --delete-branch \
+                --comment "The derived files on main are already what a run writes; nothing to refresh."
+            fi
+            exit 0
+          fi
+          # check-attr failing fails the step (pipefail); a path whose attribute is not "set" is stray.
+          attrs="$(printf '%s\n' "$changed" | git check-attr --stdin derived)"
+          stray="$(printf '%s\n' "$attrs" | awk -F': derived: ' '$2 != "set"')"
+          if [ -n "$stray" ]; then
+            printf '%s\n' "$stray"
+            echo "::error::regenerate-derived.py changed a path that is not marked derived"
+            exit 1
+          fi
+          git add -A
+          # A push to a queued pull request takes it out of the queue and restarts its checks,
+          # so push only when the derived bytes differ from the open refresh; otherwise a steady
+          # stream of merges would keep the refresh from ever landing.
+          # A refresh that conflicts with main is pushed again even with the same bytes.
+          # GitHub answers UNKNOWN until it has recomputed mergeability after the push to main.
+          mergeable=UNKNOWN
+          if [ -n "$open_pr" ]; then
+            for _ in 1 2 3 4 5; do
+              mergeable="$(gh pr view --repo "$GITHUB_REPOSITORY" "$open_pr" --json mergeable --jq .mergeable || echo UNKNOWN)"
+              [ "$mergeable" != UNKNOWN ] && break
+              sleep 3
+            done
+          fi
+          if [ -n "$open_pr" ] && [ "$mergeable" != CONFLICTING ] \
+              && git fetch -q --depth=1 origin "refs/heads/${BRANCH}" \
+              && git diff --cached --quiet FETCH_HEAD -- ':(attr:derived)'; then
+            echo "the open refresh #${open_pr} already carries these derived bytes"
+          else
+            bot="${APP_SLUG}[bot]"
+            id="$(gh api "users/${bot}" --jq .id)"
+            git config user.name "$bot"
+            git config user.email "${id}+${bot}@users.noreply.github.com"
+            git commit -q -m "chore: rebuild the derived files on main" \
+              -m "scripts/regenerate-derived.py run on $(git rev-parse --short=12 HEAD); only paths that carry the derived attribute changed."
+            git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+          fi
+          number="$open_pr"
+          if [ -z "$number" ]; then
+            url="$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+              --title "chore: rebuild the derived files on main" \
+              --body "derived-refresh.yml rebuilt the derived files after a merge to main. Every changed path carries the derived attribute.")"
+            number="${url##*/}"
+          fi
+          gh pr merge --repo "$GITHUB_REPOSITORY" --auto --squash "$number"
