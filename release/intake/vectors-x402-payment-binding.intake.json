@@ -29,7 +29,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -52,7 +52,7 @@
       "sha256": "14b575a4363038de1ad79167df15771dad0d727892d9244e36300a1fedef4e29"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -75,7 +75,7 @@
       "sha256": "16d231acd2e6a65c7d8848058e267f82ea4a9624923cd97259d81e9831c537b6"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -98,7 +98,7 @@
       "sha256": "2eb055924be3ee318c2be23333387efdd3fb3f337f2ba8252e10141229bddda9"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -121,7 +121,7 @@
       "sha256": "d78ae9e4d61850ecfc690f5aa58cbe43164df731ad2da9b492703a57d36b3b9c"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -144,7 +144,7 @@
       "sha256": "ba4a41f7651aec8d60d305786eef45e8cc9125b09feaa969e594014846b2a0db"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -167,7 +167,7 @@
       "sha256": "7d95e63c12582422d0f2f4f04c1407e3e797326b60e0fab68664a200114a4dbb"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -190,7 +190,7 @@
       "sha256": "1bab1b147e6628318aa93bc757d643edd9cd203d11a42443a377a4ccdea09719"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -409,7 +409,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "bda7d6bfe4f9dc863d45702973a85eb093f37043a8401785c139e4a675d2ba42"
+      "sha256": "a323ace28ec0bf0f1fa2e962025193d5e037e18237dda796119a6846dca68e10"
     },
     "runtime": {
       "name": "go",
