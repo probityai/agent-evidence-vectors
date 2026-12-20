@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -48,7 +48,7 @@
       "sha256": "4c7b075d4458eb3c07e752fdcfb15dd4ebc50385bc3e1842b9188af5b4e22450"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -71,7 +71,7 @@
       "sha256": "630186f609a0f0481e7f97a2ce2063cdaac791d5a13585380821f19542fc9c65"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -91,10 +91,10 @@
       },
       "path": "corpora/vectors-budget-lineage/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "5216ebec54e5e4cf59bd8e09d143c59b3cac09d9652e5e5555c916684870a1df"
+      "sha256": "30a4026844466e995a70e8f490b34465c6c463649370d716d3b0c4282c5f0ffe"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -312,7 +312,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
@@ -643,7 +643,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "c259c391a6bd79c0b589cc9cf81f8d8148220c26a5f66b160c4ba64980d904e0"
+    "sha256": "6b24309a8722fd5fb4b9b3457f98857834d9e26d4d44dbed329c7b42d37f5f2f"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -676,7 +676,7 @@
       "overspend-inside-carve"
     ],
     "path": "corpora/vectors-budget-lineage/MANIFEST.json",
-    "sha256": "09adc9261014ca48014d9d499b63c04d0e983fba54e069dd32cd46c191ed9e22"
+    "sha256": "f6e774e72cca506018ae38d87b08d0cf6c06ac06cb6375bb38caf85c22ce7d3e"
   },
   "members": [
     {

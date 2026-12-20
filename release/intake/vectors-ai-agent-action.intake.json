@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -48,7 +48,7 @@
       "sha256": "d0781ab58318c93c40aa3db28e0eb32f1d9a10b9ddb639ab20f307d911609330"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -71,7 +71,7 @@
       "sha256": "0f1461e68e208c64c2b4f7ab561d994b678c0ff710267121e6ace852cd2f6699"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -94,7 +94,7 @@
       "sha256": "27f2057d1bb45fb6ceb55e3677cfb5be7a9c3f894f371de4dc17b60ab7c85ea1"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -117,7 +117,7 @@
       "sha256": "83c4d04f1454b0e9775f6e5919bbf9e780eb1929cb6957ff785886934a1990f8"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -140,7 +140,7 @@
       "sha256": "de0592234966734f001a2ac38dc2efbf8e7f63a5d99cfa2841503a6d76818b76"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -163,7 +163,7 @@
       "sha256": "03d1fc486104c8d7c87f148a1af377350f85d2f3ad5b25352ec18d76c15b927a"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -186,7 +186,7 @@
       "sha256": "8864754b73215eeb73d9262587d0bee6fc7762db00781c74a987a2491317f2e4"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -209,7 +209,7 @@
       "sha256": "27752d439dfccd1f4e20bb22b8dc67cbd6d160f7085c8183dbfaee12b6cb8978"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -232,7 +232,7 @@
       "sha256": "3bf611e04ff34420bcdcff484999331ea165754d8186b63a9180e7ac16a99247"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -255,7 +255,7 @@
       "sha256": "2684aef4cb1016b0b8f7f9883268f3243b28dd2236d17494323d2bc37ee1fff1"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -278,7 +278,7 @@
       "sha256": "63d9f5767c71fa47d195e6f5b39f88a3ce19bbffff0998747af2d74846e3538c"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -301,7 +301,7 @@
       "sha256": "d150925432ada2ca2b37901c68a70dc2dff71070f5c0b9331a91285c13947c34"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -324,7 +324,7 @@
       "sha256": "2a18cbaa8d276912088dce88183c500323d9810147b33c5ca278b63f81a3344d"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -347,7 +347,7 @@
       "sha256": "22644276986ccb8ddd6ee3478da97d8d1c79dccb55f9234fab70c76e296973b4"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -370,7 +370,7 @@
       "sha256": "a09e1e42560c0f2e9b19821c79a0085c8e5542025994a93c56a17a214b95b5c0"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -393,7 +393,7 @@
       "sha256": "17d7bc5a3031134fe4a76093bc85f7202ca106855689c26ae57c821134e46762"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -416,7 +416,7 @@
       "sha256": "ed7133116c2b7c23ddac9acd7649df8cb1f47d1355eeac8f90288e5664bf00b4"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -439,7 +439,7 @@
       "sha256": "09071bcc80889dda7b63fd5ceae4b95713924dc51635f2e588424aab8b3e5497"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -462,7 +462,7 @@
       "sha256": "2e4429be0c98df947a74588c300a42cc50f8b229af570e670e8bd7efaf0dd0e5"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -485,7 +485,7 @@
       "sha256": "35609009fdc3543202070f14b39e7a32fb768db50982b2588ce3d736e7a65eba"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -505,7 +505,7 @@
       },
       "path": "corpora/vectors-ai-agent-action/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "1538b39b691f8a977311bb5e278beb8939d0e45d6b85e4469b42e23d732ffb7c"
+      "sha256": "99e0b85153a1531115d659a4c4f4ee0759fee9a2566831e4f5a7bf81e0ea33ff"
     },
     {
       "consumed": "consumed",
@@ -730,7 +730,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
@@ -1493,7 +1493,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "c64ab1c081b64def47d4823d49475d0506f845470a1f3c4de37e8b5a953c973b"
+    "sha256": "948af274a21ef81b73e22c1bd96b739014598a09c9736e7498acf5e30cd168eb"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -1580,7 +1580,7 @@
       "vf89ec86066d8cf9b"
     ],
     "path": "corpora/vectors-ai-agent-action/MANIFEST.json",
-    "sha256": "99f7a03de42096350028013b7481bb47335efc97909062ef083fcaaa2134867c"
+    "sha256": "ac9c842a298e99f541b5586eddbdd3f612f6976c3792f01da88ea0cbdbbf1dc2"
   },
   "members": [
     {

@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -48,7 +48,7 @@
       "sha256": "62c3dc07c6c9900879b6f3a3474d8bebbfdad7a0aba0725b0ac158091a78029f"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -71,7 +71,7 @@
       "sha256": "2b8e9a0211641eb392c641fa935639aaf759664af49ebe9a7e64bc293a2db39b"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -94,7 +94,7 @@
       "sha256": "66cda10ebaa4656527b78bb21011afb13dc33d31875c2c3375a42b45836a2077"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -114,7 +114,7 @@
       },
       "path": "corpora/vectors-mcp-record-contract/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "72ba72c287c7d1f72c14d4a1df49ce89a82669d3950fbf6090a38e65335df14f"
+      "sha256": "46b7ee81637b3709f2efa26d59c661c2e653ae0075cc6c60d2ac97019708d811"
     }
   ],
   "boundary": {
@@ -312,7 +312,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
@@ -595,7 +595,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "47686f8e5aacb1facfdeee11eb14806c4cd3240615cd558a40c0f532c4fcefa9"
+    "sha256": "53415b4aa141d06364691720431b2556dfc15c71d038491884650ecb1def2694"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -622,7 +622,7 @@
       "ve5eb95730b9c0acc"
     ],
     "path": "corpora/vectors-mcp-record-contract/MANIFEST.json",
-    "sha256": "762eb5cb908136574756a0d22fb26b35844bc36dc8943220c913d4828fc7b6d7"
+    "sha256": "31c682f2a4c4957b735e721c368f3934e19adb19b74cfb8bbe41ea9830d9a5a8"
   },
   "members": [
     {

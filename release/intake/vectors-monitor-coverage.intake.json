@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -48,7 +48,7 @@
       "sha256": "a852c40d593e2bedfe0a8ef10dd2990b6b62bc86e1376de4124bc3bfdf9585b6"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -71,7 +71,7 @@
       "sha256": "dab678329d67360f104ea20dcc01924e24a7eccee29b95a87622be81e9cfad8b"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -91,10 +91,10 @@
       },
       "path": "corpora/vectors-monitor-coverage/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "835dc1dd3d95001950c1fe1e109af8182eb3160b4823565b4ef0cd4d7e43d443"
+      "sha256": "b1eab3c685e81fb5ef435940f401796aa870cb4f91a2b781779b8d0a4b67744e"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -312,7 +312,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
@@ -619,7 +619,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "ac81cd717478e6d790201784649683eb7ee12e5c4396feed59f69cdceba09a15"
+    "sha256": "fe5b97669896f645696c48f18aad905176b772f5b8253538859fe08eb728059c"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -649,7 +649,7 @@
       "reject-defence-effect-with-zero-effective-actions"
     ],
     "path": "corpora/vectors-monitor-coverage/MANIFEST.json",
-    "sha256": "ee8f7ee5002bc64e3c3743fe2377440548da464ba21618f48271dd5c27c310d1"
+    "sha256": "8de92d2174962adf627c09013c4500a9582e57d6620d18ecd70f3747bf191b85"
   },
   "members": [
     {

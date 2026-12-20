@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -48,7 +48,7 @@
       "sha256": "c007538d0874deca45684ba2a0831a25693949eacd6790600649dce0257527e4"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -71,7 +71,7 @@
       "sha256": "48eea517dfba24d38e3a41067a56f523044414941718e3379d264b185cd729e6"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -94,7 +94,7 @@
       "sha256": "eacb4e5e14c4d4690fd5cf05f5d72fe7094dc1f38db84a2c268e3aa2de6a1bbf"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -157,7 +157,7 @@
       "sha256": "9f10efcdc075473f93f1cfd6f0fc3e295d892a0e609d9e6cbca7170afb5e79ed"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -180,7 +180,7 @@
       "sha256": "a9a56dba0296b8086309a93683b7723b786b4e3a68178ce5d94340d19befd470"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -200,7 +200,7 @@
       },
       "path": "corpora/vectors-agent-registration-classification/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "b5f5831c7bbd6e847d9f213884d68de32ea2eb31ca34d1f37ecb8b33c1ac63f3"
+      "sha256": "8d88e4fdadbe2fa2c8c0a110ef20466a94f732e60ed705d99c6eb220e84bed47"
     }
   ],
   "boundary": {
@@ -232,7 +232,7 @@
       {
         "path": "pyproject.toml",
         "serialization": "bytes",
-        "sha256": "6af2467c784746897547047e434b503327c400cce100dca02deae51b0b918006"
+        "sha256": "c8037a7b4c6e8b6ee87d4b4eff640cc558a17b077b8f1fae78fba6059499f32b"
       },
       {
         "path": "uv.lock",
@@ -455,7 +455,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "d89cbe6df41bb50174e71519925ce7f33f42af6fdb4e6ddbcb25d230d7edbc9d"
+    "sha256": "04a73560d9ee1ea5589830177e637c61362f1c63032a1c9aab45139bef66111d"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -491,7 +491,7 @@
       "duplicate-consent-scope"
     ],
     "path": "corpora/vectors-agent-registration-classification/MANIFEST.json",
-    "sha256": "9f6d2f5d145c395c1d9b3a5b9000efdf30c89bbf0e26fcda717a13951c98cf91"
+    "sha256": "8bd12ecb535cf04055c775aaec0b9b58718d6c6da7856678ebdff08778eac86e"
   },
   "members": [
     {

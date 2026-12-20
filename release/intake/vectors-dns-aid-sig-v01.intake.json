@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -48,7 +48,7 @@
       "sha256": "d40903abb77a8fc6ed573361b17d61a587e70dfb4d0173d7db3753a33e911022"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -71,7 +71,7 @@
       "sha256": "099290eee5dbce8944358a0dcd330aa79867bdca37563880f0455e545b883ff2"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -94,7 +94,7 @@
       "sha256": "4b00ced72776c6fe3f8fbb68df7500b857fee6b32bce98a233170287e9005558"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -114,10 +114,10 @@
       },
       "path": "corpora/vectors-dns-aid-sig-v01/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "1464953a79a624a4287630ccc24786c595072a5fd4fc976149f77b60c3183f8d"
+      "sha256": "6ce9a27e4434928d242d6496e52781925a994144a507dd2331547014573e1068"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -140,7 +140,7 @@
       "sha256": "cdc0890fd608940c552e82db55f2ebe4d5535ba978cf5edd42b82a6de519dd36"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -358,7 +358,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
@@ -785,7 +785,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "7f2e42bb6ad8bbeeb10a64c4cb8cab48ce661eef4f5a2d310edaf4e6c1114ce4"
+    "sha256": "30cc8756f28fa534e6c7fd62367ce1222142e47d163fa9f032c757c103f19f70"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -830,7 +830,7 @@
       "signature-base64url-non-canonical"
     ],
     "path": "corpora/vectors-dns-aid-sig-v01/MANIFEST.json",
-    "sha256": "efa7af792d314d4bd5eac1c1c111bb1268074c039a00da44b4ec8d70eebe3e19"
+    "sha256": "00ff87be6f2f512463d9a2d760237c961e022905c4d3a5c1a36010a4ba72dcf8"
   },
   "members": [
     {

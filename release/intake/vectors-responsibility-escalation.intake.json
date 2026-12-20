@@ -27,7 +27,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -50,7 +50,7 @@
       "sha256": "3512dd12a179a9368bb0ee2c6eb2a610eeefe57e71ee6c6864e79b206ec30b4b"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -73,7 +73,7 @@
       "sha256": "e5afe4825fec4d795a30877d0a9a82f4aeadc82856100d8ca5d6ec680eac4fbe"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -96,7 +96,7 @@
       "sha256": "8a38fc8e560e96121376e594ea625ee101a349679eb76d6bff89d9ae0c58f29b"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -116,10 +116,10 @@
       },
       "path": "corpora/vectors-responsibility-escalation/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "ae5305ee4eb566768b9045ea53e617105fec5453f184acd3ec12e1ee8940c373"
+      "sha256": "06c5f13b6f95f710ee6ffe4556d01847c346e5e5e9ffce829731cc5d429814a7"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -337,7 +337,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
@@ -572,7 +572,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "d270b309533ba0a6c3af2eaee8fb438248e3928d7a39380f02a2f582c865ea06"
+    "sha256": "b0a0ac660bde138729f329deeba2477562459a6f0e5fcb45e253a83596f5d8b8"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -593,7 +593,7 @@
       "h09-clean-path-closed-on-time"
     ],
     "path": "corpora/vectors-responsibility-escalation/MANIFEST.json",
-    "sha256": "de198cd03b387fdfc30e84b1e9739ca3f117ed70f60d2487f0de244d8123b5b3"
+    "sha256": "a2d3abd2dc32f5a1b71a8cba7c17c3b61a11ca558706faec275d76b5b3cd0c1a"
   },
   "members": [
     {

@@ -29,7 +29,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -52,7 +52,7 @@
       "sha256": "14b575a4363038de1ad79167df15771dad0d727892d9244e36300a1fedef4e29"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -75,7 +75,7 @@
       "sha256": "16d231acd2e6a65c7d8848058e267f82ea4a9624923cd97259d81e9831c537b6"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -98,7 +98,7 @@
       "sha256": "2eb055924be3ee318c2be23333387efdd3fb3f337f2ba8252e10141229bddda9"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -118,10 +118,10 @@
       },
       "path": "corpora/vectors-x402-payment-binding/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "d78ae9e4d61850ecfc690f5aa58cbe43164df731ad2da9b492703a57d36b3b9c"
+      "sha256": "b78d8a53ac4bdeb31c3f28d1df32368520053db0663a5087f5e5b3d46f43356c"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -144,7 +144,7 @@
       "sha256": "ba4a41f7651aec8d60d305786eef45e8cc9125b09feaa969e594014846b2a0db"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -167,7 +167,7 @@
       "sha256": "7d95e63c12582422d0f2f4f04c1407e3e797326b60e0fab68664a200114a4dbb"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -190,7 +190,7 @@
       "sha256": "1bab1b147e6628318aa93bc757d643edd9cd203d11a42443a377a4ccdea09719"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -408,7 +408,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
@@ -755,7 +755,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "28754071c345ea8c9ca4e028d3c0d0f72db3878b2b30a199efbbedd41b2e69ef"
+    "sha256": "0b40a7a23b742c53382347ec668235bc620fffb467af4c9d5eeb005bf9dfbd39"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -790,7 +790,7 @@
       "binding-without-asset"
     ],
     "path": "corpora/vectors-x402-payment-binding/MANIFEST.json",
-    "sha256": "420d037ce1c7dcd437bb331b6ea37db84e726f976787380ca784f266e7990cf5"
+    "sha256": "11df524524f2216ca5d34dcc82e2a6a337fabfbb3d071a835d984ac4a51a8819"
   },
   "members": [
     {

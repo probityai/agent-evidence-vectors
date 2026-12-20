@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -48,7 +48,7 @@
       "sha256": "e16985db4e4b6b492dc1989b933e6e221312d888d4bd51c871882d9357b7d663"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -71,7 +71,7 @@
       "sha256": "4bfd000385a7594dfb0e99133af85f1676635b151724369feffb6e5ded5a24c5"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-recorded/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "01ac0469ef29f379a23043f5d7fdd94d7dcfe67e2fcafa4a592bf2c9d73b6343"
+      "sha256": "70383a876608d3ea8358ea9eee1d8ac8e0008b9b8b65557501a1e29c197c7344"
     }
   ],
   "boundary": {
@@ -399,7 +399,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
@@ -746,7 +746,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "427af020ea5e7d7a201021fd7e75db44370e8944e90d7c4a3cd3af6db78498d0"
+    "sha256": "f1132263247af156ad694cb7a1dc0a71042ed09b1dfcd232517a41640d81ac42"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -781,7 +781,7 @@
       "v71d56db94fd4657c"
     ],
     "path": "corpora/vectors-recorded/MANIFEST.json",
-    "sha256": "75bbe16bca81b536d2a4c2128098dc54fe2d9017e475c14ba31930169b2c85e4"
+    "sha256": "e1957f58de9f01baa28271724c934b427ca2b0afcbba01ab3c0ad68e28b46640"
   },
   "members": [
     {

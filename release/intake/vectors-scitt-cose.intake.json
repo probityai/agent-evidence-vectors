@@ -26,7 +26,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -49,7 +49,7 @@
       "sha256": "79a6937b42f493554b1b4b3c1e660bfe5972f53cd3720e4d668e0a848a503ee7"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -92,7 +92,7 @@
       "sha256": "454e2206e7e2a8565275ec7482039c6503b9c1fdd48ce3ff9a64592c3d9f6dab"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -115,7 +115,7 @@
       "sha256": "cadf433459d43919b993bd8939e6f10009d98ed526929a315d4c936c20c423c3"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -135,7 +135,7 @@
       },
       "path": "corpora/vectors-scitt-cose/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "84cf3543195f752c632179b2a0c87b50996a1e7767e7edf549a11b39e53a61cc"
+      "sha256": "d59c62f0257e293188da0e49e43e3dc08e89ef8364dc692a8f4424e5eabc390b"
     }
   ],
   "boundary": {
@@ -167,7 +167,7 @@
       {
         "path": "pyproject.toml",
         "serialization": "bytes",
-        "sha256": "6af2467c784746897547047e434b503327c400cce100dca02deae51b0b918006"
+        "sha256": "c8037a7b4c6e8b6ee87d4b4eff640cc558a17b077b8f1fae78fba6059499f32b"
       },
       {
         "path": "uv.lock",
@@ -422,7 +422,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "07d3f08cc0c7b4eeb26dca5f0d7809822cc87fc4d1a67fc680807f3a8ea64ad2"
+    "sha256": "9293b816c3fc4593fb44747ce3d8403bf6fe2abd76093b01a201e8bcb4a7a32a"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -462,7 +462,7 @@
       "vfd2e3344cb6eefa6"
     ],
     "path": "corpora/vectors-scitt-cose/MANIFEST.json",
-    "sha256": "04cba9409368c634ea31dfb8099d005ee94a9f88d9c38c5be75889318d8e72d1"
+    "sha256": "f66ddb12cd2d0b02aa00fff52fa143939c9fd9a13f36f5ae96b985e6af95ff49"
   },
   "members": [
     {

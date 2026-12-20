@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -48,7 +48,7 @@
       "sha256": "7b8110523d17cd7276ec2fccf4a8ae6653fc8dfe73e73f1cfab1e17e5702a8bd"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -71,7 +71,7 @@
       "sha256": "fca175998d1072ab2660d9c00220b5df58a089517e94d5948bd3e68da31cf4f9"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -94,7 +94,7 @@
       "sha256": "1eef01664a1d21db5bd929912715f1bcbf1a969ad76c66153eea393d3652d81b"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -117,7 +117,7 @@
       "sha256": "dac4c6ab73e286925b32b4d3762d87280179e06c70ea2982cddcd2af5b34cd77"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -137,10 +137,10 @@
       },
       "path": "corpora/vectors-acs-decision-record/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "02a9efdc460f71d310e114430b7eca841d0d8ce3fce488f34d22042ad6a733ad"
+      "sha256": "82c4b9b642236d394f18704e79d013b2c7238a6462c27de5d0a717ac9734b81f"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -165,7 +165,7 @@
       "sha256": "2b450b22831da211ab3b5dfa140ea03ae3a19613e97d6b5e54229a73dad3f038"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -188,7 +188,7 @@
       "sha256": "cb3dc73e550a67cd57115832aef8b193728b2b8989e1a1c82dd4b3ac63ba3343"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -211,7 +211,7 @@
       "sha256": "fb557442802dd005e211e9d683b956ae5adf02c62774c52043b2be5f8a338a97"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -234,7 +234,7 @@
       "sha256": "3c2eb53c8d6e0aa348a6bf5585fa7313248fac275c1efc07ef786e13f9a372e5"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -257,7 +257,7 @@
       "sha256": "021723e1407510d49e760c98a07387e9808b1de8063556be4707f2efed8d65a9"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -475,7 +475,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
@@ -758,7 +758,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "05ae3b0fd095bdcf629208e027ea3c73dc7d410a1c3fc09cdf17ac13a52b85da"
+    "sha256": "5b4f3a9fc37be5ec8fdeb952d258896f76c12b6a4bc226c1f9a4623c0b57e565"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -785,7 +785,7 @@
       "reject-signature-other-key"
     ],
     "path": "corpora/vectors-acs-decision-record/MANIFEST.json",
-    "sha256": "7e41a10be2bd6e0558da288a894f0d1809f1dfcdc2b67bd84fd49e5e7af9238f"
+    "sha256": "7c2ca5825478b320afabd47a15781d2e44030274af5a6469c57332a3a66f3371"
   },
   "members": [
     {

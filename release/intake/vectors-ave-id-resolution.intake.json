@@ -26,7 +26,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -49,7 +49,7 @@
       "sha256": "e929884f9c287d044b5c243373caf704ae0b78b0843baee5176362daa36f1c06"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -72,7 +72,7 @@
       "sha256": "7fb1732e91327f42f82bf9c66eacaf93f627727089c81e443cb471e73f278e5c"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -95,7 +95,7 @@
       "sha256": "545434c0755466575ebd50dd690104180bb9cb21d63db57404a5bb572e9e211a"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -115,10 +115,10 @@
       },
       "path": "corpora/vectors-ave-id-resolution/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "733bfb512c0ef108c0412957a8b32b64929d5f755c533ff7009d15e3388826b8"
+      "sha256": "49d7ded01c605dd92b62e8e102ea28b6f8f70b262e93b219adb1c3cf65c58902"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -310,7 +310,7 @@
       "sha256": "6bda1d2ce21fe56730eec37c1e3a14988e4a200af88ad95eb7011af57120facc"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -588,7 +588,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
@@ -855,7 +855,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "d215e876b50df0f9a4563e5725979a93ba7a87e022e804be285675e54e71058d"
+    "sha256": "9ca31327f2d7b247738521126ba3489d6d53db1b85bfe53ee45224157d3075f2"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -880,7 +880,7 @@
       "no-ave-id-sarif"
     ],
     "path": "corpora/vectors-ave-id-resolution/MANIFEST.json",
-    "sha256": "40d6d048ad0770855e47b37471a3e6f4597b53ddd4764968dd91b07babd3ae50"
+    "sha256": "86d7b86d28964425a9c5a4535941f0a19b8668b2adf3cfede1f1367fea6ccd45"
   },
   "members": [
     {

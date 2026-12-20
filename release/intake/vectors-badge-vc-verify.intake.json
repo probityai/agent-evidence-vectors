@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -48,7 +48,7 @@
       "sha256": "e2057430cfcc60830399ce59b191574794c7bbf13b2bcdde8deb14d605de5562"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -71,7 +71,7 @@
       "sha256": "7530ddad0718f324f2bb87cfa2dec53fdb6ab689de16b173539309d6dfb9ee16"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -94,7 +94,7 @@
       "sha256": "e91acef30dbdfb55400b2000439c3879e9099f4dd05ec0c829f41b3379b7ea7e"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -114,10 +114,10 @@
       },
       "path": "corpora/vectors-badge-vc-verify/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "18478ce6364320b21a68faf0e159a6109e84cf6ad322aa69a30edef93332f003"
+      "sha256": "5802e36d2f53dffc446b7806b6a1e66061a3d5401fee5cbb4113bbfef4b7506b"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -335,7 +335,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
@@ -818,7 +818,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "1f622f5a4f57352a436332443e508d16aec027bb2d9ca6627d5727dd8ef9028d"
+    "sha256": "b88004804cbc30c296665c2a46706ade8cf1fc3323cbc2717ed2added8da5fd7"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -870,7 +870,7 @@
       "contract-id-unknown"
     ],
     "path": "corpora/vectors-badge-vc-verify/MANIFEST.json",
-    "sha256": "53561ca3b2ae192fc8f7e07c0fb823e4071c00c2ad268158370ffba7d48fae8f"
+    "sha256": "e9f044516129e7f57b4d2c55f8483957cb8bcd7393ecc81c451cf0582f022cdf"
   },
   "members": [
     {
