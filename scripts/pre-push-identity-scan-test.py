@@ -1494,8 +1494,8 @@ def _workflow_references(text: str) -> list[tuple[str, str]]:
     for job in jobs:
         head, _, body = job.partition("steps:")
         job_default = re.search(r"working-directory:\s*(\S+)", head)
-        directory = job_default or file_default
-        default = directory.group(1) if directory else "."
+        default_match = job_default or file_default
+        default = default_match.group(1) if default_match else "."
         step_start = r"(?m)^\s*- (?=(?:name|uses|run|id|if|env|with|shell|working-directory):)"
         for step in re.split(step_start, body):
             own = re.search(r"(?m)^\s*(?:- )?working-directory:\s*(\S+)", step)
