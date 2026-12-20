@@ -66,12 +66,16 @@ fields below are ours, each carrying a rule the group stated without a field:
 - ``carry`` (criterion 6): ``carried``, ``referenced`` or ``absent``.
 - ``artifacts`` (criterion 6 with 2026Oct/0090 and 0091): every file of the
   package that is neither a member nor the manifest, pinned by its bytes, with
-  ``consumed`` either ``consumed`` or ``unconsumed`` and the evidence that
-  decides it: the swap-and-re-pin test of 0091 (replace the file's bytes, move
-  every pin that covers it, rerun the checker) as the native result before and
-  after, and for an unconsumed file the grounds that refuse its swap while its
-  pin stays (``refused-by``). An artifact is consumed exactly when the two
-  native results differ, so opening a file is not consuming it.
+  ``consumed`` either ``consumed`` or ``no-observed-effect`` and the evidence
+  that decides it: the swap-and-re-pin test of 0091 (replace the file's bytes,
+  move every pin that covers it, rerun the checker) as the native result
+  before and after, and for a no-observed-effect file the grounds that refuse
+  its swap while its pin stays (``refused-by``). An artifact is consumed
+  exactly when the two native results differ, so opening a file is not
+  consuming it. An unchanged result is a no-observed-effect result for the
+  specified mutation, check and context and does not alone establish
+  non-consumption (0127), so no state asserts non-consumption: a record that
+  declares ``unconsumed`` states no consumed state this reader knows.
 - ``anchor.kind`` = ``digest-list-line`` (criterion 7): a line of a digest
   list naming the corpus digest and the manifest, the form
   ``release/CORPUS-DIGESTS.txt`` takes. ``anchor.manifest`` is the name the
@@ -143,7 +147,7 @@ EXIT_RULES = ("zero-iff-every-check-passes", "undeclared")
 INPUT_LITERALS = ("aggregate", "exit-code")
 NATIVE_FORMATS = ("corpus-result-json-v1",)
 CARRY = ("carried", "referenced", "absent")
-CONSUMED = ("consumed", "unconsumed")
+CONSUMED = ("consumed", "no-observed-effect")
 CONSUMPTION_TESTS = ("swap-and-re-pin",)
 ANCHOR_KINDS = ("digest-list-line", "signed-digest-list")
 SIGNATURE_SCHEMES = ("ed25519",)
@@ -945,15 +949,15 @@ def _artifacts(record: dict[str, Any], f: Findings) -> None:
         evidence = item["evidence"]
         before, after = evidence["baseline"], evidence["swapped"]
         changed = (before["sha256"], before["exit-code"]) != (after["sha256"], after["exit-code"])
-        state = "consumed" if changed else "unconsumed"
+        state = "consumed" if changed else "no-observed-effect"
         if item["consumed"] != state:
             f.add(G[47], f"{path} is declared {item['consumed']} and its swap with every pin "
                          f"moved {'changes' if changed else 'leaves unchanged'} the complete "
                          "native result")
             continue
-        if state == "unconsumed" and not _names_grounds(evidence.get("refused-by")):
-            f.add(G[48], f"{path} enters no check's verdict and the record does not say which "
-                         "ground refused its swap")
+        if state == "no-observed-effect" and not _names_grounds(evidence.get("refused-by")):
+            f.add(G[48], f"{path} shows no observed effect on any check's result and the "
+                         "record does not say which ground refused its swap")
 
 
 def _anchor(record: dict[str, Any], f: Findings) -> None:
