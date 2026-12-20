@@ -27,7 +27,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -50,7 +50,7 @@
       "sha256": "58f625e881c3dff27fbda8e2466c918f3d43382e6a0ec61338ecdd2fefc51e35"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -73,7 +73,7 @@
       "sha256": "985dd0e76a2e8d6eea5e3611be6f4c4aae2aaf0a5bddb202b2c906a033721ed9"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -96,7 +96,7 @@
       "sha256": "38fb8e92ef0f29de00399940d077affbf774d1b76e6a421157b5080d577a2bbf"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -119,7 +119,7 @@
       "sha256": "17d16a0e944334659a158c58ccdcd08156744577742322b77f3cc313f2922364"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -142,7 +142,7 @@
       "sha256": "f94c1e8c11735060a6d68069b296aa68cd0b54705c8236d9d372e211e5692408"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -165,7 +165,7 @@
       "sha256": "5b27d01c20c348611f71bf84f8278a9fb9ccae5e5c66f252d6a69186fe725020"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -383,7 +383,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "0cd18286cdb44e71bae1d1c03af2f16e0c4cc104b3ce2dea455a26aa0c83af6d"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
