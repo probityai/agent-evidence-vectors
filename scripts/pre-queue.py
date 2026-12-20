@@ -21,9 +21,10 @@ is not what a run writes now; here the same command runs with `--stale-ok` in pl
 of `--check`, which passes a derived file that is only stale (with a notice) and
 still refuses one that no generator run wrote, such as a hand edit or a hand-resolved
 merge. A pull request goes stale whenever it touches a corpus or a checker, or merges
-main; the batch run regenerates it (merge-train, before the queue) and the merge
-group stays strict, so main is always exact. The derived check judges the committed
-HEAD, not uncommitted edits.
+main; the merge group lets stale derived files through, and derived-refresh.yml
+rebuilds them on main after every merge. The strict step runs nightly, on a release
+tag and in release.yml. The derived check judges the committed HEAD, not uncommitted
+edits.
 
     python3 scripts/pre-queue.py            run every check, past failures
     python3 scripts/pre-queue.py --list     print the checks and the step each one runs
