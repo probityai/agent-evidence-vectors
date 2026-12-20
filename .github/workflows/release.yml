@@ -261,6 +261,13 @@ jobs:
         with:
           go-version: '1.26'
 
+      # The merge queue and a push to main let derived files be stale (derived-refresh.yml
+      # rebuilds them on main after the merge), so a corpus release judges them here: a tag
+      # cut before the refresh landed fails instead of shipping stale intake records,
+      # digest list, source lock or reference coverage.
+      - name: every derived file is what a fresh run writes
+        run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived.py --check
+
       - name: build the wheel and the sdist
         run: |
           rm -rf dist

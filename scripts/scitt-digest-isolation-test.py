@@ -31,6 +31,7 @@ under the same flags must FAIL, or the test is measuring nothing and says so.
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -75,6 +76,20 @@ def main() -> int:
     if done.returncode != 0:
         output = f"{done.stdout}\n{done.stderr}"
         tail = (done.stderr or done.stdout).strip().splitlines()
+        if (
+            not IMPORT_FAILURE.search(output)
+            and os.environ.get("DERIVED_STALE_OK") == "1"
+            and "is not what the corpora on disk produce" in output
+        ):
+            # A merge group and a push to main may carry the digest list stale
+            # (ci.yml); the check still ran to its verdict with nothing installed,
+            # which is the property this test owns.
+            print(
+                "OK: the digest check ran to its verdict with no third-party package "
+                "reachable; it refused a digest list that may be stale here "
+                "(DERIVED_STALE_OK), and derived-refresh.yml rebuilds it on main."
+            )
+            return 0
         if not IMPORT_FAILURE.search(output):
             # The check ran to its verdict under isolation, which is the property
             # this test owns; it refused the digest list itself. Saying "a

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -145,6 +146,11 @@ def test_every_published_corpus_has_an_intake_record() -> None:
     assert sorted(f"{d}.intake.json" for d in listed) == sorted(r.name for r in RECORDS)
 
 
+@pytest.mark.skipif(
+    os.environ.get("DERIVED_STALE_OK") == "1",
+    reason="intake records are derived; a merge group and a push to main may carry them "
+    "stale (DERIVED_STALE_OK in ci.yml), and derived-refresh.yml rebuilds them",
+)
 @pytest.mark.parametrize("record", RECORDS, ids=lambda p: p.name)
 def test_every_intake_record_is_admitted_under_the_repository_root(record: Path) -> None:
     proc = cli(str(record.relative_to(REPO)), "--root", ".")
