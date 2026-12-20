@@ -1,4 +1,7 @@
-"""Count the cases check.py of michikuehne/model-signing-spec 4130e3f849 runs, without importing it."""
+"""Count the cases check.py of michikuehne/model-signing-spec 4130e3f849 runs.
+
+It reads check.py as text and never imports it.
+"""
 
 import json
 import sys
