@@ -44,7 +44,7 @@ What each record declares, and why it is true:
   moved (its sha256 wherever the corpus writes it, and the corpus digest
   through the corpus's own routine), and the checker runs again. A file whose
   swap leaves the complete native result byte for byte the baseline is
-  ``unconsumed``, and its ``refused-by`` names the grounds the intake checker
+  ``no-observed-effect``, and its ``refused-by`` names the grounds the intake checker
   raises when it is swapped with its pin left in place.
 - The anchor names the digest routine's file, and is a ``signed-digest-list``
   exactly when ``release/CORPUS-DIGESTS.txt`` verifies under
@@ -546,7 +546,7 @@ def consumption(directory: str, binary: str, farm: Farm, first: Run,
         changed, digest_state = repin(farm, rel, old, new)
         after = checker_run(directory, binary, farm.root)
         farm.restore([rel] + changed)
-        state = "consumed" if native_result(after) != native_result(first) else "unconsumed"
+        state = "consumed" if native_result(after) != native_result(first) else "no-observed-effect"
         out.append({
             "path": rel, "sha256": sha(old), "serialization": "bytes", "consumed": state,
             "evidence": {
@@ -562,14 +562,14 @@ def consumption(directory: str, binary: str, farm: Farm, first: Run,
 
 
 def refused_by(document: dict[str, Any], farm: Farm) -> None:
-    """For each unconsumed artifact, the grounds that refuse its swap while its pin stays."""
-    unconsumed = [a for a in document["artifacts"] if a["consumed"] == "unconsumed"]
-    for item in unconsumed:
+    """For each no-observed-effect artifact, the grounds that refuse its swap, its pin staying."""
+    unobserved = [a for a in document["artifacts"] if a["consumed"] == "no-observed-effect"]
+    for item in unobserved:
         item["evidence"]["refused-by"] = [w3cintake.G[2]]
     if w3cintake.rejections(document, str(farm.root)):
         raise SystemExit(f"FAIL: {farm.directory}: the record is refused in the scratch copy "
                          f"before any swap: {w3cintake.rejections(document, str(farm.root))}")
-    for item in unconsumed:
+    for item in unobserved:
         farm.write(item["path"], swapped_bytes(item["path"]))
         found = w3cintake.rejections(document, str(farm.root))
         farm.restore([item["path"]])
