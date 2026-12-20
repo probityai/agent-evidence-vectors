@@ -246,7 +246,7 @@
       },
       "path": "corpora/vectors-w3c-intake/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "2d6ece030dc9f0eb5899ce7d1e2ce5ee3b800d50c6cc20468f56472a86561b81"
+      "sha256": "1fe29451949e37984969ea6d7c0f5b5916ed38594bfd95d760e07802f54c0e65"
     }
   ],
   "boundary": {
@@ -450,7 +450,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "4a71ac2143f0e083fa0cf136eb724139833760ee4dcee37a9e5b9572b4f5942b"
+      "sha256": "64aaa10c56d4997573217967d34612c8733c50fc11d1931463f09b80dd63f08b"
     },
     "runtime": {
       "name": "go",
@@ -1750,7 +1750,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "31a8a0fa40638e5c03ca1708a25ffb99ba53204d3348055acee2c369019446d9"
+    "sha256": "a1b5a9163167f0f9b2bb0700d33933d1835888761ef9daecc0c240203daef51e"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

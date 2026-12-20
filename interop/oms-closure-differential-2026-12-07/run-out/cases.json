@@ -1,0 +1,1786 @@
+[
+ {
+  "check": "binding",
+  "cite": "6.2",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "group": "B",
+  "id": "B01-full-list-control",
+  "model_resources": [
+   {
+    "algorithm": "sha256",
+    "digest": "df46af5b82e79b7685b0e64fce00f1dafd4c292b6655251315c110070966190d",
+    "name": "config.json"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "04c333a9548f673cb72d094e0201a8d7ab5b0e518e8d055513e99c40165b040a",
+    "name": "extra.json"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "2b68115c5606ef9a5aa8aa1ab9c3f67ed65a69d60a8c51a519021df8e5af9cb3",
+    "name": "model.safetensors"
+   }
+  ],
+  "note": "The list the closure was produced for.",
+  "spec_expected": "established"
+ },
+ {
+  "check": "binding",
+  "cite": "4, 6.2",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "group": "B",
+  "id": "B02-model-entry-dropped-config.json",
+  "model_resources": [
+   {
+    "algorithm": "sha256",
+    "digest": "04c333a9548f673cb72d094e0201a8d7ab5b0e518e8d055513e99c40165b040a",
+    "name": "extra.json"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "2b68115c5606ef9a5aa8aa1ab9c3f67ed65a69d60a8c51a519021df8e5af9cb3",
+    "name": "model.safetensors"
+   }
+  ],
+  "note": "One resource of the verified OMS statement is gone; the manifest digest must differ.",
+  "spec_expected": "not established"
+ },
+ {
+  "check": "binding",
+  "cite": "4, 6.2",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "group": "B",
+  "id": "B03-model-entry-dropped-extra.json",
+  "model_resources": [
+   {
+    "algorithm": "sha256",
+    "digest": "df46af5b82e79b7685b0e64fce00f1dafd4c292b6655251315c110070966190d",
+    "name": "config.json"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "2b68115c5606ef9a5aa8aa1ab9c3f67ed65a69d60a8c51a519021df8e5af9cb3",
+    "name": "model.safetensors"
+   }
+  ],
+  "note": "One resource of the verified OMS statement is gone; the manifest digest must differ.",
+  "spec_expected": "not established"
+ },
+ {
+  "check": "binding",
+  "cite": "4, 6.2",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "group": "B",
+  "id": "B04-model-entry-dropped-model.safetensors",
+  "model_resources": [
+   {
+    "algorithm": "sha256",
+    "digest": "df46af5b82e79b7685b0e64fce00f1dafd4c292b6655251315c110070966190d",
+    "name": "config.json"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "04c333a9548f673cb72d094e0201a8d7ab5b0e518e8d055513e99c40165b040a",
+    "name": "extra.json"
+   }
+  ],
+  "note": "One resource of the verified OMS statement is gone; the manifest digest must differ.",
+  "spec_expected": "not established"
+ },
+ {
+  "check": "binding",
+  "cite": "4, 6.2",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "group": "B",
+  "id": "B05-model-entry-added",
+  "model_resources": [
+   {
+    "algorithm": "sha256",
+    "digest": "df46af5b82e79b7685b0e64fce00f1dafd4c292b6655251315c110070966190d",
+    "name": "config.json"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "04c333a9548f673cb72d094e0201a8d7ab5b0e518e8d055513e99c40165b040a",
+    "name": "extra.json"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "2b68115c5606ef9a5aa8aa1ab9c3f67ed65a69d60a8c51a519021df8e5af9cb3",
+    "name": "model.safetensors"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "1a7674eb4ee78df7e1ac439a93c3fa8e3c945784d4dec9fd8e3011738b2f1d62",
+    "name": "tokenizer.json"
+   }
+  ],
+  "note": "One extra resource; the manifest digest must differ.",
+  "spec_expected": "not established"
+ },
+ {
+  "check": "binding",
+  "cite": "4 step 1",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "group": "B",
+  "id": "B06-list-reversed-control",
+  "model_resources": [
+   {
+    "algorithm": "sha256",
+    "digest": "2b68115c5606ef9a5aa8aa1ab9c3f67ed65a69d60a8c51a519021df8e5af9cb3",
+    "name": "model.safetensors"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "04c333a9548f673cb72d094e0201a8d7ab5b0e518e8d055513e99c40165b040a",
+    "name": "extra.json"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "df46af5b82e79b7685b0e64fce00f1dafd4c292b6655251315c110070966190d",
+    "name": "config.json"
+   }
+  ],
+  "note": "Order of the list is not part of the identity; only names are sorted.",
+  "spec_expected": "established"
+ },
+ {
+  "check": "binding",
+  "cite": "4 step 1, 6.2",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "group": "B",
+  "id": "B07-duplicate-resource-name",
+  "model_resources": [
+   {
+    "algorithm": "sha256",
+    "digest": "df46af5b82e79b7685b0e64fce00f1dafd4c292b6655251315c110070966190d",
+    "name": "config.json"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "04c333a9548f673cb72d094e0201a8d7ab5b0e518e8d055513e99c40165b040a",
+    "name": "extra.json"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "2b68115c5606ef9a5aa8aa1ab9c3f67ed65a69d60a8c51a519021df8e5af9cb3",
+    "name": "model.safetensors"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+    "name": "config.json"
+   }
+  ],
+  "note": "Section 4 says reject the list when two descriptors share a name. A rejected list has no manifest digest, so the binding is not established.",
+  "spec_expected": "not established"
+ },
+ {
+  "check": "binding",
+  "cite": "4 step 3",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "group": "B",
+  "id": "B08-odd-length-digest",
+  "model_resources": [
+   {
+    "algorithm": "sha256",
+    "digest": "df46af5b82e79b7685b0e64fce00f1dafd4c292b6655251315c110070966190",
+    "name": "config.json"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "04c333a9548f673cb72d094e0201a8d7ab5b0e518e8d055513e99c40165b040a",
+    "name": "extra.json"
+   },
+   {
+    "algorithm": "sha256",
+    "digest": "2b68115c5606ef9a5aa8aa1ab9c3f67ed65a69d60a8c51a519021df8e5af9cb3",
+    "name": "model.safetensors"
+   }
+  ],
+  "note": "Section 4 decodes the digest from hex; the OMS schema pattern accepts odd lengths. The text gives no result for a digest that cannot decode.",
+  "spec_expected": "spec silent"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "content_hex": "636c617373204578616d706c65436f6e6669673a0a20202020706173730a",
+  "group": "F",
+  "id": "F01-declared-control",
+  "note": "A declared file, right bytes.",
+  "path": "configuration_example.py",
+  "spec_expected": "match",
+  "uri": "https://huggingface.co/example-org/custom-layers"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3 step 1",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "content_hex": "7b2268696464656e5f73697a65223a20387d0a",
+  "group": "F",
+  "id": "F02-dependency-dropped",
+  "note": "The whole dependency entry is gone; the fetch is undeclared.",
+  "path": "config.json",
+  "spec_expected": "undeclared",
+  "uri": "https://huggingface.co/example-org/base-encoder"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3 step 2",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "content_hex": "636c617373204578616d706c654d6f64656c3a0a20202020706173730a",
+  "group": "F",
+  "id": "F03-resource-dropped",
+  "note": "One file of the dependency is gone; the fetch is undeclared.",
+  "path": "modeling_example.py",
+  "spec_expected": "undeclared",
+  "uri": "https://huggingface.co/example-org/custom-layers"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "content_hex": "636c617373204578616d706c65436f6e6669673a0a20202020706173730a",
+  "group": "F",
+  "id": "F04-resource-dropped-sibling-control",
+  "note": "The sibling file that stayed in the list still matches.",
+  "path": "configuration_example.py",
+  "spec_expected": "match",
+  "uri": "https://huggingface.co/example-org/custom-layers"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3 step 2, OMS 6.1.2 item 6",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "content_hex": "636c617373204578616d706c654d6f64656c3a0a20202020706173730a",
+  "group": "F",
+  "id": "F05-case-differs",
+  "note": "Path comparison is byte-exact and case-sensitive.",
+  "path": "Modeling_example.py",
+  "spec_expected": "undeclared",
+  "uri": "https://huggingface.co/example-org/custom-layers"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3, registry",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "blake2b",
+        "digest": "ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923",
+        "name": "m.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "content_hex": "616263",
+  "group": "F",
+  "id": "F06-blake2b-known-answer",
+  "note": "blake2b is a registered optional algorithm; RFC 7693 gives the digest of 'abc'.",
+  "path": "m.py",
+  "spec_expected": "match",
+  "uri": "https://huggingface.co/example-org/custom-layers"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3, registry",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "blake3",
+        "digest": "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262",
+        "name": "m.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "content_hex": "",
+  "group": "F",
+  "id": "F07-blake3-known-answer",
+  "note": "blake3 is a registered optional algorithm and is in the schema enum; the BLAKE3 test vectors give the digest of the empty input. The text gives no fourth result for a consumer that does not implement it.",
+  "path": "m.py",
+  "spec_expected": "match",
+  "uri": "https://huggingface.co/example-org/custom-layers"
+ },
+ {
+  "check": "fetch",
+  "cite": "6.3, 3.3.3 + 3.4",
+  "closure": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5",
+        "name": "../../etc/passwd"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  },
+  "content_hex": "7061796c6f6164",
+  "group": "F",
+  "id": "F08-traversal-name-declared",
+  "note": "The statement names ../../etc/passwd, which S10 holds invalid; the text defines no fetch result for an invalid statement. The reference compares the name byte for byte.",
+  "path": "../../etc/passwd",
+  "spec_expected": "spec silent",
+  "uri": "https://huggingface.co/example-org/custom-layers"
+ },
+ {
+  "check": "statement",
+  "cite": "3",
+  "group": "S",
+  "id": "S00-valid-control",
+  "note": "The draft's code-and-model example, rebuilt.",
+  "spec_expected": "accepted",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.3",
+  "group": "S",
+  "id": "S01-dependencies-dropped",
+  "note": "dependencies is REQUIRED.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {},
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3",
+  "group": "S",
+  "id": "S02-resource-digest-dropped",
+  "note": "A resource descriptor needs name, digest and algorithm.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.2",
+  "group": "S",
+  "id": "S03-subject-digest-dropped",
+  "note": "The subject digest carries exactly one key, omsManifest.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {},
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3",
+  "group": "S",
+  "id": "S04-resources-empty",
+  "note": "resources MUST contain at least one entry.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.3",
+  "group": "S",
+  "id": "S05-kind-dropped",
+  "note": "kind is REQUIRED.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.4",
+  "group": "S",
+  "id": "S06-claimed-signer-dropped-control",
+  "note": "claimed_signer is OPTIONAL.",
+  "spec_expected": "accepted",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.2",
+  "group": "S",
+  "id": "S07-two-subjects",
+  "note": "subject MUST contain exactly one entry.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    },
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "m2"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3, OMS 5.2.1",
+  "group": "S",
+  "id": "S08-uppercase-resource-digest",
+  "note": "Digests are lowercase hex.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102B7B977AF452BA2973005C4D51E7C9CF9B788557FCF7DAB3585B98CDA16FE",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3",
+  "group": "S",
+  "id": "S09-unregistered-algorithm",
+  "note": "algorithm MUST be an identifier from the algorithm registry.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "md5",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "config.json"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3 + 3.4, OMS 6.1.2",
+  "group": "S",
+  "id": "S10-name-parent-traversal",
+  "note": "Section 3.3.3 requires names canonicalized per OMS 6.1.2 (item 2: no ../ components); Section 3.4 says a consumer MUST reject a statement that violates it.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "../../etc/passwd"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3 + 3.4, OMS 6.1.2",
+  "group": "S",
+  "id": "S11-name-absolute",
+  "note": "Section 3.3.3 requires names canonicalized per OMS 6.1.2 (item 2: no leading /); Section 3.4 says a consumer MUST reject a statement that violates it.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "/etc/passwd"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3 + 3.4, OMS 6.1.2",
+  "group": "S",
+  "id": "S12-name-not-normalized",
+  "note": "Section 3.3.3 requires names canonicalized per OMS 6.1.2 (item 3: collapse ./ and //); Section 3.4 says a consumer MUST reject a statement that violates it.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "./pkg//mod.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3 + 3.4, OMS 6.1.2",
+  "group": "S",
+  "id": "S13-name-trailing-slash",
+  "note": "Section 3.3.3 requires names canonicalized per OMS 6.1.2 (item 4: no trailing /); Section 3.4 says a consumer MUST reject a statement that violates it.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "pkg/"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ },
+ {
+  "check": "statement",
+  "cite": "3.3.3 + 3.4, OMS 6.1.2",
+  "group": "S",
+  "id": "S14-name-lone-surrogate",
+  "note": "Section 3.3.3 requires names canonicalized per OMS 6.1.2 (item 7: names must be valid UTF-8); Section 3.4 says a consumer MUST reject a statement that violates it.",
+  "spec_expected": "rejected",
+  "statement": {
+   "_type": "https://in-toto.io/Statement/v1",
+   "predicate": {
+    "dependencies": [
+     {
+      "kind": "model",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "6102b7b977af452ba2973005c4d51e7c9cf9b788557fcf7dab3585b98cda16fe",
+        "name": "pkg/\ud800.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/base-encoder"
+     },
+     {
+      "claimed_signer": {
+       "identity": "https://github.com/example-org/custom-layers/.github/workflows/release.yml@refs/heads/main",
+       "issuer": "https://token.actions.githubusercontent.com",
+       "method": "sigstore"
+      },
+      "kind": "code",
+      "resources": [
+       {
+        "algorithm": "sha256",
+        "digest": "b79e7454a3b1489ec3dc3084a9879a578967e485337f210eb7be36be68d10fe9",
+        "name": "configuration_example.py"
+       },
+       {
+        "algorithm": "sha256",
+        "digest": "9c8c20355c890ef6457eae52e842b4af12abaa9ea4d3b97762f4e97e793bbb9a",
+        "name": "modeling_example.py"
+       }
+      ],
+      "uri": "https://huggingface.co/example-org/custom-layers"
+     }
+    ]
+   },
+   "predicateType": "https://model_signing/closure/v0.1",
+   "subject": [
+    {
+     "digest": {
+      "omsManifest": "82bf366e25735757f546be77bc472dc2450e7fef68a3bb35d7dd72eef97c7fe2"
+     },
+     "name": "model"
+    }
+   ]
+  }
+ }
+]
