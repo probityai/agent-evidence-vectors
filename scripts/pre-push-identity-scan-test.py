@@ -1140,7 +1140,7 @@ def encoded_identity_forms_are_each_refused_by_the_one_scanner() -> tuple[int, l
     ran = 0
     for scanner in _scanners():
         for name, form in _forms(f"see {SITE} for more"):
-            for where, files, message in (
+            cases: tuple[tuple[str, dict[str, str | bytes], str], ...] = (
                 ("an added line", {"fixture.json": json.dumps({"note": form}) + "\n"},
                  "add a fixture"),
                 (
@@ -1148,7 +1148,8 @@ def encoded_identity_forms_are_each_refused_by_the_one_scanner() -> tuple[int, l
                     {"fixture.txt": "harmless\n"},
                     f"add a fixture\n\nnote: {form}",
                 ),
-            ):
+            )
+            for where, files, message in cases:
                 ran += 1
                 _expect(bad, scanner, f"{name} in {where}", _one_commit(scanner, files, message), 1)
         for name, payload in (("an envelope payload", _envelope(_statement(FORBIDDEN_URI.upper()))),
@@ -1427,7 +1428,7 @@ def a_missing_or_malformed_sidecar_exits_two() -> tuple[int, list[str]]:
     digest = next(line for line in real.splitlines() if line and not line.startswith("#"))
     decoder_text = DECODER.read_text(encoding="utf-8")
     raising = "\n\ndef views(*args, **kwargs):\n    raise RuntimeError('x')\n"
-    breakages: dict[str, Callable[[Path], None]] = {
+    breakages: dict[str, Callable[[Path], object]] = {
         "the word sidecar is missing": lambda tree: (tree / ".githooks" / words.name).unlink(),
         "the word sidecar is empty": lambda tree: (tree / ".githooks" / words.name).write_text(""),
         "a digest line has no label separator": lambda tree: (tree / ".githooks" / words.name
@@ -1493,7 +1494,8 @@ def _workflow_references(text: str) -> list[tuple[str, str]]:
     for job in jobs:
         head, _, body = job.partition("steps:")
         job_default = re.search(r"working-directory:\s*(\S+)", head)
-        default = (job_default or file_default).group(1) if (job_default or file_default) else "."
+        directory = job_default or file_default
+        default = directory.group(1) if directory else "."
         step_start = r"(?m)^\s*- (?=(?:name|uses|run|id|if|env|with|shell|working-directory):)"
         for step in re.split(step_start, body):
             own = re.search(r"(?m)^\s*(?:- )?working-directory:\s*(\S+)", step)
@@ -1642,9 +1644,9 @@ def the_window_memo_answers_only_the_line_and_table_it_was_built_for() -> tuple[
         # Both tables in ONE module, so a memo kept at module or class scope, which two
         # separately loaded modules would each hold apart, is shared here and caught.
         holding = module.Sidecar()
-        module.SIDECAR = other_table
+        module.__dict__["SIDECAR"] = other_table
         other = module.Sidecar()
-        module.SIDECAR = holding_table
+        module.__dict__["SIDECAR"] = holding_table
         line = f"see {word} here"
         order = (("the table that holds the word", holding, ["a memo label"]),
                  ("the table that does not", other, []),

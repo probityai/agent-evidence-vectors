@@ -162,7 +162,7 @@ def run_scanner(scanner: Path, repo: Path, rev_range: str) -> str:
         check=False,
     )
     if rev_range != "HEAD~1..HEAD":
-        # Progress for the person reading the job log; never written to the census file.
+        # Progress for the person reading the run log; never written to the census file.
         seconds = time.monotonic() - started
         print(
             f"TIMING {scanner.parts[-3]} {rev_range[:12]} {seconds:.0f}s",
@@ -170,7 +170,7 @@ def run_scanner(scanner: Path, repo: Path, rev_range: str) -> str:
             flush=True,
         )
     if os.environ.get("CENSUS_EXPLAIN") and done.returncode != 0 and rev_range != "HEAD~1..HEAD":
-        # A diagnostic for the person reading the job log: what a reader that refused or failed
+        # A diagnostic for the person reading the run log: what a reader that refused or failed
         # said about a real range. Never written to the census file.
         print(f"EXPLAIN {scanner.parts[-3]} {rev_range}: {done.stdout[:1500]}", file=sys.stderr)
     return verdict(done.returncode)
