@@ -133,7 +133,9 @@ REGISTRATION = "vectors-agent-registration-classification"
 HOLDER_BOUND = "vectors-holder-bound-credential"
 ASSURANCE = "vectors-identity-assurance"
 DESTINATION_EXCHANGE = "vectors-destination-narrowed-exchange"
-PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, HOLDER_BOUND, ASSURANCE, DESTINATION_EXCHANGE)
+PAYMENT_CHAIN = "vectors-payment-chain-join"
+PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, HOLDER_BOUND, ASSURANCE, DESTINATION_EXCHANGE,
+                   PAYMENT_CHAIN)
 #: Python checkers whose text run prints one "answered N of M cases" line, with the
 #: manifest count keys that name their accept and reject totals. A missing key is a
 #: malformed manifest and stops the run; it is never read as zero cases.
@@ -142,6 +144,7 @@ ANSWERED_LINE_CHECKERS = {
     HOLDER_BOUND: ("accept", "reject"),
     ASSURANCE: ("accept", "reject"),
     DESTINATION_EXCHANGE: ("accept", "reject"),
+    PAYMENT_CHAIN: ("allow", "deny"),
 }
 PYTHON_DEPENDENCIES = ["pyproject.toml", "uv.lock"]
 
