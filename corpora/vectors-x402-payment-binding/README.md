@@ -40,7 +40,7 @@ A record can identify its authorization while its settlement is still open. Case
 | a settlement reference beside it | network, transaction hash, and the log index where the transaction carries more than one Transfer | which Transfer settled the authorization |
 | the accepted option only | network, asset, payTo and amount | never one authorization: unresolved, and never a settled transfer |
 
-Network identifiers stay in the record as the origin served them. They are compared after mapping: a CAIP-2 identifier names itself, an x402 v1 name maps through the table in `profile.json` (taken from x402 at the pinned commit), and any other identifier is unknown and leaves the comparison unresolved.
+Network identifiers stay in the record as the origin served them. They are compared after mapping: a CAIP-2 identifier names itself (an eip155 reference only as the chain id in base 10 with no leading zero, so `eip155:08453` and `eip155:0x2105` are unknown), an x402 v1 name maps through the table in `profile.json` (taken from x402 at the pinned commit), and any other identifier is unknown and leaves the comparison unresolved.
 
 ## Decisions the discussion left open
 

@@ -207,7 +207,6 @@ var (
 	evmAddressRe = regexp.MustCompile(`^0x[0-9a-fA-F]{40}$`)
 	evmBytes32Re = regexp.MustCompile(`^0x[0-9a-fA-F]{64}$`)
 	evmUintRe    = regexp.MustCompile(`^(0|[1-9][0-9]*)$`)
-	evmChainRe   = regexp.MustCompile(`^eip155:([1-9][0-9]{0,18})$`)
 	twoTo256     = new(big.Int).Lsh(big.NewInt(1), 256)
 )
 
@@ -236,8 +235,8 @@ func evmAddressWord(v any) ([]byte, error) {
 // token domain (name, version, chainId of an eip155 network, verifyingContract).
 func eip3009Digest(auth map[string]any, network, asset, name, version any) ([]byte, error) {
 	net, _ := network.(string)
-	m := evmChainRe.FindStringSubmatch(net)
-	if m == nil {
+	chainID, ok := eip155ChainID(net)
+	if !ok {
 		return nil, errors.New("not an eip155 network")
 	}
 	nameS, ok1 := name.(string)
@@ -249,7 +248,7 @@ func eip3009Digest(auth map[string]any, network, asset, name, version any) ([]by
 	if err != nil {
 		return nil, err
 	}
-	chain, _ := evmUint(m[1])
+	chain, _ := evmUint(chainID)
 	domainType := keccak256([]byte("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"))
 	domain := keccak256(concatBytes(domainType, keccak256([]byte(nameS)), keccak256([]byte(versionS)), chain, contract))
 	structType := keccak256([]byte("TransferWithAuthorization(address from,address to,uint256 value,uint256 validAfter,uint256 validBefore,bytes32 nonce)"))
