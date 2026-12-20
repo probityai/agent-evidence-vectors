@@ -41,7 +41,15 @@ jobs:
           version: "0.12.8"
           python-version: "3.12"
           enable-cache: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - id: download_1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: ${{ inputs.artifact }}
+          path: ${{ runner.temp }}/candidate
+      # One more try: the artifact service sometimes resets a connection (ECONNRESET).
+      - if: steps.download_1.outcome == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ inputs.artifact }}
           path: ${{ runner.temp }}/candidate
