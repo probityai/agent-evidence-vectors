@@ -379,7 +379,7 @@ def test_pull_request_runs_the_lenient_form_and_the_batch_the_strict() -> None:
     batch = pre_queue.find_command(jobs, job, step, only)
     check(
         batch.strip().endswith("scripts/regenerate-derived.py --check"),
-        "the batch step (merge group, merge-train) runs the strict --check",
+        "the batch step (nightly, release tag, merge-train) runs the strict --check",
     )
     gate = str(jobs["changes"].get("if", ""))
     check(
