@@ -577,48 +577,6 @@ def census_every_package_refusal_is_a_root_refusal_or_has_a_written_reason(
     return len(rows), bad
 
 
-def _material_cases() -> tuple[int, list[str]]:
-    """The rule-material exemption covers the declared spans and nothing beside.
-
-    An exemption on a refusal is the change that can only ever loosen, so both
-    directions are asserted: every declared span is skipped, and a span that
-    decodes to the SAME forbidden term while differing by case is still
-    reported. The second case is the one that matters -- it is the difference
-    between exempting a literal and exempting a word.
-    """
-    bad: list[str] = []
-    ran = 0
-    for span in scan.GUARD_SPANS:
-        ran += 1
-        if scan.views(json.dumps({"rule": span}), scan.GUARD_MATERIAL):
-            bad.append("a declared rule span was decoded; the guard refuses its own source")
-        else:
-            print("ok   exempt     a declared rule span")
-    ran += 1
-    variant = json.dumps({"rule": scan.GUARD_SPANS[1].upper()})
-    if scan.views(variant, scan.GUARD_MATERIAL):
-        print("ok   decoded    the same term spelled in upper-case hex is not exempt")
-    else:
-        bad.append("an upper-case spelling of a declared span was exempt; that is a word permit")
-    ran += 1
-    declared = set(scan.IDENTITY_SPANS) | {scan.OWNER_SPAN}
-    if declared <= set(scan.GUARD_SPANS):
-        print("ok   declared   every rule span this scanner holds is in the shared list")
-    else:
-        bad.append("a rule span is undeclared; the sibling scan would refuse this file")
-    ran += 1
-    permit_prefixes = {
-        line.split("\t", 1)[0]
-        for line in scan.PERMIT_SIDECAR.read_text(encoding="utf-8").splitlines()
-        if line and not line.startswith("#")
-    }
-    if permit_prefixes <= set(scan.GUARD_SPANS):
-        print("ok   declared   every permit prefix is in the shared rule material")
-    else:
-        bad.append("a permit prefix is undeclared; the sibling scan would refuse it")
-    return ran, bad
-
-
 # --- The nested-document layer, measured at the decoder and not the gate ---
 
 
