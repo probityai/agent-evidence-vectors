@@ -26,7 +26,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -49,7 +49,7 @@
       "sha256": "65c89dfce03a6586c8811634ed55cb0d778a9eeb6cdebcb1a2bea6b678a9c7a6"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -92,7 +92,7 @@
       "sha256": "a9397ed66f783dd0df509a73f725e37fb125357830c501dd20c8729a461960f6"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -115,7 +115,7 @@
       "sha256": "cadf433459d43919b993bd8939e6f10009d98ed526929a315d4c936c20c423c3"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
