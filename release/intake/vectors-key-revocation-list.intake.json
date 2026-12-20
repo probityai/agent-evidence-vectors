@@ -28,7 +28,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -51,7 +51,7 @@
       "sha256": "8c1c4d56b3d3b8dd291c0264f0a83626e26a614b8a80b9d39c8a6446db62622c"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -74,7 +74,7 @@
       "sha256": "8614e2a035d085b74dcc9d6f7de153d0eb200d9c14301293b72552042cec1b87"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -97,7 +97,7 @@
       "sha256": "2bd4498edfb176c00e057154e8c5c0167451c46890eff9685d29b422e1353f57"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -315,7 +315,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "3c6bc75a83b609db177051b85356a932bfe9042460e88c0cff04d69f0469a0e8"
+      "sha256": "3aaf421b48d4aa222414233e9b0a5dbb87b19b853c8d067b27d9f98879f27bb7"
     },
     "runtime": {
       "name": "go",
