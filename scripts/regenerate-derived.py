@@ -31,9 +31,12 @@ never a real disagreement. This script is the one place that knows that:
       the plain pull request's form of --check (scripts/pre-queue.py): pass a
       derived file that is only stale and refuse one no generator run wrote.
 
-STALE OR HAND-MADE. The derived files are committed, and the batch run (the
-merge group, after merge-train has regenerated the pull request's head on main)
-refuses any that is not what a run writes now, so main is always exact. A plain
+STALE OR HAND-MADE. The derived files are committed. Neither a merge group nor
+a push to main judges them, since two queued pull requests that each change a
+corpus always disagree on them; instead .github/workflows/derived-refresh.yml
+rebuilds them on main after every merge and lands the result. The nightly run,
+a release tag and release.yml's build-corpus job run --check strictly, so no
+corpus release is cut from stale files. A plain
 pull request goes stale the moment it touches a corpus or a checker, or merges
 main, and regenerating there only makes two open pull requests conflict. So
 --stale-ok regenerates the committed HEAD in a throwaway worktree and asks, for
@@ -305,8 +308,8 @@ def stale_ok(repo: Path, main: str) -> int:
         f" and {len(stale) - NOTICE_PATHS} more" if len(stale) > NOTICE_PATHS else "")
     print(f"::notice title=derived files are stale, not hand-made::{len(stale)} derived files "
           f"are not what a run writes now, and each came from main, a clean merge, or a "
-          f"generator run. The batch run regenerates them before the merge queue, and the "
-          f"merge group refuses any still stale: {shown}")
+          f"generator run. derived-refresh.yml rebuilds them on main after the merge: "
+          f"{shown}")
     return 0
 
 

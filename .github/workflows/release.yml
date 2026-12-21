@@ -261,6 +261,13 @@ jobs:
         with:
           go-version: '1.26'
 
+      # The merge queue and a push to main let derived files be stale (derived-refresh.yml
+      # rebuilds them on main after the merge), so a corpus release judges them here: a tag
+      # cut before the refresh landed fails instead of shipping stale intake records,
+      # digest list, source lock or reference coverage.
+      - name: every derived file is what a fresh run writes
+        run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived.py --check
+
       - name: build the wheel and the sdist
         run: |
           rm -rf dist
@@ -394,7 +401,15 @@ jobs:
         run: python scripts/publish-hf-dataset.py build --tag "$GITHUB_REF_NAME" --commit "$GITHUB_SHA" --out "$RUNNER_TEMP/dataset"
       - name: check the built tree
         run: python scripts/publish-hf-dataset.py check "$RUNNER_TEMP/dataset"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - id: download_1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: python-dist-agent-evidence-vectors
+          path: dist/
+      # One more try: the artifact service sometimes resets a connection (ECONNRESET).
+      - if: steps.download_1.outcome == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: python-dist-agent-evidence-vectors
           path: dist/
@@ -700,7 +715,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - id: download_2
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: ${{ needs.qualify-dsse-npm.outputs.artifact-name }}
+          path: ${{ runner.temp }}/dsse-qualified
+      # One more try: the artifact service sometimes resets a connection (ECONNRESET).
+      - if: steps.download_2.outcome == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.qualify-dsse-npm.outputs.artifact-name }}
           path: ${{ runner.temp }}/dsse-qualified
@@ -812,7 +835,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - id: download_3
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: jcsvectors-npm-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/jcsvectors-npm
+      # One more try: the artifact service sometimes resets a connection (ECONNRESET).
+      - if: steps.download_3.outcome == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: jcsvectors-npm-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/jcsvectors-npm
@@ -874,7 +905,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - id: download_4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: ${{ needs.qualify-jcs-admit-npm.outputs.artifact-name }}
+          path: ${{ runner.temp }}/jcs-qualified
+      # One more try: the artifact service sometimes resets a connection (ECONNRESET).
+      - if: steps.download_4.outcome == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.qualify-jcs-admit-npm.outputs.artifact-name }}
           path: ${{ runner.temp }}/jcs-qualified
@@ -958,7 +997,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - id: download_5
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: python-*
+          merge-multiple: true
+          path: built
+      # One more try: the artifact service sometimes resets a connection (ECONNRESET).
+      - if: steps.download_5.outcome == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: python-*
           merge-multiple: true
@@ -1052,7 +1100,15 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: scripts
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - id: download_6
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: python-dist-agent-evidence-vocabulary
+          path: release-artifacts
+      # One more try: the artifact service sometimes resets a connection (ECONNRESET).
+      - if: steps.download_6.outcome == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: python-dist-agent-evidence-vocabulary
           path: release-artifacts
@@ -1115,7 +1171,15 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: scripts
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - id: download_7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: python-dist-agent-evidence-admission
+          path: release-artifacts
+      # One more try: the artifact service sometimes resets a connection (ECONNRESET).
+      - if: steps.download_7.outcome == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: python-dist-agent-evidence-admission
           path: release-artifacts
