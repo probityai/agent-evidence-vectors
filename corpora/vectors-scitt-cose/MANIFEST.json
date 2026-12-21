@@ -497,5 +497,18 @@
       "cites": "RFC 9942 Section 5.2.1: \"vds (label: 395): REQUIRED. VDS algorithm identifier.\" Section 5.2.1 also says why: \"The VDS in the protected header is necessary to understand the inclusion proof structure in the unprotected header.\" Absent, the proof bytes are an array whose meaning the verifier has to guess.",
       "parent": "vb597197fe839c601"
     }
-  ]
+  ],
+  "comparisonSurface": {
+    "verdictFields": [
+      "verdict"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case",
+      "set"
+    ],
+    "otherAnswerFields": [
+      "readings"
+    ]
+  }
 }

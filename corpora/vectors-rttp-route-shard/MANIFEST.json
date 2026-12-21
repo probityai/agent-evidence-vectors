@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/rttp-route-shard",
   "corpusDigest": "9344139f503180f66d0274d9cb2bd3ac69477746a80c0e080df186cd35104a2f",
   "counts": {

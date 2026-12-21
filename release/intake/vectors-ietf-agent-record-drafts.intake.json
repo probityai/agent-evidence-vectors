@@ -161,7 +161,7 @@
       },
       "path": "corpora/vectors-ietf-agent-record-drafts/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "aba3bd580153158eb05a91cb329f070c5d526691fdfd4f1cf1a00d44ccb4e65e"
+      "sha256": "9867b1e8dec8cb49cc410e1c07423129407ce1d4703fe84cfc1b23ce8c3c8b06"
     },
     {
       "consumed": "no-observed-effect",
@@ -819,7 +819,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "c01c475f74adba160c1be101e6071c08e699b7c0701071c0f88182e1c7755d04"
+    "sha256": "1a5baa2d98f633746a029fec781b3e1a94ce966c87414cd61624b66a54c4f838"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -862,7 +862,7 @@
       "veb528a11595d1920"
     ],
     "path": "corpora/vectors-ietf-agent-record-drafts/MANIFEST.json",
-    "sha256": "235e78f47c84617b8b31f1d08f1304a0acb8a098ff3943e9bcc694fb2cb0ae0d"
+    "sha256": "f69760868033f996c5930c83045acf70c9947075d2d349cc034a3ebcefefcef8"
   },
   "members": [
     {

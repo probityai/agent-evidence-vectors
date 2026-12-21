@@ -362,6 +362,12 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
             "verifier case.json --json; exit 0 accept, 1 refuse, 75 retry, 65 unreadable"
         ),
     }
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     return manifest
 

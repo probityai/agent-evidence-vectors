@@ -725,7 +725,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "2340742d4ab163c45d8b7aa09898b96cfae71f43de7a66707953be32e6f2c723"
+    "sha256": "0b80b13d20c853e2830be4638d4f20ed1b097aa60b4a89759743f3abb87483a7"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -771,7 +771,7 @@
       "write-under-an-excluded-path"
     ],
     "path": "corpora/vectors-test-tampering/MANIFEST.json",
-    "sha256": "62979c1b5e0afa0feb5e88895c244f38f66f903034923a3c09345a2438c570ad"
+    "sha256": "f20454b3d3d16bc1d009e6704040c09377bc02de7c67abbc74727cc470b02450"
   },
   "members": [
     {

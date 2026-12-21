@@ -59,7 +59,14 @@
     "measured": [
       "codes"
     ],
-    "note": "A verifier conforms on a member when its verdict equals expected.verdict. The codes name the reference reader's first refusal so two implementations can compare where they stopped; the RFC defines none. canonicalArguments is the RFC 8785 text of the disclosed arguments wherever they are admissible, so a canonicalizer can be scored on its bytes alone, one path at a time."
+    "note": "A verifier conforms on a member when its verdict equals expected.verdict. The codes name the reference reader's first refusal so two implementations can compare where they stopped; the RFC defines none. canonicalArguments is the RFC 8785 text of the disclosed arguments wherever they are admissible, so a canonicalizer can be scored on its bytes alone, one path at a time.",
+    "verdictFields": [
+      "verdict"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case"
+    ]
   },
   "note": "Each member is one DSSE envelope; a member whose call is recorded also discloses its arguments, as the exact bytes the producer read, in the file its arguments field names. Every reject member names the accept member it is one change from in parent, and hashedOver is the text its args_hash was taken over where that text is what a known defect writes.",
   "vectors": [

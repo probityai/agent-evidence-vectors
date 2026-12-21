@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-chunked-export/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "a729261729fdd738b8ba728fd9614b870ede640b25a132a1e0b68347b4530b52"
+      "sha256": "737f8941272d1575c0fbe53fa234487e21cec69c5109ec3dad563fcc46d177a5"
     },
     {
       "consumed": "no-observed-effect",
@@ -571,7 +571,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "78d441c03ffbdbd06e76e9754ad26618e7ec8f1493f33f0f82efbce5b5353b45"
+    "sha256": "a56ebeca10123cf37c6c27003dfbfaf5766b45769c37f906fa89ad9e68877ecf"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -595,7 +595,7 @@
       "contract-id-unknown"
     ],
     "path": "corpora/vectors-chunked-export/MANIFEST.json",
-    "sha256": "04c22c098bd6d6d5824514b1bf14c7ff3b414e54e325371f154199dc5b34c70e"
+    "sha256": "a83bbe6a603c4db2db30fafc0cde468581a62844f6208f0eed52d381ee1f73c4"
   },
   "members": [
     {

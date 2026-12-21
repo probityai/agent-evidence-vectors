@@ -92,7 +92,7 @@
       },
       "path": "corpora/vectors-source-coverage/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "c1c8b219cb473afc7594cca1e1658fb52ab68978f99e404ff83831b587e67317"
+      "sha256": "1f716f06f6e8452a6791d388c8c199e73d93a3b1215ff0b3e011a7bd91c26e40"
     },
     {
       "consumed": "no-observed-effect",
@@ -540,7 +540,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "6ce03c118605e08e7cdb3915da1b05cdbea8f135b0a874eda7fac8713991e09f"
+    "sha256": "316fec2146cdc000ae75cf598fd6de7a09ab198d4d1ffff1a13937eceb9eae75"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -560,7 +560,7 @@
       "scanner-complete-scan"
     ],
     "path": "corpora/vectors-source-coverage/MANIFEST.json",
-    "sha256": "87fa7872c7d4c3b3f549416cb2b0f07a1a58fe314e12de7734c7245d3e76cb42"
+    "sha256": "a35779bd2cc811e232c1740aa39c22769544c252d49c84800e4851b374980af5"
   },
   "members": [
     {

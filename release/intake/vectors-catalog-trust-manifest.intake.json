@@ -114,7 +114,7 @@
       },
       "path": "corpora/vectors-catalog-trust-manifest/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "ca370d10b4961fb6e9f4566e4e9165b0c77003639ab48cd34a99c87610538042"
+      "sha256": "c9fa27e5dad8a0774b50b65ddd91a994a5742678c4d1ccb101edce014f2b1cf0"
     },
     {
       "consumed": "no-observed-effect",
@@ -1441,7 +1441,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "61481f6f3d81b1863a0df94925bf7621fe5a2ed6097cdcff097a9dc347b4046a"
+    "sha256": "dffe05400bed13143c9a4263024c5d7eb4fcf92b7a28881aebc9946c3dc7d44b"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -1568,7 +1568,7 @@
       "reject-url-other-port"
     ],
     "path": "corpora/vectors-catalog-trust-manifest/MANIFEST.json",
-    "sha256": "8db1c41f905c1d1931d2d9158c5dadecd4a45b10fccbdbf16c38939f828898c5"
+    "sha256": "706d18a9062c8e753b55a1ebc1e7d9dc10bf70cbc7b3da50352a8caadebbe7bc"
   },
   "members": [
     {

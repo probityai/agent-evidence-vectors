@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-mcp-authz/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "33cfa743b3095e26cde16bacab7c6c5eb4e3ffce4f174a0f4396581fc20bd7d9"
+      "sha256": "7e450daab41d0a933a3493866f2218320778c1bd15f425981600fd06ca15216a"
     }
   ],
   "boundary": {
@@ -540,7 +540,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "9b9fc38a8e7e017e3e2c0c0046d906af94e80ef39535616472cf68238c666bc0"
+    "sha256": "97c0f509d75ee41c43369e9629a2454fc8faf189773dda6d16b1c358ba4e28a9"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -563,7 +563,7 @@
       "id-jag-defective"
     ],
     "path": "corpora/vectors-mcp-authz/MANIFEST.json",
-    "sha256": "ce6ca66e5b92de56158ecbfaf29fa7f98fc9514679390a1cb9a1555481a593f0"
+    "sha256": "6de610ca5062bdf98b823d1210f9799a429e155bf8037ef2c4f48b1f7303d97e"
   },
   "members": [
     {
