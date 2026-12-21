@@ -174,7 +174,12 @@ def parse_record(text: str) -> Any:
     except strictjson.NotIJsonText:
         # judge() is told by the type, not by walking the dict: the string may sit in a
         # member that a later one of the same name hides.
-        return _NotIJson(_members(json.loads(text, parse_int=float, parse_float=float)))
+        # Keep-the-last for a repeated member, as a lenient reader reads it; NaN and Infinity
+        # are refused here as everywhere.
+        return _NotIJson(_members(json.loads(
+            text, parse_int=float, parse_float=float, object_pairs_hook=dict,
+            parse_constant=strictjson.refuse_constant,
+        )))
     return strictjson.loads(text, parse_int=_unheld, parse_float=_unheld)
 
 
