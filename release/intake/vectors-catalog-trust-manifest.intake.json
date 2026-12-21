@@ -137,7 +137,7 @@
       },
       "path": "corpora/vectors-catalog-trust-manifest/gen_vectors_independent.py",
       "serialization": "bytes",
-      "sha256": "512d2769dae4bb355ead590200784304b96d0888051c81839a6e9bb370a60fda"
+      "sha256": "2dc5f8e34c12616c969c5b135d9f612d38c8a8f700b48602f9d7ec9042a23282"
     },
     {
       "consumed": "no-observed-effect",
@@ -1441,7 +1441,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "dffe05400bed13143c9a4263024c5d7eb4fcf92b7a28881aebc9946c3dc7d44b"
+    "sha256": "fe48169e48ed4a80367f7c8b4a5725ffab78c5867ec6f5d7d42d513e546afe02"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
