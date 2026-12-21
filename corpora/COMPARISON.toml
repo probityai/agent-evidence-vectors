@@ -588,6 +588,12 @@ scope = "expected"
 verdict = ["checks"]
 comparison = ["multi-observation"]
 
+["vectors-tool-descriptor-digest"]
+suite = "tool-descriptor-digest/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
 ["vectors-trace-anchor"]
 suite = "trace-registry-anchor/v1"
 scope = "expected"

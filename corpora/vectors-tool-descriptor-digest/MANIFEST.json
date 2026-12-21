@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/tool-descriptor-digest",
   "corpusDigest": "b241ffccd1b3b9d1ee5e4d206e3c4907d7f20928fd265fc769d1d08afe7d75dd",
   "counts": {

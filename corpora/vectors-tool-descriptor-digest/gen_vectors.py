@@ -819,6 +819,10 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         "2 gap, 3 refused",
         "vectors": entries,
     }
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     return manifest
 

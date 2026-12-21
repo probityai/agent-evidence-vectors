@@ -47,7 +47,7 @@
       },
       "path": "corpora/vectors-tool-descriptor-digest/README.md",
       "serialization": "bytes",
-      "sha256": "58d5a8ceba2af5f7a4c9ceed51856652b34ce69572614416a848e3e2828ed7ac"
+      "sha256": "7062e618fe932a33ea45455a21c3f35e93fc4d96ec0e6d563d4e25f8c39469b5"
     },
     {
       "consumed": "no-observed-effect",
@@ -93,7 +93,7 @@
       },
       "path": "corpora/vectors-tool-descriptor-digest/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "cd2d22210f45c97aad218379a5388223ecff005767b7d8507d6837eff58479e6"
+      "sha256": "551b5aa8c59815e49a0582d4fc7667ca47955685270fa63e5fb5351bd6361b7b"
     },
     {
       "consumed": "no-observed-effect",
@@ -864,7 +864,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "97a8678f60c838b19ed7faf6fbf6bc0a26433689c29c73d578421f5f489ef304"
+    "sha256": "43aefdec6601865447b7685acec0c8e97d99857221946f30240903471539074c"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -921,7 +921,7 @@
       "refused-observation-digest-not-recomputed"
     ],
     "path": "corpora/vectors-tool-descriptor-digest/MANIFEST.json",
-    "sha256": "18a765072b4c1766291a6b625b88eaae7f288c814713825c10bbf82386063613"
+    "sha256": "1812c76401c2eb4c5a42a9defd5bfd3d224a267df7797fb96e2307827e654997"
   },
   "members": [
     {
