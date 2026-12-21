@@ -485,7 +485,15 @@ def check_accept_claims(read: Read) -> None:
             "an accept member's iss is not the identity the trust inputs bind to "
             "the verification key",
         )
-    want = read.subject_from_payload()
+    try:
+        want = read.subject_from_payload()
+    except (ValueError, KeyError, IndexError, TypeError):
+        fail(
+            read.vid,
+            "an accept member's payload is not an in-toto statement whose first "
+            "subject carries a sha256 digest",
+        )
+        return
     if want is not None and cwt[CWT_SUB] != want:
         fail(
             read.vid,
