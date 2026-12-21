@@ -250,8 +250,8 @@ func TestRevocationApplyRefusesNonLists(t *testing.T) {
 			listType = RevocationListTypeV1
 		}
 		full := func(seq string) string {
-			return `{"body":{"entries":[],"issuedAt":"2026-06-01T00:00:00Z","issuerKey":"` + issuerKey +
-				`","listId":"test-revocations","previous":null,` + seq + `,"type":"` + listType + `"},"sig":""}`
+			return `{"body":{"entries":[],"issuedAt":"2026-06-01T00:00:00Z","issuerKey":` + fmt.Sprintf("%q", issuerKey) +
+				`,"listId":"test-revocations","previous":null,` + seq + `,"type":"` + listType + `"},"sig":""}`
 		}
 		for _, c := range []struct{ raw, want string }{
 			{"", "revocation_list_shape:signed_list_unreadable"},
