@@ -594,7 +594,7 @@
       },
       "path": "corpora/vectors-mcp-owasp/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "a2ac59d723deb272793e9ff16f55ebae3d54215c53a42cfa7ce0cee21418286b"
+      "sha256": "50c2bc9c13ac6dcc55cabf5aa45ee5a830504d8e7ecf6c7015b39a30a13d9db0"
     }
   ],
   "boundary": {
@@ -792,7 +792,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "c40edcf63eae641098237dddb451af0def2d7676173ca213470aee5ecda4ef36"
+      "sha256": "97221668ca837fc20470f5ecee3140760af37732d3b08e4b3c5be8f8d9ee213a"
     },
     "runtime": {
       "name": "go",
@@ -1147,7 +1147,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "e6d29c464649d4c61e73d282e15618233a9a43057e596107630aef199522e675"
+    "sha256": "23fd40db86ef89522c0493a0f88ce5ff221aa0ced56c007a2112610eb99c95b1"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -1183,7 +1183,7 @@
       "vfd42ff5ffbca5a6a"
     ],
     "path": "corpora/vectors-mcp-owasp/MANIFEST.json",
-    "sha256": "cc6e993e183e7f4f32aaa0c286c437bc14cf8c0b2dbd83359ad569e0a7351ea1"
+    "sha256": "5114913394d7ccb1e95af14fa8eb066f35151e327f63299c39131a5cdbf49b9d"
   },
   "members": [
     {

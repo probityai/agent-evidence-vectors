@@ -29,7 +29,7 @@ all.**
 | corpus | suiteRevision 32, 288 vectors (63 accept, 223 reject, 2 indeterminate) |
 | vendored specification | commit `0dbe10bcc959b63dc42370a5db09812c9476f59a`, fetchable from `astrogilda/attestation` at branch `predicate/adversarial-execution-evidence` |
 | reviewed at | `in-toto/attestation#570` |
-| `vectors/MANIFEST.json` | `sha256:5f828f57e4e6845a48d802ae6c9a32d3365b092aa7d23969a2daa7438ac7f368` |
+| `vectors/MANIFEST.json` | `sha256:fbb13fb7dbe9ffc5540e3829ac1a90811ae9970edc74a11ec2ddcdf88c7bad75` |
 | `docs/FORCING-BASELINE.json` | `sha256:40cf78d30c1e7ba76dd9fa15fc2f80344f515a4e0e6ffb65a686624960ff0f2f` |
 | campaign | 1123 single-site weakenings: 627 KILLED, 36 SILENT, 455 DEAD, 5 INCONCLUSIVE |
 

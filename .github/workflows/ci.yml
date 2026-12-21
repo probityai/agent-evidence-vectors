@@ -437,6 +437,13 @@ jobs:
       - name: Shared-source lock is current
         if: ${{ env.DERIVED_STALE_OK != '1' }}
         run: python lock_sources.py --check
+      # In a merge group or on a push to main the committed lock may trail a
+      # shared source (DERIVED_STALE_OK), and run_agentavow.py refuses a stale
+      # lock. Rewrite the file digests here, as derived-refresh.yml will after
+      # the merge; the fixture and license entries are left as committed.
+      - name: Shared-source lock follows the merged sources
+        if: ${{ env.DERIVED_STALE_OK == '1' }}
+        run: python lock_sources.py
       - name: Exercise signed-map and mutation controls
         env:
           PYTHONPATH: .
@@ -1251,6 +1258,8 @@ jobs:
         run: uv run python -m pytest -q scripts/test_sitemap_dates.py
       - name: a reworded cited sentence changes its anchor digest and a reflow does not
         run: python3 scripts/test_spec_anchors.py
+      - name: every schema identifier names one document, whichever file carries it
+        run: uv run python -m pytest -q scripts/test_schema_ids_single_content.py
       - name: E2 compatibility tests in the shared development environment
         run: uv run python -m pytest -q interop/aps-priorseal-e2-2026-09-30/test_reproduction.py
       - name: WS4 prior witness candidate cases
@@ -1737,6 +1746,10 @@ jobs:
         run: |
           python3 scripts/manifest-counts-gate.py
           python3 scripts/manifest-counts-gate-test.py
+      - name: every corpus manifest declares its verdict fields and comparison
+        run: |
+          python3 scripts/comparison-declaration-gate.py
+          python3 scripts/comparison-declaration-gate-test.py
       - name: no path that left this repository is tracked again
         run: |
           python3 scripts/removed-paths-gate.py

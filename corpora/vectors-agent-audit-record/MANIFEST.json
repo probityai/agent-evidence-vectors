@@ -117,6 +117,18 @@
       }
     ]
   },
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "otherAnswerFields": [
+      "codes"
+    ],
+    "verdictFields": [
+      "verdict"
+    ]
+  },
   "corpusDigest": "10b35b21e0067c500ef44ff9a8de458aaee81a13a9640944497b1ca6adf7c558",
   "counts": {
     "accept": 123,

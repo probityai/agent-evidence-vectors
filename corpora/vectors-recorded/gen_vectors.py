@@ -319,6 +319,12 @@ def main() -> int:
     }
     verdict_words = [entry["expected"]["verdict"] for entry in entries]
     manifest["counts"] = {word: verdict_words.count(word) for word in sorted(set(verdict_words))}
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (ROOT / "MANIFEST.json").write_bytes(reader.canonical(manifest))
     (ROOT / "INDEX.md").write_text(_index(entries, digest), encoding="utf-8")
     return 0

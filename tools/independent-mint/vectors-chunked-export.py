@@ -146,6 +146,11 @@ def mint(out: Path) -> None:
     write_manifest(
         out,
         entries,
+        comparisonSurface={
+            "comparison": ["single-case"],
+            "fieldScope": "expected",
+            "verdictFields": ["decision", "reason"],
+        },
         contractId=CONTRACT,
         source=source,
         suite="chunked-export/v1",

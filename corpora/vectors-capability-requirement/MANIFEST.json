@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/capability-requirement",
   "corpusDigest": "163a4ab64017ad571967aa70734e0c7d1328a54ade16831f2e901a42ec232679",
   "counts": {
