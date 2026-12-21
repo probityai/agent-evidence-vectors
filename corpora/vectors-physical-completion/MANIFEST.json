@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/physical-completion",
   "corpusDigest": "09939a5bf7c2752538c0452769c2135972dc3ab658e018f2b4fb1f2bc82876c2",
   "counts": {

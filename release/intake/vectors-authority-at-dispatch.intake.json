@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-authority-at-dispatch/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "5aed03a8e517d1ebb4cf952d81c759f3666db8fd5ca416cc63814e804edab829"
+      "sha256": "b2d415c284d2b3b8e60102ff18ca4054d666dea6ff7c580ab0281c8bb02dc20b"
     },
     {
       "consumed": "no-observed-effect",
@@ -314,7 +314,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "a449a813ad8cbf9c5d936e5b4a093bc4f4f4c480e57d7b3afa23f0e27062be89"
+      "sha256": "dfc41bf8869163f827a9687b6702f977efd1830368c9893efd5a18bfcdd83d08"
     },
     "runtime": {
       "name": "go",
@@ -711,7 +711,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "09936eb4cdfa8d0c114438ae6803cf405231c6b24ac5b332b71bae106970da17"
+    "sha256": "e21128a011c374459e472c1688136b5022fadd0c631ad2a0fc95996466c1aa92"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -752,7 +752,7 @@
       "restore-block-without-restore-time"
     ],
     "path": "corpora/vectors-authority-at-dispatch/MANIFEST.json",
-    "sha256": "152e5087e3558d984ecfc1e655583df863657909c8a5e846134a65b55064fb6d"
+    "sha256": "3e149cc8e519ddf94adcf5479e9ef2d9bca8f93a718c28e261762c44987d9335"
   },
   "members": [
     {

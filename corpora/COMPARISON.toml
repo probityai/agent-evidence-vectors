@@ -1,0 +1,637 @@
+# Per corpus: the member field(s) that carry the verdict and how a rail's answer is compared.
+# scripts/comparison-declaration-gate.py holds every MANIFEST.json's comparisonSurface to this file;
+# the corpus generators copy a row into their manifest through corpora/comparison_declarations.py.
+# verdict   paths into a member's `expected` (or into the member entry when scope = "entry") whose
+#           values decide conformance; a dotted path steps into an object.
+# comparison  one or more of: single-case, set, multi-observation, digest, aggregate.
+
+["vectors-a2a-jcs-v01"]
+suite = "a2a-agent-card-canonicalization-conformance"
+# Vendored byte for byte: upstream's corpusDigest covers the manifest, so it carries no block.
+vendored = true
+scope = "entry"
+verdict = ["sha256"]
+comparison = ["digest"]
+
+["vectors-aci"]
+suite = "aci"
+scope = "expected"
+verdict = ["codes"]
+comparison = ["single-case"]
+
+["vectors-acs-core"]
+suite = "acs-core-negative-conformance"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-acs-decision-record"]
+suite = "control-decision-conformance"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-actor-marker-survival"]
+suite = "actor-marker-survival/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-admission"]
+suite = "adversarial-execution-evidence-admission"
+scope = "expected"
+verdict = ["admitted"]
+comparison = ["single-case"]
+
+["vectors-agent-audit-record"]
+suite = "agent-audit-record-conformance"
+scope = "expected"
+verdict = ["verdict"]
+also = ["codes"]
+comparison = ["single-case"]
+
+["vectors-agent-card-receipt"]
+suite = "agent-card-receipt/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-agent-change-admission"]
+suite = "agent-change-admission/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-agent-decision"]
+suite = "agent-decision-conformance"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-agent-identity-statement"]
+suite = "agent-identity-statement/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-agent-payment-mandate"]
+suite = "agent-payment-mandate/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-agent-registration-classification"]
+suite = "synthetic-agent-registration-classification/v1"
+scope = "expected"
+verdict = ["registration_credit", "reason"]
+comparison = ["single-case"]
+
+["vectors-agent-request-proof"]
+suite = "agent-request-proof/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-agentic-process-evidence"]
+suite = "agentic-process-evidence/v0.1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-aggregate-accounting"]
+suite = "aggregate-accounting/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-ai-agent-action"]
+suite = "ai-agent-action-conformance"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-ai-generation"]
+suite = "ai-generation-v01-conformance"
+scope = "expected"
+verdict = ["verdict"]
+also = ["canonicalSha256"]
+comparison = ["single-case", "digest"]
+
+["vectors-anchor-stream"]
+suite = "anchor-stream-conformance"
+scope = "expected"
+verdict = ["outcome", "exit", "stopReason"]
+comparison = ["single-case"]
+
+["vectors-anchored-chain"]
+suite = "anchored-record-chain/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-approval-binding"]
+suite = "approval-binding/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-artifact-binding"]
+suite = "artifact-binding-conformance"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-assertion-grade"]
+suite = "assertion-grade/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-authority-at-dispatch"]
+suite = "authority-at-dispatch/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-authority-epoch-fence"]
+suite = "authority-epoch-fence/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-ave-id-resolution"]
+suite = "ave-id-resolution/v1"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-badge-vc-verify"]
+suite = "badge-vc-verify/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-budget-lineage"]
+suite = "budget-lineage/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-capability-requirement"]
+suite = "capability-requirement/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-card-mandate"]
+suite = "card-mandate/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-catalog-trust-manifest"]
+suite = "catalog-trust-manifest/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-cbor-receipt-chain"]
+suite = "cbor-receipt-chain/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-chunked-export"]
+suite = "chunked-export/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-completion-confirmation"]
+suite = "completion-confirmation/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-connector-scope"]
+suite = "connector-scope-record/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-containment-journal"]
+suite = "containment-journal/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-converted-argument-binding"]
+suite = "converted-argument-binding/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-credential-reachability"]
+suite = "credential-reachability/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-credential-release"]
+suite = "credential-release/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-decision-client-failure-modes"]
+suite = "decision-client-failure-modes/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-decision-record"]
+suite = "decision-record/v1"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-delegation-chain"]
+suite = "delegation-chain/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-delegation-lifecycle"]
+suite = "delegation-lifecycle/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-delegator-right"]
+suite = "delegator-right/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-dependency-selection"]
+suite = "artifact-binding-conformance"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-dispatch-fence"]
+suite = "dispatch-fence/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-dns-aid-rrset-v01"]
+suite = "dns-aid-rrset/v1"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-dns-aid-sig-v01"]
+suite = "dns-aid-sig-binding/v1"
+scope = "expected"
+verdict = ["decision"]
+comparison = ["single-case"]
+
+["vectors-done-contract"]
+suite = "done-contract/v2"
+scope = "expected"
+verdict = ["contract.verdict"]
+comparison = ["single-case"]
+
+["vectors-done-probes"]
+suite = "done-probes/v1"
+scope = "expected"
+verdict = ["accepted", "checks"]
+comparison = ["multi-observation"]
+
+["vectors-done-receipt"]
+suite = "done-receipt/v2"
+scope = "expected"
+verdict = ["checks"]
+comparison = ["multi-observation"]
+
+["vectors-empty-interval-statement"]
+suite = "empty-interval-statement/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-evidence-state"]
+suite = "evidence-state/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-execution-billing-finality"]
+suite = "execution-billing-finality/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-grade-floor"]
+suite = "evidence-grade-floor/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-grader-isolation"]
+suite = "grader-isolation/v2"
+scope = "expected"
+verdict = ["accepted", "checks"]
+comparison = ["multi-observation"]
+
+["vectors-htx-cases"]
+suite = "htx-cases/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-identity-binding"]
+suite = "agent-did-identity-binding/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-ietf-agent-record-drafts"]
+suite = "ietf-agent-record-drafts-conformance"
+scope = "expected"
+verdict = ["verdict"]
+also = ["codes"]
+comparison = ["single-case"]
+
+["vectors-incident-evidence-cell"]
+suite = "incident-evidence-cell/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-key-directory-observation"]
+suite = "web-bot-auth-key-directory-observation/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-key-revocation-list"]
+suite = "key-revocation-list/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-lifecycle-binding"]
+suite = "lifecycle-binding/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-mcp-authz"]
+suite = "mcp-authz-observation/v1"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-mcp-owasp"]
+suite = "owasp-mcp-verification-draft"
+scope = "entry"
+verdict = ["kind"]
+comparison = ["single-case"]
+
+["vectors-mcp-record-contract"]
+suite = "cross-run-record-contract"
+scope = "expected"
+verdict = ["recheckable", "figureMeansWhatItSays", "independence"]
+comparison = ["single-case"]
+
+["vectors-mcp-response-phase"]
+suite = "mcp-response-phase-interception"
+scope = "expected"
+verdict = ["callerReceives", "policyInvoked"]
+comparison = ["single-case"]
+
+["vectors-monitor-coverage"]
+suite = "monitor-coverage/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-oasf-record"]
+suite = "oasf-record/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-observed-effect"]
+suite = "observed-effect-conformance"
+scope = "expected"
+verdict = ["verdict"]
+also = ["codes"]
+comparison = ["single-case"]
+
+["vectors-ocsf-decision"]
+suite = "ocsf-decision/v1"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-open-weight-art53"]
+suite = "open-weight-art53/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-physical-completion"]
+suite = "physical-completion/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-principal-action"]
+suite = "principal-action/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-principal-binding"]
+suite = "agent-principal-binding/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-print-witness"]
+suite = "print-witness/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-propagation-step"]
+suite = "propagation-step/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-receipt-chain-end"]
+suite = "receipt-chain-end/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-receipt-signature"]
+suite = "receipt-signature-conformance"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-recorded"]
+suite = "recorded-set-conformance/v1"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-refund-connected"]
+suite = "refund-connected/v1"
+scope = "expected"
+verdict = ["steps", "run_checks"]
+comparison = ["multi-observation"]
+
+["vectors-refusal-reason-priority"]
+suite = "refusal-reason-priority/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-responsibility-escalation"]
+suite = "responsibility-escalation/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-restart-records"]
+suite = "restart-records/v1"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-revocation-fence"]
+suite = "revocation-fence/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-revocation-list"]
+suite = "revocation-list/v1"
+scope = "expected"
+verdict = ["decision"]
+comparison = ["multi-observation"]
+
+["vectors-rsa-digestinfo"]
+suite = "rsa-digestinfo/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-rttp-route-shard"]
+suite = "rttp-route-shard/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-scitt-cose"]
+suite = "scitt-cose-carriage-conformance"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case", "set"]
+also = ["readings"]
+
+["vectors-self-reported-record"]
+suite = "self-reported-record-conformance"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-signature-coverage"]
+suite = "signature-coverage/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-source-coverage"]
+suite = "source-text-coverage/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-spoofed-tool-output"]
+suite = "spoofed-tool-output/v2"
+scope = "expected"
+verdict = ["checks"]
+comparison = ["multi-observation"]
+
+["vectors-status-receipt-binding"]
+suite = "status-receipt-binding/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-telemetry-evidence"]
+suite = "telemetry-evidence/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-test-tampering"]
+suite = "test-tampering/v2"
+scope = "expected"
+verdict = ["checks"]
+comparison = ["multi-observation"]
+
+["vectors-trace-anchor"]
+suite = "trace-registry-anchor/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-uncertain-effect"]
+suite = "uncertain-effect/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-w3c-intake"]
+suite = "w3c-intake-v2-conformance"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-w3c-report"]
+suite = "w3c-report-v01-conformance"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case"]
+
+["vectors-x402-evidence-join"]
+suite = "x402-evidence-join/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-x402-identity-wg-use-cases"]
+suite = "x402-identity-wg-use-cases/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-x402-payment-binding"]
+suite = "x402-payment-binding/v1"
+scope = "expected"
+verdict = ["authorization.state", "settlement.state"]
+comparison = ["multi-observation"]
+
+["vectors"]
+suite = "adversarial-execution-evidence-conformance"
+scope = "expected"
+verdict = ["verdict"]
+comparison = ["single-case", "set"]

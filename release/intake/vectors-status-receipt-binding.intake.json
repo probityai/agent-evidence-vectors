@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-status-receipt-binding/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "79bc52e0bd9254e23b169c43f6712e2ec76cc8649635779288835544ddf819d2"
+      "sha256": "82f8b561867ff53b747d6fd6ff45e13cfbe10ced116450e01603e3b8b887c6dc"
     },
     {
       "consumed": "no-observed-effect",
@@ -314,7 +314,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "a449a813ad8cbf9c5d936e5b4a093bc4f4f4c480e57d7b3afa23f0e27062be89"
+      "sha256": "dfc41bf8869163f827a9687b6702f977efd1830368c9893efd5a18bfcdd83d08"
     },
     "runtime": {
       "name": "go",
@@ -671,7 +671,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "2602222899f136b73c8b5b76e9eabc30ee2cd0721c3117febc53d15bf42d5bae"
+    "sha256": "ec37f51105bc83151bf78696b5921ded017228e97fe76337462184791efe7dd4"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -707,7 +707,7 @@
       "credential-revoked"
     ],
     "path": "corpora/vectors-status-receipt-binding/MANIFEST.json",
-    "sha256": "de077014076bdf3eb4b63b9a906ef3546ff2ee257969e8c3ec7e4466099f9b72"
+    "sha256": "c240443b35ed244967a6c14a493863d5757362195d133754b89a1d6238150df1"
   },
   "members": [
     {

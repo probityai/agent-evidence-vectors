@@ -696,7 +696,7 @@ dev = ["cryptography>=43", "pycose>=1.1,<2", "cbor2>=5.6,<6", "markdown>=3.9",
 # scripts/code-contract-gate.py imports the reference rail to drive its own
 # evaluator, so the rail's directory has to be importable when that gate is
 # checked on its own rather than alongside packaging/.
-mypy_path = "packaging:tools/artifact-binding:vectors"
+mypy_path = "packaging:tools/artifact-binding:vectors:corpora"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
@@ -737,8 +737,10 @@ include = ["corpora", "crates/jcs-admit", "docs/paper", "docs/proposals", "docs/
 # definitions of "the same corpus" inside one repository is the drift this gate
 # exists to catch. The gate inserts that directory on sys.path at runtime, and
 # a checker that cannot see the same path reports a configuration error for an
-# import that resolves fine when it runs.
-extraPaths = ["packaging", "vectors", "tools/artifact-binding",
+# import that resolves fine when it runs. `corpora` joins them for the same
+# reason: every corpus generator imports corpora/comparison_declarations.py,
+# which it puts on sys.path itself.
+extraPaths = ["packaging", "vectors", "corpora", "tools/artifact-binding",
               "corpora/vectors-artifact-binding", "corpora/vectors-observed-effect",
               "interop/a2a-s3-retain-2026-10-01", "crates/jcs-admit/python/pysrc"]
 

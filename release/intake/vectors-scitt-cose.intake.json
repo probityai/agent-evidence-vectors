@@ -135,7 +135,7 @@
       },
       "path": "corpora/vectors-scitt-cose/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "2bdafa60c0fa1d8f6fd6ad940ec0b48eb4d99c7c961291824ab6360d70c1a083"
+      "sha256": "7ef0e46290d3cb7950185b6414add81497dc02ad761d0c4527d9e2115a06e27f"
     },
     {
       "consumed": "no-observed-effect",
@@ -213,7 +213,7 @@
       {
         "path": "pyproject.toml",
         "serialization": "bytes",
-        "sha256": "076d9d5f8eeaddef35606ec66fb5fa5f50a890e87014deb2e62fa7c52c0bfdde"
+        "sha256": "b049b44e8e5445e8c89bad7e90b742faac6bfa78b8325c486aa58951efee0408"
       },
       {
         "path": "uv.lock",
@@ -468,7 +468,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "da462965de2f0c0bb40aa413a231b4bf5a5be437dad67f2ba46e85e9291f1159"
+    "sha256": "ef1419f1c1ec2a0a9a1e3fba74e0c6a3fd51d8de2c2d8cd78febc62fc38ea428"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -508,7 +508,7 @@
       "vf5d98f6f693fa412"
     ],
     "path": "corpora/vectors-scitt-cose/MANIFEST.json",
-    "sha256": "91f04087d274640ff820e091af861dd4c75ae7ad61c57ed0ac627b1c7ba8244a"
+    "sha256": "6fcabec55d384900ad4534c5f0d1d9d350620229ee7c84e9d9a392ec0f0d4f0e"
   },
   "members": [
     {

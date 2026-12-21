@@ -200,7 +200,7 @@
       },
       "path": "corpora/vectors-agent-registration-classification/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "b5f5831c7bbd6e847d9f213884d68de32ea2eb31ca34d1f37ecb8b33c1ac63f3"
+      "sha256": "8d88e4fdadbe2fa2c8c0a110ef20466a94f732e60ed705d99c6eb220e84bed47"
     }
   ],
   "boundary": {
@@ -232,7 +232,7 @@
       {
         "path": "pyproject.toml",
         "serialization": "bytes",
-        "sha256": "076d9d5f8eeaddef35606ec66fb5fa5f50a890e87014deb2e62fa7c52c0bfdde"
+        "sha256": "b049b44e8e5445e8c89bad7e90b742faac6bfa78b8325c486aa58951efee0408"
       },
       {
         "path": "uv.lock",
@@ -455,7 +455,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "d89cbe6df41bb50174e71519925ce7f33f42af6fdb4e6ddbcb25d230d7edbc9d"
+    "sha256": "04a73560d9ee1ea5589830177e637c61362f1c63032a1c9aab45139bef66111d"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -491,7 +491,7 @@
       "duplicate-consent-scope"
     ],
     "path": "corpora/vectors-agent-registration-classification/MANIFEST.json",
-    "sha256": "9f6d2f5d145c395c1d9b3a5b9000efdf30c89bbf0e26fcda717a13951c98cf91"
+    "sha256": "8bd12ecb535cf04055c775aaec0b9b58718d6c6da7856678ebdff08778eac86e"
   },
   "members": [
     {

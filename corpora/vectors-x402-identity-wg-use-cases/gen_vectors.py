@@ -780,6 +780,12 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
     }
     words = [entry["expected"]["decision"] for entry in entries]
     manifest["counts"] = {word: words.count(word) for word in sorted(set(words))}
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     (root / "INDEX.md").write_text(index(manifest), encoding="ascii")
     (root / perturbations.TABLE).parent.mkdir(parents=True, exist_ok=True)
