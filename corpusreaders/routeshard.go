@@ -70,6 +70,29 @@ type rshDerivation struct {
 	RouteShard string `json:"routeShard"`
 }
 
+// UnmarshalJSON reads a derivation by its exact member names. encoding/json
+// matches a struct field whatever the case of the key, so "Refused": true would
+// read as the refused state the Python reader never sees. A derivation is refused
+// only when its refused member is the JSON value true; any other value or
+// spelling is a derivation that took effect and every check reads it as one.
+func (d *rshDerivation) UnmarshalJSON(body []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(body, &members); err != nil {
+		return err
+	}
+	for name, into := range map[string]*string{
+		"input": &d.Input, "path": &d.Path, "presented": &d.Presented, "routeShard": &d.RouteShard,
+	} {
+		if raw, ok := members[name]; ok {
+			if err := json.Unmarshal(raw, into); err != nil {
+				return fmt.Errorf("derivation member %s: %w", name, err)
+			}
+		}
+	}
+	d.Refused = string(members["refused"]) == "true"
+	return nil
+}
+
 type rshRecord struct {
 	ContractID  json.RawMessage `json:"contractId"`
 	Derivations []rshDerivation `json:"derivations"`
