@@ -54,6 +54,7 @@ CASE_READERS = (
     "evidencestate",
     "gradefloor",
     "identitybinding",
+    "modelpreservation",
     "monitorcoverage",
     "openweight",
     "paymentmandate",
