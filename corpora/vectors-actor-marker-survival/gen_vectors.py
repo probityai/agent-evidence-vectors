@@ -54,7 +54,10 @@ from agent_evidence_vectors import actormarker as reader  # noqa: E402
 
 SUITE = reader.SUITE
 U = "user:alice@example.com"
-T0 = 1795359600  # 2026-11-21T15:00:00Z
+# Derived from the calendar instant rather than typed as an epoch: the typed
+# 1795359600 this replaced carried the comment 2026-11-21T15:00:00Z and is
+# 2026-11-22T15:00:00Z, which every member file already says.
+T0 = int(reader.datetime(2026, 11, 22, 15, 0, 0, tzinfo=reader.UTC).timestamp())
 EXP = T0 + 3600
 RESOURCE = "api.example"
 WRITERS = {

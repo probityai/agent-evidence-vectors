@@ -437,6 +437,13 @@ jobs:
       - name: Shared-source lock is current
         if: ${{ env.DERIVED_STALE_OK != '1' }}
         run: python lock_sources.py --check
+      # In a merge group or on a push to main the committed lock may trail a
+      # shared source (DERIVED_STALE_OK), and run_agentavow.py refuses a stale
+      # lock. Rewrite the file digests here, as derived-refresh.yml will after
+      # the merge; the fixture and license entries are left as committed.
+      - name: Shared-source lock follows the merged sources
+        if: ${{ env.DERIVED_STALE_OK == '1' }}
+        run: python lock_sources.py
       - name: Exercise signed-map and mutation controls
         env:
           PYTHONPATH: .
@@ -1966,6 +1973,13 @@ jobs:
       # a broken corpus.
       - name: the SCITT/COSE corpus behaves as its manifest claims
         run: uv run python corpora/vectors-scitt-cose/check_vectors.py
+      # The checker's own tests: the v0.40.0 bytes of the member issue 821
+      # reported (an exp 23 hours after its own verificationTime, declared
+      # statement-expired) are refused, and each time claim is moved across its
+      # member's clock to show the checker follows the member and not a clock
+      # of its own.
+      - name: the SCITT/COSE checker judges every time claim against its member's clock
+        run: uv run --extra dev pytest corpora/vectors-scitt-cose/tests -q
       # The artifact-binding corpus keeps a Python checker after the other five
       # were deleted, and the reason is one check the Go reader cannot make. A
       # member already expected to fail absorbs a second fault of the same class
