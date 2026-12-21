@@ -255,12 +255,14 @@ description = "The deliberately non-canonical issuerKey of the revocation-list v
 # Case rl16 (and the aee reader's copy of the suite) hands the reader an issuer key whose
 # last base64 character carries non-zero pad bits, so the reader must refuse it. A
 # non-canonical value never passes the 32-byte entry above, so it is pinned here: AND,
-# only these two files, and only this one exact value. Any other value there still fires.
+# only these files (the corpus case, and the aee reader's copy of the suite in its
+# unversioned, v1 and v2 forms), and only this one exact value. Any other value there
+# still fires.
 targetRules = ["generic-api-key"]
 condition = "AND"
 paths = [
   '''^(corpora/)?vectors-revocation-list/cases/rl16-issuer-key-noncanonical-base64/list-01\.json$''',
-  '''^aee/testdata/revocation-list\.json$''',
+  '''^aee/testdata/revocation-list(-v[12])?\.json$''',
 ]
 regexTarget = "match"
 regexes = ['''^issuerKey"\s*:\s*"31J9Yt30rIbYE7BUMeLJwD\+WxLxznqGNkbouuyOQwwl="?$''']
