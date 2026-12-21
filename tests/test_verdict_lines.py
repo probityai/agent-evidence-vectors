@@ -10,6 +10,7 @@ is then broken on purpose and the validator must notice.
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -204,8 +205,12 @@ def _schema_valid(line: dict) -> bool:
 
 
 def test_v2_validator_and_jsonschema_agree_on_every_sample_and_mutant() -> None:
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import schema_counts
+    spec = importlib.util.spec_from_file_location(
+        "schema_counts", ROOT / "scripts" / "schema_counts.py"
+    )
+    assert spec is not None and spec.loader is not None
+    schema_counts = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(schema_counts)
 
     checked = 0
     for version in ("v1", "v2"):
