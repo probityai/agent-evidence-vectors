@@ -1024,7 +1024,8 @@ def case_a_rows_report_is_counted_by_its_rows(work: Path) -> None:
     got = summarize(work, report, "0", CORPUS_DIR=str(AUDIT))
     assert got["result"] == "pass" and got["missing-cases"] == "0", got
     assert got["vectors-found"] == str(MEMBERS) and got["executed"] == str(MEMBERS), got
-    row = f"| {MEMBERS} | {MEMBERS} | 0 | {MEMBERS} |"
+    # The audit report counts no unchecked vectors, so that column is shown as absent.
+    row = f"| {MEMBERS} | {MEMBERS} | 0 | n/a | {MEMBERS} |"
     assert row in (work / "summary.md").read_text(), "the pass column"
     # The bypass: a replay that scored one member fewer, with its totals
     # edited to agree, still names the member it dropped and fails.

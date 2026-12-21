@@ -115,7 +115,7 @@
       },
       "path": "corpora/vectors-delegation-lifecycle/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "9c14ac4610efec76fdb580d441a72c3fd29213b46c2132831100a4d94e3944ce"
+      "sha256": "57505093acc02c1da2ef5d466401899362ba755464f76df8d400dae166f71370"
     },
     {
       "consumed": "no-observed-effect",
@@ -405,7 +405,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "3d0a61d581b8028bdb41cf7d7000915b3f92cad06dde8f4c30d9cb365032612d"
+      "sha256": "8ada4c678052a67429eff2ba965907f8fd0f7928501925fe7eabf097c049cc42"
     },
     "runtime": {
       "name": "go",
@@ -1056,7 +1056,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "fa80442c8b96d3de99db59fd81767582bd33314e8204775a7b8c13556a1ecd23"
+    "sha256": "8614bd9b2f5783e481c6780889ad0235e022cd39958ade114170c51f63a01b2f"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -1129,7 +1129,7 @@
       "reassign-new-holder-at-retirement-instant"
     ],
     "path": "corpora/vectors-delegation-lifecycle/MANIFEST.json",
-    "sha256": "fc4235016e61afe6a4ef34a257158bfb25065fa5f4f75af44c2453b36a9cc130"
+    "sha256": "ee116958d7fefb6bd27ecd3b10487a70f83bd5452544fdce5a54b1fe643f817c"
   },
   "members": [
     {

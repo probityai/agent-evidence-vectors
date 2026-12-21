@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-incident-evidence-cell/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "67c285c9f2849576fd1af1e12918d788fbae66ec41c7427452b840d940248296"
+      "sha256": "f3571b68243aa2ec632692f967c811038d356a1b866a4a29b08934eae754ae81"
     },
     {
       "consumed": "no-observed-effect",
@@ -312,7 +312,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "3d0a61d581b8028bdb41cf7d7000915b3f92cad06dde8f4c30d9cb365032612d"
+      "sha256": "8ada4c678052a67429eff2ba965907f8fd0f7928501925fe7eabf097c049cc42"
     },
     "runtime": {
       "name": "go",
@@ -723,7 +723,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "fa7f9ec6cd6b1593d0cdec541ae7b9929cc049e0aba82b141e35baf5932a7031"
+    "sha256": "7e35f2593a90fdfc6538f4d97ed03696b2a8de1e2a9db62668f56536751a1ab7"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -766,7 +766,7 @@
       "reject-disclaimer-absent"
     ],
     "path": "corpora/vectors-incident-evidence-cell/MANIFEST.json",
-    "sha256": "73866d247798b6fdc198f92a985c5ce9dbd18fd36d4deff8b8754d4668795acf"
+    "sha256": "428f6a7e5798de10a1b70024f0d83954d01d40002b91c868ccdf1fb51d452e98"
   },
   "members": [
     {

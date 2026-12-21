@@ -605,6 +605,12 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         states = [entry["expected"][verdict]["state"] for entry in entries]
         counts[verdict] = {state: states.count(state) for state in sorted(set(states))}
     manifest["counts"] = counts
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     (root / "INDEX.md").write_bytes(_index(entries, digest))
     (root / "profile.json").write_bytes(_json(PROFILE))
