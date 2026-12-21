@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -48,7 +48,7 @@
       "sha256": "fba7dd75a78c35dc1482dcf1eb3e7864283c0b3261223da5613558d8dbbf59f4"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -71,7 +71,7 @@
       "sha256": "30a9164933451ea81c7cc80b3376b9b4dc6485392c54d8023e987b7ccec90cbc"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -94,7 +94,7 @@
       "sha256": "c1554c5b261c7b53ea104df40a72cd26f82d160e90b0e205afe2ba5eee86cae3"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -117,7 +117,7 @@
       "sha256": "8c0daa46511b2e2d7fda28a3de503df2e16b9b3c122150a62226bb479a1cf73d"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -140,7 +140,7 @@
       "sha256": "29d8987eef071e603f667400cc6333420610946f9987e447917014908b499be0"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -163,7 +163,7 @@
       "sha256": "d5acde4dae623b7ccc5eee763a7fe87cdc9afa760743abc5452db4f4d74970a7"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -277,6 +277,7 @@
         "corpusreaders/aveidresolution.go",
         "corpusreaders/badgevc.go",
         "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
         "corpusreaders/canonical_base64.go",
         "corpusreaders/capabilityrequirement.go",
         "corpusreaders/cardmandate.go",
@@ -353,6 +354,7 @@
         "corpusreaders/restartrecords.go",
         "corpusreaders/revocationfence.go",
         "corpusreaders/revocationlist.go",
+        "corpusreaders/routeshard.go",
         "corpusreaders/rsadigestinfo.go",
         "corpusreaders/rulecorpus.go",
         "corpusreaders/runmetrics.go",
@@ -370,6 +372,7 @@
         "corpusreaders/w3cjcs.go",
         "corpusreaders/w3creport.go",
         "corpusreaders/x402binding.go",
+        "corpusreaders/x402identityusecases.go",
         "corpusreaders/x402join.go",
         "internal/identifiers/identifiers.go",
         "observedeffect/ijson.go",
@@ -378,7 +381,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "7e3c5d727fdbe3adffa3bde40c22c9fd610c71094fef4e4e8b89ee3c3de72225"
+      "sha256": "f4e9f2fe4784465482c44131e428a57e950487ef90324401e4ece26b70922be9"
     },
     "runtime": {
       "name": "go",
@@ -433,6 +436,7 @@
       "corpusreaders/aveidresolution.go",
       "corpusreaders/badgevc.go",
       "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
       "corpusreaders/canonical_base64.go",
       "corpusreaders/capabilityrequirement.go",
       "corpusreaders/cardmandate.go",
@@ -509,6 +513,7 @@
       "corpusreaders/restartrecords.go",
       "corpusreaders/revocationfence.go",
       "corpusreaders/revocationlist.go",
+      "corpusreaders/routeshard.go",
       "corpusreaders/rsadigestinfo.go",
       "corpusreaders/rulecorpus.go",
       "corpusreaders/runmetrics.go",
@@ -526,6 +531,7 @@
       "corpusreaders/w3cjcs.go",
       "corpusreaders/w3creport.go",
       "corpusreaders/x402binding.go",
+      "corpusreaders/x402identityusecases.go",
       "corpusreaders/x402join.go",
       "internal/identifiers/identifiers.go",
       "observedeffect/ijson.go",

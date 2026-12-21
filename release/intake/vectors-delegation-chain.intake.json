@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -68,7 +68,7 @@
       "sha256": "b612110899b2664a739841966cd8724010645f23bc1900d5d51de3622ea39966"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -91,7 +91,7 @@
       "sha256": "dab9f86a16866b72fd19386ab7cd4760071612a8424a25cc8afbbf4fc96bb03e"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -114,7 +114,7 @@
       "sha256": "68730e4419bdcc188c817025c39f6c3e5d8cece9faf08f743906f2d5b876ba2e"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -166,12 +166,12 @@
       {
         "path": "pyproject.toml",
         "serialization": "bytes",
-        "sha256": "5a11c4e60d72dd99582624cc2d165de5172016254e7e38eb80bf310d0fcc6e59"
+        "sha256": "50c92aedef70d22dfc8e5667906e9d7234f0acbca2b5ee2f9c9d9ccbf4a3e399"
       },
       {
         "path": "uv.lock",
         "serialization": "bytes",
-        "sha256": "24ab6eb0960abc1894858a47e55a0b78fd8b328ba8c01e8802bc294952cdad4d"
+        "sha256": "f7f185f83994dccb952005f70131c6ab6cc212397e5fba424d071ba42d99c1c9"
       }
     ],
     "helpers": [],

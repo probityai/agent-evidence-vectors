@@ -57,7 +57,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import strictb64, strictjson
+from . import boundedrun, strictb64, strictjson
 
 SUITE = "assertion-grade/v1"
 ACCEPTED, REJECTED = "accepted", "rejected"
@@ -1069,7 +1069,7 @@ def _validated_entries(root: Path) -> tuple[list[Doc], str | None]:
 
 def _external_answer(command: list[str], case_path: Path) -> tuple[bool, Doc | str]:
     try:
-        result = subprocess.run([*command, str(case_path), "--json"], capture_output=True,
+        result = boundedrun.run([*command, str(case_path), "--json"], capture_output=True,
                                 text=True, timeout=90, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return False, f"verifier did not run: {exc}"

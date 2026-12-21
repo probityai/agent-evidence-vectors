@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -48,7 +48,7 @@
       "sha256": "c007538d0874deca45684ba2a0831a25693949eacd6790600649dce0257527e4"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -71,7 +71,7 @@
       "sha256": "48eea517dfba24d38e3a41067a56f523044414941718e3379d264b185cd729e6"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -94,7 +94,7 @@
       "sha256": "eacb4e5e14c4d4690fd5cf05f5d72fe7094dc1f38db84a2c268e3aa2de6a1bbf"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -157,7 +157,7 @@
       "sha256": "9f10efcdc075473f93f1cfd6f0fc3e295d892a0e609d9e6cbca7170afb5e79ed"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -180,7 +180,7 @@
       "sha256": "a9a56dba0296b8086309a93683b7723b786b4e3a68178ce5d94340d19befd470"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -232,12 +232,12 @@
       {
         "path": "pyproject.toml",
         "serialization": "bytes",
-        "sha256": "5a11c4e60d72dd99582624cc2d165de5172016254e7e38eb80bf310d0fcc6e59"
+        "sha256": "50c92aedef70d22dfc8e5667906e9d7234f0acbca2b5ee2f9c9d9ccbf4a3e399"
       },
       {
         "path": "uv.lock",
         "serialization": "bytes",
-        "sha256": "24ab6eb0960abc1894858a47e55a0b78fd8b328ba8c01e8802bc294952cdad4d"
+        "sha256": "f7f185f83994dccb952005f70131c6ab6cc212397e5fba424d071ba42d99c1c9"
       }
     ],
     "helpers": [],

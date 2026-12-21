@@ -159,6 +159,9 @@ class Layout(unittest.TestCase):
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(REPO / rel, root / rel)
             lock = root / LOCK_DIR / "lock_sources.py"
+            # Start from a current lock, not the committed one: a merge group and a
+            # push to main may carry it stale (DERIVED_STALE_OK in ci.yml).
+            subprocess.run([sys.executable, str(lock)], check=True, capture_output=True)
             ran = subprocess.run([sys.executable, str(lock), "--check"], capture_output=True)
             self.assertEqual(ran.returncode, 0, ran.stdout)
             with (root / "packaging/run_vectors.py").open("a", encoding="utf-8") as handle:
