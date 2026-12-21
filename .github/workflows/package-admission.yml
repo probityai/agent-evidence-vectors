@@ -104,7 +104,7 @@ jobs:
       # sibling repositories run, and it reads the same sidecar, so one rule
       # file now governs both surfaces here as it does there.
       - name: no tracked file carries a word the rule file forbids
-        run: python3 scripts/forbidden-word-scan.py
+        run: python3 ../../scripts/forbidden-word-scan.py
       - name: the README stays one screen and every link in it resolves
         run: |
           python3 scripts/readme-lint.py README.md
@@ -398,7 +398,7 @@ jobs:
       # working, so the shapes it must still refuse are asserted here and
       # outnumber the ones it allows.
       - name: the owner permit allows a repository path and nothing else
-        run: python3 scripts/pre-push-identity-scan-test.py
+        run: python3 ../../scripts/pre-push-identity-scan-test.py
       - name: every commit in the push range is free of private paths, dossier names and product names
         env:
           PUSH_BEFORE: ${{ github.event.before }}
@@ -422,17 +422,17 @@ jobs:
           # does not fail -- it passes, having read nothing. The resolver never
           # returns an empty range, and falls back to a bound that is a bound
           # and not a pass.
-          if ! python3 scripts/push-scan-range.py --selftest; then
+          if ! python3 ../../scripts/push-scan-range.py --selftest; then
             echo "::error::The push-range resolver failed its own selftest; nothing was verified."
             exit 1
           fi
-          mapfile -t scan_args < <(python3 scripts/push-scan-range.py --why)
+          mapfile -t scan_args < <(python3 ../../scripts/push-scan-range.py --why)
           if [ "${#scan_args[@]}" -eq 0 ]; then
             echo "::error::The push range could not be resolved; nothing was verified."
             exit 1
           fi
           echo "scanning with: ${scan_args[*]}"
-          python3 scripts/pre-push-identity-scan.py "${scan_args[@]}"
+          python3 ../../scripts/pre-push-identity-scan.py "${scan_args[@]}"
           status=$?
           if [ "$status" -eq 1 ]; then
             echo "::error::A commit in this range carries a private path, a dossier name or a product name. The tip may be clean; the history is not. Rewrite the commits."
