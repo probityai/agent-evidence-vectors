@@ -69,7 +69,7 @@
       },
       "path": "corpora/vectors-gateway-revocation-replay/README.md",
       "serialization": "bytes",
-      "sha256": "35c2849994e6b0583225f90089952972569b823c34accb045b8edbe9ff279944"
+      "sha256": "08150933d46843f1a34663d19a4b3648f56692d65f41fbf5fe1ac6ab88396ba6"
     },
     {
       "consumed": "consumed",
@@ -90,6 +90,29 @@
       "path": "corpora/vectors-gateway-revocation-replay/check_vectors.py",
       "serialization": "bytes",
       "sha256": "83e25c09827d8da8ef473209073e125213d21ef9666b74753bddf7255380e834"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "8527963dd5f30ab7eaf36c7f77dcce5c118f69d850cf4b8b86df53ccaf0b69d2"
+        },
+        "swapped-in": "2425da2ae8797a1ea5c05c40b67df860920761097f76bed8bbe2b5c41450bb28",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-gateway-revocation-replay/digest.py",
+      "serialization": "bytes",
+      "sha256": "dab9f86a16866b72fd19386ab7cd4760071612a8424a25cc8afbbf4fc96bb03e"
     },
     {
       "consumed": "no-observed-effect",
@@ -1163,7 +1186,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "2d01bf6e2f8bb29f5d9ec0f50f24930ea989b6d2e5347057f57030f4d10a5635"
+    "sha256": "feaea5e1f10dde36b80ca3d55e50d3060a7a557f3687375d39f48c4a52a45712"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
