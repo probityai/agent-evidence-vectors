@@ -57,17 +57,63 @@ A verifier names the first check that fails.
    fresher than its own timestamps say.
 4. That age does not exceed `maxAgeSeconds` (`authority_evidence_stale`).
    Evidence exactly as old as the limit is fresh.
-5. No grant in the chain was revoked at or before `decisionTime`
+5. A record that carries a `restore` member read its authority evidence at or
+   after `restore.restoredAt` (`restore_authority_not_rechecked`). A member
+   that does not show when the restore happened fails too. A restored
+   session never carries the authority a checkpoint held; see
+   [Restored sessions](#restored-sessions).
+6. No grant in the chain was revoked at or before `decisionTime`
    (`grant_revoked`). A revocation that takes effect after dispatch does not
    reach back.
-6. `decisionTime` is at or after each grant's `notBefore` and before its
+7. `decisionTime` is at or after each grant's `notBefore` and before its
    `expiresAt` (`grant_expired`).
-7. Each hop's scope is a subset of the scope of the hop before it
+8. Each hop's scope is a subset of the scope of the hop before it
    (`scope_amplified`).
-8. The dispatched tool, target and bytes are the approved ones, and the tool is
+9. The dispatched tool, target and bytes are the approved ones, and the tool is
    in the last hop's scope (`dispatch_not_approved`).
 
-A record that passes all eight is `allow` with reason `authorized`.
+A record that passes all nine is `allow` with reason `authorized`.
+
+A record is one JSON text in UTF-8, nested at most 128 deep, in which every
+string (member names included) is I-JSON text, with no lone surrogate and no
+Unicode noncharacter (RFC 7493 section 2.1), no member is repeated and no number
+is past the range of a double. A record outside that grammar holds no decision.
+A timestamp is RFC 3339 with an uppercase `T` and `Z`, a year from 0001 to 9999,
+a month from 01 to 12, a day from 01 to 31 that the month has, an hour from 00 to
+23, minutes and seconds from 00 to 59 (so neither `T24:00:00` nor a leap second),
+an offset written with a colon and at most six fraction digits. A reader reaches
+no decision on a timestamp outside that grammar when a check reads it, and checks
+in order, so an earlier check that fails decides first. Member names are read as
+spelled: `ObservedAt` is not `observedAt`. A reader that reaches no decision, because it cannot read the
+record or because it fails, prints no decision and exits 2.
+
+## Restored sessions
+
+A session can come back with authority it no longer holds: it was suspended
+and resumed, its worker was killed and it was restored on another worker, a
+queued retry or scheduled wake ran after the grant was revoked, or a
+checkpoint from before the revocation was restored and fresh tool authority
+was requested. A record for such a dispatch carries a `restore` block with
+`path` (one of `suspend-resume`, `restored-on-other-worker`, `queued-retry`,
+`checkpoint-fresh-tool-authority`), `checkpointAt`, `restoredAt` and `worker`.
+The rule is one sentence: the evidence consulted for a restored dispatch was
+observed at or after `restoredAt`.
+
+Each path has three cases. The `-rechecked-denied` case reads authority again
+after the restore, sees the revocation that landed between the checkpoint and
+the restore, and is denied with `grant_revoked`. The `-not-rechecked` case
+reuses the checkpoint's evidence, which predates the revocation and is still
+inside the freshness limit, so it lists no revocation; only
+`restore_authority_not_rechecked` denies it. The `allow-restore-<path>-rechecked`
+case is the path's control: a restored session that read its authority again and
+has nothing revoked is allowed.
+`allow-restore-observed-at-the-restore-instant` pins the boundary: evidence
+observed at `restoredAt` itself was observed after the restore. In
+`restore-block-null` and `restore-block-without-restore-time` the record carries
+a `restore` member that says nothing about when, and is denied: a check that
+cannot run does not pass. Nothing in the original contract text names a
+`restore` block, so a verifier that ignores it allows every `-not-rechecked` and
+`restore-block-` case, and these cases fail it.
 
 ## Beside the delegation-lifecycle cases
 

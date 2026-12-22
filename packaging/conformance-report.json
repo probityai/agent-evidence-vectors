@@ -5,7 +5,7 @@
     "release": null,
     "suiteRevision": 32,
     "corpusDigest": "bf3e5befd71640757ff1b3f0af63507364b823b5e3f9059678f72f64a46e11c1",
-    "manifestSha256": "5f828f57e4e6845a48d802ae6c9a32d3365b092aa7d23969a2daa7438ac7f368"
+    "manifestSha256": "fbb13fb7dbe9ffc5540e3829ac1a90811ae9970edc74a11ec2ddcdf88c7bad75"
   },
   "rail": "reference",
   "railNote": "no external verifier supplied; using the reference rail",
@@ -12427,7 +12427,7 @@
     "versionSource": "checkout",
     "corpus": "adversarial-execution-evidence-conformance",
     "corpusDigest": "bf3e5befd71640757ff1b3f0af63507364b823b5e3f9059678f72f64a46e11c1",
-    "corpusRevision": "34b99c0919ec22b39ef44db7dfbe17f321001a62",
+    "corpusRevision": "cb9385b98223b7ccc9ad5a3c22557fd27a65ee7e",
     "corpusRevisionKind": "git-commit"
   }
 }

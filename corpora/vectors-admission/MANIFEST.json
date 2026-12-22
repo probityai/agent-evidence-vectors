@@ -1,12 +1,19 @@
 {
   "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
     "measured": [
       "policyCodes"
     ],
     "normative": [
       "admitted"
     ],
-    "note": "A rail conforms when its admission answer matches this manifest. The policy codes are the reference verifier's own vocabulary, compared as a set: a rail naming a different code for the same member has produced a reason-parity datum rather than a failure."
+    "note": "A rail conforms when its admission answer matches this manifest. The policy codes are the reference verifier's own vocabulary, compared as a set: a rail naming a different code for the same member has produced a reason-parity datum rather than a failure.",
+    "verdictFields": [
+      "admitted"
+    ]
   },
   "conditions": {
     "adm-c-0": {

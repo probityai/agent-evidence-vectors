@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "multi-observation"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "authorization.state",
+      "settlement.state"
+    ]
+  },
   "corpusDigest": "b4edad54024b94721a69b11a28ff811e450c219b85ef42e41dad726417e71240",
   "counts": {
     "authorization": {

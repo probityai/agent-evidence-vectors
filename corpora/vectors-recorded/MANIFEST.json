@@ -13,6 +13,15 @@
     "anchor-not-after-seen",
     "stated-after-anchor"
   ],
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "verdict"
+    ]
+  },
   "contract": "vectors-recorded/README.md",
   "corpusDigest": "36c011fe2355ec4b136d40a1b9c4540c1ee8e20340ad61322a5c61cd1370d26e",
   "counts": {

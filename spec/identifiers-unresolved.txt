@@ -27,6 +27,7 @@ https://probityai.github.io/agent-evidence-vectors/contract/v0/refusal-reason-pr
 https://probityai.github.io/agent-evidence-vectors/contract/v0/rttp-route-shard
 https://probityai.github.io/agent-evidence-vectors/contract/v0/signature-coverage
 https://probityai.github.io/agent-evidence-vectors/contract/v0/uncertain-effect
+https://probityai.github.io/agent-evidence-vectors/predicate/v1/Gateway-Journal-Record
 https://probityai.github.io/agent-evidence-vectors/predicate/v1/Observed-Effect
 https://probityai.github.io/agent-evidence-vectors/predicate/v1/actor-marker-survivax
 https://probityai.github.io/agent-evidence-vectors/predicate/v1/other

@@ -189,6 +189,7 @@ only-include = [
     "corpora/vectors-empty-interval-statement",
     "corpora/vectors-evidence-state",
     "corpora/vectors-execution-billing-finality",
+    "corpora/vectors-gateway-revocation-replay",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
     "corpora/vectors-htx-cases",
@@ -231,6 +232,7 @@ only-include = [
     "corpora/vectors-status-receipt-binding",
     "corpora/vectors-telemetry-evidence",
     "corpora/vectors-test-tampering",
+    "corpora/vectors-tool-descriptor-digest",
     "corpora/vectors-trace-anchor",
     "corpora/vectors-uncertain-effect",
     "corpora/vectors-w3c-intake",
@@ -298,6 +300,7 @@ exclude = [
     "corpora/vectors-empty-interval-statement/**/*.py",
     "corpora/vectors-evidence-state/**/*.py",
     "corpora/vectors-execution-billing-finality/**/*.py",
+    "corpora/vectors-gateway-revocation-replay/**/*.py",
     "corpora/vectors-grade-floor/**/*.py",
     "corpora/vectors-grader-isolation/**/*.py",
     "corpora/vectors-htx-cases/**/*.py",
@@ -340,6 +343,7 @@ exclude = [
     "corpora/vectors-status-receipt-binding/**/*.py",
     "corpora/vectors-telemetry-evidence/**/*.py",
     "corpora/vectors-test-tampering/**/*.py",
+    "corpora/vectors-tool-descriptor-digest/**/*.py",
     "corpora/vectors-trace-anchor/**/*.py",
     "corpora/vectors-uncertain-effect/**/*.py",
     "corpora/vectors-w3c-intake/**/*.py",
@@ -406,6 +410,7 @@ exclude = [
 "corpora/vectors-empty-interval-statement" = "agent_evidence_vectors/corpora/vectors-empty-interval-statement"
 "corpora/vectors-evidence-state" = "agent_evidence_vectors/corpora/vectors-evidence-state"
 "corpora/vectors-execution-billing-finality" = "agent_evidence_vectors/corpora/vectors-execution-billing-finality"
+"corpora/vectors-gateway-revocation-replay" = "agent_evidence_vectors/corpora/vectors-gateway-revocation-replay"
 "corpora/vectors-grade-floor" = "agent_evidence_vectors/corpora/vectors-grade-floor"
 "corpora/vectors-grader-isolation" = "agent_evidence_vectors/corpora/vectors-grader-isolation"
 "corpora/vectors-htx-cases" = "agent_evidence_vectors/corpora/vectors-htx-cases"
@@ -448,6 +453,7 @@ exclude = [
 "corpora/vectors-status-receipt-binding" = "agent_evidence_vectors/corpora/vectors-status-receipt-binding"
 "corpora/vectors-telemetry-evidence" = "agent_evidence_vectors/corpora/vectors-telemetry-evidence"
 "corpora/vectors-test-tampering" = "agent_evidence_vectors/corpora/vectors-test-tampering"
+"corpora/vectors-tool-descriptor-digest" = "agent_evidence_vectors/corpora/vectors-tool-descriptor-digest"
 "corpora/vectors-trace-anchor" = "agent_evidence_vectors/corpora/vectors-trace-anchor"
 "corpora/vectors-uncertain-effect" = "agent_evidence_vectors/corpora/vectors-uncertain-effect"
 "corpora/vectors-w3c-intake" = "agent_evidence_vectors/corpora/vectors-w3c-intake"
@@ -589,6 +595,7 @@ only-include = [
     "corpora/vectors-empty-interval-statement",
     "corpora/vectors-evidence-state",
     "corpora/vectors-execution-billing-finality",
+    "corpora/vectors-gateway-revocation-replay",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
     "corpora/vectors-htx-cases",
@@ -631,6 +638,7 @@ only-include = [
     "corpora/vectors-status-receipt-binding",
     "corpora/vectors-telemetry-evidence",
     "corpora/vectors-test-tampering",
+    "corpora/vectors-tool-descriptor-digest",
     "corpora/vectors-trace-anchor",
     "corpora/vectors-uncertain-effect",
     "corpora/vectors-w3c-intake",
@@ -692,7 +700,7 @@ dev = ["cryptography>=43", "pycose>=1.1,<2", "cbor2>=5.6,<6", "markdown>=3.9",
 # scripts/code-contract-gate.py imports the reference rail to drive its own
 # evaluator, so the rail's directory has to be importable when that gate is
 # checked on its own rather than alongside packaging/.
-mypy_path = "packaging:tools/artifact-binding:vectors"
+mypy_path = "packaging:tools/artifact-binding:vectors:corpora"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
@@ -733,8 +741,10 @@ include = ["corpora", "crates/jcs-admit", "docs/paper", "docs/proposals", "docs/
 # definitions of "the same corpus" inside one repository is the drift this gate
 # exists to catch. The gate inserts that directory on sys.path at runtime, and
 # a checker that cannot see the same path reports a configuration error for an
-# import that resolves fine when it runs.
-extraPaths = ["packaging", "vectors", "tools/artifact-binding",
+# import that resolves fine when it runs. `corpora` joins them for the same
+# reason: every corpus generator imports corpora/comparison_declarations.py,
+# which it puts on sys.path itself.
+extraPaths = ["packaging", "vectors", "corpora", "tools/artifact-binding",
               "corpora/vectors-artifact-binding", "corpora/vectors-observed-effect",
               "interop/a2a-s3-retain-2026-10-01", "crates/jcs-admit/python/pysrc"]
 

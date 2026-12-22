@@ -1250,6 +1250,12 @@ def main() -> None:
                 "rather than full marks.",
         "vectors": sorted(MANIFEST, key=lambda m: m["id"]),
     }
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     write("MANIFEST.json",
           json.dumps(manifest, indent=2, ensure_ascii=False).encode() + b"\n")
     print(json.dumps(counts), "corpusDigest", corpus)

@@ -255,12 +255,15 @@ description = "The deliberately non-canonical issuerKey of the revocation-list v
 # Case rl16 (and the aee reader's copy of the suite) hands the reader an issuer key whose
 # last base64 character carries non-zero pad bits, so the reader must refuse it. A
 # non-canonical value never passes the 32-byte entry above, so it is pinned here: AND,
-# only these two files, and only this one exact value. Any other value there still fires.
+# only these files (the corpus case, the aee reader's copy of the suite in its
+# unversioned, v1 and v2 forms, and the gateway-revocation-replay tests' shared list),
+# and only this one exact value. Any other value there still fires.
 targetRules = ["generic-api-key"]
 condition = "AND"
 paths = [
   '''^(corpora/)?vectors-revocation-list/cases/rl16-issuer-key-noncanonical-base64/list-01\.json$''',
-  '''^aee/testdata/revocation-list\.json$''',
+  '''^aee/testdata/revocation-list(-v[12])?\.json$''',
+  '''^(corpora/)?vectors-gateway-revocation-replay/tests/revocation-shared\.json$''',
 ]
 regexTarget = "match"
 regexes = ['''^issuerKey"\s*:\s*"31J9Yt30rIbYE7BUMeLJwD\+WxLxznqGNkbouuyOQwwl="?$''']
@@ -391,3 +394,16 @@ condition = "AND"
 paths = ['''(^|/)corpora/vectors-ocsf-decision/source/SAMPLE-OUTPUT-PROVENANCE\.md$''']
 regexTarget = "line"
 regexes = ['''// verify: provenance_key(_rotated)? += QWlJZGVudGl0eS1kZW1vLXByb3ZlbmFuY2Uta2V5LTIwMjYtMTAtMDEt(YQ|Yg)==$''']
+
+[[allowlists]]
+description = "Base64 Ed25519 public keys in the gateway-revocation-replay corpus (issuerKey)"
+# The corpus writer derives every signing seed from a published label, so each issuer
+# key, and each altered copy of one that a case uses as a wrong-key attack, is public by
+# construction. AND: only the gateway-revocation-replay corpus and its tests, and only
+# an issuerKey member holding a 44-character base64 value. Any other member is still
+# reported.
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^(corpora/)?vectors-gateway-revocation-replay/''']
+regexTarget = "match"
+regexes = ['''issuerKey"\s*:\s*"[A-Za-z0-9+/]{43}="''']

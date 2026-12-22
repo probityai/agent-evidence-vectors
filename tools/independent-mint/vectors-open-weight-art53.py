@@ -174,7 +174,15 @@ def mint(out: Path) -> None:
             }
         )
     write_manifest(
-        out, entries, suite="open-weight-art53/v1", verifierContract="verifier case.json --json"
+        out,
+        entries,
+        comparisonSurface={
+            "comparison": ["single-case"],
+            "fieldScope": "expected",
+            "verdictFields": ["decision", "reason"],
+        },
+        suite="open-weight-art53/v1",
+        verifierContract="verifier case.json --json",
     )
 
 

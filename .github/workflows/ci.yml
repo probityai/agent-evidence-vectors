@@ -1024,6 +1024,10 @@ jobs:
       # the merge resolution that replaces hand-editing generated records.
       - name: derived files are marked, checked together and resolved by regeneration
         run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived-test.py
+      # The intake generator reads a Python checker's summary line and takes the counts
+      # from the corpus manifest; this holds that reading to the one exact line.
+      - name: the intake generator reads a Python checker's summary line exactly
+        run: uv run --locked --extra generators python scripts/gen-intake-records-test.py
       # The a2a-jcs-v01 corpus is judged by a Go reader in aee-verify and the
       # Python reader other projects import as agent_evidence_vectors.a2ajcs,
       # each with its own canonicalizer. This holds the two to the same failing
@@ -1258,6 +1262,8 @@ jobs:
         run: uv run python -m pytest -q scripts/test_sitemap_dates.py
       - name: a reworded cited sentence changes its anchor digest and a reflow does not
         run: python3 scripts/test_spec_anchors.py
+      - name: every schema identifier names one document, whichever file carries it
+        run: uv run python -m pytest -q scripts/test_schema_ids_single_content.py
       - name: E2 compatibility tests in the shared development environment
         run: uv run python -m pytest -q interop/aps-priorseal-e2-2026-09-30/test_reproduction.py
       - name: WS4 prior witness candidate cases
@@ -1559,6 +1565,16 @@ jobs:
         run: |
           python3 scripts/suite-commit-gate.py
           python3 scripts/suite-commit-gate-test.py
+      # An outside implementation that publishes an index of its runs names a suite
+      # commit per record. The same question applies to each: would a fresh clone of
+      # this repository carry it, and does its cited tag still point where the
+      # record says. The index is read at one commit of the other project, so this
+      # job's result changes only when this repository changes; reading a newer
+      # index is a change to this line, and scripts/suite-commit-gate-test.py
+      # refuses a branch name here. An index that cannot be fetched or yields no
+      # commit exits 2 and fails the step.
+      - name: every suite commit an outside index cites is reachable in a clone
+        run: python3 scripts/suite-commit-gate.py --index https://raw.githubusercontent.com/Rul1an/aee-checker/e4d03fedaa45be14e2c5963db63489704d24f159/reports/INDEX.json
       # The two files that decide how this corpus is cited carried an author, an
       # address and an identifier that nothing read back. They were correct when
       # written and checked by nothing afterwards, which is indistinguishable
@@ -1744,6 +1760,10 @@ jobs:
         run: |
           python3 scripts/manifest-counts-gate.py
           python3 scripts/manifest-counts-gate-test.py
+      - name: every corpus manifest declares its verdict fields and comparison
+        run: |
+          python3 scripts/comparison-declaration-gate.py
+          python3 scripts/comparison-declaration-gate-test.py
       - name: no path that left this repository is tracked again
         run: |
           python3 scripts/removed-paths-gate.py
@@ -2062,6 +2082,10 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-propagation-step/tests -q
       - name: containment-journal cases regenerate, force every check and refuse a cut edge that still delivers
         run: uv run --extra dev pytest corpora/vectors-containment-journal/tests -q
+      - name: gateway-revocation-replay cases regenerate, force every face and refuse a forward after a list was taken up
+        run: uv run --extra dev pytest corpora/vectors-gateway-revocation-replay/tests -q
+      - name: the gateway-revocation-replay corpus is judged by its own checker
+        run: uv run --extra generators python corpora/vectors-gateway-revocation-replay/check_vectors.py
       - name: decision-client cases regenerate, force every check and fail a client that reads a fault as an allow
         run: uv run --extra dev pytest corpora/vectors-decision-client-failure-modes/tests -q
       - name: refusal-reason-priority cases regenerate, force every check and refuse a checker that scores any applicable value
@@ -2092,6 +2116,8 @@ jobs:
         run: uv run --extra dev --extra generators pytest corpora/vectors-actor-marker-survival/tests -q
       - name: cbor-receipt-chain cases regenerate, force every check and refuse a verifier that checks signatures only
         run: uv run --extra dev pytest corpora/vectors-cbor-receipt-chain/tests -q
+      - name: tool-descriptor-digest cases regenerate, force every check and refuse a verifier that compares digests without their profiles
+        run: uv run --extra dev pytest corpora/vectors-tool-descriptor-digest/tests -q
       - name: agent-card-receipt cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-agent-card-receipt/tests -q
       - name: agent-identity-statement cases regenerate and force every check
@@ -2579,7 +2605,7 @@ jobs:
   # run, by class and count, on every run.
   #
   # MEASURED on a 16-worker workstation, in CPU-seconds because that is the number
-  # that carries between machines: 617 of 1081 sites and ~1670 CPU-seconds there, against
+  # that carries between machines: 627 of 1116 sites and ~1670 CPU-seconds there, against
   # ~3370 for the full sweep. Wall time on that box was 88-110s at 8-16 workers. Both
   # CPU-second figures were taken while the sweep was smaller, before the quantifier
   # operator was added, and are not re-measured here: restating a figure for a machine
