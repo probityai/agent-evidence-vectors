@@ -1370,9 +1370,18 @@ BASE_CLASS = {
 
 
 def _base_class(raw: bytes) -> str:
+    # The base reader read through the shared loader as it stood at 0a3889e5: repeated
+    # members, constants and non-finite floats refused, nothing else. The shared loader has
+    # since learned to refuse lone surrogates too, so it is not the base reading any more.
+    sj = reader.strictjson
     try:
-        case = reader.strictjson.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, reader.strictjson.NotStrictJson):
+        case = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=sj.refuse_repeated,
+            parse_constant=sj.refuse_constant,
+            parse_float=sj._finite_float,
+        )
+    except (UnicodeDecodeError, ValueError):
         return "refused"
     return "admitted" if BASE.report(case)["decision"] == "agrees" else "refused"
 
