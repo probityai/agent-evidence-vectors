@@ -211,6 +211,7 @@
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -250,6 +251,7 @@
         "corpusreaders/pyjson.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
@@ -291,7 +293,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "241a220b351d56c4a40b7dbe43b13d933ef690fe05910d179a2abc0c1cf217e5"
+      "sha256": "b081baa636592c21c536754156ec183c609562fc9cdb874697123b10d4345b7d"
     },
     "runtime": {
       "name": "go",
@@ -371,6 +373,7 @@
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -410,6 +413,7 @@
       "corpusreaders/pyjson.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
@@ -831,7 +835,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "b7f6b704252b3f1f03793b379bd608ae8bd4ae41831756743ed63cbbe74f5022"
+    "sha256": "6f648698a1291daacf07065a8e29bbb06e8ca4a7cd5b989ae2dc87040bb167e9"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -890,7 +894,7 @@
       "no-visible-acceptance"
     ],
     "path": "corpora/vectors-spoofed-tool-output/MANIFEST.json",
-    "sha256": "77f6bfd9fcc9e3f79b65e8bfccef2479faeaa2cf92a07079907c4d96ca7dc645"
+    "sha256": "da54dfdfa8c561baac36d5d39971e9154235a86dd6fa187a2f5c6ea2f4cd00c3"
   },
   "members": [
     {

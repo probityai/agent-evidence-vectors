@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-uncertain-effect/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "60e8e30afc3820b286b1a250e0de1515371e4bdde68773ae9f8cdd5a38b75f87"
+      "sha256": "c5e54a793cf4429602555fef65f98c5dfd03049a4f021a8a35f26050d220e254"
     },
     {
       "consumed": "no-observed-effect",
@@ -256,6 +256,7 @@
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -295,6 +296,7 @@
         "corpusreaders/pyjson.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
@@ -336,7 +338,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "241a220b351d56c4a40b7dbe43b13d933ef690fe05910d179a2abc0c1cf217e5"
+      "sha256": "b081baa636592c21c536754156ec183c609562fc9cdb874697123b10d4345b7d"
     },
     "runtime": {
       "name": "go",
@@ -416,6 +418,7 @@
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -455,6 +458,7 @@
       "corpusreaders/pyjson.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
@@ -932,7 +936,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "4d17e9f594c205b73aeb5d3cd45c0d7bfed134334cf0ef34ecbc14656c06fffb"
+    "sha256": "8d0ebcc46e2df34b84cb5bb578cb1e172bcaf892641a0c52c6318b6ff51611ac"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -998,7 +1002,7 @@
       "crash-unknown-released"
     ],
     "path": "corpora/vectors-uncertain-effect/MANIFEST.json",
-    "sha256": "83e4abab0332cd8a508e48d8113d6339f889b4e0f85b93f9f1b9f650fa71f20a"
+    "sha256": "e8595a0592cc733454ced738b37f74d2ebf40bf567fa42f81bfc29fbf2e2f62f"
   },
   "members": [
     {

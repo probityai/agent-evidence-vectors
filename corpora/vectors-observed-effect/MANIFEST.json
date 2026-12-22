@@ -7,6 +7,18 @@
   "blobs": {
     "83c9f464f91df454a002f890170cac9f3152bc36813c477b0ee8abbe79a369ac": "port: 8080\nmode: strict\nport: 8080\nmode: strict\nport: 8080\nmode: strict\nport: 8080\nmode: strict\nport: 8080\nmode: strict\nport: 8080\nmode: strict\nport: 8080\nmode: strict\nport: 8080\nmode: strict\n"
   },
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "otherAnswerFields": [
+      "codes"
+    ],
+    "verdictFields": [
+      "verdict"
+    ]
+  },
   "conditions": {
     "oe-agreement": "dualValues: agreement must be derivable from the two carried values",
     "oe-anchor-unruled": "priorCommitment.externalAnchor: the predicate defines no offline token rule",

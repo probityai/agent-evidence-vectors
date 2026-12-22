@@ -387,6 +387,29 @@ tokens, git credential helpers and host keyrings. Each class is `reachable`,
 `not_reachable`. A key outside the agent's reach signs the result, bound to the
 environment's contract, a verifier's challenge and an audience, so a consumer refuses a
 record the agent could have signed or replayed. The record carries no credential value.
+### `predicate/v1/tool-descriptor-digest`
+
+- Document: `corpora/vectors-tool-descriptor-digest/README.md`
+- Corpus: `corpora/vectors-tool-descriptor-digest/`, suite `tool-descriptor-digest/v1`
+- Rails: `corpusreaders/descriptordigest.go`, `packaging/agent_evidence_vectors/descriptordigest.py`
+
+The predicate carries one pin and one observation of an MCP tool descriptor, each a
+descriptor, the digest computed from it and, when its producer named one, a profile. A
+side without a descriptor or a digest is refused, so no verdict is given over bytes the
+reader did not read. A pin and an observation are compared only when both carry a profile
+and the two profiles are equal; profiles that differ, or a missing profile, are a gap and
+never a contradiction. A stated digest must equal the one recomputed from its descriptor
+under its own profile. A string that is not I-JSON refuses the record, member names are
+read as spelled, and a covered number is admitted when its value is an integer below 2^53
+in any notation. Three
+profiles are closed: name, description and inputSchema; those plus outputSchema with an
+absent description written as the empty string; and every member but `_meta`. A digest is
+`sha256-` and the base64 of the SHA-256 of the RFC 8785 bytes of the covered members.
+
+- Envelope: a bare JSON record (`contractId`, `recordId`, `pin`, `observation`), not an in-toto Statement.
+- Field semantics: the comparability rule is OWASP Agentic-Evidence issue 4 and its triage; this
+  repository defines the three profile identifiers and the verdict words. A new profile is a new URI.
+- Example: `corpora/vectors-tool-descriptor-digest/cases/gap-same-descriptor-two-profiles/record.json`.
 
 ### `predicate/v1/evaluation-claim`
 
@@ -478,9 +501,9 @@ reproduce is refused.
 
 - Document: `corpora/vectors-revocation-list/README.md`
 - Corpus: `corpora/vectors-revocation-list/`, suite `revocation-list/v1`
-- Rails: `aee/revocationlist.go`, `corpusreaders/revocationlist.go`
-- Emitter: the `probity-records` package up to 0.9.0. From 0.10.0 it emits the delta form, `predicate/v2/revocation-list`, and refuses a list of this type.
-- Status: current. The URI will not move, because a record carries it inside the bytes its producer signed.
+- Rails: `aee/revocationlist.go` (`NewRevocationStateV1`, `VerifyRevocationChainV1`), `corpusreaders/revocationlist.go`
+- Emitter: the `probity-records` package, [`revocation.py`](https://github.com/probityai/probity/blob/main/packages/probity-records/src/probity_records/revocation.py), up to 0.9.0. From 0.10.0 it emits the delta form, `predicate/v2/revocation-list`, and refuses a list of this type.
+- Status: read. The published corpus and every list already minted under it stay verifiable, and the URI will not move, because a record carries it inside the bytes its producer signed. New lists are minted as `predicate/v2/revocation-list`.
 
 The predicate carries one signed, cumulative revocation list: a body of seven members, chained to
 the previous list by sequence number and digest, signed by a root key the verifier pins out of
@@ -489,7 +512,8 @@ list that drops, rewrites or reorders an earlier entry, breaks the chain, or is 
 does not pin.
 
 - Envelope: `{"body": BODY, "sig": base64(Ed25519 over "probity-revocation-v1\0" || JCS(BODY))}`.
-- Example: `aee/testdata/revocation-list.json`.
+- Examples: `aee/testdata/revocation-list.json` (the corpus suite's 39 vectors) and
+  `aee/testdata/revocation-list-v1.json` (47 vectors, with the `idp-key` kind and both hosts).
 ### `predicate/v1/key-set-inclusion`
 
 - Document: `spec/predicates/key-set-inclusion.md`
@@ -727,8 +751,9 @@ when the record, its signature and the JWKS are judged offline.
 
 ### `predicate/v2/revocation-list`
 
-- Predicate body: one signed revocation list in delta form: a list carries only the subjects it newly revokes, chained to the previous list by sequence number and digest and signed by a pinned root key, and a reader folds each list into the state it already holds. An entry is published once and never changes; a list that repeats an earlier entry is refused, and an empty list is a freshness list. A list of the cumulative `predicate/v1/revocation-list` type is refused.
+- Predicate body: one signed revocation list of the same shape and envelope as `predicate/v1/revocation-list`, except that each list is a delta: its entries are only the subjects it newly revokes, the revocations in force are the union of the chain, and a list naming a subject an earlier list of its chain revoked is refused (`revocation_entry_repeated`). An entry is published once and never changes. Eight subject kinds, `idp-key` among them. A list of the cumulative `predicate/v1/revocation-list` type is refused, and an empty list is a freshness list.
 - Document: the `probity-records` package from 0.10.0, [`revocation.py`](https://github.com/probityai/probity/blob/main/packages/probity-records/src/probity_records/revocation.py), which emits and verifies it.
+- Reference reader: `aee/revocationlist.go` (`NewRevocationState`, `VerifyRevocationChain`), held to `aee/testdata/revocation-list-v2.json` (cases RL01 to RL52 at c86b20c4); it does not yet pin the chain id (cases RL53 and RL54).
 - Corpus: [`vectors/shared/revocation.json`](https://github.com/probityai/probity/blob/main/packages/probity-records/vectors/shared/revocation.json) of that package, cases RL01 to RL54. From 0.18.0 a reader pins the `listId` of the one chain it follows, and a first list of another chain is refused (`revocation_list_other_chain`, cases RL53 and RL54).
 - Status: current. `v1` and `v2` are both live: a list already signed under `v1` keeps its type, and the URI will not move, because a record carries it inside the bytes its producer signed.
 

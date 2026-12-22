@@ -1,11 +1,14 @@
 """Corpus verdict lines: one shared answer format for every verifier's corpus mode.
 
 A verifier's corpus mode prints one JSON object per line, one line per member of
-every corpus it was handed, in the shape ``vectors/verdict-line.schema.json``
-defines. This module checks such output in three steps, stdlib only, like the
-rail beside it:
+every corpus it was handed. Two shapes exist. verdict-line/v1
+(``vectors/verdict-line.schema.json``) carries one verdict and one reason. verdict-line/v2
+(``spec/schemas/verdict-line-v2.schema.json``) carries an outcome and, on an answered line,
+one ``{state, reason}`` per finding; a corpus whose manifest declares it in a
+``verdictLine`` member is answered in it, because one verdict cannot state two findings.
+This module checks such output in three steps, stdlib only, like the rail beside it:
 
-* ``validate_line`` holds one line to the schema;
+* ``validate_line`` holds one line to the schema its ``schema`` member names;
 * ``check`` holds one verifier's whole output to the corpus manifests: every
   member answered exactly once, nothing answered that no manifest lists, the
   corpus digest the line names is the manifest's, and every applicable verdict
@@ -41,8 +44,16 @@ from typing import Any
 from . import strictjson
 
 SCHEMA_ID = "https://probityai.github.io/agent-evidence-vectors/schema/verdict-line/v1"
+SCHEMA_ID_V2 = "https://probityai.github.io/agent-evidence-vectors/schema/verdict-line/v2"
 VERDICTS = ("accept", "reject", "not-applicable", "error")
 ANSWERED = frozenset({"accept", "reject"})
+OUTCOMES = ("answered", "not-applicable", "error")
+STATES = ("verified", "contradicted", "indeterminate", "not_evaluated")
+V2_REQUIRED = frozenset({"schema", "suite", "corpusDigest", "vector", "outcome", "verifier"})
+V2_KEYS = V2_REQUIRED | {"reason", "findings"}
+#: A finding name and a finding reason: lowercase words joined by underscores, nothing else.
+#: Matched whole (fullmatch), so a trailing newline or space is refused.
+NAME = re.compile(r"[a-z][a-z0-9_]*")
 LINE_KEYS = frozenset(
     {"schema", "suite", "corpusDigest", "vector", "verdict", "reason", "result", "verifier"}
 )
@@ -54,12 +65,70 @@ TOKEN_TO_VERDICT = {"valid": "accept", "invalid": "reject", "allow": "accept", "
 
 
 def validate_line(line: Any) -> list[str]:
-    """Every way ``line`` departs from verdict-line v1, or an empty list."""
+    """Every way ``line`` departs from the verdict-line schema it names, or an empty list.
+
+    A line naming v2 is held to v2; any other line is held to v1, which refuses every
+    identifier but its own.
+    """
     if not isinstance(line, dict):
         return ["a verdict line is a JSON object"]
     errors: list[str] = []
+    if line.get("schema") == SCHEMA_ID_V2:
+        for rule in (_v2_keys_ok, _identity_ok, _v2_outcome_ok, _v2_findings_ok, _verifier_ok):
+            errors.extend(rule(line))
+        return errors
     for rule in (_keys_ok, _identity_ok, _verdict_ok, _reason_ok, _result_ok, _verifier_ok):
         errors.extend(rule(line))
+    return errors
+
+
+def _v2_keys_ok(line: dict[str, Any]) -> list[str]:
+    errors = []
+    missing = sorted(V2_REQUIRED - line.keys())
+    if missing:
+        errors.append(f"missing {', '.join(missing)}")
+    extra = sorted(line.keys() - V2_KEYS)
+    if extra:
+        errors.append(f"unknown member(s) {', '.join(extra)}")
+    return errors
+
+
+def _v2_outcome_ok(line: dict[str, Any]) -> list[str]:
+    outcome = line.get("outcome")
+    if "outcome" in line and outcome not in OUTCOMES:
+        return [f"outcome {outcome!r} is not one of {', '.join(OUTCOMES)}"]
+    if outcome == "answered":
+        errors = [] if "findings" in line else ["findings: required on an answered line"]
+        if "reason" in line:
+            errors.append("reason: an answered line carries its reasons in its findings")
+        return errors
+    if outcome in ("not-applicable", "error"):
+        errors = [] if _nonempty(line.get("reason")) else [
+            f"reason: a non-empty string, required on a {outcome} line"]
+        if "findings" in line:
+            errors.append(f"findings: a {outcome} line states none")
+        return errors
+    return []
+
+
+def _v2_findings_ok(line: dict[str, Any]) -> list[str]:
+    if "findings" not in line:
+        return []
+    findings = line["findings"]
+    if not isinstance(findings, dict) or not findings:
+        return ["findings: an object with at least one finding"]
+    errors = []
+    for name, finding in findings.items():
+        if not NAME.fullmatch(name):
+            errors.append(f"finding name {name!r} is not lowercase words joined by _")
+        if not (isinstance(finding, dict) and set(finding) == {"state", "reason"}):
+            errors.append(f"finding {name!r}: exactly a state and a reason")
+            continue
+        if finding["state"] not in STATES:
+            errors.append(f"finding {name!r}: state {finding['state']!r} is not one of "
+                          + ", ".join(STATES))
+        if not (isinstance(finding["reason"], str) and NAME.fullmatch(finding["reason"])):
+            errors.append(f"finding {name!r}: reason {finding['reason']!r} is not a code")
     return errors
 
 
@@ -76,12 +145,13 @@ def _keys_ok(line: dict[str, Any]) -> list[str]:
 
 def _identity_ok(line: dict[str, Any]) -> list[str]:
     errors = []
-    if "schema" in line and line["schema"] != SCHEMA_ID:
+    # validate_line holds a line naming v2 to v2, so here only the v1 identifier is a match.
+    if "schema" in line and line["schema"] not in (SCHEMA_ID, SCHEMA_ID_V2):
         errors.append(f"schema is {line['schema']!r}, not {SCHEMA_ID!r}")
     errors += [f"{k}: a non-empty string" for k in ("suite", "vector")
                if k in line and not _nonempty(line[k])]
     digest = line.get("corpusDigest", "0" * 64)
-    if not (isinstance(digest, str) and HEX64.match(digest)):
+    if not (isinstance(digest, str) and HEX64.fullmatch(digest)):
         errors.append("corpusDigest: 64 lowercase hex digits")
     return errors
 
@@ -140,6 +210,9 @@ class Expectation:
     reasons: frozenset[str]
     reason_normative: bool
     excluded: str | None
+    # verdict-line/v2: every finding the member must be answered with, {state, reason}
+    # each, both normative. None for a v1 member.
+    findings: dict[str, dict[str, str]] | None = None
 
 
 @dataclass
@@ -148,6 +221,8 @@ class Corpus:
     digest: str
     path: str
     members: dict[str, Expectation]
+    #: The verdict-line schema an answered line of this corpus must use.
+    line_schema: str = SCHEMA_ID
 
 
 class CorpusError(ValueError):
@@ -157,11 +232,13 @@ class CorpusError(ValueError):
 def load_corpus(path: str) -> Corpus:
     """Read a corpus directory's MANIFEST.json into per-member expectations.
 
-    Two manifest shapes carry a per-member answer: ``expected.verdict``
+    Two manifest shapes carry a per-member answer for v1 lines: ``expected.verdict``
     (valid or invalid, the AEE shape) and ``expected.decision`` (allow or deny,
-    with a reason). A manifest whose members carry neither is refused by name:
-    a member with no stated answer cannot be checked, and passing it would be a
-    check that did not run.
+    with a reason). A manifest that declares a v2 ``verdictLine`` states every
+    member's findings instead: ``expected`` must hold exactly the declared
+    finding names, each ``{state, reason}`` with a declared state. A manifest whose
+    members carry none of these is refused by name: a member with no stated
+    answer cannot be checked, and passing it would be a check that did not run.
     """
     try:
         with open(os.path.join(path, "MANIFEST.json"), encoding="utf-8") as handle:
@@ -175,13 +252,61 @@ def load_corpus(path: str) -> Corpus:
     if not isinstance(entries, list) or not entries:
         raise CorpusError(f"{path}: MANIFEST.json lists no members under \"vectors\"")
     normative = set(((manifest.get("comparisonSurface") or {}).get("normative")) or [])
+    shape = _declared_shape(path, manifest)
     members: dict[str, Expectation] = {}
     for entry in entries:
         vid = entry.get("id") if isinstance(entry, dict) else None
         if not isinstance(vid, str) or not vid or vid in members:
             raise CorpusError(f"{path}: member id {vid!r} is missing or repeated")
-        members[vid] = _expectation(path, entry, normative)
-    return Corpus(suite=suite, digest=digest, path=path, members=members)
+        members[vid] = (
+            _findings_expectation(path, entry, *shape) if shape
+            else _expectation(path, entry, normative)
+        )
+    return Corpus(suite=suite, digest=digest, path=path, members=members,
+                  line_schema=SCHEMA_ID_V2 if shape else SCHEMA_ID)
+
+
+def _declared_shape(path: str, manifest: dict[str, Any]) -> tuple[list[str], list[str]] | None:
+    """The finding names and states a v2 ``verdictLine`` declares, or None for v1."""
+    if "verdictLine" not in manifest:
+        return None
+    declared = manifest["verdictLine"]
+    if not isinstance(declared, dict) or set(declared) != {"schema", "findings", "states"}:
+        raise CorpusError(f"{path}: verdictLine must be exactly schema, findings and states")
+    if declared["schema"] != SCHEMA_ID_V2:
+        raise CorpusError(f"{path}: verdictLine.schema {declared['schema']!r} is not known")
+    names, states = declared["findings"], declared["states"]
+    if (
+        not isinstance(names, list) or not names
+        or not all(isinstance(n, str) and NAME.fullmatch(n) for n in names)
+        or len(set(names)) != len(names)
+    ):
+        raise CorpusError(f"{path}: verdictLine.findings must be distinct finding names")
+    if (
+        not isinstance(states, list) or not states
+        or not all(isinstance(x, str) and x in STATES for x in states)
+    ):
+        raise CorpusError(f"{path}: verdictLine.states must be states of {', '.join(STATES)}")
+    return names, states
+
+
+def _findings_expectation(
+    path: str, entry: dict[str, Any], names: list[str], states: list[str]
+) -> Expectation:
+    expected = entry.get("expected")
+    where = f"{path}: {entry.get('id')}"
+    if not isinstance(expected, dict) or set(expected) != set(names):
+        raise CorpusError(f"{where}: expected must hold exactly the findings {names}")
+    for name in names:
+        finding = expected[name]
+        if not (isinstance(finding, dict) and set(finding) == {"state", "reason"}):
+            raise CorpusError(f"{where}: {name} must be exactly a state and a reason")
+        if finding["state"] not in states:
+            raise CorpusError(f"{where}: {name} state {finding['state']!r} is not declared")
+        if not (isinstance(finding["reason"], str) and NAME.fullmatch(finding["reason"])):
+            raise CorpusError(f"{where}: {name} reason {finding['reason']!r} is not a code")
+    findings = {n: {"state": expected[n]["state"], "reason": expected[n]["reason"]} for n in names}
+    return Expectation(frozenset(), None, frozenset(), True, None, findings)
 
 
 def _expectation(path: str, entry: dict[str, Any], normative: set[str]) -> Expectation:
@@ -296,6 +421,26 @@ def check(text: str, corpora: list[Corpus], *, allow_not_applicable: bool = Fals
     return report
 
 
+def outcome(line: dict[str, Any]) -> str:
+    """``answered``, ``not-applicable`` or ``error`` for a valid line of either shape."""
+    if line.get("schema") == SCHEMA_ID_V2:
+        return str(line["outcome"])
+    return "answered" if line["verdict"] in ANSWERED else str(line["verdict"])
+
+
+def answer_key(line: dict[str, Any]) -> str | None:
+    """What two verifiers must agree on for one member, or None when the line answers nothing.
+
+    A v1 line's verdict; a v2 line's findings in canonical JSON (keys sorted), so two
+    verifiers agree only when every finding's state and reason agree.
+    """
+    if outcome(line) != "answered":
+        return None
+    if line.get("schema") == SCHEMA_ID_V2:
+        return _canonical(line["findings"])
+    return str(line["verdict"])
+
+
 def _check_line(
     report: Report, line: dict[str, Any], by_suite: dict[str, Corpus], allow_na: bool
 ) -> None:
@@ -309,7 +454,16 @@ def _check_line(
     expect = _locate(report, line, by_suite, where)
     if expect is None:
         return
-    verdict = line["verdict"]
+    verdict = outcome(line)
+    declared = by_suite[line["suite"]].line_schema
+    if verdict == "answered" and line["schema"] != declared:
+        # An answered line must use the shape its suite declares: a v1 verdict cannot
+        # state two findings, and a v2 answer has nothing to score on a v1 suite.
+        report.answered += 1
+        report.failures.append(
+            f"{where}: answered in {line['schema']}, the suite declares {declared}"
+        )
+        return
     if verdict == "error":
         report.errors += 1
         report.failures.append(f"{where}: the verifier could not answer ({line['reason']})")
@@ -321,7 +475,9 @@ def _check_line(
             )
     else:
         report.answered += 1
-        if expect.excluded is None:
+        if expect.findings is not None:
+            _score_findings(report, line, expect, where)
+        elif expect.excluded is None:
             _score(report, line, expect, where)
 
 
@@ -366,11 +522,29 @@ def _score(report: Report, line: dict[str, Any], expect: Expectation, where: str
             )
 
 
+def _score_findings(
+    report: Report, line: dict[str, Any], expect: Expectation, where: str
+) -> None:
+    """A v2 answer passes only when every finding's state and reason are the manifest's."""
+    hit = line["findings"] == expect.findings
+    report.reason_parity["match" if hit else "differ"] += 1
+    if not hit:
+        report.failures.append(
+            f"{where}: findings {_canonical(line['findings'])}, "
+            f"the manifest expects {_canonical(expect.findings)}"
+        )
+
+
+def _canonical(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"))
+
+
 def agree(reports: list[Report], *, min_answering: int = 2) -> dict[str, Any]:
     """Compare several checked outputs member by member.
 
     Members are compared among the verifiers that answered them (accept or
-    reject). A disagreement on any member fails. A member fewer than
+    reject, or a v2 answered line). A disagreement on any member fails: for a
+    v2 member that is any finding's state or reason. A member fewer than
     ``min_answering`` verifiers answered fails too, so that a comparison that
     compared nothing never reads as agreement.
     """
@@ -379,9 +553,9 @@ def agree(reports: list[Report], *, min_answering: int = 2) -> dict[str, Any]:
     compared_by: dict[int, int] = {}
     for key in keys:
         answers = {
-            (r.verifier or {}).get("name", f"#{i}"): r.verdicts[key]["verdict"]
+            (r.verifier or {}).get("name", f"#{i}"): answer_key(r.verdicts[key])
             for i, r in enumerate(reports)
-            if key in r.verdicts and r.verdicts[key]["verdict"] in ANSWERED
+            if key in r.verdicts and answer_key(r.verdicts[key]) is not None
         }
         compared_by[len(answers)] = compared_by.get(len(answers), 0) + 1
         if len(answers) < min_answering:
@@ -408,9 +582,26 @@ def make_line(
     reason: str | None,
     verifier: tuple[str, str],
     result: str | None = None,
+    findings: dict[str, dict[str, str]] | None = None,
 ) -> dict[str, Any]:
-    """Build one verdict line; producers in Python call this rather than spelling the keys."""
+    """Build one verdict line; producers in Python call this rather than spelling the keys.
+
+    With ``findings``, the line is a v2 answered line (``verdict`` must be ``answered``
+    and ``reason`` None): the findings carry the states and reasons.
+    """
     suite, digest = (corpus.suite, corpus.digest) if isinstance(corpus, Corpus) else corpus
+    if findings is not None:
+        if verdict != "answered" or reason is not None or result is not None:
+            raise ValueError("a v2 answered line carries findings only")
+        return {
+            "schema": SCHEMA_ID_V2,
+            "suite": suite,
+            "corpusDigest": digest,
+            "vector": vector,
+            "outcome": "answered",
+            "findings": findings,
+            "verifier": {"name": verifier[0], "version": verifier[1]},
+        }
     line: dict[str, Any] = {
         "schema": SCHEMA_ID,
         "suite": suite,
