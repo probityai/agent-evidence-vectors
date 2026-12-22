@@ -14,12 +14,18 @@
     "anchors": [
       {
         "kind": "transparency-log",
+        "origin": "received",
+        "proof": "AQYKKwYBBAGB/VkBAgAAAAAAAAAFAAAAAAAAAAQAISDR03ypdNNwwLiN39pVhFqVv+D1ZjWliC/NYplJDTlfzQ=="
+      },
+      {
+        "kind": "opentimestamps",
         "origin": "retainer",
-        "proof": "AQYKKwYBBAGB/VkBAQAAAAAAAAAEAAAAAAAAAAMAQiDtu539gno5nCV+uHk0gf/005s2cBQrygj0C072jPHrRSA2ilfSHCR3CzCZCm2Q4XiPn+MlnQfbjnDlhY0jFwRZ0g=="
+        "proof": "AE9wZW5UaW1lc3RhbXBzAABQcm9vZgC/ieLohOiSlAEIL/2E0UWnuSAHgqBYJGl524HxxAKExyd2LcCsLJKsWRjwEAX2GeKmJerSyGGJ5zFxYYUI8SApX2rRwgriNWHF/savzuwEHxeM6tnP+u6PmUOEOIS53wjxGDRYdCXkOdzW4QgZwfIMrV31vwRbHPXlovAM735mVG+FSxSOwSafCAjwICyrBQfpQ+GoQCOT2fqdC1ovi+zOcoZbzf9bqmAwmweJCAjxIHPXAb7ZfRR40lcDhSp6slASJUw+0No5Eh1AJcgTxsITCAgABYiWDXPXGQEDmds1"
       }
     ],
     "envelopeDigest": "2ffd84d145a7b9200782a058246979db81f1c40284c727762dc0ac2c92ac5918",
-    "received": false,
+    "received": true,
+    "receivedAt": "2026-09-19T11:04:30Z",
     "validationData": [
       {
         "for": "envelope",

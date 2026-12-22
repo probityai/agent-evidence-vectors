@@ -35,7 +35,7 @@
         "height": 880026
       }
     ],
-    "note": "The tree heads of the test transparency log every R member's anchors are in, as a verifier holds them by a means other than a signature: a checkpoint it already witnessed. A transparency-log anchor validates as a hash commitment when its proof, an RFC 9162 TransItem of type inclusion_proof_v2 over the leaf SHA-256(0x00 || envelopeDigest), recomputes to one of these for its logId and treeSize; its time is that head's timestamp.",
+    "note": "The tree heads of the test transparency logs the R members' anchors are in, one log and one head for each anchor, as a verifier holds them by a means other than a signature: a checkpoint it already witnessed. A transparency-log anchor validates as a hash commitment when its proof, an RFC 9162 TransItem of type inclusion_proof_v2 over the leaf SHA-256(0x00 || envelopeDigest), recomputes to one of these for its logId and treeSize; its time is that head's timestamp.",
     "treeHeads": [
       {
         "logId": "2b0601040181fd590101",
@@ -44,73 +44,73 @@
         "treeSize": 3
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590102",
         "rootHash": "e0bf037eff168f9e866b2cfa9be1e4f90bd49e15287a16a244b5d40be7942746",
         "timestamp": "2026-09-19T11:04:20Z",
         "treeSize": 5
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590103",
         "rootHash": "beb5385bde107aef181dafdc841e609220359d643175c688cca1cbe604065b45",
         "timestamp": "2026-09-19T11:04:40Z",
         "treeSize": 6
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590104",
         "rootHash": "874870c4234e98ff632fc818fcf1ebd622618636ecd3c6252bec607413f9a8cb",
         "timestamp": "2026-09-19T11:04:20Z",
         "treeSize": 7
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590105",
         "rootHash": "0818b877572b1e1c889aba09c5641c1bee85f6ff0bb94a3fcb7318873e783ecb",
         "timestamp": "2026-09-19T11:04:26Z",
         "treeSize": 8
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590106",
         "rootHash": "7f5b304f71337c99cb06ce169d4536d1f287782bcb26446c1e976fa45365eba9",
         "timestamp": "2026-09-19T11:14:12Z",
         "treeSize": 4
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590107",
         "rootHash": "9af2afb766b1290cc1bbdbe2d9bc9791c6d1cbe64b9b4e4f03d172e2af028ab2",
         "timestamp": "2026-09-19T11:05:00Z",
         "treeSize": 3
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590108",
         "rootHash": "57c371673f17c02746c5dff0135211b2172fa42f137a5e8bad276a230f1f97e4",
         "timestamp": "2026-09-19T11:05:00Z",
         "treeSize": 3
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590109",
         "rootHash": "20e56f9de66020d9cd72165462328e78253ea3bfc19d34fbc2b27cd5c3c7380b",
         "timestamp": "2026-09-19T11:14:11Z",
         "treeSize": 4
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd59010a",
         "rootHash": "2482199c9feb7c7bdadfe21b6f89fa02935a5763335219064657f74a93ffda81",
         "timestamp": "2026-09-19T11:05:00Z",
         "treeSize": 3
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd59010b",
         "rootHash": "9db134c2bb89b6d212ed8212eda9b6fe8cfad7b5e44b3d6f48094fe64fd67ff2",
         "timestamp": "2026-09-19T11:05:00Z",
         "treeSize": 3
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd59010c",
         "rootHash": "afefb5a2bd5783b872b9b17a345fee9b4960abe71d83111ea54e456e0aa5352e",
         "timestamp": "2026-09-19T11:05:00Z",
         "treeSize": 3
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd59010d",
         "rootHash": "364d617a6b36cbc724cd560ddf87c6738336f963ba5d23d0469c6f5e9378cd4a",
         "timestamp": "2026-09-19T11:05:00Z",
         "treeSize": 3
@@ -129,11 +129,11 @@
       "verdict"
     ]
   },
-  "corpusDigest": "10b35b21e0067c500ef44ff9a8de458aaee81a13a9640944497b1ca6adf7c558",
+  "corpusDigest": "58c4e7e6190c85d0d85a4d79d499cfa7924b609f5b86dd6648dccf2e0d6c990b",
   "counts": {
     "accept": 123,
     "indeterminate": 2,
-    "reject": 141
+    "reject": 142
   },
   "draft": "draft-gilda-audit-agent-audit-record-04",
   "emptyTree": {
@@ -186,7 +186,7 @@
   "suite": "agent-audit-record-conformance",
   "textCounts": {
     "proposed": 30,
-    "published": 236
+    "published": 237
   },
   "vectors": [
     {
@@ -665,8 +665,8 @@
         ],
         "verdict": "malformed"
       },
-      "file": "statements/veed919afc952cff7.json",
-      "id": "veed919afc952cff7",
+      "file": "statements/v82251d8a183db7a5.json",
+      "id": "v82251d8a183db7a5",
       "kind": "reject",
       "parent": "v22ea7615379eecca",
       "parentDraftId": "A1",
@@ -1692,8 +1692,8 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v90581da25d334bc5.json",
-      "id": "v90581da25d334bc5",
+      "file": "retained/vef87079dcb0822fe.json",
+      "id": "vef87079dcb0822fe",
       "kind": "accept",
       "row": "A1 received from another party, receivedAt between issuedAt and the retaining party's anchor obtained on delivery; the sender's own anchor, earlier, dates it",
       "slug": "r2-received-inside-the-bracket"
@@ -1716,10 +1716,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v63c3424f10553015.json",
-      "id": "v63c3424f10553015",
+      "file": "retained/vc4fc7cd885990fad.json",
+      "id": "vc4fc7cd885990fad",
       "kind": "accept",
-      "parent": "v90581da25d334bc5",
+      "parent": "vef87079dcb0822fe",
       "parentDraftId": "R2",
       "row": "receivedAt later than the retaining party's earliest anchor by 301 seconds, more than the skew tolerance",
       "slug": "r3-received-after-the-retainer-anchor"
@@ -1742,10 +1742,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v87c7ddc3f1d1682c.json",
-      "id": "v87c7ddc3f1d1682c",
+      "file": "retained/v49c1302955564c64.json",
+      "id": "v49c1302955564c64",
       "kind": "accept",
-      "parent": "v90581da25d334bc5",
+      "parent": "vef87079dcb0822fe",
       "parentDraftId": "R2",
       "row": "received of true and no anchor of origin retainer: the retaining party's anchor relabelled received",
       "slug": "r4-received-without-a-retainer-anchor"
@@ -1767,8 +1767,8 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/vd879ae9157235091.json",
-      "id": "vd879ae9157235091",
+      "file": "retained/v9ba7f29ca89c3630.json",
+      "id": "v9ba7f29ca89c3630",
       "kind": "accept",
       "row": "R2 with the retaining party's anchor obtained before delivery and receivedAt inside the bracket: consistent, asserted, never established",
       "slug": "r5-anchored-before-delivery"
@@ -1791,10 +1791,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/vc656fb9dfeb30b7a.json",
-      "id": "vc656fb9dfeb30b7a",
+      "file": "retained/vc20cb3bb350d5f27.json",
+      "id": "vc20cb3bb350d5f27",
       "kind": "accept",
-      "parent": "v90581da25d334bc5",
+      "parent": "vef87079dcb0822fe",
       "parentDraftId": "R2",
       "row": "receivedAt earlier than issuedAt by 301 seconds, more than the skew tolerance",
       "slug": "r6-received-before-issued"
@@ -1817,8 +1817,8 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v50de83809c452784.json",
-      "id": "v50de83809c452784",
+      "file": "retained/va9b4103e3eb5f5dd.json",
+      "id": "va9b4103e3eb5f5dd",
       "kind": "accept",
       "parent": "vcca72e0d016c5db3",
       "parentDraftId": "R1",
@@ -1840,8 +1840,8 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v107686579d652300.json",
-      "id": "v107686579d652300",
+      "file": "retained/v74dcd2285e397b23.json",
+      "id": "v74dcd2285e397b23",
       "kind": "accept",
       "parent": "vcca72e0d016c5db3",
       "parentDraftId": "R1",
@@ -3548,10 +3548,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/ve38383b5fa8cfbe2.json",
-      "id": "ve38383b5fa8cfbe2",
+      "file": "retained/v5aeee4924e0435da.json",
+      "id": "v5aeee4924e0435da",
       "kind": "accept",
-      "parent": "v90581da25d334bc5",
+      "parent": "vef87079dcb0822fe",
       "parentDraftId": "R2",
       "row": "the retaining party's anchor is opentimestamps, its block header time 600 seconds earlier than receivedAt: inside the 7200 seconds an opentimestamps time allows",
       "slug": "r10-opentimestamps-retainer-anchor"
@@ -3574,10 +3574,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v601ab32149827ed3.json",
-      "id": "v601ab32149827ed3",
+      "file": "retained/vdec30ca34f923087.json",
+      "id": "vdec30ca34f923087",
       "kind": "accept",
-      "parent": "ve38383b5fa8cfbe2",
+      "parent": "v5aeee4924e0435da",
       "parentDraftId": "R10",
       "row": "the block header time earlier than receivedAt by 7201 seconds, more than the 7200 seconds an opentimestamps time allows",
       "slug": "r11-opentimestamps-header-too-early"
@@ -3625,8 +3625,8 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v5fdda90f44e68c91.json",
-      "id": "v5fdda90f44e68c91",
+      "file": "retained/va748334b89efd250.json",
+      "id": "va748334b89efd250",
       "kind": "accept",
       "row": "R1 for a record carrying delegation.rootDigest, with a delegation-root element whose digest equals it: the root established, its algorithm read off the element",
       "slug": "r13-delegation-root-established"
@@ -3647,10 +3647,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v3bcc3efbad13217b.json",
-      "id": "v3bcc3efbad13217b",
+      "file": "retained/vd5bb308d97ba6588.json",
+      "id": "vd5bb308d97ba6588",
       "kind": "accept",
-      "parent": "v5fdda90f44e68c91",
+      "parent": "va748334b89efd250",
       "parentDraftId": "R13",
       "row": "the delegation-root element omitted: the root not established, never a pass",
       "slug": "r14-delegation-root-element-omitted"
@@ -3673,10 +3673,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/vd41f53ed499a1780.json",
-      "id": "vd41f53ed499a1780",
+      "file": "retained/v097d3febb26e4765.json",
+      "id": "v097d3febb26e4765",
       "kind": "accept",
-      "parent": "v5fdda90f44e68c91",
+      "parent": "va748334b89efd250",
       "parentDraftId": "R13",
       "row": "the delegation-root element carries another key set, whose digest is unequal to delegation.rootDigest",
       "slug": "r15-delegation-root-digest-unequal"
@@ -3723,10 +3723,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v36eedf95c00a5d64.json",
-      "id": "v36eedf95c00a5d64",
+      "file": "retained/v2e101250914214fb.json",
+      "id": "v2e101250914214fb",
       "kind": "accept",
-      "parent": "v90581da25d334bc5",
+      "parent": "vef87079dcb0822fe",
       "parentDraftId": "R2",
       "row": "receivedAt later than the retaining party's earliest anchor by exactly 300 seconds, the skew tolerance: well-formed, the pair of R3",
       "slug": "r19-received-at-skew-after-the-retainer-anchor"
@@ -3749,10 +3749,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v57a8d487026919d7.json",
-      "id": "v57a8d487026919d7",
+      "file": "retained/v3be19a60b2f06f88.json",
+      "id": "v3be19a60b2f06f88",
       "kind": "accept",
-      "parent": "v90581da25d334bc5",
+      "parent": "vef87079dcb0822fe",
       "parentDraftId": "R2",
       "row": "receivedAt earlier than issuedAt by exactly 300 seconds, the skew tolerance: well-formed, the pair of R6",
       "slug": "r20-received-at-skew-before-issued"
@@ -3774,8 +3774,8 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v552ab4762cf4b682.json",
-      "id": "v552ab4762cf4b682",
+      "file": "retained/v7e5afe0aca45b84d.json",
+      "id": "v7e5afe0aca45b84d",
       "kind": "accept",
       "parent": "vcca72e0d016c5db3",
       "parentDraftId": "R1",
@@ -3800,10 +3800,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/vdbd0cbfedd24a8f7.json",
-      "id": "vdbd0cbfedd24a8f7",
+      "file": "retained/vf3481dcaf317a47f.json",
+      "id": "vf3481dcaf317a47f",
       "kind": "accept",
-      "parent": "ve38383b5fa8cfbe2",
+      "parent": "v5aeee4924e0435da",
       "parentDraftId": "R10",
       "row": "the block header time earlier than receivedAt by exactly 7200 seconds: well-formed, the pair of R11",
       "slug": "r22-opentimestamps-header-exactly-7200-early"
@@ -3826,10 +3826,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v36a6408036bd15f4.json",
-      "id": "v36a6408036bd15f4",
+      "file": "retained/v44487bb224b4b1c3.json",
+      "id": "v44487bb224b4b1c3",
       "kind": "accept",
-      "parent": "ve38383b5fa8cfbe2",
+      "parent": "v5aeee4924e0435da",
       "parentDraftId": "R10",
       "row": "the retaining party's opentimestamps block time exactly anchorWithin plus 7200 seconds after receivedAt: the allowance an opentimestamps time takes applies to the late bound too, so the entry is well-formed",
       "slug": "r23-opentimestamps-late-bound-exact"
@@ -3853,10 +3853,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v23e66be3a23024bb.json",
-      "id": "v23e66be3a23024bb",
+      "file": "retained/vcd3e4f06ec87dd4c.json",
+      "id": "vcd3e4f06ec87dd4c",
       "kind": "accept",
-      "parent": "v36a6408036bd15f4",
+      "parent": "v44487bb224b4b1c3",
       "parentDraftId": "R23",
       "row": "the block time one second later than R23's, past anchorWithin plus the 7200 seconds",
       "slug": "r24-opentimestamps-late-bound-one-second-past"
@@ -3879,10 +3879,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/vf78d2fb01bb8b261.json",
-      "id": "vf78d2fb01bb8b261",
+      "file": "retained/v9a0ec79eceb6d360.json",
+      "id": "v9a0ec79eceb6d360",
       "kind": "accept",
-      "parent": "v5fdda90f44e68c91",
+      "parent": "va748334b89efd250",
       "parentDraftId": "R13",
       "proposed": {
         "revision": "draft-gilda-audit-agent-audit-record-05",
@@ -3908,10 +3908,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/vf06a67636cb58760.json",
-      "id": "vf06a67636cb58760",
+      "file": "retained/vd1075149c3ff9c75.json",
+      "id": "vd1075149c3ff9c75",
       "kind": "accept",
-      "parent": "v5fdda90f44e68c91",
+      "parent": "va748334b89efd250",
       "parentDraftId": "R13",
       "proposed": {
         "revision": "draft-gilda-audit-agent-audit-record-05",
@@ -3937,10 +3937,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/vddfcd509932191f0.json",
-      "id": "vddfcd509932191f0",
+      "file": "retained/vbfbae75ff661a980.json",
+      "id": "vbfbae75ff661a980",
       "kind": "accept",
-      "parent": "v5fdda90f44e68c91",
+      "parent": "va748334b89efd250",
       "parentDraftId": "R13",
       "proposed": {
         "revision": "draft-gilda-audit-agent-audit-record-05",
@@ -3966,10 +3966,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/va5917500040b9ef5.json",
-      "id": "va5917500040b9ef5",
+      "file": "retained/vc1152f5c07a4dfff.json",
+      "id": "vc1152f5c07a4dfff",
       "kind": "accept",
-      "parent": "v5fdda90f44e68c91",
+      "parent": "va748334b89efd250",
       "parentDraftId": "R13",
       "proposed": {
         "revision": "draft-gilda-audit-agent-audit-record-05",
@@ -5106,10 +5106,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/vfb3f83b35b6cadd4.json",
-      "id": "vfb3f83b35b6cadd4",
+      "file": "retained/v002bf5f0e3ed65a6.json",
+      "id": "v002bf5f0e3ed65a6",
       "kind": "accept",
-      "parent": "v5fdda90f44e68c91",
+      "parent": "va748334b89efd250",
       "parentDraftId": "R13",
       "row": "the delegation-root element's value not base64",
       "slug": "x14-root-element-not-base64"
@@ -5213,6 +5213,24 @@
       "parentDraftId": "A1",
       "row": "a set whose two records are each malformed under IS1 and IS2",
       "slug": "x18-set-of-malformed-records"
+    },
+    {
+      "draftId": "T3b",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
+      "draftSection": "4.1.2",
+      "expected": {
+        "codes": [
+          "duplicate-member"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v532e7b3fb0b8fc1e.json",
+      "id": "v532e7b3fb0b8fc1e",
+      "kind": "reject",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "T3 with the two occurrences in the other order: the signature covers the Statement a parser that keeps the first occurrence is left with",
+      "slug": "t3b-member-repeated-first-occurrence-signed"
     }
   ]
 }

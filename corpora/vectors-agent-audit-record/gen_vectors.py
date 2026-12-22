@@ -24,8 +24,8 @@ is what "roots and chain moved to match" means in the rows that say it.
 
 Ed25519 signatures are deterministic (RFC 8032) and every key below comes from a
 fixed seed, so the corpus is byte-identical on every machine. The keys are
-PUBLISHED TEST KEYS, and the transparency log the retained records are anchored
-in is a test log whose tree heads the manifest publishes.
+PUBLISHED TEST KEYS, and the transparency logs the retained records are anchored
+in are test logs whose tree heads the manifest publishes.
 """
 
 from __future__ import annotations
@@ -740,13 +740,30 @@ def build_t2() -> Built:
     return {"payload": json.dumps(stmt, separators=(",", ":"), ensure_ascii=False).encode()}
 
 
-def build_t3() -> Built:
-    """``agent.id`` repeated at depth three: Statement, predicate, agent."""
-    body = canonical_bytes(statement(from_pred("A1")))
-    needle = b'"agent":{'
-    assert body.count(needle) == 1
-    injected = b'"agent":{"id":"spiffe://prod.example.org/ns/payments/sa/other",'
-    return {"payload": body.replace(needle, injected)}
+def _repeated_agent_id(kept: str) -> Callable[[], Built]:
+    """A1 with ``agent.id`` repeated at depth three: Statement, predicate, agent.
+
+    One occurrence carries A1's value and the other a second agent's. ``kept``
+    says which one carries A1's: a parser that keeps that occurrence reads A1.
+    The signature is A1's own, over the RFC 8785 bytes of the Statement such a
+    parser is left with, so its signature check passes and only the refusal of
+    the repeated name (Section 4.1.2) is left to refuse the member."""
+
+    def build() -> Built:
+        body = canonical_bytes(statement(from_pred("A1")))
+        name = b'"id":"' + from_pred("A1")["agent"]["id"].encode() + b'"'
+        other = b'"id":"spiffe://prod.example.org/ns/payments/sa/other"'
+        needle = b'"agent":{'
+        assert body.count(needle) == 1 and body.count(name) == 1
+        if kept == "last":
+            carried = body.replace(needle, needle + other + b",")
+        else:
+            carried = body.replace(name, name + b"," + other)
+        signed_as_a1 = envelope(body)
+        signed_as_a1["payload"] = base64.b64encode(carried).decode()
+        return {"bundle": signed_as_a1}
+
+    return build
 
 
 def build_t4() -> Built:
@@ -1124,7 +1141,7 @@ def define() -> None:
             "t3-member-repeated-at-depth-three",
             "A1",
             "a member name repeated at depth three",
-            build_t3,
+            _repeated_agent_id(kept="last"),
             "duplicate-member",
         ),
         (
@@ -1570,6 +1587,7 @@ def define() -> None:
     define_principal_provider_and_pin()
     define_data_subject()
     define_reject_paths()
+    define_first_occurrence()
     rank = {draft_id: i for i, draft_id in enumerate(ORDER)}
     missing = [m["draftId"] for m in MEMBERS if m["draftId"] not in rank]
     if missing or len(rank) != len(MEMBERS):
@@ -4622,10 +4640,30 @@ def _data_subject_drop(name: str) -> Callable[[dict[str, Any]], None]:
 # anchor that recomputes to it.
 # ---------------------------------------------------------------------------
 
-#: RFC 5612 reserves enterprise number 32473 for documentation. The test log's
-#: identifier is OID 1.3.6.1.4.1.32473.1.1, carried as RFC 9162 Section 4.4 says:
-#: the DER contents octets, without tag or length.
-LOG_OID = (1, 3, 6, 1, 4, 1, 32473, 1, 1)
+#: RFC 5612 reserves enterprise number 32473 for documentation. A test log's
+#: identifier is OID 1.3.6.1.4.1.32473.1.<n>, carried as RFC 9162 Section 4.4
+#: says: the DER contents octets, without tag or length.
+LOG_ARC = (1, 3, 6, 1, 4, 1, 32473, 1)
+#: Each anchor is in a log of its own, by the label of the anchor. A log has one
+#: root for each tree size and its trees extend one another (RFC 9162 Section 2.1),
+#: and these trees share no entry, so in one log they would be two roots for one
+#: size, which a verifier that holds one head per log and size cannot hold. A
+#: number is never reused and never moves, since the identifier is in the proof.
+LOGS: dict[str, int] = {
+    "r1": 1,
+    "r2-sender": 2,
+    "r2": 3,
+    "r5-sender": 4,
+    "r5": 5,
+    "r7": 6,
+    "r8": 7,
+    "r13": 8,
+    "r21": 9,
+    "r25": 10,
+    "r26": 11,
+    "r27": 12,
+    "r28": 13,
+}
 INCLUSION_PROOF_V2 = 0x0106
 TREE_HEADS: list[dict[str, Any]] = []
 
@@ -4642,7 +4680,8 @@ def oid_contents(arcs: tuple[int, ...]) -> bytes:
     return bytes(out)
 
 
-LOG_ID = oid_contents(LOG_OID)
+def log_id(label: str) -> bytes:
+    return oid_contents((*LOG_ARC, LOGS[label]))
 
 
 def leaf_hash(entry_bytes: bytes) -> bytes:
@@ -4678,12 +4717,12 @@ def audit_path(index: int, entries: list[bytes]) -> list[bytes]:
     return audit_path(index - k, entries[k:]) + [tree_hash(entries[:k])]
 
 
-def inclusion_trans_item(tree_size: int, index: int, path: list[bytes]) -> bytes:
+def inclusion_trans_item(log: bytes, tree_size: int, index: int, path: list[bytes]) -> bytes:
     nodes = b"".join(bytes([len(p)]) + p for p in path)
     return (
         INCLUSION_PROOF_V2.to_bytes(2, "big")
-        + bytes([len(LOG_ID)])
-        + LOG_ID
+        + bytes([len(log)])
+        + log
         + tree_size.to_bytes(8, "big")
         + index.to_bytes(8, "big")
         + len(nodes).to_bytes(2, "big")
@@ -4694,22 +4733,25 @@ def inclusion_trans_item(tree_size: int, index: int, path: list[bytes]) -> bytes
 def log_anchor(
     label: str, origin: str, timestamp: str, tree_size: int, index: int, logged: bytes
 ) -> dict[str, Any]:
-    """An anchor whose proof places ``logged`` at ``index`` of a test log of
-    ``tree_size`` entries, and the tree head that log published at ``timestamp``.
+    """An anchor whose proof places ``logged`` at ``index`` of ``label``'s test log
+    of ``tree_size`` entries, and the tree head that log published at ``timestamp``.
     Every other entry is a literal filler a reader can recompute."""
+    log = log_id(label)
+    if any(head["logId"] == log.hex() for head in TREE_HEADS):
+        raise SystemExit(f"the test log of {label} already published a tree head")
     entries = [
         bytes.fromhex(h(f"log/{label}/entry-{i}")) if i != index else logged
         for i in range(tree_size)
     ]
     TREE_HEADS.append(
         {
-            "logId": LOG_ID.hex(),
+            "logId": log.hex(),
             "treeSize": tree_size,
             "rootHash": tree_hash(entries).hex(),
             "timestamp": timestamp,
         }
     )
-    proof = inclusion_trans_item(tree_size, index, audit_path(index, entries))
+    proof = inclusion_trans_item(log, tree_size, index, audit_path(index, entries))
     return {
         "kind": "transparency-log",
         "origin": origin,
@@ -5453,6 +5495,23 @@ def define_reject_paths() -> None:
     )
 
 
+def define_first_occurrence() -> None:
+    """T3b, the other half of T3: the signature holds for a parser that keeps the
+    first occurrence of the repeated name, where T3's holds for one that keeps
+    the last."""
+    member(
+        "T3b",
+        "t3b-member-repeated-first-occurrence-signed",
+        "A1",
+        "T3 with the two occurrences in the other order: the signature covers the "
+        "Statement a parser that keeps the first occurrence is left with",
+        _repeated_agent_id(kept="first"),
+        "malformed",
+        ["duplicate-member"],
+        section="4.1.2",
+    )
+
+
 def define_retained() -> None:
     """Rows R1 to R9: an envelope with its retention entry. The record is A1 and
     valid in every one; what each row tests is the dating check, whose result
@@ -5818,7 +5877,7 @@ ORDER = (
     "PR1 PR2 PR3 PR4 PR5 PR6 PR7 PR8 PR9 PR10 PR11 PR12 PR13 PR14 PR15 PR16 "
     "PR17 PR18 PR19 PR20 PR21 PR22 PR23 PR24 PR25 PR26 PR27 "
     "DS1 DS2 DS3 DS4 DS5 DS6 DS7 DS8 DS9 DS10 "
-    "X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 X18"
+    "X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 X18 T3b"
 ).split()
 
 
@@ -5879,6 +5938,7 @@ def has_section(lines: list[str], section: str) -> bool:
 #: the row: the revision whose section the member's draftSection names.
 SECTION_REVISION: dict[str, str] = {
     **{d: "00" for d in ("FR13b", "FR16", "FR17a", "FR17b", "FR17c", "FR18", "EV14")},
+    "T3b": "00",
     **{d: "00" for d in ("FR19", "FR20", "FR20a", "FR20b", "R19", "R20", "R21")},
     **{d: "01" for d in ("R22", "R23", "R24")},
     "PS1b": "03",
@@ -6194,10 +6254,11 @@ def emit() -> None:
         "skewTolerance": 300,
         "anchorTrust": {
             "note": (
-                "The tree heads of the test transparency log every R member's anchors are "
-                "in, as a verifier holds them by a means other than a signature: a "
-                "checkpoint it already witnessed. A transparency-log anchor validates as a "
-                "hash commitment when its proof, an RFC 9162 TransItem of type "
+                "The tree heads of the test transparency logs the R members' anchors are "
+                "in, one log and one head for each anchor, as a verifier holds them by a "
+                "means other than a signature: a checkpoint it already witnessed. A "
+                "transparency-log anchor validates as a hash commitment when its proof, an "
+                "RFC 9162 TransItem of type "
                 "inclusion_proof_v2 over the leaf SHA-256(0x00 || envelopeDigest), "
                 "recomputes to one of these for its logId and treeSize; its time is that "
                 "head's timestamp."

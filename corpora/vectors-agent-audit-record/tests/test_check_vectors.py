@@ -127,3 +127,37 @@ def test_the_digest_keyed_stale_reading_runs_to_its_members() -> None:
     manifest = corpus._manifest()
     with weaken():
         assert corpus._failing(manifest) == want
+
+
+def test_two_roots_for_one_log_and_size_are_refused() -> None:
+    head = {"logId": "aa", "treeSize": 3, "rootHash": "01", "timestamp": "2026-09-19T11:05:00Z"}
+    same_size = {"anchorTrust": {"treeHeads": [head, {**head, "rootHash": "02"}]}}
+    assert corpus._tree_head_check(same_size) == [
+        "anchorTrust.treeHeads pins 2 roots for log aa at treeSize 3"
+    ]
+    for other in ({"logId": "bb"}, {"treeSize": 4}, {"rootHash": "01"}):
+        moved = {"anchorTrust": {"treeHeads": [head, {**head, "rootHash": "02", **other}]}}
+        assert corpus._tree_head_check(moved) == []
+    assert corpus._tree_head_check({"anchorTrust": {"treeHeads": []}})
+    assert corpus._tree_head_check(corpus._manifest()) == []
+
+
+def test_a_parser_that_keeps_one_occurrence_accepts_only_its_own_member() -> None:
+    """Each member's signature holds for one lenient parser, so that parser is
+    refused by nothing but Section 4.1.2, and the other one by the signature."""
+    manifest = corpus._manifest()
+    members = {e["draftId"]: e for e in manifest["vectors"] if e["draftId"] in ("T3", "T3b")}
+    want = {
+        ("last", "T3"): ("valid", []),
+        ("last", "T3b"): ("malformed", ["signature-invalid"]),
+        ("first", "T3"): ("malformed", ["signature-invalid"]),
+        ("first", "T3b"): ("valid", []),
+    }
+    for (kept, draft_id), (verdict, codes) in want.items():
+        policy = auditrecord.policy_for(manifest, members[draft_id])
+        with corpus._repeated_name_kept(kept):
+            report = corpus._verify(members[draft_id], policy)
+        assert (report.verdict, list(report.codes)) == (verdict, codes), (kept, draft_id)
+    for entry in members.values():
+        report = corpus._verify(entry, auditrecord.policy_for(manifest, entry))
+        assert list(report.codes) == ["duplicate-member"]

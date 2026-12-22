@@ -15,17 +15,17 @@
       {
         "kind": "transparency-log",
         "origin": "received",
-        "proof": "AQYKKwYBBAGB/VkBAQAAAAAAAAAFAAAAAAAAAAQAISDR03ypdNNwwLiN39pVhFqVv+D1ZjWliC/NYplJDTlfzQ=="
+        "proof": "AQYKKwYBBAGB/VkBAgAAAAAAAAAFAAAAAAAAAAQAISDR03ypdNNwwLiN39pVhFqVv+D1ZjWliC/NYplJDTlfzQ=="
       },
       {
-        "kind": "transparency-log",
+        "kind": "opentimestamps",
         "origin": "retainer",
-        "proof": "AQYKKwYBBAGB/VkBAQAAAAAAAAAGAAAAAAAAAAIAYyB3rBhkxwlU33qsQ1HWk4u2UTaCYYNpOi8CNivSfBBo+CC+sJcuiml2SiGPySTN5kJghAZtWoUUQA6ySWm+LSQ9HCBni/Zhlzz8zd+NgWZZbA5KhyPMLeRZhyVJ2MT2KuO+Iw=="
+        "proof": "AE9wZW5UaW1lc3RhbXBzAABQcm9vZgC/ieLohOiSlAEIL/2E0UWnuSAHgqBYJGl524HxxAKExyd2LcCsLJKsWRjwEJ4cI0Ss1bQUqS8RnL2koHQI8SBy91+gVjigCNivXa3ZR9knKXQWg2/KrygvMnIhi2GV3gjxGHKqPTr+ar4+UVywKArx9lKQYR4qQLiguvAMCFG9/3NDDzVlDeItCAjwIO78063QQABFP705oHlC+yCxiivVLNENFCTWwMWPpSbzCAjxIDwgn7Xgmn5hZnllkAx5iB0lbOSDaK3P9BHEKVzZiZq1CAgABYiWDXPXGQEDgNs1"
       }
     ],
     "envelopeDigest": "2ffd84d145a7b9200782a058246979db81f1c40284c727762dc0ac2c92ac5918",
     "received": true,
-    "receivedAt": "2026-09-19T11:09:41Z",
+    "receivedAt": "2026-09-19T11:04:30Z",
     "validationData": [
       {
         "for": "envelope",

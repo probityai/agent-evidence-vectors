@@ -14,18 +14,12 @@
     "anchors": [
       {
         "kind": "transparency-log",
-        "origin": "received",
-        "proof": "AQYKKwYBBAGB/VkBAQAAAAAAAAAFAAAAAAAAAAQAISDR03ypdNNwwLiN39pVhFqVv+D1ZjWliC/NYplJDTlfzQ=="
-      },
-      {
-        "kind": "transparency-log",
         "origin": "retainer",
-        "proof": "AQYKKwYBBAGB/VkBAQAAAAAAAAAGAAAAAAAAAAIAYyB3rBhkxwlU33qsQ1HWk4u2UTaCYYNpOi8CNivSfBBo+CC+sJcuiml2SiGPySTN5kJghAZtWoUUQA6ySWm+LSQ9HCBni/Zhlzz8zd+NgWZZbA5KhyPMLeRZhyVJ2MT2KuO+Iw=="
+        "proof": "AQYKKwYBBAGB/VkBCQAAAAAAAAAEAAAAAAAAAAMAQiDW6MwkMireqTmpSfKG5MB3Lby/+pzam78ENInAaJtwXiA/4gMXhTteNz5LXbXi20KaJL02SyrjQwxkKryjS3InEg=="
       }
     ],
     "envelopeDigest": "2ffd84d145a7b9200782a058246979db81f1c40284c727762dc0ac2c92ac5918",
-    "received": true,
-    "receivedAt": "2026-09-19T11:09:40Z",
+    "received": false,
     "validationData": [
       {
         "for": "envelope",

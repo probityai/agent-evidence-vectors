@@ -583,6 +583,22 @@ def _swapped_rule(name: str, replacement: Rule) -> Iterator[None]:
 
 
 @contextlib.contextmanager
+def _repeated_name_kept(which: str) -> Iterator[None]:
+    """A parser that keeps one occurrence of a repeated member name, the first or
+    the last, where Section 4.1.2 refuses the Statement."""
+
+    def keep(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        return dict(pairs if which == "last" else reversed(pairs))
+
+    original = auditrecord._no_duplicates
+    auditrecord._no_duplicates = keep
+    try:
+        yield
+    finally:
+        auditrecord._no_duplicates = original
+
+
+@contextlib.contextmanager
 def _narrowed_inputs(values: frozenset[str]) -> Iterator[None]:
     original = auditrecord.UNAVAILABLE_INPUTS
     auditrecord.UNAVAILABLE_INPUTS = values
@@ -1002,7 +1018,33 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
         lambda: _swapped_rule("oversight", _oversight_reading(digest_required=True)),
         "A16",
     ),
+    (
+        "a repeated member name read as its last occurrence",
+        lambda: _repeated_name_kept("last"),
+        "T3",
+    ),
+    (
+        "a repeated member name read as its first occurrence",
+        lambda: _repeated_name_kept("first"),
+        "T3b",
+    ),
 ]
+
+
+def _tree_head_check(manifest: dict[str, Any]) -> list[str]:
+    """One log has one root for each tree size (RFC 9162 Section 2.1), so a verifier
+    may hold its heads by log and size. Two roots under one such key would leave it
+    holding one of them, and the members in the other tree would date nothing."""
+    roots: dict[tuple[str, int], set[str]] = {}
+    for head in manifest["anchorTrust"]["treeHeads"]:
+        roots.setdefault((head["logId"], head["treeSize"]), set()).add(head["rootHash"])
+    if not roots:
+        return ["the manifest pins no tree head, so no transparency-log anchor is tested"]
+    return [
+        f"anchorTrust.treeHeads pins {len(held)} roots for log {log} at treeSize {size}"
+        for (log, size), held in sorted(roots.items())
+        if len(held) > 1
+    ]
 
 
 def _dating_sweep(manifest: dict[str, object]) -> list[str]:
@@ -1151,6 +1193,7 @@ def main() -> int:
     findings = (
         _second_signature_path(manifest)
         + swept
+        + _tree_head_check(manifest)
         + _dating_sweep(manifest)
         + _binding_sweep(manifest)
         + _section_sweep(manifest)
