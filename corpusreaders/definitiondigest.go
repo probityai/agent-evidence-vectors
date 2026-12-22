@@ -37,7 +37,7 @@ type definitionDigest struct{}
 
 func (definitionDigest) Suite() string { return "definition-digest/v1" }
 
-const ddSafeBound = 9007199254740992.0 // 2^53
+const defdSafeBound = 9007199254740992.0 // 2^53
 
 func (definitionDigest) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
@@ -52,7 +52,7 @@ func (definitionDigest) Judge(dir string, raw []byte) (*Result, error) {
 			continue
 		}
 		member := Member{ID: v.ID, Kind: v.Expected.Decision}
-		member.Findings = ddJudgeMember(filepath.Join(dir, v.Path), v)
+		member.Findings = defdJudgeMember(filepath.Join(dir, v.Path), v)
 		result.Members = append(result.Members, member)
 	}
 	if finding := scCorpusDigest(manifest); finding != "" {
@@ -61,7 +61,7 @@ func (definitionDigest) Judge(dir string, raw []byte) (*Result, error) {
 	return result, nil
 }
 
-func ddJudgeMember(caseDir string, v scVector) []string {
+func defdJudgeMember(caseDir string, v scVector) []string {
 	findings := acFileFindings(caseDir, v.Files)
 	body, err := readIn(caseDir, "case.json")
 	if err != nil {
@@ -71,7 +71,7 @@ func ddJudgeMember(caseDir string, v scVector) []string {
 	if err != nil {
 		return append(findings, fmt.Sprintf("case.json does not parse: %v", err))
 	}
-	got, err := ddDecide(value)
+	got, err := defdDecide(value)
 	if err != nil {
 		return append(findings, err.Error())
 	}
@@ -82,7 +82,7 @@ func ddJudgeMember(caseDir string, v scVector) []string {
 	return findings
 }
 
-func ddObject(value any, name string) (map[string]any, error) {
+func defdObject(value any, name string) (map[string]any, error) {
 	object, ok := value.(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("%s is not an object", name)
@@ -90,20 +90,20 @@ func ddObject(value any, name string) (map[string]any, error) {
 	return object, nil
 }
 
-// ddDecide gives the decision the whole-object rule derives for one case.
-func ddDecide(value any) (scDecision, error) {
-	c, err := ddObject(value, "case.json")
+// defdDecide gives the decision the whole-object rule derives for one case.
+func defdDecide(value any) (scDecision, error) {
+	c, err := defdObject(value, "case.json")
 	if err != nil {
 		return scDecision{}, err
 	}
 	kind, _ := c["kind"].(string)
 	switch kind {
 	case "digest":
-		obj, err := ddObject(c["object"], "object")
+		obj, err := defdObject(c["object"], "object")
 		if err != nil {
 			return scDecision{}, err
 		}
-		digest, err := ddDigest(obj)
+		digest, err := defdDigest(obj)
 		if err != nil {
 			return scDecision{}, err
 		}
@@ -112,31 +112,31 @@ func ddDecide(value any) (scDecision, error) {
 		}
 		return scDecision{"digest", digest}, nil
 	case "pair", "contested":
-		approved, err := ddObject(c["approved"], "approved")
+		approved, err := defdObject(c["approved"], "approved")
 		if err != nil {
 			return scDecision{}, err
 		}
-		served, err := ddObject(c["served"], "served")
+		served, err := defdObject(c["served"], "served")
 		if err != nil {
 			return scDecision{}, err
 		}
-		a, err := ddDigest(approved)
+		a, err := defdDigest(approved)
 		if err != nil {
 			return scDecision{}, err
 		}
-		s, err := ddDigest(served)
+		s, err := defdDigest(served)
 		if err != nil {
 			return scDecision{}, err
 		}
-		return ddVerdict(a, s), nil
+		return defdVerdict(a, s), nil
 	case "listing":
-		return ddListing(c)
+		return defdListing(c)
 	}
 	return scDecision{}, fmt.Errorf("case kind %q is not one this reader judges", kind)
 }
 
-// ddVerdict compares two digests; the empty string stands for no digest.
-func ddVerdict(approved, served string) scDecision {
+// defdVerdict compares two digests; the empty string stands for no digest.
+func defdVerdict(approved, served string) scDecision {
 	switch {
 	case approved == "" || served == "":
 		return scDecision{"not_established", "digest_unavailable"}
@@ -146,8 +146,8 @@ func ddVerdict(approved, served string) scDecision {
 	return scDecision{"changed", "digests_differ"}
 }
 
-func ddListing(c map[string]any) (scDecision, error) {
-	pin, err := ddObject(c["pin"], "pin")
+func defdListing(c map[string]any) (scDecision, error) {
+	pin, err := defdObject(c["pin"], "pin")
 	if err != nil {
 		return scDecision{}, err
 	}
@@ -158,7 +158,7 @@ func ddListing(c map[string]any) (scDecision, error) {
 	if len(pages) == 0 {
 		return scDecision{"not_established", "listing_incomplete"}, nil
 	}
-	last, err := ddObject(pages[len(pages)-1], "the last page")
+	last, err := defdObject(pages[len(pages)-1], "the last page")
 	if err != nil {
 		return scDecision{}, err
 	}
@@ -168,13 +168,13 @@ func ddListing(c map[string]any) (scDecision, error) {
 	pinned, _ := pin["name"].(string)
 	var named []map[string]any
 	for _, p := range pages {
-		page, err := ddObject(p, "a page")
+		page, err := defdObject(p, "a page")
 		if err != nil {
 			return scDecision{}, err
 		}
 		tools, _ := page["tools"].([]any)
 		for _, t := range tools {
-			tool, err := ddObject(t, "a listed tool")
+			tool, err := defdObject(t, "a listed tool")
 			if err != nil {
 				return scDecision{}, err
 			}
@@ -187,21 +187,21 @@ func ddListing(c map[string]any) (scDecision, error) {
 	case 0:
 		return scDecision{"absent", "name_absent"}, nil
 	case 1:
-		served, err := ddDigest(named[0])
+		served, err := defdDigest(named[0])
 		if err != nil {
 			return scDecision{}, err
 		}
 		approved, _ := pin["digest"].(string)
-		return ddVerdict(approved, served), nil
+		return defdVerdict(approved, served), nil
 	}
 	return scDecision{"not_established", "name_duplicated"}, nil
 }
 
-// ddDigest is the SHA-256 of the RFC 8785 form of obj, or the empty string
+// defdDigest is the SHA-256 of the RFC 8785 form of obj, or the empty string
 // when a number in it is outside the domain.
-func ddDigest(obj map[string]any) (string, error) {
+func defdDigest(obj map[string]any) (string, error) {
 	var b strings.Builder
-	ok, err := ddWrite(&b, obj)
+	ok, err := defdWrite(&b, obj)
 	if err != nil || !ok {
 		return "", err
 	}
@@ -209,58 +209,72 @@ func ddDigest(obj map[string]any) (string, error) {
 	return "sha256:" + hex.EncodeToString(sum[:]), nil
 }
 
-// ddWrite appends the canonical form of v. It reports false when v holds a
+// defdWrite appends the canonical form of v. It reports false when v holds a
 // number outside the domain.
-func ddWrite(b *strings.Builder, v any) (bool, error) {
+func defdWrite(b *strings.Builder, v any) (bool, error) {
 	switch t := v.(type) {
 	case nil:
 		b.WriteString("null")
 	case bool:
 		b.WriteString(strconv.FormatBool(t))
 	case string:
-		ddString(b, t)
+		defdString(b, t)
 	case json.Number:
-		text, ok, err := ddNumber(t)
+		text, ok, err := defdNumber(t)
 		if err != nil || !ok {
 			return false, err
 		}
 		b.WriteString(text)
 	case []any:
-		b.WriteByte('[')
-		for i, item := range t {
-			if i > 0 {
-				b.WriteByte(',')
-			}
-			if ok, err := ddWrite(b, item); err != nil || !ok {
-				return false, err
-			}
-		}
-		b.WriteByte(']')
+		return defdArray(b, t)
 	case map[string]any:
-		keys := make([]string, 0, len(t))
-		for key := range t {
-			keys = append(keys, key)
-		}
-		sort.Slice(keys, func(i, j int) bool { return ddUTF16Less(keys[i], keys[j]) })
-		b.WriteByte('{')
-		for i, key := range keys {
-			if i > 0 {
-				b.WriteByte(',')
-			}
-			ddString(b, key)
-			b.WriteByte(':')
-			if ok, err := ddWrite(b, t[key]); err != nil || !ok {
-				return false, err
-			}
-		}
-		b.WriteByte('}')
+		return defdMembers(b, t)
 	default:
 		return false, fmt.Errorf("unsupported JSON value %T", v)
 	}
 	return true, nil
 }
 
-func ddUTF16Less(a, b string) bool {
+// defdArray writes an array's items in order; the bool is false when one is
+// outside the domain.
+func defdArray(b *strings.Builder, items []any) (bool, error) {
+	b.WriteByte('[')
+	for i, item := range items {
+		if i > 0 {
+			b.WriteByte(',')
+		}
+		if ok, err := defdWrite(b, item); err != nil || !ok {
+			return false, err
+		}
+	}
+	b.WriteByte(']')
+	return true, nil
+}
+
+// defdMembers writes an object's members sorted by UTF-16 code units, as RFC
+// 8785 orders them; the bool is false when a value is outside the domain.
+func defdMembers(b *strings.Builder, members map[string]any) (bool, error) {
+	keys := make([]string, 0, len(members))
+	for key := range members {
+		keys = append(keys, key)
+	}
+	sort.Slice(keys, func(i, j int) bool { return defdUTF16Less(keys[i], keys[j]) })
+	b.WriteByte('{')
+	for i, key := range keys {
+		if i > 0 {
+			b.WriteByte(',')
+		}
+		defdString(b, key)
+		b.WriteByte(':')
+		if ok, err := defdWrite(b, members[key]); err != nil || !ok {
+			return false, err
+		}
+	}
+	b.WriteByte('}')
+	return true, nil
+}
+
+func defdUTF16Less(a, b string) bool {
 	ua, ub := utf16.Encode([]rune(a)), utf16.Encode([]rune(b))
 	for i := 0; i < len(ua) && i < len(ub); i++ {
 		if ua[i] != ub[i] {
@@ -270,7 +284,7 @@ func ddUTF16Less(a, b string) bool {
 	return len(ua) < len(ub)
 }
 
-func ddString(b *strings.Builder, s string) {
+func defdString(b *strings.Builder, s string) {
 	b.WriteByte('"')
 	for _, r := range s {
 		switch {
@@ -297,9 +311,9 @@ func ddString(b *strings.Builder, s string) {
 	b.WriteByte('"')
 }
 
-// ddNumber is the ECMAScript Number::toString form RFC 8785 names. The bool
+// defdNumber is the ECMAScript Number::toString form RFC 8785 names. The bool
 // is false when the number is outside the domain.
-func ddNumber(n json.Number) (string, bool, error) {
+func defdNumber(n json.Number) (string, bool, error) {
 	f, err := strconv.ParseFloat(string(n), 64)
 	if err != nil {
 		if ne, isNum := err.(*strconv.NumError); isNum && ne.Err == strconv.ErrRange {
@@ -307,7 +321,7 @@ func ddNumber(n json.Number) (string, bool, error) {
 		}
 		return "", false, fmt.Errorf("number %q does not parse: %w", string(n), err)
 	}
-	if math.IsInf(f, 0) || math.IsNaN(f) || math.Abs(f) >= ddSafeBound {
+	if math.IsInf(f, 0) || math.IsNaN(f) || math.Abs(f) >= defdSafeBound {
 		return "", false, nil
 	}
 	if f == 0 {
@@ -323,27 +337,29 @@ func ddNumber(n json.Number) (string, bool, error) {
 		return "", false, err
 	}
 	digits := strings.Replace(mantissa, ".", "", 1)
-	point := shift + 1
+	return sign + defdPlace(digits, shift+1), true, nil
+}
+
+// defdPlace writes significant digits with the decimal point after point of
+// them, in the plain or exponent form Number::toString picks.
+func defdPlace(digits string, point int) string {
 	k := len(digits)
-	var body string
 	switch {
 	case k <= point && point <= 21:
-		body = digits + strings.Repeat("0", point-k)
+		return digits + strings.Repeat("0", point-k)
 	case 0 < point && point <= 21:
-		body = digits[:point] + "." + digits[point:]
+		return digits[:point] + "." + digits[point:]
 	case -6 < point && point <= 0:
-		body = "0." + strings.Repeat("0", -point) + digits
-	default:
-		e := point - 1
-		lead := digits
-		if k > 1 {
-			lead = digits[:1] + "." + digits[1:]
-		}
-		signChar := "+"
-		if e < 0 {
-			signChar, e = "-", -e
-		}
-		body = lead + "e" + signChar + strconv.Itoa(e)
+		return "0." + strings.Repeat("0", -point) + digits
 	}
-	return sign + body, true, nil
+	e := point - 1
+	lead := digits
+	if k > 1 {
+		lead = digits[:1] + "." + digits[1:]
+	}
+	signChar := "+"
+	if e < 0 {
+		signChar, e = "-", -e
+	}
+	return lead + "e" + signChar + strconv.Itoa(e)
 }

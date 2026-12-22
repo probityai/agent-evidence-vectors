@@ -8,8 +8,8 @@ import (
 	"testing"
 )
 
-// ddValue decodes a JSON literal the way the reader decodes a case file.
-func ddValue(t *testing.T, text string) any {
+// defdValue decodes a JSON literal the way the reader decodes a case file.
+func defdValue(t *testing.T, text string) any {
 	t.Helper()
 	value, err := decodeJSONNumbers([]byte(text))
 	if err != nil {
@@ -18,14 +18,14 @@ func ddValue(t *testing.T, text string) any {
 	return value
 }
 
-// ddDigestOf is the digest the reader derives for one object literal.
-func ddDigestOf(t *testing.T, text string) string {
+// defdDigestOf is the digest the reader derives for one object literal.
+func defdDigestOf(t *testing.T, text string) string {
 	t.Helper()
-	obj, ok := ddValue(t, text).(map[string]any)
+	obj, ok := defdValue(t, text).(map[string]any)
 	if !ok {
 		t.Fatalf("%s is not an object", text)
 	}
-	digest, err := ddDigest(obj)
+	digest, err := defdDigest(obj)
 	if err != nil || digest == "" {
 		t.Fatalf("%s: digest %q %v", text, digest, err)
 	}
@@ -50,20 +50,20 @@ func TestDefinitionDigestVerdict(t *testing.T) {
 		{"sha256:a", "sha256:b", scDecision{"changed", "digests_differ"}},
 	}
 	for _, c := range cases {
-		if got := ddVerdict(c.approved, c.served); got != c.want {
+		if got := defdVerdict(c.approved, c.served); got != c.want {
 			t.Errorf("%q vs %q: got %v, want %v", c.approved, c.served, got, c.want)
 		}
 	}
 }
 
 func TestDefinitionDigestKeepsMetaAndUnknownMembers(t *testing.T) {
-	base := ddDigestOf(t, `{"name":"t","inputSchema":{"type":"object"}}`)
-	withMeta := ddDigestOf(t, `{"name":"t","inputSchema":{"type":"object"},"_meta":{"x":1}}`)
-	withUnknown := ddDigestOf(t, `{"name":"t","inputSchema":{"type":"object"},"future":[1,2.5,"a",null,true]}`)
+	base := defdDigestOf(t, `{"name":"t","inputSchema":{"type":"object"}}`)
+	withMeta := defdDigestOf(t, `{"name":"t","inputSchema":{"type":"object"},"_meta":{"x":1}}`)
+	withUnknown := defdDigestOf(t, `{"name":"t","inputSchema":{"type":"object"},"future":[1,2.5,"a",null,true]}`)
 	if base == withMeta || base == withUnknown || withMeta == withUnknown {
 		t.Error("_meta and members the client does not know belong in the preimage")
 	}
-	reordered := ddDigestOf(t, `{"inputSchema":{"type":"object"},"name":"t"}`)
+	reordered := defdDigestOf(t, `{"inputSchema":{"type":"object"},"name":"t"}`)
 	if reordered != base {
 		t.Error("member order in the source must not change the digest")
 	}
@@ -75,8 +75,8 @@ func TestDefinitionDigestWriteOutsideTheDomain(t *testing.T) {
 		`{"a":[1,{"b":1e999}]}`,
 		`{"a":[1,2,9007199254740993]}`,
 	} {
-		obj := ddValue(t, text).(map[string]any)
-		digest, err := ddDigest(obj)
+		obj := defdValue(t, text).(map[string]any)
+		digest, err := defdDigest(obj)
 		if err != nil || digest != "" {
 			t.Errorf("%s: want no digest and no error, got %q %v", text, digest, err)
 		}
@@ -88,7 +88,7 @@ func TestDefinitionDigestWriteOutsideTheDomain(t *testing.T) {
 		{"a": map[string]any{"b": json.Number("zz")}},
 		{"a": []any{struct{}{}}},
 	} {
-		if _, err := ddDigest(obj); err == nil {
+		if _, err := defdDigest(obj); err == nil {
 			t.Errorf("%v: want an error", obj)
 		}
 	}
@@ -97,7 +97,7 @@ func TestDefinitionDigestWriteOutsideTheDomain(t *testing.T) {
 func TestDefinitionDigestDecide(t *testing.T) {
 	object := `{"name":"t","description":"d"}`
 	other := `{"name":"t","description":"e"}`
-	digest := ddDigestOf(t, object)
+	digest := defdDigestOf(t, object)
 	cases := []struct {
 		name string
 		text string
@@ -112,7 +112,7 @@ func TestDefinitionDigestDecide(t *testing.T) {
 		{"pair, both sides outside the domain", `{"kind":"pair","approved":{"n":1e999},"served":{"n":1e999}}`, scDecision{"not_established", "digest_unavailable"}},
 	}
 	for _, c := range cases {
-		got, err := ddDecide(ddValue(t, c.text))
+		got, err := defdDecide(defdValue(t, c.text))
 		if err != nil || got != c.want {
 			t.Errorf("%s: got %v %v, want %v", c.name, got, err, c.want)
 		}
@@ -139,26 +139,26 @@ func TestDefinitionDigestDecideRefusals(t *testing.T) {
 		{"listing tool is not an object", `{"kind":"listing","pin":{},"pages":[{"tools":[1]}]}`, "a listed tool is not an object"},
 	}
 	for _, c := range cases {
-		got, err := ddDecide(ddValue(t, c.text))
+		got, err := defdDecide(defdValue(t, c.text))
 		if err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: got %v %v, want an error naming %q", c.name, got, err, c.want)
 		}
 	}
 	// A value that is not a decoded document reaches the writer's refusal.
-	if _, err := ddDecide(map[string]any{"kind": "digest", "object": map[string]any{"a": 1}}); err == nil {
+	if _, err := defdDecide(map[string]any{"kind": "digest", "object": map[string]any{"a": 1}}); err == nil {
 		t.Error("an unsupported value must be an error")
 	}
-	if _, err := ddDecide(map[string]any{"kind": "pair", "approved": map[string]any{"a": 1}, "served": map[string]any{}}); err == nil {
+	if _, err := defdDecide(map[string]any{"kind": "pair", "approved": map[string]any{"a": 1}, "served": map[string]any{}}); err == nil {
 		t.Error("an unsupported value on the approved side must be an error")
 	}
-	if _, err := ddDecide(map[string]any{"kind": "pair", "approved": map[string]any{}, "served": map[string]any{"a": 1}}); err == nil {
+	if _, err := defdDecide(map[string]any{"kind": "pair", "approved": map[string]any{}, "served": map[string]any{"a": 1}}); err == nil {
 		t.Error("an unsupported value on the served side must be an error")
 	}
 }
 
 func TestDefinitionDigestListing(t *testing.T) {
 	tool := `{"name":"t","description":"d"}`
-	digest := ddDigestOf(t, tool)
+	digest := defdDigestOf(t, tool)
 	pin := func(name, d string) string {
 		return `"pin":{"name":"` + name + `","digest":"` + d + `"}`
 	}
@@ -181,23 +181,23 @@ func TestDefinitionDigestListing(t *testing.T) {
 		{"duplicated name", `{"kind":"listing",` + pin("t", digest) + `,"pages":[{"tools":[` + tool + `,` + tool + `]}]}`, scDecision{"not_established", "name_duplicated"}},
 	}
 	for _, c := range cases {
-		got, err := ddDecide(ddValue(t, c.text))
+		got, err := defdDecide(defdValue(t, c.text))
 		if err != nil || got != c.want {
 			t.Errorf("%s: got %v %v, want %v", c.name, got, err, c.want)
 		}
 	}
 	// A definition that cannot be written is an error, not a decision.
-	value := ddValue(t, `{"kind":"listing","pin":{"name":"t"},"pages":[{"tools":[{"name":"t"}]}]}`)
+	value := defdValue(t, `{"kind":"listing","pin":{"name":"t"},"pages":[{"tools":[{"name":"t"}]}]}`)
 	named := value.(map[string]any)["pages"].([]any)[0].(map[string]any)["tools"].([]any)[0].(map[string]any)
 	named["bad"] = 1
-	if _, err := ddDecide(value); err == nil {
+	if _, err := defdDecide(value); err == nil {
 		t.Error("an unsupported value in a listed tool must be an error")
 	}
 }
 
-// ddCorpus writes one case into a corpus directory and returns the directory
+// defdCorpus writes one case into a corpus directory and returns the directory
 // and a manifest row that declares the case's files by digest.
-func ddCorpus(t *testing.T, caseJSON string, expected scDecision) (string, map[string]any) {
+func defdCorpus(t *testing.T, caseJSON string, expected scDecision) (string, map[string]any) {
 	t.Helper()
 	dir := t.TempDir()
 	caseDir := filepath.Join(dir, "c1")
@@ -215,7 +215,7 @@ func ddCorpus(t *testing.T, caseJSON string, expected scDecision) (string, map[s
 	}
 }
 
-func ddManifest(t *testing.T, rows ...any) []byte {
+func defdManifest(t *testing.T, rows ...any) []byte {
 	t.Helper()
 	raw, err := json.Marshal(map[string]any{"corpusDigest": "sha256:none", "vectors": rows})
 	if err != nil {
@@ -226,8 +226,8 @@ func ddManifest(t *testing.T, rows ...any) []byte {
 
 func TestDefinitionDigestJudgeAgreesWithItsManifest(t *testing.T) {
 	caseJSON := `{"kind":"pair","approved":{"name":"t"},"served":{"name":"t"}}`
-	dir, row := ddCorpus(t, caseJSON, scDecision{"match", "digests_equal"})
-	result, err := (definitionDigest{}).Judge(dir, ddManifest(t, row))
+	dir, row := defdCorpus(t, caseJSON, scDecision{"match", "digests_equal"})
+	result, err := (definitionDigest{}).Judge(dir, defdManifest(t, row))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -245,8 +245,8 @@ func TestDefinitionDigestJudgeAgreesWithItsManifest(t *testing.T) {
 
 func TestDefinitionDigestJudgeNamesEachFault(t *testing.T) {
 	caseJSON := `{"kind":"pair","approved":{"name":"a"},"served":{"name":"b"}}`
-	dir, row := ddCorpus(t, caseJSON, scDecision{"match", "digests_equal"})
-	result, err := (definitionDigest{}).Judge(dir, ddManifest(t, row))
+	dir, row := defdCorpus(t, caseJSON, scDecision{"match", "digests_equal"})
+	result, err := (definitionDigest{}).Judge(dir, defdManifest(t, row))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -256,9 +256,9 @@ func TestDefinitionDigestJudgeNamesEachFault(t *testing.T) {
 	}
 
 	// A declared file whose bytes changed and one that is absent.
-	dir, row = ddCorpus(t, caseJSON, scDecision{"changed", "digests_differ"})
+	dir, row = defdCorpus(t, caseJSON, scDecision{"changed", "digests_differ"})
 	row["files"] = map[string]string{"case.json": "0000", "gone.json": "0000"}
-	result, err = (definitionDigest{}).Judge(dir, ddManifest(t, row))
+	result, err = (definitionDigest{}).Judge(dir, defdManifest(t, row))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -270,11 +270,11 @@ func TestDefinitionDigestJudgeNamesEachFault(t *testing.T) {
 	}
 
 	// A case file that is missing, and one that does not parse, and one the reader does not judge.
-	dir, row = ddCorpus(t, caseJSON, scDecision{"changed", "digests_differ"})
+	dir, row = defdCorpus(t, caseJSON, scDecision{"changed", "digests_differ"})
 	if err := os.Remove(filepath.Join(dir, "c1", "case.json")); err != nil {
 		t.Fatal(err)
 	}
-	result, _ = (definitionDigest{}).Judge(dir, ddManifest(t, row))
+	result, _ = (definitionDigest{}).Judge(dir, defdManifest(t, row))
 	if joined = strings.Join(result.Members[0].Findings, "\n"); !strings.Contains(joined, "case.json cannot be read") {
 		t.Errorf("findings %q", joined)
 	}
@@ -282,8 +282,8 @@ func TestDefinitionDigestJudgeNamesEachFault(t *testing.T) {
 		`{not json`:        "case.json does not parse",
 		`{"kind":"other"}`: `case kind "other" is not one this reader judges`,
 	} {
-		dir, row = ddCorpus(t, text, scDecision{"changed", "digests_differ"})
-		result, _ = (definitionDigest{}).Judge(dir, ddManifest(t, row))
+		dir, row = defdCorpus(t, text, scDecision{"changed", "digests_differ"})
+		result, _ = (definitionDigest{}).Judge(dir, defdManifest(t, row))
 		if joined = strings.Join(result.Members[0].Findings, "\n"); !strings.Contains(joined, want) {
 			t.Errorf("%s: findings %q lack %q", text, joined, want)
 		}
