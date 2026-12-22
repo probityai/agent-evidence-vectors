@@ -251,7 +251,7 @@ func TestManifestPathsCannotLeaveTheCorpusRoot(t *testing.T) {
 			if err := os.Symlink(target, filepath.Join(dir, "trees")); err != nil {
 				t.Fatal(err)
 			}
-			if !pwHas(pwJudge(t, dir), "vd195e97000963f8b", "that is not a directory here") {
+			if !pwHas(pwJudge(t, dir), "ve91d56299c1ad492", "that is not a directory here") {
 				t.Error("a member root below a symlinked directory was read")
 			}
 		})
@@ -265,7 +265,7 @@ func TestManifestPathsCannotLeaveTheCorpusRoot(t *testing.T) {
 		if err := os.Symlink("checker-real", checker); err != nil {
 			t.Fatal(err)
 		}
-		if !pwHas(pwJudge(t, dir), "vd195e97000963f8b", "does not match its tree digest") {
+		if !pwHas(pwJudge(t, dir), "ve91d56299c1ad492", "does not match its tree digest") {
 			t.Error("a record path below a symlinked directory was read")
 		}
 	})

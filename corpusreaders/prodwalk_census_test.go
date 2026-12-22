@@ -353,7 +353,7 @@ func TestReadersReportMissingUnreadableAndLinkedCorpusDirectories(t *testing.T) 
 		if err := os.WriteFile(filepath.Join(dir, "trees", "base"), []byte("not a directory"), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		if result := pwJudge(t, dir); !pwHas(result, "vd195e97000963f8b", "that is not a directory here") {
+		if result := pwJudge(t, dir); !pwHas(result, "ve91d56299c1ad492", "that is not a directory here") {
 			t.Errorf("no finding names the member root: %v", pwFindings(result))
 		}
 	})
@@ -453,8 +453,8 @@ func pwEntries(t *testing.T, dir, corpus string) pwEntry {
 	}
 	return pwEntry{corpus: corpus, rel: "trees/base/checker/check.sh", want: func(string) [][]string {
 		return [][]string{
-			{"vd195e97000963f8b", "the tree under the member's root does not match its tree digest"},
-			{"vd195e97000963f8b", "the checker refuses under"},
+			{"ve91d56299c1ad492", "the tree under the member's root does not match its tree digest"},
+			{"ve91d56299c1ad492", "the checker refuses under"},
 		}
 	}}
 }
@@ -554,7 +554,7 @@ func TestEveryReaderRefusesAFifoOrSocketWithoutBlocking(t *testing.T) {
 				result := pwJudgeWithin(t, dir, release)
 				switch corpus {
 				case pwIntake:
-					if !pwHas(result, "vd195e97000963f8b", "the tree under the member's root does not match its tree digest") {
+					if !pwHas(result, "ve91d56299c1ad492", "the tree under the member's root does not match its tree digest") {
 						t.Errorf("the member root with a %s drew no tree finding: %v", kind, pwFindings(result))
 					}
 				default:

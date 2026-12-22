@@ -28,10 +28,10 @@ func TestIntakeListingAndReadRefuseTheSameEntries(t *testing.T) {
 			}
 			pwLink(t, path, target)
 			result := pwJudge(t, dir)
-			if !pwHas(result, "vd195e97000963f8b", "the tree under the member's root does not match its tree digest") {
+			if !pwHas(result, "ve91d56299c1ad492", "the tree under the member's root does not match its tree digest") {
 				t.Errorf("the linked file was listed and hashed under its own name: %v", pwFindings(result))
 			}
-			if !pwHas(result, "vd195e97000963f8b", "the checker refuses under") {
+			if !pwHas(result, "ve91d56299c1ad492", "the checker refuses under") {
 				t.Errorf("the linked file drew no ground: %v", pwFindings(result))
 			}
 		})
