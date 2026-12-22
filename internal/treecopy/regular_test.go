@@ -60,24 +60,24 @@ func readWithin(t *testing.T, read func() ([]byte, error)) ([]byte, error) {
 // returns the bytes of the entry swapped in.
 func TestReadRegularRefusesEveryEntrySwappedBetweenLstatAndRead(t *testing.T) {
 	swaps := map[string]func(t *testing.T, dir, victim string){
-		"a symlink to a sibling inside the tree": func(t *testing.T, dir, victim string) {
+		"a symlink to a sibling inside the tree": func(t *testing.T, _, victim string) {
 			if err := os.Symlink("sibling.json", victim); err != nil {
 				t.Fatal(err)
 			}
 		},
-		"a symlink to a file outside the tree": func(t *testing.T, dir, victim string) {
+		"a symlink to a file outside the tree": func(t *testing.T, _, victim string) {
 			outside := filepath.Join(t.TempDir(), "outside.json")
 			write(t, filepath.Dir(outside), filepath.Base(outside), []byte("SIBLING-BYTES"))
 			if err := os.Symlink(outside, victim); err != nil {
 				t.Fatal(err)
 			}
 		},
-		"a FIFO": func(t *testing.T, dir, victim string) {
+		"a FIFO": func(t *testing.T, _, victim string) {
 			if err := syscall.Mkfifo(victim, 0o600); err != nil {
 				t.Fatal(err)
 			}
 		},
-		"a directory": func(t *testing.T, dir, victim string) {
+		"a directory": func(t *testing.T, _, victim string) {
 			if err := os.Mkdir(victim, 0o750); err != nil {
 				t.Fatal(err)
 			}

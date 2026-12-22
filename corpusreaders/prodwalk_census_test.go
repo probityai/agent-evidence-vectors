@@ -429,7 +429,7 @@ func pwEntries(t *testing.T, dir, corpus string) pwEntry {
 		}
 		pwReadJSON(t, filepath.Join(dir, "MANIFEST.json"), &manifest)
 		set := manifest.Vectors[0].Dir
-		return pwEntry{corpus: corpus, rel: set + "/zz-link.bin", add: true, want: func(link string) [][]string {
+		return pwEntry{corpus: corpus, rel: set + "/zz-link.bin", add: true, want: func(_ string) [][]string {
 			return [][]string{{set + " cannot be read", "zz-link.bin is a symlink, not a regular file"}}
 		}}
 	case pwRefund:
@@ -447,7 +447,7 @@ func pwEntries(t *testing.T, dir, corpus string) pwEntry {
 				first = rel
 			}
 		}
-		return pwEntry{corpus: corpus, rel: run.Path + "/" + first, want: func(link string) [][]string {
+		return pwEntry{corpus: corpus, rel: run.Path + "/" + first, want: func(_ string) [][]string {
 			return [][]string{{"run r1: the tree " + run.Path + " cannot be read", first + " is a symlink, not a regular file"}}
 		}}
 	}
