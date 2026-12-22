@@ -1,0 +1,23 @@
+{
+  "agent_public_key": "IYEQR7FTB2gdRwnPckuAvL1iSJWLnjfjvQwYZd4qKJE=",
+  "agent_signature": "kfOFFrnDb9nGgiSlrex2sIQ1mTT4xVmITvQwU/9UKtpoqkTs/1HaZCfoK/jQGwgHUw/W7wPnWQzHR01CqPBVCQ==",
+  "core": {
+    "agent_id": "synthetic-agent-a\u00a0",
+    "challenge_nonce": "synthetic-issued-nonce-7",
+    "consent": true,
+    "consent_scope": "registration",
+    "event_type": "registration",
+    "intake_state": "durably_committed",
+    "parent_agent_id": null,
+    "swarm_id": "synthetic-swarm-new"
+  },
+  "registry_receipt": {
+    "body": {
+      "agent_id": "synthetic-agent-a\u00a0",
+      "record_digest": "sha256:a10ad8360e682029e00e1d035e296bf1496877a4f3af7aa3188025aea17d2423",
+      "status": "committed",
+      "swarm_id": "synthetic-swarm-new"
+    },
+    "signature": "C9l6KbMvFqTGbUgES1wQ4OJkniwNTfgY7+MbtYOFQHBCbMqYyVnS5FzJPbhoMKS4XqytoVzvai+4dNX85nU4BA=="
+  }
+}
