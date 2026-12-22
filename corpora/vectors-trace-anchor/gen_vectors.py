@@ -371,6 +371,12 @@ def generate(target: Path = HERE) -> None:
     }
     verdict_words = [entry["expected"]["decision"] for entry in vectors]
     manifest["counts"] = {word: verdict_words.count(word) for word in sorted(set(verdict_words))}
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (target / "MANIFEST.json").write_bytes(_json(manifest))
 
 

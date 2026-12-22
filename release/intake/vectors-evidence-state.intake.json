@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-evidence-state/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "464608a017ed0fe9f7cfdc3af30e0f5d5543de01437ee838cd6c7642004f9231"
+      "sha256": "20d8b18065e97b491d0217fec55378b174646af338626fa6f79d3b09614405cf"
     },
     {
       "consumed": "no-observed-effect",
@@ -233,6 +233,7 @@
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -272,6 +273,7 @@
         "corpusreaders/pyjson.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
@@ -316,7 +318,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "51a94915fa7f23d9c842f1f47187deec460289a9fc5712170f2a11b446f9a6be"
+      "sha256": "99f6d83606f9d3e79ae576f0b83a032cbe159c0170e39c92e6ce438ad7287d80"
     },
     "runtime": {
       "name": "go",
@@ -396,6 +398,7 @@
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -435,6 +438,7 @@
       "corpusreaders/pyjson.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
@@ -707,7 +711,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "df56592d206ad410fdfdf7db53a7555ff87dfbad55a13e88a43de307dff425fe"
+    "sha256": "6b1eea033f5b975fca07ef7724373452ca0f7c1200c39ccd693f513595c408ee"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -747,7 +751,7 @@
       "reject-es6-with-external-effects"
     ],
     "path": "corpora/vectors-evidence-state/MANIFEST.json",
-    "sha256": "40c3d3ec90def59130853e9fd7fd2290a642615f512bea6680d6921ac051f4ad"
+    "sha256": "6c0e755b8465dfa756589478aa0b2db6469c694fcd247dd4c7eea55ea84fb23e"
   },
   "members": [
     {

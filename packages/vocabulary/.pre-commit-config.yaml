@@ -79,7 +79,7 @@ repos:
         always_run: true
       - id: forbidden-word-scan
         name: reject forbidden strings in tracked files
-        entry: python3 scripts/forbidden-word-scan.py
+        entry: python3 ../../scripts/forbidden-word-scan.py
         language: python
         pass_filenames: false
         always_run: true

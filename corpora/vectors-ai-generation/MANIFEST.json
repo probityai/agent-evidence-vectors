@@ -1111,5 +1111,18 @@
     }
   ],
   "corpusDigest": "786164241118262620eabae41936c62512c32a365bb3c2a94800df1cbf37f037",
-  "note": "accept and reject members are graded against specRevision as written, and a reject names its conformant parent. A member carrying source was produced by the upstream implementation it names and is that file byte for byte. A proposed member declares both what the revision says of it and what proposedText says; no verifier is failed on one."
+  "note": "accept and reject members are graded against specRevision as written, and a reject names its conformant parent. A member carrying source was produced by the upstream implementation it names and is that file byte for byte. A proposed member declares both what the revision says of it and what proposedText says; no verifier is failed on one.",
+  "comparisonSurface": {
+    "verdictFields": [
+      "verdict"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case",
+      "digest"
+    ],
+    "otherAnswerFields": [
+      "canonicalSha256"
+    ]
+  }
 }

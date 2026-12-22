@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-decision-client-failure-modes/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "90e469640a779af64978f7c6200704bb08d2de981e18c00f68e2b71c81f75a2c"
+      "sha256": "23ae85411444217f2c559958b46ceebe6f878ed742ed6c6dc8beb0224cd85eed"
     },
     {
       "consumed": "no-observed-effect",
@@ -256,6 +256,7 @@
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -295,6 +296,7 @@
         "corpusreaders/pyjson.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
@@ -339,7 +341,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "51a94915fa7f23d9c842f1f47187deec460289a9fc5712170f2a11b446f9a6be"
+      "sha256": "99f6d83606f9d3e79ae576f0b83a032cbe159c0170e39c92e6ce438ad7287d80"
     },
     "runtime": {
       "name": "go",
@@ -419,6 +421,7 @@
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -458,6 +461,7 @@
       "corpusreaders/pyjson.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
@@ -786,7 +790,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "51995a90084fb1d5bfaeb35ba26601d6c715806ae6797dcb344a1e34ce10b167"
+    "sha256": "f2328fff6b186f1a50042779744e4e5dade2794c1c98d59d36777b5790a7e948"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -833,7 +837,7 @@
       "reject-effect-on-deny"
     ],
     "path": "corpora/vectors-decision-client-failure-modes/MANIFEST.json",
-    "sha256": "321b7f8e56e5c01f07a200e104bb496811a8738dd89a2c635525cb4e54e6ed56"
+    "sha256": "52f298cc5d6e511e11d4cc98d5ad2d0e0be8bf17e7d2ea9176fa1eb356aba3aa"
   },
   "members": [
     {

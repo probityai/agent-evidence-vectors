@@ -1,0 +1,7 @@
+suite: tool-descriptor-digest/v1
+members: 45
+  contradicted: 5
+  gap: 7
+  match: 9
+  refused: 24
+verdict: every member behaves as MANIFEST.json declares

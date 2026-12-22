@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-print-witness/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "705802a5a8120472bedc196721325cac8c69a746598988db895ab3e22ff8c5f0"
+      "sha256": "944364d821b22a186be07b9dc68352527e22b9bcfac76e95f0fd9be8926a3dce"
     },
     {
       "consumed": "no-observed-effect",
@@ -233,6 +233,7 @@
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -272,6 +273,7 @@
         "corpusreaders/pyjson.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
@@ -316,7 +318,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "51a94915fa7f23d9c842f1f47187deec460289a9fc5712170f2a11b446f9a6be"
+      "sha256": "99f6d83606f9d3e79ae576f0b83a032cbe159c0170e39c92e6ce438ad7287d80"
     },
     "runtime": {
       "name": "go",
@@ -396,6 +398,7 @@
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -435,6 +438,7 @@
       "corpusreaders/pyjson.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
@@ -579,7 +583,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "d01cff645a3efd30b831d4163709bc193c45541dce1953760ded7568708bebd4"
+    "sha256": "b27bbedd2d01731e79e11391282b7f1cf1774dc900ab9c252c7ce40ca5118935"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -603,7 +607,7 @@
       "log-without-intake"
     ],
     "path": "corpora/vectors-print-witness/MANIFEST.json",
-    "sha256": "ce7c8d8f54d6ee8362e605615be8d1396f61ff32b0b37b4332d5c6c0c032771e"
+    "sha256": "682b434c9fc5e7bcb64e1b5d87857d00bb715de42cb201f92142c139d214f0af"
   },
   "members": [
     {

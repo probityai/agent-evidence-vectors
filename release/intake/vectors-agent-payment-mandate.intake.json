@@ -137,7 +137,7 @@
       },
       "path": "corpora/vectors-agent-payment-mandate/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "16bab9fc65eee89e45bdb398f53f168112a50a7f67cc1b9685400b5fbc9b35fa"
+      "sha256": "04bd1b2311157d5339339771bab9d2ffa12416b4611a11555e4279ea29638f51"
     },
     {
       "consumed": "no-observed-effect",
@@ -345,6 +345,7 @@
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -384,6 +385,7 @@
         "corpusreaders/pyjson.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
@@ -428,7 +430,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "51a94915fa7f23d9c842f1f47187deec460289a9fc5712170f2a11b446f9a6be"
+      "sha256": "99f6d83606f9d3e79ae576f0b83a032cbe159c0170e39c92e6ce438ad7287d80"
     },
     "runtime": {
       "name": "go",
@@ -508,6 +510,7 @@
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -547,6 +550,7 @@
       "corpusreaders/pyjson.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
@@ -1091,7 +1095,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "14964758cc6e25e6e0846b9d3cb788ef5f794adce8f9001630f5d6ca24bc077b"
+    "sha256": "6b58bd8c87de1361d185641a130f1810ac463e5783ce7e350356b2fa6f7d2ef3"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -1165,7 +1169,7 @@
       "x402-settlement-response-other-payer"
     ],
     "path": "corpora/vectors-agent-payment-mandate/MANIFEST.json",
-    "sha256": "b85cab80754d1fbc89d6dc9f15152a3fdc7898fa60dc059f7e575b3c3a921bc4"
+    "sha256": "c2df566ed10f814725bd14a69606d26771c180a37049217a2e2723508c318cd3"
   },
   "members": [
     {

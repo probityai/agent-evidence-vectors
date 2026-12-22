@@ -1,0 +1,62 @@
+{
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/tool-descriptor-digest",
+  "observation": {
+    "descriptor": {
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "description": "Return one invoice by its identifier.",
+      "inputSchema": {
+        "properties": {
+          "count": {
+            "maximum": 100.0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_invoice",
+      "outputSchema": {
+        "properties": {
+          "total_cents": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "title": "Get invoice"
+    },
+    "digest": "sha256-tsLO5aZiyLpurw+LiN19qmDI99vgcn7c5ScGo/Ig+zw=",
+    "profile": "name-description-inputschema.omit-absent.jcs"
+  },
+  "pin": {
+    "descriptor": {
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "description": "Return one invoice by its identifier.",
+      "inputSchema": {
+        "properties": {
+          "count": {
+            "maximum": 100,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_invoice",
+      "outputSchema": {
+        "properties": {
+          "total_cents": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "title": "Get invoice"
+    },
+    "digest": "sha256-tsLO5aZiyLpurw+LiN19qmDI99vgcn7c5ScGo/Ig+zw=",
+    "profile": "name-description-inputschema.omit-absent.jcs"
+  },
+  "recordId": "record-match-integer-valued-number-notation"
+}

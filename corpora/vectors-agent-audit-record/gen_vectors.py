@@ -6257,6 +6257,12 @@ def emit() -> None:
         "vectors": vectors,
     }
     manifest["corpusDigest"] = corpus_digest(manifest)
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     with open(os.path.join(HERE, "MANIFEST.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2, sort_keys=True)
         fh.write("\n")

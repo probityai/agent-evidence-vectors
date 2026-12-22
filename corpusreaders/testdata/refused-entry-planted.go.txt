@@ -1,0 +1,246 @@
+package planted
+
+import (
+	"slices"
+	"strings"
+)
+
+type untagged struct {
+	Withheld bool
+}
+
+type decision struct {
+	Blocked bool `json:"blocked"`
+	Value   string
+}
+
+const stateWord = " Suppressed "
+
+var neverRan = map[string]bool{"denied": true}
+
+var tableOfMembers = []struct{ name, kind string }{{"withheld", "bool"}}
+
+func get(m map[string]any, k string) any { return m[k] }
+
+func isRefused(e map[string]any) bool { return e["refused"] == true }
+
+func plantedMapIndex(e map[string]any) string {
+	if e["refused"] == true {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedHelperKey(e map[string]any) string {
+	if get(e, "withheld") == true {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedJSONTag(d decision) string {
+	if d.Blocked {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedComparison(e map[string]any) string {
+	if get(e, "state") == "dropped" {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedDottedKey(e map[string]any) string {
+	if get(e, "outcome.denied") != nil {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedSwitchCase(e map[string]any) string {
+	switch get(e, "state") {
+	case "refused":
+		return ""
+	}
+	return "checked"
+}
+
+func plantedTaglessCase(e map[string]any) string {
+	switch {
+	case e["withheld"] == true:
+		return ""
+	}
+	return "checked"
+}
+
+func plantedLocalVariable(e map[string]any) string {
+	gone, _ := e["dropped"].(bool)
+	if gone {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedIfInit(e map[string]any) string {
+	if gone, _ := e["dropped"].(bool); gone {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedBoolHelper(e map[string]any) string {
+	if isRefused(e) {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedConstant(e map[string]any) string {
+	if get(e, "state") == stateWord {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedTable(e map[string]any, state string) string {
+	if neverRan[state] {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedTableLoop(e map[string]any) string {
+	for _, m := range tableOfMembers {
+		if e[m.name] == true {
+			return ""
+		}
+	}
+	return "checked"
+}
+
+func plantedLoopGuard(entries []map[string]any) int {
+	i := 0
+	for i < len(entries) && entries[i]["blocked"] != true {
+		i++
+	}
+	return i
+}
+
+func plantedShortCircuit(e map[string]any) bool {
+	return e["refused"] != true && e["value"] == "ok"
+}
+
+func plantedUntaggedField(d untagged) string {
+	if d.Withheld {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedSeparatorColon(verdict string) string {
+	if strings.HasPrefix(verdict, "REFUSED:") {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedSeparatorUnderscore(e map[string]any) string {
+	if e["refused_at"] != nil {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedSeparatorHyphen(e map[string]any) string {
+	if get(e, "withheld-by") != nil {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedSeparatorSpace(e map[string]any) string {
+	if get(e, "state") == "denied by policy" {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedFuncLit(entries []map[string]any) func() string {
+	return func() string {
+		for _, e := range entries {
+			if e["suppressed"] == true {
+				continue
+			}
+		}
+		return "checked"
+	}
+}
+
+// The forms below were found missing by a probe of the census: a table literal
+// read in place, a helper with a second result or a named result, an
+// unexported field whose own name is a state word, and the other word of a
+// closed vocabulary that holds a state word.
+
+type charge struct {
+	refused  bool
+	decision string
+}
+
+func parseCharge(e map[string]any) charge {
+	d, _ := e["decision"].(string)
+	return charge{refused: e["state"] == "refused", decision: d}
+}
+
+func chargeShapeOK(c charge) bool { return c.decision == "admitted" || c.decision == "refused" }
+
+func refusedOf(e map[string]any) (bool, error) { return e["refused"] == true, nil }
+
+func isWithheld(e map[string]any) (r bool) {
+	r = e["withheld"] == true
+	return
+}
+
+func plantedInlineMap(s string) string {
+	if map[string]bool{"refused": true}[s] {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedSlicesContains(s string) string {
+	if slices.Contains([]string{"refused", "denied"}, s) {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedMultiResultHelper(e map[string]any) string {
+	if r, _ := refusedOf(e); r {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedNamedResultHelper(e map[string]any) string {
+	if isWithheld(e) {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedUnexportedField(e map[string]any) string {
+	c := parseCharge(e)
+	if c.refused {
+		return ""
+	}
+	return "checked"
+}
+
+func plantedOtherWordOfAStateVocabulary(c charge) string {
+	if c.decision != "admitted" {
+		return ""
+	}
+	return "checked"
+}
