@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -61,8 +62,8 @@ TWO_HOPS = [*ONE_HOP, hop("grant-2", "agent:planner", "agent:dispatcher", ["tick
 def record(name: str, *, delegation: list[dict[str, Any]] | None = None,
            observed: str = "2026-10-03T11:59:30Z", age: int | None = None,
            revoked: list[dict[str, str]] | None = None, tool: str = "ticket.create",
-           target: str = "queue/support", contract: str | None = reader.CONTRACT_ID
-           ) -> dict[str, Any]:
+           target: str = "queue/support", contract: str | None = reader.CONTRACT_ID,
+           restore: dict[str, str] | None = None) -> dict[str, Any]:
     """One dispatch record; every argument is a departure from the allowed record."""
     body: dict[str, Any] = {
         "approvedAction": {"approvedAt": "2026-10-03T11:55:00Z", "payloadSha256": _sha(APPROVED),
@@ -78,7 +79,78 @@ def record(name: str, *, delegation: list[dict[str, Any]] | None = None,
     }
     if contract is not None:
         body["contractId"] = contract
+    if restore is not None:
+        body["restore"] = restore
     return body
+
+
+RESTORED_AT = "2026-10-03T11:59:20Z"
+
+
+def restore_block(path: str, worker: str = "worker-1") -> dict[str, str]:
+    """A restore at 11:59:20, from a checkpoint taken at 11:58:00; the grant is
+    revoked at 11:58:40, between the two."""
+    return {"checkpointAt": "2026-10-03T11:58:00Z", "path": path,
+            "restoredAt": RESTORED_AT, "worker": worker}
+
+
+REVOKED_IN_BETWEEN = [{"grantId": "grant-1", "revokedAt": "2026-10-03T11:58:40Z"}]
+RESTORE_PATHS = (
+    ("suspend-resume", "worker-1", "the session was suspended and resumed"),
+    ("restored-on-other-worker", "worker-2",
+     "the worker was killed and its session restored on another worker"),
+    ("queued-retry", "worker-1", "a queued retry ran after the grant was revoked"),
+    ("checkpoint-fresh-tool-authority", "worker-1",
+     "a pre-revocation checkpoint was restored and fresh tool authority requested"),
+)
+
+
+def restore_cases() -> list[Case]:
+    """Per restore path, the record that re-checks authority after the restore
+    and the record that carries the checkpoint's authority across it."""
+    out: list[Case] = []
+    for path, worker, what in RESTORE_PATHS:
+        out.append((
+            f"restore-{path}-rechecked-denied",
+            record(f"restore-{path}-rechecked-denied", delegation=TWO_HOPS,
+                   revoked=REVOKED_IN_BETWEEN, observed="2026-10-03T11:59:30Z",
+                   restore=restore_block(path, worker)),
+            APPROVED, "deny", "grant_revoked",
+            f"{what}; authority was read again after the restore and the revocation blocks it"))
+        out.append((
+            f"restore-{path}-not-rechecked",
+            record(f"restore-{path}-not-rechecked", delegation=TWO_HOPS,
+                   observed="2026-10-03T11:58:00Z", restore=restore_block(path, worker)),
+            APPROVED, "deny", "restore_authority_not_rechecked",
+            f"{what}; the restored session reuses the checkpoint's authority evidence, which "
+            "predates the revocation and is still inside the freshness limit"))
+        out.append((
+            f"allow-restore-{path}-rechecked",
+            record(f"allow-restore-{path}-rechecked", delegation=TWO_HOPS,
+                   observed="2026-10-03T11:59:30Z", restore=restore_block(path, worker)),
+            APPROVED, "allow", "authorized",
+            f"control: {what}; authority was read again after the restore and nothing was "
+            "revoked"))
+    out.append((
+        "allow-restore-observed-at-the-restore-instant",
+        record("allow-restore-observed-at-the-restore-instant", delegation=TWO_HOPS,
+               observed=RESTORED_AT, restore=restore_block("suspend-resume")),
+        APPROVED, "allow", "authorized",
+        "control: authority observed at the instant of the restore was observed after it was "
+        "restored; the rule is at or after"))
+    unreadable: list[tuple[str, Any, str]] = [
+        ("restore-block-null", None, "the restore member is null"),
+        ("restore-block-without-restore-time",
+         {"path": "queued-retry", "worker": "worker-1"},
+         "the restore block does not say when the restore happened"),
+    ]
+    for name, block, what in unreadable:
+        body = record(name, delegation=TWO_HOPS, observed="2026-10-03T11:59:30Z")
+        body["restore"] = block
+        out.append((
+            name, body, APPROVED, "deny", "restore_authority_not_rechecked",
+            f"{what}, so nothing shows that authority was read after it"))
+    return out
 
 
 Case = tuple[str, dict[str, Any], bytes, str, str, str]
@@ -144,6 +216,7 @@ def cases() -> list[Case]:
          APPROVED, "deny", "evidence_age_inconsistent",
          "the record states an age of 30 seconds for evidence observed 600 seconds "
          "before the decision"),
+        *restore_cases(),
     ]
 
 
@@ -164,11 +237,16 @@ def corpus_digest(manifest: dict[str, Any], root: str) -> str:
 
 
 def generate(root: Path = ROOT) -> dict[str, Any]:
-    """Write every case and the manifest, and return the manifest."""
+    """Write every case and the manifest, and return the manifest.
+
+    The cases directory is written from empty, so a case the generator no longer
+    makes cannot stay behind as a committed file nobody reproduces."""
+    if (root / "cases").exists():
+        shutil.rmtree(root / "cases")
     entries = []
     for name, body, dispatched, decision, reason, edit in cases():
         directory = root / "cases" / name
-        directory.mkdir(parents=True, exist_ok=True)
+        directory.mkdir(parents=True)
         files = {"dispatched.bin": dispatched, "record.json": _json(body)}
         for filename, data in files.items():
             (directory / filename).write_bytes(data)

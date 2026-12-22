@@ -4,7 +4,7 @@
   "counts": {
     "KILLED": 627,
     "SILENT": 36,
-    "DEAD": 455,
+    "DEAD": 448,
     "INCONCLUSIVE": 5
   },
   "annotations": {
@@ -4345,27 +4345,6 @@
         "v8a1b8a3333981552"
       ]
     },
-    "jcs.go::checkSafeInteger::IF_OFF::128f1590f3f0": {
-      "class": "KILLED",
-      "snippet": "if new(big.Int).Abs(r.Num()).Cmp(maxSafeIntBig) >= 0 { return fmt.Errorf(\"%w: %s\", ErrUnsafeInteger, s) }",
-      "killers": [
-        "v61efcc48543d8cea",
-        "vd3ead02f7ed16d0a"
-      ],
-      "corpusKillers": [
-        "vectors-revocation-list/rl13-seq-beyond-exact-integers"
-      ]
-    },
-    "jcs.go::checkSafeInteger::IF_OFF::60f0676b6a39": {
-      "class": "DEAD",
-      "snippet": "if !r.IsInt() { return fmt.Errorf(\"%w: %s\", ErrNonIntegerNumber, s) }",
-      "branch": "taken"
-    },
-    "jcs.go::checkSafeInteger::IF_OFF::6181cd41290a": {
-      "class": "DEAD",
-      "snippet": "if !ok { return nil }",
-      "branch": "never-taken"
-    },
     "jcs.go::checkStringLiteral::CASE_OFF::83a069463779": {
       "class": "DEAD",
       "snippet": "c < utf8.RuneSelf",
@@ -5164,6 +5143,26 @@
         "vectors-revocation-list/rl38-successor-revoked-sorting-before",
         "vectors-revocation-list/rl39-successor-revoked-sorting-after"
       ]
+    },
+    "jcs.go::decimalExponent::IF_OFF::1af68b5159d1": {
+      "class": "DEAD",
+      "snippet": "if exponent < math.MinInt64+int64(len(fraction)) { return 0, false }",
+      "branch": "never-taken"
+    },
+    "jcs.go::decimalExponent::IF_OFF::83b717cac0be": {
+      "class": "DEAD",
+      "snippet": "if _, fraction, ok := strings.Cut(mantissa, \".\"); ok { if exponent < math.MinInt64+int64(len(fraction)) { return 0, false } exponent -= int64(len(frac...",
+      "branch": "taken"
+    },
+    "jcs.go::decimalExponent::IF_OFF::8ad79db9fbe5": {
+      "class": "DEAD",
+      "snippet": "if hasExponent { parsed, err := strconv.ParseInt(written, 10, 64) if err != nil { return 0, false } exponent = parsed }",
+      "branch": "taken"
+    },
+    "jcs.go::decimalExponent::IF_OFF::92e62e8d823a": {
+      "class": "DEAD",
+      "snippet": "if err != nil { return 0, false }",
+      "branch": "never-taken"
     },
     "jcs.go::decodeValue::CASE_DEL::0926bb681f57": {
       "class": "KILLED",
@@ -6209,84 +6208,9 @@
       "snippet": "if !ok { return nil, errors.New(\"object member name is not a string\") }",
       "branch": "never-taken"
     },
-    "jcs.go::es6Number::IF_OFF::09a4f1342850": {
-      "class": "DEAD",
-      "snippet": "if !strings.ContainsAny(s, \".eE\") { i, err := strconv.ParseInt(s, 10, 64) if err != nil { return \"\", fmt.Errorf(\"%w: %s\", ErrUnsafeInteger, s) } if i ...",
-      "branch": "taken"
-    },
     "jcs.go::es6Number::IF_OFF::6046943b7321": {
       "class": "DEAD",
       "snippet": "if err != nil { return \"\", err }",
-      "branch": "never-taken"
-    },
-    "jcs.go::es6Number::IF_OFF::749e4a8ac3a8": {
-      "class": "DEAD",
-      "snippet": "if err != nil { return \"\", fmt.Errorf(\"%w: %s\", ErrUnsafeInteger, s) }",
-      "branch": "never-taken"
-    },
-    "jcs.go::es6Number::IF_OFF::7fbeb46d0d7e": {
-      "class": "DEAD",
-      "snippet": "if i == 0 { return \"0\", nil }",
-      "branch": "taken"
-    },
-    "jcs.go::es6Number::IF_OFF::e67b1a7ddbb7": {
-      "class": "DEAD",
-      "snippet": "if err := checkSafeInteger(s); err != nil { return \"\", err }",
-      "branch": "never-taken"
-    },
-    "jcs.go::formatES6Float::IF_CONJ::2f19a52648f0": {
-      "class": "DEAD",
-      "snippet": "abs < 1e21",
-      "branch": "taken"
-    },
-    "jcs.go::formatES6Float::IF_CONJ::3439616f0a11": {
-      "class": "DEAD",
-      "snippet": "abs >= 1e-6",
-      "branch": "taken"
-    },
-    "jcs.go::formatES6Float::IF_DISJ::48e69a93842a": {
-      "class": "DEAD",
-      "snippet": "exp[0] == '-'",
-      "branch": "never-taken"
-    },
-    "jcs.go::formatES6Float::IF_DISJ::957030d7cbda": {
-      "class": "DEAD",
-      "snippet": "exp[0] == '+'",
-      "branch": "never-taken"
-    },
-    "jcs.go::formatES6Float::IF_DISJ::c15ea427202d": {
-      "class": "DEAD",
-      "snippet": "math.IsInf(f, 0)",
-      "branch": "never-taken"
-    },
-    "jcs.go::formatES6Float::IF_DISJ::ee903c0d8d13": {
-      "class": "DEAD",
-      "snippet": "math.IsNaN(f)",
-      "branch": "never-taken"
-    },
-    "jcs.go::formatES6Float::IF_OFF::74b2481f4069": {
-      "class": "DEAD",
-      "snippet": "if math.IsNaN(f) || math.IsInf(f, 0) { return \"\", errors.New(\"non-finite number\") }",
-      "branch": "never-taken"
-    },
-    "jcs.go::formatES6Float::IF_OFF::7734590fd966": {
-      "class": "DEAD",
-      "snippet": "if exp == \"\" { exp = \"0\" }",
-      "branch": "never-taken"
-    },
-    "jcs.go::formatES6Float::IF_OFF::8a2ab7473c0f": {
-      "class": "DEAD",
-      "snippet": "if f == 0 { return \"0\", nil }",
-      "branch": "taken"
-    },
-    "jcs.go::formatES6Float::IF_OFF::bf0c5db78b71": {
-      "class": "DEAD",
-      "snippet": "if abs < 1e21 && abs >= 1e-6 { return strconv.FormatFloat(f, 'f', -1, 64), nil }",
-      "branch": "taken"
-    },
-    "jcs.go::formatES6Float::IF_OFF::dcc6e3cb17f5": {
-      "class": "DEAD",
-      "snippet": "if exp[0] == '+' || exp[0] == '-' { sign = string(exp[0]) exp = exp[1:] }",
       "branch": "never-taken"
     },
     "jcs.go::hasSupplementaryMemberName::CASE_DEL::c98553c2f46b": {
@@ -6853,6 +6777,47 @@
       "killers": [
         "v5155dde01a4538fd"
       ]
+    },
+    "jcs.go::safeInteger::IF_DISJ::68a1e560349b": {
+      "class": "DEAD",
+      "snippet": "!ok",
+      "branch": "never-taken"
+    },
+    "jcs.go::safeInteger::IF_DISJ::7cd3c1c13107": {
+      "class": "DEAD",
+      "snippet": "exponent < -maxDecimalExponent",
+      "branch": "never-taken"
+    },
+    "jcs.go::safeInteger::IF_DISJ::fd290aaaf317": {
+      "class": "DEAD",
+      "snippet": "exponent > maxDecimalExponent",
+      "branch": "never-taken"
+    },
+    "jcs.go::safeInteger::IF_OFF::06abac1b6b82": {
+      "class": "DEAD",
+      "snippet": "if exponent, ok := decimalExponent(s); !ok || exponent < -maxDecimalExponent || exponent > maxDecimalExponent { return nil, fmt.Errorf(\"%w: decimal ex...",
+      "branch": "never-taken"
+    },
+    "jcs.go::safeInteger::IF_OFF::31bf21b384a5": {
+      "class": "DEAD",
+      "snippet": "if !r.IsInt() { return nil, fmt.Errorf(\"%w: %s\", ErrNonIntegerNumber, s) }",
+      "branch": "taken"
+    },
+    "jcs.go::safeInteger::IF_OFF::9faa9824f879": {
+      "class": "KILLED",
+      "snippet": "if new(big.Int).Abs(r.Num()).Cmp(maxSafeIntBig) >= 0 { return nil, fmt.Errorf(\"%w: %s\", ErrUnsafeInteger, s) }",
+      "killers": [
+        "v61efcc48543d8cea",
+        "vd3ead02f7ed16d0a"
+      ],
+      "corpusKillers": [
+        "vectors-revocation-list/rl13-seq-beyond-exact-integers"
+      ]
+    },
+    "jcs.go::safeInteger::IF_OFF::fc01baf1d88a": {
+      "class": "DEAD",
+      "snippet": "if !ok { return nil, fmt.Errorf(\"%w: %.40s\", ErrNonIntegerNumber, s) }",
+      "branch": "never-taken"
     },
     "jcs.go::utf16Less::IF_OFF::8141f8869fe6": {
       "class": "KILLED",

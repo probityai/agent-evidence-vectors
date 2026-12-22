@@ -1561,6 +1561,16 @@ jobs:
         run: |
           python3 scripts/suite-commit-gate.py
           python3 scripts/suite-commit-gate-test.py
+      # An outside implementation that publishes an index of its runs names a suite
+      # commit per record. The same question applies to each: would a fresh clone of
+      # this repository carry it, and does its cited tag still point where the
+      # record says. The index is read at one commit of the other project, so this
+      # job's result changes only when this repository changes; reading a newer
+      # index is a change to this line, and scripts/suite-commit-gate-test.py
+      # refuses a branch name here. An index that cannot be fetched or yields no
+      # commit exits 2 and fails the step.
+      - name: every suite commit an outside index cites is reachable in a clone
+        run: python3 scripts/suite-commit-gate.py --index https://raw.githubusercontent.com/Rul1an/aee-checker/e4d03fedaa45be14e2c5963db63489704d24f159/reports/INDEX.json
       # The two files that decide how this corpus is cited carried an author, an
       # address and an identifier that nothing read back. They were correct when
       # written and checked by nothing afterwards, which is indistinguishable
@@ -2096,6 +2106,8 @@ jobs:
         run: uv run --extra dev --extra generators pytest corpora/vectors-actor-marker-survival/tests -q
       - name: cbor-receipt-chain cases regenerate, force every check and refuse a verifier that checks signatures only
         run: uv run --extra dev pytest corpora/vectors-cbor-receipt-chain/tests -q
+      - name: tool-descriptor-digest cases regenerate, force every check and refuse a verifier that compares digests without their profiles
+        run: uv run --extra dev pytest corpora/vectors-tool-descriptor-digest/tests -q
       - name: agent-card-receipt cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-agent-card-receipt/tests -q
       - name: agent-identity-statement cases regenerate and force every check
@@ -2583,7 +2595,7 @@ jobs:
   # run, by class and count, on every run.
   #
   # MEASURED on a 16-worker workstation, in CPU-seconds because that is the number
-  # that carries between machines: 627 of 1123 sites and ~1670 CPU-seconds there, against
+  # that carries between machines: 627 of 1116 sites and ~1670 CPU-seconds there, against
   # ~3370 for the full sweep. Wall time on that box was 88-110s at 8-16 workers. Both
   # CPU-second figures were taken while the sweep was smaller, before the quantifier
   # operator was added, and are not re-measured here: restating a figure for a machine

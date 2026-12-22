@@ -17,7 +17,7 @@ The edits table holds 91 edits.
 | language | checked | effect-only | not-entry-state |
 | --- | --- | --- | --- |
 | go | 14 | 21 | 30 |
-| python | 20 | 26 | 48 |
+| python | 20 | 26 | 49 |
 
 ## go
 
@@ -134,6 +134,7 @@ The edits table holds 91 edits.
 | credreach.py | _field_ok | boolean `isinstance(value, list) and all((_exact(c, {'class', 'verdict', 'attempts'}) and c['class'] in CLASSES and (c['verdict'] in VERDICTS) and isinstance(c['attempts'], list) and bool(c['attempts']) and all((_attempt_ok(a) for a in c['attempts'])) for c in value))` |  | not-entry-state | basis shape-rule: a shape or vocabulary rule applied to every record or entry; it reaches the state word only as one word of a closed vocabulary, and skips no check |  | none: a shape helper of this reader |
 | credreach.py | _wellformed | if `f'field:{field}' not in skip and (not _field_ok(field, p))` |  | not-entry-state | basis shape-rule: a shape or vocabulary rule applied to every record or entry; it reaches the state word only as one word of a closed vocabulary, and skips no check |  | none: a shape helper of this reader |
 | decisionclient.py | _first_failure | if `name == 'record_malformed' and _malformed(record)` |  | not-entry-state | basis shape-rule: a shape or vocabulary rule applied to every record or entry; it reaches the state word only as one word of a closed vocabulary, and skips no check |  | none: a shape helper of this reader |
+| descriptordigest.py | external_answer | if `EXIT_FOR.get(str(observed['decision'])) != result.returncode` |  | not-entry-state | basis external-answer: the state word is the answer an external runner or signer printed about a case, not a state an entry of the record states; the twin differs: the Go twin judges each case in process and runs no external verifier, so it holds no not-entry-state row to share a basis with |  | descriptordigest.go |
 | executionbilling.py | check | if `not malformed(record) and retained(record) != entry['retained']` |  | not-entry-state | basis shape-rule: a shape or vocabulary rule applied to every record or entry; it reaches the state word only as one word of a closed vocabulary, and skips no check |  | none: a shape helper of this reader |
 | executionbilling_runtime.py | drive | if-expression `not reader.malformed(record)` |  | not-entry-state | basis shape-rule: a shape or vocabulary rule applied to every record or entry; it reaches the state word only as one word of a closed vocabulary, and skips no check |  | none: a shape helper of this reader |
 | htxcases.py | _first_failure | if `name not in skip and failures[name]()` |  | not-entry-state | basis count-or-name: the state word sits in the name of a failure code (refused-field-disclosed) that keys the table of checks; every check runs on every record, so nothing is skipped; the twin differs: the Go twin decides this with no branch the census finds there, so it holds no not-entry-state row to share a basis with |  | htxcases.go |
