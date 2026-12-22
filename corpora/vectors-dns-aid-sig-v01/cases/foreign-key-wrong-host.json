@@ -6,12 +6,16 @@
     "crv": "P-256",
     "kid": "k1",
     "kty": "EC",
-    "x": "7OuElODHfYljW0hY6SObvr_ZbUWO3_bqJGV7E7DT2QI",
-    "y": "GJ_Wst8eJ0lE_d_pfaKoxZ4znWmIzNWIax0PljxP90U"
+    "x": "_fPaJ3wIDb-i1RoWB2R9ZdiU5l6iF9DbXZnTmK-axjs",
+    "y": "hdSyd3lQHn35Jcf1OZ3MG6cJcF2dMcBjF25FuOKDfKc"
    }
   ]
  },
  "jwks_url": "https://dns-aid.attacker.example/.well-known/dns-aid-jwks.json",
+ "key_authority": {
+  "jwks_fingerprint": "GxXN0GXH4jzK1C-li4-pLdtufD7kCXTVdLXtwp6tGUk",
+  "kind": "pin"
+ },
  "now": 1790000000,
  "record": {
   "alpn": "a2a",
@@ -31,5 +35,5 @@
   "target": "chat.example.com",
   "zone": "example.com"
  },
- "sig": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImsxIiwidHlwIjoiSldUIn0.eyJhbHBuIjoiYTJhIiwiZXhwIjoxNzkwMDg2NDAwLCJmcWRuIjoiY2hhdC5leGFtcGxlLmNvbSIsImlhdCI6MTc4OTk5OTk0MCwicG9ydCI6NDQzLCJzdmNiIjoiVk5rX2RjODlaQVROdTM2ejU5M1VJbXpvSnU2S3B5NlE3Y0tESF90eTVITSIsInRhcmdldCI6ImNoYXQuZXhhbXBsZS5jb20ifQ.j-lEPXPCrAqOMOIjrZTJGITDB7DToDV9tDe4ryypz_s9eOCTG2qdEwWCrQUyvcHUdc1g9Xi_1ATfXMnF1iFo4A"
+ "sig": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImsxIiwidHlwIjoiSldUIn0.eyJhbHBuIjoiYTJhIiwiZXhwIjoxNzkwMDg2NDAwLCJmcWRuIjoiY2hhdC5leGFtcGxlLmNvbSIsImlhdCI6MTc4OTk5OTk0MCwicG9ydCI6NDQzLCJzdmNiIjoiVk5rX2RjODlaQVROdTM2ejU5M1VJbXpvSnU2S3B5NlE3Y0tESF90eTVITSIsInRhcmdldCI6ImNoYXQuZXhhbXBsZS5jb20ifQ.341OM2NIA8AWYefyyYm8aNUn-YNHI9NBzxxyHFBPRNf5jXvObBE8XiFe5gyveUMoh8edYiYxZY2tdR4IGwnA1g"
 }
