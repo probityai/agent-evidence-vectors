@@ -422,17 +422,20 @@ jobs:
           "$py" -m pytest crates/jcs-admit/python/tests -p no:cacheprovider
 
   python-wheel-test-macos:
-    # The two macOS wheels, each tested on its own platform. A pull request, a merge group and a push to
-    # main leave macOS out: a hosted macOS runner that is not acquired fails the required check with
-    # no fault in the code. The nightly run, tags and releases run both.
+    # Both macOS wheels, in one job on one Apple silicon runner: the arm64 wheel natively and the
+    # x86_64 wheel in an x86_64 interpreter under Rosetta 2 (arch -x86_64). One job instead of one
+    # per wheel keeps a nightly run at five macOS jobs, the free plan's limit
+    # (scripts/workflow-concurrency-gate.py). A pull request, a merge group and a push to main leave
+    # macOS out: a hosted macOS runner that is not acquired fails the required check with no fault
+    # in the code. The nightly run, tags and releases run it.
     if: ${{ !(github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') }}
     needs: python-build
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include: [{"wheel":"macos-aarch64","runner":"macos-latest","python":"3.14"},{"wheel":"macos-x86_64","runner":"macos-15-intel","python":"3.14"}]
+        include: [{"wheels":"macos-aarch64 macos-x86_64","runner":"macos-latest","python":"3.14","rosetta":true}]
     defaults:
       run:
         shell: bash
@@ -445,13 +448,15 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
-          name: python-wheel-${{ matrix.wheel }}
+          pattern: python-wheel-macos-*
+          merge-multiple: true
           path: built
       # One more try: the artifact service sometimes resets a connection (ECONNRESET).
       - if: steps.download_1.outcome == 'failure'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: python-wheel-${{ matrix.wheel }}
+          pattern: python-wheel-macos-*
+          merge-multiple: true
           path: built
       - id: download_2
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -470,24 +475,35 @@ jobs:
           version: ${{ env.UV_VERSION }}
           python-version: ${{ matrix.python }}
           enable-cache: false
-      - name: one abi3 wheel, tagged for CPython 3.10 and later
+      - name: one abi3 wheel per architecture, tagged for CPython 3.10 and later
         run: |
           ls built
           version=$(python3 -c "import tomllib; print(tomllib.load(open('crates/jcs-admit/python/pyproject.toml','rb'))['project']['version'])")
           echo "JCS_PY_VERSION=$version" >> "$GITHUB_ENV"
-          wheels=(built/jcs_admit-"$version"-cp310-abi3-*.whl)
-          test "${#wheels[@]}" -eq 1 && test -f "${wheels[0]}"
-      - name: install the built files only, with nothing from the source tree
+          for arch in arm64 x86_64; do
+            wheels=(built/jcs_admit-"$version"-cp310-abi3-macosx_*_"$arch".whl)
+            test "${#wheels[@]}" -eq 1 && test -f "${wheels[0]}"
+          done
+      - name: Rosetta 2 runs x86_64 code on this runner
+        run: arch -x86_64 /usr/bin/true
+      - name: install each wheel alone, with nothing from the source tree
         run: |
-          uv venv --python "${{ matrix.python }}" "$RUNNER_TEMP/venv"
-          uv pip install --python "$RUNNER_TEMP/venv" --no-index --only-binary :all: --find-links built "jcs-admit==$JCS_PY_VERSION"
-          uv pip install --python "$RUNNER_TEMP/venv" pytest==9.1.1
-      - name: the whole suite against the installed wheel
+          uv python install "cpython-${{ matrix.python }}-macos-aarch64-none" "cpython-${{ matrix.python }}-macos-x86_64-none"
+          for arch in aarch64 x86_64; do
+            venv="$RUNNER_TEMP/venv-$arch"
+            uv venv --python "cpython-${{ matrix.python }}-macos-$arch-none" "$venv"
+            uv pip install --python "$venv" --no-index --only-binary :all: --find-links built "jcs-admit==$JCS_PY_VERSION"
+            uv pip install --python "$venv" pytest==9.1.1
+          done
+      - name: the whole suite against each installed wheel, x86_64 under Rosetta
         run: |
-          py="$RUNNER_TEMP/venv/bin/python"
-          [ -x "$py" ] || py="$RUNNER_TEMP/venv/Scripts/python.exe"
-          "$py" -c "import jcs_admit, pathlib; p = pathlib.Path(jcs_admit.__file__).resolve(); assert 'site-packages' in p.parts, p; print(p)"
-          "$py" -m pytest crates/jcs-admit/python/tests -p no:cacheprovider
+          for arch in aarch64 x86_64; do
+            run=("$RUNNER_TEMP/venv-$arch/bin/python")
+            want=arm64
+            if [ "$arch" = x86_64 ]; then run=(arch -x86_64 "${run[@]}"); want=x86_64; fi
+            "${run[@]}" -c "import jcs_admit, pathlib, platform; p = pathlib.Path(jcs_admit.__file__).resolve(); assert 'site-packages' in p.parts, p; assert platform.machine() == '$want', platform.machine(); print(platform.machine(), p)"
+            "${run[@]}" -m pytest crates/jcs-admit/python/tests -p no:cacheprovider
+          done
 
   python-release-check:
     # Needs all seven wheels, so it skips where the build leaves some out: a pull request, a merge

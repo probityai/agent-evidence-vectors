@@ -36,7 +36,7 @@ def with_full_arm(legs: list[dict]) -> str:
 
 
 def mac_legs() -> list[dict]:
-    return cov.macos_test_legs(TEST)
+    return cov.macos_test_include(TEST)
 
 
 def with_mac_legs(legs: list[dict]) -> str:
@@ -48,7 +48,12 @@ def with_mac_legs(legs: list[dict]) -> str:
 def without(wheel: str) -> str:
     """TEST with every leg of `wheel` removed from whichever job holds it."""
     if wheel.startswith("macos-"):
-        return with_mac_legs([leg for leg in mac_legs() if leg["wheel"] != wheel])
+        return with_mac_legs(
+            [
+                dict(leg, wheels=" ".join(w for w in leg["wheels"].split() if w != wheel))
+                for leg in mac_legs()
+            ]
+        )
     return with_full_arm([leg for leg in full_test_arm() if leg["wheel"] != wheel])
 
 
@@ -74,14 +79,25 @@ def main() -> int:
             (f"wheel {wheel} is built and published but has no test leg",),
         )
     legs = full_test_arm()
-    wrong_intel = [
-        dict(leg, runner="macos-latest") if leg["wheel"] == "macos-x86_64" else leg
-        for leg in mac_legs()
+    no_rosetta = [{k: v for k, v in leg.items() if k != "rosetta"} for leg in mac_legs()]
+    case(
+        "macos-x86_64 on an Apple silicon runner without Rosetta is refused",
+        cov.check(BUILD, with_mac_legs(no_rosetta)),
+        ("macos-x86_64", "macos-15-intel"),
+    )
+    case(
+        "a Rosetta leg whose job never runs arch -x86_64 is refused",
+        cov.check(BUILD, TEST.replace("arch -x86_64", "arch -arm64")),
+        ("macos-x86_64", "Rosetta"),
+    )
+    intel = [
+        {"wheels": "macos-x86_64", "runner": "macos-15-intel", "python": "3.14"},
+        {"wheels": "macos-aarch64", "runner": "macos-latest", "python": "3.14"},
     ]
     case(
-        "macos-x86_64 on an Apple silicon runner is refused",
-        cov.check(BUILD, with_mac_legs(wrong_intel)),
-        ("macos-x86_64", "macos-15-intel"),
+        "one leg per wheel on its own runner still passes",
+        cov.check(BUILD, with_mac_legs(intel)),
+        (),
     )
     no_image = [
         {k: v for k, v in leg.items() if k != "image"}

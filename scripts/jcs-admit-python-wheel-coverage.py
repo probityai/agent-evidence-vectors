@@ -4,16 +4,19 @@
 jcs-admit-python-build.yml builds one abi3 wheel per platform (seven in all on a nightly run and
 on a release): five in python-wheels and, only where macOS is allowed, the two macOS wheels in
 python-wheels-macos. crate-jcs-admit.yml's python-wheel-test (five platforms) and
-python-wheel-test-macos (the two macOS wheels) install each built wheel alone and run the
-binding's suite against it. A wheel with no test leg reaches PyPI untested: before this check
-the macOS x86_64 wheel and both musllinux wheels were such wheels. python-wheels and
-python-wheel-test hold a `fromJSON(<pull request arm> || <full arm>)` list; the macOS test job
-holds a literal list of legs.
+python-wheel-test-macos (both macOS wheels, in one Apple silicon job that runs the x86_64 one
+under Rosetta 2) install each built wheel alone and run the binding's suite against it. A wheel
+with no test leg reaches PyPI untested: before this check the macOS x86_64 wheel and both
+musllinux wheels were such wheels. python-wheels and python-wheel-test hold a
+`fromJSON(<pull request arm> || <full arm>)` list; the macOS test job holds a literal list of
+legs, each naming the wheels it tests, space-separated, under "wheels" (the matrix takes only
+scalar values).
 
 Rules, each a refusal:
   1. Every wheel the full build arm makes has a test leg of the full test arm that names it.
   2. A leg is on the platform of its wheel: a macOS wheel on a macOS runner (macos-x86_64 on an
-     Intel one), a musllinux wheel in an Alpine image on a runner of its architecture, a
+     Intel one, or on an Apple silicon one in a leg marked "rosetta" whose job runs it with
+     `arch -x86_64`), a musllinux wheel in an Alpine image on a runner of its architecture, a
      manylinux or Windows wheel on a runner of its operating system and architecture.
   3. The pull request arm of the test matrix names no macOS runner, and every macOS job (the
      build and the test) is skipped on a pull request, a merge group and a push to main, so
@@ -65,8 +68,8 @@ def macos_names(build_text: str) -> list[str]:
     return re.findall(r"name: python-wheel-(macos-[a-z0-9_]+)", block)
 
 
-def macos_test_legs(test_text: str) -> list[dict]:
-    """The literal legs of python-wheel-test-macos."""
+def macos_test_include(test_text: str) -> list[dict]:
+    """The literal include list of python-wheel-test-macos, as written."""
     start = test_text.index("python-wheel-test-macos:")
     line = next(
         (ln for ln in test_text[start:].splitlines() if ln.strip().startswith("include: [")), None
@@ -74,6 +77,27 @@ def macos_test_legs(test_text: str) -> list[dict]:
     if line is None:
         raise ValueError("no literal include list after 'python-wheel-test-macos:'")
     legs: list[dict] = json.loads(line.split("include:", 1)[1])
+    return legs
+
+
+def macos_job_block(test_text: str) -> str:
+    start = test_text.index("python-wheel-test-macos:")
+    nxt = re.search(r"\n  [a-z0-9_-]+:\n", test_text[start + 1 :])
+    return test_text[start : start + 1 + nxt.start() if nxt else None]
+
+
+def macos_test_legs(test_text: str) -> list[dict]:
+    """One leg per wheel of python-wheel-test-macos. A leg that tests several wheels (its
+    space-separated "wheels") counts for each; a "rosetta" leg counts only when its job runs
+    x86_64 code with `arch -x86_64`, the one way the steps can reach Rosetta 2."""
+    rosetta_run = "arch -x86_64" in macos_job_block(test_text)
+    legs: list[dict] = []
+    for leg in macos_test_include(test_text):
+        wheels = str(leg.get("wheels", leg.get("wheel", ""))).split()
+        base = {k: v for k, v in leg.items() if k != "wheels"}
+        if base.get("rosetta") and not rosetta_run:
+            base["rosetta"] = False
+        legs.extend(dict(base, wheel=w) for w in wheels)
     return legs
 
 
@@ -97,7 +121,11 @@ def runner_ok(wheel: str, leg: dict) -> str | None:
     runner, image = str(leg.get("runner", "")), str(leg.get("image", ""))
     arm = runner in ARM_RUNNERS
     if wheel.startswith("macos-x86_64"):
-        return None if runner == "macos-15-intel" else f"needs macos-15-intel, has {runner}"
+        if runner == "macos-15-intel":
+            return None
+        if runner in {"macos-latest", "macos-15"} and leg.get("rosetta") is True:
+            return None
+        return f"needs macos-15-intel, or Rosetta 2 run with arch -x86_64, has {runner}"
     if wheel.startswith("macos-aarch64"):
         return (
             None
