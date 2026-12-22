@@ -1,7 +1,7 @@
 {
   "verifier": "https://probityai.github.io/probity/verifiers/agent-evidence-verify",
   "checked": 734,
-  "total": 4971,
+  "total": 5014,
   "corpora": [
     {
       "id": "vectors",
@@ -288,13 +288,13 @@
     {
       "id": "vectors-dns-aid-rrset-v01",
       "checked": 0,
-      "total": 11,
+      "total": 18,
       "disagreements": 0
     },
     {
       "id": "vectors-dns-aid-sig-v01",
       "checked": 0,
-      "total": 33,
+      "total": 69,
       "disagreements": 0
     },
     {
