@@ -30,8 +30,8 @@ all.**
 | vendored specification | commit `0dbe10bcc959b63dc42370a5db09812c9476f59a`, fetchable from `astrogilda/attestation` at branch `predicate/adversarial-execution-evidence` |
 | reviewed at | `in-toto/attestation#570` |
 | `vectors/MANIFEST.json` | `sha256:fbb13fb7dbe9ffc5540e3829ac1a90811ae9970edc74a11ec2ddcdf88c7bad75` |
-| `docs/FORCING-BASELINE.json` | `sha256:40cf78d30c1e7ba76dd9fa15fc2f80344f515a4e0e6ffb65a686624960ff0f2f` |
-| campaign | 1123 single-site weakenings: 627 KILLED, 36 SILENT, 455 DEAD, 5 INCONCLUSIVE |
+| `docs/FORCING-BASELINE.json` | `sha256:54403cd02f770534a89cf6ffb9ad6f827beca877c64f5c5c190710a3ba9f5613` |
+| campaign | 1116 single-site weakenings: 627 KILLED, 36 SILENT, 448 DEAD, 5 INCONCLUSIVE |
 
 Every vector in the corpus is depended on by at least one recorded weakening, so no
 vector is wholly redundant and the campaign covers the corpus as it stands.
