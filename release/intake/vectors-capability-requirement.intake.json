@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-capability-requirement/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "e17ea2468aefa7c796fd5772b81a0ea4af94d5155d6e97d83d442b5751da776c"
+      "sha256": "bfa221c826bd0bde79b662392df0829b250cca9f45c60d3908761e533160b0ab"
     },
     {
       "consumed": "no-observed-effect",
@@ -230,10 +230,10 @@
         "corpusreaders/decisionrecord_binding.go",
         "corpusreaders/decisionrecord_json.go",
         "corpusreaders/decisionrecord_read.go",
-        "corpusreaders/definitiondigest.go",
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -273,6 +273,7 @@
         "corpusreaders/pyjson.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
@@ -296,6 +297,7 @@
         "corpusreaders/sourcecoverage.go",
         "corpusreaders/statusreceipt.go",
         "corpusreaders/strictjson.go",
+        "corpusreaders/strictrecord.go",
         "corpusreaders/telemetryevidence.go",
         "corpusreaders/traceanchor.go",
         "corpusreaders/uncertaineffect.go",
@@ -307,13 +309,17 @@
         "corpusreaders/x402identityusecases.go",
         "corpusreaders/x402join.go",
         "internal/identifiers/identifiers.go",
+        "internal/treecopy/open_other.go",
+        "internal/treecopy/open_unix.go",
+        "internal/treecopy/regular.go",
+        "internal/treecopy/treecopy.go",
         "observedeffect/ijson.go",
         "observedeffect/rules.go",
         "observedeffect/verify.go",
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "a323ace28ec0bf0f1fa2e962025193d5e037e18237dda796119a6846dca68e10"
+      "sha256": "a7cae1eb2e65110f9536d6e014e9c99888dd7a9923f68c7da06af2b6cc123fb7"
     },
     "runtime": {
       "name": "go",
@@ -390,10 +396,10 @@
       "corpusreaders/decisionrecord_binding.go",
       "corpusreaders/decisionrecord_json.go",
       "corpusreaders/decisionrecord_read.go",
-      "corpusreaders/definitiondigest.go",
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -433,6 +439,7 @@
       "corpusreaders/pyjson.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
@@ -456,6 +463,7 @@
       "corpusreaders/sourcecoverage.go",
       "corpusreaders/statusreceipt.go",
       "corpusreaders/strictjson.go",
+      "corpusreaders/strictrecord.go",
       "corpusreaders/telemetryevidence.go",
       "corpusreaders/traceanchor.go",
       "corpusreaders/uncertaineffect.go",
@@ -467,6 +475,10 @@
       "corpusreaders/x402identityusecases.go",
       "corpusreaders/x402join.go",
       "internal/identifiers/identifiers.go",
+      "internal/treecopy/open_other.go",
+      "internal/treecopy/open_unix.go",
+      "internal/treecopy/regular.go",
+      "internal/treecopy/treecopy.go",
       "observedeffect/ijson.go",
       "observedeffect/rules.go",
       "observedeffect/verify.go",
@@ -1213,7 +1225,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "818284b9f88d277893d12a5db6ccff9f4c7c20d75eecc8879878fc8cc2a4ce74"
+    "sha256": "35f383cca6371e1d76c3ac388513765ceefdf95d5a1abb6601b0d165b628f944"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -1317,7 +1329,7 @@
       "reject-drift-stable-with-an-unmatched-metric"
     ],
     "path": "corpora/vectors-capability-requirement/MANIFEST.json",
-    "sha256": "15ec09cf3be679c2d165f08bfee90d5a6ebcb4c5e84ae67f30f9cafceddd198a"
+    "sha256": "4a0c65de0b71d9072987e2567088e72fad8f104a3bae2ea93725a3f066bc43ff"
   },
   "members": [
     {

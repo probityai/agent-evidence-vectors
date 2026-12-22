@@ -137,7 +137,7 @@
       },
       "path": "corpora/vectors-agent-payment-mandate/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "16bab9fc65eee89e45bdb398f53f168112a50a7f67cc1b9685400b5fbc9b35fa"
+      "sha256": "04bd1b2311157d5339339771bab9d2ffa12416b4611a11555e4279ea29638f51"
     },
     {
       "consumed": "no-observed-effect",
@@ -342,10 +342,10 @@
         "corpusreaders/decisionrecord_binding.go",
         "corpusreaders/decisionrecord_json.go",
         "corpusreaders/decisionrecord_read.go",
-        "corpusreaders/definitiondigest.go",
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -385,6 +385,7 @@
         "corpusreaders/pyjson.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
@@ -408,6 +409,7 @@
         "corpusreaders/sourcecoverage.go",
         "corpusreaders/statusreceipt.go",
         "corpusreaders/strictjson.go",
+        "corpusreaders/strictrecord.go",
         "corpusreaders/telemetryevidence.go",
         "corpusreaders/traceanchor.go",
         "corpusreaders/uncertaineffect.go",
@@ -419,13 +421,17 @@
         "corpusreaders/x402identityusecases.go",
         "corpusreaders/x402join.go",
         "internal/identifiers/identifiers.go",
+        "internal/treecopy/open_other.go",
+        "internal/treecopy/open_unix.go",
+        "internal/treecopy/regular.go",
+        "internal/treecopy/treecopy.go",
         "observedeffect/ijson.go",
         "observedeffect/rules.go",
         "observedeffect/verify.go",
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "a323ace28ec0bf0f1fa2e962025193d5e037e18237dda796119a6846dca68e10"
+      "sha256": "a7cae1eb2e65110f9536d6e014e9c99888dd7a9923f68c7da06af2b6cc123fb7"
     },
     "runtime": {
       "name": "go",
@@ -502,10 +508,10 @@
       "corpusreaders/decisionrecord_binding.go",
       "corpusreaders/decisionrecord_json.go",
       "corpusreaders/decisionrecord_read.go",
-      "corpusreaders/definitiondigest.go",
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -545,6 +551,7 @@
       "corpusreaders/pyjson.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
@@ -568,6 +575,7 @@
       "corpusreaders/sourcecoverage.go",
       "corpusreaders/statusreceipt.go",
       "corpusreaders/strictjson.go",
+      "corpusreaders/strictrecord.go",
       "corpusreaders/telemetryevidence.go",
       "corpusreaders/traceanchor.go",
       "corpusreaders/uncertaineffect.go",
@@ -579,6 +587,10 @@
       "corpusreaders/x402identityusecases.go",
       "corpusreaders/x402join.go",
       "internal/identifiers/identifiers.go",
+      "internal/treecopy/open_other.go",
+      "internal/treecopy/open_unix.go",
+      "internal/treecopy/regular.go",
+      "internal/treecopy/treecopy.go",
       "observedeffect/ijson.go",
       "observedeffect/rules.go",
       "observedeffect/verify.go",
@@ -1085,7 +1097,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "14964758cc6e25e6e0846b9d3cb788ef5f794adce8f9001630f5d6ca24bc077b"
+    "sha256": "6b58bd8c87de1361d185641a130f1810ac463e5783ce7e350356b2fa6f7d2ef3"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -1159,7 +1171,7 @@
       "x402-settlement-response-other-payer"
     ],
     "path": "corpora/vectors-agent-payment-mandate/MANIFEST.json",
-    "sha256": "b85cab80754d1fbc89d6dc9f15152a3fdc7898fa60dc059f7e575b3c3a921bc4"
+    "sha256": "c2df566ed10f814725bd14a69606d26771c180a37049217a2e2723508c318cd3"
   },
   "members": [
     {

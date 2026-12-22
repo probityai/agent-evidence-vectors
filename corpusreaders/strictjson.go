@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"reflect"
+	"strings"
 )
 
 // errRepeatedMember is the refusal for an object that names one member twice.
@@ -110,4 +112,95 @@ func walkUnique(dec *json.Decoder) error {
 	}
 	_, err = dec.Token() // the closing delimiter
 	return err
+}
+
+// exactUnmarshal is strictUnmarshal with each member name matched exactly.
+// encoding/json fills a struct field from a member whose name differs only in case
+// (ObservedAt or OBSERVEDAT for observedAt), and the Python readers, which look a
+// member up by its exact name, do not read that member at all. Every member that
+// no field names exactly is dropped before the decode, so the struct holds what
+// the Python reader reads: a member under a case variant alone reads as absent, and
+// beside its exact name it is not read.
+func exactUnmarshal(data []byte, v any) error {
+	if err := refuseRepeatedMembers(data); err != nil {
+		return err
+	}
+	var tree any
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	if err := dec.Decode(&tree); err != nil {
+		return err
+	}
+	kept, err := json.Marshal(exactMembers(tree, reflect.TypeOf(v)))
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(kept, v)
+}
+
+// exactMembers is value with every object member that the type at its place does
+// not name exactly removed. A value of another shape is left for the decode to refuse.
+func exactMembers(value any, t reflect.Type) any {
+	for t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	switch t.Kind() {
+	case reflect.Struct:
+		members, ok := value.(map[string]any)
+		if !ok {
+			return value
+		}
+		fields := jsonFields(t)
+		kept := map[string]any{}
+		for name, member := range members {
+			if field, named := fields[name]; named {
+				kept[name] = exactMembers(member, field)
+			}
+		}
+		return kept
+	case reflect.Slice, reflect.Array:
+		items, ok := value.([]any)
+		if !ok {
+			return value
+		}
+		kept := make([]any, len(items))
+		for i, item := range items {
+			kept[i] = exactMembers(item, t.Elem())
+		}
+		return kept
+	case reflect.Map:
+		members, ok := value.(map[string]any)
+		if !ok {
+			return value
+		}
+		kept := map[string]any{}
+		for name, member := range members {
+			kept[name] = exactMembers(member, t.Elem())
+		}
+		return kept
+	}
+	return value
+}
+
+// jsonFields is the member name encoding/json reads into each field of a struct
+// type, and the field's type. An embedded struct without a name lends its fields.
+func jsonFields(t reflect.Type) map[string]reflect.Type {
+	fields := map[string]reflect.Type{}
+	for i := range t.NumField() {
+		field := t.Field(i)
+		name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+		switch {
+		case name == "-" || (!field.IsExported() && !field.Anonymous):
+			continue
+		case name == "" && field.Anonymous && field.Type.Kind() == reflect.Struct:
+			for inner, innerType := range jsonFields(field.Type) {
+				fields[inner] = innerType
+			}
+			continue
+		case name == "":
+			name = field.Name
+		}
+		fields[name] = field.Type
+	}
+	return fields
 }

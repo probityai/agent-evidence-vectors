@@ -506,6 +506,8 @@ PINNED = {
         "31J9Yt30rIbYE7BUMeLJwD+WxLxznqGNkbouuyOQwwl=",
     ),
     ("aee/testdata/revocation-list.json", "31J9Yt30rIbYE7BUMeLJwD+WxLxznqGNkbouuyOQwwl="),
+    ("aee/testdata/revocation-list-v1.json", "31J9Yt30rIbYE7BUMeLJwD+WxLxznqGNkbouuyOQwwl="),
+    ("aee/testdata/revocation-list-v2.json", "31J9Yt30rIbYE7BUMeLJwD+WxLxznqGNkbouuyOQwwl="),
 }
 
 

@@ -140,6 +140,11 @@ def mint(out: Path) -> None:
     write_manifest(
         out,
         entries,
+        comparisonSurface={
+            "comparison": ["single-case"],
+            "fieldScope": "expected",
+            "verdictFields": ["decision", "reason"],
+        },
         suite="source-text-coverage/v1",
         verifierContract="verifier case.json --policy policy.json --json",
     )

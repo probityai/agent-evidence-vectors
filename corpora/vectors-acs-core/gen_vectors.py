@@ -5320,6 +5320,12 @@ def build_manifest() -> tuple[dict, dict[str, bytes]]:
         ),
         "vectors": entries,
     }
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     files["MANIFEST.json"] = json.dumps(manifest, indent=2).encode("utf-8") + b"\n"
     files["INDEX.md"] = render_index(manifest, order).encode("utf-8")
     return manifest, files
