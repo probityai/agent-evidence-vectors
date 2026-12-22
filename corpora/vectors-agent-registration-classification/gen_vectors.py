@@ -340,7 +340,8 @@ CASES = [
         None,
         False,
         "challenge_binding_mismatch",
-        "signed core and receipt carry an upper-case variant of the id the challenge was issued for",
+        "signed core and receipt carry an upper-case variant of the id the challenge was "
+        "issued for",
     ),
     (
         "challenge-binding-trailing-nbsp",
