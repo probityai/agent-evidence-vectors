@@ -2,7 +2,7 @@
 
 Type URI: https://probityai.github.io/agent-evidence-vectors/predicate/v1/observed-effect
 
-Version: 0.10.0
+Version: 0.10.1
 
 Predicate Name: Observed Effect
 
@@ -485,6 +485,19 @@ A statement carrying `tier: authoritative` that fails any clause is invalid, not
 downgraded. Downgrading would let a producer emit an authoritative-shaped record
 and rely on the verifier to relabel it, which is the same substitution [ASQAV]
 Section 8.2 forbids for an advisory digest.
+
+**Verifier output.** A verifier that finds a statement valid MUST report two
+results under these names:
+
+-   `derivedTier`: the tier the recompute above reaches, never a copy of the
+    `tier` the statement claims.
+-   `absenceEstablished`: `true` if and only if the statement is valid and
+    `derivedTier` is `authoritative`, and `false` otherwise.
+
+A verifier MUST NOT report `absenceEstablished` as `true` for a statement it
+refuses. Both results are derived, and neither is a member of the statement. A
+consumer MUST NOT read an absence of writes in the record as "no write happened
+inside `pathScope`" unless `absenceEstablished` is `true`.
 
 `mutation` _string, required_
 
@@ -1214,6 +1227,11 @@ A consumer implementing this predicate MUST, at minimum:
     observed, per the prohibition under [`tier`].
 
 ## Changelog and Migrations
+
+0.10.1 names two verifier outputs, `derivedTier` and `absenceEstablished`, so
+that a consumer can depend on them from this text. The reference verifiers and
+the corpus manifest already used both names with these meanings. No record's
+bytes or verdict change.
 
 0.10.0 adds `coverage.unobservedIntervals`, which locates a coverage gap in time:
 the spans of the interval during which the observer observed nothing under
