@@ -333,6 +333,13 @@ scope = "expected"
 verdict = ["decision", "reason"]
 comparison = ["single-case"]
 
+["vectors-gateway-revocation-replay"]
+suite = "gateway-revocation-replay/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+also = ["faces"]
+comparison = ["single-case"]
+
 ["vectors-grade-floor"]
 suite = "evidence-grade-floor/v1"
 scope = "expected"
