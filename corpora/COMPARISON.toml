@@ -147,6 +147,12 @@ scope = "expected"
 verdict = ["decision", "reason"]
 comparison = ["single-case"]
 
+["vectors-attestation-envelope"]
+suite = "attestation-envelope/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
 ["vectors-authority-at-dispatch"]
 suite = "authority-at-dispatch/v1"
 scope = "expected"

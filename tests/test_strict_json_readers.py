@@ -38,6 +38,7 @@ CASE_READERS = (
     "aggregateaccounting",
     "anchoredchain",
     "approvalbinding",
+    "attestationenvelope",
     "authoritydispatch",
     "badgevc",
     "changeadmission",

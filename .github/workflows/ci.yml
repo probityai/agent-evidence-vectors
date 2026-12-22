@@ -2090,6 +2090,8 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-refusal-reason-priority/tests -q
       - name: rttp-route-shard cases regenerate, force every check and refuse a checker that normalises, coerces or maps the authority
         run: uv run --extra dev pytest corpora/vectors-rttp-route-shard/tests -q
+      - name: attestation-envelope cases regenerate, force every check and refuse a checker that compares with the published frame or authenticates less than all of it
+        run: uv run --extra dev pytest corpora/vectors-attestation-envelope/tests -q
       - name: responsibility-escalation cases regenerate, force every check and refuse a receiver that infers missing evidence
         run: uv run --extra dev pytest corpora/vectors-responsibility-escalation/tests -q
       - name: htx-cases cases regenerate, force every check and differ from their control by one field

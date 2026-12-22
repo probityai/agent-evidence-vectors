@@ -117,6 +117,7 @@ CASE_READERS = {
     "refusalreason": ("CONTRACT_ID",),
     "responsibilityescalation": ("CONTRACT_ID",),
     "routeshard": ("CONTRACT_ID",),
+    "attestationenvelope": ("CONTRACT_ID",),
     "signaturecoverage": ("CONTRACT_ID",),
     "uncertaineffect": ("CONTRACT_ID",),
 }

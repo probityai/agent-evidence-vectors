@@ -409,6 +409,18 @@ standards = []
 shapes = ["wrong-grade", "self-report", "forged-signature"]
 
 [[corpus]]
+id = "vectors-attestation-envelope"
+path = "corpora/vectors-attestation-envelope"
+wheel = true
+sdist = true
+title = "Attestation envelope"
+summary = "A verifier reads the 128-octet iqa attestation envelope from its octets and refuses a malformed frame even when its attestation verifies, an ended lease, and any rewrite the HMAC over the whole frame exposes."
+record_class = "record"
+domains = ["identity", "authority"]
+standards = ["ietf-draft"]
+shapes = ["malformed-input", "tampering", "stale-authority"]
+
+[[corpus]]
 id = "vectors-authority-at-dispatch"
 path = "corpora/vectors-authority-at-dispatch"
 wheel = true
