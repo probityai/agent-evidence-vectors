@@ -81,10 +81,16 @@ PATTERN_DEFINERS = {
     "scripts/record_paths.py",
     "tests/test_record_paths.py",
     "packages/admission/scripts/host-allowlist-gate.py",
-    "packages/admission/scripts/pre-push-identity-scan.py",
-    "packages/vocabulary/scripts/pre-push-identity-scan.py",
 }
 _B64 = re.compile(rb"[A-Za-z0-9+/_-]{24,}={0,2}")
+
+
+def test_every_pattern_definer_is_a_tracked_file() -> None:
+    # A hand-kept path list outlives the file it names when a change deletes the file in one
+    # piece and edits the list in another; an exemption for a file that is gone hides nothing
+    # today and anything that reuses the name tomorrow.
+    tracked = {path.relative_to(ROOT).as_posix() for path in _tracked(*sorted(PATTERN_DEFINERS))}
+    assert tracked == PATTERN_DEFINERS, sorted(PATTERN_DEFINERS - tracked)
 
 
 def _decoded_views(data: bytes, name: str, depth: int = 0):

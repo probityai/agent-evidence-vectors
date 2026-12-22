@@ -6612,5 +6612,14 @@
       },
       "cites": "the well-known resource served as HTML"
     }
-  ]
+  ],
+  "comparisonSurface": {
+    "verdictFields": [
+      "verdict"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case"
+    ]
+  }
 }

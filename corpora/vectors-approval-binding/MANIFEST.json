@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/contract/approval-binding/v1",
   "corpusDigest": "f437f61e0ded596bcf50cfcc9be88044b47a50db1f1d271dfbc92be223c5d593",
   "counts": {

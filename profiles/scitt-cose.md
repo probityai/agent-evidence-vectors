@@ -222,8 +222,14 @@ cannot evaluate is a refusal rather than a skip.
    claims. Recompute the subject claim from the payload's subject digest and compare it.
    Compare the issuer claim against the identity bound to the key that verified in stage
    4.
-6. Evaluate exp and nbf where present against the verifier's own clock. A present
-   expiry in the past and a present not-before in the future are each a refusal.
+6. Evaluate exp and nbf where present against the verification time: the verifier's own
+   clock in deployment, and each corpus member's own verificationTime in the corpus.
+   Refuse when the verification time is at or after exp, because RFC 8392 Section 3.1.4
+   gives exp the meaning of RFC 7519 Section 4.1.4, "the expiration time on or after
+   which the JWT MUST NOT be accepted". Refuse when the verification time is before nbf,
+   per RFC 8392 Section 3.1.5 and RFC 7519 Section 4.1.5, "the time before which the JWT
+   MUST NOT be accepted". A verification time equal to exp is a refusal; one equal to
+   nbf is not.
 7. Reconstruct the registered entry by removing label 394, per Section 5.1. For each
    Receipt, confirm the verifiable-data-structure value is 1, read the inclusion proof,
    and refuse when the leaf index is greater than or equal to the tree size. RFC 9942

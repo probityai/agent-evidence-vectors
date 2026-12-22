@@ -383,6 +383,12 @@ def materialize():
     manifest["corpusDigest"] = hashlib.sha256(
         b"".join(outputs[k] for k in sorted(outputs))
     ).hexdigest()
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     outputs["MANIFEST.json"] = js(manifest)
     lines = ["# Test vector index", "", "| ID | Registration credit | Reason |", "|---|---|---|"]
     for v in manifest["vectors"]:

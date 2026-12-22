@@ -74,6 +74,7 @@ CASE_READERS = (
     "cardmandate",
     "cborreceiptchain",
     "delegationchain",
+    "descriptordigest",
     "emptyinterval",
     "executionbilling",
     "htxcases",

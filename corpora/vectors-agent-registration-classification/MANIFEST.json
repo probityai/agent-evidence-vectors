@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "registration_credit",
+      "reason"
+    ]
+  },
   "corpusDigest": "81e499ef59b0ad8b82679b59045ad5bc819696630ac53b419303f1f69dbb28af",
   "counts": {
     "no_registration_credit": 23,
