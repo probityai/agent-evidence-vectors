@@ -253,3 +253,51 @@ func TestDoubleProfileAgreesWithTheFuzzDraw(t *testing.T) {
 	}
 	t.Logf("number fuzz documents compared: %d, refused: %d, differences: %d", compared, refused, differ)
 }
+
+// TestRefuseLoneSurrogatesReadsEachEscape holds the surrogate scan to every
+// escape shape: a pair is admitted, each half alone is refused, and text that
+// only looks like an escape is not one.
+func TestRefuseLoneSurrogatesReadsEachEscape(t *testing.T) {
+	for _, c := range []struct {
+		raw  string
+		lone bool
+	}{
+		{`"\ud83d\ude00"`, false},
+		{`{"\ud83d\ude00": 1}`, false},
+		{`"\udc00"`, true},
+		{`{"\udc00": 1}`, true},
+		{`"\ud800"`, true},
+		{`"\ud800\u0041"`, true},
+		{`"\ud800x\ude00"`, true},
+		{`"\ud800\ud800"`, true},
+		{`"\\ud800"`, false},
+		{`"a\"\ud83d\ude00"`, false},
+		{`"\n\t\/"`, false},
+		{`"\u00e9"`, false},
+		{`"\uZZZZ"`, false},
+		{`"\u12`, false},
+		{`"\ud800\u`, true},
+		{`\ud800`, false},
+	} {
+		err := refuseLoneSurrogates([]byte(c.raw))
+		if got := errors.Is(err, errLoneSurrogate); got != c.lone {
+			t.Errorf("%s: lone surrogate %v, want %v (err %v)", c.raw, got, c.lone, err)
+		}
+	}
+}
+
+func TestDecodeStrictJSONRefusesBeforeReading(t *testing.T) {
+	for name, raw := range map[string][]byte{
+		"not UTF-8":      {'"', 0xff, '"'},
+		"too deep":       []byte(strings.Repeat("[", maxNestingDepth+1) + strings.Repeat("]", maxNestingDepth+1)),
+		"lone surrogate": []byte(`{"a": "\udc00"}`),
+		"not JSON":       []byte(`{`),
+	} {
+		if _, err := decodeStrictJSON(raw); err == nil {
+			t.Errorf("%s: read", name)
+		}
+	}
+	if _, err := decodeStrictJSON([]byte(`{"a": "\ud83d\ude00", "b": [1, 1.0]}`)); err != nil {
+		t.Fatalf("a well-formed record refused: %v", err)
+	}
+}
