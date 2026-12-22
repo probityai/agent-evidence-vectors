@@ -24,7 +24,7 @@ look" must never print the same way:
     0  scanned, nothing found (the scanned-commit count is printed)
     1  scanned, at least one hit (commit, file and line are printed)
     2  did not scan -- malformed stdin, a remote sha this clone does not hold,
-       a missing rule sidecar, git failing, or the scan raising
+       a missing rule sidecar, or git failing
 
 What is matched, and where each rule comes from:
 
@@ -65,9 +65,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import re
+import secrets
 import subprocess
 import sys
-import traceback
 from pathlib import Path
 
 # A sibling module in this directory, resolved from this file and never from
@@ -77,7 +77,14 @@ from pathlib import Path
 # than imported, for the reason its own comment gives.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _decoding import GUARD_MATERIAL, GUARD_SPANS, views  # noqa: E402
+try:
+    from _decoding import GUARD_MATERIAL, GUARD_SPANS, views  # noqa: E402
+except ImportError as exc:
+    # An import failure ends a Python process with status 1, which this scanner
+    # uses for "found a hit". A scanner that cannot load its decoder has looked
+    # at nothing, so it says so with the status that means exactly that.
+    print(f"identity-scan: the decoder next to this file did not load: {exc}", file=sys.stderr)
+    raise SystemExit(2) from exc
 
 HOOK_DIR = Path(__file__).resolve().parent.parent / ".githooks"
 SIDECAR = HOOK_DIR / "commit-msg.forbidden-words"
@@ -215,16 +222,46 @@ if UNDECLARED:
     raise SystemExit(2)
 
 
-def permit(line: str) -> str:
-    """Blank owner-qualified repository paths, preserving every offset.
+# HOW A PERMIT APPLIES. The rules read the text as written, and a permit drops a
+# hit only when ONE permitted span covers all of it. The permits used to blank
+# their spans before the rules ran, and blanking changes what the text beside a
+# span says: the website's name glued to a permitted name kept only its first
+# three letters, and a home directory under the organisation's account lost the
+# name the home rule needs. A permit names text that is not a finding; it never
+# decides anything about the text next to it.
+def permitted_spans(text: str) -> list[tuple[int, int]]:
+    """The (start, end) of every permit match in `text`, one span per match."""
+    return [
+        match.span() for pattern in PERMITS for match in pattern.finditer(text)
+        if match.end() > match.start()
+    ]
 
-    The filler is the same length as what it replaces, so a later hit on the same
-    line is still reported at its true position, and a second mention that is NOT
-    owner-qualified still reaches the rules below.
+
+def _covered(start: int, end: int, spans: list[tuple[int, int]]) -> bool:
+    return any(low <= start and end <= high for low, high in spans)
+
+
+def uncovered(rule: re.Pattern[str], text: str, spans: list[tuple[int, int]]) -> bool:
+    """Whether `rule` matches `text` anywhere no single permitted span covers.
+
+    The search restarts one character after each covered match, so a match that
+    overlaps a covered one is still found.
     """
-    for pattern in PERMITS:
-        line = pattern.sub(lambda match: "." * len(match.group(0)), line)
-    return line
+    position = 0
+    while position <= len(text):
+        match = rule.search(text, position)
+        if match is None:
+            return False
+        if not _covered(match.start(), match.end(), spans):
+            return True
+        position = match.start() + 1
+    return False
+
+
+def rule_labels(text: str, rules: tuple[tuple[str, re.Pattern[str]], ...]) -> list[str]:
+    """The label of every rule that finds a hit in `text` outside the permits."""
+    spans = permitted_spans(text)
+    return [label for label, rule in rules if uncovered(rule, text, spans)]
 
 
 # ---------------------------------------------------------------------------
@@ -305,6 +342,27 @@ def _windows(haystack: str, width: int) -> list[bytes]:
     ]
 
 
+def _outside_permits(haystack: str, width: int, window: bytes,
+                     spans: list[tuple[int, int]]) -> bool:
+    """Whether one place `window` occurs in `haystack` is not covered by a permitted span.
+
+    Only a window that hit is located, so the distinct-window pass above keeps its bound.
+    """
+    if haystack.isascii():
+        encoded = haystack.encode("ascii")
+        start = encoded.find(window)
+        while start != -1:
+            if not _covered(start, start + width, spans):
+                return True
+            start = encoded.find(window, start + 1)
+        return False
+    return any(
+        haystack[start : start + width].encode("utf-8") == window
+        and not _covered(start, start + width, spans)
+        for start in range(0, len(haystack) - width + 1)
+    )
+
+
 class Sidecar:
     def __init__(self) -> None:
         self.salt, self.nocase, self.cased, self.table = load()
@@ -317,13 +375,16 @@ class Sidecar:
         self._known: dict[str, list[str]] = {}
 
     def labels(self, line: str) -> list[str]:
-        """Every sidecar label whose word occurs in `line`, each once."""
+        """Every sidecar label whose word occurs in `line` outside the permits, each once."""
         known = self._known.get(line)
         if known is not None:
             return list(known)
         found: list[str] = []
         seen: set[bytes] = set()
         for haystack, lengths in ((line.lower(), self.nocase), (line, self.cased)):
+            # Taken on the string the windows slide over: lowering a line can change
+            # its length, so spans of the line as written would not line up.
+            spans = permitted_spans(haystack)
             for width in lengths:
                 # Distinct windows only: a long run of one repeated character
                 # (the filler of a size-limit vector) has a handful of them, and
@@ -331,15 +392,22 @@ class Sidecar:
                 for window in dict.fromkeys(_windows(haystack, width)):
                     digest = hashlib.sha256(self._salt_bytes + window).digest()
                     label = self._raw.get(digest)
-                    if label is not None and digest not in seen:
-                        seen.add(digest)
-                        found.append(label)
+                    if label is None or digest in seen:
+                        continue
+                    if spans and not _outside_permits(haystack, width, window, spans):
+                        continue
+                    seen.add(digest)
+                    found.append(label)
         self._known[line] = found
         return list(found)
 
 
 def _git(*args: str) -> str:
-    done = subprocess.run(["git", *args], capture_output=True, check=False)
+    try:
+        done = subprocess.run(["git", *args], capture_output=True, check=False)
+    except OSError as exc:
+        print(f"identity-scan: git could not be run: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
     if done.returncode != 0:
         print(
             f"identity-scan: git {' '.join(args[:3])} failed: "
@@ -355,19 +423,20 @@ def _git(*args: str) -> str:
 
 
 def _holds(sha: str) -> bool:
-    return subprocess.run(
-        ["git", "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True, check=False
-    ).returncode == 0
+    try:
+        done = subprocess.run(
+            ["git", "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True, check=False
+        )
+    except OSError as exc:
+        print(f"identity-scan: git could not be run: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
+    return done.returncode == 0
 
 
 def _bare_hits(where: str, text: str, sidecar: Sidecar) -> list[str]:
     """Every rule hit in one piece of text that carries no diff marker."""
-    hits: list[str] = []
-    scanned = permit(text)
-    for label, rule in BARE_RULES:
-        if rule.search(scanned):
-            hits.append(f"{where}: {label} (text withheld)")
-    for label in sidecar.labels(scanned):
+    hits = [f"{where}: {label} (text withheld)" for label in rule_labels(text, BARE_RULES)]
+    for label in sidecar.labels(text):
         hits.append(f"{where}: {label} (word withheld)")
     return hits
 
@@ -396,15 +465,36 @@ def _message_hits(sha: str, message: str, sidecar: Sidecar) -> list[str]:
     return hits
 
 
-def _scan_messages(rev_args: list[str], sidecar: Sidecar) -> list[str]:
+FULL_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+
+
+def _scan_messages(rev_args: list[str], expected: int, sidecar: Sidecar) -> list[str]:
     """Commit messages first: three of this repository's own messages once
-    carried a product name, and a message is not a diff line."""
+    carried a product name, and a message is not a diff line.
+
+    A message may hold any byte but NUL, so no fixed byte can cut one record
+    from the next: the reader that cut on 0x01 read the text after a 0x01 in a
+    message as a record of its own, found no commit id in it, and skipped it.
+    The cut is a mark drawn for this run, which no commit written before it can
+    hold, and the run still checks what it read: every record opens with a full
+    commit id, and there is one record per commit the range reaches.
+    """
+    mark = "\x1e" + secrets.token_hex(16)
+    records = _git("log", "--no-show-signature", f"--format={mark}%H%n%B", *rev_args).split(mark)
+    if records[0].strip():
+        print("identity-scan: the message log began with text outside a record", file=sys.stderr)
+        raise SystemExit(2)
     hits: list[str] = []
-    for record in _git("log", "--format=%H%x00%B%x01", *rev_args).split("\x01"):
-        if "\x00" not in record:
-            continue
-        sha, _, message = record.partition("\x00")
-        hits.extend(_message_hits(sha.strip(), message, sidecar))
+    for record in records[1:]:
+        sha, _, message = record.partition("\n")
+        if not FULL_ID.fullmatch(sha):
+            print("identity-scan: a message record did not open with a commit id", file=sys.stderr)
+            raise SystemExit(2)
+        hits.extend(_message_hits(sha, message, sidecar))
+    if len(records) - 1 != expected:
+        print(f"identity-scan: read {len(records) - 1} commit message(s) of {expected}",
+              file=sys.stderr)
+        raise SystemExit(2)
     return hits
 
 
@@ -419,8 +509,12 @@ def _scan_added_lines(rev_args: list[str], sidecar: Sidecar) -> list[str]:
     # at VT, FF, a lone CR, FS, GS, RS, NEL, U+2028 and U+2029, so an added line
     # `+ok<FF><name>` came out as `+ok` and `<name>`, and the second part, which
     # does not begin with "+", was skipped unscanned.
+    # `--text` and `--no-textconv`: without them git prints "Binary files differ"
+    # for a file with a NUL byte or one a `.gitattributes` line marks `-diff`,
+    # and the scan read nothing of it and reported the range clean.
     for raw in _git(
-        "log", "-p", "-U0", "--no-color", "--no-ext-diff", "--format=%x02%H", *rev_args
+        "log", "-p", "-U0", "--no-color", "--no-ext-diff", "--text", "--no-textconv",
+        "--format=%x02%H", *rev_args
     ).split("\n"):
         if raw.startswith("\x02"):
             sha = raw[1:].strip()
@@ -438,13 +532,11 @@ def _scan_added_lines(rev_args: list[str], sidecar: Sidecar) -> list[str]:
             continue
         number += 1
         where = f"{sha[:12]} {path}:{number}"
-        scanned = permit(raw)
-        for label, rule in RULES:
-            if rule.search(scanned):
-                hits.append(f"{where}: {label} (text withheld)")
-        for label in sidecar.labels(scanned[1:]):
+        for label in rule_labels(raw, RULES):
+            hits.append(f"{where}: {label} (text withheld)")
+        for label in sidecar.labels(raw[1:]):
             hits.append(f"{where}: {label} (word withheld)")
-        hits.extend(_decoded_hits(where, scanned[1:], sidecar))
+        hits.extend(_decoded_hits(where, raw[1:], sidecar))
     return hits
 
 
@@ -469,7 +561,8 @@ def scan_range(rev_args: list[str], sidecar: Sidecar) -> tuple[int, list[str]]:
               f"{IMPORT_TIP[:12]} exempt (already public); {len(commits)} scanned")
     if not commits:
         return 0, []
-    return len(commits), _scan_messages(rev_args, sidecar) + _scan_added_lines(rev_args, sidecar)
+    return len(commits), (_scan_messages(rev_args, len(commits), sidecar)
+                          + _scan_added_lines(rev_args, sidecar))
 
 
 def ranges_from_stdin(lines: list[str]) -> list[list[str]]:
@@ -544,16 +637,21 @@ def main(argv: list[str]) -> int:
 
 
 def entry(argv: list[str]) -> int:
-    """main, with a scan that raised reported as 2, did not scan.
+    """Run `main`, and turn any failure that is not a verdict into exit 2.
 
-    An uncaught exception exits 1, which the hook reads as a hit and reports as
-    a forbidden name in the history; a scanner that could not look must say so.
+    An uncaught exception ends a Python process with status 1, the status this
+    scanner reserves for "found a hit". A decoder that raises, a read that fails
+    half way and a full disk must not print the same status as a finding.
     """
     try:
         return main(argv)
-    except Exception:  # noqa: BLE001 -- every failure to scan is the same answer: 2
-        traceback.print_exc()
-        print("identity-scan: the scan raised; nothing was verified", file=sys.stderr)
+    except SystemExit:
+        raise
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # noqa: BLE001 - every other failure is a "could not look"
+        print(f"identity-scan: stopped without a verdict: {type(exc).__name__}: {exc}",
+              file=sys.stderr)
         return 2
 
 

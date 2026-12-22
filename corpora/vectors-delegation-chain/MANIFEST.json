@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/contract/delegation-chain/v1",
   "corpusDigest": "25218b83bb9118b118ba505c5d251c09175cbabefa640caa9b4d9edace2c27f0",
   "counts": {

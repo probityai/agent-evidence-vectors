@@ -114,7 +114,7 @@
       },
       "path": "corpora/vectors-connector-scope/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "8b8bfe6c1868be5e5fef93faa49ce6f59a28b1c7e4ae763759e81f7c55d6b49e"
+      "sha256": "c27efb0861af2041293de81f26c070592bfba0f84357dfe1bfd8f7775e65478d"
     },
     {
       "consumed": "no-observed-effect",
@@ -302,6 +302,7 @@
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -341,6 +342,7 @@
         "corpusreaders/pyjson.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
@@ -376,13 +378,17 @@
         "corpusreaders/x402identityusecases.go",
         "corpusreaders/x402join.go",
         "internal/identifiers/identifiers.go",
+        "internal/treecopy/open_other.go",
+        "internal/treecopy/open_unix.go",
+        "internal/treecopy/regular.go",
+        "internal/treecopy/treecopy.go",
         "observedeffect/ijson.go",
         "observedeffect/rules.go",
         "observedeffect/verify.go",
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "f0c0eba00843ee1a13fd466cde0f4227fffc15812f9d058a9107a9ad62243a88"
+      "sha256": "a7cae1eb2e65110f9536d6e014e9c99888dd7a9923f68c7da06af2b6cc123fb7"
     },
     "runtime": {
       "name": "go",
@@ -462,6 +468,7 @@
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -501,6 +508,7 @@
       "corpusreaders/pyjson.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
@@ -536,6 +544,10 @@
       "corpusreaders/x402identityusecases.go",
       "corpusreaders/x402join.go",
       "internal/identifiers/identifiers.go",
+      "internal/treecopy/open_other.go",
+      "internal/treecopy/open_unix.go",
+      "internal/treecopy/regular.go",
+      "internal/treecopy/treecopy.go",
       "observedeffect/ijson.go",
       "observedeffect/rules.go",
       "observedeffect/verify.go",
@@ -650,7 +662,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "141a69062f6d21a6cbbedb06c2a2fc291d2e87c7a8ade86d7e830324ee4c45b5"
+    "sha256": "e351f588bc3164aa208647fd086348687ce76cb089f3f955b21cc429d0fb6e73"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -675,7 +687,7 @@
       "action-changed-after-record"
     ],
     "path": "corpora/vectors-connector-scope/MANIFEST.json",
-    "sha256": "1e4693a70f25624bea9dcb756e907a79a789c057676d287ee329e817389c4b27"
+    "sha256": "3fd0930d7d34f3eb69410474ab1fe6bad2c80ad9b6f1784328a6d4864aa4fe0d"
   },
   "members": [
     {

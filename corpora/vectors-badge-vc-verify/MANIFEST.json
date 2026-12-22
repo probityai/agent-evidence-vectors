@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/contract/badge-vc-verify/v1",
   "corpusDigest": "e089c0eab6732d3e87dedacdfb1862f27b080425b8cd433c6549145efbacf92e",
   "counts": {

@@ -1,0 +1,6 @@
+{
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/tool-descriptor-digest",
+  "observation": "sha256-HBANsV6PWI0DBErXP8iHdCmUUO4+YxTvx6wX1o0yEJg=",
+  "pin": "sha256-HBANsV6PWI0DBErXP8iHdCmUUO4+YxTvx6wX1o0yEJg=",
+  "recordId": "record-refused-sides-not-objects"
+}

@@ -724,6 +724,12 @@ def main() -> int:
         "corpusDigest": corpus_digest(HERE),
         "vectors": vectors,
     }
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent / "corpora"))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     out = os.path.join(HERE, "MANIFEST.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2, sort_keys=False)

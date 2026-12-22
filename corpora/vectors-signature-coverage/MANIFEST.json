@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/signature-coverage",
   "corpusDigest": "9675d858355f9ceaf071380551de090ddec20ea5cbf6605241601712e882523d",
   "counts": {

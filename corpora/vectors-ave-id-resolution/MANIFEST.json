@@ -1,5 +1,14 @@
 {
   "checker": "resolve_ids.py",
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "verdict"
+    ]
+  },
   "corpusDigest": "5e3741be300ea425c4180ade6636531bd3b73361a7f4d3a99e9faef546c0c8fe",
   "counts": {
     "fails": 9,

@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-observer/contract/budget-lineage/v1",
   "corpusDigest": "e9f39729e43f3200958350bd3bf2151ead073dabfccc03db37c72292887ac12e",
   "counts": {
