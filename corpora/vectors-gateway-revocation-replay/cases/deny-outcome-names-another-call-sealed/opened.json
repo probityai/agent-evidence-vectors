@@ -1,0 +1,52 @@
+{
+  "74fdec96a08cd3166ff839d326916895547429dcdb0247a4ad7c9e4578eef651": [
+    {
+      "fieldKey": "52562151cd7fac7d618fd23395da42e5225f5231b7bc7984108b33fdc2bf764b",
+      "leaf": "49b4c400d88ad67a3cdebd05c5f2a7f5",
+      "path": "intent",
+      "value": {
+        "action_id": "call-B",
+        "tool": "synthetic-tool"
+      }
+    },
+    {
+      "fieldKey": "38e8b90dacf5d92181841c9c12cc9e9dcc4e1c1a58d373a54bd65e87450358eb",
+      "leaf": "49b4c400d88ad67a3cdebd05c5f2a7f5",
+      "path": "revocation.subjects",
+      "value": {
+        "agents": [
+          "agent-b"
+        ],
+        "builds": [],
+        "grants": [],
+        "sponsors": [],
+        "streams": []
+      }
+    }
+  ],
+  "ff3da3dd44d286fe74ee334c0647226039444c5b6611dae05bf8adc515e318f9": [
+    {
+      "fieldKey": "ef24d16f1b19ff187e13c401ea6aff5fc8e421d23a3d246b438824ab1205486d",
+      "leaf": "686531daa436ea067b757df647c0c964",
+      "path": "intent",
+      "value": {
+        "action_id": "call-A",
+        "tool": "synthetic-tool"
+      }
+    },
+    {
+      "fieldKey": "54b138f385ca70331b7bfbb973cda9e8660acb9ca98d5a1eae8d0a1f77d65596",
+      "leaf": "686531daa436ea067b757df647c0c964",
+      "path": "revocation.subjects",
+      "value": {
+        "agents": [
+          "agent-a"
+        ],
+        "builds": [],
+        "grants": [],
+        "sponsors": [],
+        "streams": []
+      }
+    }
+  ]
+}
