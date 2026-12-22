@@ -422,20 +422,23 @@ jobs:
           "$py" -m pytest crates/jcs-admit/python/tests -p no:cacheprovider
 
   python-wheel-test-macos:
-    # Both macOS wheels, in one job on one Apple silicon runner: the arm64 wheel natively and the
-    # x86_64 wheel in an x86_64 interpreter under Rosetta 2 (arch -x86_64). One job instead of one
-    # per wheel keeps a nightly run at five macOS jobs, the free plan's limit
-    # (scripts/workflow-concurrency-gate.py). A pull request, a merge group and a push to main leave
-    # macOS out: a hosted macOS runner that is not acquired fails the required check with no fault
-    # in the code. The nightly run, tags and releases run it.
+    # Both macOS wheels in ONE job on Apple silicon: the free plan runs five macOS jobs at a
+    # time per account, and ci.yml calls this workflow through parts.yml in the same run as
+    # its own macOS jobs (scripts/workflow-concurrency-gate.py counts them). The aarch64 wheel
+    # is tested natively. The x86_64 wheel is tested in an x86_64 CPython under Rosetta 2, and
+    # a step proves that interpreter is x86_64 (platform.machine()) before the suite runs.
+    # MACOS_LEGS names each leg: the wheel, the CPython it is installed in and the architecture
+    # that CPython runs as; the steps run exactly these legs, and
+    # scripts/jcs-admit-python-wheel-coverage.py reads the same list. A pull request, a merge
+    # group and a push to main leave macOS out: a hosted macOS runner that is not acquired
+    # fails the required check with no fault in the code. The nightly run, tags and releases
+    # run both.
     if: ${{ !(github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') }}
     needs: python-build
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-latest
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include: [{"wheels":"macos-aarch64 macos-x86_64","runner":"macos-latest","python":"3.14","rosetta":true}]
+    env:
+      MACOS_LEGS: '[{"wheel":"macos-aarch64","python":"cpython-3.14-macos-aarch64-none","arch":"arm64"},{"wheel":"macos-x86_64","python":"cpython-3.14-macos-x86_64-none","arch":"x86_64"}]'
     defaults:
       run:
         shell: bash
@@ -448,62 +451,93 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
-          pattern: python-wheel-macos-*
-          merge-multiple: true
-          path: built
+          name: python-wheel-macos-aarch64
+          path: built/macos-aarch64
       # One more try: the artifact service sometimes resets a connection (ECONNRESET).
       - if: steps.download_1.outcome == 'failure'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: python-wheel-macos-*
-          merge-multiple: true
-          path: built
+          name: python-wheel-macos-aarch64
+          path: built/macos-aarch64
       - id: download_2
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
-          name: python-sdist
-          path: built
+          name: python-wheel-macos-x86_64
+          path: built/macos-x86_64
       # One more try: the artifact service sometimes resets a connection (ECONNRESET).
       - if: steps.download_2.outcome == 'failure'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          name: python-wheel-macos-x86_64
+          path: built/macos-x86_64
+      - id: download_3
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
           name: python-sdist
-          path: built
+          path: built/sdist
+      # One more try: the artifact service sometimes resets a connection (ECONNRESET).
+      - if: steps.download_3.outcome == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-sdist
+          path: built/sdist
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
-          python-version: ${{ matrix.python }}
           enable-cache: false
-      - name: one abi3 wheel per architecture, tagged for CPython 3.10 and later
+      - name: each leg has one abi3 wheel of its architecture, tagged for CPython 3.10 and later
         run: |
-          ls built
+          ls -R built
           version=$(python3 -c "import tomllib; print(tomllib.load(open('crates/jcs-admit/python/pyproject.toml','rb'))['project']['version'])")
           echo "JCS_PY_VERSION=$version" >> "$GITHUB_ENV"
-          for arch in arm64 x86_64; do
-            wheels=(built/jcs_admit-"$version"-cp310-abi3-macosx_*_"$arch".whl)
-            test "${#wheels[@]}" -eq 1 && test -f "${wheels[0]}"
+          # wheel:python:arch per leg, one line, for this step and the ones after it.
+          legs=$(python3 -c 'import json, os; print(*(":".join((l["wheel"], l["python"], l["arch"])) for l in json.loads(os.environ["MACOS_LEGS"])))')
+          echo "MACOS_LEG_LIST=$legs" >> "$GITHUB_ENV"
+          for leg in $legs; do
+            IFS=: read -r wheel python arch <<< "$leg"
+            files=(built/"$wheel"/*)
+            wheels=(built/"$wheel"/jcs_admit-"$version"-cp310-abi3-*_"$arch".whl)
+            test "${#files[@]}" -eq 1 && test -f "${wheels[0]}"
+            echo "$wheel: ${wheels[0]}"
           done
-      - name: Rosetta 2 runs x86_64 code on this runner
-        run: arch -x86_64 /usr/bin/true
-      - name: install each wheel alone, with nothing from the source tree
+      - name: each leg's CPython runs as its architecture, the x86_64 one under Rosetta 2
         run: |
-          uv python install "cpython-${{ matrix.python }}-macos-aarch64-none" "cpython-${{ matrix.python }}-macos-x86_64-none"
-          for arch in aarch64 x86_64; do
-            venv="$RUNNER_TEMP/venv-$arch"
-            uv venv --python "cpython-${{ matrix.python }}-macos-$arch-none" "$venv"
-            uv pip install --python "$venv" --no-index --only-binary :all: --find-links built "jcs-admit==$JCS_PY_VERSION"
-            uv pip install --python "$venv" pytest==9.1.1
+          for leg in $MACOS_LEG_LIST; do
+            IFS=: read -r wheel python arch <<< "$leg"
+            if ! arch -"$arch" /usr/bin/true; then
+              echo "::error::this runner cannot run $arch code (for x86_64: Rosetta 2 is not installed), so the $wheel wheel cannot be tested here"
+              exit 1
+            fi
+            uv venv --python "$python" "$RUNNER_TEMP/venv-$wheel"
+            got=$(arch -"$arch" "$RUNNER_TEMP/venv-$wheel/bin/python" -c "import platform; print(platform.machine())")
+            echo "$wheel: $python reports platform.machine() == $got"
+            test "$got" = "$arch"
           done
-      - name: the whole suite against each installed wheel, x86_64 under Rosetta
+      - name: install each leg's built wheel only, with nothing from the source tree
         run: |
-          for arch in aarch64 x86_64; do
-            run=("$RUNNER_TEMP/venv-$arch/bin/python")
-            want=arm64
-            if [ "$arch" = x86_64 ]; then run=(arch -x86_64 "${run[@]}"); want=x86_64; fi
-            "${run[@]}" -c "import jcs_admit, pathlib, platform; p = pathlib.Path(jcs_admit.__file__).resolve(); assert 'site-packages' in p.parts, p; assert platform.machine() == '$want', platform.machine(); print(platform.machine(), p)"
-            "${run[@]}" -m pytest crates/jcs-admit/python/tests -p no:cacheprovider
+          for leg in $MACOS_LEG_LIST; do
+            IFS=: read -r wheel python arch <<< "$leg"
+            py="$RUNNER_TEMP/venv-$wheel/bin/python"
+            uv pip install --python "$py" --no-index --only-binary :all: --find-links "built/$wheel" "jcs-admit==$JCS_PY_VERSION"
+            uv pip install --python "$py" pytest==9.1.1
           done
+      - name: the whole suite against each installed wheel, under its leg's architecture
+        run: |
+          failed=""
+          for leg in $MACOS_LEG_LIST; do
+            IFS=: read -r wheel python arch <<< "$leg"
+            py="$RUNNER_TEMP/venv-$wheel/bin/python"
+            echo "::group::$wheel ($arch)"
+            arch -"$arch" "$py" -c "import jcs_admit, pathlib, platform; p = pathlib.Path(jcs_admit.__file__).resolve(); assert 'site-packages' in p.parts, p; assert platform.machine() == '$arch', platform.machine(); print(p)" || failed="$failed $wheel"
+            arch -"$arch" "$py" -m pytest crates/jcs-admit/python/tests -p no:cacheprovider || failed="$failed $wheel"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::the suite failed for:$failed"
+            exit 1
+          fi
 
   python-release-check:
     # Needs all seven wheels, so it skips where the build leaves some out: a pull request, a merge

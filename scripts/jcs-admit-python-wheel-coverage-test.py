@@ -36,7 +36,7 @@ def with_full_arm(legs: list[dict]) -> str:
 
 
 def mac_legs() -> list[dict]:
-    return cov.macos_test_include(TEST)
+    return cov.macos_test_legs(TEST)
 
 
 def with_mac_legs(legs: list[dict]) -> str:
@@ -48,12 +48,7 @@ def with_mac_legs(legs: list[dict]) -> str:
 def without(wheel: str) -> str:
     """TEST with every leg of `wheel` removed from whichever job holds it."""
     if wheel.startswith("macos-"):
-        return with_mac_legs(
-            [
-                dict(leg, wheels=" ".join(w for w in leg["wheels"].split() if w != wheel))
-                for leg in mac_legs()
-            ]
-        )
+        return with_mac_legs([leg for leg in mac_legs() if leg["wheel"] != wheel])
     return with_full_arm([leg for leg in full_test_arm() if leg["wheel"] != wheel])
 
 
@@ -79,25 +74,100 @@ def main() -> int:
             (f"wheel {wheel} is built and published but has no test leg",),
         )
     legs = full_test_arm()
-    no_rosetta = [{k: v for k, v in leg.items() if k != "rosetta"} for leg in mac_legs()]
+
+    def mac_leg(wheel: str, **changes: str) -> str:
+        return with_mac_legs(
+            [dict(leg, **changes) if leg["wheel"] == wheel else leg for leg in mac_legs()]
+        )
+
     case(
-        "macos-x86_64 on an Apple silicon runner without Rosetta is refused",
-        cov.check(BUILD, with_mac_legs(no_rosetta)),
-        ("macos-x86_64", "macos-15-intel"),
-    )
-    case(
-        "a Rosetta leg whose job never runs arch -x86_64 is refused",
-        cov.check(BUILD, TEST.replace("arch -x86_64", "arch -arm64")),
-        ("macos-x86_64", "Rosetta"),
-    )
-    intel = [
-        {"wheels": "macos-x86_64", "runner": "macos-15-intel", "python": "3.14"},
-        {"wheels": "macos-aarch64", "runner": "macos-latest", "python": "3.14"},
-    ]
-    case(
-        "one leg per wheel on its own runner still passes",
-        cov.check(BUILD, with_mac_legs(intel)),
+        "the macOS legs are one job on Apple silicon, x86_64 under Rosetta 2",
+        [] if cov.macos_test_runner(TEST) in cov.APPLE_SILICON else ["not Apple silicon"],
         (),
+    )
+    case(
+        "macos-x86_64 in an arm64 CPython on Apple silicon is refused",
+        cov.check(
+            BUILD, mac_leg("macos-x86_64", python="cpython-3.14-macos-aarch64-none", arch="arm64")
+        ),
+        ("macos-x86_64", "Rosetta 2"),
+    )
+    case(
+        "a macOS leg whose CPython is not of its architecture is refused",
+        cov.check(BUILD, mac_leg("macos-x86_64", python="cpython-3.14-macos-aarch64-none")),
+        ("macOS leg macos-x86_64 names CPython", "macos-x86_64 has no test leg on its own"),
+    )
+    case(
+        "a macOS leg with no architecture is refused",
+        cov.check(
+            BUILD,
+            with_mac_legs(
+                [{"wheel": "macos-x86_64", "python": "3.14"}]
+                + [leg for leg in mac_legs() if leg["wheel"] != "macos-x86_64"]
+            ),
+        ),
+        ("runs as no architecture", "macos-x86_64 has no test leg on its own"),
+    )
+    case(
+        "a leg of the one macOS job that names its own runner is refused",
+        cov.check(BUILD, mac_leg("macos-x86_64", runner="macos-latest")),
+        ("names runner macos-latest",),
+    )
+    case(
+        "a suite that does not run under the leg's architecture is refused",
+        cov.check(BUILD, TEST.replace('arch -"$arch" "$py" -m pytest', '"$py" -m pytest', 1)),
+        ('arch -"$arch"', "macos-x86_64 has no test leg on its own"),
+    )
+    case(
+        "a macOS job that does not check platform.machine() is refused",
+        cov.check(BUILD, TEST.replace('test "$got" = "$arch"', "true", 1)),
+        ("platform.machine()", "macos-aarch64 has no test leg on its own"),
+    )
+    retry = "- if: steps.download_2.outcome == 'failure'\n"
+    assert TEST.count(retry) == 2, "the macOS x86_64 retry must be the second download_2 retry"
+    first = TEST.index(retry)
+    no_retry = TEST[: first + 1] + TEST[first + 1 :].replace(retry, "- if: false\n", 1)
+    case(
+        "a macOS wheel downloaded with no retry is refused",
+        cov.check(BUILD, no_retry),
+        ("macOS leg macos-x86_64 is not downloaded into built/macos-x86_64 with one retry",),
+    )
+    case(
+        "a macOS wheel the job does not download is refused",
+        cov.check(BUILD, TEST.replace("path: built/macos-aarch64", "path: built", 2)),
+        ("macOS leg macos-aarch64 is not downloaded",),
+    )
+    block = cov.job_block(TEST, "python-wheel-test-macos:")
+    case(
+        "the one macOS job on an Intel runner is refused for the aarch64 wheel",
+        cov.check(
+            BUILD,
+            TEST.replace(
+                block, block.replace("runs-on: macos-latest", "runs-on: macos-15-intel", 1), 1
+            ),
+        ),
+        ("macos-aarch64", "Apple silicon"),
+    )
+    legs_line = next(ln for ln in TEST.splitlines() if ln.strip().startswith("MACOS_LEGS:"))
+
+    def as_matrix(runners: dict[str, str]) -> str:
+        matrix = [{"wheel": w, "runner": r, "python": "3.14"} for w, r in runners.items()]
+        include = json.dumps(matrix, separators=(",", ":"))
+        return TEST.replace(legs_line, f"      MATRIX_FORM: x\n        include: {include}", 1)
+
+    case(
+        "a matrix of macOS legs, each on its own runner, is still read",
+        cov.check(
+            BUILD, as_matrix({"macos-aarch64": "macos-latest", "macos-x86_64": "macos-15-intel"})
+        ),
+        (),
+    )
+    case(
+        "a matrix leg of macos-x86_64 on Apple silicon, with no Rosetta proof, is refused",
+        cov.check(
+            BUILD, as_matrix({"macos-aarch64": "macos-latest", "macos-x86_64": "macos-latest"})
+        ),
+        ("macos-x86_64", "macos-15-intel"),
     )
     no_image = [
         {k: v for k, v in leg.items() if k != "image"}
