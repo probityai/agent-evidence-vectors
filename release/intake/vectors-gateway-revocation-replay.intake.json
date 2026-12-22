@@ -15,8 +15,8 @@
       "path": "release/CORPUS-DIGESTS.txt",
       "uri": "https://github.com/probityai/agent-evidence-vectors/blob/main/release/CORPUS-DIGESTS.txt"
     },
-    "routine": "corpus_digest in corpora/vectors-gateway-revocation-replay/gen_vectors.py",
-    "routine-file": "corpora/vectors-gateway-revocation-replay/gen_vectors.py",
+    "routine": "corpus_digest in corpora/vectors-gateway-revocation-replay/digest.py",
+    "routine-file": "corpora/vectors-gateway-revocation-replay/digest.py",
     "serialization": "corpus-routine",
     "sha256": "edaed58b7975538aa7d93053a7e0b34fbcb3feac6814ad272d56b8bb6fa75f39",
     "verdicts": {
@@ -112,7 +112,7 @@
       },
       "path": "corpora/vectors-gateway-revocation-replay/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "0a3de1c7807be340e2414b169a9191e3b55fbfb0b1197c2316f3fbeace2bd4fd"
+      "sha256": "981437faceea6ffc2728b0b8293147ff8a7c4fd0ff60f18fcec89884f12aa828"
     },
     {
       "consumed": "no-observed-effect",
@@ -1163,7 +1163,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "cfd7b1baef78ccfd07c238d9235b63443c826b6ef28965084ea4c7679b0e786f"
+    "sha256": "2d01bf6e2f8bb29f5d9ec0f50f24930ea989b6d2e5347057f57030f4d10a5635"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
