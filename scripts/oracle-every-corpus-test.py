@@ -149,6 +149,7 @@ REFUSES_A_VERIFIER = (
     "vectors-ocsf-decision",
     "vectors-refund-connected",
     "vectors-self-reported-record",
+    "vectors-owner-checks",
     "vectors-w3c-intake",
 )
 

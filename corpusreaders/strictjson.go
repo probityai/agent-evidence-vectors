@@ -64,6 +64,24 @@ func strictUnmarshalExcept(body []byte, v any, except string) error {
 	return json.Unmarshal(body, v)
 }
 
+// The two-rail byte profile: decodeProfiled accepts exactly the bytes the Python
+// readers' strictjson.loads_profiled accepts, and both are held to one table of
+// probes (testdata/reader-byte-probes.json). It is decodeStrictJSON, the double
+// profile of JSON-NUMBERS.md and the nesting rule of JSON-NESTING.md, read over
+// bytes that also carry no byte order mark (Python's json.loads on bytes drops
+// one). The profile has no number rule of its own: a reader that judged number
+// tokens a second way would part from the Python rail on exactly the
+// long-mantissa tokens that doubleOfToken exists to read.
+var errByteOrderMark = errors.New("corpora: the document starts with a byte order mark")
+
+// decodeProfiled is decodeStrictJSON for bytes that carry no byte order mark.
+func decodeProfiled(data []byte) (any, error) {
+	if bytes.HasPrefix(data, []byte{0xef, 0xbb, 0xbf}) {
+		return nil, errByteOrderMark
+	}
+	return decodeStrictJSON(data)
+}
+
 // refuseRepeatedMembers walks one JSON value and refuses an object, at any depth,
 // that names a member twice. Bytes that are not one JSON value are refused with the
 // decoder's own error, which is the error json.Unmarshal would have returned.

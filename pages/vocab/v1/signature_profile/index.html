@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>signature_profile: Agent Evidence vocabulary</title>
+<meta name="description" content="The signature_profile term of the Agent Evidence vocabulary.">
+<link rel="canonical" href="https://w3id.org/agent-evidence/vocab/v1/signature_profile">
+<script type="application/ld+json">
+{
+ "@context": {
+  "owl": "http://www.w3.org/2002/07/owl#",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "skos": "http://www.w3.org/2004/02/skos/core#"
+ },
+ "@graph": [
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/signature_profile",
+   "@type": "skos:Concept",
+   "skos:definition": "Which signatures a DSSE envelope must carry for a consumer to accept it. The profile comes only from the consumer's own policy, never from the envelope: a consumer that requires ed25519+ml-dsa-65 refuses an envelope that carries only the Ed25519 signature, and an Ed25519 key that sits in a hybrid pair is never also pinned for the ed25519 profile, so a stripped envelope cannot verify at a classical consumer of the same key. Closed and fail-closed.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "signature_profile",
+   "skos:prefLabel": "signature_profile",
+   "skos:scopeNote": "Check: Under ed25519+ml-dsa-65 both signatures must verify under the same pinned pair. A missing signature leaves the result not established; a present signature that does not verify reports its check failed; an algorithm a reader cannot run reports its check not_supported, never verified. A result is never supported on one algorithm of a hybrid profile. A key pinned both in a pair and alone is refused.",
+   "skos:topConceptOf": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   }
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/signature_profile#ed25519",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/signature_profile"
+   },
+   "skos:definition": "One Ed25519 signature over the DSSE pre-authentication encoding of the payload type and payload.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "ed25519"
+  },
+  {
+   "@id": "https://w3id.org/agent-evidence/vocab/v1/signature_profile#ed25519+ml-dsa-65",
+   "@type": "skos:Concept",
+   "rdfs:isDefinedBy": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/signature_profile"
+   },
+   "skos:definition": "Two DSSE signatures over the same pre-authentication encoding: one Ed25519 and one ML-DSA-65 (FIPS 204, pure mode, empty context string), both verifying under one key pair the consumer pinned. The label spelling in a signed proof is Ed25519+ML-DSA-65.",
+   "skos:inScheme": {
+    "@id": "https://w3id.org/agent-evidence/vocab/v1/"
+   },
+   "skos:notation": "ed25519+ml-dsa-65"
+  }
+ ]
+}
+</script>
+<style>
+:root{color-scheme:light dark;--page:#f6f8fb;--surface:#fff;--ink:#14202e;--body:#33404f;--link:#1f4fd1;--rule:#cfd8e3;font-family:system-ui,sans-serif;color:var(--ink);background:var(--page)}
+@media (prefers-color-scheme:dark){:root{--page:#10151b;--surface:#18202a;--ink:#e8edf3;--body:#c3ccd6;--link:#8fb0ff;--rule:#2c3846}}
+*{box-sizing:border-box}body{margin:0;font:400 1rem/1.6 system-ui,sans-serif;background:var(--page)}
+.shell{max-width:52rem;margin-inline:auto;padding-inline:16px}
+header,footer{padding-block:1.25rem}header a{font-weight:700;color:var(--ink);text-decoration:none}
+footer{border-top:1px solid var(--rule);color:var(--body);font-size:.9375rem;margin-top:3rem}
+a{color:var(--link)}p,li,td{color:var(--body)}h1{line-height:1.2}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.875em}code{overflow-wrap:anywhere}
+pre{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:1rem;overflow-x:auto}
+blockquote{margin:1rem 0;padding:.25rem 1rem;border-left:4px solid var(--rule);background:var(--surface)}
+table{border-collapse:collapse;display:block;overflow-x:auto}
+th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<header class="shell"><a href="https://github.com/probityai/agent-evidence-vectors">Agent Evidence</a></header>
+<main class="shell">
+<h1><code>signature_profile</code></h1>
+<p>Term URI: <a href="https://w3id.org/agent-evidence/vocab/v1/signature_profile">https://w3id.org/agent-evidence/vocab/v1/signature_profile</a></p>
+<p>Section: <code>agent_identity</code>. Criticality: <code>critical</code>.</p>
+<p>Which signatures a DSSE envelope must carry for a consumer to accept it. The profile comes only from the consumer&#x27;s own policy, never from the envelope: a consumer that requires ed25519+ml-dsa-65 refuses an envelope that carries only the Ed25519 signature, and an Ed25519 key that sits in a hybrid pair is never also pinned for the ed25519 profile, so a stripped envelope cannot verify at a classical consumer of the same key. Closed and fail-closed.</p>
+<h2>Registered values</h2>
+<ul>
+<li id="ed25519"><code>https://w3id.org/agent-evidence/vocab/v1/signature_profile#ed25519</code>: One Ed25519 signature over the DSSE pre-authentication encoding of the payload type and payload.</li>
+<li id="ed25519+ml-dsa-65"><code>https://w3id.org/agent-evidence/vocab/v1/signature_profile#ed25519+ml-dsa-65</code>: Two DSSE signatures over the same pre-authentication encoding: one Ed25519 and one ML-DSA-65 (FIPS 204, pure mode, empty context string), both verifying under one key pair the consumer pinned. The label spelling in a signed proof is Ed25519+ML-DSA-65.</li>
+</ul>
+<h2>Check</h2>
+<p>The rule a verifier applies to decide this term.</p>
+<p>Under ed25519+ml-dsa-65 both signatures must verify under the same pinned pair. A missing signature leaves the result not established; a present signature that does not verify reports its check failed; an algorithm a reader cannot run reports its check not_supported, never verified. A result is never supported on one algorithm of a hybrid profile. A key pinned both in a pair and alone is refused.</p>
+</main>
+<footer><div class="shell">Generated from <a href="https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/vocabulary.yaml">vocabulary.yaml</a>. This page describes the current registry. A record is read against the registry its registryDigest names, named on <a href="https://probityai.github.io/agent-evidence/vocab/v1/">the term listing</a>. The term URI does not change once a signed record carries it.</div></footer>
+</body>
+</html>
