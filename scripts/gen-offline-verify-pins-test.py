@@ -12,7 +12,8 @@ uv.lock. Each case below fails on that layout:
   green once the file is regenerated;
 * the committed file is what uv.lock writes now;
 * regenerate-derived.py runs the generator, .gitattributes marks the file
-  derived, and Dependabot no longer edits it.
+  derived, and Dependabot no longer edits it;
+* a pull request that changes a file the transcripts bind records them again.
 
 Usage: python3 scripts/gen-offline-verify-pins-test.py
 """
@@ -27,6 +28,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+
+import yaml
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPT = REPO / "scripts" / "gen-offline-verify-pins.py"
@@ -153,6 +156,18 @@ class Wiring(unittest.TestCase):
         prefix = "- /docs/guides/offline-verify"
         listed = [ln for ln in text.splitlines() if ln.strip().startswith(prefix)]
         self.assertEqual(listed, [])
+
+    def test_a_pull_request_that_moves_a_bound_file_records_the_transcripts(self) -> None:
+        """The recorder is new, so a manual start alone could not run it before it lands."""
+        path = REPO / ".github" / "workflows" / "offline-verify-record.yml"
+        events = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)["on"]
+        runner = (REPO / "scripts" / "offline-verify-run.sh").read_text(encoding="utf-8")
+        bound = re.search(r"cd \"\$here\" && sha256sum ([^|]+) \|", runner)
+        assert bound, "scripts/offline-verify-run.sh no longer digests the page's folder"
+        want = {f"docs/guides/offline-verify/{name}" for name in bound.group(1).split()}
+        want |= {"scripts/offline-verify-run.sh", ".github/workflows/offline-verify-record.yml"}
+        self.assertEqual(set(events["pull_request"]["paths"]), want)
+        self.assertIn("workflow_dispatch", events)
 
 
 if __name__ == "__main__":

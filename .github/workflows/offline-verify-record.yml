@@ -4,15 +4,35 @@ name: offline-verify-record
 # hosted x86-64 and arm64 runners with Python 3.12 and 3.13. The transcripts bind
 # the digest of the page's folder (scripts/offline-verify-page-test.py), so a
 # change to uv.lock that moves docs/guides/offline-verify/requirements.txt, or
-# any edit to that folder, makes them stale. Run this workflow on the branch,
-# download the four artifacts into docs/guides/offline-verify/ and commit them:
+# any edit to that folder, makes them stale. A pull request that changes one of
+# the files they bind records all four; download the artifacts into
+# docs/guides/offline-verify/ and commit them:
+#   gh run download <run id> --dir <scratch folder>
+# A later push to that pull request records again, and its artifacts are only
+# needed when a bound file moved. A manual start on a branch works once this
+# file is on main:
 #   gh workflow run offline-verify-record.yml --ref <branch>
 # Nothing here commits or publishes anything.
 on:
+  pull_request:
+    paths:
+      - docs/guides/offline-verify/requirements.txt
+      - docs/guides/offline-verify/SHA256SUMS
+      - docs/guides/offline-verify/keys.json
+      - docs/guides/offline-verify/make_case.py
+      - docs/guides/offline-verify/summary.py
+      - docs/guides/offline-verify/connected.sh
+      - docs/guides/offline-verify/offline.sh
+      - scripts/offline-verify-run.sh
+      - .github/workflows/offline-verify-record.yml
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: offline-verify-record-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   record:
