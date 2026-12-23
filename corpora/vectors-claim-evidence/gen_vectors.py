@@ -115,6 +115,11 @@ def _cross(r: Record) -> None:
     lookup["reply"], again["reply"] = again["reply"], lookup["reply"]
 
 
+def _cross_without_first(r: Record) -> None:
+    _cross(r)
+    r["attempts"].pop(0)
+
+
 def _receipt_and_lookup(r: Record) -> None:
     r["commit"] = None
     r["attempts"] = [r["attempts"][1]]
@@ -168,6 +173,12 @@ def cases() -> list[Case]:
          {"reply_attribution": "refused"},
          "the two signed replies of the control are swapped, byte for byte: both signatures "
          "verify and each reply names the other request"),
+        ("exchange-replies-crossed-first-submit-removed", exchange, _cross_without_first,
+         "reply_attribution_mismatch",
+         {"reply_attribution": "refused", "original_attribution": "incomplete"},
+         "the crossed case with only its first submission removed: the decision and reason are "
+         "unchanged, and original_attribution is incomplete because no retained request has "
+         "the digest the owner's commit names"),
         ("exchange-repeated-submit", repeated_submit, lambda r: None, reader.VERIFIED_REASON,
          {},
          "control: one submission sent three times, the first reply lost; the two replies are "
