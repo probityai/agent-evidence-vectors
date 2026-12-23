@@ -181,6 +181,10 @@ finally:
 
 # A reader that normalises ids before the challenge binding. Each lookalike
 # case must be credited by the normaliser it pins, so exact comparison is forced.
+# The mutant is swapped in by rebinding the module global, which classify looks
+# up at call time. Do not use importlib.reload(contract) for this: it does not
+# reliably swap the mutant in, and a mutant-vs-mutant run reads as "0 flips".
+# Run each arm of a hand-edited contract.py in a fresh interpreter (kuangmi-bit, #352).
 exact_binding = contract._challenge_refusal
 
 
