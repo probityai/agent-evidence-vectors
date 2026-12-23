@@ -71,8 +71,7 @@ somewhere else would be a claim about different bytes.
 
 Not lifted, and not vendored wholesale. `rego/corpus_vectors.json` is a mechanical
 projection of the published conformance corpus at the tag `v0.41.0` of
-[probityai/agent-evidence-vectors](https://github.com/probityai/agent-evidence-vectors)
-at commit `c74c8a7337b2186ec120eb4f988d7daab9f16caa`, corpus digest
+[probityai/agent-evidence-vectors](https://github.com/probityai/agent-evidence-vectors), corpus digest
 `bf3e5befd71640757ff1b3f0af63507364b823b5e3f9059678f72f64a46e11c1`. Continuous
 integration installs the published `agent-evidence-vectors` 0.41.0 package from PyPI,
 which ships that corpus unchanged, pinned by version and wheel SHA-256 in

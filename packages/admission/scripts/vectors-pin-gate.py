@@ -17,6 +17,9 @@ This gate reads the pin and refuses:
     workflow's;
   * in any checked file, a package version, a vectors tag, a corpus digest or a
     corpus obligation count that differs from the pin;
+  * in any checked file, a commit named beside a vectors tag: the tag and the
+    corpus digest already fix the bytes, and nothing here can hold a commit to
+    the tag, so it goes stale on the next bump;
   * a checked page that states no vectors version at all, so the pin cannot be
     dropped from the prose silently.
 
@@ -72,6 +75,11 @@ DIGEST_RE = re.compile(
     r"corpus[\s_]*digest[\s:`*\"]*([0-9a-f]{12,64})\b", re.IGNORECASE
 )
 COUNT_RE = re.compile(r"\b(\d+) obligations\b")
+# A commit stated within a sentence of the tag it is meant to be ("at the tag `v1.2.3` of
+# <link> at commit `ab..`").
+COMMIT_RE = re.compile(
+    r"\btag\s+`?v\d+\.\d+\.\d+`?[\s\S]{0,200}?\bat\s+commit\s+`?([0-9a-f]{7,40})\b"
+)
 
 
 def cannot(msg: str) -> None:
@@ -91,6 +99,15 @@ def read_pin(requirements: str) -> tuple[str, str]:
     if not m:
         raise ValueError(f"not a hashed agent-evidence-vectors pin: {lines[0]!r}")
     return m.group(1), m.group(2)
+
+
+def check_commits(name: str, text: str) -> list[str]:
+    """Every commit stated beside a vectors tag, as `name:line: message`."""
+    return [
+        f"{name}:{text.count(chr(10), 0, m.start(1)) + 1}: states commit {m.group(1)[:12]} "
+        "beside the vectors tag; state the tag and the corpus digest only"
+        for m in COMMIT_RE.finditer(text)
+    ]
 
 
 def check_text(
@@ -120,6 +137,7 @@ def check_text(
             problems.append(
                 f"{name}:{lineno}: states corpus digest {m.group(1)}; the pin is {digest}"
             )
+    problems += check_commits(name, text)
     if page and not stated:
         problems.append(
             f"{name}: states no vectors version or tag; it must name {version}"
@@ -191,6 +209,10 @@ def selftest() -> int:
         "a different short digest fails": (good.replace(f"`{d}`", "`8b035678def9`"), 1),
         "a stale obligation count fails": (
             good.replace(f"{n} obligations", "93 obligations"),
+            1,
+        ),
+        "a commit beside the tag fails": (
+            good.replace(f"tag `v{v}`", f"tag `v{v}` of\n[a/b](x)\nat commit `{'ab' * 20}`"),
             1,
         ),
         "a page naming no version fails": ("This page names nothing.\n", 1),
