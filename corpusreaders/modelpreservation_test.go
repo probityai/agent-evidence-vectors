@@ -36,7 +36,7 @@ func TestModelPreservationCommittedCorpusIsClean(t *testing.T) {
 	if err != nil {
 		t.Fatalf("judge: %v", err)
 	}
-	if len(result.Findings) != 0 || len(result.Members) != 34 {
+	if len(result.Findings) != 0 || len(result.Members) != 37 {
 		t.Fatalf("findings %v, members %d", result.Findings, len(result.Members))
 	}
 	for _, m := range result.Members {
@@ -76,6 +76,9 @@ func TestModelPreservationEachRuleMovesTheDecision(t *testing.T) {
 		{ref, "record.dsse.json", "reference-record-without-fetch", "derived rejected/malformed_record"},
 		{ref, "record.dsse.json", "reference-record-names-a-file-twice", "derived rejected/malformed_record"},
 		{swap, "record.dsse.json", "swap-passed-old-model-empty-digest", "derived verified/swap_passed_old_model_unproven"},
+		{swap, "record.dsse.json", "swap-passed-old-model-empty-sha256", "derived verified/swap_passed_old_model_unproven"},
+		{swap, "record.dsse.json", "swap-passed-old-model-digest-unknown", "derived verified/swap_passed_old_model_unproven"},
+		{swap, "record.dsse.json", "swap-old-model-empty-service", "derived not_established/old_model_not_identified"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.member+" with the "+tc.file+" of "+tc.from, func(t *testing.T) {

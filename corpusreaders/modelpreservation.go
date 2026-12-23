@@ -42,8 +42,8 @@ func init() { register(modelPreservation{}) }
 // set is the required one (mismatch / test_set_not_required); the deployed model is the
 // subject (mismatch / deployed_model_not_swapped_in); the verdict is pass (failed /
 // swap_failed_test). A passing swap whose old model has no digest is verified with
-// swap_passed_old_model_unproven; an old model whose digest carries no SHA-256 counts as
-// having none. A record missing a member these checks read is rejected / malformed_record,
+// swap_passed_old_model_unproven; an old model whose digest carries no SHA-256 of
+// 64 lowercase hex digits counts as having none, and an empty service or date names nothing. A record missing a member these checks read is rejected / malformed_record,
 // and so is a statement with other than one subject, and a reference record that lists no
 // file, lists a file name twice, or lacks a fetch member with its source, revision and an
 // RFC 3339 fetch time. The fetch and withdrawal times are compared as instants.
@@ -418,15 +418,18 @@ func mpNamesModel(source, identifier string) bool {
 	return err == nil && strings.TrimLeft(u.EscapedPath(), "/") == identifier
 }
 
-// mpHasDigest reports whether the old model is named by a SHA-256 digest; an empty digest
-// names nothing.
+// mpSHA256 is a SHA-256 as an in-toto digest set carries it.
+var mpSHA256 = regexp.MustCompile(`^[0-9a-f]{64}$`)
+
+// mpHasDigest reports whether the old model is named by a SHA-256 digest; an empty digest,
+// an empty string and a marker such as unknown name nothing.
 func mpHasDigest(old map[string]any) bool {
 	digest, ok := old["digest"].(map[string]any)
 	if !ok {
 		return false
 	}
-	_, ok = digest["sha256"].(string)
-	return ok
+	value, ok := digest["sha256"].(string)
+	return ok && mpSHA256.MatchString(value)
 }
 
 func mpSwapDecide(c mpCase, st mpStatement, signer mpTrusted) scDecision {
@@ -438,9 +441,9 @@ func mpSwapDecide(c mpCase, st mpStatement, signer mpTrusted) scDecision {
 		return scDecision{"rejected", "signer_not_swapper"}
 	}
 	hasDigest := mpHasDigest(p.OldModel)
-	_, hasService := p.OldModel["service"].(string)
-	_, hasDate := p.OldModel["observedOn"].(string)
-	if !hasDigest && !(hasService && hasDate) {
+	service, _ := p.OldModel["service"].(string)
+	date, _ := p.OldModel["observedOn"].(string)
+	if !hasDigest && (service == "" || date == "") {
 		return scDecision{"not_established", "old_model_not_identified"}
 	}
 	if !mpSameDigest(p.TestSet.Digest, c.RequiredTestSet) {

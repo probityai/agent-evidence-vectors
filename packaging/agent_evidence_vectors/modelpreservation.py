@@ -50,8 +50,9 @@ For a reference record:
 For a swap record:
 
 4. the key that signed is the swapper's (``signer_not_swapper``);
-5. the old model is named by a digest, or by a service and the date it was observed
-   (``old_model_not_identified``);
+5. the old model is named by a SHA-256 digest of 64 lowercase hex digits, or by a service
+   and the date it was observed (``old_model_not_identified``). An empty string names
+   nothing, and neither does a digest whose value is not a SHA-256;
 6. the test set is the one the requirement names (``test_set_not_required``);
 7. the model now deployed is the swap's new model (``deployed_model_not_swapped_in``);
 8. the verdict is ``pass`` (``swap_failed_test``, decision ``failed``): a worse swap shows
@@ -126,6 +127,8 @@ UNKNOWN = "unknown"
 COMPLETED = "bom_hash_completed_from_record"
 #: The names a bill of materials may give SHA-256: the IANA name and model-signing's.
 SHA256_NAMES = ("sha-256", "sha256")
+#: A SHA-256 as an in-toto digest set carries it.
+SHA256_VALUE = re.compile(r"[0-9a-f]{64}")
 #: What the completed hash is: the model-signing v1.0 subject digest, not a file's SHA-256.
 COMPLETED_HASH_OF = "model-signing-v1.0-subject-digest"
 #: An RFC 3339 instant with an explicit offset.
@@ -155,6 +158,8 @@ CHECKS = (
     "git_pointer",
     "signer_is_swapper",
     "old_model_identified",
+    "old_digest_value",
+    "old_service_value",
     "test_set",
     "deployed_model",
     "verdict",
@@ -350,18 +355,25 @@ def _check_bom(case: Case, statement: Any, directory: Path, skip: frozenset[str]
     return {"decision": VERIFIED, "reason": "bom_hash_matches_record"}
 
 
-def _has_digest(old: Any) -> bool:
-    """Whether the old model is named by a SHA-256 digest; an empty digest names nothing."""
+def _has_digest(old: Any, skip: frozenset[str]) -> bool:
+    """Whether the old model is named by a SHA-256 digest.
+
+    An empty digest, an empty string and a marker such as ``unknown`` name nothing.
+    """
     digest = old.get("digest") if isinstance(old, dict) else None
-    return isinstance(digest, dict) and isinstance(digest.get("sha256"), str)
+    value = digest.get("sha256") if isinstance(digest, dict) else None
+    if not isinstance(value, str):
+        return False
+    return "old_digest_value" in skip or SHA256_VALUE.fullmatch(value) is not None
 
 
-def _identified(old: Any) -> bool:
+def _identified(old: Any, skip: frozenset[str]) -> bool:
     if not isinstance(old, dict):
         return False
-    if _has_digest(old):
+    if _has_digest(old, skip):
         return True
-    return isinstance(old.get("service"), str) and isinstance(old.get("observedOn"), str)
+    named = (old.get("service"), old.get("observedOn"))
+    return all(isinstance(v, str) and (v or "old_service_value" in skip) for v in named)
 
 
 def _check_swap(
@@ -371,7 +383,7 @@ def _check_swap(
     if "signer_is_swapper" not in skip and signer["party"] != predicate["swapper"]:
         raise _Answer(REJECTED, "signer_not_swapper")
     old = predicate["oldModel"]
-    if "old_model_identified" not in skip and not _identified(old):
+    if "old_model_identified" not in skip and not _identified(old, skip):
         raise _Answer(NOT_ESTABLISHED, "old_model_not_identified")
     if "test_set" not in skip and predicate["testSet"]["digest"] != case["requiredTestSet"]:
         raise _Answer(MISMATCH, "test_set_not_required")
@@ -379,7 +391,7 @@ def _check_swap(
         raise _Answer(MISMATCH, "deployed_model_not_swapped_in")
     if "verdict" not in skip and predicate["verdict"] != "pass":
         raise _Answer(FAILED, "swap_failed_test")
-    if "identity_unproven" not in skip and not _has_digest(old):
+    if "identity_unproven" not in skip and not _has_digest(old, skip):
         return {"decision": VERIFIED, "reason": "swap_passed_old_model_unproven"}
     return {"decision": VERIFIED, "reason": "swap_passed"}
 

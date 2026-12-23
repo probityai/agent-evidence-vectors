@@ -547,6 +547,36 @@ def _swap_cases() -> list[Case]:
             "names no model, so its identity stays unproven",
         ),
         (
+            "swap-passed-old-model-empty-sha256",
+            swap_case(),
+            {},
+            envelope(swap_statement(old={**OLD_HOSTED, "digest": {"sha256": ""}}), "swapper"),
+            "verified",
+            "swap_passed_old_model_unproven",
+            "the old model's sha256 is an empty string; it gets the answer a missing digest gets",
+        ),
+        (
+            "swap-passed-old-model-digest-unknown",
+            swap_case(),
+            {},
+            envelope(
+                swap_statement(old={**OLD_HOSTED, "digest": {"sha256": reader.UNKNOWN}}), "swapper"
+            ),
+            "verified",
+            "swap_passed_old_model_unproven",
+            "the old model's sha256 is the marker a bill of materials uses for a hash nobody "
+            "could compute; it is not a digest",
+        ),
+        (
+            "swap-old-model-empty-service",
+            swap_case(),
+            {},
+            envelope(swap_statement(old={**OLD_HOSTED, "service": ""}), "swapper"),
+            "not_established",
+            "old_model_not_identified",
+            "the old model has no digest, and the service beside its date is an empty string",
+        ),
+        (
             "swap-old-model-not-identified",
             swap_case(),
             {},

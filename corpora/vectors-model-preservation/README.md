@@ -63,6 +63,9 @@ the cases below add the rules a reader of either record gets wrong.
 | swap-deployed-model-differs | swap | mismatch | deployed_model_not_swapped_in |
 | swap-test-set-not-required | swap | mismatch | test_set_not_required |
 | swap-passed-old-model-empty-digest | swap | verified | swap_passed_old_model_unproven |
+| swap-passed-old-model-empty-sha256 | swap | verified | swap_passed_old_model_unproven |
+| swap-passed-old-model-digest-unknown | swap | verified | swap_passed_old_model_unproven |
+| swap-old-model-empty-service | swap | not_established | old_model_not_identified |
 | swap-old-model-not-identified | swap | not_established | old_model_not_identified |
 | bom-hash-unknown-completed-from-record | bom | verified | bom_hash_completed_from_record |
 | bom-hash-unknown-record-of-another-revision | bom | not_established | record_not_for_bom_model |
@@ -95,7 +98,10 @@ These cases carry the points a reader tends to get wrong:
   which model answered. `swap-passed-hosted-old-model` passes with the reason
   `swap_passed_old_model_unproven`, so model identity is reported apart from the verdict.
   An empty digest beside the service and date names no model either
-  (`swap-passed-old-model-empty-digest`).
+  (`swap-passed-old-model-empty-digest`), and neither does a `sha256` that is an empty
+  string or `unknown` (the `-empty-sha256` and `-digest-unknown` cases): only 64 lowercase
+  hex digits count. An empty service or date names nothing
+  (`swap-old-model-empty-service`).
 - **An unknown hash is filled in from the right record only.**
   `bom-hash-unknown-completed-from-record` takes the hash from a record of the model and
   revision the bill of materials names, and `MANIFEST.json` declares the completed value

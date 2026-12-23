@@ -9,13 +9,13 @@
       "reason"
     ]
   },
-  "corpusDigest": "fc9746ecf2a59500b6b87ec2d3034c8dee7cf266db498ada5765b9790c79c382",
+  "corpusDigest": "b2386485d2e70267b2b7eefb2066b802fa8f23346e668bc0d905721d7849a870",
   "counts": {
     "failed": 1,
     "mismatch": 7,
-    "not_established": 6,
+    "not_established": 7,
     "rejected": 12,
-    "verified": 8
+    "verified": 10
   },
   "provenance": {
     "note": "Synthetic models, records and keys. The reference record is the OpenSSF model-signing v1.0 statement with a fetch member; the swap record and the decision and reason tokens are this corpus's own.",
@@ -541,6 +541,54 @@
       },
       "id": "swap-passed-old-model-empty-digest",
       "path": "cases/swap-passed-old-model-empty-digest",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the old model's sha256 is an empty string; it gets the answer a missing digest gets",
+      "expected": {
+        "decision": "verified",
+        "reason": "swap_passed_old_model_unproven"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "4d23d025eac49d8afe0158106b80ee43cbed404431ac830744ec3a336fd09388"
+      },
+      "id": "swap-passed-old-model-empty-sha256",
+      "path": "cases/swap-passed-old-model-empty-sha256",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the old model's sha256 is the marker a bill of materials uses for a hash nobody could compute; it is not a digest",
+      "expected": {
+        "decision": "verified",
+        "reason": "swap_passed_old_model_unproven"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "e88d3e9e97c253337f6cd7f954aaa29814a9e7e4ed0440f0927f5f81b32d355b"
+      },
+      "id": "swap-passed-old-model-digest-unknown",
+      "path": "cases/swap-passed-old-model-digest-unknown",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the old model has no digest, and the service beside its date is an empty string",
+      "expected": {
+        "decision": "not_established",
+        "reason": "old_model_not_identified"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "fa8383bf3aff445b7a85a49f23ae7aca823b444488e6a7d2acf7ab1734693e71"
+      },
+      "id": "swap-old-model-empty-service",
+      "path": "cases/swap-old-model-empty-service",
       "retained": {
         "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
       }
