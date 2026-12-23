@@ -222,6 +222,8 @@ GENERATORS = (
     "corpora/vectors-agent-payment-mandate/gen_vectors.py",
     "corpora/vectors-x402-evidence-join/gen_vectors.py",
     "corpora/vectors-x402-payment-binding/gen_vectors.py",
+    "corpora/vectors-verification-fee/gen_vectors.py",
+
     "corpora/vectors-x402-identity-wg-use-cases/gen_vectors.py",
     "corpora/vectors-agent-change-admission/gen_vectors.py",
     "corpora/vectors-agentic-process-evidence/gen_vectors.py",
@@ -386,6 +388,11 @@ OWNED = (
     ("corpora/vectors-x402-payment-binding", "INDEX.md"),
     ("corpora/vectors-x402-payment-binding", "profile.json"),
     ("corpora/vectors-x402-payment-binding/cases", "**/case.json"),
+    ("corpora/vectors-verification-fee", "MANIFEST.json"),
+    ("corpora/vectors-verification-fee", "INDEX.md"),
+    ("corpora/vectors-verification-fee", "profile.json"),
+    ("corpora/vectors-verification-fee/cases", "**/case.json"),
+
     ("corpora/vectors-x402-identity-wg-use-cases", "MANIFEST.json"),
     ("corpora/vectors-x402-identity-wg-use-cases", "INDEX.md"),
     ("corpora/vectors-x402-identity-wg-use-cases/cases", "**/case.json"),

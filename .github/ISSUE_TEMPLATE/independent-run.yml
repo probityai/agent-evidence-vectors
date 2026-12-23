@@ -116,6 +116,8 @@ body:
         - "corpora/vectors-agent-payment-mandate/"
         - "corpora/vectors-x402-evidence-join/"
         - "corpora/vectors-x402-payment-binding/"
+        - "corpora/vectors-verification-fee/"
+
         - "corpora/vectors-x402-identity-wg-use-cases/"
         - "corpora/vectors-agent-change-admission/"
         - "corpora/vectors-agentic-process-evidence/"

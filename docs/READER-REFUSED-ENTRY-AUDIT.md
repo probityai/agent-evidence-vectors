@@ -16,7 +16,7 @@ The edits table holds 91 edits.
 
 | language | checked | effect-only | not-entry-state |
 | --- | --- | --- | --- |
-| go | 14 | 21 | 30 |
+| go | 14 | 21 | 32 |
 | python | 20 | 26 | 49 |
 
 ## go
@@ -88,6 +88,8 @@ The edits table holds 91 edits.
 | decisionrecord.go | drecIssuerSignature | if `policy.refused != ""` |  | not-entry-state | basis count-or-name: refused names a member of the reader's own result (the reason this reader refused the configured trust policy), not a state an entry of the record states; the branch reports it |  | none: the decision-record corpus has no Python reader |
 | decisionrecord.go | drecRead | if `policy.refused != ""` |  | not-entry-state | basis count-or-name: refused names a member of the reader's own result (the reason this reader refused the configured trust policy), not a state an entry of the record states; the branch reports it |  | none: the decision-record corpus has no Python reader |
 | mcpowasp.go | moEndUserAttribution | if `m["userBound"] == true && m["decision"] != "accepted"` | decision, userBound | checked | corpusreaders/refusedentry_test.go::TestEveryEditToAStatedMemberOfARefusedEntryIsRefusedWithItsCode | mo-bound-user-call-refused, mo-bound-user-call-accepted-in-capitals, mo-bound-user-call-accepted-with-a-space | mcpowasp.py |
+| verificationfee.go | vfAttemptOK | short-circuit `timed && vfIn(a["access"], vfAccess) && vfSettlementOK(a["merchant_settlement"]) && hasFee && vfFeeOK(fee)` |  | not-entry-state | basis shape-rule: a shape or vocabulary rule applied to every record or entry; it reaches the state word only as one word of a closed vocabulary, and skips no check |  | verificationfee.py |
+| verificationfee.go | vfMalformed | if `!vfAttemptOK(a)` |  | not-entry-state | basis shape-rule: a shape or vocabulary rule applied to every record or entry; it reaches the state word only as one word of a closed vocabulary, and skips no check |  | verificationfee.py |
 
 ## python
 
