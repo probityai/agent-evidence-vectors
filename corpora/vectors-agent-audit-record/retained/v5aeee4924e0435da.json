@@ -15,12 +15,12 @@
       {
         "kind": "transparency-log",
         "origin": "received",
-        "proof": "AQYKKwYBBAGB/VkBAQAAAAAAAAAFAAAAAAAAAAQAISDR03ypdNNwwLiN39pVhFqVv+D1ZjWliC/NYplJDTlfzQ=="
+        "proof": "AQYKKwYBBAGB/VkBAgAAAAAAAAAFAAAAAAAAAAQAISDR03ypdNNwwLiN39pVhFqVv+D1ZjWliC/NYplJDTlfzQ=="
       },
       {
-        "kind": "transparency-log",
-        "origin": "received",
-        "proof": "AQYKKwYBBAGB/VkBAQAAAAAAAAAGAAAAAAAAAAIAYyB3rBhkxwlU33qsQ1HWk4u2UTaCYYNpOi8CNivSfBBo+CC+sJcuiml2SiGPySTN5kJghAZtWoUUQA6ySWm+LSQ9HCBni/Zhlzz8zd+NgWZZbA5KhyPMLeRZhyVJ2MT2KuO+Iw=="
+        "kind": "opentimestamps",
+        "origin": "retainer",
+        "proof": "AE9wZW5UaW1lc3RhbXBzAABQcm9vZgC/ieLohOiSlAEIL/2E0UWnuSAHgqBYJGl524HxxAKExyd2LcCsLJKsWRjwEJ9Q74DSBfc8ZTWRBEUQNEQI8SAeyUCqzgQsKv8zNdSgKE5+yfkiJqwpKnS9GNJzIfpFHgjxGO3ExOAATdX4Q1obXs0a6HaDcX/trPLIF/AMCDcUJYUG8VYITUQ1CAjwIPPwSx0CZ4iQ+RoxClVYY8qUjeyWjyaHIPmDp7dHl45ECAjxIMxnDZJ/sjQU1beFHv7cvA7G88ip3pGQHgprW3484Bf2CAgABYiWDXPXGQEDi9s1"
       }
     ],
     "envelopeDigest": "2ffd84d145a7b9200782a058246979db81f1c40284c727762dc0ac2c92ac5918",

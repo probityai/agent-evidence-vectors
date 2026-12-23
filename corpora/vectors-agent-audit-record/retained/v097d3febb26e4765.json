@@ -15,7 +15,7 @@
       {
         "kind": "transparency-log",
         "origin": "retainer",
-        "proof": "AQYKKwYBBAGB/VkBAQAAAAAAAAADAAAAAAAAAAEAQiBli0C8GcM7GbFcppZVUgC3X99DrLeAg1PySoEPA/HeuyAl4Hxocn/BxA5S8+DHkhSLA8WrTLPorDBVlHKj5HAiKQ=="
+        "proof": "AQYKKwYBBAGB/VkBCAAAAAAAAAADAAAAAAAAAAEAQiBli0C8GcM7GbFcppZVUgC3X99DrLeAg1PySoEPA/HeuyAl4Hxocn/BxA5S8+DHkhSLA8WrTLPorDBVlHKj5HAiKQ=="
       }
     ],
     "envelopeDigest": "ea01bbe97f98b8e50f28f5dee8ab48c6976bed31948f4be343ee50c34597f60f",
@@ -29,7 +29,7 @@
       {
         "for": "delegation-root",
         "mediaType": "application/jwk-set+json",
-        "value": "***not base64***"
+        "value": "eyJrZXlzIjpbeyJjcnYiOiJFZDI1NTE5Iiwia2lkIjoiOTcyZTIzMjRlNDM3YTEyMGJiY2E3NDA3Zjc5NTk2YWEiLCJrdHkiOiJPS1AiLCJ4IjoiSjZhdHJDazFRbU1iNkN2SjhUclo5MnpIMEotRlRXT3E3OHhnOHVSYVFVYyJ9XX0="
       }
     ]
   }
