@@ -120,6 +120,13 @@ def _cross_without_first(r: Record) -> None:
     r["attempts"].pop(0)
 
 
+def _digest_only_submissions(r: Record) -> None:
+    for attempt in (r["attempts"][0], r["attempts"][2]):
+        request = attempt["request"]
+        attempt["request"] = {
+            "attemptId": request["attemptId"], "requestDigest": reader.digest(request)}
+
+
 def _receipt_and_lookup(r: Record) -> None:
     r["commit"] = None
     r["attempts"] = [r["attempts"][1]]
@@ -179,6 +186,12 @@ def cases() -> list[Case]:
          "the crossed case with only its first submission removed: the decision and reason are "
          "unchanged, and original_attribution is incomplete because no retained request has "
          "the digest the owner's commit names"),
+        ("exchange-submissions-digest-only", exchange, _digest_only_submissions,
+         "reply_attribution_missing",
+         {"reply_attribution": "incomplete", "original_attribution": "incomplete"},
+         "both submissions are kept as attempt id and digest with no body: the receipt and the "
+         "reply signatures stand, and nothing signed says which attempt either digest belongs "
+         "to or that the one the commit names submitted the order"),
         ("exchange-repeated-submit", repeated_submit, lambda r: None, reader.VERIFIED_REASON,
          {},
          "control: one submission sent three times, the first reply lost; the two replies are "

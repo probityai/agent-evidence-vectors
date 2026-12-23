@@ -11,6 +11,10 @@ Evidence that is not there makes a claim ``incomplete`` (``unknown`` for ``read`
 evidence that fails its signature or names something else makes it ``refused``. The reason
 names the first claim with the worst state and its fault: ``missing``, ``invalid`` or
 ``mismatch``. The corpus README states what establishes each claim.
+
+A request may be retained as its attempt id and digest alone, as an export without bodies
+keeps it. A reply filed there must still name that digest, but nothing signed says which
+attempt the digest belongs to or what it asked for, so no attribution claim rests on it.
 """
 
 from __future__ import annotations
@@ -99,12 +103,14 @@ def _optional(rules: dict[str, Any], value: Any) -> bool:
 
 
 _REQUEST = {"attemptId": _name, "op": lambda op: op in ("submit", "lookup"), "orderId": _name}
+_DIGEST_ONLY = {"attemptId": _name, "requestDigest": _hex}
 _ANSWER = {"orderId": _name, "receiptDigest": _hex, "requestDigest": _hex}
 _HANDOFF = {"from": _name, "requestDigest": _hex, "to": _name}
 
 
 def _attempts(value: Any) -> bool:
-    rules = {"reply": partial(_optional, _ANSWER), "request": lambda r: _shaped(r, _REQUEST)}
+    rules = {"reply": partial(_optional, _ANSWER),
+             "request": lambda r: _shaped(r, _REQUEST) or _shaped(r, _DIGEST_ONLY)}
     return isinstance(value, list) and bool(value) and all(
         _shaped(a, rules) for a in value) and _names([a["request"]["attemptId"] for a in value])
 
@@ -150,18 +156,29 @@ def _one(wire: Record | None, kind: str, key: str, **expected: Any) -> str | Non
     return None if held else MISMATCH
 
 
+def _has_body(request: Record) -> bool:
+    return "op" in request
+
+
+def _digest_of(request: Record) -> str:
+    """The digest of a request: computed from its body, or as stated where none was kept."""
+    return digest(request) if _has_body(request) else str(request["requestDigest"])
+
+
 def _exchange(record: Record) -> Faults:
     key, order, receipt = record["keys"]["owner"], record["orderId"], record["receipt"]
     held = _one(receipt, "receipt", key, orderId=order)
     names = {"orderId": order} if held else {"orderId": order, "receiptDigest": digest(receipt)}
     faults = {
-        _one(a["reply"], "reply", key, requestDigest=digest(a["request"]), **names)
+        _one(a["reply"], "reply", key, requestDigest=_digest_of(a["request"]), **names)
         for a in record["attempts"] if a["reply"] is not None}
     unread = not faults or INVALID in faults
+    unbacked = any(
+        a["reply"] is not None and not _has_body(a["request"]) for a in record["attempts"])
     return {
         "receipt": held,
         "reply_signatures": MISSING if not faults else INVALID if unread else None,
-        "reply_attribution": MISMATCH if MISMATCH in faults else MISSING if unread else None,
+        "reply_attribution": MISMATCH if MISMATCH in faults else MISSING if unread or unbacked else None,
         "original_attribution": _original(record, key, names),
     }
 
@@ -173,7 +190,8 @@ def _original(record: Record, key: str, names: Record) -> str | None:
     if fault is not None:
         return fault
     named = [a["request"] for a in record["attempts"]
-             if digest(a["request"]) == commit["claims"]["requestDigest"]]
+             if _has_body(a["request"])
+             and digest(a["request"]) == commit["claims"]["requestDigest"]]
     if "receiptDigest" not in names or not named:
         return MISSING
     return None if named[0]["op"] == "submit" else MISMATCH

@@ -1,8 +1,8 @@
 {
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/claim-evidence",
-  "corpusDigest": "244f6b555b9489ef155019f8b5c741e1d7be46aff63078d13568e7f72fde3ecb",
+  "corpusDigest": "4f88ff2f3077816373115130101457c9d85ee7c87f5e71162765e9e440c19ca3",
   "counts": {
-    "incomplete": 6,
+    "incomplete": 7,
     "refused": 12,
     "verified": 3
   },
@@ -73,6 +73,27 @@
       },
       "id": "exchange-replies-crossed-first-submit-removed",
       "path": "cases/exchange-replies-crossed-first-submit-removed",
+      "retained": {
+        "kind": "exchange"
+      }
+    },
+    {
+      "edit": "both submissions are kept as attempt id and digest with no body: the receipt and the reply signatures stand, and nothing signed says which attempt either digest belongs to or that the one the commit names submitted the order",
+      "expected": {
+        "claims": {
+          "original_attribution": "incomplete",
+          "receipt": "established",
+          "reply_attribution": "incomplete",
+          "reply_signatures": "established"
+        },
+        "decision": "incomplete",
+        "reason": "reply_attribution_missing"
+      },
+      "files": {
+        "record.json": "a72592631832e7f265153c3122e783aadd23f78d00cf76d9073417e95b8203d2"
+      },
+      "id": "exchange-submissions-digest-only",
+      "path": "cases/exchange-submissions-digest-only",
       "retained": {
         "kind": "exchange"
       }

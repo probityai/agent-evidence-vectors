@@ -30,6 +30,7 @@ receipt was issued for, and each of its signed replies names the request it answ
 | `exchange-as-issued` | everything | `verified` |
 | `exchange-replies-crossed` | everything, with the two signed replies swapped byte for byte | `refused`: both signatures verify, and `reply_attribution` fails because each reply names the other request |
 | `exchange-replies-crossed-first-submit-removed` | the crossed case with only its first submission removed | `refused` for the same reason, and `original_attribution` is incomplete: no retained request has the digest the owner's commit names, which `decision` and `reason` alone do not show |
+| `exchange-submissions-digest-only` | everything, with both submissions kept as attempt id and digest and no body | `incomplete`: `receipt` and `reply_signatures` are established, and neither attribution claim is, because each needs a request body |
 | `exchange-repeated-submit-replies-crossed` | one submission sent three times, with the two signed replies swapped; the requests differ only in `attemptId` | `refused`: a verifier that matches a reply on operation and order accepts it |
 | `exchange-receipt-and-lookup-only` | the receipt and the later lookup with its reply | `incomplete`: `receipt` is established and `original_attribution` is not, because nothing left names the attempt the receipt was issued for |
 
@@ -64,6 +65,12 @@ without the record nobody can say whether the read happened. A claim whose evide
 signature or names something else is `refused`. A reply that fails its signature cannot say
 which request it answers, so `reply_attribution` is then `incomplete`.
 
+A request whose body was not kept is written as its `attemptId` and `requestDigest`. A reply
+filed under it must still name that digest, or `reply_attribution` is refused. Nothing signed
+says which attempt the digest belongs to or what it asked for, so a matching reply leaves
+`reply_attribution` incomplete, and a commit that names the digest leaves
+`original_attribution` incomplete.
+
 `decision` is `refused` when any claim is refused, `incomplete` when none is refused and one
 is not established, and `verified` otherwise. `reason` is `every_claim_established`, or the
 first claim in the order above with the worst state followed by its fault: `_missing`,
@@ -72,7 +79,7 @@ is the answer.
 
 Three checks come first, and a record that fails one has no claims: `contract_id_missing`,
 `contract_id_unknown` and `record_malformed`. A well-formed record has exactly the members its
-kind names, one pinned key for each signer, and names made of lowercase letters, digits, `-`
+kind names, each request either whole or as its `attemptId` and `requestDigest`, one pinned key for each signer, and names made of lowercase letters, digits, `-`
 and `/`.
 
 ## Signatures and digests
@@ -93,7 +100,9 @@ AAkhtanin in
 which swaps two intact signed replies of one order and finds every signature valid and no
 request reference matching. The delegated read follows a test manpreet712 described: remove one
 handoff receipt, then restore it and remove the only record of the read. The companion case with the first submission removed is AAkhtanin's, from
-[cncf/toc#2389](https://github.com/cncf/toc/pull/2389#issuecomment-7802934729). The case in which only the attempt id tells two calls apart follows a control by
+[cncf/toc#2389](https://github.com/cncf/toc/pull/2389#issuecomment-7802934729). The case whose submissions are kept as digests takes its shape from AAkhtanin's export of that
+experiment, which keeps the request ID and hash of each `ACCEPT` call and no body
+([`green.json`](https://github.com/AAkhtanin/radiolaria-experiments/blob/e31f1923977d269352350e1783693f88dae07f4b/experiments/order-recovery-kars/lab/evidence/green.json)). The case in which only the attempt id tells two calls apart follows a control by
 Paraphern in
 [rugsnare](https://github.com/Paraphern/rugsnare/blob/9b64e14857ceb304ed308bb25530c5111bfc9db4/repro/approval/shared-cases/attempt-evidence.mjs). The claim, state and
 reason names are this repository's proposal and no working group's agreed text.
