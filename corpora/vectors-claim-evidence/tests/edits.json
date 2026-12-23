@@ -19,5 +19,10 @@
   {"case": "read-complete", "at": ["request", "verb"], "value": "delete", "reason": "record_malformed", "why": "a verb that is not a read"},
   {"case": "read-complete", "at": ["decision", "claims", "outcome"], "value": "deny", "reason": "record_malformed", "why": "a decision that does not allow the read"},
   {"case": "read-complete", "at": ["decision", "claims", "permitted"], "value": [], "reason": "decision_invalid", "why": "the decision was edited after it was signed"},
-  {"case": "read-complete", "at": ["readRecord", "claims", "reader"], "value": "planner", "reason": "read_invalid", "why": "the read record was edited after it was signed"}
+  {"case": "read-complete", "at": ["readRecord", "claims", "reader"], "value": "planner", "reason": "read_invalid", "why": "the read record was edited after it was signed"},
+  {"case": "exchange-submissions-digest-only", "at": ["attempts", 2, "request", "requestDigest"], "value": "0000000000000000000000000000000000000000000000000000000000000000", "reason": "reply_attribution_mismatch", "why": "a reply filed under a digest it does not name, with no body retained"},
+  {"case": "exchange-submissions-digest-only", "at": ["attempts", 0, "request", "requestDigest"], "value": "0f", "reason": "record_malformed", "why": "a request digest that is not a SHA-256 in hex"},
+  {"case": "exchange-submissions-digest-only", "at": ["attempts", 0, "request"], "value": {"attemptId": "attempt-1", "op": "submit", "requestDigest": "0000000000000000000000000000000000000000000000000000000000000000"}, "reason": "record_malformed", "why": "an operation beside a digest, which nothing signed backs"},
+  {"case": "exchange-submissions-digest-only", "at": ["attempts", 0, "request"], "value": {"attemptId": "attempt-1"}, "reason": "record_malformed", "why": "a request with neither a body nor a digest"},
+  {"case": "exchange-submissions-digest-only", "at": ["attempts", 0, "request", "attemptId"], "value": "attempt-2", "reason": "record_malformed", "why": "one attempt id used twice, once with no body"}
 ]

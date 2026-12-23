@@ -13,6 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 EDITS = ROOT / "tests" / "edits.json"
 COMPANION = "exchange-replies-crossed-first-submit-removed"
+DIGEST_ONLY = "exchange-submissions-digest-only"
 
 
 def _load(name: str, path: Path):  # type: ignore[no-untyped-def]
@@ -33,6 +34,15 @@ FAULTS = {name: reason for name, reason in REASONS.items() if reason != reader.V
 
 def _record(name: str) -> dict:  # type: ignore[type-arg]
     return json.loads((ROOT / "cases" / name / "record.json").read_text(encoding="utf-8"))
+
+
+def _without_bodies(record: dict, *positions: int) -> dict:  # type: ignore[type-arg]
+    """Keep these requests as an export with no bodies does: attempt id and digest."""
+    for n in positions:
+        request = record["attempts"][n]["request"]
+        record["attempts"][n]["request"] = {
+            "attemptId": request["attemptId"], "requestDigest": reader.digest(request)}
+    return record
 
 
 def _failed(errors: list[str]) -> set[str]:
@@ -120,6 +130,37 @@ class TestCasesDifferFromTheirControlByOneEdit:
         assert {**read, "readRecord": 0, "recordId": 0} == {**whole, "readRecord": 0, "recordId": 0}
 
 
+class TestARequestKeptOnlyAsItsDigest:
+    def test_the_case_is_the_issued_one_without_the_bodies_of_its_submissions(self) -> None:
+        issued, kept = _record("exchange-as-issued"), _record(DIGEST_ONLY)
+        assert {**_without_bodies(issued, 0, 2), "recordId": ""} == {**kept, "recordId": ""}
+
+    def test_the_claims_that_need_no_body_stand(self) -> None:
+        assert reader.judge(_without_bodies(generator.exchange(), 0, 2)) == {
+            "claims": {"receipt": "established", "reply_signatures": "established",
+                       "reply_attribution": "incomplete", "original_attribution": "incomplete"},
+            "decision": "incomplete", "reason": "reply_attribution_missing"}
+
+    @pytest.mark.parametrize(("dropped", "replies", "original"), [
+        (2, "incomplete", "established"),
+        (0, "established", "incomplete"),
+    ], ids=["a retry that got a reply", "the first submission, which got none"])
+    def test_only_the_claim_that_needs_the_body_loses_it(
+        self, dropped: int, replies: str, original: str
+    ) -> None:
+        claims = reader.judge(_without_bodies(generator.exchange(), dropped))["claims"]
+        assert (claims["reply_attribution"], claims["original_attribution"]) == (
+            replies, original)
+
+    def test_a_reply_that_names_another_digest_is_still_refused(self) -> None:
+        record = _without_bodies(generator.exchange(), 2)
+        record["attempts"][2]["request"]["requestDigest"] = reader.digest(
+            record["attempts"][1]["request"])
+        answer = reader.judge(record)
+        assert answer["claims"]["reply_attribution"] == "refused"
+        assert answer["reason"] == "reply_attribution_mismatch"
+
+
 class TestWrongVerifiersAreRefused:
     def test_one_that_checks_signatures_alone(self) -> None:
         skip = frozenset(r for r in FAULTS.values() if r.endswith("_mismatch"))
@@ -146,7 +187,22 @@ class TestWrongVerifiersAreRefused:
                   "a['claims'].get('original_attribution') == 'incomplete':\n"
                   "    a['claims']['original_attribution'] = 'established'")
         _, errors = corpus.check(_stub(tmp_path, trusts))
-        assert _failed(errors) == {COMPANION}
+        assert _failed(errors) == {COMPANION, DIGEST_ONLY}
+
+    def test_one_that_takes_a_stated_digest_for_the_body(self, tmp_path: Path) -> None:
+        takes = ("r = json.loads(path.read_text(encoding='utf-8'))\n"
+                 "if any('op' not in x['request'] for x in r.get('attempts', [])) and "
+                 "a['claims'].get('reply_attribution') == 'incomplete':\n"
+                 "    a['claims']['reply_attribution'] = 'established'")
+        _, errors = corpus.check(_stub(tmp_path, takes))
+        assert _failed(errors) == {DIGEST_ONLY}
+
+    def test_one_that_rejects_the_whole_record_for_a_missing_body(self, tmp_path: Path) -> None:
+        rejects = ("r = json.loads(path.read_text(encoding='utf-8'))\n"
+                   "if any('op' not in x['request'] for x in r.get('attempts', [])):\n"
+                   "    a = {'claims': {}, 'decision': 'refused', 'reason': 'record_malformed'}")
+        _, errors = corpus.check(_stub(tmp_path, rejects))
+        assert _failed(errors) == {DIGEST_ONLY}
 
     def test_one_that_reads_an_allow_decision_as_a_read(self, tmp_path: Path) -> None:
         assumes = ("if a['claims'].get('read') == 'unknown':\n"
