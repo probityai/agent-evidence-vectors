@@ -1590,6 +1590,7 @@ def define() -> None:
     define_first_occurrence()
     define_zero_settlement_transaction()
     define_isolated_rules()
+    define_written_forms()
     rank = {draft_id: i for i, draft_id in enumerate(ORDER)}
     missing = [m["draftId"] for m in MEMBERS if m["draftId"] not in rank]
     if missing or len(rank) != len(MEMBERS):
@@ -5317,6 +5318,23 @@ def _set_wrong_key() -> Built:
     return {"bundle": {"members": records}}
 
 
+def _set_records_null() -> Built:
+    return {"bundle": {"records": None}}
+
+
+def _fraction_signed_as_integer() -> Built:
+    """X20's payload under a signature over its RFC 8785 bytes, which write 1.0
+    as 1. A verifier that re-serializes the payload before it checks the
+    signature finds one that verifies, so only the refusal of the number's
+    written form (Section 4.1.1) is left to refuse the member."""
+    carried = _raw_payload("A1", b',"ratio":1.0}')()["payload"]
+    stmt = statement(from_pred("A1"))
+    stmt["ratio"] = 1
+    signed_canonical = envelope(canonical_bytes(stmt))
+    signed_canonical["payload"] = base64.b64encode(carried).decode()
+    return {"bundle": signed_canonical}
+
+
 def _set_all_malformed() -> Built:
     payloads = []
     for stamp in ("2026-09-19T11:04:05Z", "2026-09-18T11:04:06Z"):
@@ -5333,6 +5351,10 @@ REJECT_SECTIONS: dict[str, str] = {
     "X1": "4.1.1",
     "X17": "4.9",
     "X18": "4.9",
+    "X19": "4.9",
+    "X20": "4.1.1",
+    "X21": "4.1.1",
+    "X22": "4.1.1",
     "X2": "4.6",
     "X3": "4.3",
     "X4": "4.8",
@@ -5551,6 +5573,53 @@ def define_reject_paths() -> None:
         ["issued-before-sealed"],
         joint={"verdict": "malformed", "codes": ["set-record-malformed"]},
         section=REJECT_SECTIONS.get("X18"),
+    )
+
+
+def define_written_forms() -> None:
+    """Members X19 to X22: a records member that is null, and an integer value
+    written with a fraction part or an exponent. A reader that asks only whether
+    the member is present, or that compares parsed numbers, accepts them."""
+    member(
+        "X19",
+        "x19-set-records-null",
+        "SQ4",
+        "a set whose records member is null, which is not an array",
+        _set_records_null,
+        "malformed",
+        [],
+        joint={"verdict": "malformed", "codes": ["set-unreadable"]},
+        section=REJECT_SECTIONS.get("X19"),
+    )
+    member(
+        "X20",
+        "x20-integer-valued-fraction-in-statement",
+        "A1",
+        "a number written 1.0, which equals an integer and is still refused",
+        _raw_payload("A1", b',"ratio":1.0}'),
+        "malformed",
+        ["value-not-representable"],
+        section=REJECT_SECTIONS.get("X20"),
+    )
+    member(
+        "X21",
+        "x21-exponent-in-statement",
+        "A1",
+        "a number written 1e2 with an exponent, which equals 100 and is still refused",
+        _raw_payload("A1", b',"ratio":1e2}'),
+        "malformed",
+        ["value-not-representable"],
+        section=REJECT_SECTIONS.get("X21"),
+    )
+    member(
+        "X22",
+        "x22-integer-valued-fraction-canonical-form-signed",
+        "A1",
+        "X20's payload with the signature over its RFC 8785 bytes, which write the number as 1",
+        _fraction_signed_as_integer,
+        "malformed",
+        ["value-not-representable"],
+        section=REJECT_SECTIONS.get("X22"),
     )
 
 
@@ -6008,7 +6077,8 @@ ORDER = (
     "DS1 DS2 DS3 DS4 DS5 DS6 DS7 DS8 DS9 DS10 "
     "X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 X18 T3b "
     "CS57 "
-    "C4 CS56 R29 R30"
+    "C4 CS56 R29 R30 "
+    "X19 X20 X21 X22"
 ).split()
 
 
@@ -6080,7 +6150,7 @@ SECTION_REVISION: dict[str, str] = {
     "C4": "00",
     "CS56": "02",
     **{d: "01" for d in ("R29", "R30")},
-    **{d: "04" for d in ("A22", "A23")},
+    **{d: "04" for d in ("A22", "A23", "X19", "X20", "X21", "X22")},
 }
 
 

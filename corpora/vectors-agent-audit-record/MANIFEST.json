@@ -145,11 +145,11 @@
       "verdict"
     ]
   },
-  "corpusDigest": "94c252b2faf9a9900d290b64de1d2649aec92a8756933ea7ce95dd94da4d5931",
+  "corpusDigest": "2ac0df7ad857664fcc03e4b8e778d2c7169a3228df4108e1e16196c00240197d",
   "counts": {
     "accept": 127,
     "indeterminate": 2,
-    "reject": 145
+    "reject": 149
   },
   "draft": "draft-gilda-audit-agent-audit-record-04",
   "emptyTree": {
@@ -202,7 +202,7 @@
   "suite": "agent-audit-record-conformance",
   "textCounts": {
     "proposed": 31,
-    "published": 243
+    "published": 247
   },
   "vectors": [
     {
@@ -5387,6 +5387,82 @@
       "parentDraftId": "R16",
       "row": "two opentimestamps anchors, the block with the lower height carrying the later header time: ordered by height, so the record is dated at the lower block's time",
       "slug": "r30-opentimestamps-heights-against-header-times"
+    },
+    {
+      "draftId": "X19",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "4.9",
+      "expected": {
+        "codes": [],
+        "set": {
+          "codes": [
+            "set-unreadable"
+          ],
+          "verdict": "malformed"
+        },
+        "verdict": "malformed"
+      },
+      "file": "sets/v039c87040b37469f.json",
+      "id": "v039c87040b37469f",
+      "kind": "reject",
+      "parent": "vadd36be4ba786f38",
+      "parentDraftId": "SQ4",
+      "row": "a set whose records member is null, which is not an array",
+      "slug": "x19-set-records-null"
+    },
+    {
+      "draftId": "X20",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "4.1.1",
+      "expected": {
+        "codes": [
+          "value-not-representable"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/vca987876f3837bc9.json",
+      "id": "vca987876f3837bc9",
+      "kind": "reject",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "a number written 1.0, which equals an integer and is still refused",
+      "slug": "x20-integer-valued-fraction-in-statement"
+    },
+    {
+      "draftId": "X21",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "4.1.1",
+      "expected": {
+        "codes": [
+          "value-not-representable"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/vcbbc11d39ef9f192.json",
+      "id": "vcbbc11d39ef9f192",
+      "kind": "reject",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "a number written 1e2 with an exponent, which equals 100 and is still refused",
+      "slug": "x21-exponent-in-statement"
+    },
+    {
+      "draftId": "X22",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "4.1.1",
+      "expected": {
+        "codes": [
+          "value-not-representable"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v8a78c68aab030b5f.json",
+      "id": "v8a78c68aab030b5f",
+      "kind": "reject",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "X20's payload with the signature over its RFC 8785 bytes, which write the number as 1",
+      "slug": "x22-integer-valued-fraction-canonical-form-signed"
     }
   ]
 }
