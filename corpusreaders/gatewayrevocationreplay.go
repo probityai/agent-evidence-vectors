@@ -19,12 +19,12 @@ type gatewayRevocationReplay struct{}
 func (gatewayRevocationReplay) Suite() string { return "gateway-revocation-replay/v1" }
 
 func (s gatewayRevocationReplay) Judge(dir string, _ []byte) (*Result, error) {
-	return nil, fmt.Errorf(
+	return nil, &JudgedElsewhereError{Suite: s.Suite(), Dir: dir, Check: "check_vectors.py", msg: fmt.Sprintf(
 		"%s declares suite %q, which this binary knows and cannot yet judge: its only "+
 			"reader is the Python reference reader (packaging/agent_evidence_vectors/gatewayreplay.py), "+
 			"which replays a gateway journal against the revocation lists it took up and "+
 			"answers allow, deny or not_established. Run that corpus's check_vectors.py until "+
 			"a Go reader lands. This refusal is not a pass: a corpus nothing read is never "+
 			"reported as clean",
-		dir, s.Suite())
+		dir, s.Suite())}
 }
