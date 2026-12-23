@@ -207,8 +207,11 @@ def _validated_entries(root: Path, suite: str) -> tuple[list[dict[str, Any]], st
     return entries, None
 
 
-def external_answer(command: list[str], path: Path) -> tuple[bool, dict[str, Any] | str]:
-    """Run one external verifier on one record and read its decision."""
+def external_answer(
+    command: list[str], path: Path, keys: tuple[str, ...] = ("decision", "reason"),
+    exits: dict[str, int] = EXIT_FOR,
+) -> tuple[bool, dict[str, Any] | str]:
+    """Run one external verifier on one record and read the named members of its answer."""
     try:
         result = boundedrun.run([*command, str(path), "--json"], capture_output=True,
                                 text=True, timeout=90, check=False)
@@ -216,18 +219,19 @@ def external_answer(command: list[str], path: Path) -> tuple[bool, dict[str, Any
         return False, f"verifier did not run: {exc}"
     try:
         answer = strictjson.loads(result.stdout)
-        observed = {key: answer[key] for key in ("decision", "reason")}
+        observed = {key: answer[key] for key in keys}
     except (ValueError, KeyError, TypeError):
         return True, f"verifier returned no decision (exit {result.returncode})"
-    if EXIT_FOR.get(str(observed["decision"])) != result.returncode:
+    if exits.get(str(observed["decision"])) != result.returncode:
         return True, f"exit {result.returncode} disagrees with decision {observed['decision']}"
     return True, observed
 
 
 def check_corpus(
-    root: Path, suite: str, verify_one: Callable[[Path, frozenset[str]], dict[str, str]],
+    root: Path, suite: str, verify_one: Callable[[Path, frozenset[str]], dict[str, Any]],
     keep: Callable[[Record], dict[str, Any]], verifier: str | list[str] | None = None,
     skip: frozenset[str] = frozenset(),
+    ask: Callable[[list[str], Path], tuple[bool, dict[str, Any] | str]] = external_answer,
 ) -> tuple[int, list[str]]:
     """Check every record of a decision corpus through a verifier or the reference reader."""
     try:
@@ -254,7 +258,7 @@ def check_corpus(
         if command is None:
             ran, observed = True, verify_one(record_path, skip)
         else:
-            ran, observed = external_answer(command, record_path)
+            ran, observed = ask(command, record_path)
         answered += int(ran)
         if isinstance(observed, str):
             errors.append(f"{name}: {observed}")
@@ -306,8 +310,9 @@ def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str)
     return run_corpus(SUITE, check, root, verifier, report_path, rail_note)
 
 
-def cli(argv: list[str] | None, doc: str | None, verify_one: Callable[[Path], dict[str, str]],
-        checker: Callable[..., tuple[int, list[str]]], root: Path) -> int:
+def cli(argv: list[str] | None, doc: str | None, verify_one: Callable[[Path], dict[str, Any]],
+        checker: Callable[..., tuple[int, list[str]]], root: Path,
+        exits: dict[str, int] = EXIT_FOR) -> int:
     """The command line every decision corpus shares."""
     parser = argparse.ArgumentParser(description=(doc or "").splitlines()[0])
     parser.add_argument("record", nargs="?",
@@ -319,7 +324,7 @@ def cli(argv: list[str] | None, doc: str | None, verify_one: Callable[[Path], di
         answer = verify_one(Path(args.record))
         print(json.dumps(answer, sort_keys=True) if args.json else
               f"{answer['decision']} {answer['reason']}")
-        return EXIT_FOR[answer["decision"]]
+        return exits[answer["decision"]]
     answered, errors = checker(args.verifier)
     for error in errors:
         print(error)
