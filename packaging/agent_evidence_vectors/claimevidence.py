@@ -178,7 +178,8 @@ def _exchange(record: Record) -> Faults:
     return {
         "receipt": held,
         "reply_signatures": MISSING if not faults else INVALID if unread else None,
-        "reply_attribution": MISMATCH if MISMATCH in faults else MISSING if unread or unbacked else None,
+        "reply_attribution": (
+            MISMATCH if MISMATCH in faults else MISSING if unread or unbacked else None),
         "original_attribution": _original(record, key, names),
     }
 
