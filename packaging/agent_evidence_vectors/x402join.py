@@ -37,7 +37,7 @@ SUITE = "x402-evidence-join/v1"
 ACCEPTED, REJECTED, INDETERMINATE = "accepted", "rejected", "indeterminate"
 EXIT_FOR = {ACCEPTED: 0, REJECTED: 1, INDETERMINATE: 2}
 ACCEPT_REASON = "join_holds"
-HEX64 = re.compile(r"^[0-9a-f]{64}$")
+HEX64 = re.compile(r"^[0-9a-f]{64}\Z")
 _HERE = Path(__file__).resolve().parent
 ROOT = (
     _HERE / "corpora" / "vectors-x402-evidence-join"
