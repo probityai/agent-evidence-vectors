@@ -81,7 +81,7 @@ def test_input_aps_fixtures_reach_their_checks_and_the_packaged_reader_agrees() 
         assert got == order[expected["check"]]
 
 
-def _rebuilt(tmp_path: Path, edits: receipts.Edits) -> str:
+def _rebuilt(tmp_path: Path, edits: Any) -> str:
     """The input_aps verdict on r2 j01 rebuilt and signed for real after one receipt edit."""
     root = tmp_path / "cases" / "one"
     for name, data in receipts.rebuilt(edits).items():
