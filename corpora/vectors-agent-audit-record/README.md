@@ -15,7 +15,7 @@ revision 02: `A21` (an `api-key` agent authentication), `SQ1` to `SQ5` (the
 `sequence` member and record identity) and `R10` to `R16` (OpenTimestamps
 anchors and the delegation root), then the rows written for revision 03:
 `IS1` and `IS2`, a record issued before its interval was sealed, and `PS1` and `PS2`, principal standing under the `v2` predicate type URI (below), then the rows written for revision 04: `CS41` to `CS49`, the payee and the settled terms of a paid call, and `PR1` to `PR27`, the authenticated principal, its identity provider and its issuer key pin ([proposed text](../../docs/proposals/audit-record-04-principal.md)), and `DS1` to `DS10`, whose data a call touched and for what purpose ([proposed text](../../docs/proposals/audit-record-04-data-subject.md)), and `PS3` to `PS5`, principal standing established from a published commitment (below), with `PS6` beside them for a sentence of Section 5.4 of -04 that Appendix B has no row for. Each carries `draftRevision` and the
-identifier the draft prints. After them come `X1` to `X18`, each an existing member with one field changed that reaches a refusal code no earlier member produced: the JSON profile (`X1`, `X2`), `issuedAt` without an offset (`X3`), the statement and predicate types (`X4`, `X5`), consumption shape and the operation key (`X6`, `X7`), the first subject (`X8`), an envelope and a statement that cannot be read (`X9`, `X10`), a retention entry that is malformed or names another envelope or an unexpected or unreadable delegation root (`X11` to `X14`), a retained member whose record or entry cannot be read (`X15`, `X16`), and a set that cannot be read or whose records are malformed (`X17`, `X18`). The last is `T3b`, which is `T3` for a parser that keeps the first occurrence of a repeated name (below). [`INDEX.md`](INDEX.md) lists every member beside its
+identifier the draft prints. After them come `X1` to `X18`, each an existing member with one field changed that reaches a refusal code no earlier member produced: the JSON profile (`X1`, `X2`), `issuedAt` without an offset (`X3`), the statement and predicate types (`X4`, `X5`), consumption shape and the operation key (`X6`, `X7`), the first subject (`X8`), an envelope and a statement that cannot be read (`X9`, `X10`), a retention entry that is malformed or names another envelope or an unexpected or unreadable delegation root (`X11` to `X14`), a retained member whose record or entry cannot be read (`X15`, `X16`), and a set that cannot be read or whose records are malformed (`X17`, `X18`). Then comes `T3b`, which is `T3` for a parser that keeps the first occurrence of a repeated name (below). The last is `CS57`, a settlement of 0 that names a transaction (below). [`INDEX.md`](INDEX.md) lists every member beside its
 file.
 
 [![Checked with Probity](https://img.shields.io/badge/checked-with_Probity-blue?style=flat-square&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAkFBMVEX8%2B%2Bzr5NPgyrfKyLnSq5Wzo4tWltqRkZI2kPU1kvk1j%2FMwkPgzjfI2jO80jO40jO3MdWOZc1SLblN1aFxxXFJzVDY2i%2B40i%2B00i%2Bw0i%2Bs0ius1iOZAapwugNYtdbUqaq0qV4tkRzJXOB47Oz43JRkjNEYiHBwlFxIfFxMcEg0XEQ0WEAwXDAUWCAEOCQcJAgCa503RAAAB3klEQVR42rWT2ZacIBCGceHYoN240SK2Crig4vL%2BbxfszJyZTmaSm6S4rI9a%2FwK3vxj41wDj5E9AwS%2Foxjn7DmARqgVHCBHyJcBxJeZtEG2Nv4hAGEPXYVumddvWAbFfgJJECDfDukxa63ldmw%2FiCTCEK%2BteFzNbQI%2BbQPwzwKJGjNO2LMacxNqK1wgcNfO2mqfbHMs8NEkeXT8AjurRTKfbMlqOa5vFyc8cZclu4PSvWptlPlOMeb4PsQu78MoYQWFIwKUet0nPZl%2FMki1H3x%2FKd1PVhhdkS2tDgM7m9bR3XX8EXtYde59SSVVXNx2NMwuIbbGl74HUu%2BcFXrArSpXqlVSpGz8sUG%2FjoCej1RHA6ZAgl1SmUvVUQjduEGDIdt0MxuwjCHYNAZSwT1IbhaZ%2BFt7BrUAXbguxnx3gZ9AJVJLal0hKaYv4OShGbu249Z4F4jhQ1PcpTUYLDBF5WxZB9dBB14O%2Bm6eu48QQpjBXIizf113iS9sF0LYxZMD1PODbVvtznu96sGOrWyFEiwQEwHNcC8gaF58UxfG1qiqMqzx2AACJ0i0qXyRXEIwjwnD1SBOYdKJ%2B7vxF1eRUaxGF9ePRVgiX3xxOccdhiK5v6v%2Fysgp2Z%2BR%2F3ebv9gP5RU8tSdZhDwAAAABJRU5ErkJggg%3D%3D)](https://github.com/probityai/probity)
@@ -32,7 +32,7 @@ to `X16` are -03 members that -04 prints). A proposed member carries
 `proposed`, naming the next revision its rule is proposed for and the proposed
 text under [`docs/proposals/`](../../docs/proposals/), and no `draftRevision`,
 because no published revision states the rule it tests. `textCounts` gives the
-split: 237 published and 30 proposed at this commit. The reference readers (Python
+split: 238 published and 30 proposed at this commit. The reference readers (Python
 and Go) judge a published member under the latest published text and a proposed
 member under the proposed text, and the generator refuses a published member
 whose declared verdict is not the one the latest published text prints: its
@@ -69,7 +69,7 @@ the row, and a proposed member whose text is missing.
 
 | Release | Draft revision the corpus tests | Members |
 | --- | --- | --- |
-| After v0.38.0 | `draft-gilda-audit-agent-audit-record-04` | all 237 members: every member the row below lists, `PS6`, labelled -04 from Section 5.4, and `T3b`, labelled -00 from Section 4.1.2 |
+| After v0.38.0 | `draft-gilda-audit-agent-audit-record-04` | all 238 members: every member the row below lists, `PS6`, labelled -04 from Section 5.4, `T3b`, labelled -00 from Section 4.1.2, and `CS57`, labelled -04 from Section 5.9 |
 | v0.38.0 | `draft-gilda-audit-agent-audit-record-04` | 235 members: every member the row below lists, with the 68 rows -04 first prints labelled -04 |
 | After v0.28.0, before v0.38.0 | `draft-gilda-audit-agent-audit-record-03`, and rows of `-04` | every member the v0.28.0 row lists, rows `IS1`, `IS2`, `PS1` and `PS2` of -03 and the open member `PS1b` beside them, and rows `CS41` to `CS54` written for -04 |
 | v0.28.0 | `draft-gilda-audit-agent-audit-record-02` | the 99 Appendix B rows of -00, 7 Section 5.4 members, 22 rows of -01 and 13 rows of -02 |
@@ -483,9 +483,15 @@ in [#213](https://github.com/probityai/agent-evidence-vectors/issues/213).
   calls can settle between the two records.
 
   An x402 EVM `upto` permit that settles 0 sends no transaction, so
-  `settled.transaction` is the empty string there and nowhere else: valid at
-  `amount` 0 recorded with `source` `chain` (`CS50`), `consumption-value-invalid`
-  at any other amount (`CS51`). The permit's nonce is still unspent, so its
+  `settled.transaction` is the empty string when `amount` is 0 and only then:
+  valid at `amount` 0 recorded with `source` `chain` (`CS50`),
+  `consumption-value-invalid` at any other amount (`CS51`), and a transaction
+  named at `amount` 0 is `consumption-value-invalid` too (`CS57`). Section 5.9
+  says the string is empty there without saying that the record is otherwise
+  malformed, as it does for `CS51`; the corpus reads it so. Through v0.41.0
+  both reference readers accepted that last record; robertolocatelli81-dev found
+  the gap ([#625](https://github.com/probityai/agent-evidence-vectors/issues/625),
+  point 6). The permit's nonce is still unspent, so its
   facilitator can settle up to the maximum until the permit's `deadline`
   (vendrell46's zero-settlement case on #307). The record keeps the operation key
   in `held`, with its amount and a `deadline` written as the record writes
@@ -507,7 +513,8 @@ by its id alone fails `CS39`, dropping each payee and settled check fails `CS42`
 `CS44`, `CS45` and `CS46`, `CS47` and `CS49` in turn, counting the held
 amount rather than the settled one fails `CS48` and `CS54`, refusing an empty transaction at
 an amount of 0 fails `CS50`, `CS53` and `CS54`, accepting one at any other amount
-fails `CS51`, not requiring the deadline fails `CS52`, dropping the hold's set
+fails `CS51`, accepting a named transaction at 0 fails `CS57`, not
+requiring the deadline fails `CS52`, dropping the hold's set
 check fails `CS53` alone, ending the hold only after the deadline, not at it,
 fails `CS54`, and allowing no skew tolerance on the issue or the expiry side of a
 principal's token fails `PR13` or `PR12`. The Go rail in `corpora/` runs

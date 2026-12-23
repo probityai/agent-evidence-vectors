@@ -296,6 +296,7 @@ CONSUMPTION_CHECKS = frozenset(
         "settled-source",
         "zero-settled-transaction",
         "empty-transaction-nonzero",
+        "transaction-at-zero",
         "zero-settled-deadline",
     }
 )
@@ -1110,10 +1111,8 @@ def _asset_shape(asset: Any) -> None:
 def _settled_shape(settled: Any) -> None:
     """The optional settled terms: exactly amount, asset, payee, source and
     transaction; the amount a count, the asset an asset, the payee a digest, the
-    source the chain (CS47) and the transaction a string, empty only when the
-    amount is 0 (CS50): an x402 EVM upto permit that settles 0 sends no
-    transaction, so the empty string is a zero settlement and nothing else
-    (CS51)."""
+    source the chain (CS47) and the transaction a string that
+    ``_settled_transaction`` holds to the amount."""
     if not isinstance(settled, dict):
         raise Malformed("consumption-malformed")
     if any(name not in settled for name in SETTLED_MEMBERS):
@@ -1125,15 +1124,23 @@ def _settled_shape(settled: Any) -> None:
         raise Malformed("consumption-value-invalid")
     if "settled-source" in CONSUMPTION_CHECKS and settled["source"] not in SETTLED_SOURCES:
         raise Malformed("consumption-value-invalid")
-    transaction = settled["transaction"]
-    if not isinstance(transaction, str):
+    if not isinstance(settled["transaction"], str):
         raise Malformed("consumption-value-invalid")
-    if transaction:
-        return
-    zero = settled["amount"] == 0
-    if zero and "zero-settled-transaction" not in CONSUMPTION_CHECKS:
-        raise Malformed("consumption-value-invalid")
-    if not zero and "empty-transaction-nonzero" in CONSUMPTION_CHECKS:
+    _settled_transaction(settled["transaction"], zero=settled["amount"] == 0)
+
+
+def _settled_transaction(transaction: str, *, zero: bool) -> None:
+    """``settled.transaction`` is the empty string exactly when the settled amount
+    is 0. An x402 EVM upto permit that settles 0 sends no transaction, so the empty
+    string is accepted there (CS50) and a transaction named there is refused
+    (CS57), and the empty string beside any other amount is refused (CS51)."""
+    if zero and not transaction:
+        refused = "zero-settled-transaction" not in CONSUMPTION_CHECKS
+    elif zero:
+        refused = "transaction-at-zero" in CONSUMPTION_CHECKS
+    else:
+        refused = not transaction and "empty-transaction-nonzero" in CONSUMPTION_CHECKS
+    if refused:
         raise Malformed("consumption-value-invalid")
 
 

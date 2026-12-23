@@ -964,6 +964,11 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
         "CS51",
     ),
     (
+        "a transaction named at a settlement of 0 accepted",
+        lambda: _without_check("transaction-at-zero"),
+        "CS57",
+    ),
+    (
         "a zero settlement whose held entry has no deadline accepted",
         lambda: _without_check("zero-settled-deadline"),
         "CS52",

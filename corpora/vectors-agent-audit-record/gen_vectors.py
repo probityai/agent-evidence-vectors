@@ -1588,6 +1588,7 @@ def define() -> None:
     define_data_subject()
     define_reject_paths()
     define_first_occurrence()
+    define_zero_settlement_transaction()
     rank = {draft_id: i for i, draft_id in enumerate(ORDER)}
     missing = [m["draftId"] for m in MEMBERS if m["draftId"] not in rank]
     if missing or len(rank) != len(MEMBERS):
@@ -5512,6 +5513,22 @@ def define_first_occurrence() -> None:
     )
 
 
+def define_zero_settlement_transaction() -> None:
+    """CS57, the third case of ``settled.transaction``: CS50 is the empty string at
+    0, CS51 the empty string at another amount, and this one a transaction at 0."""
+    member(
+        "CS57",
+        "cs57-zero-settlement-names-a-transaction",
+        "CS50",
+        "CS50 where settled still carries amount 0 and names a transaction: a settlement of 0 "
+        "sends none, so the empty string is the only value there",
+        mutate("CS50", _settled_edit("transaction", SETTLEMENT_TX)),
+        "malformed",
+        ["consumption-value-invalid"],
+        section="5.9",
+    )
+
+
 def define_retained() -> None:
     """Rows R1 to R9: an envelope with its retention entry. The record is A1 and
     valid in every one; what each row tests is the dating check, whose result
@@ -5877,7 +5894,8 @@ ORDER = (
     "PR1 PR2 PR3 PR4 PR5 PR6 PR7 PR8 PR9 PR10 PR11 PR12 PR13 PR14 PR15 PR16 "
     "PR17 PR18 PR19 PR20 PR21 PR22 PR23 PR24 PR25 PR26 PR27 "
     "DS1 DS2 DS3 DS4 DS5 DS6 DS7 DS8 DS9 DS10 "
-    "X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 X18 T3b"
+    "X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 X18 T3b "
+    "CS57"
 ).split()
 
 
@@ -5945,6 +5963,7 @@ SECTION_REVISION: dict[str, str] = {
     **{d: "03" for d in ("X2", "X3", "X8", "X9", "X10", "X11", "X12", "X13", "X14")},
     **{d: "03" for d in ("X15", "X16")},
     "PS6": "04",
+    "CS57": "04",
 }
 
 
