@@ -1,0 +1,19 @@
+{
+  "schema": "hs-coverage-log-v1",
+  "store": "hs-seki-demo",
+  "utc_day": "2026-12-22",
+  "path": "/report",
+  "range": {
+    "from": "2026-12-22T00:00:00.000Z",
+    "until": "2026-12-23T00:00:00.000Z"
+  },
+  "closed": true,
+  "records": 23,
+  "head": "a211f38fa7d85fd9e11c61c839b28c88c6d79d9112736713750dd997553b99c9",
+  "declaration_sha256": "2e9550ec281f7de739cb5b31772b0509b4653ceef8f8ba5c7d505c884198a9c1",
+  "first_at": "2026-12-22T02:43:01.233Z",
+  "last_at": "2026-12-22T21:20:58.475Z",
+  "started_at": "2026-12-20T13:28:48.148Z",
+  "effective_from": "2026-12-21",
+  "coverage": "declared"
+}
