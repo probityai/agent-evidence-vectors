@@ -49,6 +49,7 @@ var identifierHostCorpora = []string{
 	"vectors-budget-lineage",
 	"vectors-capability-requirement",
 	"vectors-chunked-export",
+	"vectors-claim-evidence",
 	"vectors-completion-confirmation",
 	"vectors-containment-journal",
 	"vectors-converted-argument-binding",

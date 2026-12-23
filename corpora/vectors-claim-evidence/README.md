@@ -125,6 +125,8 @@ signature over the signing domain, a zero byte and the RFC 8785 form of `claims`
 the contract's path without a scheme or host, `agent-evidence-vectors/predicate/v1/claim-evidence`,
 with a fragment: `#receipt`, `#reply`, `#commit`, `#handoff`, `#decision` or `#read`. Leaving the
 host out keeps every signature valid when identifiers move to the other recognised host.
+Keys and signatures decode as RFC 8032 section 5.1 states, so a key that spells its point another
+way verifies nothing.
 `requestDigest` is the hex SHA-256 of the RFC 8785 form of the request, and `receiptDigest` is
 the same digest of the whole signed receipt. The keys a verifier trusts are in the record's
 `keys`; a real verifier pins them from elsewhere.
@@ -150,13 +152,18 @@ repository's proposal and no working group's agreed text.
 ## What it does not test
 
 Whether a signer told the truth, whether the pinned keys belong to the parties named, or
-whether a retained set holds every attempt that was made.
+whether a retained set holds every attempt that was made. For resends and duplicate effects
+after a lost reply, see [vectors-uncertain-effect](../vectors-uncertain-effect/); for the
+authority a chain of grants carries, see [vectors-delegation-chain](../vectors-delegation-chain/).
 
 ## Registration
 
 - URI, defined here: `https://probityai.github.io/agent-evidence-vectors/predicate/v1/claim-evidence`.
-- Reader: `packaging/agent_evidence_vectors/claimevidence.py`. `aee-verify` knows the suite and
-  refuses it by name. `tests/edits.json` lists edits and the reason each must give, for a
-  second reader to agree with.
+- Envelope: a bare JSON record that carries signed records, not an in-toto Statement.
+- Readers: `packaging/agent_evidence_vectors/claimevidence.py` and
+  `corpusreaders/claimevidence.go`, which `aee-verify` runs. Both give the reason that
+  `tests/edits.json` lists for each edit of a record, and both read a record's bytes under
+  [the number grammar](../../corpusreaders/JSON-NUMBERS.md) and
+  [the nesting rule](../../corpusreaders/JSON-NESTING.md) of this repository.
 - Regeneration: `python3 corpora/vectors-claim-evidence/gen_vectors.py` rebuilds every file byte
   for byte. The keys come from published labels and protect nothing.

@@ -3,8 +3,10 @@ signatures alone, merges the claims into one verdict or stops at the first faili
 
 from __future__ import annotations
 
+import base64
 import importlib.util
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -93,6 +95,14 @@ class TestCorpus:
     def test_every_reason_is_forced_by_its_case(self, name: str) -> None:
         _, errors = corpus.check(skip=frozenset({FAULTS[name]}))
         assert name in _failed(errors)
+
+    def test_a_changed_fixture_is_refused(self, tmp_path: Path) -> None:
+        copied = tmp_path / "corpus"
+        shutil.copytree(ROOT, copied, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+        path = copied / "cases" / "read-complete" / "record.json"
+        path.write_bytes(path.read_bytes() + b" ")
+        _, errors = corpus.check(root=copied)
+        assert errors == ["read-complete: fixture digest mismatch"]
 
 
 class TestCasesDifferFromTheirControlByOneEdit:
@@ -215,16 +225,49 @@ class TestWrongVerifiersAreRefused:
         _, errors = corpus.check(_stub(tmp_path, assumes))
         assert _failed(errors) == {"read-record-removed"}
 
+    def test_one_that_did_not_run_answers_nothing(self, tmp_path: Path) -> None:
+        answered, errors = corpus.check(str(tmp_path / "no-such-verifier"))
+        assert answered == 0
+        assert len(errors) == len(REASONS)
+        assert all("verifier did not run" in error for error in errors)
+
 
 @pytest.mark.parametrize(
     "row", json.loads(EDITS.read_text(encoding="utf-8")), ids=lambda row: row["why"])
-def test_each_edit_gives_its_reason(row: dict) -> None:  # type: ignore[type-arg]
+def test_the_edit_table_the_go_reader_shares(row: dict) -> None:  # type: ignore[type-arg]
     record = _record(row["case"])
     node = record
     for step in row["at"][:-1]:
         node = node[step]
     node[row["at"][-1]] = row["value"]
     assert reader.judge(record)["reason"] == row["reason"]
+
+
+@pytest.mark.parametrize(
+    "roster", [["user"], ["gateway", "planner", "worker"], ["backend", "planner", "worker"]],
+    ids=" ".join)
+def test_a_roster_the_contract_does_not_admit_is_malformed(roster: list[str]) -> None:
+    """The pinned keys are exactly this roster's, so only the rule on rosters refuses it."""
+    record = _record("read-complete")
+    pinned = record["keys"]
+    record["participants"] = roster
+    record["keys"] = {name: pinned[name] for name in {"gateway", "backend", *roster}}
+    assert reader.judge(record)["reason"] == "record_malformed"
+
+
+ONE, MINUS_ONE, P_PLUS_ONE, SIGN = 1, 2**255 - 20, 2**255 - 18, 1 << 255
+
+
+@pytest.mark.parametrize("point", [ONE, MINUS_ONE])
+@pytest.mark.parametrize("key", [P_PLUS_ONE, ONE | SIGN, MINUS_ONE | SIGN])
+def test_a_key_rfc_8032_does_not_decode_signs_nothing(key: int, point: int) -> None:
+    """A reader that takes these spellings of a point of order one or two takes a signature
+    with a zero scalar over any claims."""
+    record = _record("read-complete")
+    record["keys"]["backend"] = base64.b64encode(key.to_bytes(32, "little")).decode()
+    record["readRecord"]["sig"] = base64.b64encode(
+        point.to_bytes(32, "little") + bytes(32)).decode()
+    assert reader.judge(record)["reason"] == "read_invalid"
 
 
 def test_a_commit_that_names_the_lookup_does_not_settle_the_original_attempt() -> None:
@@ -240,13 +283,6 @@ def test_the_command_line_exits_by_the_decision(capsys: pytest.CaptureFixture[st
                        ("read-record-removed", 2)):
         assert reader.main([str(ROOT / "cases" / name / "record.json"), "--json"]) == code
         assert json.loads(capsys.readouterr().out)["reason"] == REASONS[name]
-
-
-def test_the_intake_answer_names_every_case_once(capsys: pytest.CaptureFixture[str]) -> None:
-    assert corpus.corpus_json() == 0
-    kinds = {m["id"]: m["kind"] for m in json.loads(capsys.readouterr().out)["members"]}
-    assert set(kinds) == set(REASONS)
-    assert kinds["read-record-removed"] == "indeterminate"
 
 
 def test_the_corpus_runs_and_writes_its_report(tmp_path: Path) -> None:

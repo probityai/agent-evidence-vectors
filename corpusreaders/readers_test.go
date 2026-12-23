@@ -213,18 +213,11 @@ func TestUnknownSuiteIsRefusedByName(t *testing.T) {
 	}
 }
 
-// TestPythonOnlySuitesRefuseByName: a corpus judged by its Python reference
-// reader only is named by this binary and refused.
-func TestPythonOnlySuitesRefuseByName(t *testing.T) {
-	for _, suite := range []string{"delegation-chain/v1", "claim-evidence/v1"} {
-		t.Run(suite, func(t *testing.T) { refusesByName(t, suite) })
-	}
-}
-
-func refusesByName(t *testing.T, suite string) {
-	t.Helper()
+// TestDelegationChainSuiteRefusesByName: the delegation-chain corpus is judged
+// by its Python reference reader only, so this binary names it and refuses.
+func TestDelegationChainSuiteRefusesByName(t *testing.T) {
 	dir := t.TempDir()
-	manifest := `{"suite":"` + suite + `","vectors":[]}`
+	manifest := `{"suite":"delegation-chain/v1","vectors":[]}`
 	if err := os.WriteFile(filepath.Join(dir, corpusreaders.ManifestName), []byte(manifest), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -232,7 +225,7 @@ func refusesByName(t *testing.T, suite string) {
 	if result != nil || err == nil {
 		t.Fatal("a suite with no reader behind it returned a result")
 	}
-	for _, want := range []string{suite, "Python reference reader", "not a pass"} {
+	for _, want := range []string{"delegation-chain/v1", "Python reference reader", "not a pass"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("the refusal does not mention %q: %v", want, err)
 		}

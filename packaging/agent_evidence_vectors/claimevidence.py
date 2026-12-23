@@ -264,7 +264,7 @@ def retained(record: Record) -> Record:
 
 def verify(record_path: Path, skip: frozenset[str] = frozenset()) -> Record:
     """The reference reader's answer for one record file."""
-    return judge(strictjson.loads(record_path.read_text(encoding="utf-8")), skip)
+    return judge(strictjson.loads_record(record_path.read_bytes()), skip)
 
 
 _ask = partial(external_answer, keys=("claims", "decision", "reason"), exits=EXIT_FOR)

@@ -259,7 +259,7 @@ unknown one and a safe resend from a duplicate.
 
 - Document: `corpora/vectors-claim-evidence/README.md`
 - Corpus: `corpora/vectors-claim-evidence/`, suite `claim-evidence/v1`
-- Rails: `packaging/agent_evidence_vectors/claimevidence.py`
+- Rails: `corpusreaders/claimevidence.go`, `packaging/agent_evidence_vectors/claimevidence.py`
 
 The predicate carries the signed records behind several claims about one order or one
 delegated read, so a verifier answers each claim on its own evidence: two valid replies
