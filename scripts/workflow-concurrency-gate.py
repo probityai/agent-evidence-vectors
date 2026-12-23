@@ -20,12 +20,22 @@ Rules, each a refusal:
      repositories since 2 December 2026.
   4. The required aggregator runs always() and needs every other job of its
      workflow, so no job can fail or be cancelled without failing it.
-  5. One workflow asks for no more macOS jobs than the free plan runs at once
-     (five). Measured 2026-11-24: a batch run asked for 22, nine of them were
+  5. One run of a workflow asks for no more macOS jobs than the free plan runs at
+     once (five). Measured 2026-11-24: a batch run asked for 22, nine of them were
      never given a runner ("not acquired by Runner of type hosted even after
      multiple attempts", run 45429763085) and the required check failed on a
-     queue, not on code. A matrix or expression this gate cannot expand counts
-     nothing, so it reads low, never high.
+     queue, not on code. A run counts the jobs of every reusable workflow it calls
+     (`uses: ./.github/workflows/x.yml` runs x's jobs inside the caller's run), once
+     per leg of the calling job's matrix, transitively. A matrix chosen by an
+     expression counts its worst branch. Every `runs-on` form is read: a label, a
+     list (macOS if any label is), a `{group, labels}` mapping (macOS if a label is,
+     or if it names no label) and an expression (macOS if any value it can take is,
+     or if a value is not fixed). The count is high or it is a finding: a matrix whose
+     legs are not fixed under a runner that can be macOS, a reusable workflow outside
+     this repository, a missing callee and a `uses:` cycle are each refused, never
+     counted as 0. Job `if:` and `needs:` are not modelled, so the count is an upper
+     bound on one run. The limit is per account, so five per run is necessary and
+     not sufficient: runs that overlap share the same five.
 
 Exit 0 when the set is sound, 1 on a finding, 2 when a file could not be read.
 Usage: python3 scripts/workflow-concurrency-gate.py [--workflows DIR]
@@ -34,13 +44,15 @@ Usage: python3 scripts/workflow-concurrency-gate.py [--workflows DIR]
 from __future__ import annotations
 
 import argparse
-import itertools
 import re
 import sys
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _gh_matrix  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_DIR = HERE.parent / ".github" / "workflows"
@@ -83,47 +95,138 @@ def literal_entries(value: Any) -> list[dict[str, Any]]:
 
 
 def expand_matrix(matrix: Any) -> list[dict[str, Any]]:
-    """The combinations GitHub builds from a literal matrix: the product of its
-    list axes, minus `exclude`, with each `include` merged into the combinations
-    it matches (never overwriting an axis) or added as a combination of its own."""
+    """The combinations GitHub builds from the literal part of a matrix (_gh_matrix.expand):
+    the product of its list axes, minus `exclude`, with each `include` merged into the
+    combinations whose axis values it matches (setting its other keys, so a later include
+    overwrites what an earlier one added) or added as a combination of its own."""
     if not isinstance(matrix, dict):
         return [{}]
-    axes = {
+    literal: dict[str, Any] = {
         k: v for k, v in matrix.items() if k not in ("include", "exclude") and isinstance(v, list)
     }
-    combos = (
-        [dict(zip(axes, values, strict=True)) for values in itertools.product(*axes.values())]
-        if axes
-        else []
-    )
-    excludes = literal_entries(matrix.get("exclude"))
-    combos = [
-        c for c in combos if not any(all(c.get(k) == v for k, v in ex.items()) for ex in excludes)
-    ]
-    includes = literal_entries(matrix.get("include"))
-    for inc in includes:
-        hits = [c for c in combos if all(c.get(k) == v for k, v in inc.items() if k in axes)]
-        for c in hits:
-            for k, v in inc.items():
-                c.setdefault(k, v)
-        if not hits:
-            combos.append(dict(inc))
+    for key in ("include", "exclude"):
+        literal[key] = literal_entries(matrix.get(key))
+    combos: list[dict[str, Any]] = list(_gh_matrix.expand(literal)[0])
     return combos or [{}]
 
 
+def is_macos_label(label: Any, combo: dict[str, Any] | None = None) -> bool:
+    """Whether a `runs-on` value can name a macOS runner, read in one matrix combination.
+
+    A label after matrix substitution is macOS when it starts with `macos-` (labels are
+    case-insensitive). A list is macOS when any label is; a `{group, labels}` mapping when
+    a label is, or when it names none. An expression is macOS when any value it can take
+    is, or when one is not fixed; an unresolved `${{ matrix.k }}` is not fixed.
+    """
+    if isinstance(label, list):
+        return any(is_macos_label(item, combo) for item in label)
+    if isinstance(label, dict):
+        labels = label.get("labels")
+        return labels in (None, [], "") or is_macos_label(labels, combo)
+    if not isinstance(label, str):
+        return True
+    known = {f"matrix.{k}": v for k, v in (combo or {}).items()}
+    for value in _gh_matrix.text_values(label, known):
+        if value is _gh_matrix.UNKNOWN or not isinstance(value, str):
+            return True
+        if value.strip().lower().startswith("macos-"):
+            return True
+    return False
+
+
+def runs_on_is_fixed_off_macos(job: dict[str, Any]) -> bool:
+    """A `runs-on` with no expression and no macOS label: 0 legs, whatever its matrix."""
+    return "${{" not in str(job.get("runs-on")) and not is_macos_label(job.get("runs-on"))
+
+
+def job_legs(job: dict[str, Any]) -> tuple[list[list[dict[str, Any]]], str]:
+    """The legs of every matrix variant of a job, or the reason they are not fixed."""
+    strategy = job.get("strategy")
+    matrix = strategy.get("matrix") if isinstance(strategy, dict) else None
+    variants, reason = _gh_matrix.matrix_variants(matrix)
+    if reason:
+        return [], reason
+    found: list[list[dict[str, Any]]] = []
+    for variant in variants:
+        if not variant:
+            found.append([{}])
+            continue
+        combos, why = _gh_matrix.expand(variant)
+        if why:
+            return [], why
+        found.append(combos)
+    return found, ""
+
+
+def job_macos(job: dict[str, Any]) -> tuple[int, str]:
+    """(macOS legs of one runner job at its worst variant, the reason they are unknown)."""
+    if runs_on_is_fixed_off_macos(job):
+        return 0, ""
+    variants, reason = job_legs(job)
+    if reason:
+        return 0, reason
+    return max(sum(is_macos_label(job.get("runs-on"), c) for c in v) for v in variants), ""
+
+
 def macos_jobs(doc: dict[str, Any]) -> int:
-    """How many jobs of one workflow run on a macOS label, matrix legs counted."""
+    """How many of one workflow's own jobs run on macOS, matrix legs counted, worst case.
+
+    The jobs of a reusable workflow it calls are not its own; `run_macos` adds them.
+    """
     total = 0
     for job in (doc.get("jobs") or {}).values():
+        if isinstance(job, dict) and "uses" not in job:
+            total += job_macos(job)[0]
+    return total
+
+
+LOCAL_CALL = re.compile(r"\./\.github/workflows/([^/@]+\.ya?ml)")
+
+
+def run_macos(
+    name: str, docs: dict[str, dict[str, Any]], chain: tuple[str, ...] = ()
+) -> tuple[int, list[str]]:
+    """(macOS jobs one run of `name` asks for, with every reusable workflow it calls, findings).
+
+    A finding is anything that cannot be counted: an unknown leg count under a runner
+    that can be macOS, a call outside this repository, a missing callee, a cycle.
+    """
+    found: list[str] = []
+    total = 0
+    for job_name, job in (docs[name].get("jobs") or {}).items():
         if not isinstance(job, dict):
             continue
-        strategy = job.get("strategy")
-        for combo in expand_matrix(strategy.get("matrix") if isinstance(strategy, dict) else None):
-            label = MATRIX_REF.sub(
-                lambda m, c=combo: str(c.get(m.group(1), "")), str(job.get("runs-on", ""))
-            )
-            total += label.startswith("macos-")
-    return total
+        where = f"{name}: job {job_name}"
+        if "uses" not in job:
+            count, reason = job_macos(job)
+            if reason:
+                found.append(f"{where}: {reason}, so its macOS legs are not counted; an unknown "
+                             "is never 0")  # fmt: skip
+            total += count
+            continue
+        call = LOCAL_CALL.fullmatch(str(job["uses"]).strip())
+        if call is None:
+            found.append(f"{where} calls {job['uses']!r}, a workflow outside this repository's "
+                         ".github/workflows, whose macOS jobs cannot be counted")  # fmt: skip
+            continue
+        callee = call.group(1)
+        if callee in (*chain, name):
+            found.append(f"{where} calls {callee}, which is already in the chain "
+                         f"{' -> '.join((*chain, name))}: a uses: cycle")  # fmt: skip
+            continue
+        if callee not in docs:
+            found.append(f"{where} calls {callee}, which is not in this directory")
+            continue
+        inner, inner_found = run_macos(callee, docs, (*chain, name))
+        found.extend(inner_found)
+        variants, reason = job_legs(job)
+        if reason:
+            if inner:
+                found.append(f"{where}: {reason}, so how often it runs {callee} ({inner} macOS "
+                             "jobs) is not counted")  # fmt: skip
+            continue
+        total += max(len(v) for v in variants) * inner
+    return total, sorted(set(found))
 
 
 def check_file(name: str, doc: dict[str, Any]) -> list[str]:
@@ -137,13 +240,21 @@ def check_file(name: str, doc: dict[str, Any]) -> list[str]:
             found.append(
                 f"{name}: cancel-in-progress is unconditionally true and the workflow runs on push"
             )
-    macos = macos_jobs(doc)
-    if macos > MACOS_SLOTS:
-        found.append(
-            f"{name}: {macos} macOS jobs in one run, and the free plan runs {MACOS_SLOTS} at a "
-            "time; the rest queue until GitHub drops them unserved. Give macOS one job that runs "
-            "every row"
-        )
+    return found
+
+
+def check_macos(docs: dict[str, dict[str, Any]]) -> list[str]:
+    """Rule 5, per workflow file: one run, its reusable workflows included."""
+    found: list[str] = []
+    for name in docs:
+        macos, uncounted = run_macos(name, docs)
+        found.extend(f for f in uncounted if f.startswith(f"{name}: "))
+        if macos > MACOS_SLOTS:
+            found.append(
+                f"{name}: {macos} macOS jobs in one run (its own and those of the workflows it "
+                f"calls), and the free plan runs {MACOS_SLOTS} at a time; the rest queue until "
+                "GitHub drops them unserved. Give macOS one job that runs every row"
+            )
     return found
 
 
@@ -193,7 +304,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     docs: dict[str, dict[str, Any]] = {}
     try:
-        for path in sorted(args.workflows.glob("*.yml")):
+        for path in sorted([*args.workflows.glob("*.yml"), *args.workflows.glob("*.yaml")]):
             docs[path.name] = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError) as exc:
         print(f"could not read the workflows: {exc}", file=sys.stderr)
@@ -202,6 +313,7 @@ def main(argv: list[str] | None = None) -> int:
         print("no workflows found; nothing was verified", file=sys.stderr)
         return 2
     findings = [f for n, d in docs.items() for f in check_file(n, d)]
+    findings += check_macos(docs)
     findings += check_required(docs)
     findings += [
         f
