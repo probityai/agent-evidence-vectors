@@ -12,6 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 EDITS = ROOT / "tests" / "edits.json"
+COMPANION = "exchange-replies-crossed-first-submit-removed"
 
 
 def _load(name: str, path: Path):  # type: ignore[no-untyped-def]
@@ -95,6 +96,16 @@ class TestCasesDifferFromTheirControlByOneEdit:
         assert named == {reader.digest(a["request"]) for a in (second, third)}
         assert reader.judge(crossed)["claims"]["reply_attribution"] == "refused"
 
+    def test_the_companion_case_is_the_crossed_one_without_its_first_submission(self) -> None:
+        crossed, companion = _record("exchange-replies-crossed"), _record(COMPANION)
+        assert companion["attempts"] == crossed["attempts"][1:]
+        assert {**companion, "attempts": 0, "recordId": 0} == {
+            **crossed, "attempts": 0, "recordId": 0}
+        before, after = reader.judge(crossed), reader.judge(companion)
+        assert (after["decision"], after["reason"]) == (before["decision"], before["reason"])
+        assert (before["claims"]["original_attribution"],
+                after["claims"]["original_attribution"]) == ("established", "incomplete")
+
     def test_the_receipt_and_lookup_case_only_removes_records(self) -> None:
         issued, left = _record("exchange-as-issued"), _record("exchange-receipt-and-lookup-only")
         assert left["receipt"] == issued["receipt"]
@@ -128,6 +139,14 @@ class TestWrongVerifiersAreRefused:
                  "    a['claims'][n] = 'incomplete'")
         _, errors = corpus.check(_stub(tmp_path, stops))
         assert {"exchange-replies-crossed", "read-handoff-removed"} <= _failed(errors)
+
+    def test_one_that_takes_the_commit_record_at_its_word(self, tmp_path: Path) -> None:
+        trusts = ("r = json.loads(path.read_text(encoding='utf-8'))\n"
+                  "if r.get('commit') and r.get('receipt') and "
+                  "a['claims'].get('original_attribution') == 'incomplete':\n"
+                  "    a['claims']['original_attribution'] = 'established'")
+        _, errors = corpus.check(_stub(tmp_path, trusts))
+        assert _failed(errors) == {COMPANION}
 
     def test_one_that_reads_an_allow_decision_as_a_read(self, tmp_path: Path) -> None:
         assumes = ("if a['claims'].get('read') == 'unknown':\n"
