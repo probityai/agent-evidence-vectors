@@ -66,6 +66,18 @@ ISO 27001 5.28 collection of evidence), log items (148-420 log integrity,
 (433-442), risk assessment (307-242) and access-control items (117-371,
 801-310). `observer_failure_coupling` links to 713-683; each row below names
 the nearest of the others and what it does not ask for.
+The `agent_identity` terms were searched on 2026-12-23 in a smaller source,
+because the REST API could not be reached that day: the requirement texts and
+CRE ids that the public OpenCRE repository carries at commit 2402133d, in its
+librarian golden dataset and its OWASP mapping fixtures. The words searched were
+revoke, suspend, reinstate, lifecycle, signature, algorithm, post-quantum,
+downgrade, delegate, on behalf, approval, authorization, audience, recipient,
+replay, token, model change, runtime, version, domain, email, account,
+identity proofing, session and access control. Suspend, reinstate, post-quantum,
+downgrade, delegate, on behalf, audience, recipient, model change and runtime
+returned no result. Those files hold only part of the catalogue, so these six
+rows are to be read again against the REST API. Each names the nearest
+requirement found and what it does not ask for.
 
 | term | why no CRE fits |
 | --- | --- |
@@ -187,3 +199,9 @@ is the one place a link is declared.
 
 `scripts/check_opencre_links.py` holds the registry and this page to each other
 on every push, and asks opencre.org that every linked CRE exists.
+| `agent_identity.lifecycle_event` | revoking OAuth tokens (551-400), ending active sessions (238-346) and the key lifecycle policy (287-305) ask that access can be ended; none asks a reader to derive a suspension, a reinstatement or a revocation from a validated history, or keeps a reversible pause apart from a final revocation |
+| `agent_identity.signature_profile` | approved algorithms (742-431) and algorithms that can be swapped (122-287) govern which cryptography a system uses; none asks a consumer to fix which signatures an envelope must carry and refuse one stripped to its classical half |
+| `agent_identity.authorization_mode` | the access-control items found (117-371, 650-560) limit what an actor may do; none asks a record to say, recomputed from verified principals, under whose authority an agent acted |
+| `agent_identity.record_audience` | session-token protection (483-883) and replay resistance (524-446) guard a credential in use; none binds the intended recipient into a record of a call, so a record made for one party is refused at another |
+| `agent_identity.runtime_change_class` | change management (112-648) and model lifecycle management (148-853) govern changes to a system or a model; none grades how far the runtimes of two instances of one agent differ, or resets the agent's standing on a large change |
+| `agent_identity.owner_check_kind` | out-of-band code expiry (816-631), protection from expired domain names (336-512) and identity proofing (358-860) each cover one step; none counts a check of a domain, an account or an email address only inside its validity window at the time of an action |

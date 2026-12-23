@@ -8,7 +8,7 @@ closed values defines each of them, that every term has a non-empty check, that 
 at docs/agent-identity.md names every term and every value, that every registered value
 of every closed term is accepted and an unregistered one refused through
 registry.check_value, and runs the real validator over one crosswalk that maps the
-section and one that files its term under the wrong section,. Nothing is restated here.
+section and one that files its term under the wrong section. Nothing is restated here.
 
 Exit 0 every case behaves, 1 at least one does not, 2 the check could not run.
 """
