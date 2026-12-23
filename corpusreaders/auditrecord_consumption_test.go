@@ -86,6 +86,7 @@ func TestAuditRecordConsumptionSentencesAreLoadBearing(t *testing.T) {
 		"counts":         "CS5",
 		"state-revision": "CS9",
 		"key-reuse":      "CS10",
+		"retry-amount":   "CS56",
 
 		"supersedes-digest": "CS24",
 		"supersedes-self":   "CS23",

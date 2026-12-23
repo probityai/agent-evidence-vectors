@@ -1589,6 +1589,7 @@ def define() -> None:
     define_reject_paths()
     define_first_occurrence()
     define_zero_settlement_transaction()
+    define_isolated_rules()
     rank = {draft_id: i for i, draft_id in enumerate(ORDER)}
     missing = [m["draftId"] for m in MEMBERS if m["draftId"] not in rank]
     if missing or len(rank) != len(MEMBERS):
@@ -5137,6 +5138,33 @@ def _r16(entry_: dict[str, Any], logged: bytes) -> None:
     entry_["anchors"] = [ots_anchor("r16", logged, 880015, "2026-09-19T11:30:00Z", prefix=tree)]
 
 
+def _r29(entry_: dict[str, Any], logged: bytes) -> None:
+    """R16's kind of anchor, whose proof names a block whose Merkle root is
+    another one. The proof's commitment is the root of the block after it, which
+    the verifier also holds, so neither a reader that skips the comparison nor
+    one that looks the root up at any height leaves the record undated."""
+    ops = calendar_ops("r29") + block_ops("r29")
+    elsewhere = bytes.fromhex(h("envelope/another-record"))
+    hold_block(880012, ots_apply(elsewhere, ops), "2026-09-19T11:10:00Z")
+    hold_block(880013, ots_apply(logged, ops), "2026-09-19T11:20:00Z")
+    entry_["anchors"] = [
+        {
+            "kind": "opentimestamps",
+            "origin": "retainer",
+            "proof": ots_proof(logged, [(ops, OTS_BITCOIN, varuint(880012))]),
+        }
+    ]
+
+
+def _r30(entry_: dict[str, Any], logged: bytes) -> None:
+    """Two complete proofs whose block heights and header times are in opposite
+    orders, the higher block first in the array and earlier by its header time."""
+    entry_["anchors"] = [
+        ots_anchor("r30-higher", logged, 880019, "2026-09-19T11:45:00Z"),
+        ots_anchor("r30-lower", logged, 880018, "2026-09-19T11:50:00Z"),
+    ]
+
+
 def _received_at(stamp: str) -> Callable[[dict[str, Any], bytes], None]:
     return _set_entry("receivedAt", stamp)
 
@@ -5529,6 +5557,60 @@ def define_zero_settlement_transaction() -> None:
     )
 
 
+def define_isolated_rules() -> None:
+    """One member for each of four rules no earlier member isolated: with the
+    rule weakened in a reader, every other member kept its declared result.
+    Reported by robertolocatelli81-dev in #625 (point 4)."""
+    member(
+        "C4",
+        "c4-committed-when-the-interval-opens",
+        "A1",
+        "committedAt equal to openedAt: a commitment precedes the interval strictly, and C2 is "
+        "one second past the bound this one sits on",
+        mutate("A1", _set("observation.priorCommitment.committedAt", "2026-09-19T11:04:01Z")),
+        "malformed",
+        ["commitment-order"],
+        section="5.7",
+    )
+    member(
+        "CS56",
+        "cs56-held-key-and-request-with-another-amount",
+        "CS4",
+        "CS4 with requested 20000 where the held entry's amount is 12000, its operationKey and "
+        "requestDigest the held entry's: a retry is not counted, so the 8000 above the held "
+        "amount would be in no total",
+        mutate("CS4", lambda p: _consumption(p).update(requested=20000)),
+        "malformed",
+        ["consumption-key-reused"],
+        section="5.9",
+    )
+    member(
+        "R29",
+        "r29-opentimestamps-root-of-another-block",
+        "R16",
+        "the only anchor an opentimestamps proof that names one block and commits to the Merkle "
+        "root of the next: it does not validate at the height it names, so it dates nothing and "
+        "makes nothing malformed",
+        retained("R29", _r29, "R16"),
+        "valid",
+        tier="authoritative",
+        dating=dating(dated_at=None),
+        section="4.7.2",
+    )
+    member(
+        "R30",
+        "r30-opentimestamps-heights-against-header-times",
+        "R16",
+        "two opentimestamps anchors, the block with the lower height carrying the later header "
+        "time: ordered by height, so the record is dated at the lower block's time",
+        retained("R30", _r30, "R16"),
+        "valid",
+        tier="authoritative",
+        dating=dating(dated_at="2026-09-19T11:50:00Z"),
+        section="4.7.2",
+    )
+
+
 def define_retained() -> None:
     """Rows R1 to R9: an envelope with its retention entry. The record is A1 and
     valid in every one; what each row tests is the dating check, whose result
@@ -5895,7 +5977,8 @@ ORDER = (
     "PR17 PR18 PR19 PR20 PR21 PR22 PR23 PR24 PR25 PR26 PR27 "
     "DS1 DS2 DS3 DS4 DS5 DS6 DS7 DS8 DS9 DS10 "
     "X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 X18 T3b "
-    "CS57"
+    "CS57 "
+    "C4 CS56 R29 R30"
 ).split()
 
 
@@ -5964,6 +6047,9 @@ SECTION_REVISION: dict[str, str] = {
     **{d: "03" for d in ("X15", "X16")},
     "PS6": "04",
     "CS57": "04",
+    "C4": "00",
+    "CS56": "02",
+    **{d: "01" for d in ("R29", "R30")},
 }
 
 

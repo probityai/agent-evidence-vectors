@@ -33,6 +33,22 @@
       {
         "header": "000000200dfc1c266381e0e5d0a99aaf9e96f052f05a3ff5756e7cb4653805ee9aea512727f318972f89b91b311d37cf645303395d61b2e188557b4bcf87d73494f3a7aa8b89ae6affff001d9a6d0d00",
         "height": 880026
+      },
+      {
+        "header": "00000020f428a6fa3f1141a40d8bfe9b24f5c64dc32e4d84c137e14ee6b759455aa412e84f1c9e7ec9666f91dadd15bfea6a83dd734c7e0fc36fd6758e45a454fd9c9062886dae6affff001d8c6d0d00",
+        "height": 880012
+      },
+      {
+        "header": "000000200b3ed7615b40421b9c03339ad5373e7ce1751a3828aa9f0b68835d42fb0d27fd340513ed43eb66f25e3a17c2fe176b99aee8a85c9f4deb280f16e0ae1f47d32ae06fae6affff001d8d6d0d00",
+        "height": 880013
+      },
+      {
+        "header": "00000020ff5101a3502494a10bfd1241ccca1889740fda40a0baa28aad5a558cbce826ff8720a3fcd77b9de3851561ada5e827a9870dbce1faa0f35333dccf000d477c54bc75ae6affff001d936d0d00",
+        "height": 880019
+      },
+      {
+        "header": "0000002062f9c674f09846d85ec8902855ce9fdfa8b557351c149925e147fd8d9c8c21e68c43fdff78e9f3dd4e0ad8be28ecb7e5a2e0dc29bba2f0e2235dfa977f474f70e876ae6affff001d926d0d00",
+        "height": 880018
       }
     ],
     "note": "The tree heads of the test transparency logs the R members' anchors are in, one log and one head for each anchor, as a verifier holds them by a means other than a signature: a checkpoint it already witnessed. A transparency-log anchor validates as a hash commitment when its proof, an RFC 9162 TransItem of type inclusion_proof_v2 over the leaf SHA-256(0x00 || envelopeDigest), recomputes to one of these for its logId and treeSize; its time is that head's timestamp.",
@@ -129,11 +145,11 @@
       "verdict"
     ]
   },
-  "corpusDigest": "fe496c29f040080f413a3971472cf14ec693f678f1ee059db1030e4c80540e36",
+  "corpusDigest": "95ad8fdb341a2a7197772438067fbbd8dea6e34480872457a7119eff417f0ca9",
   "counts": {
-    "accept": 123,
+    "accept": 125,
     "indeterminate": 2,
-    "reject": 143
+    "reject": 145
   },
   "draft": "draft-gilda-audit-agent-audit-record-04",
   "emptyTree": {
@@ -186,7 +202,7 @@
   "suite": "agent-audit-record-conformance",
   "textCounts": {
     "proposed": 30,
-    "published": 238
+    "published": 242
   },
   "vectors": [
     {
@@ -5249,6 +5265,91 @@
       "parentDraftId": "CS50",
       "row": "CS50 where settled still carries amount 0 and names a transaction: a settlement of 0 sends none, so the empty string is the only value there",
       "slug": "cs57-zero-settlement-names-a-transaction"
+    },
+    {
+      "draftId": "C4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
+      "draftSection": "5.7",
+      "expected": {
+        "codes": [
+          "commitment-order"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v6b808af2a912026a.json",
+      "id": "v6b808af2a912026a",
+      "kind": "reject",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "committedAt equal to openedAt: a commitment precedes the interval strictly, and C2 is one second past the bound this one sits on",
+      "slug": "c4-committed-when-the-interval-opens"
+    },
+    {
+      "draftId": "CS56",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-02",
+      "draftSection": "5.9",
+      "expected": {
+        "codes": [
+          "consumption-key-reused"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v8a9e26fbe32f17fc.json",
+      "id": "v8a9e26fbe32f17fc",
+      "kind": "reject",
+      "parent": "v9b00b354248b297c",
+      "parentDraftId": "CS4",
+      "row": "CS4 with requested 20000 where the held entry's amount is 12000, its operationKey and requestDigest the held entry's: a retry is not counted, so the 8000 above the held amount would be in no total",
+      "slug": "cs56-held-key-and-request-with-another-amount"
+    },
+    {
+      "draftId": "R29",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftSection": "4.7.2",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [],
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "well-formed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/v43cb2ec90fb40160.json",
+      "id": "v43cb2ec90fb40160",
+      "kind": "accept",
+      "parent": "va737fb3f9f927f4b",
+      "parentDraftId": "R16",
+      "row": "the only anchor an opentimestamps proof that names one block and commits to the Merkle root of the next: it does not validate at the height it names, so it dates nothing and makes nothing malformed",
+      "slug": "r29-opentimestamps-root-of-another-block"
+    },
+    {
+      "draftId": "R30",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftSection": "4.7.2",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [],
+          "datedAt": "2026-09-19T11:50:00Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "well-formed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/v68ae7d1ecfcc57df.json",
+      "id": "v68ae7d1ecfcc57df",
+      "kind": "accept",
+      "parent": "va737fb3f9f927f4b",
+      "parentDraftId": "R16",
+      "row": "two opentimestamps anchors, the block with the lower height carrying the later header time: ordered by height, so the record is dated at the lower block's time",
+      "slug": "r30-opentimestamps-heights-against-header-times"
     }
   ]
 }

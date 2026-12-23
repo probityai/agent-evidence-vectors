@@ -177,7 +177,7 @@ var arCAIP19 = regexp.MustCompile(`^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}/[-a-z0-9]
 // limit document than the record's own.
 var arConsumptionChecks = map[string]bool{
 	"misplaced": true, "reserved": true, "distinct-keys": true, "operation-key": true,
-	"counts": true, "state-revision": true, "key-reuse": true,
+	"counts": true, "state-revision": true, "key-reuse": true, "retry-amount": true,
 	"supersedes-digest": true, "supersedes-self": true,
 	"asset-id": true, "asset-decimals": true, "asset-exclusive": true,
 	"retry-payee": true, "settled-amount": true, "settled-terms": true, "settled-source": true,
