@@ -29,6 +29,7 @@ receipt was issued for, and each of its signed replies names the request it answ
 | --- | --- | --- |
 | `exchange-as-issued` | everything | `verified` |
 | `exchange-replies-crossed` | everything, with the two signed replies swapped byte for byte | `refused`: both signatures verify, and `reply_attribution` fails because each reply names the other request |
+| `exchange-repeated-submit-replies-crossed` | one submission sent three times, with the two signed replies swapped; the requests differ only in `attemptId` | `refused`: a verifier that matches a reply on operation and order accepts it |
 | `exchange-receipt-and-lookup-only` | the receipt and the later lookup with its reply | `incomplete`: `receipt` is established and `original_attribution` is not, because nothing left names the attempt the receipt was issued for |
 
 ## One read, several participants
@@ -90,7 +91,9 @@ AAkhtanin in
 [radiolaria-experiments](https://github.com/AAkhtanin/radiolaria-experiments/blob/e31f1923977d269352350e1783693f88dae07f4b/experiments/order-recovery-kars/swap-attempts.mjs),
 which swaps two intact signed replies of one order and finds every signature valid and no
 request reference matching. The delegated read follows a test manpreet712 described: remove one
-handoff receipt, then restore it and remove the only record of the read. The claim, state and
+handoff receipt, then restore it and remove the only record of the read. The case in which only the attempt id tells two calls apart follows a control by
+Paraphern in
+[rugsnare](https://github.com/Paraphern/rugsnare/blob/9b64e14857ceb304ed308bb25530c5111bfc9db4/repro/approval/shared-cases/attempt-evidence.mjs). The claim, state and
 reason names are this repository's proposal and no working group's agreed text.
 
 ## What it does not test

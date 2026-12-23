@@ -1,10 +1,10 @@
 {
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/claim-evidence",
-  "corpusDigest": "15d3374d63f02ab158dd70610aaeed782eba6009602c68e216f9f2abaca35181",
+  "corpusDigest": "ea095415b586ca2fde1d923edb57d02595da9cdc8e44902b7df62f9f2d69aa8b",
   "counts": {
     "incomplete": 6,
-    "refused": 10,
-    "verified": 2
+    "refused": 11,
+    "verified": 3
   },
   "provenance": {
     "delegated-read": "the delegated Kubernetes read manpreet712 described in the review of the evidence outline for distributed agentic systems, December 2026; written for this corpus",
@@ -52,6 +52,48 @@
       },
       "id": "exchange-replies-crossed",
       "path": "cases/exchange-replies-crossed",
+      "retained": {
+        "kind": "exchange"
+      }
+    },
+    {
+      "edit": "control: one submission sent three times, the first reply lost; the two replies are each filed under the attempt they name",
+      "expected": {
+        "claims": {
+          "original_attribution": "established",
+          "receipt": "established",
+          "reply_attribution": "established",
+          "reply_signatures": "established"
+        },
+        "decision": "verified",
+        "reason": "every_claim_established"
+      },
+      "files": {
+        "record.json": "82c8e3926c3e5b4e3b13d7717ca96f573de66648f7598d8c59e13e1a26f067c0"
+      },
+      "id": "exchange-repeated-submit",
+      "path": "cases/exchange-repeated-submit",
+      "retained": {
+        "kind": "exchange"
+      }
+    },
+    {
+      "edit": "the two signed replies of that control are swapped: the two requests differ only in their attempt id, so a verifier that matches a reply on operation and order accepts it",
+      "expected": {
+        "claims": {
+          "original_attribution": "established",
+          "receipt": "established",
+          "reply_attribution": "refused",
+          "reply_signatures": "established"
+        },
+        "decision": "refused",
+        "reason": "reply_attribution_mismatch"
+      },
+      "files": {
+        "record.json": "156c1151492becee9f855163f4024dfa4dbd462ca13c2dbcdcbc327de924643c"
+      },
+      "id": "exchange-repeated-submit-replies-crossed",
+      "path": "cases/exchange-repeated-submit-replies-crossed",
       "retained": {
         "kind": "exchange"
       }

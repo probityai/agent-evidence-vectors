@@ -87,6 +87,14 @@ class TestCasesDifferFromTheirControlByOneEdit:
         lookup["reply"], again["reply"] = again["reply"], lookup["reply"]
         assert {**issued, "recordId": ""} == {**crossed, "recordId": ""}
 
+    def test_the_repeated_submit_swap_is_visible_only_in_the_attempt_id(self) -> None:
+        crossed = _record("exchange-repeated-submit-replies-crossed")
+        _, second, third = crossed["attempts"]
+        assert {**second["request"], "attemptId": ""} == {**third["request"], "attemptId": ""}
+        named = {a["reply"]["claims"]["requestDigest"] for a in (second, third)}
+        assert named == {reader.digest(a["request"]) for a in (second, third)}
+        assert reader.judge(crossed)["claims"]["reply_attribution"] == "refused"
+
     def test_the_receipt_and_lookup_case_only_removes_records(self) -> None:
         issued, left = _record("exchange-as-issued"), _record("exchange-receipt-and-lookup-only")
         assert left["receipt"] == issued["receipt"]

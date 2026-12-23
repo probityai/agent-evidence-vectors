@@ -70,12 +70,12 @@ def sign(signer: str, kind: str, **claims: Any) -> Record:
     return {"claims": claims, "sig": _b64(sig)}
 
 
-def exchange() -> Record:
-    """One order whose first reply was lost, then looked up, then sent again."""
+def exchange(ops: tuple[str, ...] = ("submit", "lookup", "submit")) -> Record:
+    """One order whose first reply was lost, then tried again as ``ops`` says."""
     receipt = sign("owner", "receipt", orderId=ORDER, ticket="ticket-1")
     issued = reader.digest(receipt)
     requests = [{"attemptId": f"attempt-{n}", "op": op, "orderId": ORDER}
-                for n, op in enumerate(("submit", "lookup", "submit"), 1)]
+                for n, op in enumerate(ops, 1)]
     replies = [sign("owner", "reply", orderId=ORDER, receiptDigest=issued,
                     requestDigest=reader.digest(q)) for q in requests]
     return {
@@ -103,6 +103,11 @@ def delegated_read() -> Record:
         "readRecord": sign("backend", "read", reader=ROSTER[-1], requestDigest=named),
         "request": request,
     }
+
+
+def repeated_submit() -> Record:
+    """The same submission three times: the later two differ only in their attempt id."""
+    return exchange(("submit", "submit", "submit"))
 
 
 def _cross(r: Record) -> None:
@@ -163,6 +168,15 @@ def cases() -> list[Case]:
          {"reply_attribution": "refused"},
          "the two signed replies of the control are swapped, byte for byte: both signatures "
          "verify and each reply names the other request"),
+        ("exchange-repeated-submit", repeated_submit, lambda r: None, reader.VERIFIED_REASON,
+         {},
+         "control: one submission sent three times, the first reply lost; the two replies are "
+         "each filed under the attempt they name"),
+        ("exchange-repeated-submit-replies-crossed", repeated_submit, _cross,
+         "reply_attribution_mismatch", {"reply_attribution": "refused"},
+         "the two signed replies of that control are swapped: the two requests differ only in "
+         "their attempt id, so a verifier that matches a reply on operation and order accepts "
+         "it"),
         ("exchange-receipt-and-lookup-only", exchange, _receipt_and_lookup,
          "original_attribution_missing", {"original_attribution": "incomplete"},
          "only the receipt and the later lookup with its reply are left: the ticket exists, and "
