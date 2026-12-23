@@ -145,9 +145,9 @@
       "verdict"
     ]
   },
-  "corpusDigest": "95ad8fdb341a2a7197772438067fbbd8dea6e34480872457a7119eff417f0ca9",
+  "corpusDigest": "94c252b2faf9a9900d290b64de1d2649aec92a8756933ea7ce95dd94da4d5931",
   "counts": {
-    "accept": 125,
+    "accept": 127,
     "indeterminate": 2,
     "reject": 145
   },
@@ -202,7 +202,7 @@
   "suite": "agent-audit-record-conformance",
   "textCounts": {
     "proposed": 31,
-    "published": 241
+    "published": 243
   },
   "vectors": [
     {
@@ -3448,6 +3448,40 @@
       "parentDraftId": "A1",
       "row": "A1 with agent.authentication of api-key, a bearer secret presented with the request that is not an OAuth access token; authentication is outside the request digest",
       "slug": "a21-authentication-api-key"
+    },
+    {
+      "draftId": "A22",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "4.3",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v7897d5824b83feb8.json",
+      "id": "v7897d5824b83feb8",
+      "kind": "accept",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "A1 with issuedAt written with a +02:00 offset, the same instant as A1: an RFC 3339 date-time in any offset is accepted, and Z is only what a producer SHOULD write",
+      "slug": "a22-issued-at-offset-not-z"
+    },
+    {
+      "draftId": "A23",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "4.2",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v420e5d813d8a636f.json",
+      "id": "v420e5d813d8a636f",
+      "kind": "accept",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "A1 with both subject names unlike the correlation identifier and unlike each other, the digests unchanged: a verifier binds on the digest map and never reads either name",
+      "slug": "a23-subject-names-differ"
     },
     {
       "draftId": "SQ1",
