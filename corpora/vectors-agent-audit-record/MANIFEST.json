@@ -201,8 +201,8 @@
   "skewTolerance": 300,
   "suite": "agent-audit-record-conformance",
   "textCounts": {
-    "proposed": 30,
-    "published": 242
+    "proposed": 31,
+    "published": 241
   },
   "vectors": [
     {
@@ -5132,8 +5132,7 @@
     },
     {
       "draftId": "X15",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
-      "draftSection": "4.6",
+      "draftSection": "4.7.1",
       "expected": {
         "codes": [
           "not-parseable"
@@ -5145,7 +5144,7 @@
           "delegationRoot": {
             "result": "not-established"
           },
-          "entry": "malformed"
+          "entry": "not-evaluated"
         },
         "verdict": "malformed"
       },
@@ -5154,7 +5153,11 @@
       "kind": "reject",
       "parent": "vcca72e0d016c5db3",
       "parentDraftId": "R1",
-      "row": "the retained record's payload not JSON: the record malformed and the dating unreadable",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-unreadable-record.md"
+      },
+      "row": "the retained record's payload not JSON: the record malformed and, with no issuedAt to read, the dating check not evaluated",
       "slug": "x15-retained-record-unparseable"
     },
     {

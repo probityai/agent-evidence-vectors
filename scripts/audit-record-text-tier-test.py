@@ -9,7 +9,9 @@ under the corpus, and a member whose rule no published text states is
 ``proposed``. Revision 04 was published on 19 November 2026 and its Appendix B
 prints all 68 members that were proposed for it, so none is proposed for it now;
 the 30 members of the principal, evaluated-at, deadline-boundary and delegation-root
-binding proposals are proposed for revision 05. Release v0.39.0 moved the expected
+binding proposals are proposed for revision 05. X15 is proposed for it too: -04 prints
+the row, and its printed dating result is one its Section 4.7.1 does not state, so the
+generator lists it as restated. Release v0.39.0 moved the expected
 verdicts of the published members FR2 and PS1b to the proposed freshness boundary
 while keeping their published labels; the published text prints FR2 valid and PS1b
 open, so the generator now holds every published member's verdict to the latest
@@ -20,7 +22,7 @@ PS1c). This test pins that:
   (revision 01 prints CS1 to CS9 and no CS10, revision 02 adds CS10 to CS17,
   revision 04 adds CS18 to CS54, PS3 to PS5, PR, DS and X1 to X18);
 - the committed manifest labels every member with a published revision: the 38
-  members and CS32 with revision 04, and X2, X3 and X8 to X16, which -04 also
+  members and CS32 with revision 04, and X2, X3, X8 to X14 and X16, which -04 also
   prints, with -03, whose sections first stated their rules; PS6, which no
   Appendix B prints, with -04, whose Section 5.4 states its rule;
 - the generator refuses a member that is published and proposed at once, a
@@ -75,8 +77,8 @@ REV04 = "draft-gilda-audit-agent-audit-record-04"
 # The text findings the manifest records: members the published text states, and members
 # proposed for revision 05 by docs/proposals/audit-record-04-evaluated-at.md.
 REV05 = "draft-gilda-audit-agent-audit-record-05"
-PUBLISHED_TEXT_FINDINGS = 242
-PROPOSED_TEXT_FINDINGS = 30
+PUBLISHED_TEXT_FINDINGS = 241
+PROPOSED_TEXT_FINDINGS = 31
 #: Every proposed member is proposed for revision 05, by the proposal that states its rule.
 PROPOSED_BY_TEXT = collections.Counter(
     {
@@ -84,6 +86,7 @@ PROPOSED_BY_TEXT = collections.Counter(
         (REV05, "docs/proposals/audit-record-04-evaluated-at.md"): 9,
         (REV05, "docs/proposals/audit-record-05-deadline-boundary.md"): 1,
         (REV05, "docs/proposals/audit-record-05-delegation-root-binding.md"): 4,
+        (REV05, "docs/proposals/audit-record-05-unreadable-record.md"): 1,
     }
 )
 
@@ -194,6 +197,17 @@ def _check_generator(gen, failures: list[str]) -> None:
     gen.SECTION_REVISION["X4"] = "03"
     refused("the generator accepted X4 under a Section 4.8 that -03 lacks")
     del gen.SECTION_REVISION["X4"]
+    gen.RESTATED["FR28"] = "docs/proposals/audit-record-04-evaluated-at.md"
+    refused("the generator accepted FR28 as restated, which no published Appendix B prints")
+    del gen.RESTATED["FR28"]
+    gen.SECTION_REVISION["X15"] = "03"
+    refused("the generator accepted X15 as restated and labelled from a published section")
+    del gen.SECTION_REVISION["X15"]
+    restated = gen.RESTATED.pop("X15")
+    printed = gen._first_printed({r: gen._published_text(r) for r, _ in gen.PUBLISHED_REVISIONS})
+    if printed.get("X15") != "04" or "X15" in gen.PROPOSED:
+        failures.append("X15 is first printed by -04 and is proposed only as restated")
+    gen.RESTATED["X15"] = restated
     gen.text_fields(gen.MEMBERS)
     _check_printed_verdicts(gen, refused, failures)
 
@@ -210,6 +224,8 @@ def _check_printed_verdicts(gen, refused, failures: list[str]) -> None:  # type:
          "CS54's set declared malformed, which Appendix B of -04 prints valid"),
         ("N2", {"verdict": "valid", "readings": None},
          "N2 settled to valid, which Appendix B of -04 prints indeterminate"),
+        ("X15", {"verdict": "valid", "codes": []},
+         "X15's record declared valid, which Appendix B of -04 prints malformed"),
         ("FR13b", {"verdict": None, "readings": [{"verdict": "valid"}, {"verdict": "malformed"}]},
          "FR13b declared open, which no published text names open"),
     ]

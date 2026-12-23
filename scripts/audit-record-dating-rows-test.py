@@ -19,7 +19,8 @@ unreadable entry and a root not established. The dating sweep in check_vectors.p
 that each rule move some member. This test asks that each rule move the member whose row
 names it, that R14 never report the root as a pass, and that each malformed entry (R11, R15)
 returns to its parent's result once its one mutation is restored, so it fails
-for its stated reason and no other.
+for its stated reason and no other. X15 holds a record that cannot be read to a dating
+check that is not evaluated, over payloads that break each clause of what cannot be read.
 
 Usage: uv run --extra generators python scripts/audit-record-dating-rows-test.py
 Exit 0 when every case holds; 1 with a summary of the failures.
@@ -72,6 +73,29 @@ NOT_THE_CURVE = ("ECDSA-P-256", "ES256", "EdDSA")
 #: The members whose key set names no single curve, so the root is unreadable.
 UNREADABLE_ROOTS = ("R26", "R27", "R28")
 
+#: What the envelope's payload can be so that the record cannot be read, and so that
+#: it can. corpusreaders/auditrecord_dating_rows_test.go holds the Go reader to the same.
+UNREADABLE_PAYLOADS = (
+    b"{not json",
+    b"[]",
+    b"{}",
+    b'{"predicate":"text"}',
+    b'{"predicate":{}}',
+    b'{"predicate":{"issuedAt":7}}',
+    b'{"predicate":{"issuedAt":"2026-09-19"}}',
+    b'{"predicate":{"issuedAt":"2026-09-19T11:04:11"}}',
+    b'{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","n":0.5}}',
+    b'{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","n":9007199254740992}}',
+    b'{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","n":"\\ud800"}}',
+    b'{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","n":"\xff"}}',
+    b'{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","n":' + b"[" * 130 + b"]" * 130 + b"}}",
+    b'{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","issuedAt":"2026-09-19T11:04:11Z"}}',
+)
+READABLE_PAYLOADS = (
+    b'{"predicate":{"issuedAt":"2026-09-19T11:04:11Z"}}',
+    b'{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","delegation":"text"}}',
+)
+
 #: Each dating bound as a pair of members: the first sits exactly on the bound,
 #: the second one second past it, with the code the second is refused under.
 BOUND_PAIRS = (
@@ -81,6 +105,44 @@ BOUND_PAIRS = (
     ("R22", "R11", "entry-received-after-anchor"),
     ("R23", "R24", "entry-anchor-late"),
 )
+
+
+def unreadable_record_failures(raw: bytes, want: dict[str, Any], trust: Any) -> list[str]:
+    """X15: a record that cannot be read has its dating check not evaluated under the
+    text proposed for revision 05, and its entry malformed under revision 04, which
+    prints that row. A record that can be read, malformed or not, is dated."""
+    out: list[str] = []
+    manifest = json.loads((CORPUS / "MANIFEST.json").read_text())
+    unreadable: dict[str, Any] = {
+        "codes": ["entry-record-unreadable"],
+        "delegationRoot": {"result": "not-established"},
+    }
+    if want != {"entry": "not-evaluated", **unreadable}:
+        out.append(f"X15 declares {want}, not a dating check that was not evaluated")
+    for text, entry in (
+        (auditrecord.TEXT_PROPOSED_05, "not-evaluated"),
+        (auditrecord.TEXT_PUBLISHED, "malformed"),
+    ):
+        policy = auditrecord.policy_for(manifest, text=text)
+        for payload in UNREADABLE_PAYLOADS + READABLE_PAYLOADS:
+            bundle = json.loads(raw)
+            bundle["envelope"]["payload"] = base64.b64encode(payload).decode()
+            digest = hashlib.sha256(auditrecord.canonical_bytes(bundle["envelope"])).hexdigest()
+            bundle["retention"]["envelopeDigest"] = digest
+            report, dated = auditrecord.verify_retained(json.dumps(bundle).encode(), policy, trust)
+            expected = entry if payload in UNREADABLE_PAYLOADS else "well-formed"
+            if (report.verdict, dated.entry) != ("malformed", expected):
+                out.append(
+                    f"{payload!r} under {text}: got {report.verdict} and {dated.entry}, "
+                    f"want malformed and {expected}"
+                )
+        bundle = json.loads(raw)
+        bundle["envelope"]["payload"] = base64.b64encode(READABLE_PAYLOADS[0]).decode()
+        bundle["envelope"]["payloadType"] = "application/json"
+        dated = auditrecord.verify_retained(json.dumps(bundle).encode(), policy, trust)[1]
+        if auditrecord.dating_dict(dated) != {"entry": entry, **unreadable}:
+            out.append(f"another payloadType under {text}: got {auditrecord.dating_dict(dated)}")
+    return out
 
 
 def main() -> int:
@@ -121,6 +183,7 @@ def main() -> int:
 
     failures.extend(bound_pair_failures(raw, want, date))
     failures.extend(key_set_binding_failures(raw, want))
+    failures.extend(unreadable_record_failures(raw["X15"], want["X15"], trust))
     for line in failures:
         print("FAIL", line)
     failures.extend(unreadable_root_failures(want))
@@ -130,6 +193,8 @@ def main() -> int:
         + 3 * len(BOUND_PAIRS)
         + (7 + len(NOT_THE_CURVE)) * len(KEY_SET_ROOTS)
         + len(UNREADABLE_ROOTS)
+        + 1
+        + 2 * (len(UNREADABLE_PAYLOADS) + len(READABLE_PAYLOADS) + 1)
     )
     print(f"{total - len(failures)} of {total} checks hold")
     return 1 if failures else 0

@@ -207,6 +207,12 @@ var arStaleAtMaxAge = map[string]bool{arTextPublished: false, arTextProposed05: 
 // test sets it false.
 var arDeadlineInclusive = map[string]bool{arTextPublished: true, arTextProposed05: false}
 
+// arUnreadableRecordEntry says, by text, what the dating check reports of the
+// entry beside a record that cannot be read. Revision 04's Appendix B prints the
+// entry malformed (row X15), and no section of it states a rule that makes it so;
+// the text proposed for revision 05 says the check is not evaluated.
+var arUnreadableRecordEntry = map[string]string{arTextPublished: "malformed", arTextProposed05: "not-evaluated"}
+
 // arSettledReadingHeld reads the held amount, not the settled one, as what a
 // later record of the ledger counts for a call that carries settled. A test
 // sets it; the draft reads the settled amount (CS48).
