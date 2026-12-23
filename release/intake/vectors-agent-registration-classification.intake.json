@@ -68,7 +68,7 @@
       },
       "path": "corpora/vectors-agent-registration-classification/README.md",
       "serialization": "bytes",
-      "sha256": "068cff2f10e238ed24b9594921a6521f1e22a094ea59c5b19eb1cdeec307513b"
+      "sha256": "021f5e0238ac505e1e30935c2ca9e688ab2d00f09aca19cf4b24fe6cb3875768"
     },
     {
       "consumed": "no-observed-effect",
@@ -134,7 +134,7 @@
       },
       "path": "corpora/vectors-agent-registration-classification/check_vectors.py",
       "serialization": "bytes",
-      "sha256": "65a1644815d04fa138e3c0d5de3692d9bcaa43bcab0af8c0c986b4d23609ab84"
+      "sha256": "3ec1d38d268ee342012ccd524d787dbe586c10de35ce65f9044f89275865c20a"
     },
     {
       "consumed": "consumed",
@@ -249,7 +249,7 @@
         "corpora/vectors-agent-registration-classification/check_vectors.py"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "37e30d5242e38066183992268b24089a2f5c2b132ec83f89f327fc7451acd877"
+      "sha256": "1a7f6d266f4fedd92d5bae1982e630b52d062d37e6f8ca416ffbc031417f0a3e"
     },
     "runtime": {
       "name": "cpython",
@@ -471,7 +471,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "b90638a9bae7a8acfee8ee10a96c118a8162dc41ef027e83dce360718ff9b720"
+    "sha256": "a3ed489ad6eb9cafa600bb020e631a41a975f38810adbf9321e789ea36365fb6"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
