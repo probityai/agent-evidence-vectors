@@ -52,6 +52,7 @@ body:
         - "corpora/vectors-open-weight-art53/"
         - "corpora/vectors-receipt-chain-end/"
         - "corpora/vectors-identity-binding/"
+        - "corpora/vectors-owner-checks/"
         - "corpora/vectors-key-directory-observation/"
         - "corpora/vectors-status-receipt-binding/"
         - "corpora/vectors-revocation-list/"

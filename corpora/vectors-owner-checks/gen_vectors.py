@@ -191,6 +191,10 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
                 "vectors": entries}
     words = [e["expected"]["decision"] for e in entries]
     manifest["counts"] = {w: words.count(w) for w in sorted(set(words))}
+    sys.path.insert(0, str(ROOT.parent))
+    from comparison_declarations import declared
+
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     return manifest
 

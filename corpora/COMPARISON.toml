@@ -450,6 +450,12 @@ scope = "expected"
 verdict = ["decision", "reason"]
 comparison = ["single-case"]
 
+["vectors-owner-checks"]
+suite = "owner-checks/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
 ["vectors-physical-completion"]
 suite = "physical-completion/v1"
 scope = "expected"
