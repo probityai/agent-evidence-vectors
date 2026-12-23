@@ -1,0 +1,54 @@
+name: offline-verify-record
+
+# Record the no-network transcripts that docs/guides/offline-verify.md names, on
+# hosted x86-64 and arm64 runners with Python 3.12 and 3.13. The transcripts bind
+# the digest of the page's folder (scripts/offline-verify-page-test.py), so a
+# change to uv.lock that moves docs/guides/offline-verify/requirements.txt, or
+# any edit to that folder, makes them stale. Run this workflow on the branch,
+# download the four artifacts into docs/guides/offline-verify/ and commit them:
+#   gh workflow run offline-verify-record.yml --ref <branch>
+# Nothing here commits or publishes anything.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    name: record ${{ matrix.file }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            image: python:3.12-slim
+            file: TRANSCRIPT.txt
+          - runner: ubuntu-24.04
+            image: python:3.13-slim
+            file: TRANSCRIPT-py313-x86_64.txt
+          - runner: ubuntu-24.04-arm
+            image: python:3.12-slim
+            file: TRANSCRIPT-py312-aarch64.txt
+          - runner: ubuntu-24.04-arm
+            image: python:3.13-slim
+            file: TRANSCRIPT-py313-aarch64.txt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: record the run
+        env:
+          IMAGE: ${{ matrix.image }}
+          TRANSCRIPT: ${{ matrix.file }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/transcripts"
+          sh scripts/offline-verify-run.sh > "$RUNNER_TEMP/transcripts/$TRANSCRIPT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.file }}
+          path: ${{ runner.temp }}/transcripts/${{ matrix.file }}
+          if-no-files-found: error
+          retention-days: 14

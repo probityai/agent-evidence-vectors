@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Regenerate every file this repository derives, and resolve a merge over them.
 
-Five generators write files that pull requests never edit by hand: the
+Six generators write files that pull requests never edit by hand: the
 jcsvectors package copies of the RFC 8785 corpora (scripts/gen-jcsvectors-data.py),
 the signed digest list (scripts/release-digests.py), the intake records under
 release/intake/ (scripts/gen-intake-records.py), the shared-source lock
-(interop/agentavow-signed-map-v1/lock_sources.py) and the reference coverage
+(interop/agentavow-signed-map-v1/lock_sources.py), the offline verification page's
+hash-pinned requirements (scripts/gen-offline-verify-pins.py, from uv.lock) and the
+reference coverage
 (scripts/reference-coverage.py: N of M per corpus, which every corpus a pull request
 adds changes). Each pins bytes of code or corpora that many pull requests change, so
 two open pull requests that each changed anything shared disagreed on every one of
@@ -74,6 +76,7 @@ STEPS: list[tuple[str, str]] = [
     ("digest list", "scripts/release-digests.py"),
     ("intake records", "scripts/gen-intake-records.py"),
     ("shared-source lock", "interop/agentavow-signed-map-v1/lock_sources.py"),
+    ("offline-verify pins", "scripts/gen-offline-verify-pins.py"),
     ("reference coverage", "scripts/reference-coverage.py"),
 ]
 
