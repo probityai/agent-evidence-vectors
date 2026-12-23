@@ -36,6 +36,10 @@ def _record(name: str) -> dict:  # type: ignore[type-arg]
     return json.loads((ROOT / "cases" / name / "record.json").read_text(encoding="utf-8"))
 
 
+def _issued() -> dict:  # type: ignore[type-arg]
+    return {**generator.exchange(), "recordId": "digest-only"}
+
+
 def _without_bodies(record: dict, *positions: int) -> dict:  # type: ignore[type-arg]
     """Keep these requests as an export with no bodies does: attempt id and digest."""
     for n in positions:
@@ -136,7 +140,7 @@ class TestARequestKeptOnlyAsItsDigest:
         assert {**_without_bodies(issued, 0, 2), "recordId": ""} == {**kept, "recordId": ""}
 
     def test_the_claims_that_need_no_body_stand(self) -> None:
-        assert reader.judge(_without_bodies(generator.exchange(), 0, 2)) == {
+        assert reader.judge(_without_bodies(_issued(), 0, 2)) == {
             "claims": {"receipt": "established", "reply_signatures": "established",
                        "reply_attribution": "incomplete", "original_attribution": "incomplete"},
             "decision": "incomplete", "reason": "reply_attribution_missing"}
@@ -148,12 +152,12 @@ class TestARequestKeptOnlyAsItsDigest:
     def test_only_the_claim_that_needs_the_body_loses_it(
         self, dropped: int, replies: str, original: str
     ) -> None:
-        claims = reader.judge(_without_bodies(generator.exchange(), dropped))["claims"]
+        claims = reader.judge(_without_bodies(_issued(), dropped))["claims"]
         assert (claims["reply_attribution"], claims["original_attribution"]) == (
             replies, original)
 
     def test_a_reply_that_names_another_digest_is_still_refused(self) -> None:
-        record = _without_bodies(generator.exchange(), 2)
+        record = _without_bodies(_issued(), 2)
         record["attempts"][2]["request"]["requestDigest"] = reader.digest(
             record["attempts"][1]["request"])
         answer = reader.judge(record)
