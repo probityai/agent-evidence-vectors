@@ -836,6 +836,12 @@ root = "interop/nist-ai-300-1"
 root = "interop/agentavow-signed-map-v1"
 extraPaths = ["packaging", "interop/agentavow-live-mcp", "interop/agentavow-signed-map-v1"]
 
+# Scope the offer-receipt reader's own modules (reader, world) to its tree, so its short module
+# names do not shadow the generic ones of other readers on the global paths.
+[[tool.pyright.executionEnvironments]]
+root = "interop/aimarket-receipt"
+extraPaths = ["packaging", "interop/aimarket-receipt", "interop/aimarket-receipt/tests"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"
