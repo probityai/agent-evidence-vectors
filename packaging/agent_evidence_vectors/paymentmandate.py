@@ -75,13 +75,17 @@ ACCEPT_REASON = "mandate_chain_holds"
 MALFORMED = "record_malformed"
 X402_SCHEME = "x402-exact-evm-eip3009"
 X402_RAIL = "x402"
-HEX64 = re.compile(r"^[0-9a-f]{64}$")
-HEX128 = re.compile(r"^[0-9a-f]{128}$")
-RFC3339 = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$")
-_ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}$")
-_NONCE = re.compile(r"^0x[0-9a-fA-F]{64}$")
-_SIGNATURE = re.compile(r"^0x[0-9a-fA-F]{130}$")
-_DECIMAL = re.compile(r"^(0|[1-9][0-9]*)$")
+# Every pattern ends with \Z and spells digits [0-9]: ``$`` also matches before a final newline and
+# ``\d`` takes any Unicode digit, and the Go reader accepts neither.
+HEX64 = re.compile(r"^[0-9a-f]{64}\Z")
+HEX128 = re.compile(r"^[0-9a-f]{128}\Z")
+RFC3339 = re.compile(
+    r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})\Z"
+)
+_ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}\Z")
+_NONCE = re.compile(r"^0x[0-9a-fA-F]{64}\Z")
+_SIGNATURE = re.compile(r"^0x[0-9a-fA-F]{130}\Z")
+_DECIMAL = re.compile(r"^(0|[1-9][0-9]*)\Z")
 MANDATE_DOMAIN = b"agent-payment-mandate/v1:mandate:"
 RECEIPT_DOMAIN = b"agent-payment-mandate/v1:receipt:"
 AGENT_DOMAIN = b"agent-payment-mandate/v1:agent:"
