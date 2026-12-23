@@ -13,7 +13,8 @@ uv.lock. Each case below fails on that layout:
 * the committed file is what uv.lock writes now;
 * regenerate-derived.py runs the generator, .gitattributes marks the file
   derived, and Dependabot no longer edits it;
-* a pull request that changes a file the transcripts bind records them again.
+* a pull request that changes a file the transcripts bind records them again,
+  with a read-only token.
 
 Usage: python3 scripts/gen-offline-verify-pins-test.py
 """
@@ -168,6 +169,18 @@ class Wiring(unittest.TestCase):
         want |= {"scripts/offline-verify-run.sh", ".github/workflows/offline-verify-record.yml"}
         self.assertEqual(set(events["pull_request"]["paths"]), want)
         self.assertIn("workflow_dispatch", events)
+
+    def test_the_recorder_runs_a_pull_requests_code_with_a_read_only_token(self) -> None:
+        """A fork's pull request runs its own scripts here, so the job holds nothing to misuse."""
+        path = REPO / ".github" / "workflows" / "offline-verify-record.yml"
+        text = path.read_text(encoding="utf-8")
+        doc = yaml.load(text, Loader=yaml.BaseLoader)
+        self.assertEqual(set(doc["on"]), {"pull_request", "workflow_dispatch"})
+        self.assertEqual(doc["permissions"], {"contents": "read"})
+        self.assertNotIn("permissions", doc["jobs"]["record"])
+        self.assertNotRegex(text, r"\bsecrets\b|github\.token|GITHUB_TOKEN")
+        checkout = doc["jobs"]["record"]["steps"][0]
+        self.assertEqual(checkout["with"]["persist-credentials"], "false")
 
 
 if __name__ == "__main__":
