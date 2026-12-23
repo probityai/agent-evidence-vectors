@@ -35,6 +35,13 @@ A record reader calls :func:`loads_record`, which also holds the nesting rule of
 ``corpusreaders/JSON-NESTING.md``: at most :data:`MAX_NESTING_DEPTH` levels of arrays and
 objects, counted on the text before the parser runs.
 
+A reader with a Go twin that reads bytes it did not write calls :func:`loads_profiled`: the
+record reader over bytes only, held to one table of probes
+(``corpusreaders/testdata/reader-byte-probes.json``) on both rails. It refuses a byte order mark
+and bytes that are not UTF-8 (``json.loads`` on bytes would detect UTF-16 and UTF-32), and an
+escape naming half of a surrogate pair, in a value or a member name (RFC 7493 section 2.1; Go
+folds each such escape to U+FFFD, so two names would read as one).
+
 The Go twin of the double profile is ``decodeStrictJSON`` in ``corpusreaders/strictrecord.go``;
 the Go twin of the token profile is ``decodeJSONNumbers``. Both languages are held to the
 vectors ``scripts/json-number-grammar-test.py`` writes from the grammar, and that script's
@@ -60,6 +67,7 @@ __all__ = [
     "check_record",
     "load",
     "loads",
+    "loads_profiled",
     "loads_record",
     "nesting_depth",
     "not_scalar_text",
@@ -334,6 +342,20 @@ def loads_record(data: str | bytes | bytearray) -> Any:
 def load(fp: IO[str] | IO[bytes]) -> Any:
     """:func:`loads` over a file object's whole contents."""
     return loads(fp.read())
+
+
+def loads_profiled(data: bytes | bytearray) -> Any:
+    """Parse one JSON text under the two-rail byte profile (see the module docstring).
+
+    The text must arrive as bytes: a reader that decoded it first has already chosen the
+    encoding and the byte order mark policy this profile states. The rest is
+    :func:`loads_record`: UTF-8 only, the nesting rule, the double profile of numbers, no
+    repeated member and no lone surrogate. ``decodeProfiled`` in ``corpusreaders/strictjson.go``
+    accepts exactly these bytes.
+    """
+    if not isinstance(data, (bytes, bytearray)):
+        raise _refused("the profile reads bytes, not decoded text")
+    return loads_record(data)
 
 
 class Pairs(list):  # type: ignore[type-arg]

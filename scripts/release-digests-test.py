@@ -25,7 +25,7 @@ import sys
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from _workflow_test_fixture import fixture_git
 
@@ -208,38 +208,101 @@ def check_absent_file(tmp: Path) -> list[str]:
     return []
 
 
-def check_round_trip(tmp: Path) -> list[str]:
-    """The accepting case: an untouched tree writes the file it already has.
+def _generate(
+    root: Path, generator: Path = GENERATOR
+) -> tuple[subprocess.CompletedProcess[str], str]:
+    """Run ``generator`` over ``root`` and return the run and the list it wrote."""
+    done = subprocess.run(
+        [sys.executable, str(generator), "--root", str(root)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    written = (root / OUTPUT).read_text(encoding="utf-8") if done.returncode == 0 else ""
+    return done, written
+
+
+#: A generator that stamps each run: what an unstable generator looks like to the round trip.
+UNSTABLE_FROM = 'output.write_text(rendered, encoding="utf-8")'
+UNSTABLE_TO = (
+    'output.write_text(rendered + f"# {__import__(\'time\').time_ns()}\\n", encoding="utf-8")'
+)
+
+
+def check_unstable_generator(tmp: Path) -> list[str]:
+    """The round trip refuses a generator whose two runs differ, and names it unstable."""
+    if GENERATOR.read_text(encoding="utf-8").count(UNSTABLE_FROM) != 1:
+        return [f"unstable: {GENERATOR.name} no longer writes with {UNSTABLE_FROM!r}"]
+    failures = check_round_trip(tmp, "unstable", generator=GENERATOR)
+    if not failures:
+        return ["unstable: the round trip accepted a generator that stamps every run"]
+    if "not stable" not in failures[0]:
+        return [f"unstable: the refusal does not name instability.\n{failures[0]}"]
+    return []
+
+
+def check_round_trip(
+    tmp: Path,
+    name: str = "clean",
+    stale: Literal["", "line", "digest"] = "",
+    generator: Path | None = None,
+) -> list[str]:
+    """The accepting case: a second run over an untouched tree writes the bytes of the first.
 
     A gate nobody can satisfy gets deleted, and a generator that is not stable
     across runs cannot be signed: the second run would invalidate the first
     run's signature for no reason anybody caused.
+
+    Stability is a property of the generator, so the two runs compared are both
+    runs of it. Comparing a run with the committed list instead asks whether the
+    committed list is current, which is a different question with a different
+    owner: a pull request that changes a corpus leaves the list stale on purpose
+    (regenerating there makes every two open pull requests conflict), and
+    scripts/regenerate-derived.py answers it, with --stale-ok on a pull request and
+    --check in the batch run. Asked here, a stale list read as an unstable
+    generator and sent the reader looking for nondeterminism that was not there.
     """
-    root = tmp / "clean"
+    root = tmp / name
     if root.exists():
         shutil.rmtree(root)
     root.mkdir(parents=True)
     stage(root)
-    # The first run brings the staged file up to date, since a merge group and a
-    # push to main may carry the committed list stale (DERIVED_STALE_OK in ci.yml);
-    # the second run on that untouched tree must then write the same bytes.
-    before = ""
-    for _ in range(2):
-        before = (root / OUTPUT).read_text(encoding="utf-8")
-        done = subprocess.run(
-            [sys.executable, str(GENERATOR), "--root", str(root)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if done.returncode != 0:
-            return [f"clean: the generator refused an untouched tree.\n{done.stdout}{done.stderr}"]
-    after = (root / OUTPUT).read_text(encoding="utf-8")
-    if before != after:
+    if stale:
+        # A committed list left stale on purpose. A pull request that changes a
+        # corpus leaves it so, and a merge group and a push to main may carry it so
+        # too (DERIVED_STALE_OK in ci.yml): the first run brings the staged file up
+        # to date, and the second run over that untouched tree must write the same
+        # bytes. Both ways a list goes stale are staged: a corpus line gone, and a
+        # corpus line whose digest no longer matches the corpus.
+        path = root / OUTPUT
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+        if stale == "digest":
+            lines[-1] = "f" * 64 + lines[-1][64:]
+        else:
+            lines = lines[:-1]
+        path.write_text("".join(lines), encoding="utf-8")
+    if generator is not None:
+        # A copy in the staged tree's scripts/ keeps its sibling imports and root.
+        source = generator.read_text(encoding="utf-8")
+        generator = root / "scripts" / generator.name
+        generator.write_text(source.replace(UNSTABLE_FROM, UNSTABLE_TO), encoding="utf-8")
+    first_run, first = _generate(root, generator or GENERATOR)
+    if first_run.returncode != 0:
         return [
-            "clean: regenerating an untouched tree produced different bytes, so the "
-            f"file is not stable and a signature over it would not survive a rerun.\n"
-            f"before:\n{before}\nafter:\n{after}"
+            f"{name}: the generator refused an untouched tree.\n"
+            f"{first_run.stdout}{first_run.stderr}"
+        ]
+    second_run, second = _generate(root, generator or GENERATOR)
+    if second_run.returncode != 0:
+        return [
+            f"{name}: the generator refused the tree it had just written.\n"
+            f"{second_run.stdout}{second_run.stderr}"
+        ]
+    if first != second:
+        return [
+            f"{name}: two runs over one untouched tree wrote different bytes, so the "
+            f"generator is not stable and a signature over its output would not survive "
+            f"a rerun.\nfirst:\n{first}\nsecond:\n{second}"
         ]
     checked = subprocess.run(
         [sys.executable, str(GENERATOR), "--check", "--root", str(root)],
@@ -248,7 +311,7 @@ def check_round_trip(tmp: Path) -> list[str]:
         check=False,
     )
     if checked.returncode != 0:
-        return [f"clean: --check refused what the generator just wrote.\n{checked.stderr}"]
+        return [f"{name}: --check refused what the generator just wrote.\n{checked.stderr}"]
     return []
 
 
@@ -261,14 +324,17 @@ def main() -> int:
         failures.extend(check_stale_file(tmp))
         failures.extend(check_absent_file(tmp))
         failures.extend(check_round_trip(tmp))
-    total = len(REFUSALS) + 3
+        failures.extend(check_round_trip(tmp, "stale-committed", stale="line"))
+        failures.extend(check_round_trip(tmp, "stale-digest", stale="digest"))
+        failures.extend(check_unstable_generator(tmp))
+    total = len(REFUSALS) + 6
     if failures:
         print(f"FAIL: {len(failures)} of {total} case(s) do not hold:", file=sys.stderr)
         for failure in failures:
             print(f"  {failure}", file=sys.stderr)
         return 1
     print(
-        f"OK: {total} case(s), of which {len(REFUSALS) + 2} assert a refusal the "
+        f"OK: {total} case(s), of which {len(REFUSALS) + 3} assert a refusal the "
         "generator makes and name the corpus it makes it about."
     )
     return 0

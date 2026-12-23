@@ -1,0 +1,299 @@
+{
+  "corpusDigest": "79a8bacd2cf7c4a79ad3e1adf7779594eaf41243f2954c177912a2a3f0d8716e",
+  "counts": {
+    "contradicted": 5,
+    "not_established": 9,
+    "supported": 4
+  },
+  "suite": "owner-checks/v1",
+  "vectors": [
+    {
+      "edit": "control: every required check was verified before the action and expires after it",
+      "expected": {
+        "decision": "supported",
+        "reason": "owner_checks_in_force"
+      },
+      "files": {
+        "case.json": "5f9fae3dc31be9432da207e6a0c5929b623b9421ff5ce0e61509a6b55b95b765",
+        "owner-block.json": "6ef644d581b266bfb32240072981d361c837c7b9c10a6a13ac3e158f05ec2ee7"
+      },
+      "id": "all-in-force",
+      "kinds": {
+        "domain": "in_force",
+        "email": "in_force",
+        "github": "in_force"
+      },
+      "path": "cases/all-in-force"
+    },
+    {
+      "edit": "the account was renamed; the numeric id still matches, so the check binds",
+      "expected": {
+        "decision": "supported",
+        "reason": "owner_checks_in_force"
+      },
+      "files": {
+        "case.json": "8b19b560b9b87a761e0a54650aa670f9bfb9fbc2ea53075acc9a727f9a07508b",
+        "owner-block.json": "ed4555418dd0b203a78165fe7fe3dda295b449389e4d24969a6f18757e56edc1"
+      },
+      "id": "github-login-renamed",
+      "kinds": {
+        "github": "in_force"
+      },
+      "path": "cases/github-login-renamed"
+    },
+    {
+      "edit": "control: first verified at the instant of the action, which counts",
+      "expected": {
+        "decision": "supported",
+        "reason": "owner_checks_in_force"
+      },
+      "files": {
+        "case.json": "f0d03c5829a0e0324dcef9a2fd83ae62987fffbb0682bc448c1dd7268cda2fb8",
+        "owner-block.json": "5cc1b9ed18ec8742cf3d6349dabe4e118ac51c3a4b4d9a4ab6d6b6ebce9c215a"
+      },
+      "id": "verified-at-action",
+      "kinds": {
+        "domain": "in_force"
+      },
+      "path": "cases/verified-at-action"
+    },
+    {
+      "edit": "the domain part of the address differs only in case",
+      "expected": {
+        "decision": "supported",
+        "reason": "owner_checks_in_force"
+      },
+      "files": {
+        "case.json": "25ea697973e46db6ad9f1abcf53f76a5dd226ca04daacffe834e49b53627719e",
+        "owner-block.json": "ebe0736fd81dcae90c692d03291ecb9a9f97352b296972a0edf74a25251e1f49"
+      },
+      "id": "email-domain-case-differs",
+      "kinds": {
+        "email": "in_force"
+      },
+      "path": "cases/email-domain-case-differs"
+    },
+    {
+      "edit": "the domain check expired one second before the action",
+      "expected": {
+        "decision": "not_established",
+        "reason": "owner_check_expired_at_action"
+      },
+      "files": {
+        "case.json": "5d024c2c2202ec2228a6ca9781a167d36d7fe5e9cce55cc3470cf76c6d54b3fc",
+        "owner-block.json": "71d42260ec8a84aa74a87aa6bc356f9f92c850ba8655c26a71c35cb32021698e"
+      },
+      "id": "expired-one-second-before",
+      "kinds": {
+        "domain": "expired",
+        "email": "in_force",
+        "github": "in_force"
+      },
+      "path": "cases/expired-one-second-before"
+    },
+    {
+      "edit": "the domain check expires at the instant of the action, so it is not in force",
+      "expected": {
+        "decision": "not_established",
+        "reason": "owner_check_expired_at_action"
+      },
+      "files": {
+        "case.json": "8057f6892aee112cfbed00ae0377ad9e291ad0b36572ea7e6b4165c61173acdb",
+        "owner-block.json": "6f7a370b0cf93457f82ff1a227da9de49d8651e1dfd12aecdab339ffc8280b70"
+      },
+      "id": "expires-at-action",
+      "kinds": {
+        "domain": "expired"
+      },
+      "path": "cases/expires-at-action"
+    },
+    {
+      "edit": "first verified five days after the action; the last read before the action is not a verification",
+      "expected": {
+        "decision": "not_established",
+        "reason": "owner_check_not_yet_verified"
+      },
+      "files": {
+        "case.json": "5d017552fed82d2c8516e4a02ccd6b3d83bf327cbf0e9fa6ec9d648834c9d2e2",
+        "owner-block.json": "5dd400029c18418093cfe495d08ea4321b22ffd0b08e531cae9a90847f06b6b0"
+      },
+      "id": "verified-after-action-read-before",
+      "kinds": {
+        "github": "not_yet_verified"
+      },
+      "path": "cases/verified-after-action-read-before"
+    },
+    {
+      "edit": "no email check is in the block; absent is not negative",
+      "expected": {
+        "decision": "not_established",
+        "reason": "owner_check_absent"
+      },
+      "files": {
+        "case.json": "9908e271cdb319a25ebb643718978b0e959783dab71c0784283b4e25ba4f9480",
+        "owner-block.json": "51e16aeca6e0c0c99d894f1bda3dcd6569eb3a6ccadbabfd0e17123c21481ded"
+      },
+      "id": "required-check-absent",
+      "kinds": {
+        "domain": "in_force",
+        "email": "absent",
+        "github": "in_force"
+      },
+      "path": "cases/required-check-absent"
+    },
+    {
+      "edit": "the login matches but the pinned account id differs",
+      "expected": {
+        "decision": "contradicted",
+        "reason": "owner_principal_mismatch"
+      },
+      "files": {
+        "case.json": "835e83bf2f03524002b3aef26e4a62197a97e7d2f42b8e10493682009942af03",
+        "owner-block.json": "57e8c7b18efd23161b2f556b7bc015a262d47ac43649b64208e21db9af457dd4"
+      },
+      "id": "github-login-match-id-mismatch",
+      "kinds": {
+        "github": "mismatch"
+      },
+      "path": "cases/github-login-match-id-mismatch"
+    },
+    {
+      "edit": "the same numeric id on another GitHub instance is another account",
+      "expected": {
+        "decision": "contradicted",
+        "reason": "owner_principal_mismatch"
+      },
+      "files": {
+        "case.json": "04aa78adb060eb393c85673ab778a783a6c0c3dc1f258c14df5722013f059a00",
+        "owner-block.json": "249df294c4157ae2f44476f6e8d25bf92bfe3c2c04f60ff7a7e2220bbd0ca904"
+      },
+      "id": "github-other-host-same-id",
+      "kinds": {
+        "github": "mismatch"
+      },
+      "path": "cases/github-other-host-same-id"
+    },
+    {
+      "edit": "the local part of an address is compared as written",
+      "expected": {
+        "decision": "contradicted",
+        "reason": "owner_principal_mismatch"
+      },
+      "files": {
+        "case.json": "055a2f32b6f7931f281bfa93a0ada371df0a6f359c6ab13e8d9602317076be07",
+        "owner-block.json": "7d11ce2f55ade4ca82ccc52b3ff7c8642b8b3bfb2c0cf790aca7f5ad1a280c38"
+      },
+      "id": "email-local-part-differs",
+      "kinds": {
+        "email": "mismatch"
+      },
+      "path": "cases/email-local-part-differs"
+    },
+    {
+      "edit": "the domain check names another domain",
+      "expected": {
+        "decision": "contradicted",
+        "reason": "owner_principal_mismatch"
+      },
+      "files": {
+        "case.json": "a06626b1014ccfb6084687ecd6cfc3886ac9a4a731f92e389cc599f25796a4bc",
+        "owner-block.json": "77c03dfd4adaafa03d36c1754bb1b60bb8c47bde6b98417bbfa95a820bd1a424"
+      },
+      "id": "domain-mismatch",
+      "kinds": {
+        "domain": "mismatch"
+      },
+      "path": "cases/domain-mismatch"
+    },
+    {
+      "edit": "an expired check does not hide a counting check that names another account",
+      "expected": {
+        "decision": "contradicted",
+        "reason": "owner_principal_mismatch"
+      },
+      "files": {
+        "case.json": "01f66dce25a5528f0d4c0409cf7e583cce61a681d4f8f4c9542308dfae8f147b",
+        "owner-block.json": "3cb7635d71f34edf300d4e60ccc8ca3197fcc5a6e5d576f183ac516b68559a45"
+      },
+      "id": "mismatch-beside-expired",
+      "kinds": {
+        "domain": "expired",
+        "email": "in_force",
+        "github": "mismatch"
+      },
+      "path": "cases/mismatch-beside-expired"
+    },
+    {
+      "edit": "a check that is not in force names another domain; it neither proves nor refutes",
+      "expected": {
+        "decision": "not_established",
+        "reason": "owner_check_expired_at_action"
+      },
+      "files": {
+        "case.json": "e88f65bb5f3aaffe29c3bbdbcfdeb744528063afdc89df8e3c67d22121f4ddc7",
+        "owner-block.json": "06bf28ba988b75c542d4f1762e313d5b931d5dcef8520435aedb5460852a1cfa"
+      },
+      "id": "expired-check-names-other-principal",
+      "kinds": {
+        "domain": "expired"
+      },
+      "path": "cases/expired-check-names-other-principal"
+    },
+    {
+      "edit": "the block is about another agent, so it says nothing about this one",
+      "expected": {
+        "decision": "not_established",
+        "reason": "owner_block_subject_mismatch"
+      },
+      "files": {
+        "case.json": "33e1a206d6933dcce65ed45800769fa64c8ab24632587066083063d2f263b44d",
+        "owner-block.json": "f81ec402b76619f8fc95f4f295a6fdf71aa95596d0ca3ea03a4a2bd659ed33af"
+      },
+      "id": "block-subject-mismatch",
+      "kinds": {},
+      "path": "cases/block-subject-mismatch"
+    },
+    {
+      "edit": "the case pins no digest for the block",
+      "expected": {
+        "decision": "not_established",
+        "reason": "owner_block_not_pinned"
+      },
+      "files": {
+        "case.json": "5ae19e447271594a6d940ca2115f7b6611e56d66a74ab4237102f30c58007676",
+        "owner-block.json": "6ef644d581b266bfb32240072981d361c837c7b9c10a6a13ac3e158f05ec2ee7"
+      },
+      "id": "block-not-pinned",
+      "kinds": {},
+      "path": "cases/block-not-pinned"
+    },
+    {
+      "edit": "the block held is not the one whose digest the relying party pinned",
+      "expected": {
+        "decision": "not_established",
+        "reason": "owner_block_unavailable"
+      },
+      "files": {
+        "case.json": "b54edf9d63eb004486d9dfb0dc436aef1ec963267f4bf19ec53499c158df9c39",
+        "owner-block.json": "6ef644d581b266bfb32240072981d361c837c7b9c10a6a13ac3e158f05ec2ee7"
+      },
+      "id": "block-digest-mismatch",
+      "kinds": {},
+      "path": "cases/block-digest-mismatch"
+    },
+    {
+      "edit": "the pinned block is not held",
+      "expected": {
+        "decision": "not_established",
+        "reason": "owner_block_unavailable"
+      },
+      "files": {
+        "case.json": "5f9fae3dc31be9432da207e6a0c5929b623b9421ff5ce0e61509a6b55b95b765"
+      },
+      "id": "block-missing",
+      "kinds": {},
+      "path": "cases/block-missing"
+    }
+  ],
+  "verifierContract": "verifier case.json --json; exit 0 supported, 1 contradicted, 2 not_established, 2 invalid input with no decision"
+}
