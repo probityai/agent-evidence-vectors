@@ -101,8 +101,11 @@ confirmed in [issue 585](https://github.com/probityai/agent-evidence-vectors/iss
 family was first written against -02, where the flags and organ checks rested on the field table
 alone; -03 lists both in step (1). Revision -04, posted on 20 December 2026, says it changes no
 byte of the envelope and keeps the procedure, and adds that step (2) is omitted for a sealed
-record, which no member here is. The draft is Informational and published for the public record;
-it is not the agreed text of any working group, and a later revision can change it.
+record, which no member here is. Read against steps (1) to (4) of -04, the family's twenty-one
+cases give the same verdicts. The pin stays on -03, as the author asked in issue 962, and the
+author keeps two of the points above, the order inside step (1) and the missing organ key, for a
+future revision. The draft is Informational and published for the public record; it is not the
+agreed text of any working group, and a later revision can change it.
 
 ## Registration
 
