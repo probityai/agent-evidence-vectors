@@ -181,7 +181,7 @@ var arConsumptionChecks = map[string]bool{
 	"supersedes-digest": true, "supersedes-self": true,
 	"asset-id": true, "asset-decimals": true, "asset-exclusive": true,
 	"retry-payee": true, "settled-amount": true, "settled-terms": true, "settled-source": true,
-	"zero-settled-transaction": true, "empty-transaction-nonzero": true, "zero-settled-deadline": true,
+	"zero-settled-transaction": true, "empty-transaction-nonzero": true, "transaction-at-zero": true, "zero-settled-deadline": true,
 }
 
 // arTextPublished is the latest revision the IETF has published, the text a

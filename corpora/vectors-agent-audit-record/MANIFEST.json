@@ -129,11 +129,11 @@
       "verdict"
     ]
   },
-  "corpusDigest": "58c4e7e6190c85d0d85a4d79d499cfa7924b609f5b86dd6648dccf2e0d6c990b",
+  "corpusDigest": "fe496c29f040080f413a3971472cf14ec693f678f1ee059db1030e4c80540e36",
   "counts": {
     "accept": 123,
     "indeterminate": 2,
-    "reject": 142
+    "reject": 143
   },
   "draft": "draft-gilda-audit-agent-audit-record-04",
   "emptyTree": {
@@ -186,7 +186,7 @@
   "suite": "agent-audit-record-conformance",
   "textCounts": {
     "proposed": 30,
-    "published": 237
+    "published": 238
   },
   "vectors": [
     {
@@ -5231,6 +5231,24 @@
       "parentDraftId": "A1",
       "row": "T3 with the two occurrences in the other order: the signature covers the Statement a parser that keeps the first occurrence is left with",
       "slug": "t3b-member-repeated-first-occurrence-signed"
+    },
+    {
+      "draftId": "CS57",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "5.9",
+      "expected": {
+        "codes": [
+          "consumption-value-invalid"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v916de625630f812d.json",
+      "id": "v916de625630f812d",
+      "kind": "reject",
+      "parent": "vc5944d012d8f4ad0",
+      "parentDraftId": "CS50",
+      "row": "CS50 where settled still carries amount 0 and names a transaction: a settlement of 0 sends none, so the empty string is the only value there",
+      "slug": "cs57-zero-settlement-names-a-transaction"
     }
   ]
 }
