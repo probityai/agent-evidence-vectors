@@ -3,13 +3,13 @@ package corpusreaders
 // The intake criteria for a submitted conformance result, judged in Go.
 //
 // packaging/agent_evidence_vectors/w3cintake.py is the reader this one is held
-// to: the same 48 grounds, the same record shape, the same judge over
+// to: the same 49 grounds, the same record shape, the same judge over
 // corpora/vectors-w3c-intake/, and the same lines printed by aee-verify.
 // scripts/w3c-intake-parity-test.py diffs the two over the committed corpus and
 // over copies with one byte flipped in one member. The rules are the W3C
 // public-agent-conformance group's (intake criteria v2, 2026Oct/0067, with the
-// deltas of 0070, 0073 and 0075, and the criterion-6 consumed state of 0090
-// and 0091); the record shape is the Python module's, and
+// deltas of 0070, 0073 and 0075, the criterion-6 consumed state of 0090
+// and 0091, and the trace of a changed result to its check in 0126); the record shape is the Python module's, and
 // its docstring says which field carries which rule.
 
 import (
@@ -21,7 +21,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"os"
 	"sort"
@@ -40,7 +39,7 @@ const intakeFormat = "public-agent-conformance/intake-record/v2"
 
 func wI(n int) string { return fmt.Sprintf("W3C-I-%03d", n) }
 
-const intakeGrounds = 48
+const intakeGrounds = 49
 
 var (
 	intakeStates           = set("pass", "fail", "inconclusive", "not-exercised", "void")
@@ -293,25 +292,6 @@ func intakeSourceListing(root *os.Root, paths []string) (string, bool) {
 		}
 	}
 	return intakeListing(entries), true
-}
-
-// intakeDecodeStrict parses one JSON value and refuses trailing data, as
-// Python's json.loads does.
-func intakeDecodeStrict(raw []byte) (any, error) {
-	if err := refuseRepeatedMembers(raw); err != nil {
-		return nil, err
-	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
-	var value any
-	if err := dec.Decode(&value); err != nil {
-		return nil, err
-	}
-	var extra any
-	if err := dec.Decode(&extra); !errors.Is(err, io.EOF) {
-		return nil, errors.New("trailing data after the JSON value")
-	}
-	return value, nil
 }
 
 // ---------------------------------------------------------------------------
@@ -898,7 +878,7 @@ func intakeNativeOnDisk(record map[string]any, root *os.Root, f intakeFound) {
 func intakeNativeMembers(record map[string]any, cases any, root *os.Root) ([]any, bool) {
 	var document any
 	if body, ok := intakeObservedBytes(record, cases, root); ok {
-		document, _ = intakeDecodeStrict(body)
+		document, _ = decodeStrictJSON(body)
 	}
 	members, isList := iField(document, "members").([]any)
 	return members, isList
@@ -1017,6 +997,50 @@ func intakeArtifactShape(item any) bool {
 	return before && after
 }
 
+// intakeNamesChecks is _names_checks: a non-empty list of identifiers of
+// checks the record has.
+func intakeNamesChecks(v any, record map[string]any) bool {
+	items, ok := v.([]any)
+	if !ok || len(items) == 0 {
+		return false
+	}
+	known := map[string]bool{}
+	for _, c := range intakeChecks(record) {
+		known[c["check"].(string)] = true
+	}
+	for _, item := range items {
+		s, ok := item.(string)
+		if !ok || !known[s] {
+			return false
+		}
+	}
+	return true
+}
+
+// intakeNamesFindings is _names_findings: a non-empty list of non-blank strings.
+func intakeNamesFindings(v any) bool {
+	items, ok := v.([]any)
+	if !ok || len(items) == 0 {
+		return false
+	}
+	for _, item := range items {
+		s, ok := item.(string)
+		if !ok || strings.Trim(s, " \t\r\n") == "" {
+			return false
+		}
+	}
+	return true
+}
+
+// intakeTraced is _traced: a trace in one form or both, each well formed.
+func intakeTraced(evidence, record map[string]any) bool {
+	checks, named := evidence["traced-to"]
+	findings, found := evidence["corpus-findings"]
+	return (named || found) &&
+		(!named || intakeNamesChecks(checks, record)) &&
+		(!found || intakeNamesFindings(findings))
+}
+
 // intakeNamesGrounds is _names_grounds: a non-empty list of ground identifiers.
 func intakeNamesGrounds(v any) bool {
 	items, ok := v.([]any)
@@ -1074,6 +1098,9 @@ func intakeArtifacts(record map[string]any, f intakeFound) {
 		}
 		if state == "no-observed-effect" && !intakeNamesGrounds(evidence["refused-by"]) {
 			f.add(48)
+		}
+		if state == "consumed" && !intakeTraced(evidence, record) {
+			f.add(49)
 		}
 	}
 }
@@ -1152,7 +1179,7 @@ func intakeAnchorOnDisk(record map[string]any, root *os.Root, f intakeFound) {
 	var declared any
 	if manifestPath := iField(record["manifest"], "path"); iStr(manifestPath) {
 		if pinned, ok := intakeRead(root, manifestPath); ok {
-			if document, err := intakeDecodeStrict(pinned); err == nil {
+			if document, err := decodeStrictJSON(pinned); err == nil {
 				declared = iField(document, "corpusDigest")
 			}
 		}
@@ -1793,7 +1820,7 @@ func intakeLoadDocument(dir *os.Root, entry any, out *[]string) (map[string]any,
 		*out = append(*out, "the manifest names a vector file that does not exist")
 		return nil, false
 	}
-	value, err := intakeDecodeStrict(body)
+	value, err := decodeStrictJSON(body)
 	if err != nil {
 		*out = append(*out, "the vector file does not parse")
 		return nil, false
