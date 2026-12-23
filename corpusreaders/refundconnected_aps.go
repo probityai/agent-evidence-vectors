@@ -41,8 +41,7 @@ func apsReceiptOK(receipt any, receiptType string, trust any, issuer string, atI
 		!rcEqStr(r.get("issuer"), issuer) {
 		return false
 	}
-	sigs, isList := rcList(r.get("signatures"))
-	if !isList || len(sigs) == 0 {
+	if !apsEnvelopeOK(r) || !apsEntriesOK(r.get("signatures"), issuer) || !apsStageOK(r) {
 		return false
 	}
 	body := rcWithout(r, "receipt_id", "signatures")
@@ -50,23 +49,19 @@ func apsReceiptOK(receipt any, receiptType string, trust any, issuer string, atI
 		return false
 	}
 	unsigned := rcWithout(r, "signatures")
-	for _, sig := range sigs {
-		if !apsSignatureOK(r, sig, unsigned, trust, atIssuance) {
+	for _, sig := range rcIter(r.get("signatures")) {
+		if !apsSignatureOK(r, sig.(*rcObj), unsigned, trust, atIssuance) {
 			return false
 		}
 	}
 	return true
 }
 
-func apsSignatureOK(receipt *rcObj, sig any, unsigned *rcObj, trust any, atIssuance bool) bool {
-	so, ok := sig.(*rcObj)
-	if !ok || !rcEqStr(so.get("alg"), "Ed25519") || !rcIsStr(so.get("value")) {
-		return false
-	}
-	pub, found := apsKey(trust, rcStr(so.get("signer")), rcStr(so.get("key_id")), rcStr(receipt.get("issued_at")), atIssuance)
-	descriptor := rcWithout(so, "value")
-	message := append([]byte("APS-RECEIPT-SIG-V1\x00"), rcJCS(rcMake("receipt", unsigned, "signer", descriptor))...)
-	value, hexOK := rcFromHex(so.m["value"].(string))
+// apsSignatureOK verifies one entry whose shape apsEntriesOK has already read.
+func apsSignatureOK(receipt, sig, unsigned *rcObj, trust any, atIssuance bool) bool {
+	pub, found := apsKey(trust, rcStr(sig.get("signer")), rcStr(sig.get("key_id")), rcStr(receipt.get("issued_at")), atIssuance)
+	message := append([]byte("APS-RECEIPT-SIG-V1\x00"), rcJCS(rcMake("receipt", unsigned, "signer", rcWithout(sig, "value")))...)
+	value, hexOK := rcFromHex(rcStr(sig.get("value")))
 	return hexOK && found && rcEdVerify(pub, message, value)
 }
 
@@ -105,11 +100,11 @@ func (j *rcJudge) apsTrust(trust any) {
 func (j *rcJudge) apsReceipts(trust, intent, approval, decision any) {
 	io, isObj := intent.(*rcObj)
 	j.needR(isObj && rcEqStr(io.get("issuer"), rcWorker) && rcEqStr(io.get("subject_agent"), rcWorker), "INTENT_IDENTITY")
-	j.needR(apsReceiptOK(intent, "aps:action-intent:v1", trust, rcWorker, true), "INTENT_NOT_VALID")
+	j.needR(apsReceiptOK(intent, apsIntent, trust, rcWorker, true), "INTENT_NOT_VALID")
 	j.needR(rcClosed(decision, []string{"authority_state", "policy_input", "decision_context", "decision_output"}), "DECISION_COMPONENTS")
 	ao, isObj := approval.(*rcObj)
 	j.needR(isObj && rcEqStr(ao.get("issuer"), rcBoundary), "APPROVAL_ISSUER")
-	j.needR(apsReceiptOK(approval, "aps:policy-decision:v1", trust, rcBoundary, false), "APPROVAL_NOT_VALID")
+	j.needR(apsReceiptOK(approval, apsDecision, trust, rcBoundary, false), "APPROVAL_NOT_VALID")
 }
 
 func (j *rcJudge) apsBinding(intent, approval, decision any) {

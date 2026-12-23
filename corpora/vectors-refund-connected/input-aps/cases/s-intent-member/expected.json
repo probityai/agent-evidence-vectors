@@ -1,0 +1,21 @@
+{
+  "base": "source/j01-connected-20261028-r2/cases/j01",
+  "check": "2b",
+  "consumed_at": "2026-10-28T21:45:47.000Z",
+  "edit": "inputs/aps-intent.json carries a member note, which the receipt envelope does not have; intent, approval and PIC attestation re-signed with keys from the seeds sha256(label + role), the decision evidence, the trust files and the runner result carrying the values that follow",
+  "expected": {
+    "input_aps": "REFUSED:INTENT_NOT_VALID"
+  },
+  "id": "s-intent-member",
+  "keys": {
+    "label": "agent-evidence-vectors/refund-connected/input-aps/stage/",
+    "roles": [
+      "worker",
+      "boundary",
+      "merchant"
+    ]
+  },
+  "packaged_reader": {
+    "input_aps": "REFUSED:INTENT_NOT_VALID"
+  }
+}

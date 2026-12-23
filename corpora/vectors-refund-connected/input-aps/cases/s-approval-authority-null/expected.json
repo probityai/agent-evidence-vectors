@@ -1,0 +1,21 @@
+{
+  "base": "source/j01-connected-20261028-r2/cases/j01",
+  "check": "3c",
+  "consumed_at": "2026-10-28T21:45:47.000Z",
+  "edit": "inputs/aps-approval.json result.effective_authority_ref set to null beside the verdict permit, which the aps:policy-decision:v1 stage rule of APS SDK 8.0.1 refuses; intent, approval and PIC attestation re-signed with keys from the seeds sha256(label + role), the decision evidence, the trust files and the runner result carrying the values that follow",
+  "expected": {
+    "input_aps": "REFUSED:APPROVAL_NOT_VALID"
+  },
+  "id": "s-approval-authority-null",
+  "keys": {
+    "label": "agent-evidence-vectors/refund-connected/input-aps/stage/",
+    "roles": [
+      "worker",
+      "boundary",
+      "merchant"
+    ]
+  },
+  "packaged_reader": {
+    "input_aps": "REFUSED:APPROVAL_NOT_VALID"
+  }
+}
