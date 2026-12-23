@@ -496,7 +496,7 @@ jobs:
           legs=$(python3 -c 'import json, os; print(*(":".join((l["wheel"], l["python"], l["arch"])) for l in json.loads(os.environ["MACOS_LEGS"])))')
           echo "MACOS_LEG_LIST=$legs" >> "$GITHUB_ENV"
           for leg in $legs; do
-            IFS=: read -r wheel python arch <<< "$leg"
+            IFS=: read -r wheel _ arch <<< "$leg"
             files=(built/"$wheel"/*)
             wheels=(built/"$wheel"/jcs_admit-"$version"-cp310-abi3-*_"$arch".whl)
             test "${#files[@]}" -eq 1 && test -f "${wheels[0]}"
@@ -518,7 +518,7 @@ jobs:
       - name: install each leg's built wheel only, with nothing from the source tree
         run: |
           for leg in $MACOS_LEG_LIST; do
-            IFS=: read -r wheel python arch <<< "$leg"
+            IFS=: read -r wheel _ _ <<< "$leg"
             py="$RUNNER_TEMP/venv-$wheel/bin/python"
             uv pip install --python "$py" --no-index --only-binary :all: --find-links "built/$wheel" "jcs-admit==$JCS_PY_VERSION"
             uv pip install --python "$py" pytest==9.1.1
@@ -527,7 +527,7 @@ jobs:
         run: |
           failed=""
           for leg in $MACOS_LEG_LIST; do
-            IFS=: read -r wheel python arch <<< "$leg"
+            IFS=: read -r wheel _ arch <<< "$leg"
             py="$RUNNER_TEMP/venv-$wheel/bin/python"
             echo "::group::$wheel ($arch)"
             arch -"$arch" "$py" -c "import jcs_admit, pathlib, platform; p = pathlib.Path(jcs_admit.__file__).resolve(); assert 'site-packages' in p.parts, p; assert platform.machine() == '$arch', platform.machine(); print(p)" || failed="$failed $wheel"
