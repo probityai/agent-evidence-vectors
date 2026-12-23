@@ -753,29 +753,41 @@ func arVerifyRetained(raw []byte, predicateType, observerKey, text string, heads
 		return arReport{verdict: "malformed", code: "retained-unreadable"}, unreadable
 	}
 	report := arVerify(envelope, predicateType, observerKey, text, disabled)
-	var parsed struct {
-		Payload string `json:"payload"`
+	issuedAt, rootDigest, readable := arDatingInputs(bundle["envelope"])
+	if !readable {
+		return report, arDating{Entry: arUnreadableRecordEntry[text], Codes: []string{"entry-record-unreadable"},
+			DelegationRoot: arNotEstablished}
 	}
-	if strictUnmarshal(envelope, &parsed) != nil {
-		return report, arDating{Entry: "malformed", Codes: []string{"entry-record-unreadable"}, DelegationRoot: arNotEstablished}
+	return report, arDate(bundle["envelope"], bundle["retention"], issuedAt, rootDigest, heads, disabled)
+}
+
+// arDatingInputs is what the dating check reads from the record: issuedAt, and
+// delegation.rootDigest where it carries one. The last result is false when the
+// record cannot be read: the envelope has another payloadType, its payload does
+// not parse under the JSON profile, or its predicate carries no issuedAt that is
+// an RFC 3339 date-time. A record malformed for any other reason still gives both.
+func arDatingInputs(raw any) (issuedAt, rootDigest string, readable bool) {
+	envelope, _ := raw.(map[string]any)
+	encoded, isText := envelope["payload"].(string)
+	if !isText || envelope["payloadType"] != arPayloadType {
+		return "", "", false
 	}
-	payload, err := decodeCanonical(base64.StdEncoding, parsed.Payload)
+	payload, err := decodeCanonical(base64.StdEncoding, encoded)
 	if err != nil {
-		return report, arDating{Entry: "malformed", Codes: []string{"entry-record-unreadable"}, DelegationRoot: arNotEstablished}
+		return "", "", false
 	}
-	var statement struct {
-		Predicate struct {
-			IssuedAt   string `json:"issuedAt"`
-			Delegation struct {
-				RootDigest string `json:"rootDigest"`
-			} `json:"delegation"`
-		} `json:"predicate"`
+	_, statement, err := arParse(payload)
+	if err != nil {
+		return "", "", false
 	}
-	if strictUnmarshal(payload, &statement) != nil {
-		return report, arDating{Entry: "malformed", Codes: []string{"entry-record-unreadable"}, DelegationRoot: arNotEstablished}
+	pred, _ := statement["predicate"].(map[string]any)
+	issuedAt, _ = pred["issuedAt"].(string)
+	if _, err := arInstant(issuedAt); err != nil {
+		return "", "", false
 	}
-	return report, arDate(bundle["envelope"], bundle["retention"], statement.Predicate.IssuedAt,
-		statement.Predicate.Delegation.RootDigest, heads, disabled)
+	delegation, _ := pred["delegation"].(map[string]any)
+	rootDigest, _ = delegation["rootDigest"].(string)
+	return issuedAt, rootDigest, true
 }
 
 // arDatingRuleNames lists every dating rule a sweep may disable.

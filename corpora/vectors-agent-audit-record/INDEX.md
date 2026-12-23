@@ -8,7 +8,7 @@ Corpus digest: `95ad8fdb341a2a7197772438067fbbd8dea6e34480872457a7119eff417f0ca9
 
 2 member(s) are indeterminate.
 
-242 members test rules a published revision states and 30 test rules only text proposed for `draft-gilda-audit-agent-audit-record-05` states. A verifier written from the published text is scored on the published members alone.
+241 members test rules a published revision states and 31 test rules only text proposed for `draft-gilda-audit-agent-audit-record-05` states. A verifier written from the published text is scored on the published members alone.
 
 This corpus is 272 vectors, of which 125 a conformant verifier must not fail closed on and 145 it must reject. Releases up to and including v0.25.0 tested `draft-gilda-wimse-agent-audit-record-02`; its records carry no `evaluation.inputs`, and each is malformed under this draft (`EV13`).
 
@@ -276,7 +276,7 @@ This corpus is 272 vectors, of which 125 a conformant verifier must not fail clo
 | `X12` | Section 4.7 of -03 | R1 | valid, dated 2026-09-19T11:05:00Z; entry malformed (entry-envelope-digest-mismatch) | [`ve9350800b1486fbb`](retained/ve9350800b1486fbb.json) | envelopeDigest another envelope's |
 | `X13` | Section 4.7 of -03 | R1 | valid, dated 2026-09-19T11:05:00Z; entry malformed (entry-delegation-root-unexpected) | [`v7cb7da46ce7042b9`](retained/v7cb7da46ce7042b9.json) | a delegation-root element beside a record carrying no delegation.rootDigest |
 | `X14` | Section 4.7 of -03 | R13 | valid, dated 2026-09-19T11:05:00Z; entry malformed (entry-delegation-root-unreadable) | [`v002bf5f0e3ed65a6`](retained/v002bf5f0e3ed65a6.json) | the delegation-root element's value not base64 |
-| `X15` | Section 4.6 of -03 | R1 | malformed, not dated; entry malformed (entry-record-unreadable) | [`v45d4d20fab787f9b`](retained/v45d4d20fab787f9b.json) | the retained record's payload not JSON: the record malformed and the dating unreadable |
+| `X15` | Section 4.7.1 of proposed -05 | R1 | malformed, not dated; entry not-evaluated (entry-record-unreadable) | [`v45d4d20fab787f9b`](retained/v45d4d20fab787f9b.json) | the retained record's payload not JSON: the record malformed and, with no issuedAt to read, the dating check not evaluated |
 | `X16` | Section 4.7 of -03 | R1 | malformed, not dated; entry malformed (retained-unreadable) | [`v52d0e34839045b02`](retained/v52d0e34839045b02.json) | a retained member with no retention entry |
 | `X17` | Section 4.9 of -04 | SQ4 | malformed, the set malformed (set-unreadable) | [`v932e921118b63a4b`](sets/v932e921118b63a4b.json) | a set member whose records member is named otherwise |
 | `X18` | Section 4.9 of -04 | A1 | malformed, the set malformed (set-record-malformed) | [`v425531073d0c4bd6`](sets/v425531073d0c4bd6.json) | a set whose two records are each malformed under IS1 and IS2 |
