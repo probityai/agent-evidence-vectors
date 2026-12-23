@@ -21,9 +21,11 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
+sys.path.insert(0, str(ROOT.parent))
 
 import run_vectors as rail  # noqa: E402
 from agent_evidence_vectors import claimevidence as reader  # noqa: E402
+from comparison_declarations import declared  # noqa: E402
 
 SUITE = reader.SUITE
 SOURCE = {
@@ -296,13 +298,13 @@ def generate(root: Path = ROOT) -> Record:
             "path": f"cases/{name}", "retained": reader.retained(record),
         })
     words = [entry["expected"]["decision"] for entry in entries]
-    manifest = {
+    manifest = declared({
         "contractId": reader.CONTRACT_ID, "corpusDigest": _sha(_json(entries)),
         "counts": {word: words.count(word) for word in sorted(set(words))},
         "provenance": SOURCE, "suite": SUITE, "synthetic": True,
         "verifierContract": "verifier record.json --json; exit 0 verified, 1 refused, 2 incomplete",
         "vectors": entries,
-    }
+    })
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     return manifest
 

@@ -1,4 +1,15 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason",
+      "claims"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/claim-evidence",
   "corpusDigest": "4f88ff2f3077816373115130101457c9d85ee7c87f5e71162765e9e440c19ca3",
   "counts": {
