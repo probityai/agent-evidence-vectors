@@ -12,10 +12,10 @@ For: x402 facilitators, resource servers and verifiers that report payment evide
 
 ```bash
 pip install agent-evidence-vectors
-python corpora/vectors-x402-payment-binding/check_vectors.py
+python -m agent_evidence_vectors.x402binding
 ```
 
-It prints `answered N of N cases`. Add `--verifier "/path/to/verifier"` to judge them with your own.
+It prints `answered N of N cases`. Add `--verifier "/path/to/verifier"` to judge them with your own: `python -m agent_evidence_vectors.x402binding --verifier "/path/to/verifier"`. From a checkout of this repository, `python corpora/vectors-x402-payment-binding/check_vectors.py` runs the same checker.
 
 ## Verifier contract
 
@@ -45,7 +45,8 @@ Network identifiers stay in the record as the origin served them. They are compa
 ## Decisions the discussion left open
 
 - **Exactly one payment fits an option-only record.** The revised wording says unresolved where more than one fits. A chain read covers some transactions, not every payment the option could match, so one fit is still unresolved (`bound_by_accepted_option_only`).
-- **Pairing a Transfer with its authorization.** EIP-3009 puts `AuthorizationUsed` before the Transfer only in its reference implementation, so no verifier pairs them by position. In a transaction with more than one Transfer of the asset, the log index is what names the transfer.
+- **Pairing a Transfer with its authorization.** EIP-3009 puts `AuthorizationUsed` before the Transfer only in its reference implementation, so no verifier pairs them by position. Only logs emitted by the bound asset contract count, for `AuthorizationUsed`, `AuthorizationCanceled` and `Transfer` alike: a second token's Transfer in the settling transaction is ignored. In a transaction with more than one Transfer of the asset, the log index is what names the transfer, and it must name a Transfer of the bound asset on the authorization's terms.
+- **A read that lags the block the record names.** A record may name the block that carries its settlement (`binding.settlement.block_number`, a JSON integer from 0 to 2^63 - 1). A read whose head has not reached that block, or whose head number is missing or not such an integer, cannot say the settlement is absent: `chain_read_behind_settlement`, indeterminate. It stands after the rules that read a fact (a cancellation, or expiry unused at a finalized head, which no later block can undo) and before the not-found rules. At or past the block, the not-found rules decide. The field is optional, so a record that names no block is judged as before.
 - **Not found is two answers.** `transferWithAuthorization` requires block time before `validBefore`. Unused before `validBefore` is pending (`authorization_not_yet_used`). Unused at a finalized head past `validBefore` can never settle (`authorization_expired_unused`, contradicted). The clock is the head's time, never the verifier's, and a head that is not final keeps the answer pending.
 - **A read that failed is not a read that found nothing.** Both are indeterminate and both carry their own reason. No read at all is `not_evaluated`, so an offline run does not count against a record.
 - **A broadcast hash is not a settlement.** x402 v2 lets a facilitator return `settlement_pending` with the hash it broadcast; the read decides.
@@ -63,6 +64,8 @@ Network identifiers stay in the record as the origin served them. They are compa
 | c-confirmed-single-transfer and c-confirmed-network-served-as-base | verified | verified |
 | network-identifier-unknown | indeterminate, `binding_network_unknown` | indeterminate, `authorization_not_identified` |
 | c-chain-read-failed | verified | indeterminate, `chain_read_failed` |
+| c-read-behind-claimed-block and c-read-at-claimed-block-not-found (the lagging-read pair) | verified | indeterminate, `chain_read_behind_settlement` and `authorization_not_yet_used` |
+| c-second-token-transfer-in-settling-transaction | verified | verified |
 
 ## The checker is held to its rules
 
