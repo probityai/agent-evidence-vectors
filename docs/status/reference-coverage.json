@@ -1,7 +1,7 @@
 {
   "verifier": "https://probityai.github.io/probity/verifiers/agent-evidence-verify",
   "checked": 734,
-  "total": 5014,
+  "total": 5017,
   "corpora": [
     {
       "id": "vectors",
@@ -48,7 +48,7 @@
     {
       "id": "vectors-agent-audit-record",
       "checked": 0,
-      "total": 266,
+      "total": 267,
       "disagreements": 0
     },
     {
@@ -84,7 +84,7 @@
     {
       "id": "vectors-agent-registration-classification",
       "checked": 0,
-      "total": 24,
+      "total": 26,
       "disagreements": 0
     },
     {
