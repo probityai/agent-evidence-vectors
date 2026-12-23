@@ -3985,6 +3985,7 @@
         "corpusreaders/mcpowasp.go",
         "corpusreaders/mcprecord.go",
         "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/modelpreservation.go",
         "corpusreaders/monitorcoverage.go",
         "corpusreaders/oasfrecord.go",
         "corpusreaders/observedeffect.go",
@@ -4048,7 +4049,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "435d06de2b7e940c722090b045fa6f73c6f92342e7b059262bcc01e6db6db596"
+      "sha256": "4e4d856d03225a081f700c7ddfbca8112938eb40ed58d7bd9e473ebb30f387c9"
     },
     "runtime": {
       "name": "go",
@@ -4153,6 +4154,7 @@
       "corpusreaders/mcpowasp.go",
       "corpusreaders/mcprecord.go",
       "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/modelpreservation.go",
       "corpusreaders/monitorcoverage.go",
       "corpusreaders/oasfrecord.go",
       "corpusreaders/observedeffect.go",

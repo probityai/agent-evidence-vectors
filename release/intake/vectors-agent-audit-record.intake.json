@@ -69,7 +69,7 @@
       },
       "path": "corpora/vectors-agent-audit-record/INDEX.md",
       "serialization": "bytes",
-      "sha256": "1f8098dd6b9654dc99595b072964085b170e3e7f7b237b5f1245d0539dafcf80"
+      "sha256": "b2ff14bbee984ef83015fa847fc0744fd1e3395e14a5039dc7d26a860ef0f171"
     },
     {
       "consumed": "no-observed-effect",
@@ -92,7 +92,7 @@
       },
       "path": "corpora/vectors-agent-audit-record/README.md",
       "serialization": "bytes",
-      "sha256": "3edaaaa3da02b02b5136cb125188076113104a87c71d57ba263c2618e147907e"
+      "sha256": "0a8b1a984f634cbd228a9e79cbd19e5524998b47c144cfd2225526a00a6658b5"
     },
     {
       "consumed": "no-observed-effect",
@@ -207,7 +207,7 @@
       },
       "path": "corpora/vectors-agent-audit-record/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "56c2458ccfe2ee97628dfc2668813f0e32244ee4b62eed8eea3f108c9b13e78d"
+      "sha256": "46ae18e12d9a9f36d179296e5381610394b794f06db590b2d78435fff40056d7"
     },
     {
       "consumed": "no-observed-effect",
@@ -514,6 +514,7 @@
         "corpusreaders/mcpowasp.go",
         "corpusreaders/mcprecord.go",
         "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/modelpreservation.go",
         "corpusreaders/monitorcoverage.go",
         "corpusreaders/oasfrecord.go",
         "corpusreaders/observedeffect.go",
@@ -577,7 +578,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "435d06de2b7e940c722090b045fa6f73c6f92342e7b059262bcc01e6db6db596"
+      "sha256": "4e4d856d03225a081f700c7ddfbca8112938eb40ed58d7bd9e473ebb30f387c9"
     },
     "runtime": {
       "name": "go",
@@ -682,6 +683,7 @@
       "corpusreaders/mcpowasp.go",
       "corpusreaders/mcprecord.go",
       "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/modelpreservation.go",
       "corpusreaders/monitorcoverage.go",
       "corpusreaders/oasfrecord.go",
       "corpusreaders/observedeffect.go",
@@ -2925,7 +2927,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "a37b7a24cb6a9bb0cb3702794b6d8aaac4909e621fc304e8bfb3536943eb5152"
+    "sha256": "7d45676f3418a6e5d6e3ebb0cda60783a414010dc3b9a94d7e640e42c8038c2d"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -3209,7 +3211,7 @@
       "v68ae7d1ecfcc57df"
     ],
     "path": "corpora/vectors-agent-audit-record/MANIFEST.json",
-    "sha256": "1e78eada45521702e055b53b932ef5052caa182dd572b817b4fd239852095f12"
+    "sha256": "a45e449566b3d7d27fa1084ac714d26765e67fd67c16dc6282daac4a27309709"
   },
   "members": [
     {
@@ -6824,7 +6826,7 @@
         "member:v45d4d20fab787f9b",
         "check:v45d4d20fab787f9b"
       ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"not-parseable\"],\"dating\":{\"codes\":[\"entry-record-unreadable\"],\"delegationRoot\":{\"result\":\"not-established\"},\"entry\":\"malformed\"},\"verdict\":\"malformed\"}}"
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"codes\":[\"not-parseable\"],\"dating\":{\"codes\":[\"entry-record-unreadable\"],\"delegationRoot\":{\"result\":\"not-established\"},\"entry\":\"not-evaluated\"},\"verdict\":\"malformed\"}}"
     },
     {
       "check": "v52d0e34839045b02",
