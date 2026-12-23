@@ -1032,17 +1032,18 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
 
 
 def _tree_head_check(manifest: dict[str, Any]) -> list[str]:
-    """One log has one root for each tree size (RFC 9162 Section 2.1), so a verifier
-    may hold its heads by log and size. Two roots under one such key would leave it
-    holding one of them, and the members in the other tree would date nothing."""
-    roots: dict[tuple[str, int], set[str]] = {}
+    """Each test log publishes one head. The trees share no entry, so none extends
+    another, and one log cannot hold two of them (RFC 9162 Section 2.1). A verifier
+    that holds one head for each log and size would keep one of two roots at one size,
+    and the members in the other tree would date nothing."""
+    sizes: dict[str, list[int]] = {}
     for head in manifest["anchorTrust"]["treeHeads"]:
-        roots.setdefault((head["logId"], head["treeSize"]), set()).add(head["rootHash"])
-    if not roots:
+        sizes.setdefault(head["logId"], []).append(head["treeSize"])
+    if not sizes:
         return ["the manifest pins no tree head, so no transparency-log anchor is tested"]
     return [
-        f"anchorTrust.treeHeads pins {len(held)} roots for log {log} at treeSize {size}"
-        for (log, size), held in sorted(roots.items())
+        f"anchorTrust.treeHeads pins {len(held)} heads for log {log}, at tree sizes {sorted(held)}"
+        for log, held in sorted(sizes.items())
         if len(held) > 1
     ]
 

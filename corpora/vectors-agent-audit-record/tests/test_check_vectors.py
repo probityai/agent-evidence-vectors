@@ -129,15 +129,15 @@ def test_the_digest_keyed_stale_reading_runs_to_its_members() -> None:
         assert corpus._failing(manifest) == want
 
 
-def test_two_roots_for_one_log_and_size_are_refused() -> None:
+def test_two_tree_heads_of_one_log_are_refused() -> None:
     head = {"logId": "aa", "treeSize": 3, "rootHash": "01", "timestamp": "2026-09-19T11:05:00Z"}
-    same_size = {"anchorTrust": {"treeHeads": [head, {**head, "rootHash": "02"}]}}
-    assert corpus._tree_head_check(same_size) == [
-        "anchorTrust.treeHeads pins 2 roots for log aa at treeSize 3"
-    ]
-    for other in ({"logId": "bb"}, {"treeSize": 4}, {"rootHash": "01"}):
-        moved = {"anchorTrust": {"treeHeads": [head, {**head, "rootHash": "02", **other}]}}
-        assert corpus._tree_head_check(moved) == []
+    for size in (3, 4):
+        two = {"anchorTrust": {"treeHeads": [head, {**head, "rootHash": "02", "treeSize": size}]}}
+        assert corpus._tree_head_check(two) == [
+            f"anchorTrust.treeHeads pins 2 heads for log aa, at tree sizes [3, {size}]"
+        ]
+    own_log = {"anchorTrust": {"treeHeads": [head, {**head, "rootHash": "02", "logId": "bb"}]}}
+    assert corpus._tree_head_check(own_log) == []
     assert corpus._tree_head_check({"anchorTrust": {"treeHeads": []}})
     assert corpus._tree_head_check(corpus._manifest()) == []
 

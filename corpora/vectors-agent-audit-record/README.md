@@ -637,7 +637,10 @@ the anchor's time. Each anchor is in a test log of its own, with one head, so a
 verifier may hold the heads by log identifier and size: a log has one root for
 each size. Through v0.41.0 every anchor named one log, and `treeHeads` pinned
 several roots for it at sizes 3 and 4. Only the log identifier inside each proof
-changed: the roots, the times and every expected result are the same. `envelopeDigest` is the SHA-256 of the RFC 8785 bytes of the
+changed: the roots, the times and every expected result are the same. A file
+identifier is a digest of the file, so it moved for `T3`, for `X14` and for each
+`R` member whose log identifier changed; match members across releases by
+`draftId`. `envelopeDigest` is the SHA-256 of the RFC 8785 bytes of the
 envelope object as the file carries it.
 
 `R10` to `R12` and `R16` carry `opentimestamps` anchors. The proof is a
