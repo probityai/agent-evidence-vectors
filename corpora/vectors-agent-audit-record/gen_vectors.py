@@ -5299,7 +5299,8 @@ def _set_all_malformed() -> Built:
 
 
 # The section of draft-gilda-audit-agent-audit-record-04 whose text makes each
-# member malformed.
+# member malformed. X15 is the exception: its record is malformed by Section 4.6,
+# and it names the section whose proposed sentence its dating result tests.
 REJECT_SECTIONS: dict[str, str] = {
     "X1": "4.1.1",
     "X17": "4.9",
@@ -5317,7 +5318,7 @@ REJECT_SECTIONS: dict[str, str] = {
     "X12": "4.7",
     "X13": "4.7",
     "X14": "4.7",
-    "X15": "4.6",
+    "X15": "4.7.1",
     "X16": "4.7",
 }
 
@@ -5482,12 +5483,13 @@ def define_reject_paths() -> None:
         "X15",
         "x15-retained-record-unparseable",
         "R1",
-        "the retained record's payload not JSON: the record malformed and the dating unreadable",
+        "the retained record's payload not JSON: the record malformed and, with no issuedAt to "
+        "read, the dating check not evaluated",
         _unparseable_retained,
         "malformed",
         ["not-parseable"],
         section=REJECT_SECTIONS.get("X15"),
-        dating=dating(dated_at=None, entry_="malformed", code="entry-record-unreadable"),
+        dating=dating(dated_at=None, entry_="not-evaluated", code="entry-record-unreadable"),
     )
     member(
         "X16",
@@ -6044,7 +6046,7 @@ SECTION_REVISION: dict[str, str] = {
     **{d: "01" for d in ("R22", "R23", "R24")},
     "PS1b": "03",
     **{d: "03" for d in ("X2", "X3", "X8", "X9", "X10", "X11", "X12", "X13", "X14")},
-    **{d: "03" for d in ("X15", "X16")},
+    "X16": "03",
     "PS6": "04",
     "CS57": "04",
     "C4": "00",
@@ -6080,6 +6082,16 @@ PROPOSED: dict[str, str] = {
     },
 }
 
+#: Rows a published Appendix B prints whose result proposed text changes, each with
+#: that text. Only a row whose published result no published section states belongs
+#: here: revision 04 prints X15's entry malformed, and none of its sections gives a rule
+#: that makes it so. A row whose published result a section states keeps it, and the
+#: proposed one is tested on bytes of its own (FR2 and FR28). The record verdict is
+#: still held to the printed one (published_verdict_findings).
+RESTATED: dict[str, str] = {
+    "X15": f"{PROPOSALS}/audit-record-05-unreadable-record.md",
+}
+
 
 def _first_printed(texts: dict[str, list[str]]) -> dict[str, str]:
     """The first published revision whose Appendix B prints each row."""
@@ -6095,6 +6107,14 @@ def _text_field(entry: Member, printed: str | None, texts: dict[str, list[str]])
     draft_id = entry["draftId"]
     section_rev = SECTION_REVISION.get(draft_id)
     proposal = PROPOSED.get(draft_id)
+    if draft_id in RESTATED:
+        if printed is None or section_rev is not None or proposal is not None:
+            raise SystemExit(
+                f"{draft_id}: a restated member is a row a published Appendix B prints, with "
+                f"no section entry and no other proposal (printed {printed}, section revision "
+                f"{section_rev}, proposal {proposal})"
+            )
+        printed, proposal = None, RESTATED[draft_id]
     if printed is not None and section_rev is not None:
         # A section member that a later Appendix B also prints keeps the
         # revision whose section first stated its rule. An entry that names
@@ -6168,8 +6188,9 @@ def published_verdict_findings(entries: list[Member], lines: list[str]) -> list[
     prints for it. Its Appendix B row's verdict column names the record verdict
     (and, for a set, the set's); a member with no row that the text names as open
     ("which has two conforming verdicts") is indeterminate, and an indeterminate
-    member is one the text leaves open. A member carrying ``proposed`` is held to
-    its proposed text by the reader, never here: no published text prints it.
+    member is one the text leaves open. A member of ``PROPOSED`` is held to its
+    proposed text by the reader, never here: no published text prints it. A member
+    of ``RESTATED`` is printed, and its record verdict is held here too.
 
     This holds the corpus to the bytes of the published text, not to a reader, so
     a change that moves the reader and the manifest together (as a proposed rule
@@ -6218,7 +6239,7 @@ def text_fields(entries: list[Member]) -> dict[str, dict[str, Any]]:
         )
     first_printed = _first_printed(texts)
     known = {entry["draftId"] for entry in entries}
-    for table in (SECTION_REVISION, PROPOSED):
+    for table in (SECTION_REVISION, PROPOSED, RESTATED):
         stray = sorted(set(table) - known)
         if stray:
             raise SystemExit(f"text table names members the corpus does not carry: {stray}")

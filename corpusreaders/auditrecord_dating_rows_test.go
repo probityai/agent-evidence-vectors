@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -136,6 +137,80 @@ func TestAuditRecordBlockHeightRules(t *testing.T) {
 		if got := dated("R30", heads); got != heads[lower].timestamp {
 			t.Errorf("R30: dated %q, want the lower block's %q", got, heads[lower].timestamp)
 		}
+	}
+}
+
+// TestAuditRecordUnreadableRecordIsNotDated holds X15, and payloads that break each
+// clause of what cannot be read, to the text proposed for revision 05: the dating check is not
+// evaluated. Under revision 04, whose Appendix B prints X15's entry malformed, the
+// same entries are malformed. A record that can be read is dated under both.
+// scripts/audit-record-dating-rows-test.py holds the Python reader to the same.
+func TestAuditRecordUnreadableRecordIsNotDated(t *testing.T) {
+	manifest, heads, bodies, expected := arRetainedMembers(t)
+	if want := (arDating{Entry: "not-evaluated", Codes: []string{"entry-record-unreadable"},
+		DelegationRoot: arNotEstablished}); !want.equal(expected["X15"]) {
+		t.Errorf("X15 declares %+v, want %+v", expected["X15"], want)
+	}
+	judge := func(change func(envelope map[string]any), text string) (string, string) {
+		bundle := arBundle(t, bodies["X15"])
+		envelope := bundle["envelope"].(map[string]any)
+		change(envelope)
+		digest, err := arDigest(envelope)
+		if err != nil {
+			t.Fatal(err)
+		}
+		bundle["retention"].(map[string]any)["envelopeDigest"] = digest
+		raw, err := json.Marshal(bundle)
+		if err != nil {
+			t.Fatal(err)
+		}
+		report, dated := arVerifyRetained(raw, manifest.PredicateType, manifest.Keys.Observer.PublicKey, text, heads, "")
+		return report.verdict, dated.Entry
+	}
+	carrying := func(payload string) func(map[string]any) {
+		return func(envelope map[string]any) {
+			envelope["payload"] = base64.StdEncoding.EncodeToString([]byte(payload))
+		}
+	}
+	changes := map[string]func(map[string]any){
+		"another payloadType": func(envelope map[string]any) {
+			carrying(`{"predicate":{"issuedAt":"2026-09-19T11:04:11Z"}}`)(envelope)
+			envelope["payloadType"] = "application/json"
+		},
+		"payload not base64": func(envelope map[string]any) { envelope["payload"] = "***" },
+	}
+	for _, payload := range []string{
+		"{not json", "[]", "{}", `{"predicate":"text"}`, `{"predicate":{}}`,
+		`{"predicate":{"issuedAt":7}}`, `{"predicate":{"issuedAt":"2026-09-19"}}`,
+		`{"predicate":{"issuedAt":"2026-09-19T11:04:11"}}`,
+		`{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","n":0.5}}`,
+		`{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","n":9007199254740992}}`,
+		`{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","n":"\ud800"}}`,
+		"{\"predicate\":{\"issuedAt\":\"2026-09-19T11:04:11Z\",\"n\":\"\xff\"}}",
+		`{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","n":` + strings.Repeat("[", 130) + strings.Repeat("]", 130) + `}}`,
+		`{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","issuedAt":"2026-09-19T11:04:11Z"}}`,
+	} {
+		changes[payload] = carrying(payload)
+	}
+	for name, change := range changes {
+		for text, want := range arUnreadableRecordEntry {
+			if verdict, entry := judge(change, text); verdict != "malformed" || entry != want {
+				t.Errorf("%s under %s: got %s and entry %s, want malformed and %s", name, text, verdict, entry, want)
+			}
+		}
+	}
+	for _, payload := range []string{
+		`{"predicate":{"issuedAt":"2026-09-19T11:04:11Z"}}`,
+		`{"predicate":{"issuedAt":"2026-09-19T11:04:11Z","delegation":"text"}}`,
+	} {
+		for text := range arUnreadableRecordEntry {
+			if verdict, entry := judge(carrying(payload), text); verdict != "malformed" || entry != "well-formed" {
+				t.Errorf("%s under %s: got %s and entry %s, want a malformed record and a well-formed entry", payload, text, verdict, entry)
+			}
+		}
+	}
+	if arUnreadableRecordEntry[arTextPublished] != "malformed" || arUnreadableRecordEntry[arTextProposed05] != "not-evaluated" {
+		t.Errorf("the reading of each text moved: %v", arUnreadableRecordEntry)
 	}
 }
 
