@@ -157,6 +157,9 @@ class Wiring(unittest.TestCase):
         prefix = "- /docs/guides/offline-verify"
         listed = [ln for ln in text.splitlines() if ln.strip().startswith(prefix)]
         self.assertEqual(listed, [])
+        # One place says why the folder is not listed, so no second comment can send a
+        # reader back to moving the pin by hand.
+        self.assertEqual(text.count("docs/guides/offline-verify"), 1)
 
     def test_a_pull_request_that_moves_a_bound_file_records_the_transcripts(self) -> None:
         """The recorder is new, so a manual start alone could not run it before it lands."""
