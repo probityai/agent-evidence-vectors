@@ -691,6 +691,15 @@ CLAIM_CASES: list[Case] = [
 
 CENSUS_CASES: list[Case] = [
     (
+        "a count that follows a list of pull requests is still read",
+        lambda root: append(
+            root,
+            "BUILD-NOTES.md",
+            f"\nAfter pull requests 3 and 4, {REGISTERED_COUNT} vectors pass.\n",
+        ),
+        ("nothing accounts for it",),
+    ),
+    (
         "a new paragraph states today's corpus size",
         lambda root: append(
             root,
@@ -2511,6 +2520,30 @@ ACCEPT_CASES: list[Case] = [
             "BUILD-NOTES.md",
             f"\nUpstream pull request {REGISTERED_COUNT} reworded the sentence.\n",
         ),
+        ("are accounted for",),
+    ),
+    (
+        "every number in a list of pull requests is an identifier, not a count",
+        lambda root: append(
+            root,
+            "BUILD-NOTES.md",
+            f"\nThe heads of pull requests 3 (`f2304bf`) and {REGISTERED_COUNT}\n(`7d9b7ff`), "
+            f"then pull requests 3, 4 and {REGISTERED_COUNT}, and issue 5.\n",
+        ),
+        ("are accounted for",),
+    ),
+    (
+        "a pull request number split across two string literals is an identifier",
+        lambda root: append(
+            root,
+            "BUILD-NOTES.md",
+            f'\n"the caption before pull request "\n"{REGISTERED_COUNT}; the class follows."\n',
+        ),
+        ("are accounted for",),
+    ),
+    (
+        "a source key named after a pull request is an identifier, not a count",
+        lambda root: append(root, "BUILD-NOTES.md", f'\n"pr-{REGISTERED_COUNT}": {{\n'),
         ("are accounted for",),
     ),
     (

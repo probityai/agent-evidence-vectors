@@ -4009,9 +4009,22 @@ MASKS = tuple(
         r"\b[Ii]ssues?[-\s]?\d+",
         r"\bISSUE\d+",
         r"\bPR\d+",
-        # And `pull request 273`, the same identifier for a pull request. It
-        # surfaced when the ACS-Core corpus cited an upstream pull request whose
-        # number equals the W3C report corpus total.
+        # And a pull request, in four spellings. A LIST, `pull requests 272
+        # (`f2304bf`) and 278`, names one in every term, and it stands first because
+        # the single form below would consume its head. A later term must be followed
+        # by punctuation, `and` or the end of the text, so `after pull requests 3 and
+        # 4, 278 vectors pass` still has its 278 read. A sentence split across two
+        # string literals puts the quotes between the words and the number, and a
+        # source key `pr-278` is named after one. These three surfaced when the
+        # audit-record corpus total reached the number of an upstream pull request
+        # that the ACS-Core corpus cites.
+        r"\b[Pp]ull\s+requests\s+\d+(?:(?:\s+\([^()]{1,60}\))?(?:,\s*and|,|\s+and)\s+\d+"
+        r"(?=\s*(?:[.,;:()]|and\b|$)))+",
+        r"\b[Pp]ull\s+requests?\s*\"\s*\"\s*\d+\b",
+        r"\bpr-\d+\b",
+        # The single form, `pull request 273`. It surfaced when the ACS-Core corpus
+        # cited an upstream pull request whose number equals the W3C report corpus
+        # total.
         r"\b[Pp]ull\s+requests?\s+\d+\b",
         # And `PR 236`, the abbreviation with a space before the number. It
         # surfaced when the audit-record corpus total reached the number of the
