@@ -167,8 +167,13 @@ def test_a_record_whose_native_output_moved_is_refused(tmp_path: Path) -> None:
 
 
 def test_the_scitt_checker_attributes_a_finding_to_its_member(tmp_path: Path) -> None:
-    copy = tmp_path / "vectors-scitt-cose"
-    shutil.copytree(REPO / "corpora" / "vectors-scitt-cose", copy)
+    # The checker finds the package three directories above itself, so the copy keeps
+    # the repository layout: corpora/vectors-scitt-cose beside a copy of packaging.
+    copy = tmp_path / "corpora" / "vectors-scitt-cose"
+    shutil.copytree(REPO / "corpora" / "vectors-scitt-cose", copy,
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(REPO / "packaging", tmp_path / "packaging",
+                    ignore=shutil.ignore_patterns("__pycache__"))
     data = json.loads((copy / "MANIFEST.json").read_text())
     entry = data["vectors"][0]
     target = copy / entry["file"]
