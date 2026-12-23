@@ -48,6 +48,8 @@ func TestAuditRecordRevisionOneDatingRows(t *testing.T) {
 		{"R13", "entry-delegation-root"},
 		{"R15", "entry-delegation-root"},
 		{"R16", "anchor-validation"},
+		{"R29", "anchor-validation"},
+		{"R30", "anchor-validation"},
 	}
 	for _, c := range cases {
 		body, ok := bodies[c.row]
@@ -89,6 +91,52 @@ func TestAuditRecordRevisionOneRejectsFailForOneReason(t *testing.T) {
 	restore("R15", "R13", func(child, from map[string]any) {
 		child["validationData"] = from["validationData"]
 	})
+}
+
+// TestAuditRecordBlockHeightRules holds R29 and R30 to the two sentences of
+// Section 4.7.2 they isolate, by moving the held block headers and never the
+// member. R29's proof commits to the root of the block after the one it names: it
+// dates the record once the named block carries that root. R30's two proofs are in
+// blocks whose heights and header times are in opposite orders: with the header
+// times exchanged the record is still dated by the lower block.
+func TestAuditRecordBlockHeightRules(t *testing.T) {
+	manifest, held, bodies, expected := arRetainedMembers(t)
+	at := func(height uint64) int {
+		for i, head := range held {
+			if head.block && head.height == height {
+				return i
+			}
+		}
+		t.Fatalf("the manifest holds no block %d", height)
+		return -1
+	}
+	dated := func(row string, heads []arTreeHead) string {
+		_, got := arVerifyRetained(bodies[row], manifest.PredicateType, manifest.Keys.Observer.PublicKey, arTextPublished, heads, "")
+		if got.Entry != "well-formed" {
+			t.Errorf("%s: entry %s %v, want well-formed", row, got.Entry, got.Codes)
+		}
+		return got.DatedAt
+	}
+	named, next := at(880012), at(880013)
+	carried := append([]arTreeHead(nil), held...)
+	carried[named].root = held[next].root
+	if expected["R29"].DatedAt != "" || dated("R29", held) != "" {
+		t.Error("R29: a proof that does not reach the root at the height it names dates nothing")
+	}
+	if got := dated("R29", carried); got != held[named].timestamp {
+		t.Errorf("R29 with the named block carrying its root: dated %q, want %q", got, held[named].timestamp)
+	}
+	lower, higher := at(880018), at(880019)
+	exchanged := append([]arTreeHead(nil), held...)
+	exchanged[lower].timestamp, exchanged[higher].timestamp = held[higher].timestamp, held[lower].timestamp
+	if held[lower].timestamp <= held[higher].timestamp {
+		t.Error("R30: the lower block must carry the later header time")
+	}
+	for _, heads := range [][]arTreeHead{held, exchanged} {
+		if got := dated("R30", heads); got != heads[lower].timestamp {
+			t.Errorf("R30: dated %q, want the lower block's %q", got, heads[lower].timestamp)
+		}
+	}
 }
 
 // TestAuditRecordKeySetBindsNoParty holds R13 and R25 to what a key set shows: the

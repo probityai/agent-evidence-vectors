@@ -41,6 +41,10 @@ Three checks, each able to fail on its own.
    rule; this one turns off one sentence of a rule, which the rule sweep cannot
    see.
 
+8. The dating reading sweep: the same for the anchor rules of Section 4.7.2.
+   Each weakened reading must move the dating result of exactly the members that
+   test it (R29, R30).
+
 Every member is judged under the text it is labelled with: a member carrying
 draftRevision under the published text, one carrying proposed under the text
 proposed for revision 05 (``auditrecord.text_of``). The reader implements both,
@@ -598,6 +602,75 @@ def _repeated_name_kept(which: str) -> Iterator[None]:
         auditrecord._no_duplicates = original
 
 
+def _commitment_at_opening(state: Any) -> None:
+    """The commitment rule of a reader that takes a commitment made at the instant
+    the interval opens as made before it. Nothing else reads committedAt, so the
+    later checks run on the same record dated one microsecond earlier."""
+    commitment = auditrecord._commitment(state.predicate)
+    opened = auditrecord._instant(state.predicate["effect"]["interval"]["openedAt"])
+    if (
+        commitment is None
+        or not auditrecord._commitment_complete(state.predicate)
+        or auditrecord._instant(commitment["committedAt"]) != opened
+    ):
+        auditrecord._rule_commitment(state)
+        return
+    before = (opened - datetime.timedelta(microseconds=1)).isoformat()
+    predicate = {
+        **state.predicate,
+        "observation": {
+            **state.predicate["observation"],
+            "priorCommitment": {**commitment, "committedAt": before},
+        },
+    }
+    auditrecord._rule_commitment(dataclasses.replace(state, predicate=predicate))
+
+
+@contextlib.contextmanager
+def _block_root_unchecked(*, any_height: bool) -> Iterator[None]:
+    """An opentimestamps proof validated without holding its commitment to the
+    Merkle root at the height it names: against no root, or, with ``any_height``,
+    against the root of whichever held block carries it."""
+
+    def moment(
+        proof: bytes, envelope_digest: bytes, trust: auditrecord.AnchorTrust
+    ) -> tuple[str, int] | None:
+        found = []
+        for message, kind, payload in auditrecord.ots_attestations(proof, envelope_digest):
+            if kind != auditrecord.OTS_BITCOIN:
+                continue
+            named = auditrecord._Reader(payload).varuint()
+            for block in trust:
+                if not isinstance(block, auditrecord.BlockHeader):
+                    continue
+                if (block.merkle_root == message) if any_height else (block.height == named):
+                    found.append((block.height, block.timestamp))
+        return min(found)[::-1] if found else None
+
+    original = auditrecord._ots_moment
+    auditrecord._ots_moment = moment
+    try:
+        yield
+    finally:
+        auditrecord._ots_moment = original
+
+
+@contextlib.contextmanager
+def _anchors_by_time() -> Iterator[None]:
+    """Two opentimestamps anchors ordered by header time, as any other pair is."""
+
+    def earlier(a: auditrecord._Moment, b: auditrecord._Moment) -> int:
+        ta, tb = auditrecord._instant(a.time), auditrecord._instant(b.time)
+        return (ta > tb) - (ta < tb)
+
+    original = auditrecord._earlier
+    auditrecord._earlier = earlier
+    try:
+        yield
+    finally:
+        auditrecord._earlier = original
+
+
 @contextlib.contextmanager
 def _narrowed_inputs(values: frozenset[str]) -> Iterator[None]:
     original = auditrecord.UNAVAILABLE_INPUTS
@@ -854,6 +927,16 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
         "CS10",
     ),
     (
+        "one operation key reused for the same request at another amount accepted",
+        lambda: _without_check("retry-amount"),
+        "CS56",
+    ),
+    (
+        "a commitment made at the instant the interval opens accepted",
+        lambda: _swapped_rule("commitment", _commitment_at_opening),
+        "C4",
+    ),
+    (
         "a supersedes that is not a digest accepted",
         lambda: _without_check("supersedes-digest"),
         "CS24",
@@ -1053,6 +1136,56 @@ def _tree_head_check(manifest: dict[str, Any]) -> list[str]:
     ]
 
 
+#: Each weakened reading of the anchor rules of Section 4.7.2, and the members
+#: whose dating result must move and no others. The section sweep scores record
+#: verdicts, which no dating reading changes, so these have a sweep of their own.
+DATING_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager[None]], str]] = [
+    (
+        "an opentimestamps proof dated at the height it names whatever root it commits to",
+        lambda: _block_root_unchecked(any_height=False),
+        "R29",
+    ),
+    (
+        "an opentimestamps proof dated at any held block whose root it commits to",
+        lambda: _block_root_unchecked(any_height=True),
+        "R29",
+    ),
+    (
+        "two opentimestamps anchors ordered by header time rather than block height",
+        _anchors_by_time,
+        "R30",
+    ),
+]
+
+
+def _misdated(manifest: dict[str, object]) -> str:
+    """The retained members whose dating result is not the declared one."""
+    heads = auditrecord.tree_heads(manifest)
+    entries = manifest["vectors"]
+    assert isinstance(entries, list)
+    moved = []
+    for entry in entries:
+        if not _retained(entry):
+            continue
+        policy = auditrecord.policy_for(manifest, entry)
+        dated = auditrecord.verify_retained(_raw(entry), policy, heads)[1]
+        if auditrecord.dating_dict(dated) != entry["expected"]["dating"]:
+            moved.append(str(entry["draftId"]))
+    return ",".join(moved)
+
+
+def _dating_reading_sweep(manifest: dict[str, object]) -> list[str]:
+    if _misdated(manifest):
+        return ["the dating reading sweep needs a clean corpus to start from"]
+    findings = []
+    for label, weaken, want in DATING_READINGS:
+        with weaken():
+            got = _misdated(manifest)
+        if got != want:
+            findings.append(f"{label}: caught by [{got}], want [{want}]")
+    return findings
+
+
 def _dating_sweep(manifest: dict[str, object]) -> list[str]:
     """Disabling one dating rule must move some retained member's dating result
     and no retained member's record verdict."""
@@ -1201,6 +1334,7 @@ def main() -> int:
         + swept
         + _tree_head_check(manifest)
         + _dating_sweep(manifest)
+        + _dating_reading_sweep(manifest)
         + _binding_sweep(manifest)
         + _section_sweep(manifest)
         + _aggregation_check(manifest)
@@ -1214,7 +1348,8 @@ def main() -> int:
         print(
             "check: a second Ed25519 library agrees, every rule and dating rule is "
             "load-bearing, and "
-            f"each of {len(SECTION_READINGS)} weakened section readings fails its own members"
+            f"each of {len(SECTION_READINGS) + len(DATING_READINGS)} weakened readings fails "
+            "its own members"
         )
         return 0
     return 1

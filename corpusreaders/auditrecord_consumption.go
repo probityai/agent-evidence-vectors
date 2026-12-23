@@ -395,15 +395,15 @@ func arZeroSettlementHeld(consumption, decision map[string]any) error {
 // arRetryChecks: a call whose operation key is held is a retry, and it repeats
 // the held entry's request digest, amount and payee.
 func arRetryChecks(consumption, decision map[string]any) error {
-	if retried := arHeldFor(consumption, decision); arConsumptionChecks["key-reuse"] && retried != nil {
-		requested, _ := arInt(consumption["requested"])
-		amount, _ := arInt(retried["amount"])
-		if retried["requestDigest"] != decision["requestDigest"] || amount != requested {
-			return arRefuse("consumption-key-reused")
-		}
+	retried := arHeldFor(consumption, decision)
+	if retried == nil {
+		return nil
 	}
-	if retried := arHeldFor(consumption, decision); arConsumptionChecks["retry-payee"] && retried != nil &&
-		!arSameValue(retried["payee"], consumption["payee"]) {
+	requested, _ := arInt(consumption["requested"])
+	amount, _ := arInt(retried["amount"])
+	if (arConsumptionChecks["key-reuse"] && retried["requestDigest"] != decision["requestDigest"]) ||
+		(arConsumptionChecks["retry-amount"] && amount != requested) ||
+		(arConsumptionChecks["retry-payee"] && !arSameValue(retried["payee"], consumption["payee"])) {
 		return arRefuse("consumption-key-reused")
 	}
 	return nil

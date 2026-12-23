@@ -1873,6 +1873,51 @@ _OUTSIDE_RUN_WHY = (
 )
 
 FROZEN: tuple[Frozen, ...] = (
+    # ---- six figures that the agent-audit-record corpus total met when it grew to 272
+    # members. None is a size of that corpus.
+    Frozen(
+        'corpora/vectors-acs-core/gen_vectors.py',
+        'the pull request number 272 in a case description',
+        'request 272 puts the session id in info',
+        "A pull request number of another project's repository, a name and not a count. "
+        'It met the agent-audit-record corpus total of 272 by coincidence.',
+    ),
+    Frozen(
+        'corpora/vectors-acs-core/gen_vectors.py',
+        'the source key pr-272',
+        '"pr-272": {',
+        'A key named after the same pull request number, not a count. '
+        'It met the agent-audit-record corpus total of 272 by coincidence.',
+    ),
+    Frozen(
+        'docs/research/independence.md',
+        'the 272-vector directed record',
+        '| 272-vector directed record |',
+        "The size of a past directed run's record, named by its suite commit in the same row. "
+        'It met the agent-audit-record corpus total of 272 by coincidence.',
+    ),
+    Frozen(
+        'docs/research/w3c-reader-independence.md',
+        'the leaf count of the v0.12.0 emitter report',
+        '| 272 and `8777195248be4c35...` recompute |',
+        'The leaf count of one committed report, observed/aee-v0.12.0/report.json, beside its '
+        'flat digest. '
+        'It met the agent-audit-record corpus total of 272 by coincidence.',
+    ),
+    Frozen(
+        'interop/w3c-v01-appendix/draft-checks/arxiv-v01-draft-2026-11-05.md',
+        'the record count of the R1 run in the 5 November draft check',
+        '272 records, 239 fail, 31 pass, 2 inconclusive',
+        'The records of one run of agent-evidence-vectors 0.12.0, named in the same row. '
+        'It met the agent-audit-record corpus total of 272 by coincidence.',
+    ),
+    Frozen(
+        'interop/w3c-v01-appendix/matrix/matrix.md',
+        'the denominator of matrix row R1',
+        '| checks | R1 272 |',
+        'The checks in the one v0.1 report the 0.12.0 emitter wrote, rendered from matrix.json. '
+        'It met the agent-audit-record corpus total of 272 by coincidence.',
+    ),
     Frozen(
         'corpora/vectors-acs-core/README.md',
         'the family identifier acs-f-17',

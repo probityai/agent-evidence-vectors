@@ -274,7 +274,7 @@ PERMITS = frozenset({"permit", "permit-with-conditions"})
 #: time (check_vectors.py): where the member sits, that ``reserved`` is the held
 #: sum, that held keys are distinct, that the call carries its operation key,
 #: that counts are non-negative integers, that stateRevision is required, and
-#: that one key is one request, that ``supersedes`` is a digest, and that it
+#: that one key is one request and one amount, that ``supersedes`` is a digest, and that it
 #: names another limit document than the record's own.
 CONSUMPTION_CHECKS = frozenset(
     {
@@ -285,6 +285,7 @@ CONSUMPTION_CHECKS = frozenset(
         "counts",
         "state-revision",
         "key-reuse",
+        "retry-amount",
         "supersedes-digest",
         "supersedes-self",
         "asset-id",
@@ -1192,7 +1193,7 @@ def _rule_consumption(state: _State) -> None:
     sum of the held amounts and the held operation keys are distinct. A record
     that carries consumption carries ``decision.operationKey``. A call whose key
     is held is a retry: its request digest and amount are the held entry's
-    (CS10), and it is not counted twice (CS4); a call whose key is not held is a
+    (CS10, CS56), and it is not counted twice (CS4); a call whose key is not held is a
     new operation even when its request digest is a held entry's (CS11, CS12)."""
     pred = state.predicate
     for entry in pred["evaluation"]["inputs"]:
@@ -1218,24 +1219,24 @@ def _rule_consumption(state: _State) -> None:
         raise Malformed("consumption-reserved-mismatch")
     if "operation-key" in CONSUMPTION_CHECKS and "operationKey" not in decision:
         raise Malformed("member-missing")
-    retried = held_for(consumption, decision)
-    if (
-        "key-reuse" in CONSUMPTION_CHECKS
-        and retried is not None
-        and (
-            retried["requestDigest"] != decision["requestDigest"]
-            or retried["amount"] != consumption["requested"]
-        )
-    ):
-        raise Malformed("consumption-key-reused")
-    if (
-        "retry-payee" in CONSUMPTION_CHECKS
-        and retried is not None
-        and retried.get("payee") != consumption.get("payee")
-    ):
-        raise Malformed("consumption-key-reused")
+    _retry_repeats_held(consumption, decision)
     _settled_against_approved(consumption)
     _zero_settlement_held(consumption, decision)
+
+
+def _retry_repeats_held(consumption: dict[str, Any], decision: dict[str, Any]) -> None:
+    """A call whose operation key is held is a retry, and it repeats the held
+    entry's request digest (CS10), amount (CS56) and payee (CS42)."""
+    retried = held_for(consumption, decision)
+    if retried is None:
+        return
+    differs = {
+        "key-reuse": retried["requestDigest"] != decision["requestDigest"],
+        "retry-amount": retried["amount"] != consumption["requested"],
+        "retry-payee": retried.get("payee") != consumption.get("payee"),
+    }
+    if any(differs[name] and name in CONSUMPTION_CHECKS for name in differs):
+        raise Malformed("consumption-key-reused")
 
 
 def _zero_settlement_held(consumption: dict[str, Any], decision: dict[str, Any]) -> None:
@@ -1651,7 +1652,7 @@ def _rule_empty_tree(state: _State) -> None:
 
 
 def _rule_commitment(state: _State) -> None:
-    """Order (C2), digest (C3), and key disjointness (C1) of the prior commitment."""
+    """Order (C2, C4), digest (C3), and key disjointness (C1) of the prior commitment."""
     pred = state.predicate
     if not _commitment_complete(pred):
         return

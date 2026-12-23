@@ -50,6 +50,8 @@ CASES = (
     ("R13", "entry-delegation-root"),
     ("R15", "entry-delegation-root"),
     ("R16", "anchor-validation"),
+    ("R29", "anchor-validation"),
+    ("R30", "anchor-validation"),
     ("R23", "opentimestamps-tolerance"),
     ("R24", "entry-anchor-late"),
     ("R22", "opentimestamps-tolerance"),
