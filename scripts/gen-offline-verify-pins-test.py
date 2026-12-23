@@ -14,7 +14,7 @@ uv.lock. Each case below fails on that layout:
 * regenerate-derived.py runs the generator, .gitattributes marks the file
   derived, and Dependabot no longer edits it;
 * a pull request that changes a file the transcripts bind records them again,
-  with a read-only token.
+  with a read-only token, and the page types no recording date of its own.
 
 Usage: python3 scripts/gen-offline-verify-pins-test.py
 """
@@ -181,6 +181,12 @@ class Wiring(unittest.TestCase):
         self.assertNotRegex(text, r"\bsecrets\b|github\.token|GITHUB_TOKEN")
         checkout = doc["jobs"]["record"]["steps"][0]
         self.assertEqual(checkout["with"]["persist-credentials"], "false")
+
+    def test_the_page_leaves_the_recording_date_to_the_transcript(self) -> None:
+        """A date typed into the page goes stale each time the transcripts are recorded again."""
+        page = (REPO / "docs" / "guides" / "offline-verify.md").read_text(encoding="utf-8")
+        recorded = page.split("## The recorded run", 1)[1].split("\n## ", 1)[0]
+        self.assertNotRegex(recorded, r"\b20\d\d-\d\d-\d\d\b")
 
 
 if __name__ == "__main__":

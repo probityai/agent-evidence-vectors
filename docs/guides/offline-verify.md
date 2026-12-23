@@ -22,7 +22,7 @@ python3 -m pip download --require-hashes --only-binary=:all: --dest wheels -r re
 (cd records && sha256sum -c ../SHA256SUMS)
 ```
 
-[requirements.txt](offline-verify/requirements.txt) pins `agent-evidence-verify==0.14.0` and its five dependencies, each with the SHA-256 of every wheel this repository's lock file records for Python 3.11 and later, so pip refuses any wheel whose hash it does not list. The file is written from that lock file by `scripts/gen-offline-verify-pins.py` and is never edited by hand, so the verifier version here is the one the repository's own cross-check runs. The script also fetches eight example records from the `v0.36.3` tag of this repository into `records/` and checks them against [SHA256SUMS](offline-verify/SHA256SUMS). To check your own record instead, put it in `records/` and add its line to `SHA256SUMS`.
+[requirements.txt](offline-verify/requirements.txt) pins `agent-evidence-verify==0.14.0` and its five dependencies, each with the SHA-256 of every file this repository's lock file records for it, so pip refuses any wheel whose hash it does not list. The file is written from that lock file by `scripts/gen-offline-verify-pins.py` and is never edited by hand, so the verifier version here is the one the repository's own cross-check runs. The script also fetches eight example records from the `v0.36.3` tag of this repository into `records/` and checks them against [SHA256SUMS](offline-verify/SHA256SUMS). To check your own record instead, put it in `records/` and add its line to `SHA256SUMS`.
 
 ## 2. Move the folder
 
@@ -91,7 +91,7 @@ A limit is not a pass. Allow one with `--allow` only when your use of the record
 
 ## The recorded run
 
-[TRANSCRIPT.txt](offline-verify/TRANSCRIPT.txt) is a run of exactly these files on 2026-12-21 (Python 3.12, x86-64): [connected.sh](offline-verify/connected.sh) in a `python:3.12-slim` container, then [offline.sh](offline-verify/offline.sh) in a fresh container started with `--network none`, whose only interface was `lo` and whose probe of the package index failed with no route. [scripts/offline-verify-run.sh](../../scripts/offline-verify-run.sh) reproduces it. The summary it printed:
+[TRANSCRIPT.txt](offline-verify/TRANSCRIPT.txt) is a run of exactly these files (Python 3.12, x86-64), dated in its first line: [connected.sh](offline-verify/connected.sh) in a `python:3.12-slim` container, then [offline.sh](offline-verify/offline.sh) in a fresh container started with `--network none`, whose only interface was `lo` and whose probe of the package index failed with no route. [scripts/offline-verify-run.sh](../../scripts/offline-verify-run.sh) reproduces it. The summary it printed:
 
 ```text
 pinned v02fd1bc1d7916002 contradicted invalid LEAF_HASH_MISMATCH corpus-digest-mismatch None -
