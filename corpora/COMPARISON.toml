@@ -419,6 +419,12 @@ scope = "expected"
 verdict = ["callerReceives", "policyInvoked"]
 comparison = ["single-case"]
 
+["vectors-model-preservation"]
+suite = "model-preservation/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
 ["vectors-monitor-coverage"]
 suite = "monitor-coverage/v1"
 scope = "expected"

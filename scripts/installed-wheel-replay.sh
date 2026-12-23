@@ -97,10 +97,14 @@ fi
 # The corpus directories' generators and checkers are repository
 # tools. In the wheel they crashed on import (a repository-relative
 # specification path, build-only dependencies) and nothing loaded them.
+# A file under a case directory is not one of them: it is fixture bytes a
+# manifest pins by digest (the model-preservation reference copy carries a
+# loader file), carried by name and read, never imported.
 python3 - "$wheel" <<'PY'
 import sys, zipfile
 names = zipfile.ZipFile(sys.argv[1]).namelist()
-stray = [n for n in names if n.startswith("agent_evidence_vectors/corpora/") and n.endswith(".py")]
+stray = [n for n in names if n.startswith("agent_evidence_vectors/corpora/") and n.endswith(".py")
+         and "/cases/" not in n]
 if stray:
     sys.exit("the wheel ships corpus-directory scripts: " + ", ".join(stray))
 print("the wheel carries corpus data and the packaged readers only")
