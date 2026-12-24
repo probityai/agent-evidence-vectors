@@ -115,7 +115,7 @@
       },
       "path": "corpora/vectors-telemetry-evidence/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "eda853703cf394cdc875a6f2da242b5d615fe592dc3aff8851326bbca73b15f6"
+      "sha256": "08bf51605621c0b8cc4fbece80341e2bcb6fcdc5a0d5921853a98e8ea842994f"
     }
   ],
   "boundary": {
@@ -325,7 +325,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "720bd108a943c33f78f7ecb299026c0ffc96ead39627dcbe1c6d512b35c3e677"
+      "sha256": "905dfe223983c31e8cd9779a63362b8605dd88da05d26ec556155bddb7069748"
     },
     "runtime": {
       "name": "go",
@@ -788,7 +788,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "6ba6be4d01bc4a74c56f5089df5217553a53e07b34a054cf9832d992e2a45101"
+    "sha256": "aa7c8dc2e7714a6bc77b228dc198bb8943f911b38251575dae6a6b2da958dabf"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

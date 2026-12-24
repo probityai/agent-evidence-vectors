@@ -15,7 +15,10 @@ Digest rules, in order: ``record_shape`` (a repeated member anywhere is ``no_dup
 its SHA-256), then ``no_duplicate_reference``, ``coverage`` (N of N consumed items carry a digest; 0
 of 0 is ``empty_denominator``), ``canonical_form`` and ``consumed_copy_bound``. Log rules:
 ``record_shape``, ``coverage_boundary``, ``signature``, ``signer_pinned``, ``no_duplicate_event``,
-``sequence``, ``chain_order``, ``head_anchor``.
+``sequence``, ``chain_order``, ``head_anchor``. A number in any embedded JSON text is
+``record_shape`` unless every reader reads it as one value: an integer inside +-(2**53 - 1), or a
+token whose double is its own number and whose exponent Python's ``Decimal`` holds (so
+``0e-2000000000000000000`` is refused, not read as 0).
 
 The external-verifier contract: ``<verifier> <case-dir>/record.json --json`` prints one JSON object
 carrying ``decision`` and ``reason`` and exits 0, 1 or 2 as above.
@@ -29,9 +32,11 @@ import binascii
 import hashlib
 import importlib
 import json
+import math
 import shlex
 import subprocess
 import sys
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +49,8 @@ HEAD_FORMAT = "probity-witness-ledger-head-v0"
 EXIT_FOR = {"agrees": 0, "contradicted": 1, "cannot-tell": 2}
 HASHES = {"sha-256": hashlib.sha256, "sha-384": hashlib.sha384, "sha-512": hashlib.sha512}
 FORMS = ("rfc8785", "cbor-deterministic", "raw")
+#: RFC 7493 section 2.2: the integers every double-based reader holds exactly.
+MAX_SAFE_INTEGER = 2**53 - 1
 _HEX = frozenset("0123456789abcdef")
 _HERE = Path(__file__).resolve().parent
 ROOT = (
@@ -91,11 +98,39 @@ def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def _safe_int(token: str) -> int:
+    """An integer token inside +-(2**53 - 1), else ``record_shape``, as ``agent-evidence-verify``
+    refuses it. Past the bound a double reader reads ``9007199254740993`` as ``9007199254740992``,
+    so one digest would bind two different copies."""
+    try:
+        value = int(token)
+    except ValueError as exc:  # more digits than the interpreter converts
+        raise Refused("record_shape") from exc
+    if abs(value) > MAX_SAFE_INTEGER:
+        raise Refused("record_shape")
+    return value
+
+
+def _exact_float(token: str) -> float:
+    """A non-integer token whose double, written at its shortest, is the token's own number, else
+    ``record_shape``: ``9007199254740993.0`` reads as ``9007199254740992.0``, the same rounding."""
+    value = float(token)
+    try:
+        exact = math.isfinite(value) and Decimal(token) == Decimal(repr(value))
+    except InvalidOperation as exc:  # an exponent Decimal cannot hold; Go refuses the same range
+        raise Refused("record_shape") from exc
+    if not exact:
+        raise Refused("record_shape")
+    return value
+
+
 def _strict(text: str) -> Any:
     try:
         return json.loads(
             text,
             object_pairs_hook=_pairs,
+            parse_int=_safe_int,
+            parse_float=_exact_float,
             parse_constant=lambda c: (_ for _ in ()).throw(Refused("record_shape")),
         )
     except Refused:
