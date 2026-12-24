@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           uv venv "$RUNNER_TEMP/consumer"
-          uv pip install --python "$RUNNER_TEMP/consumer" dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv pip install --python "$RUNNER_TEMP/consumer" dist/*.whl
           cd "$RUNNER_TEMP"
           uv pip check --python "$RUNNER_TEMP/consumer"
           uv pip show --python "$RUNNER_TEMP/consumer" "$DISTRIBUTION"

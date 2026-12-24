@@ -55,6 +55,7 @@ CASE_READERS = (
     "gatewayreplay",
     "gradefloor",
     "identitybinding",
+    "modelpreservation",
     "monitorcoverage",
     "openweight",
     "paymentmandate",

@@ -567,7 +567,13 @@ def corpus_harness_outputs_are_owned_by_the_job() -> None:
             for label in ("job one", "job two"):
                 directory = root / label
                 directory.mkdir()
-                env = {"PATH": f"{tools}:/usr/bin:/bin", "RUNNER_TEMP": str(directory)}
+                # A runner always sets GITHUB_WORKSPACE; the block's build goes
+                # through scripts/fetch-retry.sh there, so the case runs the real one.
+                env = {
+                    "PATH": f"{tools}:/usr/bin:/bin",
+                    "RUNNER_TEMP": str(directory),
+                    "GITHUB_WORKSPACE": str(HERE.parent),
+                }
                 proc = GATE.run_step(_corpus_harness_block(), env)  # type: ignore[attr-defined]
                 assert proc.returncode == 0, proc.stdout + proc.stderr
                 assert (directory / "aee-verify").is_file()

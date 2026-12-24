@@ -1,0 +1,727 @@
+{
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
+  "corpusDigest": "b2386485d2e70267b2b7eefb2066b802fa8f23346e668bc0d905721d7849a870",
+  "counts": {
+    "failed": 1,
+    "mismatch": 7,
+    "not_established": 7,
+    "rejected": 12,
+    "verified": 10
+  },
+  "provenance": {
+    "note": "Synthetic models, records and keys. The reference record is the OpenSSF model-signing v1.0 statement with a fetch member; the swap record and the decision and reason tokens are this corpus's own.",
+    "source": "Model preservation draft, open-source-ecosystem/ai-model-sovereignty PRESERVATION.md, sections on the reference record (T0), existing building blocks and hosted models"
+  },
+  "suite": "model-preservation/v1",
+  "synthetic": true,
+  "vectors": [
+    {
+      "edit": "every file of the copy has the digest the endpoint's signed record lists",
+      "expected": {
+        "decision": "verified",
+        "reason": "copy_matches_record"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "012adb1e046de7aea13ba7c02ed27c8b5ac2626d97ab45d9be510c4c4db239d3"
+      },
+      "id": "reference-copy-matches",
+      "path": "cases/reference-copy-matches",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the copy's weights differ from the recorded digest",
+      "expected": {
+        "decision": "mismatch",
+        "reason": "file_digest_mismatch"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "20a7ec84684f7fe124cb3727d049734ab0b7da2f52fcafbcef989ecfd91e870b",
+        "record.dsse.json": "012adb1e046de7aea13ba7c02ed27c8b5ac2626d97ab45d9be510c4c4db239d3"
+      },
+      "id": "reference-copy-file-tampered",
+      "path": "cases/reference-copy-file-tampered",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the copy lacks a file the record lists",
+      "expected": {
+        "decision": "mismatch",
+        "reason": "file_missing"
+      },
+      "files": {
+        "case.json": "1051f649c303f0a60f854eac00d0ff232ee520e2f3fbfa19971f4ac70e9ddc35",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "012adb1e046de7aea13ba7c02ed27c8b5ac2626d97ab45d9be510c4c4db239d3"
+      },
+      "id": "reference-copy-file-missing",
+      "path": "cases/reference-copy-file-missing",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the copy carries a file the record does not list",
+      "expected": {
+        "decision": "mismatch",
+        "reason": "file_not_in_record"
+      },
+      "files": {
+        "case.json": "da80fb06eaabcf37b5be4d4710c0b14a5d7d6858a24cb1924aa9cb867c4d28e9",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-loader.py": "970d09706b0850d22da3b6087f2299d1afe298db4f330651f012866c20d3a7d4",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "012adb1e046de7aea13ba7c02ed27c8b5ac2626d97ab45d9be510c4c4db239d3"
+      },
+      "id": "reference-copy-extra-file",
+      "path": "cases/reference-copy-extra-file",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the record's weights digest was rewritten after signing to match a tampered copy",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "20a7ec84684f7fe124cb3727d049734ab0b7da2f52fcafbcef989ecfd91e870b",
+        "record.dsse.json": "fc4f29a5fd241135aeeb38760753ca8c3df712eac107ac42d6b715e52a884074"
+      },
+      "id": "reference-record-digest-tampered",
+      "path": "cases/reference-record-digest-tampered",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "a valid signature by a key the verifier does not trust",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signer_not_trusted"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "cf230a4a993ac962dcfcd7c4728475e6da0a3a1cebea93bdb2ae14f3cac1b790"
+      },
+      "id": "reference-wrong-signer",
+      "path": "cases/reference-wrong-signer",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "a signature by another key that names the endpoint's keyid",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "9a193816f55ad60795345a7cbab7de63c7b1a3c69baf2fd64c0d663ca17e9121"
+      },
+      "id": "reference-wrong-signer-names-trusted-keyid",
+      "path": "cases/reference-wrong-signer-names-trusted-keyid",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the subject digest is not the SHA-256 over the listed resource digests",
+      "expected": {
+        "decision": "rejected",
+        "reason": "root_digest_inconsistent"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "f7f76ded5e58cd35dab5cb7aef847d19f18806d6de07eebac726e47a20eeee50"
+      },
+      "id": "reference-root-digest-inconsistent",
+      "path": "cases/reference-root-digest-inconsistent",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": false
+      }
+    },
+    {
+      "edit": "the weights were recorded by their large-file pointer's git id before access; the pointer rebuilt from the copy has that id",
+      "expected": {
+        "decision": "verified",
+        "reason": "copy_matches_record"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "5956bad1c63da3c7a6b68d8a09f8aa595cee8a2ba0da805039faa1c7e059b7bc"
+      },
+      "id": "reference-gated-pointer-matches",
+      "path": "cases/reference-gated-pointer-matches",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the pointer rebuilt from tampered weights has another git id",
+      "expected": {
+        "decision": "mismatch",
+        "reason": "file_digest_mismatch"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "20a7ec84684f7fe124cb3727d049734ab0b7da2f52fcafbcef989ecfd91e870b",
+        "record.dsse.json": "5956bad1c63da3c7a6b68d8a09f8aa595cee8a2ba0da805039faa1c7e059b7bc"
+      },
+      "id": "reference-gated-pointer-mismatch",
+      "path": "cases/reference-gated-pointer-mismatch",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the record was made after the model was withdrawn, so it cannot vouch for the copy",
+      "expected": {
+        "decision": "not_established",
+        "reason": "record_after_withdrawal"
+      },
+      "files": {
+        "case.json": "d002d2dbf14d1f5a03734eb6224c18732aa3c44ab50371b67346c5a6f059f72e",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "012adb1e046de7aea13ba7c02ed27c8b5ac2626d97ab45d9be510c4c4db239d3"
+      },
+      "id": "reference-recorded-after-withdrawal",
+      "path": "cases/reference-recorded-after-withdrawal",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "a signed swap record offered where a reference record is asked for",
+      "expected": {
+        "decision": "rejected",
+        "reason": "unexpected_predicate_type"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "6799afb00c0bf539709fb1654cd343a5059b34905ec8f0c8b53822574c89b49d"
+      },
+      "id": "reference-record-is-a-swap-record",
+      "path": "cases/reference-record-is-a-swap-record",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the statement names a second model; model-signing signs one model per statement, and a reader that judges the first subject ignores the second",
+      "expected": {
+        "decision": "rejected",
+        "reason": "malformed_record"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "baa9e3750994c60ab2e8b73d7e0df4de74e3180199c076f0cbdadb58d9791c03"
+      },
+      "id": "reference-record-two-subjects",
+      "path": "cases/reference-record-two-subjects",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": false
+      }
+    },
+    {
+      "edit": "the record lists no file, with the subject digest over the empty list",
+      "expected": {
+        "decision": "rejected",
+        "reason": "malformed_record"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "0eb0266bde700dffc23ad5221cdf8a4a172537b9f9b18f33ed4899d622321be6"
+      },
+      "id": "reference-record-lists-no-files",
+      "path": "cases/reference-record-lists-no-files",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the record does not say where, at which revision or when the model was fetched",
+      "expected": {
+        "decision": "rejected",
+        "reason": "malformed_record"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "a990c05b5eee281bff1815e84fedcc5a69918e64d2bf9996f0025560faf9da83"
+      },
+      "id": "reference-record-without-fetch",
+      "path": "cases/reference-record-without-fetch",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the weights are listed twice, first with another digest; a reader that keeps the last entry checks the copy against one of two digests the record gives",
+      "expected": {
+        "decision": "rejected",
+        "reason": "malformed_record"
+      },
+      "files": {
+        "case.json": "6ed8559045e8c7c314bb036d26820fb2c7abad83b710f09032839db82dfdef83",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "df456071996cda97f14520587056b70a6303d03097e8fcc0c812caf297442b4c"
+      },
+      "id": "reference-record-names-a-file-twice",
+      "path": "cases/reference-record-names-a-file-twice",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "fetched at 00:30 UTC after a withdrawal at midnight UTC, written with a -01:00 offset, so the fetch time sorts before the withdrawal as text",
+      "expected": {
+        "decision": "not_established",
+        "reason": "record_after_withdrawal"
+      },
+      "files": {
+        "case.json": "d002d2dbf14d1f5a03734eb6224c18732aa3c44ab50371b67346c5a6f059f72e",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "2da64f05c7efe1131a0092f427903938676be4261f1408fc2ce588191ac50e69"
+      },
+      "id": "reference-recorded-after-withdrawal-offset",
+      "path": "cases/reference-recorded-after-withdrawal-offset",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "fetched half a second after the withdrawal; the fraction sorts before the Z as text",
+      "expected": {
+        "decision": "not_established",
+        "reason": "record_after_withdrawal"
+      },
+      "files": {
+        "case.json": "d002d2dbf14d1f5a03734eb6224c18732aa3c44ab50371b67346c5a6f059f72e",
+        "copy-LICENSE": "ed6383578d266ca9ee9147db6da8dc97b90fe65183d64c84fcdabaed9c461a05",
+        "copy-README.md": "4981774eefe4987f2d86e7e095569df6fc26ec61f05b4f9ea38d4eb544b8df67",
+        "copy-config.json": "890f75315af51bc3b83b9697b0d3d0b503b4ef41b9696c41cc335e7280f06c0e",
+        "copy-model.safetensors": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+        "record.dsse.json": "c4738a760d46d35e3e5a087fce9632ac868393e6f612534618ce42e374269657"
+      },
+      "id": "reference-recorded-after-withdrawal-fraction",
+      "path": "cases/reference-recorded-after-withdrawal-fraction",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the swapper signed a passing run of the required test set, and the new model is the one deployed",
+      "expected": {
+        "decision": "verified",
+        "reason": "swap_passed"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "2329710080d61ea311d26742f5e216374d1ebaff69a673dc0ccb4a5c2365608e"
+      },
+      "id": "swap-passed",
+      "path": "cases/swap-passed",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the old model was a hosted service named by service and date, so its identity stays unproven while the behaviour passed",
+      "expected": {
+        "decision": "verified",
+        "reason": "swap_passed_old_model_unproven"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "83c1898a4aedd8339d20d175384a37a426ca908702087677e214e60dca9d9943"
+      },
+      "id": "swap-passed-hosted-old-model",
+      "path": "cases/swap-passed-hosted-old-model",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "a worse model swapped in: the run failed and the swapper is on record",
+      "expected": {
+        "decision": "failed",
+        "reason": "swap_failed_test"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "0c41f47893977131441d8c28b2a4fc03843c777b63436d77eb6e193c136b37a2"
+      },
+      "id": "swap-failed-test",
+      "path": "cases/swap-failed-test",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the verdict was changed from fail to pass after signing",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signature_invalid"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "6b6529a3ef1387a0d645d036de641ee77ce3ca06be86a0cc18a32862cc8861a1"
+      },
+      "id": "swap-verdict-tampered",
+      "path": "cases/swap-verdict-tampered",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "a valid signature by a key the verifier does not trust",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signer_not_trusted"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "8dceea1b083daf7914728f011235642f50087a2a28b4b77dd0f18867921e47e8"
+      },
+      "id": "swap-wrong-signer",
+      "path": "cases/swap-wrong-signer",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "signed by a trusted key of a party other than the swapper the record names",
+      "expected": {
+        "decision": "rejected",
+        "reason": "signer_not_swapper"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "9315203f83ed969a721741a31f9b752bb9dcbc804c0e9155f59aac7957447440"
+      },
+      "id": "swap-signed-by-another-trusted-party",
+      "path": "cases/swap-signed-by-another-trusted-party",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the model now deployed is not the swap's new model",
+      "expected": {
+        "decision": "mismatch",
+        "reason": "deployed_model_not_swapped_in"
+      },
+      "files": {
+        "case.json": "0545f29d514cc53c9c673f5f17f2a191cfd968c2b2c5ba157e39bc4e73514fa4",
+        "record.dsse.json": "2329710080d61ea311d26742f5e216374d1ebaff69a673dc0ccb4a5c2365608e"
+      },
+      "id": "swap-deployed-model-differs",
+      "path": "cases/swap-deployed-model-differs",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the run used a test set other than the one the requirement names",
+      "expected": {
+        "decision": "mismatch",
+        "reason": "test_set_not_required"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "7ff18fe44a039141d61dbe95443b4d35a35d942dead96b6de313f484c735dae0"
+      },
+      "id": "swap-test-set-not-required",
+      "path": "cases/swap-test-set-not-required",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the old model carries an empty digest beside its service and date; an empty digest names no model, so its identity stays unproven",
+      "expected": {
+        "decision": "verified",
+        "reason": "swap_passed_old_model_unproven"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "9c7f5bb772fb59d6a89f1f6d45acb275a33f17bce84679684a0c34dd0ea9b5a2"
+      },
+      "id": "swap-passed-old-model-empty-digest",
+      "path": "cases/swap-passed-old-model-empty-digest",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the old model's sha256 is an empty string; it gets the answer a missing digest gets",
+      "expected": {
+        "decision": "verified",
+        "reason": "swap_passed_old_model_unproven"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "4d23d025eac49d8afe0158106b80ee43cbed404431ac830744ec3a336fd09388"
+      },
+      "id": "swap-passed-old-model-empty-sha256",
+      "path": "cases/swap-passed-old-model-empty-sha256",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the old model's sha256 is the marker a bill of materials uses for a hash nobody could compute; it is not a digest",
+      "expected": {
+        "decision": "verified",
+        "reason": "swap_passed_old_model_unproven"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "e88d3e9e97c253337f6cd7f954aaa29814a9e7e4ed0440f0927f5f81b32d355b"
+      },
+      "id": "swap-passed-old-model-digest-unknown",
+      "path": "cases/swap-passed-old-model-digest-unknown",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the old model has no digest, and the service beside its date is an empty string",
+      "expected": {
+        "decision": "not_established",
+        "reason": "old_model_not_identified"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "fa8383bf3aff445b7a85a49f23ae7aca823b444488e6a7d2acf7ab1734693e71"
+      },
+      "id": "swap-old-model-empty-service",
+      "path": "cases/swap-old-model-empty-service",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the old model has neither a digest nor a service and date",
+      "expected": {
+        "decision": "not_established",
+        "reason": "old_model_not_identified"
+      },
+      "files": {
+        "case.json": "79573b62783722e923746b7dd462376f1a7deb0b8d2fdc854b644960b93336bf",
+        "record.dsse.json": "66b954e6a8b64c5847b5ba73c6fb1fcaab2dfd7b35e4f8a9a1ae0d2880dfc95b"
+      },
+      "id": "swap-old-model-not-identified",
+      "path": "cases/swap-old-model-not-identified",
+      "retained": {
+        "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/model-swap"
+      }
+    },
+    {
+      "edit": "the bill of materials marks the model hash unknown; the endpoint's signed record of the same model and revision fills it in",
+      "expected": {
+        "decision": "verified",
+        "reason": "bom_hash_completed_from_record"
+      },
+      "files": {
+        "bom.json": "956f5eae587d7b926b5ea74bd2115398fe23d56a0d392184cec5aaa169af7af1",
+        "case.json": "97dedf44464e40cc06325dcc1a3d5321706f7728d59e663d6780b0892f1d6b22",
+        "record.dsse.json": "012adb1e046de7aea13ba7c02ed27c8b5ac2626d97ab45d9be510c4c4db239d3"
+      },
+      "id": "bom-hash-unknown-completed-from-record",
+      "path": "cases/bom-hash-unknown-completed-from-record",
+      "retained": {
+        "completedHash": {
+          "hashAlgorithm": "sha-256",
+          "hashOf": "model-signing-v1.0-subject-digest",
+          "hashValue": "4ba74b847fefae14e58b1af4f8888c6646c94c7546bb5ba19945e9c8daf10776"
+        },
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the record is of another revision of the model, so it cannot fill in this bill of materials",
+      "expected": {
+        "decision": "not_established",
+        "reason": "record_not_for_bom_model"
+      },
+      "files": {
+        "bom.json": "39bc0eaf5606b290829912e5e3687958d5a93df8bca963815fff735937c13b74",
+        "case.json": "97dedf44464e40cc06325dcc1a3d5321706f7728d59e663d6780b0892f1d6b22",
+        "record.dsse.json": "012adb1e046de7aea13ba7c02ed27c8b5ac2626d97ab45d9be510c4c4db239d3"
+      },
+      "id": "bom-hash-unknown-record-of-another-revision",
+      "path": "cases/bom-hash-unknown-record-of-another-revision",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the bill of materials states a hash the record does not have; a reader that fills in every hash from the record overwrites it",
+      "expected": {
+        "decision": "mismatch",
+        "reason": "bom_hash_mismatch"
+      },
+      "files": {
+        "bom.json": "a62e3a2ed13917cf6ef2d6bcae76a1aec4e0f72edae0c5e9b227bb5bb0922986",
+        "case.json": "97dedf44464e40cc06325dcc1a3d5321706f7728d59e663d6780b0892f1d6b22",
+        "record.dsse.json": "012adb1e046de7aea13ba7c02ed27c8b5ac2626d97ab45d9be510c4c4db239d3"
+      },
+      "id": "bom-hash-stated-differs-from-record",
+      "path": "cases/bom-hash-stated-differs-from-record",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the bill of materials states the model-signing subject digest, under the name model-signing gives SHA-256",
+      "expected": {
+        "decision": "verified",
+        "reason": "bom_hash_matches_record"
+      },
+      "files": {
+        "bom.json": "b713e1a62d92499058cae9b11c57d9ceba4ecef675c96c75933a3fe1a9528ace",
+        "case.json": "97dedf44464e40cc06325dcc1a3d5321706f7728d59e663d6780b0892f1d6b22",
+        "record.dsse.json": "012adb1e046de7aea13ba7c02ed27c8b5ac2626d97ab45d9be510c4c4db239d3"
+      },
+      "id": "bom-hash-stated-matches-record",
+      "path": "cases/bom-hash-stated-matches-record",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the bill of materials states the SHA-256 of the weights file under its IANA name, as the G7 element allows; the record lists that file with that digest",
+      "expected": {
+        "decision": "verified",
+        "reason": "bom_hash_matches_record"
+      },
+      "files": {
+        "bom.json": "ec74a4c9a5f211a0b0b4e2c0b97cc82cbd6efef4e4298311276369f03f2658d4",
+        "case.json": "97dedf44464e40cc06325dcc1a3d5321706f7728d59e663d6780b0892f1d6b22",
+        "record.dsse.json": "012adb1e046de7aea13ba7c02ed27c8b5ac2626d97ab45d9be510c4c4db239d3"
+      },
+      "id": "bom-hash-stated-is-the-weights-hash",
+      "path": "cases/bom-hash-stated-is-the-weights-hash",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    },
+    {
+      "edit": "the bill of materials states a SHA-512 hash, which the record's SHA-256 digests can neither confirm nor refute",
+      "expected": {
+        "decision": "not_established",
+        "reason": "bom_hash_algorithm_not_comparable"
+      },
+      "files": {
+        "bom.json": "9b2f300a019bb702931d7540ae52e554fd048825eef0dcee79827a220fe962ee",
+        "case.json": "97dedf44464e40cc06325dcc1a3d5321706f7728d59e663d6780b0892f1d6b22",
+        "record.dsse.json": "012adb1e046de7aea13ba7c02ed27c8b5ac2626d97ab45d9be510c4c4db239d3"
+      },
+      "id": "bom-hash-algorithm-not-sha256",
+      "path": "cases/bom-hash-algorithm-not-sha256",
+      "retained": {
+        "predicateType": "https://model_signing/signature/v1.0",
+        "rootDigestConsistent": true
+      }
+    }
+  ],
+  "verifierContract": "verifier case.json --json; exit 0 verified, 1 failed, 2 mismatch, 3 rejected, 4 not_established"
+}
