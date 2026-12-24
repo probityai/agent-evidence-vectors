@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "capability": {
+      "length": 352,
+      "path": "capability.json",
+      "sha256": "27e1a86d8be82a7a3109d6e3c1c26123e57b2fcdb55d8d5c129b04f3f5a94874"
+    },
+    "observation": {
+      "length": 900,
+      "path": "observation.json",
+      "sha256": "59d7e14568a5757dcd2ebca450b513e512210e3652679c95918e4de8e43446c0"
+    }
+  },
+  "case_id": "hs-seki-demo-2026-12-22-report-admitted",
+  "schema_version": "probity-case/v1"
+}

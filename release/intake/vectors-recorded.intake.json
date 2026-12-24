@@ -1,11 +1,11 @@
 {
   "aggregate": {
     "counts": {
-      "recorded": 7,
+      "recorded": 8,
       "synthetic": 16
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 23
+    "total": 24
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -17,7 +17,7 @@
     "routine": "corpus_digest in corpora/vectors-recorded/gen_vectors.py",
     "routine-file": "corpora/vectors-recorded/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "36c011fe2355ec4b136d40a1b9c4540c1ee8e20340ad61322a5c61cd1370d26e",
+    "sha256": "f40aaf9fc5af6a311fdf1edef57a9a8b6af62b346cec64eaea9dd33d18a42854",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -29,7 +29,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "280d821c9cedc6591ba71570ef39008838dc7c923bf1aae6b2f1490426a7082a"
+          "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -38,21 +38,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "280d821c9cedc6591ba71570ef39008838dc7c923bf1aae6b2f1490426a7082a"
+          "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
         },
         "swapped-in": "37e2ec7db38777ae34f262727c1ffb37ecc46607d72bcf54072b6e0eb56b4ac0",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-recorded/INDEX.md",
       "serialization": "bytes",
-      "sha256": "e16985db4e4b6b492dc1989b933e6e221312d888d4bd51c871882d9357b7d663"
+      "sha256": "bc7a3fce016ddd03c5dc4b099ff170a982aa156083f4417501e7575c1772826f"
     },
     {
       "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "280d821c9cedc6591ba71570ef39008838dc7c923bf1aae6b2f1490426a7082a"
+          "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -61,21 +61,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "280d821c9cedc6591ba71570ef39008838dc7c923bf1aae6b2f1490426a7082a"
+          "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
         },
         "swapped-in": "4019b3d5c2643dc4d52965fba83c0550411ae3f040bed8338b4bf3875230b0e8",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-recorded/README.md",
       "serialization": "bytes",
-      "sha256": "4bfd000385a7594dfb0e99133af85f1676635b151724369feffb6e5ded5a24c5"
+      "sha256": "7aecb3b92fab44871e4d25cb7b2f6a57310e7f2ceacc4c776539df5eb7a18f5b"
     },
     {
       "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "280d821c9cedc6591ba71570ef39008838dc7c923bf1aae6b2f1490426a7082a"
+          "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -84,7 +84,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "280d821c9cedc6591ba71570ef39008838dc7c923bf1aae6b2f1490426a7082a"
+          "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
         },
         "swapped-in": "e926dcaa6d5695d43c76ee1146bc5b2e0acf8f041582a13d07cf123c24951e42",
         "test": "swap-and-re-pin"
@@ -193,6 +193,11 @@
         "suffix": ""
       },
       {
+        "dir": "sets/horizon-seki-day-2026-12-22-coverage",
+        "recursive": true,
+        "suffix": ""
+      },
+      {
         "dir": "sets/hs51-giskard09-acks",
         "recursive": true,
         "suffix": ""
@@ -216,7 +221,7 @@
     "root": "corpora/vectors-recorded"
   },
   "byte-identity": {
-    "pins": 198,
+    "pins": 210,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -608,6 +613,14 @@
       "state": "pass"
     },
     {
+      "check": "vd6666d723b5ac592",
+      "native": {
+        "reasons": [],
+        "verdict": "recorded"
+      },
+      "state": "pass"
+    },
+    {
       "check": "vffe71a23d73cb508",
       "native": {
         "reasons": [],
@@ -770,7 +783,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "f1132263247af156ad694cb7a1dc0a71042ed09b1dfcd232517a41640d81ac42"
+    "sha256": "fc4b50fa1c592de101d9408ce45da2d4d958698c46b3fa7d53f13407d981a8c3"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -783,6 +796,7 @@
       "v4a572101bd5b373a",
       "v57e9c78d92e920d4",
       "v739556df0e103a7b",
+      "vd6666d723b5ac592",
       "vffe71a23d73cb508",
       "vf2da54b4b4840bb9",
       "va39e75242339c787",
@@ -805,7 +819,7 @@
       "v71d56db94fd4657c"
     ],
     "path": "corpora/vectors-recorded/MANIFEST.json",
-    "sha256": "e1957f58de9f01baa28271724c934b427ca2b0afcbba01ab3c0ad68e28b46640"
+    "sha256": "c95a7ab16fb30ee7c8a5acdc9037daff31d71cf1bd26c54cced5b66bf88ddafa"
   },
   "members": [
     {
@@ -1018,6 +1032,59 @@
         }
       ],
       "id": "v739556df0e103a7b"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/LICENSE",
+          "sha256": "fb64e419d1d94dfa6afc2927c35bbe577627701cd9fae4ca139483d5e2bec72d"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/SOURCE.json",
+          "sha256": "0356c16cafe0dc3d38365aef84e25d47a5df7faaed042872549409062a7ec45a"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/README.md",
+          "sha256": "22816d5891918361f3b86edcffd4109d5ce3d3e1fd63a22d638cb8a218dee81b"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/SHA256SUMS",
+          "sha256": "0a5002b17af794a1cfe511b8dcc51173e26f9c3bc2fc04fc28ad076448444309"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/compare-not-asked/capability.json",
+          "sha256": "cd419dfa44154afffc72d739756fe6732f1d8c51200e2fc6207e4826fac8036d"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/compare-not-asked/case.json",
+          "sha256": "f12932fe8e8f77ff46c8c523537fea55d88763d7b819aa9d2c10ca62ce8e1e82"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/compare-not-asked/observation.json",
+          "sha256": "d2bf385df49b790135bcd0e71c99a40fd77c3675fa8b9ba49f0ea40b50272e25"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/head.json",
+          "sha256": "3b3783b2bc1af16a96d4f5580d3fa6b5285a75c9332b36f35f485f8652284a52"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/lines.json",
+          "sha256": "f0ec5624376557fc25a44ecd8efc5377e6bbd4f29c914820c99725753be70360"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/report-admitted/capability.json",
+          "sha256": "27e1a86d8be82a7a3109d6e3c1c26123e57b2fcdb55d8d5c129b04f3f5a94874"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/report-admitted/case.json",
+          "sha256": "6149f15c3a82a6ccd72f1ddb9e9d30b89e727a00c1f155ebee7668fbb66619c7"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/report-admitted/observation.json",
+          "sha256": "59d7e14568a5757dcd2ebca450b513e512210e3652679c95918e4de8e43446c0"
+        }
+      ],
+      "id": "vd6666d723b5ac592"
     },
     {
       "files": [
@@ -1732,7 +1799,7 @@
       "reference": {
         "path": "release/intake/native/vectors-recorded.json",
         "serialization": "bytes",
-        "sha256": "280d821c9cedc6591ba71570ef39008838dc7c923bf1aae6b2f1490426a7082a"
+        "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
       }
     },
     {
@@ -1741,7 +1808,7 @@
       "reference": {
         "path": "release/intake/native/vectors-recorded.txt",
         "serialization": "bytes",
-        "sha256": "8393171c62c08f9f389af77254c9223c36872d790af2ae7d8ed33a482dae0683"
+        "sha256": "68274785f6fbc0b6dccb48cab40c6f85bdcf6787b8c5cca405a34e4f4369c5e6"
       }
     },
     {
@@ -1766,11 +1833,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "280d821c9cedc6591ba71570ef39008838dc7c923bf1aae6b2f1490426a7082a"
+        "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
       },
       {
         "process": "run-2",
-        "sha256": "280d821c9cedc6591ba71570ef39008838dc7c923bf1aae6b2f1490426a7082a"
+        "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
       }
     ],
     "seed": null,
@@ -1784,7 +1851,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 23 pinned members of recorded-set-conformance/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 24 pinned members of recorded-set-conformance/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -1795,12 +1862,13 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 23,
+    "matched": 24,
     "require": "at-least-one",
     "selected": [
       "v4a572101bd5b373a",
       "v57e9c78d92e920d4",
       "v739556df0e103a7b",
+      "vd6666d723b5ac592",
       "vffe71a23d73cb508",
       "vf2da54b4b4840bb9",
       "va39e75242339c787",

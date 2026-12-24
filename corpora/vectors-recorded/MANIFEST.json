@@ -23,10 +23,10 @@
     ]
   },
   "contract": "vectors-recorded/README.md",
-  "corpusDigest": "36c011fe2355ec4b136d40a1b9c4540c1ee8e20340ad61322a5c61cd1370d26e",
+  "corpusDigest": "f40aaf9fc5af6a311fdf1edef57a9a8b6af62b346cec64eaea9dd33d18a42854",
   "counts": {
     "failed": 14,
-    "verified": 9
+    "verified": 10
   },
   "suite": "recorded-set-conformance/v1",
   "vectors": [
@@ -129,6 +129,29 @@
       },
       "sourceFile": "sets/horizon-seki-day-2026-12-02-ots/SOURCE.json",
       "sumsSha256": "f92cb294bed4d4efe8f76d248f6b99bebed95af39c193a456169032f4f85da19"
+    },
+    {
+      "bindings": [],
+      "dir": "sets/horizon-seki-day-2026-12-22-coverage/bytes",
+      "expected": {
+        "codes": [],
+        "verdict": "verified"
+      },
+      "file": "sets/horizon-seki-day-2026-12-22-coverage/bytes/SHA256SUMS",
+      "id": "vd6666d723b5ac592",
+      "kind": "recorded",
+      "licenceFile": "sets/horizon-seki-day-2026-12-22-coverage/LICENSE",
+      "name": "horizon-seki-day-2026-12-22-coverage",
+      "source": {
+        "commit": "3914e955d57155557af660f43de404f0007c8da8",
+        "contributor": "Toshikatsu Oga (HORIZON SHIELD, The HORIZONs Co., Ltd., GitHub ogasurfproject-jpg)",
+        "licence": "MIT, copyright notice in LICENSE beside bytes/",
+        "path": "workers/hs-ledger/nenrin/seki-heartbeat/recorded/2026-12-22-coverage",
+        "publishedIn": "https://github.com/probityai/agent-evidence-vectors/issues/995#issuecomment-7979251798",
+        "repository": "https://github.com/ogasurfproject-jpg/horizon-shield"
+      },
+      "sourceFile": "sets/horizon-seki-day-2026-12-22-coverage/SOURCE.json",
+      "sumsSha256": "0a5002b17af794a1cfe511b8dcc51173e26f9c3bc2fc04fc28ad076448444309"
     },
     {
       "bindings": [
