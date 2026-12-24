@@ -24,8 +24,8 @@ is what "roots and chain moved to match" means in the rows that say it.
 
 Ed25519 signatures are deterministic (RFC 8032) and every key below comes from a
 fixed seed, so the corpus is byte-identical on every machine. The keys are
-PUBLISHED TEST KEYS, and the transparency log the retained records are anchored
-in is a test log whose tree heads the manifest publishes.
+PUBLISHED TEST KEYS, and the transparency logs the retained records are anchored
+in are test logs whose tree heads the manifest publishes.
 """
 
 from __future__ import annotations
@@ -740,13 +740,30 @@ def build_t2() -> Built:
     return {"payload": json.dumps(stmt, separators=(",", ":"), ensure_ascii=False).encode()}
 
 
-def build_t3() -> Built:
-    """``agent.id`` repeated at depth three: Statement, predicate, agent."""
-    body = canonical_bytes(statement(from_pred("A1")))
-    needle = b'"agent":{'
-    assert body.count(needle) == 1
-    injected = b'"agent":{"id":"spiffe://prod.example.org/ns/payments/sa/other",'
-    return {"payload": body.replace(needle, injected)}
+def _repeated_agent_id(kept: str) -> Callable[[], Built]:
+    """A1 with ``agent.id`` repeated at depth three: Statement, predicate, agent.
+
+    One occurrence carries A1's value and the other a second agent's. ``kept``
+    says which one carries A1's: a parser that keeps that occurrence reads A1.
+    The signature is A1's own, over the RFC 8785 bytes of the Statement such a
+    parser is left with, so its signature check passes and only the refusal of
+    the repeated name (Section 4.1.2) is left to refuse the member."""
+
+    def build() -> Built:
+        body = canonical_bytes(statement(from_pred("A1")))
+        name = b'"id":"' + from_pred("A1")["agent"]["id"].encode() + b'"'
+        other = b'"id":"spiffe://prod.example.org/ns/payments/sa/other"'
+        needle = b'"agent":{'
+        assert body.count(needle) == 1 and body.count(name) == 1
+        if kept == "last":
+            carried = body.replace(needle, needle + other + b",")
+        else:
+            carried = body.replace(name, name + b"," + other)
+        signed_as_a1 = envelope(body)
+        signed_as_a1["payload"] = base64.b64encode(carried).decode()
+        return {"bundle": signed_as_a1}
+
+    return build
 
 
 def build_t4() -> Built:
@@ -1124,7 +1141,7 @@ def define() -> None:
             "t3-member-repeated-at-depth-three",
             "A1",
             "a member name repeated at depth three",
-            build_t3,
+            _repeated_agent_id(kept="last"),
             "duplicate-member",
         ),
         (
@@ -1570,6 +1587,9 @@ def define() -> None:
     define_principal_provider_and_pin()
     define_data_subject()
     define_reject_paths()
+    define_first_occurrence()
+    define_zero_settlement_transaction()
+    define_isolated_rules()
     rank = {draft_id: i for i, draft_id in enumerate(ORDER)}
     missing = [m["draftId"] for m in MEMBERS if m["draftId"] not in rank]
     if missing or len(rank) != len(MEMBERS):
@@ -4622,10 +4642,30 @@ def _data_subject_drop(name: str) -> Callable[[dict[str, Any]], None]:
 # anchor that recomputes to it.
 # ---------------------------------------------------------------------------
 
-#: RFC 5612 reserves enterprise number 32473 for documentation. The test log's
-#: identifier is OID 1.3.6.1.4.1.32473.1.1, carried as RFC 9162 Section 4.4 says:
-#: the DER contents octets, without tag or length.
-LOG_OID = (1, 3, 6, 1, 4, 1, 32473, 1, 1)
+#: RFC 5612 reserves enterprise number 32473 for documentation. A test log's
+#: identifier is OID 1.3.6.1.4.1.32473.1.<n>, carried as RFC 9162 Section 4.4
+#: says: the DER contents octets, without tag or length.
+LOG_ARC = (1, 3, 6, 1, 4, 1, 32473, 1)
+#: Each anchor is in a log of its own, by the label of the anchor. A log has one
+#: root for each tree size and its trees extend one another (RFC 9162 Section 2.1),
+#: and these trees share no entry, so in one log they would be two roots for one
+#: size, which a verifier that holds one head per log and size cannot hold. A
+#: number is never reused and never moves, since the identifier is in the proof.
+LOGS: dict[str, int] = {
+    "r1": 1,
+    "r2-sender": 2,
+    "r2": 3,
+    "r5-sender": 4,
+    "r5": 5,
+    "r7": 6,
+    "r8": 7,
+    "r13": 8,
+    "r21": 9,
+    "r25": 10,
+    "r26": 11,
+    "r27": 12,
+    "r28": 13,
+}
 INCLUSION_PROOF_V2 = 0x0106
 TREE_HEADS: list[dict[str, Any]] = []
 
@@ -4642,7 +4682,8 @@ def oid_contents(arcs: tuple[int, ...]) -> bytes:
     return bytes(out)
 
 
-LOG_ID = oid_contents(LOG_OID)
+def log_id(label: str) -> bytes:
+    return oid_contents((*LOG_ARC, LOGS[label]))
 
 
 def leaf_hash(entry_bytes: bytes) -> bytes:
@@ -4678,12 +4719,12 @@ def audit_path(index: int, entries: list[bytes]) -> list[bytes]:
     return audit_path(index - k, entries[k:]) + [tree_hash(entries[:k])]
 
 
-def inclusion_trans_item(tree_size: int, index: int, path: list[bytes]) -> bytes:
+def inclusion_trans_item(log: bytes, tree_size: int, index: int, path: list[bytes]) -> bytes:
     nodes = b"".join(bytes([len(p)]) + p for p in path)
     return (
         INCLUSION_PROOF_V2.to_bytes(2, "big")
-        + bytes([len(LOG_ID)])
-        + LOG_ID
+        + bytes([len(log)])
+        + log
         + tree_size.to_bytes(8, "big")
         + index.to_bytes(8, "big")
         + len(nodes).to_bytes(2, "big")
@@ -4694,22 +4735,25 @@ def inclusion_trans_item(tree_size: int, index: int, path: list[bytes]) -> bytes
 def log_anchor(
     label: str, origin: str, timestamp: str, tree_size: int, index: int, logged: bytes
 ) -> dict[str, Any]:
-    """An anchor whose proof places ``logged`` at ``index`` of a test log of
-    ``tree_size`` entries, and the tree head that log published at ``timestamp``.
+    """An anchor whose proof places ``logged`` at ``index`` of ``label``'s test log
+    of ``tree_size`` entries, and the tree head that log published at ``timestamp``.
     Every other entry is a literal filler a reader can recompute."""
+    log = log_id(label)
+    if any(head["logId"] == log.hex() for head in TREE_HEADS):
+        raise SystemExit(f"the test log of {label} already published a tree head")
     entries = [
         bytes.fromhex(h(f"log/{label}/entry-{i}")) if i != index else logged
         for i in range(tree_size)
     ]
     TREE_HEADS.append(
         {
-            "logId": LOG_ID.hex(),
+            "logId": log.hex(),
             "treeSize": tree_size,
             "rootHash": tree_hash(entries).hex(),
             "timestamp": timestamp,
         }
     )
-    proof = inclusion_trans_item(tree_size, index, audit_path(index, entries))
+    proof = inclusion_trans_item(log, tree_size, index, audit_path(index, entries))
     return {
         "kind": "transparency-log",
         "origin": origin,
@@ -5094,6 +5138,33 @@ def _r16(entry_: dict[str, Any], logged: bytes) -> None:
     entry_["anchors"] = [ots_anchor("r16", logged, 880015, "2026-09-19T11:30:00Z", prefix=tree)]
 
 
+def _r29(entry_: dict[str, Any], logged: bytes) -> None:
+    """R16's kind of anchor, whose proof names a block whose Merkle root is
+    another one. The proof's commitment is the root of the block after it, which
+    the verifier also holds, so neither a reader that skips the comparison nor
+    one that looks the root up at any height leaves the record undated."""
+    ops = calendar_ops("r29") + block_ops("r29")
+    elsewhere = bytes.fromhex(h("envelope/another-record"))
+    hold_block(880012, ots_apply(elsewhere, ops), "2026-09-19T11:10:00Z")
+    hold_block(880013, ots_apply(logged, ops), "2026-09-19T11:20:00Z")
+    entry_["anchors"] = [
+        {
+            "kind": "opentimestamps",
+            "origin": "retainer",
+            "proof": ots_proof(logged, [(ops, OTS_BITCOIN, varuint(880012))]),
+        }
+    ]
+
+
+def _r30(entry_: dict[str, Any], logged: bytes) -> None:
+    """Two complete proofs whose block heights and header times are in opposite
+    orders, the higher block first in the array and earlier by its header time."""
+    entry_["anchors"] = [
+        ots_anchor("r30-higher", logged, 880019, "2026-09-19T11:45:00Z"),
+        ots_anchor("r30-lower", logged, 880018, "2026-09-19T11:50:00Z"),
+    ]
+
+
 def _received_at(stamp: str) -> Callable[[dict[str, Any], bytes], None]:
     return _set_entry("receivedAt", stamp)
 
@@ -5228,7 +5299,8 @@ def _set_all_malformed() -> Built:
 
 
 # The section of draft-gilda-audit-agent-audit-record-04 whose text makes each
-# member malformed.
+# member malformed. X15 is the exception: its record is malformed by Section 4.6,
+# and it names the section whose proposed sentence its dating result tests.
 REJECT_SECTIONS: dict[str, str] = {
     "X1": "4.1.1",
     "X17": "4.9",
@@ -5246,7 +5318,7 @@ REJECT_SECTIONS: dict[str, str] = {
     "X12": "4.7",
     "X13": "4.7",
     "X14": "4.7",
-    "X15": "4.6",
+    "X15": "4.7.1",
     "X16": "4.7",
 }
 
@@ -5411,12 +5483,13 @@ def define_reject_paths() -> None:
         "X15",
         "x15-retained-record-unparseable",
         "R1",
-        "the retained record's payload not JSON: the record malformed and the dating unreadable",
+        "the retained record's payload not JSON: the record malformed and, with no issuedAt to "
+        "read, the dating check not evaluated",
         _unparseable_retained,
         "malformed",
         ["not-parseable"],
         section=REJECT_SECTIONS.get("X15"),
-        dating=dating(dated_at=None, entry_="malformed", code="entry-record-unreadable"),
+        dating=dating(dated_at=None, entry_="not-evaluated", code="entry-record-unreadable"),
     )
     member(
         "X16",
@@ -5450,6 +5523,93 @@ def define_reject_paths() -> None:
         ["issued-before-sealed"],
         joint={"verdict": "malformed", "codes": ["set-record-malformed"]},
         section=REJECT_SECTIONS.get("X18"),
+    )
+
+
+def define_first_occurrence() -> None:
+    """T3b, the other half of T3: the signature holds for a parser that keeps the
+    first occurrence of the repeated name, where T3's holds for one that keeps
+    the last."""
+    member(
+        "T3b",
+        "t3b-member-repeated-first-occurrence-signed",
+        "A1",
+        "T3 with the two occurrences in the other order: the signature covers the "
+        "Statement a parser that keeps the first occurrence is left with",
+        _repeated_agent_id(kept="first"),
+        "malformed",
+        ["duplicate-member"],
+        section="4.1.2",
+    )
+
+
+def define_zero_settlement_transaction() -> None:
+    """CS57, the third case of ``settled.transaction``: CS50 is the empty string at
+    0, CS51 the empty string at another amount, and this one a transaction at 0."""
+    member(
+        "CS57",
+        "cs57-zero-settlement-names-a-transaction",
+        "CS50",
+        "CS50 where settled still carries amount 0 and names a transaction: a settlement of 0 "
+        "sends none, so the empty string is the only value there",
+        mutate("CS50", _settled_edit("transaction", SETTLEMENT_TX)),
+        "malformed",
+        ["consumption-value-invalid"],
+        section="5.9",
+    )
+
+
+def define_isolated_rules() -> None:
+    """One member for each of four rules no earlier member isolated: with the
+    rule weakened in a reader, every other member kept its declared result.
+    Reported by robertolocatelli81-dev in #625 (point 4)."""
+    member(
+        "C4",
+        "c4-committed-when-the-interval-opens",
+        "A1",
+        "committedAt equal to openedAt: a commitment precedes the interval strictly, and C2 is "
+        "one second past the bound this one sits on",
+        mutate("A1", _set("observation.priorCommitment.committedAt", "2026-09-19T11:04:01Z")),
+        "malformed",
+        ["commitment-order"],
+        section="5.7",
+    )
+    member(
+        "CS56",
+        "cs56-held-key-and-request-with-another-amount",
+        "CS4",
+        "CS4 with requested 20000 where the held entry's amount is 12000, its operationKey and "
+        "requestDigest the held entry's: a retry is not counted, so the 8000 above the held "
+        "amount would be in no total",
+        mutate("CS4", lambda p: _consumption(p).update(requested=20000)),
+        "malformed",
+        ["consumption-key-reused"],
+        section="5.9",
+    )
+    member(
+        "R29",
+        "r29-opentimestamps-root-of-another-block",
+        "R16",
+        "the only anchor an opentimestamps proof that names one block and commits to the Merkle "
+        "root of the next: it does not validate at the height it names, so it dates nothing and "
+        "makes nothing malformed",
+        retained("R29", _r29, "R16"),
+        "valid",
+        tier="authoritative",
+        dating=dating(dated_at=None),
+        section="4.7.2",
+    )
+    member(
+        "R30",
+        "r30-opentimestamps-heights-against-header-times",
+        "R16",
+        "two opentimestamps anchors, the block with the lower height carrying the later header "
+        "time: ordered by height, so the record is dated at the lower block's time",
+        retained("R30", _r30, "R16"),
+        "valid",
+        tier="authoritative",
+        dating=dating(dated_at="2026-09-19T11:50:00Z"),
+        section="4.7.2",
     )
 
 
@@ -5818,7 +5978,9 @@ ORDER = (
     "PR1 PR2 PR3 PR4 PR5 PR6 PR7 PR8 PR9 PR10 PR11 PR12 PR13 PR14 PR15 PR16 "
     "PR17 PR18 PR19 PR20 PR21 PR22 PR23 PR24 PR25 PR26 PR27 "
     "DS1 DS2 DS3 DS4 DS5 DS6 DS7 DS8 DS9 DS10 "
-    "X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 X18"
+    "X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 X18 T3b "
+    "CS57 "
+    "C4 CS56 R29 R30"
 ).split()
 
 
@@ -5879,12 +6041,17 @@ def has_section(lines: list[str], section: str) -> bool:
 #: the row: the revision whose section the member's draftSection names.
 SECTION_REVISION: dict[str, str] = {
     **{d: "00" for d in ("FR13b", "FR16", "FR17a", "FR17b", "FR17c", "FR18", "EV14")},
+    "T3b": "00",
     **{d: "00" for d in ("FR19", "FR20", "FR20a", "FR20b", "R19", "R20", "R21")},
     **{d: "01" for d in ("R22", "R23", "R24")},
     "PS1b": "03",
     **{d: "03" for d in ("X2", "X3", "X8", "X9", "X10", "X11", "X12", "X13", "X14")},
-    **{d: "03" for d in ("X15", "X16")},
+    "X16": "03",
     "PS6": "04",
+    "CS57": "04",
+    "C4": "00",
+    "CS56": "02",
+    **{d: "01" for d in ("R29", "R30")},
 }
 
 
@@ -5915,6 +6082,16 @@ PROPOSED: dict[str, str] = {
     },
 }
 
+#: Rows a published Appendix B prints whose result proposed text changes, each with
+#: that text. Only a row whose published result no published section states belongs
+#: here: revision 04 prints X15's entry malformed, and none of its sections gives a rule
+#: that makes it so. A row whose published result a section states keeps it, and the
+#: proposed one is tested on bytes of its own (FR2 and FR28). The record verdict is
+#: still held to the printed one (published_verdict_findings).
+RESTATED: dict[str, str] = {
+    "X15": f"{PROPOSALS}/audit-record-05-unreadable-record.md",
+}
+
 
 def _first_printed(texts: dict[str, list[str]]) -> dict[str, str]:
     """The first published revision whose Appendix B prints each row."""
@@ -5930,6 +6107,14 @@ def _text_field(entry: Member, printed: str | None, texts: dict[str, list[str]])
     draft_id = entry["draftId"]
     section_rev = SECTION_REVISION.get(draft_id)
     proposal = PROPOSED.get(draft_id)
+    if draft_id in RESTATED:
+        if printed is None or section_rev is not None or proposal is not None:
+            raise SystemExit(
+                f"{draft_id}: a restated member is a row a published Appendix B prints, with "
+                f"no section entry and no other proposal (printed {printed}, section revision "
+                f"{section_rev}, proposal {proposal})"
+            )
+        printed, proposal = None, RESTATED[draft_id]
     if printed is not None and section_rev is not None:
         # A section member that a later Appendix B also prints keeps the
         # revision whose section first stated its rule. An entry that names
@@ -6003,8 +6188,9 @@ def published_verdict_findings(entries: list[Member], lines: list[str]) -> list[
     prints for it. Its Appendix B row's verdict column names the record verdict
     (and, for a set, the set's); a member with no row that the text names as open
     ("which has two conforming verdicts") is indeterminate, and an indeterminate
-    member is one the text leaves open. A member carrying ``proposed`` is held to
-    its proposed text by the reader, never here: no published text prints it.
+    member is one the text leaves open. A member of ``PROPOSED`` is held to its
+    proposed text by the reader, never here: no published text prints it. A member
+    of ``RESTATED`` is printed, and its record verdict is held here too.
 
     This holds the corpus to the bytes of the published text, not to a reader, so
     a change that moves the reader and the manifest together (as a proposed rule
@@ -6053,7 +6239,7 @@ def text_fields(entries: list[Member]) -> dict[str, dict[str, Any]]:
         )
     first_printed = _first_printed(texts)
     known = {entry["draftId"] for entry in entries}
-    for table in (SECTION_REVISION, PROPOSED):
+    for table in (SECTION_REVISION, PROPOSED, RESTATED):
         stray = sorted(set(table) - known)
         if stray:
             raise SystemExit(f"text table names members the corpus does not carry: {stray}")
@@ -6194,10 +6380,11 @@ def emit() -> None:
         "skewTolerance": 300,
         "anchorTrust": {
             "note": (
-                "The tree heads of the test transparency log every R member's anchors are "
-                "in, as a verifier holds them by a means other than a signature: a "
-                "checkpoint it already witnessed. A transparency-log anchor validates as a "
-                "hash commitment when its proof, an RFC 9162 TransItem of type "
+                "The tree heads of the test transparency logs the R members' anchors are "
+                "in, one log and one head for each anchor, as a verifier holds them by a "
+                "means other than a signature: a checkpoint it already witnessed. A "
+                "transparency-log anchor validates as a hash commitment when its proof, an "
+                "RFC 9162 TransItem of type "
                 "inclusion_proof_v2 over the leaf SHA-256(0x00 || envelopeDigest), "
                 "recomputes to one of these for its logId and treeSize; its time is that "
                 "head's timestamp."

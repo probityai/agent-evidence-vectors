@@ -86,6 +86,7 @@ func TestAuditRecordConsumptionSentencesAreLoadBearing(t *testing.T) {
 		"counts":         "CS5",
 		"state-revision": "CS9",
 		"key-reuse":      "CS10",
+		"retry-amount":   "CS56",
 
 		"supersedes-digest": "CS24",
 		"supersedes-self":   "CS23",
@@ -101,6 +102,7 @@ func TestAuditRecordConsumptionSentencesAreLoadBearing(t *testing.T) {
 
 		"zero-settled-transaction":  "CS50,CS53,CS54,CS55",
 		"empty-transaction-nonzero": "CS51",
+		"transaction-at-zero":       "CS57",
 		"zero-settled-deadline":     "CS52",
 	} {
 		if got := arWeakened(t, arDropCheck(name)); got != want {

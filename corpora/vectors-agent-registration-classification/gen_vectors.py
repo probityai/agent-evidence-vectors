@@ -333,6 +333,25 @@ CASES = [
         "evidence_bytes_not_strict_json",
         "record bytes carry consent_scope twice, the unsigned value first",
     ),
+    (
+        "challenge-binding-case-variant",
+        {"agent_id": "SYNTHETIC-AGENT-A"},
+        {"issued_challenge.agent_id": "synthetic-agent-a"},
+        None,
+        False,
+        "challenge_binding_mismatch",
+        "signed core and receipt carry an upper-case variant of the id the challenge was "
+        "issued for",
+    ),
+    (
+        "challenge-binding-trailing-nbsp",
+        {"agent_id": "synthetic-agent-a\u00a0"},
+        {"issued_challenge.agent_id": "synthetic-agent-a"},
+        None,
+        False,
+        "challenge_binding_mismatch",
+        "signed core and receipt carry the issued id plus a trailing no-break space",
+    ),
 ]
 
 # Byte-level edits applied after serialisation, for cases a parsed dict cannot

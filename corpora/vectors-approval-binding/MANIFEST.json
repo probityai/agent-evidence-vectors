@@ -10,10 +10,10 @@
     ]
   },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/contract/approval-binding/v1",
-  "corpusDigest": "f437f61e0ded596bcf50cfcc9be88044b47a50db1f1d271dfbc92be223c5d593",
+  "corpusDigest": "9a0417bf109ccd8bedbc5c750597786f5833994a3d97b0e89f2461b8a2cb80fc",
   "counts": {
-    "allow": 10,
-    "deny": 37
+    "allow": 11,
+    "deny": 38
   },
   "suite": "approval-binding/v1",
   "vectors": [
@@ -141,6 +141,34 @@
       },
       "id": "approval-not-issued-by-server",
       "path": "cases/approval-not-issued-by-server",
+      "useMatchesApproval": true
+    },
+    {
+      "edit": "control: the approval is used in the session that issued it, and that session's register holds it",
+      "expected": {
+        "decision": "allow",
+        "reason": "bound"
+      },
+      "files": {
+        "payload.bin": "37e4855e2707561919f5ff0de10785061073a919f892b6d974bb35320877c974",
+        "record.json": "a85ead3d42909993510a82feb1b533c0e125342efa1d4c3c172200607d9a7025"
+      },
+      "id": "allow-approval-used-in-issuing-session",
+      "path": "cases/allow-approval-used-in-issuing-session",
+      "useMatchesApproval": true
+    },
+    {
+      "edit": "the approval was issued in an earlier session and is used in a later one; it is unexpired, unconsumed, correctly keyed and bound to the use, but the later session's register does not hold it",
+      "expected": {
+        "decision": "deny",
+        "reason": "approval_not_issued"
+      },
+      "files": {
+        "payload.bin": "37e4855e2707561919f5ff0de10785061073a919f892b6d974bb35320877c974",
+        "record.json": "7a0722c3ac84fc990e7000f8ba41e22c1d2327fa8ee60a8a789db5a4ef783123"
+      },
+      "id": "approval-from-earlier-session",
+      "path": "cases/approval-from-earlier-session",
       "useMatchesApproval": true
     },
     {

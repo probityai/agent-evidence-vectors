@@ -1,0 +1,156 @@
+{
+  "note": "Block-number literals both reference readers must answer alike. Each row puts the literal JSON text of binding.settlement.block_number and chain_read.head.number into the record of cases/c-read-at-claimed-block-not-found and names the settlement reason both readers must give; the Python test and the Go test read this one file.",
+  "base": "cases/c-read-at-claimed-block-not-found/case.json",
+  "rows": [
+    {
+      "block": "30000001",
+      "head": "30000001",
+      "settlement": "authorization_not_yet_used",
+      "why": "head at the claimed block"
+    },
+    {
+      "block": "30000001",
+      "head": "30000002",
+      "settlement": "authorization_not_yet_used",
+      "why": "head past the claimed block"
+    },
+    {
+      "block": "30000001",
+      "head": "30000000",
+      "settlement": "chain_read_behind_settlement",
+      "why": "head one block behind"
+    },
+    {
+      "block": "0",
+      "head": "-0",
+      "settlement": "authorization_not_yet_used",
+      "why": "-0 is the integer 0 in both readers"
+    },
+    {
+      "block": "-0",
+      "head": "0",
+      "settlement": "authorization_not_yet_used",
+      "why": "-0 is the integer 0 in both readers"
+    },
+    {
+      "block": "1e3",
+      "head": "30000001",
+      "settlement": "chain_read_behind_settlement",
+      "why": "an exponent form is not an integer"
+    },
+    {
+      "block": "1E3",
+      "head": "30000001",
+      "settlement": "chain_read_behind_settlement",
+      "why": "an exponent form is not an integer"
+    },
+    {
+      "block": "30000001.0",
+      "head": "30000001",
+      "settlement": "chain_read_behind_settlement",
+      "why": "a fraction is not an integer"
+    },
+    {
+      "block": "30000001",
+      "head": "30000001.0",
+      "settlement": "chain_read_behind_settlement",
+      "why": "a fraction is not an integer"
+    },
+    {
+      "block": "true",
+      "head": "30000001",
+      "settlement": "chain_read_behind_settlement",
+      "why": "a boolean is not an integer"
+    },
+    {
+      "block": "30000001",
+      "head": "true",
+      "settlement": "chain_read_behind_settlement",
+      "why": "a boolean is not an integer"
+    },
+    {
+      "block": "\"0x1c9c380\"",
+      "head": "30000000",
+      "settlement": "chain_read_behind_settlement",
+      "why": "a hex string is not an integer"
+    },
+    {
+      "block": "\"30000001\"",
+      "head": "30000001",
+      "settlement": "chain_read_behind_settlement",
+      "why": "a decimal string is not an integer"
+    },
+    {
+      "block": "-1",
+      "head": "30000001",
+      "settlement": "chain_read_behind_settlement",
+      "why": "a negative number is not a block"
+    },
+    {
+      "block": "30000001",
+      "head": "-1",
+      "settlement": "chain_read_behind_settlement",
+      "why": "a negative number is not a block"
+    },
+    {
+      "block": "9223372036854775807",
+      "head": "9223372036854775807",
+      "settlement": "authorization_not_yet_used",
+      "why": "2^63-1 is the largest block"
+    },
+    {
+      "block": "9223372036854775807",
+      "head": "9223372036854775806",
+      "settlement": "chain_read_behind_settlement",
+      "why": "one behind the largest block"
+    },
+    {
+      "block": "9223372036854775808",
+      "head": "9223372036854775808",
+      "settlement": "chain_read_behind_settlement",
+      "why": "2^63 is past the bound"
+    },
+    {
+      "block": "30000001",
+      "head": "9223372036854775808",
+      "settlement": "chain_read_behind_settlement",
+      "why": "a head past the bound is not a block"
+    },
+    {
+      "block": "18446744073709551616",
+      "head": "18446744073709551616",
+      "settlement": "chain_read_behind_settlement",
+      "why": "2^64 is past the bound"
+    },
+    {
+      "block": "null",
+      "head": "30000000",
+      "settlement": "authorization_not_yet_used",
+      "why": "a null block is no claim"
+    },
+    {
+      "block": "null",
+      "head": "null",
+      "settlement": "authorization_not_yet_used",
+      "why": "a null block is no claim"
+    },
+    {
+      "block": "30000001",
+      "head": "null",
+      "settlement": "chain_read_behind_settlement",
+      "why": "a null head number has not reached the block"
+    },
+    {
+      "block": "30000001",
+      "head": "[]",
+      "settlement": "chain_read_behind_settlement",
+      "why": "an array is not a block"
+    },
+    {
+      "block": "30000001",
+      "head": "{}",
+      "settlement": "chain_read_behind_settlement",
+      "why": "an object is not a block"
+    }
+  ]
+}

@@ -132,4 +132,4 @@ The first two are XFuel-Lab's pair: one record, read behind the claimed block an
 
 ## Out of scope
 
-The x402-evidence-join requirement list (the evaluated list that the x402 working group tracks in its issue 21), agent-evidence-verify's reader port and corpus mode (its own spec in that repository), and the tsc#21 reply. The vectors release (0.41.0) is cut by the release workflow after the build lands.
+The x402-evidence-join requirement list (the evaluated list that the x402 working group tracks in its issue 21), agent-evidence-verify's reader port and corpus mode (its own spec in that repository), and the tsc#21 reply. The vectors release that carries this change is 0.42.0 (0.41.0 was cut before the build); the release workflow cuts it after the build lands, and CHANGES.md names it.

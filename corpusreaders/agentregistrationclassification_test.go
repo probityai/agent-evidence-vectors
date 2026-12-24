@@ -45,6 +45,8 @@ func TestAgentRegistrationClassificationEachCaseMovesTheVerdict(t *testing.T) {
 		{"tampered-committed-digest", "durable_receipt_binding_mismatch"},
 		{"wrong-challenge-key", "challenge_key_mismatch"},
 		{"agent-id-null", "malformed_or_missing_evidence"},
+		{"challenge-binding-case-variant", "challenge_binding_mismatch"},
+		{"challenge-binding-trailing-nbsp", "challenge_binding_mismatch"},
 	}
 	for _, c := range cases {
 		copied := filepath.Join(t.TempDir(), arcDir)

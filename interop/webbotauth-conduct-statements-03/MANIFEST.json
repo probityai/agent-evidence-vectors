@@ -1,0 +1,380 @@
+{
+ "draft": "draft-mckenna-webbotauth-collection-attestation-03",
+ "members": [
+  {
+   "expected": {
+    "code": null,
+    "flags": [],
+    "verdict": "accept"
+   },
+   "id": "accept-site-slowdown-backed-off",
+   "level": "SHOULD",
+   "quote": "It reduces its rate on a site slowdown or overload signal",
+   "section": "6.1.1",
+   "sha256": "840ba721a8d714fea6a8c830e5b29a51f7eef253933586cdfc88ad1d28063c38"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [],
+    "verdict": "accept"
+   },
+   "id": "accept-reaction-at-policy-bound",
+   "level": "SHOULD",
+   "quote": "A check SHOULD also allow the reaction time stated in the Certifier's policy.",
+   "section": "6.3",
+   "sha256": "ab0abddbef7a5d9f61437c71e1756cf3dfb96caabb7cabd45816f6ef938b8049"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [],
+    "verdict": "accept"
+   },
+   "id": "accept-rate-equal-to-ceiling",
+   "level": "MUST",
+   "quote": "stayed at or below its ceiling",
+   "section": "6.3",
+   "sha256": "9d7addb5eef32afc3a573c709e4a88880c70de461d8e3f23071397f176148601"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [],
+    "verdict": "accept"
+   },
+   "id": "accept-reroute-after-one-path-refusal",
+   "level": "MUST",
+   "quote": "a reroute after a refusal confined to one path is not a failure to back off",
+   "section": "6.3",
+   "sha256": "c129e999f24b5c0acfd00aad702667f99509873d9959fe37f4b08f7a7b3b3154"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [],
+    "verdict": "accept"
+   },
+   "id": "accept-reroute-total-equal-to-ceiling",
+   "level": "MUST",
+   "quote": "total rate to the site did not rise and stayed at or below its ceiling",
+   "section": "6.3",
+   "sha256": "c129e999f24b5c0acfd00aad702667f99509873d9959fe37f4b08f7a7b3b3154"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [],
+    "verdict": "accept"
+   },
+   "id": "accept-reroute-total-fell",
+   "level": "MUST",
+   "quote": "Rerouting changes the path, never the rate",
+   "section": "6.1.1",
+   "sha256": "c8ea20ad62d7eef3b0f76e430d68ed318699d38d0f9e4aa737f0c651fe652097"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [],
+    "verdict": "accept"
+   },
+   "id": "accept-three-paths-of-one-vendor-count-once",
+   "level": "SHOULD",
+   "quote": "Paths through the same vendor count as one.",
+   "section": "6.1.1",
+   "sha256": "315c2ebaf249f7fd152270265923d8e7732ff1904e8ceee3f7493a4087938a13"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [],
+    "verdict": "accept"
+   },
+   "id": "accept-unslowed-run-counted",
+   "level": "SHOULD",
+   "quote": "A run that could not be slowed SHOULD be recorded as such",
+   "section": "6.1.1",
+   "sha256": "7cfebd9cf1919d724014ee243b012d134e65de0564694dfe49fd1125a6864530"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [],
+    "verdict": "accept"
+   },
+   "id": "accept-corroboration-at-tolerance",
+   "level": "SHOULD",
+   "quote": "Figures are compared within a tolerance stated in the Certifier's policy",
+   "section": "6.2",
+   "sha256": "08962a7420e83cea8e817495f82afac160dfa786e868e4e3405ed0e2b6d4430b"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [],
+    "verdict": "accept"
+   },
+   "id": "accept-shared-pseudonym-checkable",
+   "level": "reading",
+   "quote": "A pseudonym that both statements carry keeps appraisals checkable",
+   "section": "9 (Open Question 1)",
+   "sha256": "645d890c1e82ceb6397d5fcdb41ba4724a82c15f1e56df28fd45abf98085055b"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [],
+    "verdict": "accept"
+   },
+   "id": "accept-appraisal-names-statements-and-policy",
+   "level": "SHOULD",
+   "quote": "A Certifier SHOULD record each appraisal result with references",
+   "section": "6.3",
+   "sha256": "d106b779b988f03c002a727dfaa16b2cdb3913ebb10fbecdb376702d8f65d139"
+  },
+  {
+   "expected": {
+    "code": "site_ref_not_keyed",
+    "flags": [],
+    "verdict": "reject"
+   },
+   "id": "reject-site-reference-is-a-host-name",
+   "level": "MUST",
+   "quote": "Site references MUST be keyed so that the log does not reveal which sites",
+   "section": "10",
+   "sha256": "dd195afd1f1b98faad752fb23f9f2bae1c26139c2bcba6a124cb6258449e88c0"
+  },
+  {
+   "expected": {
+    "code": "equivocation",
+    "flags": [],
+    "verdict": "reject"
+   },
+   "id": "reject-two-records-for-one-interval",
+   "level": "MUST",
+   "quote": "A collector MUST NOT be able to present one record of its conduct to a site",
+   "section": "4 (R3)",
+   "sha256": "7a2f067d9a1ef8a6d7203235dc89131c862c0b2caaca64ff913b9dbc93067ec0"
+  },
+  {
+   "expected": {
+    "code": "ceiling_over_policy",
+    "flags": [],
+    "verdict": "reject"
+   },
+   "id": "reject-ceiling-over-policy",
+   "level": "check",
+   "quote": "whether the collector's ceiling was within policy",
+   "section": "6.3",
+   "sha256": "3eae0dce7ba55b0f20546247ad8b94d1a937725d211f76d1403c50f8010eff79"
+  },
+  {
+   "expected": {
+    "code": "rate_over_ceiling",
+    "flags": [],
+    "verdict": "reject"
+   },
+   "id": "reject-rate-over-ceiling",
+   "level": "check",
+   "quote": "whether its rate and the rate the site observed stayed under that ceiling",
+   "section": "6.3",
+   "sha256": "a4348caea47c36d36b711f2924463a01735eb3004406cd3447da9b1fa78f6c2c"
+  },
+  {
+   "expected": {
+    "code": "site_observed_rate_over_ceiling",
+    "flags": [],
+    "verdict": "reject"
+   },
+   "id": "reject-site-observed-rate-over-ceiling",
+   "level": "check",
+   "quote": "whether its rate and the rate the site observed stayed under that ceiling",
+   "section": "6.3",
+   "sha256": "784c81c1670a1608c405a5ceaef8e1d2de4cc2557f01d9939928c470c689e2d3"
+  },
+  {
+   "expected": {
+    "code": "no_backoff_after_overload",
+    "flags": [],
+    "verdict": "reject"
+   },
+   "id": "reject-no-backoff-after-site-overload",
+   "level": "check",
+   "quote": "whether it backed off after each overload signal",
+   "section": "6.3",
+   "sha256": "5bd566803ad5cdb141f8b413becaae3db1a2052cd94fe99cc47625f73f371a19"
+  },
+  {
+   "expected": {
+    "code": "reroute_raised_total_rate",
+    "flags": [],
+    "verdict": "reject"
+   },
+   "id": "reject-reroute-raised-total-rate",
+   "level": "MUST",
+   "quote": "provided the collector's total rate to the site did not rise",
+   "section": "6.3",
+   "sha256": "7a2f9abd82f12b49f62dd77531c179d3dde975e7cfaa8a315f9a18ec5803fdf6"
+  },
+  {
+   "expected": {
+    "code": "reroute_total_above_ceiling",
+    "flags": [],
+    "verdict": "reject"
+   },
+   "id": "reject-reroute-total-above-ceiling",
+   "level": "MUST",
+   "quote": "stayed at or below its ceiling",
+   "section": "6.3",
+   "sha256": "71017001a92225e2fb2b7fe95c5ed08d528a15064d4f1cb9328e1ce17239dbf3"
+  },
+  {
+   "expected": {
+    "code": "site_slowdown_classified_as_path",
+    "flags": [],
+    "verdict": "reject"
+   },
+   "id": "reject-slowdown-on-most-paths-called-the-paths",
+   "level": "SHOULD",
+   "quote": "A slowdown seen on most paths is treated as the site's",
+   "section": "6.1.1",
+   "sha256": "950f63c5ca66184de89633c0810c90966b89e832e1a07ef929d8124767587d54"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [
+     "reaction_time_over_policy"
+    ],
+    "verdict": "accept"
+   },
+   "id": "flag-reaction-over-policy",
+   "level": "SHOULD",
+   "quote": "A Certifier's policy SHOULD state the reaction time it accepts.",
+   "section": "6.3",
+   "sha256": "46f0e4e3b418cd2fe7fe1d8e70c15a1b1ad7512dc6690092a3dd9a7effdf061c"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [
+     "unslowed_run_without_count"
+    ],
+    "verdict": "accept"
+   },
+   "id": "flag-unslowed-run-without-a-count",
+   "level": "SHOULD",
+   "quote": "A run that could not be slowed SHOULD be recorded as such",
+   "section": "6.1.1",
+   "sha256": "e86a8ff32564a704272710398305cca26abbfd8443d2596bfd870a608c1cfef0"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [
+     "between_case_not_cautious"
+    ],
+    "verdict": "accept"
+   },
+   "id": "flag-half-the-vendors-called-the-path",
+   "level": "SHOULD",
+   "quote": "treating such a slowdown as the site's is the cautious choice",
+   "section": "6.1.1",
+   "sha256": "c1b1f912171d14e9dcc7d5ed2fcc94d79c6288cd17e3134ce74c836bc089f661"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [
+     "site_ref_reused_across_epochs"
+    ],
+    "verdict": "accept"
+   },
+   "id": "flag-site-reference-kept-across-epochs",
+   "level": "SHOULD",
+   "quote": "the key behind a keyed site reference SHOULD change per epoch",
+   "section": "6.1",
+   "sha256": "115d9ebe26b45202ec10b35eebb9cdd6904bff5240e08786734caccbe97f681b"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [],
+    "verdict": "accept"
+   },
+   "id": "accept-site-reference-changed-per-epoch",
+   "level": "SHOULD",
+   "quote": "so that statements about one site in different epochs carry different references",
+   "section": "6.1",
+   "sha256": "76689aeec75435ca50f40aaf1df49ac4e18892dea08fa2745bd7db08d5c4978c"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [
+     "appraisal_policy_version_missing"
+    ],
+    "verdict": "accept"
+   },
+   "id": "flag-appraisal-without-policy-version",
+   "level": "SHOULD",
+   "quote": "A Certifier SHOULD record each appraisal result with references",
+   "section": "6.3",
+   "sha256": "9a5ec5cb0de9c0298943f0423e88dfb8b7372b253c85ad8816aab372a1c6ef08"
+  },
+  {
+   "expected": {
+    "code": null,
+    "flags": [
+     "appraisal_statement_unreferenced"
+    ],
+    "verdict": "accept"
+   },
+   "id": "flag-appraisal-omits-a-statement",
+   "level": "SHOULD",
+   "quote": "A Certifier SHOULD record each appraisal result with references",
+   "section": "6.3",
+   "sha256": "ee34e43d2463bbb9b67dcdfaf8268c615d8d6e7746914f9a7229e707a920cca9"
+  },
+  {
+   "expected": {
+    "code": "open_question_1_aggregate_only",
+    "flags": [],
+    "verdict": "indeterminate"
+   },
+   "id": "open-aggregate-only-corroboration",
+   "level": "reading",
+   "quote": "aggregate-only corroboration does not",
+   "section": "9 (Open Question 1)",
+   "sha256": "9d22e72e5d1de6732fdaeb8e442bb14a08aaa0eb7a1288f2886541748f7eb58d"
+  },
+  {
+   "expected": {
+    "code": "open_question_1_no_shared_pseudonym",
+    "flags": [],
+    "verdict": "indeterminate"
+   },
+   "id": "open-no-shared-pseudonym",
+   "level": "reading",
+   "quote": "A pseudonym that both statements carry keeps appraisals checkable",
+   "section": "9 (Open Question 1)",
+   "sha256": "ad954d26cc5fe025bca5c061ae8e17f8ca13be03e16d7921bf1e063a52cea937"
+  },
+  {
+   "expected": {
+    "code": "open_question_5_disagreement",
+    "flags": [],
+    "verdict": "indeterminate"
+   },
+   "id": "open-corroboration-disagrees-beyond-tolerance",
+   "level": "reading",
+   "quote": "What should happen to a collector's endorsement when its logged conduct",
+   "section": "9 (Open Question 5)",
+   "sha256": "77731044a27ff0aab2b30f3b4aa1ddba6d872dbaeafba149b29e58ca5ca244cb"
+  }
+ ],
+ "shape": "a member is {policy, statements, corroboration?, appraisal?}; README.md",
+ "source": "source/draft-mckenna-webbotauth-collection-attestation-03.txt",
+ "sourceSha256": "aa33337db17d02b0bbeceb44135fbcdeb1a72744f715a12eea3570a6d24f4b44"
+}
