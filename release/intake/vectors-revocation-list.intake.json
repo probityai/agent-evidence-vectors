@@ -159,6 +159,7 @@
         "corpusreaders/acscore.go",
         "corpusreaders/actormarker.go",
         "corpusreaders/admission.go",
+        "corpusreaders/ae128frame.go",
         "corpusreaders/aeecorpus.go",
         "corpusreaders/agentaction.go",
         "corpusreaders/agentaction_chain.go",
@@ -174,6 +175,7 @@
         "corpusreaders/approvalbinding.go",
         "corpusreaders/artifactbinding.go",
         "corpusreaders/assertiongrade.go",
+        "corpusreaders/attestationenvelope.go",
         "corpusreaders/auditrecord.go",
         "corpusreaders/auditrecord_consumption.go",
         "corpusreaders/auditrecord_datasubject.go",
@@ -302,7 +304,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "7113810dc46c8a273a71659fc1bcfaa3276762cc595cd833e1f5ac9eba967fae"
+      "sha256": "80b1af98c306520562ea3977cd54584e5102f44eb858cccc4f8b65a8d290d343"
     },
     "runtime": {
       "name": "go",
@@ -331,6 +333,7 @@
       "corpusreaders/acscore.go",
       "corpusreaders/actormarker.go",
       "corpusreaders/admission.go",
+      "corpusreaders/ae128frame.go",
       "corpusreaders/aeecorpus.go",
       "corpusreaders/agentaction.go",
       "corpusreaders/agentaction_chain.go",
@@ -346,6 +349,7 @@
       "corpusreaders/approvalbinding.go",
       "corpusreaders/artifactbinding.go",
       "corpusreaders/assertiongrade.go",
+      "corpusreaders/attestationenvelope.go",
       "corpusreaders/auditrecord.go",
       "corpusreaders/auditrecord_consumption.go",
       "corpusreaders/auditrecord_datasubject.go",
