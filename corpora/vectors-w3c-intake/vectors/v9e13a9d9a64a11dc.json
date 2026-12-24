@@ -1,12 +1,14 @@
 {
-  "cites": "a file whose swap, with every pin moved, changes the native result, declared consumed",
+  "cites": "the README's swap changes the native result and the trace names c2 and a ground identifier, which is no check of the record",
   "expected": {
-    "rejects": [],
-    "verdict": "accept"
+    "rejects": [
+      "W3C-I-049"
+    ],
+    "verdict": "reject"
   },
-  "family": "w3c-i-f-047",
-  "id": "v4b9b26a25da20dea",
-  "kind": "accept",
+  "family": "w3c-i-f-049",
+  "id": "v9e13a9d9a64a11dc",
+  "kind": "reject",
   "record": {
     "aggregate": {
       "counts": {
@@ -44,7 +46,11 @@
             "exit-code": 1,
             "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
           },
-          "test": "swap-and-re-pin"
+          "test": "swap-and-re-pin",
+          "traced-to": [
+            "c2",
+            "W3C-I-002"
+          ]
         },
         "path": "suite/README.md",
         "serialization": "bytes",
@@ -279,7 +285,7 @@
     "suite": "fixture-suite"
   },
   "requirements": [
-    "W3C-I-047"
+    "W3C-I-049"
   ],
   "root": null,
   "specVersion": "2",

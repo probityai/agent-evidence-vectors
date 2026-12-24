@@ -43,11 +43,32 @@ What each record declares, and why it is true:
   nor the manifest, pinned by its bytes and covered by the corpus digest, with
   the consumed state the swap-and-re-pin test of 2026Oct/0091 measures: the
   corpus is copied out, the file's bytes are replaced, every pin over it is
-  moved (its sha256 wherever the corpus writes it, and the corpus digest
-  through the corpus's own routine), and the checker runs again. A file whose
+  moved (its sha256 wherever the corpus writes it for that file, with a byte
+  count written beside it; a sha256-listing-v1 digest over a directory that
+  holds it; the pins of any file a moved pin changed, to a fixed point; and the
+  corpus digest, computed by the corpus's own routine, wherever the corpus
+  writes it), and the checker runs again. ``pins-moved`` names every file
+  rewritten that way, whether or not the checker compares what it holds.
+  A pin moves for the file it names, so a byte-identical twin keeps its pin, and
+  a pin that does not tell twins apart stops the script. A file whose
   swap leaves the complete native result byte for byte the baseline is
   ``no-observed-effect``, and its ``refused-by`` names the grounds the intake checker
-  raises when it is swapped with its pin left in place.
+  raises when it is swapped with its pin left in place. A file whose swap changes
+  the result is ``consumed``, and its ``traced-to`` names the checks whose own
+  native lines differ between the baseline run and the swapped run (2026Oct/0126:
+  a changed result is traced to the check that read the artifact). A check that
+  reads the corpus and not one member, such as a vendored text that no longer
+  carries the sentence a requirement quotes, prints a finding instead of moving a
+  member's line, and ``corpus-findings`` keeps the findings the swapped run adds,
+  or the exit code and last line of a checker that stopped before its first check.
+  A change that does neither stops the script rather than naming a check at random.
+  A digest is not always a pin: a member can carry it as data, and rewriting it
+  then changes that member and says nothing of the file. So a changed result is
+  measured twice more. With the same digests rewritten and the file's old bytes
+  back, a line or finding that differs from both runs is the file's own effect,
+  and the file is ``consumed``. When none does, the swap is run again with fewer
+  digests rewritten, and a run that gives the baseline is the one recorded: the
+  swapped bytes are in place there and the result has not moved.
 - The anchor names the digest routine's file, and is a ``signed-digest-list``
   exactly when ``release/CORPUS-DIGESTS.txt`` verifies under
   ``release/cosign.pub`` with the signature beside it. A candidate tree's list
@@ -262,27 +283,44 @@ def owner(directory: str) -> str:
 ROUTINE_LOCK = threading.Lock()
 
 
-@functools.cache
-def corpus_routine(directory: str) -> Any:
-    """The corpus digest routine, loaded from the repository's own file by path.
+def load_routine(directory: str, root: Path) -> Any:
+    """The corpus digest routine, loaded by path from the repository or a copy of the corpus.
 
     One load at a time: corpora run in threads, and a module executes and is
-    entered in sys.modules under a name its directory gives it.
+    entered in sys.modules under a name its directory gives it. No bytecode is
+    written: a re-pin rewrites a routine within the second and to the same
+    length, which is all a cached file is checked by.
     """
     with ROUTINE_LOCK:
-        path = REPO / owner(directory)
+        path = root / owner(directory)
         spec = importlib.util.spec_from_file_location(f"routine_{path.parent.name}", path)
         if spec is None or spec.loader is None:
             raise SystemExit(f"FAIL: {path} could not be loaded")
         module = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = module
-        spec.loader.exec_module(module)
+        writes, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+        try:
+            spec.loader.exec_module(module)
+        finally:
+            sys.dont_write_bytecode = writes
         return module
 
 
-def corpus_digest_of(directory: str, root: Path, manifest: dict[str, Any]) -> str:
-    """The digest the corpus's own routine computes over the files under root."""
-    module = corpus_routine(directory)
+@functools.cache
+def corpus_routine(directory: str) -> Any:
+    """The repository's own copy of the routine, loaded once."""
+    return load_routine(directory, REPO)
+
+
+def corpus_digest_of(directory: str, root: Path, manifest: dict[str, Any], *,
+                     routine: Path | None = None) -> str:
+    """The digest the corpus's own routine computes over the files under root.
+
+    The routine is the repository's, or the one under ``routine`` when a re-pin
+    changed it: a routine that holds pins of its own refuses swapped bytes until
+    those pins move too.
+    """
+    module = load_routine(directory, routine) if routine else corpus_routine(directory)
     if directory == "vectors":
         return str(module.corpus_digest(str(root / where(directory))))
     return str(module.corpus_digest(manifest, str(root / where(directory))))
@@ -468,7 +506,8 @@ class Farm:
             if depth < len(rel.parts) - 1:
                 target.mkdir(exist_ok=True)
         if copy:
-            shutil.copytree(source, target, symlinks=True)
+            shutil.copytree(source, target, symlinks=True,
+                            ignore=shutil.ignore_patterns("__pycache__"))
 
     def write(self, rel: str, body: bytes) -> None:
         (self.root / rel).write_bytes(body)
@@ -486,45 +525,658 @@ def native_result(run: Run) -> dict[str, Any]:
 
 
 def checker_run(directory: str, binary: str, cwd: Path) -> Run:
+    """The checker over a scratch copy; no bytecode is kept, so no swap reads another's.
+
+    A scratch copy has another name on every run, so a path the checker prints
+    under it is recorded relative to the repository root.
+    """
     if directory in PYTHON_CHECKERS:
-        env = dict(os.environ, PYTHONHASHSEED="0")
-        argv = [sys.executable, python_script(directory), "--json"]
-        return Run("", argv, env, cwd)
-    return Run("", [binary, "-json", where(directory)], None, cwd)
+        env = dict(os.environ, PYTHONHASHSEED="0", PYTHONDONTWRITEBYTECODE="1")
+        run = Run("", [sys.executable, python_script(directory), "--json"], env, cwd)
+    else:
+        run = Run("", [binary, "-json", where(directory)], None, cwd)
+    return without_scratch(run, cwd)
+
+
+def without_scratch(run: Run, cwd: Path) -> Run:
+    """A run whose output names files from the repository root, wherever the copy was."""
+    prefix = f"{cwd}/".encode()
+    run.stdout, run.stderr = run.stdout.replace(prefix, b""), run.stderr.replace(prefix, b"")
+    return run
+
+
+# --------------------------------------------------------------------------
+# Re-pin. A pin is a value written in a file of the corpus that a reader
+# compares with bytes of the corpus: a file's sha256 (lower-case hex), the byte
+# count written beside that digest, a sha256-listing-v1 digest over a
+# directory, and the corpus digest. The swap moves every pin over the swapped
+# file and no other: a pin is moved for the file it names, not for every file
+# with the same bytes, and a pin written inside another pinned file is followed
+# to a fixed point, so what the checker then reports is about the swapped bytes
+# and not about a pin left behind or moved for a twin.
+# --------------------------------------------------------------------------
+
+#: Keys under which a byte count sits beside a digest in the same JSON object.
+SIZE_KEYS = frozenset({
+    "length", "size", "bytes", "len", "byte_length", "byteLength", "byte_count", "byteCount",
+    "size_bytes", "sizeBytes", "content_length", "contentLength"})
+#: Keys of an object that holds digests alone, so the byte count sits one object further out.
+DIGEST_KEYS = frozenset({"digest", "digests", "hash", "hashes"})
+#: Rounds of recomputing the corpus digest before the swap is refused as unsettled.
+REPIN_ROUNDS = 32
+HEX = frozenset(b"0123456789abcdef")
+#: A path-like word in a line of text or a JSON string: what a pin names its file by.
+PATH_WORD = re.compile(r"[^\s\"'`(),;<>\[\]{}=]+")
+DIGEST_WORD = re.compile(rb"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
+
+
+@functools.cache
+def digest_of(rel: str) -> str:
+    return sha(read(rel))
+
+
+@functools.cache
+def corpus_hex(directory: str) -> frozenset[bytes]:
+    """Every 64-digit lower-case hex word the corpus's tracked files carry: all a pin can say."""
+    out: set[bytes] = set()
+    for rel in tracked(directory):
+        out.update(DIGEST_WORD.findall(read(rel)))
+    return frozenset(out)
+
+
+class JNode:
+    """A JSON value with its byte span and its place in the document."""
+
+    __slots__ = ("kind", "start", "end", "value", "items", "parent", "key")
+
+    def __init__(self, kind: str, start: int, parent: JNode | None, key: Any) -> None:
+        self.kind, self.start, self.end = kind, start, start
+        self.value: Any = None
+        self.items: list[tuple[Any, JNode]] = []
+        self.parent, self.key = parent, key
+
+
+class JParser:
+    """A JSON parser that keeps each scalar's byte span, so a pin is edited in place."""
+
+    def __init__(self, body: bytes) -> None:
+        self.b, self.i = body, 0
+        self.scalars: list[JNode] = []
+
+    def ws(self) -> None:
+        while self.i < len(self.b) and self.b[self.i] in b" \t\r\n":
+            self.i += 1
+
+    def expect(self, char: bytes) -> None:
+        self.ws()
+        if self.b[self.i:self.i + 1] != char:
+            raise ValueError(f"expected {char!r} at byte {self.i}")
+        self.i += 1
+
+    def string(self, parent: JNode | None, key: Any, kind: str) -> JNode:
+        self.ws()
+        node = JNode(kind, self.i, parent, key)
+        if self.b[self.i:self.i + 1] != b'"':
+            raise ValueError(f"expected a string at byte {self.i}")
+        i = self.i + 1
+        while self.b[i] != 0x22:
+            i += 2 if self.b[i] == 0x5C else 1
+        self.i = node.end = i + 1
+        node.value = json.loads(self.b[node.start:node.end])
+        self.scalars.append(node)
+        return node
+
+    def value(self, parent: JNode | None, key: Any) -> JNode:
+        self.ws()
+        c = self.b[self.i:self.i + 1]
+        if c == b'"':
+            return self.string(parent, key, "str")
+        if c in (b"{", b"["):
+            node = JNode("obj" if c == b"{" else "arr", self.i, parent, key)
+            close = b"}" if c == b"{" else b"]"
+            self.i += 1
+            self.ws()
+            if self.b[self.i:self.i + 1] == close:
+                self.i += 1
+            else:
+                while True:
+                    if c == b"{":
+                        name = self.string(node, None, "key").value
+                        self.expect(b":")
+                    else:
+                        name = len(node.items)
+                    node.items.append((name, self.value(node, name)))
+                    self.ws()
+                    sep = self.b[self.i:self.i + 1]
+                    self.i += 1
+                    if sep == close:
+                        break
+                    if sep != b",":
+                        raise ValueError(f"expected , or {close!r} at byte {self.i - 1}")
+            node.end = self.i
+            return node
+        node = JNode("num", self.i, parent, key)
+        while self.i < len(self.b) and self.b[self.i] not in b",]} \t\r\n":
+            self.i += 1
+        node.end = self.i
+        node.value = json.loads(self.b[node.start:node.end])
+        self.scalars.append(node)
+        return node
+
+
+def json_scalars(body: bytes) -> list[JNode] | None:
+    """The scalars and keys of a JSON document with their spans; None when it is not one value."""
+    parser = JParser(body)
+    try:
+        parser.value(None, None)
+        parser.ws()
+    except (ValueError, IndexError, RecursionError):
+        return None
+    return parser.scalars if parser.i == len(body) else None
+
+
+def path_words(texts: list[str]) -> set[str]:
+    """The words a path can be, without the marks a list or a mapping puts around one."""
+    return {word.lstrip("*").rstrip("*:") for text in texts for word in PATH_WORD.findall(text)}
+
+
+def json_whole(scalar: JNode) -> set[str]:
+    """The strings that stand whole beside a pin: the key it sits under and its siblings' values.
+
+    ``record.json`` as a value names that file; the same word inside a command
+    line or a sentence only mentions it.
+    """
+    if scalar.parent is None:
+        return set()
+    texts = [scalar.key, *(node.value for _, node in scalar.parent.items
+                           if node.kind == "str" and node is not scalar)]
+    return {t for t in texts if isinstance(t, str)}
+
+
+def text_whole(body: bytes, at: int) -> set[str]:
+    """The name a line gives a digest when the line holds the two and nothing else."""
+    end = body.find(b"\n", at)
+    line = body[body.rfind(b"\n", 0, at) + 1:len(body) if end < 0 else end]
+    words = [w for w in (t.strip("\"',:*()[]") for t in line.decode("utf-8", "replace").split())
+             if w]
+    digest = body[at:at + 64].decode("ascii")
+    others = [w for w in words if w != digest]
+    return set(others) if len(words) == 2 and len(others) == 1 else set()
+
+
+def json_context(scalar: JNode) -> list[set[str]]:
+    """The words around a pin in a JSON document, innermost object first.
+
+    At each level: the key the pin sits under and the string values beside it,
+    so {"path": "observed/RUN.json", "sha256": ...}, {"licenseVendored":
+    "spec-vendored/LICENSE-x", "licenseDigest": ...} and {"cases/j01/x.json":
+    ...} inside {"path": "source/r1", "files": ...} each name their file.
+    """
+    levels: list[set[str]] = []
+    child = scalar
+    while child.parent is not None:
+        container = child.parent
+        texts = [child.value if child.kind == "key" else child.key]
+        texts += [node.value for _, node in container.items if node.kind == "str"]
+        levels.append(path_words([t for t in texts if isinstance(t, str)]))
+        child = container
+    return levels
+
+
+def text_context(body: bytes, at: int) -> list[set[str]]:
+    """The words around a pin in a file that is not JSON: its line, its block, the whole file.
+
+    A SHA256SUMS line names its file on the line; a digest in a table of source
+    code names it a line away, and the directory the table is read from further
+    up the file.
+    """
+    def line_start(i: int) -> int:
+        return body.rfind(b"\n", 0, i) + 1
+
+    def line_end(i: int) -> int:
+        end = body.find(b"\n", i)
+        return len(body) if end < 0 else end
+
+    start, end = line_start(at), line_end(at)
+    block_start, block_end = start, end
+    while block_start > 0 and body[line_start(block_start - 1):block_start - 1].strip():
+        block_start = line_start(block_start - 1)
+    while block_end < len(body) and body[block_end + 1:line_end(block_end + 1)].strip():
+        block_end = line_end(block_end + 1)
+    return [path_words([chunk.decode("utf-8", "replace")])
+            for chunk in (body[start:end], body[block_start:block_end], body)]
+
+
+def names(word: str, path: str) -> bool:
+    """Whether a word names a path: its segments are a run of the path's segments."""
+    parts = [p for p in word.split("/") if p not in ("", ".", "..")]
+    segments = path.split("/")
+    return bool(parts) and any(segments[i:i + len(parts)] == parts
+                               for i in range(len(segments) - len(parts) + 1))
+
+
+def names_file(word: str, path: str) -> bool:
+    """Whether a word names a path as a file: its segments end the path's segments."""
+    parts = [p for p in word.split("/") if p not in ("", ".", "..")]
+    return bool(parts) and path.split("/")[-len(parts):] == parts
+
+
+def referent(
+    candidates: set[str], levels: list[set[str]], whole: set[str], holder: str, others: list[str]
+) -> set[str]:
+    """The paths among candidates of one digest that one pin is over; empty for another path's.
+
+    The pin's own context decides, innermost first. A pin that has another path
+    of the corpus written whole beside it, and nothing there that names a
+    candidate, is that path's pin, whatever its value: a reject member that pins
+    a digest its own file does not have is not a pin over a file that has it. A
+    path inside a longer string can name a candidate and never takes a pin away
+    from one. Each level
+    that names candidates keeps those, and then the directory the holding file
+    sits in decides, since a relative name in a file is read from beside it.
+    What is left is either the one file the pin names or the twins it does not
+    tell apart. Within a level, the files every naming word agrees on are kept
+    (a file name and the directory it is read from together pick one copy); words
+    that disagree keep every file any of them names.
+    """
+    remaining = set(candidates)
+    for depth, words in enumerate(levels):
+        each = [hits for hits in ({p for p in remaining if names(w, p)} for w in words) if hits]
+        hit = set.intersection(*each) or set.union(*each) if each else set()
+        if not hit and depth == 0 and any(
+                names_file(w, f) for w in whole for f in others if f not in candidates):
+            return set()
+        remaining = hit or remaining
+        if len(remaining) == 1:
+            return remaining
+    here = holder
+    while len(remaining) > 1 and "/" in here:
+        here = here.rsplit("/", 1)[0]
+        hit = {p for p in remaining if p.startswith(here + "/")}
+        remaining = hit or remaining
+    return remaining
+
+
+def occurrences(body: bytes, digest: str) -> list[int]:
+    """Where a digest is written as a whole hex word, never as part of a longer one."""
+    needle, out = digest.encode("ascii"), []
+    at = body.find(needle)
+    while at >= 0:
+        before = body[at - 1] if at else None
+        after = body[at + 64] if at + 64 < len(body) else None
+        if before not in HEX and after not in HEX:
+            out.append(at)
+        at = body.find(needle, at + 1)
+    return out
+
+
+def size_pins(text: bytes, at: int, inside: JNode | None, length: int) -> list[tuple[int, int]]:
+    """The byte counts written beside a digest: in its JSON object, or on its line of text.
+
+    A line that writes the old length twice does not say which of the two is the
+    byte count, so moving either would be a guess and the script stops.
+    """
+    if inside is None:
+        start = text.rfind(b"\n", 0, at) + 1
+        end = text.find(b"\n", at)
+        line = text[start:len(text) if end < 0 else end]
+        whole = rb"(?<![0-9A-Za-z.])%d(?![0-9A-Za-z.])" % length
+        found = [(start + m.start(), start + m.end()) for m in re.finditer(whole, line)]
+        if len(found) > 1:
+            raise SystemExit(f"FAIL: the line {line[:200]!r} writes {length} {len(found)} times "
+                             "beside a digest, and does not say which is the byte count")
+        return found
+    beside = inside.parent
+    if inside.kind != "str" or beside is None:
+        return []
+    items = list(beside.items)
+    if beside.key in DIGEST_KEYS and beside.parent is not None:
+        items += beside.parent.items
+    return [(node.start, node.end) for key, node in items
+            if key in SIZE_KEYS and node.kind == "num" and type(node.value) is int
+            and node.value == length]
+
+
+def listing_of(files: dict[str, str]) -> str:
+    return w3cintake.listing_digest(sorted(files.items()))
+
+
+@functools.cache
+def tree_listing(directory: str, folder: str) -> str:
+    """The sha256-listing-v1 digest of a directory of the corpus as the repository holds it."""
+    return listing_of({p[len(folder) + 1:]: digest_of(p)
+                       for p in tracked(directory) if p.startswith(folder + "/")})
+
+
+@functools.cache
+def folders(directory: str) -> list[str]:
+    """Every directory of the corpus that holds a tracked file, the corpus itself included."""
+    base = where(directory)
+    found = {base}
+    for path in tracked(directory):
+        above = path.rsplit("/", 1)[0]
+        while above != base:
+            found.add(above)
+            above = above.rsplit("/", 1)[0]
+    return sorted(found)
+
+
+Edits = dict[str, list[tuple[int, int, bytes]]]
+
+
+class Repin:
+    """The pins of one swap: what each moved pin says now, and the bytes written.
+
+    ``left`` names files whose digests stay as they are, and ``taken`` moves the
+    digests that fit the file alone and that another file's name beside them would keep.
+    """
+
+    def __init__(self, farm: Farm, rel: str, old: bytes, new: bytes, *,
+                 left: frozenset[str] = frozenset(), taken: bool = False) -> None:
+        self.left, self.taken = left, taken
+        self.passed_over = False
+        self.directory = farm.directory
+        self.base = where(farm.directory)
+        self.files = tracked(farm.directory)
+        self.folders = folders(farm.directory)
+        self.written: dict[str, bytes] = {rel: new}
+        self.said: dict[str, tuple[str, int]] = {rel: (sha(old), len(old))}
+        self.said_dir: dict[str, str] = {}
+
+    def body(self, path: str) -> bytes:
+        return self.written[path] if path in self.written else read(path)
+
+    def pinned_as(self, path: str) -> tuple[str, int]:
+        return self.said.get(path) or (digest_of(path), len(read(path)))
+
+    def listed_as(self, folder: str) -> str:
+        return self.said_dir.get(folder) or tree_listing(self.directory, folder)
+
+    def holders(self, digest: str) -> list[str]:
+        needle = digest.encode("ascii")
+        return [p for p in self.files if p not in self.left and needle in self.body(p)]
+
+    def named_apart(self, path: str, over: set[str], holder: str, at: int, was: str) -> bool:
+        """Whether one written digest is path's own pin; a pin that fits twins stops the script."""
+        if path not in over:
+            return False
+        if len(over) > 1:
+            raise SystemExit(
+                f"FAIL: {self.directory}: {holder} holds {was} at byte {at}, the digest of "
+                f"{sorted(over)}, and names none of them apart, so moving it for {path} "
+                "would be a guess")
+        return True
+
+    def over(self, twins: set[str], text: bytes, at: int, inside: JNode | None, holder: str,
+             others: list[str]) -> set[str]:
+        """The paths one written digest is a pin over, read from where it is written."""
+        if inside is not None:
+            levels, whole = json_context(inside), json_whole(inside)
+        else:
+            levels, whole = text_context(text, at), text_whole(text, at)
+        found = referent(twins, levels, whole, holder, others)
+        if not found:
+            self.passed_over = True
+            if self.taken:
+                found = referent(twins, levels, set(), holder, others)
+                return found if len(found) == 1 else set()
+        return found
+
+    def file_pins(self, path: str, edits: Edits) -> None:
+        """Move the pins over one file whose bytes no longer match what its pins say."""
+        body = self.body(path)
+        was, was_length = self.pinned_as(path)
+        if sha(body) == was:
+            return
+        twins = {p for p in self.files if self.pinned_as(p)[0] == was} | {path}
+        count = str(len(body)).encode("ascii")
+        for holder in self.holders(was):
+            if holder == path:
+                continue
+            text = self.body(holder)
+            scalars = json_scalars(text) or []
+            for at in occurrences(text, was):
+                inside = next((s for s in scalars if s.start <= at < s.end), None)
+                over = self.over(twins, text, at, inside, holder, self.files)
+                if self.named_apart(path, over, holder, at, was):
+                    spans = [(at, at + 64, sha(body).encode("ascii"))]
+                    spans += [(start, end, count)
+                              for start, end in size_pins(text, at, inside, was_length)]
+                    edits.setdefault(holder, []).extend(spans)
+        self.said[path] = (sha(body), len(body))
+        self.tree_pins(path, edits)
+
+    def tree_pins(self, path: str, edits: Edits) -> None:
+        """Move the sha256-listing-v1 digests over each directory above a changed file."""
+        folder = path
+        while folder != self.base and "/" in folder:
+            folder = folder.rsplit("/", 1)[0]
+            was = self.listed_as(folder)
+            written = was.encode("ascii") in corpus_hex(self.directory)
+            if folder not in self.said_dir and not written:
+                continue
+            held = [p for p in self.files if p.startswith(folder + "/")]
+            now = listing_of({p[len(folder) + 1:]: sha(self.body(p)) for p in held})
+            if now == was:
+                continue
+            twins = {d for d in self.folders if self.listed_as(d) == was} | {folder}
+            for holder in self.holders(was):
+                text = self.body(holder)
+                scalars = json_scalars(text) or []
+                for at in occurrences(text, was):
+                    inside = next((s for s in scalars if s.start <= at < s.end), None)
+                    over = self.over(twins, text, at, inside, holder, self.folders)
+                    if self.named_apart(folder, over, holder, at, was):
+                        edits.setdefault(holder, []).append((at, at + 64, now.encode("ascii")))
+            self.said_dir[folder] = now
+
+    def settle(self, farm: Farm, pending: set[str]) -> None:
+        """Move pins round by round until no file's bytes differ from what its pins say."""
+        for _ in range(len(self.files) + 1):
+            if not pending:
+                return
+            edits: Edits = {}
+            for path in sorted(pending):
+                self.file_pins(path, edits)
+            for holder, spans in edits.items():
+                body = self.body(holder)
+                for start, end, value in sorted(set(spans), reverse=True):
+                    body = body[:start] + value + body[end:]
+                self.written[holder] = body
+                farm.write(holder, body)
+            pending = set(edits)
+        raise SystemExit(f"FAIL: {self.directory}: the pins inside pinned files do not settle")
+
+    def restate(self, farm: Farm, was: str, now: str) -> set[str]:
+        """Write the corpus digest anew wherever the corpus writes it, as a whole hex word."""
+        moved = set()
+        for holder in self.files:
+            body = self.body(holder)
+            for at in reversed(occurrences(body, was)):
+                body = body[:at] + now.encode("ascii") + body[at + 64:]
+            if body != self.body(holder):
+                self.written[holder] = body
+                farm.write(holder, body)
+                moved.add(holder)
+        return moved
 
 
 def repin(farm: Farm, rel: str, old: bytes, new: bytes) -> tuple[list[str], str]:
-    """Move every pin over an artifact's bytes to its new bytes, inside the corpus copy.
+    """Move every pin over an artifact's bytes to its new bytes, inside the corpus copy."""
+    return move_pins(farm, Repin(farm, rel, old, new), rel)
 
-    A pin is the artifact's sha256 written in another file of the corpus, and
-    the corpus digest when the corpus's own routine covers the artifact. Both
-    are moved; the files changed are returned so the swap can be undone.
+
+def move_pins(farm: Farm, pins: Repin, rel: str) -> tuple[list[str], str]:
+    """The re-pin of one swap, and the state the corpus digest ends in.
+
+    A pin over a file is its sha256 written in another file of the corpus, with
+    a byte count written beside it in the same JSON object; a sha256-listing-v1
+    digest over a directory that holds it; and the corpus digest when the
+    corpus's own routine covers it. A pin moves for the file it names: of two
+    files with the same bytes only the swapped one's pins move, and a pin that
+    does not tell twins apart is refused, never guessed. A file whose bytes a
+    moved pin changed has its own pins moved in turn, to a fixed point, and the
+    corpus digest is recomputed last and moved wherever the corpus writes it. The
+    files changed are returned so the swap can be undone.
     """
-    directory = farm.directory
-    changed: list[str] = []
-    pin, moved_pin = sha(old).encode("ascii"), sha(new).encode("ascii")
-    for other in tracked(directory):
-        if other == rel:
-            continue
-        body = read(other)
-        if pin in body:
-            farm.write(other, body.replace(pin, moved_pin))
-            changed.append(other)
-    manifest_rel = f"{where(directory)}/MANIFEST.json"
-    manifest_body = (farm.root / manifest_rel).read_bytes()
-    manifest = json.loads(manifest_body)
-    declared = str(manifest.get("corpusDigest", ""))
+    manifest_rel = f"{pins.base}/MANIFEST.json"
+    pending, digest_state = {rel}, "unchanged"
+    for _ in range(REPIN_ROUNDS):
+        pins.settle(farm, pending)
+        changed = sorted(set(pins.written) - {rel})
+        manifest_body = pins.body(manifest_rel)
+        manifest = json.loads(manifest_body)
+        declared = str(manifest.get("corpusDigest", ""))
+        rewritten = any(p.endswith(".py") for p in changed) and owner(farm.directory) != rel
+        routine = farm.root if rewritten else None
+        try:
+            recomputed = corpus_digest_of(farm.directory, farm.root, manifest, routine=routine)
+        except Exception as exc:  # noqa: BLE001 -- the routine read the swapped bytes and failed
+            return changed, f"not recomputable over the swapped bytes ({type(exc).__name__})"
+        if recomputed == declared:
+            return changed, digest_state
+        pending, digest_state = pins.restate(farm, declared, recomputed), "recomputed"
+    raise SystemExit(f"FAIL: {farm.directory}: the corpus digest over {rel} does not settle")
+
+
+def native_json(run: Run) -> dict[str, Any]:
+    """A run's JSON output, or an empty object when the checker printed none."""
     try:
-        recomputed = corpus_digest_of(directory, farm.root, manifest)
-    except Exception as exc:  # noqa: BLE001 -- the routine read the swapped bytes and failed
-        return changed, f"not recomputable over the swapped bytes ({type(exc).__name__})"
-    if recomputed == declared:
-        return changed, "unchanged"
-    farm.write(manifest_rel, manifest_body.replace(declared.encode("ascii"),
-                                                   recomputed.encode("ascii")))
-    if manifest_rel not in changed:
-        changed.append(manifest_rel)
-    return changed, "recomputed"
+        value = json.loads(run.stdout)
+    except ValueError:
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def traced_to(first: Run, after: Run) -> list[str]:
+    """The checks of the baseline whose native line differs in the swapped run.
+
+    No check when the swapped run printed no line for any check: the checker then
+    stopped before its checks, and no check read anything.
+    """
+    before = {m["id"]: m for m in native_json(first)["members"]}
+    swapped = {m["id"]: m for m in native_json(after).get("members") or []}
+    if not swapped:
+        return []
+    return sorted(cid for cid, line in before.items() if swapped.get(cid) != line)
+
+
+def corpus_findings(first: Run, after: Run) -> list[str]:
+    """What the swapped run says about the corpus as a whole and the baseline did not.
+
+    A reader checks more than its members: a vendored text still carries the
+    sentence a requirement quotes, a source file parses. Such a check answers for
+    no member, so it moves no member's line and prints a finding of its own. A
+    checker that stops before its first check prints no JSON object, and is
+    recorded by its exit code and the last line it prints on stderr.
+    """
+    before = set(native_json(first).get("findings") or [])
+    added = set(native_json(after).get("findings") or []) - before
+    if not native_json(after):
+        printed = after.stderr.decode("utf-8", "replace").strip()
+        said = printed.splitlines()[-1].strip() if printed else "it printed nothing"
+        added.add(f"the checker stopped before its first check with exit code {after.code}: {said}")
+    return sorted(added)
+
+
+def trace(directory: str, rel: str, first: Run, after: Run) -> dict[str, list[str]]:
+    """What a changed result is traced to; a change nothing accounts for stops the script."""
+    found = {"traced-to": traced_to(first, after),
+             "corpus-findings": corpus_findings(first, after)}
+    named = {key: value for key, value in found.items() if value}
+    if not named:
+        raise SystemExit(
+            f"FAIL: {directory}: swapping {rel} changes the native result, moves no check's "
+            f"line and adds no finding (exit {first.code} -> {after.code}); swapped stdout "
+            f"began {after.stdout[:300]!r}, stderr {after.stderr[:300]!r}")
+    return named
+
+
+class Reading:
+    """Which digests one run of the swap rewrites.
+
+    ``moved`` is off for the file swapped alone; ``left`` and ``taken`` are Repin's.
+    """
+
+    def __init__(self, left: frozenset[str] = frozenset(), *, taken: bool = False,
+                 moved: bool = True) -> None:
+        self.left, self.taken, self.moved = left, taken, moved
+
+
+class Swapped:
+    """One run over the swapped file: its result, the files rewritten, the digest's state.
+
+    ``control`` is the run with the same digests rewritten and the file's old bytes,
+    made when the result differs from the baseline given.
+    """
+
+    def __init__(self, directory: str, binary: str, farm: Farm, rel: str, reading: Reading,
+                 baseline: Run | None = None) -> None:
+        old, new = read(rel), swapped_bytes(rel)
+        self.changed: list[str] = []
+        self.digest, self.passed_over = "unchanged", False
+        farm.write(rel, new)
+        if reading.moved:
+            pins = Repin(farm, rel, old, new, left=reading.left, taken=reading.taken)
+            self.changed, self.digest = move_pins(farm, pins, rel)
+            self.passed_over = pins.passed_over
+        self.run = checker_run(directory, binary, farm.root)
+        self.control = self.run
+        if baseline is not None and native_result(self.run) != native_result(baseline):
+            farm.write(rel, old)
+            self.control = checker_run(directory, binary, farm.root)
+        farm.restore([rel, *self.changed])
+
+
+def own_effect(first: Run, after: Run, control: Run) -> bool:
+    """Whether the swapped bytes, and not the digests rewritten for them, moved the result.
+
+    The control has the same digests and the file's old bytes, so a line that
+    differs from the baseline and from the control differs for the file's bytes.
+    """
+    rewritten = {m["id"]: m for m in native_json(control).get("members") or []}
+    swapped = {m["id"]: m for m in native_json(after).get("members") or []}
+    return (any(swapped.get(cid) != rewritten.get(cid) for cid in traced_to(first, after))
+            or bool(set(corpus_findings(first, after)) - set(corpus_findings(first, control))))
+
+
+def swapped_run(directory: str, binary: str, farm: Farm, first: Run,
+                rel: str) -> tuple[Run, list[str], str]:
+    """One swap: the checker's run over it, the files whose pins moved, the corpus digest's state.
+
+    A digest written in the corpus is a pin only when something compares it with
+    the file. A result that moved is the file's when own_effect finds it so. When
+    it does not, a member may carry a rewritten digest as data, or a digest that
+    stands beside another file's name may be this file's pin after all, and the
+    swap runs again under each other reading: a reading under which the swapped
+    bytes leave the baseline shows no observed effect, and is the one recorded.
+    When every reading moves the result, the file is consumed.
+    """
+    every = Swapped(directory, binary, farm, rel, Reading(), baseline=first)
+    settled = (every.run, every.changed, every.digest)
+    if native_result(every.run) == native_result(first):
+        return settled
+    for reading in readings(every, own_effect(first, every.run, every.control)):
+        other = Swapped(directory, binary, farm, rel, reading)
+        if native_result(other.run) == native_result(first):
+            return other.run, other.changed, other.digest
+    return settled
+
+
+def readings(every: Swapped, its_own: bool) -> list[Reading]:
+    """The other readings of the corpus's digests to run a moved result under, in turn.
+
+    A digest passed over for another file's name is moved as well. When the
+    result is not the file's own, the file is swapped alone, then with one
+    rewritten file left as it was, then with only one rewritten.
+    """
+    out = [Reading(taken=True)] if every.passed_over else []
+    if its_own or not every.changed:
+        return out
+    whole = frozenset(every.changed)
+    each = [frozenset({path}) for path in every.changed]
+    left = dict.fromkeys(each + [whole - one for one in each if len(whole) > 2])
+    return [*out, Reading(moved=False), *(Reading(one) for one in left)]
 
 
 def consumption(directory: str, binary: str, farm: Farm, first: Run,
@@ -536,23 +1188,22 @@ def consumption(directory: str, binary: str, farm: Farm, first: Run,
                          "copy than in the repository, so a swap there proves nothing")
     out = []
     for rel in paths:
-        old, new = read(rel), swapped_bytes(rel)
-        farm.write(rel, new)
-        changed, digest_state = repin(farm, rel, old, new)
-        after = checker_run(directory, binary, farm.root)
-        farm.restore([rel] + changed)
+        after, changed, digest_state = swapped_run(directory, binary, farm, first, rel)
         state = "consumed" if native_result(after) != native_result(first) else "no-observed-effect"
-        out.append({
-            "path": rel, "sha256": sha(old), "serialization": "bytes", "consumed": state,
+        item: dict[str, Any] = {
+            "path": rel, "sha256": sha(read(rel)), "serialization": "bytes", "consumed": state,
             "evidence": {
                 "test": "swap-and-re-pin",
-                "swapped-in": sha(new),
+                "swapped-in": sha(swapped_bytes(rel)),
                 "pins-moved": sorted(changed),
                 "corpus-digest": digest_state,
                 "baseline": native_result(first),
                 "swapped": native_result(after),
             },
-        })
+        }
+        if state == "consumed":
+            item["evidence"].update(trace(directory, rel, first, after))
+        out.append(item)
     return out
 
 

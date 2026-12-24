@@ -9,7 +9,9 @@ digest: the intake criteria v2 as posted to the W3C public-agent-conformance
 list on 2026-10-13 (2026Oct/0067), the four wording deltas the editor accepted
 the same day (0070), the field he announced for the consolidated text (0073),
 the fifth delta (0075), and the criterion-6 consumed state proposed in 0090
-and measured in 0091. None of them carries an identifier, so each
+and measured in 0091, and the editor's acceptance of the consumption test with the
+condition that a changed result be traced to the check that read the artifact (0126).
+None of them carries an identifier, so each
 rejection ground is minted here as ``W3C-I-NNN`` and bound to its sentence by
 sha256; a reword stops the build rather than re-pointing the members that cite
 it.
@@ -55,6 +57,7 @@ VENDORED = {
     "2026Oct-0075": "spec-vendored/2026Oct-0075-wang-2026-10-13-fifth-delta.txt",
     "2026Oct-0090": "spec-vendored/2026Oct-0090-kroehl-2026-10-14-consumed-state.txt",
     "2026Oct-0091": "spec-vendored/2026Oct-0091-rocchia-2026-10-14-swap-and-re-pin.txt",
+    "2026Oct-0126": "spec-vendored/2026Oct-0126-wang-2026-10-17-three-proposals.txt",
 }
 #: Who posted each vendored message, as the archive's Author field names them.
 AUTHORS = {
@@ -64,11 +67,15 @@ AUTHORS = {
     "2026Oct-0075": "Guigui Wang",
     "2026Oct-0090": "Lars Kersten Kroehl",
     "2026Oct-0091": "Nicolas Rocchia",
+    "2026Oct-0126": "Guigui Wang",
 }
 
-#: What each vendored text is, as the list states it. 0090 proposes the
-#: wording for the criterion-6 consumed state and 0091 measures it; the editor
-#: has not yet ruled on either.
+#: What each vendored text is, as it stood when it was posted. 0090 proposes the
+#: wording for the criterion-6 consumed state and 0091 measures it. 0126 is the
+#: editor's answer: it accepts that test, on the condition that a changed result
+#: is traced to the check that read the artifact, and leaves the proposal open to
+#: objection until 21 October 2026. The text that closed is not vendored here, so
+#: the status says condition and not accepted text.
 STATUS = {
     "2026Oct-0067": "v2",
     "2026Oct-0070": "v2.1-delta",
@@ -76,10 +83,11 @@ STATUS = {
     "2026Oct-0073": "v2.1-announced",
     "2026Oct-0090": "v2.1-proposed",
     "2026Oct-0091": "v2.1-proposed",
+    "2026Oct-0126": "v2.1-editor-condition",
 }
 
 V2, D = "2026Oct-0067", "2026Oct-0070"
-LK, NR = "2026Oct-0090", "2026Oct-0091"
+LK, NR, ED = "2026Oct-0090", "2026Oct-0091", "2026Oct-0126"
 
 #: One row per ground: (number, criterion, message, verbatim sentence, needs root).
 GROUNDS: tuple[tuple[int, str, str, str, bool], ...] = (
@@ -171,6 +179,8 @@ GROUNDS: tuple[tuple[int, str, str, str, bool], ...] = (
      False),
     (48, "6", NR, "a\nfile no check reads gets its own state, and the record says which\nground "
      "refused.", False),
+    (49, "6", ED, "a changed result still has to be traced to the\nspecific check that read it",
+     False),
 )
 
 
@@ -859,6 +869,7 @@ def build_consumption(m: Members) -> None:
                 item["evidence"]["swapped"] = {"sha256": "3" * 64, "exit-code": 1}
             if state == "consumed":
                 item["evidence"].pop("refused-by")
+                item["evidence"]["traced-to"] = ["c2"]
         return edit
 
     m.add(47, "accept", "a file whose swap, with every pin moved, changes the native result, "
@@ -882,6 +893,56 @@ def build_consumption(m: Members) -> None:
           "record does not say which ground refused its swap", unnamed)
     m.add(48, "reject", "the README enters no verdict and the record credits a check, not a "
           "ground, with refusing its swap", by_a_check)
+
+
+def build_trace(m: Members) -> None:
+    """Criterion 6 with 0126: a changed result is traced to the check that read the artifact.
+
+    0126 asks for the specific check. It leaves two questions open: whether a change that
+    several checks show may name them all, and what a record names when the change is a
+    finding about the whole corpus, which no check of a member prints. The readers here
+    admit several checks and take such a finding as a trace (docs/reference/w3c-intake.md).
+    Both are their reading, so no member asks another reader to share it: every member
+    below has the same answer under either reading of either question.
+    """
+
+    def traced(**trace: Any) -> Edit:
+        def edit(r: dict[str, Any]) -> None:
+            readme: dict[str, Any] = r["artifacts"][0]
+            readme["consumed"] = "consumed"
+            readme["evidence"]["swapped"] = {"sha256": "3" * 64, "exit-code": 1}
+            readme["evidence"].pop("refused-by")
+            readme["evidence"].update({k.replace("_", "-"): v for k, v in trace.items()})
+        return edit
+
+    finding = "requirement r4 quotes a sentence the README no longer carries"
+    swap = "the README's swap changes the native result and "
+    m.add(49, "accept", swap + "the record traces the change to check c2, a check of the record",
+          traced(traced_to=["c2"]))
+    m.add(49, "accept", swap + "the record traces the change to check c2 and to a finding "
+          "about the whole corpus", traced(traced_to=["c2"], corpus_findings=[finding]))
+    m.add(49, "reject", swap + "the record names no check that read it", traced())
+    m.add(49, "reject", swap + "the trace is an empty list", traced(traced_to=[]))
+    m.add(49, "reject", swap + "the trace names c9, which is no check of the record",
+          traced(traced_to=["c9"]))
+    m.add(49, "reject", swap + "the trace is a bare check identifier, not a list of them",
+          traced(traced_to="c2"))
+    m.add(49, "reject", swap + "the trace names c2 and a ground identifier, which is no check "
+          "of the record", traced(traced_to=["c2", G[2]]))
+    m.add(49, "reject", swap + "the record's list of findings about the whole corpus is empty",
+          traced(corpus_findings=[]))
+    m.add(49, "reject", swap + "the finding the record keeps is blank",
+          traced(corpus_findings=[" "]))
+    m.add(49, "reject", swap + "the finding the record keeps is a bare string, not a list of "
+          "them", traced(corpus_findings=finding))
+    m.add(49, "reject", swap + "the second finding the record keeps is a number",
+          traced(corpus_findings=[finding, 1]))
+    m.add(49, "reject", swap + "the trace is null", traced(traced_to=None))
+    m.add(49, "reject", swap + "the trace names c9, which is no check of the record, and a "
+          "finding about the whole corpus is kept beside it",
+          traced(traced_to=["c9"], corpus_findings=[finding]))
+    m.add(49, "reject", swap + "the trace is null and a finding about the whole corpus is kept "
+          "beside it", traced(traced_to=None, corpus_findings=[finding]))
 
 
 def build_anchor(m: Members) -> None:
@@ -1321,7 +1382,7 @@ def build_scope(m: Members) -> None:
 BUILDERS = (
     build_population, build_inventory, build_boundary, build_selector, build_recount,
     build_headline,
-    build_native, build_consumption, build_anchor, build_checker, build_environment,
+    build_native, build_consumption, build_trace, build_anchor, build_checker, build_environment,
     build_relationship,
     build_encoding, build_replay, build_faults, build_scope,
 )
@@ -1387,7 +1448,9 @@ def build(out: str) -> dict[str, Any]:
         "specVersion": SPEC_VERSION,
         "specAmendments": "the five wording deltas accepted in 2026Oct/0070 and 2026Oct/0075, "
                           "the field announced in 2026Oct/0073, and the criterion-6 consumed "
-                          "state proposed in 2026Oct/0090 and measured in 2026Oct/0091, for "
+                          "state proposed in 2026Oct/0090 and measured in 2026Oct/0091, and "
+                          "the trace of a changed result to the check that read the "
+                          "artifact, asked for as a wording condition in 2026Oct/0126, for "
                           "the consolidated v2.1",
         "specVendored": {
             key: {"path": path, "sha256": sha(read(path)), "author": AUTHORS[key],

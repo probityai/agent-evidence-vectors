@@ -142,7 +142,7 @@
       "sha256": "00007b271fd027a5c952c17a8100190b8af360929f906936be352bb806c97448"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -153,9 +153,12 @@
           "corpora/vectors-w3c-report/MANIFEST.json",
           "corpora/vectors-w3c-report/observed/aee-v0.12.0/RUN.json"
         ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "c06211c96407b4de24524afc2ec2f5993b7fded6fc8b34ea8e63cb9b691a1fe2"
+          "exit-code": 0,
+          "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "swapped-in": "28df5c27010a53bc50ffb6d510dc798f2fd7eb0bad6941f0d5b90a8658ee3af2",
         "test": "swap-and-re-pin"
@@ -172,13 +175,16 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "referenceEmitterRuns: observed/aee-v0.12.0/report.json does not parse"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json",
           "corpora/vectors-w3c-report/observed/aee-v0.12.0/RUN.json"
         ],
         "swapped": {
           "exit-code": 1,
-          "sha256": "8cdc3d568dd073470e655b99b37403072da9269d10ad643981695fb5587a7d16"
+          "sha256": "cf481676205c076e2372132dc40d4a7e02f30d28f6b3072e46e75b2feb1ea49f"
         },
         "swapped-in": "35a5e793e7694f0bb4f81d1d095ff85da51bb8c9c7724d3981b5adfef43bb315",
         "test": "swap-and-re-pin"
@@ -241,6 +247,9 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-R-022: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json"
         ],
@@ -538,6 +547,37 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-R-001: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-002: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-003: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-004: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-005: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-006: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-007: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-008: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-009: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-010: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-011: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-012: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-013: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-014: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-015: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-016: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-017: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-018: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-019: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-020: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-021: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-023: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-024: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-025: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-026: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-027: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-028: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-029: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-033: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json"
         ],
@@ -585,6 +625,10 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-R-030: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-032: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json"
         ],
@@ -607,6 +651,9 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-R-031: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json"
         ],
@@ -629,6 +676,30 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ARM-R-001: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-002: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-003: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-004: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-005: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-006: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-007: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-008: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-009: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-010: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-011: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-012: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-013: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-014: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-015: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-016: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-017: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-018: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-019: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-020: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-021: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-022: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json"
         ],
@@ -651,6 +722,19 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "LCD-R-001: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-002: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-003: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-004: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-005: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-006: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-007: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-008: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-009: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-010: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-011: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json"
         ],
@@ -871,7 +955,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "7277330db70419414dda6a9d860f1d0177591b876eab444336b41baa746cd058"
+      "sha256": "cdc169b8c0193004ec4f4cb4600d06aa27463a7783f49af50bbab71cea34328c"
     },
     "runtime": {
       "name": "go",
