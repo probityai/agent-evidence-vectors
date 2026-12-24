@@ -15,7 +15,10 @@ and does not block acceptance. The fixtures are synthetic.
 
 External-verifier contract: ``<verifier> <case-dir>/case.json --json`` prints one JSON
 object carrying ``decision`` and ``reason``, and exits 0 for ``accepted``, 1 for
-``rejected`` and 2 for ``indeterminate``.
+``rejected``, 2 for ``indeterminate`` and 3 for ``not_evaluated``. A verifier that does
+not evaluate a rule answers ``not_evaluated`` with that rule's code as ``reason``. The
+reference reader never answers it. The checker counts such an answer in its own column:
+neither agreement nor a disagreement, and not a pass of the case.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ import re
 import shlex
 import subprocess
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -35,7 +39,8 @@ from agent_evidence_vectors import boundedrun, strictjson
 
 SUITE = "x402-evidence-join/v1"
 ACCEPTED, REJECTED, INDETERMINATE = "accepted", "rejected", "indeterminate"
-EXIT_FOR = {ACCEPTED: 0, REJECTED: 1, INDETERMINATE: 2}
+NOT_EVALUATED = "not_evaluated"
+EXIT_FOR = {ACCEPTED: 0, REJECTED: 1, INDETERMINATE: 2, NOT_EVALUATED: 3}
 ACCEPT_REASON = "join_holds"
 HEX64 = re.compile(r"^[0-9a-f]{64}\Z")
 _HERE = Path(__file__).resolve().parent
@@ -276,7 +281,23 @@ def _external_answer(command: list[str], case_path: Path) -> tuple[bool, dict[st
         return True, f"verifier returned no decision (exit {result.returncode})"
     if EXIT_FOR.get(str(observed["decision"])) != result.returncode:
         return True, f"exit {result.returncode} disagrees with decision {observed['decision']}"
+    if observed["decision"] == NOT_EVALUATED and observed["reason"] not in RULES:
+        return True, f"not_evaluated names {observed['reason']!r}, which is not a rule of {SUITE}"
     return True, observed
+
+
+@dataclass
+class Tally:
+    """What one run of the corpus found, member by member.
+
+    ``not_evaluated`` holds ``(member id, rule skipped)`` for every member the verifier
+    answered ``not_evaluated``: neither in ``agree`` nor in ``errors``.
+    """
+
+    answered: int = 0
+    agree: int = 0
+    errors: list[str] = field(default_factory=list)
+    not_evaluated: list[tuple[str, str]] = field(default_factory=list)
 
 
 def check(
@@ -286,18 +307,33 @@ def check(
 ) -> tuple[int, list[str]]:
     """Check every case through the named verifier or the reference reader.
 
-    Returns the number of cases answered and every disagreement.
+    Returns the number of cases answered and every disagreement. A ``not_evaluated``
+    answer is not a disagreement; ``score`` counts it.
     """
+    tally = score(verifier, root, skip)
+    return tally.answered, tally.errors
+
+
+def score(
+    verifier: str | list[str] | None = None,
+    root: Path = ROOT,
+    skip: frozenset[str] = frozenset(),
+) -> Tally:
+    """Judge every case and sort each into agree, disagree or not evaluated."""
+    tally = Tally()
     try:
         entries, manifest_error = _validated_entries(root)
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        return 0, [f"invalid corpus: {exc}"]
+        tally.errors.append(f"invalid corpus: {exc}")
+        return tally
     if manifest_error:
-        return 0, [manifest_error]
+        tally.errors.append(manifest_error)
+        return tally
     command = shlex.split(verifier) if isinstance(verifier, str) else verifier
     if command is not None and not command:
-        return 0, ["verifier command is empty"]
-    errors: list[str] = []
+        tally.errors.append("verifier command is empty")
+        return tally
+    errors = tally.errors
     answered = 0
     for entry in entries:
         name, directory = entry["id"], root / entry["path"]
@@ -313,24 +349,41 @@ def check(
         answered += int(ran)
         if isinstance(observed, str):
             errors.append(f"{name}: {observed}")
+        elif observed["decision"] == NOT_EVALUATED:
+            tally.not_evaluated.append((name, str(observed["reason"])))
         elif observed != entry["expected"]:
             errors.append(f"{name}: expected {entry['expected']}, got {observed}")
-    return answered, errors
+        else:
+            tally.agree += 1
+    tally.answered = answered
+    return tally
+
+
+def _not_evaluated_lines(tally: Tally) -> list[str]:
+    return [f"{name}: not evaluated, skipped {rule}" for name, rule in tally.not_evaluated]
+
+
+def _counts(tally: Tally) -> str:
+    return (
+        f"{tally.agree} agree, {len(tally.errors)} disagree, "
+        f"{len(tally.not_evaluated)} not evaluated"
+    )
 
 
 def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str) -> int:
     """Judge the corpus and write the report the package's other suites write."""
     directory = Path(root)
-    answered, errors = check(verifier, directory)
+    tally = score(verifier, directory)
+    answered, errors = tally.answered, tally.errors
     try:
         manifest = strictjson.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
         total = len(manifest["vectors"])
     except (OSError, ValueError, KeyError, TypeError):
         manifest, total = {}, 0
-    for error in errors:
-        print(error)
+    for line in [*errors, *_not_evaluated_lines(tally)]:
+        print(line)
     rail = "reference reader" if verifier is None else shlex.join(verifier)
-    print(f"{SUITE}: {rail} answered {answered} of {total} cases, {len(errors)} disagreements")
+    print(f"{SUITE}: {rail} answered {answered} of {total} cases: {_counts(tally)}")
     if not answered or not total:
         print("no report written: no case was answered")
         return 2
@@ -341,16 +394,20 @@ def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str)
         "corpusDigest": manifest["corpusDigest"],
         "totals": {
             "vectors": total,
-            "conform": total - len(errors),
+            "conform": tally.agree,
             "fail": len(errors),
+            "agree": tally.agree,
+            "disagree": len(errors),
+            "notEvaluated": len(tally.not_evaluated),
             "suiteRefusals": 0,
         },
         "failures": errors,
+        "notEvaluated": [{"id": name, "rule": rule} for name, rule in tally.not_evaluated],
     }
     Path(report_path).write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
-    return 1 if errors or answered != total else 0
+    return 1 if errors or tally.not_evaluated or answered != total else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -367,12 +424,12 @@ def main(argv: list[str] | None = None) -> int:
             else f"{answer['decision']} {answer['reason']}"
         )
         return EXIT_FOR[answer["decision"]]
-    answered, errors = check(args.verifier)
-    for error in errors:
-        print(error)
+    tally = score(args.verifier)
+    for line in [*tally.errors, *_not_evaluated_lines(tally)]:
+        print(line)
     total = len(strictjson.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
-    print(f"answered {answered} of {total} cases")
-    return 1 if errors or answered != total else 0
+    print(f"answered {tally.answered} of {total} cases: {_counts(tally)}")
+    return 1 if tally.errors or tally.not_evaluated or tally.answered != total else 0
 
 
 if __name__ == "__main__":

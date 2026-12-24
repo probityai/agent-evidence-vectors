@@ -131,3 +131,118 @@ def test_a_tampered_case_is_refused(tmp_path: Path) -> None:
     target.write_text(target.read_text() + " ", encoding="utf-8")
     _, errors = x402join.check(root=work)
     assert errors
+
+
+def _skipping_stub(
+    tmp_path: Path, skipped: tuple[str, ...], *, reason: str = "", exit_code: int = 3
+) -> str:
+    """A verifier that does not evaluate ``skipped``: where one of them decides the case it
+    answers ``not_evaluated`` naming that rule (or ``reason``), else the reference answer."""
+    script = tmp_path / "skipping_stub.py"
+    script.write_text(
+        "import json, sys\n"
+        f"sys.path.insert(0, {str(ROOT.parents[1] / 'packaging')!r})\n"
+        "from pathlib import Path\n"
+        "from agent_evidence_vectors import x402join as m\n"
+        "answer = m.verify(Path(sys.argv[1]))\n"
+        f"if answer['reason'] in {skipped!r}:\n"
+        f"    answer = {{'decision': m.NOT_EVALUATED, 'reason': {reason!r} or answer['reason']}}\n"
+        f"    print(json.dumps(answer))\n"
+        f"    sys.exit({exit_code})\n"
+        "print(json.dumps(answer))\n"
+        "sys.exit(m.EXIT_FOR[answer['decision']])\n",
+        encoding="ascii",
+    )
+    return f"{sys.executable} {script}"
+
+
+def _members_decided_by(rules: tuple[str, ...]) -> list[tuple[str, str]]:
+    entries = json.loads((ROOT / "MANIFEST.json").read_text())["vectors"]
+    return [(e["id"], e["expected"]["reason"]) for e in entries if e["expected"]["reason"] in rules]
+
+
+@pytest.mark.parametrize(
+    "skipped",
+    [
+        ("seller_key_not_domain_bound",),
+        ("receipt_offer_unbound", "settlement_conflict", "fulfilment_not_met"),
+    ],
+)
+def test_not_evaluated_is_its_own_column(tmp_path: Path, skipped: tuple[str, ...]) -> None:
+    tally = x402join.score(_skipping_stub(tmp_path, skipped))
+    expected = _members_decided_by(skipped)
+    assert expected
+    assert tally.errors == []
+    assert sorted(tally.not_evaluated) == sorted(expected)
+    assert tally.answered == len(generator.MEMBERS)
+    assert tally.agree == len(generator.MEMBERS) - len(expected)
+
+
+def test_not_evaluated_is_not_a_disagreement_for_check(tmp_path: Path) -> None:
+    answered, errors = x402join.check(_skipping_stub(tmp_path, ("payer_not_authorization_signer",)))
+    assert errors == []
+    assert answered == len(generator.MEMBERS)
+
+
+def test_not_evaluated_on_an_accepted_member_counts_as_not_evaluated(tmp_path: Path) -> None:
+    tally = x402join.score(
+        _skipping_stub(tmp_path, (x402join.ACCEPT_REASON,), reason="fulfilment_not_met")
+    )
+    accepted = _members_decided_by((x402join.ACCEPT_REASON,))
+    assert tally.errors == []
+    assert sorted(tally.not_evaluated) == sorted(
+        (name, "fulfilment_not_met") for name, _ in accepted
+    )
+
+
+def test_not_evaluated_must_name_a_rule_of_the_suite(tmp_path: Path) -> None:
+    tally = x402join.score(
+        _skipping_stub(tmp_path, ("amount_not_offer_amount",), reason="no_such_rule")
+    )
+    assert tally.not_evaluated == []
+    assert tally.errors == [
+        f"amount-short: not_evaluated names 'no_such_rule', which is not a rule of {x402join.SUITE}"
+    ]
+
+
+def test_not_evaluated_exit_must_match_its_decision(tmp_path: Path) -> None:
+    tally = x402join.score(_skipping_stub(tmp_path, ("amount_not_offer_amount",), exit_code=2))
+    assert tally.not_evaluated == []
+    assert tally.errors == ["amount-short: exit 2 disagrees with decision not_evaluated"]
+
+
+def test_the_report_and_the_exit_carry_not_evaluated(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    verifier = _skipping_stub(tmp_path, ("delivery_digest_mismatch",))
+    report_path = tmp_path / "report.json"
+    code = x402join.run(str(ROOT), verifier.split(), str(report_path), "test")
+    report = json.loads(report_path.read_text())
+    total = len(generator.MEMBERS)
+    assert code == 1
+    assert report["totals"]["agree"] == report["totals"]["conform"] == total - 1
+    assert report["totals"]["disagree"] == report["totals"]["fail"] == 0
+    assert report["totals"]["notEvaluated"] == 1
+    assert report["notEvaluated"] == [
+        {"id": "delivered-body-differs", "rule": "delivery_digest_mismatch"}
+    ]
+    out = capsys.readouterr().out
+    assert "delivered-body-differs: not evaluated, skipped delivery_digest_mismatch" in out
+    assert f"{total - 1} agree, 0 disagree, 1 not evaluated" in out
+    assert x402join.main(["--verifier", verifier]) == 1
+    assert f"answered {total} of {total} cases: {total - 1} agree, 0 disagree, 1 not evaluated" in (
+        capsys.readouterr().out
+    )
+
+
+def test_the_reference_reader_never_answers_not_evaluated(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    tally = x402join.score()
+    assert tally.not_evaluated == []
+    assert tally.agree == len(generator.MEMBERS)
+    assert x402join.main([]) == 0
+    total = len(generator.MEMBERS)
+    assert f"answered {total} of {total} cases: {total} agree, 0 disagree, 0 not evaluated" in (
+        capsys.readouterr().out
+    )

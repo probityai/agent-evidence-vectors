@@ -19,13 +19,15 @@ It prints `answered N of N cases`. Add `--verifier "/path/to/verifier"` to judge
 
 ## Verifier contract
 
-`<verifier> <case-dir>/case.json --json` prints one JSON object with `decision` and `reason`, and exits 0 for `accepted`, 1 for `rejected`, 2 for `indeterminate`. The reason is the first rule that fires, in the order of `agent_evidence_vectors.x402join`.
+`<verifier> <case-dir>/case.json --json` prints one JSON object with `decision` and `reason`, and exits 0 for `accepted`, 1 for `rejected`, 2 for `indeterminate`, 3 for `not_evaluated`. The reason is the first rule that fires, in the order of `agent_evidence_vectors.x402join`.
+
+A verifier that does not evaluate a rule answers `{"decision": "not_evaluated", "reason": "<rule>"}`, naming the rule it skipped by its code. The checker counts that case in its own column, neither agreement nor a disagreement, and lists it with the rule. A reason that is not a rule of the suite is a disagreement. The summary reads `N agree, N disagree, N not evaluated`, the report carries `totals.notEvaluated` and a `notEvaluated` list, and a run with any case not evaluated still exits 1: it has not passed that case. The reference reader evaluates every rule and never answers `not_evaluated`.
 
 The record carries the seller domain and its keys, the signed offer, the payment authorization, the facilitator's `SettlementResponse`, a ledger read, the delivered body, the receipt and the fulfilment evaluation. The reader recomputes the offer and delivery digests rather than trusting the fields that claim them.
 
 ## Three decisions
 
-The decisions map onto the outcomes of the x402 Evidence Chain RFP, sections 4.4.1 and 4.4.3:
+A record has one of three decisions; `not_evaluated` is a verifier's answer about itself, not a decision about the record. The decisions map onto the outcomes of the x402 Evidence Chain RFP, sections 4.4.1 and 4.4.3:
 
 | Decision | RFP outcome | Meaning here |
 | --- | --- | --- |
