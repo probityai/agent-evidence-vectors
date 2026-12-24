@@ -59,9 +59,12 @@ updates:
       - dependency-name: cbor2
         versions: [">=6"]
       - dependency-name: pymupdf
+  # docs/guides/offline-verify is not listed: its requirements.txt is the pin of a
+  # recorded no-network run (the page names the verifier version and every
+  # transcript was taken with it), so a bump there fails the page test until the
+  # run is recorded again on each interpreter. Move the pin by hand with the run.
   - package-ecosystem: pip
     directories:
-      - /docs/guides/offline-verify
       - /interop/a2a-s3-retain-2026-10-01
       - /interop/agmi-anchored-chain
       - /interop/ccs-draft10-reader

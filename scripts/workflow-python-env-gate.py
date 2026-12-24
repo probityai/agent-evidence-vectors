@@ -20,7 +20,9 @@ Each job is replayed step by step, in order, and each command of a `run` block i
     root.
   * the prefixes `env`, `timeout`, `exec`, `time`, `nice`, `nohup`, `sudo`, `command`, `stdbuf`,
     the keywords `if`, `then`, `elif`, `else`, `while`, `until`, `do`, `!`, and `NAME=value` are
-    unwrapped; `bash -c` and `sh -c` bodies are read as run blocks; `$(...)`, backquotes and
+    unwrapped, and so is a shell script of the repository that runs its own arguments as a command
+    (`sh scripts/fetch-retry.sh uv sync --locked`): the step runs the command after the script's
+    name. `bash -c` and `sh -c` bodies are read as run blocks; `$(...)`, backquotes and
     `<(...)` bodies are read as commands; heredoc bodies are data, except where a Python
     interpreter reads them as code.
   * environments are built in the order the steps build them. `uv sync` replaces the project's
@@ -151,6 +153,13 @@ INERT = {
     "sha256sum", "git", "touch", "head", "tail", "wc", "sort", "diff", "cmp", "true", "false",
     "set", "trap", "shift", "return", "exit", "read", "mapfile", "readarray", "jq", "curl", "tar",
 }  # fmt: skip
+# `"$@"` where a shell script starts a command, and what would give it another meaning there: a
+# function's own arguments, or a list the script moved or replaced first.
+RUNS_ARGUMENTS = re.compile(
+    r"""(?:^|[;{(&|]|\b(?:exec|if|then|do|while|until|else|!)[ \t])[ \t]*"\$@"(?=[\s;)&|<>]|$)""",
+    re.M,
+)
+REBINDS_ARGUMENTS = re.compile(r"^[ \t]*(?:shift\b|set[ \t]+--|function\b|\w+[ \t]*\(\))", re.M)
 PYTHON_NAMES = re.compile(r"^python(3(\.\d+)?)?$")
 GHA_EXPR = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
 ROOT_VARS = ("$GITHUB_WORKSPACE", "${GITHUB_WORKSPACE}")
@@ -787,6 +796,17 @@ class RepoIndex:
     def is_dir(self, loc: str | None) -> bool:
         return loc is not None and in_repo(loc) and (self.root / loc).is_dir()
 
+    def runs_its_arguments(self, loc: str | None) -> bool:
+        """Whether ``loc`` is a shell script that runs the words after its name as a command."""
+        if loc is None or not self.is_file(loc):
+            return False
+        text = (self.root / loc).read_text(encoding="utf-8", errors="replace")
+        first = text.partition("\n")[0]
+        if not (loc.endswith(".sh") or re.match(r"#!.*\b(?:ba|da|z)?sh\b", first)):
+            return False
+        code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+        return bool(RUNS_ARGUMENTS.search(code)) and not REBINDS_ARGUMENTS.search(code)
+
     def info(self, loc: str, source: str | None = None) -> FileInfo:
         key = loc if source is None else f"{loc}\x00{hash(source)}"
         if key in self._files:
@@ -1407,10 +1427,20 @@ class Gate:
         if any(PYTHON_NAMES.match(Path(w).name) or Path(w).name == "pytest" for w in words[1:]):
             self.skip(sub, cmd.text, f"a Python run inside `{name}`")
 
+    def past_wrappers(self, words: list[str], cwd: str | None, env: dict[str, str]) -> list[str]:
+        """The words after any checked-in script that runs its arguments."""
+        while True:
+            named = 1 if Path(words[0]).name in SHELLS else 0  # `sh wrapper.sh ...`
+            if len(words) <= named + 1 or "/" not in words[named]:
+                return words
+            if not self.index.runs_its_arguments(join(cwd, expand(words[named], env))):
+                return words
+            words = words[named + 1 :]
+
     def unwrap(  # noqa: C901
         self, words: list[str], local_env: dict[str, str], cwd: str | None, env: dict[str, str]
     ) -> tuple[list[str], str | None]:
-        """Drop prefix commands and `NAME=value` words; return the command they run."""
+        """Drop prefix commands, scripts that run their arguments, and `NAME=value` words."""
         for _ in range(16):
             while words and re.match(r"^[A-Za-z_]\w*=", words[0]):
                 key, _, val = words[0].partition("=")
@@ -1418,6 +1448,7 @@ class Gate:
                 words = words[1:]
             if not words:
                 return words, cwd
+            words = self.past_wrappers(words, cwd, {**env, **local_env})
             head = Path(words[0]).name
             if head == "command" and words[1:2] in (["-v"], ["-V"]):
                 return words, cwd
