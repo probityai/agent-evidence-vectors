@@ -131,7 +131,7 @@ OpenTimestamps proof is an anchor into a public chain that nobody here can
 rewrite, and it is worth nothing until its Bitcoin attestation lands about a day
 later. One is trusted and immediate. The other is trustless and slow. A release
 carries both. The slow one is still pending when the tag is cut, so the weekly job
-in `.github/workflows/ots-upgrade.yml` proposes each finished proof for
+in `.github/workflows/finished-timestamps.yml` proposes each finished proof for
 `release/timestamps/`.
 
 The signature is deliberately never uploaded to a transparency log. A consumer

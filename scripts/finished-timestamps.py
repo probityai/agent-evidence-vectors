@@ -28,7 +28,8 @@ prints the height and the root to compare by hand.
 and refuse when either is missing. `add` needs neither.
 
 Exit 0 on success, 1 on a refusal, 2 when a tool or a tag is missing. `fetch`
-exits 0 for a pending proof, and 1 when no calendar answered for a release.
+exits 0 for a pending proof, and 1 when no calendar answered for a release or its
+own proof could not be read, after it has written what the others gave.
 """
 
 from __future__ import annotations
@@ -123,32 +124,42 @@ def named(heights: list[int]) -> str:
     return "Bitcoin block " + ", ".join(str(height) for height in heights)
 
 
+def finish(tag: str, out: Path, scratch: Path) -> bool:
+    """Ask the calendars about one release; False when nothing was learned about it."""
+    proof, heights = tagged_blocks(tag, scratch)
+    if heights:
+        return True
+    done = ots("upgrade", str(proof))
+    output = (done.stdout + done.stderr).strip()
+    heights = blocks(proof, signature_digest(tag))
+    if heights:
+        target = out / tag / NAME
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(proof, target)
+        print(f"{tag}: finished, names {named(heights)}")
+        return True
+    answered = ANSWERED.search(output) is not None
+    print(f"{tag}: {'pending' if answered else 'no calendar answered'}\n{output}")
+    return answered
+
+
 def fetch(out: Path) -> int:
     """Finish what can be finished. One release that fails never hides another."""
-    unanswered = []
+    failed = []
     with tempfile.TemporaryDirectory() as raw:
         for tag in release_tags():
             if (REPO / KEPT / tag / NAME).is_file():
                 continue
-            proof, heights = tagged_blocks(tag, Path(raw))
-            if heights:
-                continue
-            done = ots("upgrade", str(proof))
-            output = (done.stdout + done.stderr).strip()
-            heights = blocks(proof, signature_digest(tag))
-            if heights:
-                target = out / tag / NAME
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(proof, target)
-                print(f"{tag}: finished, names {named(heights)}")
-            elif ANSWERED.search(output):
-                print(f"{tag}: pending\n{output}")
-            else:
-                unanswered.append(tag)
-                print(f"{tag}: no calendar answered\n{output}")
-    if unanswered:
-        names = ", ".join(unanswered)
-        print(f"finished-timestamps: no calendar answered for {names}", file=sys.stderr)
+            try:
+                learned = finish(tag, out, Path(raw))
+            except Refusal as refusal:
+                print(f"{tag}: refused: {refusal}")
+                learned = False
+            if not learned:
+                failed.append(tag)
+    if failed:
+        names = ", ".join(failed)
+        print(f"finished-timestamps: nothing learned about {names}; see above", file=sys.stderr)
         return 1
     return 0
 

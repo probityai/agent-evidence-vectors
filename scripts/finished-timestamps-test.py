@@ -117,7 +117,18 @@ class FinishedTimestamps(unittest.TestCase):
     def test_fetch_keeps_the_finished_ones_when_no_calendar_answers_for_another(self) -> None:
         self.release("v0.1.0", "down")
         self.release("v0.2.0", "finishes")
-        self.refuses(self.run_script("fetch", str(self.out)), "no calendar answered for v0.1.0")
+        self.refuses(self.run_script("fetch", str(self.out)), "nothing learned about v0.1.0;")
+        self.assertTrue((self.out / "v0.2.0" / NAME).is_file())
+
+    def test_fetch_goes_past_a_release_whose_own_proof_is_unreadable(self) -> None:
+        self.release("v0.1.0", "finishes")
+        (self.repo / "release" / NAME).write_text(f"{'0' * 64} - finishes")
+        self.git("commit", "-qam", "damaged")
+        self.git("tag", "-f", "v0.1.0")
+        self.release("v0.2.0", "finishes")
+        done = self.run_script("fetch", str(self.out))
+        self.refuses(done, "nothing learned about v0.1.0;")
+        self.assertIn("v0.1.0: refused: the proof is over other bytes", done.stdout)
         self.assertTrue((self.out / "v0.2.0" / NAME).is_file())
 
     def test_fetch_skips_a_release_already_kept(self) -> None:

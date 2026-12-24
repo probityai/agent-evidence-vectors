@@ -50,9 +50,9 @@ git show origin/main:release/timestamps/v0.41.0/CORPUS-DIGESTS.txt.sig.ots > fin
 ots --no-bitcoin verify -d "$(base64 -d release/CORPUS-DIGESTS.txt.sig | sha256sum | cut -d' ' -f1)" finished.ots
 ```
 
-That confirms offline that the proof covers this signature, then prints a Bitcoin block height and the Merkle root that block must have. The date holds once the block's header shows that root. Compare it with a source you trust, or leave out `--no-bitcoin` and let a Bitcoin node check it.
+That confirms offline that the proof covers this signature, then prints a Bitcoin block height and the Merkle root that block must have. `ots` still exits with status 1 there, because it checked no block. The date holds once the block's header shows that root. Compare it with a source you trust, or leave out `--no-bitcoin` and let a Bitcoin node check it.
 
-The weekly [ots-upgrade workflow](../../.github/workflows/ots-upgrade.yml) asks the calendars about every release with no finished proof and opens a pull request that adds what came back. CI holds each added proof to the signature inside its tag. Neither step reads a block header, so a kept proof does not establish Bitcoin chain verification.
+The weekly [finished-timestamps workflow](../../.github/workflows/finished-timestamps.yml) asks the calendars about every release with no finished proof and opens a pull request that adds what came back. CI holds each added proof to the signature inside its tag. Neither step reads a block header, so a kept proof does not establish Bitcoin chain verification.
 
 The release gate checks digests and signatures on each tag. Its optional `--with-timestamps` path verifies the RFC 3161 token and OpenTimestamps signature binding offline, then reports the separate chain state. RFC 3161 verification uses [spec/tsa-roots.pem](../../spec/tsa-roots.pem). A proof that covers the wrong signature fails offline.
 
