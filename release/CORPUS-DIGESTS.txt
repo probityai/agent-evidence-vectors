@@ -83,7 +83,7 @@ c4a4e7e9486da01099af900dedda951dcabffdde05c42ef0dd95c997bb073fd9  vectors-print-
 f915bb42e8f77b0d8cd0a775d500318bbc87f600635fd5bb9e3ec2d389f73efd  vectors-propagation-step/MANIFEST.json  propagation-step/v1  vectors=12  no-suiteRevision
 73babeef6e8be17cd20cc65de636f1c36a1b92946fe5fe880d2b6a9ff29241bf  vectors-receipt-chain-end/MANIFEST.json  receipt-chain-end/v1  vectors=24  no-suiteRevision
 54c2d588c2bcb52c2056f5d6faab6c48d059517301e87c84c4115e866d88e330  vectors-receipt-signature/MANIFEST.json  receipt-signature-conformance  vectors=29  no-suiteRevision
-36c011fe2355ec4b136d40a1b9c4540c1ee8e20340ad61322a5c61cd1370d26e  vectors-recorded/MANIFEST.json  recorded-set-conformance/v1  vectors=23  no-suiteRevision
+f40aaf9fc5af6a311fdf1edef57a9a8b6af62b346cec64eaea9dd33d18a42854  vectors-recorded/MANIFEST.json  recorded-set-conformance/v1  vectors=24  no-suiteRevision
 1588224056bb6f7f5971386164b4a737c422ec6b16bcdea3ca8dc559adb5f9a5  vectors-refund-connected/MANIFEST.json  refund-connected/v1  vectors=12  no-suiteRevision
 9061634d5bca138640e14b85b4f137d2ad1894ac7e498e3eb38c366205c658d1  vectors-refusal-reason-priority/MANIFEST.json  refusal-reason-priority/v1  vectors=46  no-suiteRevision
 d8372db7e2425d6d86a33a175e894afb4c63f344ab70828c89bdcf9826f90686  vectors-responsibility-escalation/MANIFEST.json  responsibility-escalation/v1  vectors=9  no-suiteRevision
