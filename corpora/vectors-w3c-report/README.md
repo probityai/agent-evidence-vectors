@@ -37,6 +37,12 @@ binding, `W3C-R-029`) are in the v0.1 text and are agreed here. What remains:
   digest encoding below, `W3C-R-030` to `W3C-R-032`, was proposed on the list
   after the text froze and is marked proposed.
 
+## Worked example from another suite
+
+Informative worked example (synthetic receiver): [KRK-19, two declared checks in
+one report](https://github.com/kkrlstrm/kirkaldy-conformance-kit/tree/c13d60e/examples/krk19-dispatch-only).
+It is not a member of this corpus and is not scored here.
+
 ## External-verifier contract
 
 `--verifier` runs your reader of v0.1 over the section 10 selection of this
