@@ -207,6 +207,13 @@ scope = "expected"
 verdict = ["decision", "reason"]
 comparison = ["single-case"]
 
+["vectors-claim-evidence"]
+suite = "claim-evidence/v1"
+scope = "expected"
+# Each claim of a case is judged on its own evidence; decision and reason only summarise claims.
+verdict = ["claims", "decision", "reason"]
+comparison = ["multi-observation"]
+
 ["vectors-completion-confirmation"]
 suite = "completion-confirmation/v1"
 scope = "expected"

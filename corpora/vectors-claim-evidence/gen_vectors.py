@@ -303,6 +303,10 @@ def generate(root: Path = ROOT) -> Record:
         "verifierContract": "verifier record.json --json; exit 0 verified, 1 refused, 2 incomplete",
         "vectors": entries,
     }
+    sys.path.insert(0, str(ROOT.parent))
+    from comparison_declarations import declared
+
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     return manifest
 
