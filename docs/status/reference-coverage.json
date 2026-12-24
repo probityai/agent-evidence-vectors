@@ -1,7 +1,7 @@
 {
   "verifier": "https://probityai.github.io/probity/verifiers/agent-evidence-verify",
   "checked": 734,
-  "total": 4798,
+  "total": 5037,
   "corpora": [
     {
       "id": "vectors",
@@ -48,7 +48,7 @@
     {
       "id": "vectors-agent-audit-record",
       "checked": 0,
-      "total": 266,
+      "total": 274,
       "disagreements": 0
     },
     {
@@ -84,7 +84,7 @@
     {
       "id": "vectors-agent-registration-classification",
       "checked": 0,
-      "total": 24,
+      "total": 26,
       "disagreements": 0
     },
     {
@@ -132,7 +132,7 @@
     {
       "id": "vectors-approval-binding",
       "checked": 0,
-      "total": 47,
+      "total": 49,
       "disagreements": 0
     },
     {
@@ -150,7 +150,7 @@
     {
       "id": "vectors-authority-at-dispatch",
       "checked": 0,
-      "total": 14,
+      "total": 29,
       "disagreements": 0
     },
     {
@@ -288,13 +288,13 @@
     {
       "id": "vectors-dns-aid-rrset-v01",
       "checked": 0,
-      "total": 11,
+      "total": 18,
       "disagreements": 0
     },
     {
       "id": "vectors-dns-aid-sig-v01",
       "checked": 0,
-      "total": 33,
+      "total": 69,
       "disagreements": 0
     },
     {
@@ -331,6 +331,12 @@
       "id": "vectors-execution-billing-finality",
       "checked": 0,
       "total": 32,
+      "disagreements": 0
+    },
+    {
+      "id": "vectors-gateway-revocation-replay",
+      "checked": 0,
+      "total": 112,
       "disagreements": 0
     },
     {
@@ -586,6 +592,12 @@
       "disagreements": 0
     },
     {
+      "id": "vectors-tool-descriptor-digest",
+      "checked": 0,
+      "total": 45,
+      "disagreements": 0
+    },
+    {
       "id": "vectors-trace-anchor",
       "checked": 0,
       "total": 27,
@@ -600,7 +612,7 @@
     {
       "id": "vectors-w3c-intake",
       "checked": 0,
-      "total": 142,
+      "total": 143,
       "disagreements": 0
     },
     {
@@ -624,7 +636,7 @@
     {
       "id": "vectors-x402-payment-binding",
       "checked": 0,
-      "total": 23,
+      "total": 34,
       "disagreements": 0
     }
   ]

@@ -37,6 +37,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Derived files (the `derived` attribute in .gitattributes) are a function of the whole tree,
+# so two queued pull requests that each change a corpus always disagree on them. A merge group
+# and a push to main therefore let them be stale: every check that compares them with a fresh
+# run skips (as a step, or as the one case that reads the committed bytes), and
+# derived-refresh.yml rebuilds them on main after each merge. A pull request, the nightly run,
+# a release tag and a manual run still judge them strictly.
+env:
+  DERIVED_STALE_OK: ${{ (github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && '1' || '' }}
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event.schedule || github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -65,11 +73,11 @@ jobs:
           REF: ${{ github.ref }}
           FULL_CRON: '13 4 * * *'
           FILTERS: '{"a2a_s3_retain": {"crons": [], "ignore": [], "paths": ["interop/a2a-s3-retain-2026-10-01/**", ".github/workflows/a2a-s3-retain.yml"], "pr": true, "push": true, "range": false}, "a2a_s4_dual_name": {"crons": [], "ignore": [], "paths": ["interop/a2a-s4-dual-name-2026-10-02/**", "interop/a2a-s3-retain-2026-10-01/**", ".github/workflows/a2a-s4-dual-name.yml"], "pr": true, "push": true, "range": false}, "aae_verdict_binding": {"crons": [], "ignore": [], "paths": ["interop/aae-verdict-binding-v1/**", "corpora/vectors-observed-effect/check_vectors.py", "corpora/vectors-observed-effect/gen_vectors.py", ".github/workflows/aae-verdict-binding.yml", "uv.lock"], "pr": true, "push": true, "range": false}, "acs_outage": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/acs_outage/**", "scripts/acs-outage-build.py", "scripts/acs-outage-test.py", ".github/workflows/acs-outage.yml"], "pr": true, "push": true, "range": false}, "action_tuple_framed": {"crons": [],
-            "ignore": [], "paths": ["interop/action-tuple-framed-v1/**", ".github/workflows/action-tuple-framed.yml"], "pr": true, "push": true, "range": false}, "adjudication_d1": {"crons": [], "ignore": [], "paths": ["interop/adjudication-disagreement-d1/**"], "pr": true, "push": true, "range": false}, "agentavow_signed_map": {"crons": [], "ignore": [], "paths": ["interop/agentavow-signed-map-v1/**", "interop/agentavow-live-mcp/**", "packaging/run_vectors.py", ".github/workflows/agentavow-signed-map.yml"], "pr": true, "push": true, "range": false}, "agentid_action_ref_v2": {"crons": [], "ignore": [], "paths": ["interop/agentid-action-ref-v2/**", ".github/workflows/agentid-action-ref-v2.yml", "uv.lock"], "pr": true, "push": true, "range": false}, "agentid_offline": {"crons": [], "ignore": [], "paths": ["interop/agentid-offline/**", ".github/workflows/agentid-offline.yml", "uv.lock"], "pr": true, "push": true, "range": false}, "agmi_anchored_chain": {"crons": ["23 7 * * 3"], "ignore": [], "paths": ["corpora/vectors-anchored-chain/**", "packaging/**", "pyproject.toml", "interop/agmi-anchored-chain/**", ".github/workflows/agmi-anchored-chain.yml"],
+            "ignore": [], "paths": ["interop/action-tuple-framed-v1/**", ".github/workflows/action-tuple-framed.yml"], "pr": true, "push": true, "range": false}, "adjudication_d1": {"crons": [], "ignore": [], "paths": ["interop/adjudication-disagreement-d1/**"], "pr": true, "push": true, "range": false}, "agentavow_signed_map": {"crons": [], "ignore": [], "paths": ["interop/agentavow-signed-map-v1/**", "interop/agentavow-live-mcp/**", "packaging/run_vectors.py", ".github/workflows/agentavow-signed-map.yml"], "pr": true, "push": true, "range": false}, "agentid_action_ref_v2": {"crons": [], "ignore": [], "paths": ["interop/agentid-action-ref-v2/**", ".github/workflows/agentid-action-ref-v2.yml", "uv.lock"], "pr": true, "push": true, "range": false}, "agentid_offline": {"crons": [], "ignore": [], "paths": ["interop/agentid-offline/**", ".github/workflows/agentid-offline.yml", "uv.lock"], "pr": true, "push": true, "range": false}, "aimarket_receipt": {"crons": [], "ignore": [], "paths": ["interop/aimarket-receipt/**", "packaging/agent_evidence_vectors/evmsig.py", "packaging/agent_evidence_vectors/caip2.py"], "pr": true, "push": true, "range": false}, "agmi_anchored_chain": {"crons": ["23 7 * * 3"], "ignore": [], "paths": ["corpora/vectors-anchored-chain/**", "packaging/**", "pyproject.toml", "interop/agmi-anchored-chain/**", ".github/workflows/agmi-anchored-chain.yml"],
             "pr": true, "push": true, "range": false}, "airgap_bundle": {"crons": [], "ignore": [], "paths": ["release/airgap/**", "docs/guides/airgap-enclave.md", "scripts/airgap-bundle.py", "scripts/airgap-bundle-test.py", ".github/workflows/airgap-bundle.yml"], "pr": true, "push": true, "range": false}, "aps_jcs": {"crons": [], "ignore": [], "paths": ["interop/aps-jcs/**", ".github/workflows/aps-jcs.yml"], "pr": true, "push": true, "range": false}, "building_effect": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/building_effect/**", "scripts/building-effect-build.py", "scripts/building-effect-test.py", ".github/workflows/building-effect.yml"], "pr": true, "push": true, "range": false}, "ccs_draft10_reader": {"crons": [], "ignore": [], "paths": ["interop/ccs-draft10-reader/**", ".github/workflows/ccs-draft10-reader.yml"], "pr": true, "push": true, "range": false}, "ci": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "claim_record":
             {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/claim_record/**", "packaging/run_vectors.py", "spec/predicates/evaluation-claim.md", "scripts/claim-record-build.py", "scripts/claim-record-test.py", ".github/workflows/claim-record.yml"], "pr": true, "push": true, "range": false}, "codeql": {"crons": ["41 6 * * 3"], "ignore": ["**/*.md", "LICENSE", "DCO"], "paths": [], "pr": true, "push": true, "range": false}, "commit_message_lint": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": true}, "crosswalk": {"crons": ["40 5 * * 1"], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "e2_reproduction": {"crons": [], "ignore": [], "paths": ["interop/aps-priorseal-e2-2026-09-30/**", ".github/workflows/e2-reproduction.yml"], "pr": true, "push": true, "range": false}, "eval_result": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/eval_result/**", "packaging/run_vectors.py", "scripts/eval-result-build.py",
             "scripts/eval-result-test.py", ".github/workflows/eval-result.yml"], "pr": true, "push": true, "range": false}, "event_absence_c1": {"crons": [], "ignore": [], "paths": ["interop/event-absence-c1-sergeev/**", ".github/workflows/event-absence-c1.yml"], "pr": true, "push": true, "range": false}, "event_absence_c1_checker": {"crons": [], "ignore": [], "paths": ["interop/event-absence-c1-sergeev/**", ".github/workflows/ci.yml"], "pr": true, "push": true, "range": false}, "field_readiness": {"crons": ["30 6 * * *"], "ignore": [], "paths": ["scripts/field-readiness.py", "scripts/field-readiness-test.py", "release/field-readiness.toml", ".github/workflows/field-readiness.yml"], "pr": true, "push": false, "range": false}, "gemara_method_link": {"crons": [], "ignore": [], "paths": ["interop/gemara-method-link/**", ".github/workflows/gemara-method-link.yml", "pyproject.toml", "uv.lock"], "pr": true, "push": true, "range": false}, "governance": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "govops_capability_id": {"crons": [], "ignore": [], "paths": ["interop/govops-capability-id/**", ".github/workflows/govops-capability-id.yml"],
-            "pr": true, "push": true, "range": false}, "govops_trace_profile": {"crons": [], "ignore": [], "paths": ["interop/govops-trace-profile/**", "pyproject.toml", "uv.lock", ".github/workflows/govops-trace-profile.yml"], "pr": true, "push": true, "range": false}, "heldout_runner": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "identity_scan": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": true}, "invocation_axes": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/invocation_axes/**", "scripts/invocation-axes-build.py", "scripts/invocation-axes-test.py", ".github/workflows/invocation-axes.yml"], "pr": true, "push": true, "range": false}, "jcs_admit_npm": {"crons": [], "ignore": [], "paths": ["crates/jcs-admit/**", ".github/workflows/crate-jcs-admit-npm.yml", ".github/workflows/jcs-admit-npm.yml", ".github/workflows/release.yml", "release.toml", "scripts/workspace.py"], "pr": true, "push": true,
+            "pr": true, "push": true, "range": false}, "govops_trace_profile": {"crons": [], "ignore": [], "paths": ["interop/govops-trace-profile/**", "pyproject.toml", "uv.lock", ".github/workflows/govops-trace-profile.yml"], "pr": true, "push": true, "range": false}, "webbotauth_conduct_statements": {"crons": [], "ignore": [], "paths": ["interop/webbotauth-conduct-statements-03/**"], "pr": true, "push": true, "range": false}, "heldout_runner": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "identity_scan": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": true}, "invocation_axes": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/invocation_axes/**", "scripts/invocation-axes-build.py", "scripts/invocation-axes-test.py", ".github/workflows/invocation-axes.yml"], "pr": true, "push": true, "range": false}, "jcs_admit_npm": {"crons": [], "ignore": [], "paths": ["crates/jcs-admit/**", ".github/workflows/crate-jcs-admit-npm.yml", ".github/workflows/jcs-admit-npm.yml", ".github/workflows/release.yml", "release.toml", "scripts/workspace.py"], "pr": true, "push": true,
             "range": false}, "jcsvectors": {"crons": [], "ignore": [], "paths": ["jcsvectors/**", "crates/jcsvectors/**", "corpora/vectors-a2a-jcs-v01/**", "corpora/jcs-byte-vectors/**", "scripts/gen-jcsvectors-data.py", ".github/workflows/jcsvectors.yml"], "pr": true, "push": true, "range": false}, "jep_core07_reader": {"crons": [], "ignore": [], "paths": ["interop/jep-core07-reader/**", ".github/workflows/jep-core07-reader.yml"], "pr": true, "push": true, "range": false}, "mcp_sdk_jcs": {"crons": [], "ignore": [], "paths": ["interop/mcp-sdks/**", ".github/workflows/mcp-sdk-jcs.yml"], "pr": true, "push": true, "range": false}, "nist_ai_300_1": {"crons": [], "ignore": [], "paths": ["interop/nist-ai-300-1/**", "pyproject.toml", "uv.lock", ".github/workflows/nist-ai-300-1.yml"], "pr": true, "push": true, "range": false}, "no_internal_drafts": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "observed_code_digest": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true,
             "range": false}, "observed_invocation_binding": {"crons": [], "ignore": [], "paths": ["interop/observed-invocation-binding-candidate/**", "corpora/vectors-observed-effect/**", "observedeffect/**", "packaging/**", "spec/**", "go.mod", "go.work", "go.work.sum", "pyproject.toml", "uv.lock", ".github/workflows/observed-invocation-binding.yml"], "pr": true, "push": true, "range": false}, "occurrence_binding": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/occurrence_binding/**", "scripts/occurrence-binding-build.py", "scripts/occurrence-binding-test.py", ".github/workflows/occurrence-binding.yml"], "pr": true, "push": true, "range": false}, "operand_provenance": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/operand_provenance/**", "scripts/operand-provenance-build.py", "scripts/operand-provenance-test.py", ".github/workflows/operand-provenance.yml"], "pr": true, "push": true, "range": false}, "ot_federation": {"crons": [], "ignore":
             [], "paths": ["packaging/agent_evidence_vectors/ot_federation/**", "scripts/ot-federation-build.py", "scripts/ot-federation-test.py", ".github/workflows/ot-federation.yml"], "pr": true, "push": true, "range": false}, "parts": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": true}, "poc_evidence": {"crons": [], "ignore": [], "paths": ["vectors-poc-evidence/**", ".github/workflows/poc-evidence.yml"], "pr": true, "push": true, "range": false}, "publish_hf_dataset": {"crons": [], "ignore": [], "paths": ["scripts/publish-hf-dataset.py", "scripts/publish-hf-dataset-test.py", "scripts/publish-hf-dataset-v0.25.0.json", "scripts/hf-publish-requirements.txt", ".github/workflows/publish-hf-dataset.yml"], "pr": true, "push": true, "range": false}, "record_paths": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "remora_boundary_readers": {"crons": [], "ignore": [], "paths": ["interop/remora-boundary-readers/**", ".github/workflows/remora-boundary-readers.yml"],
@@ -425,8 +433,17 @@ jobs:
           python-version: '3.13'
       - name: Install selected regression dependencies
         run: python -m pip install -r ../a2a-s3-retain-2026-10-01/requirements.txt
+      # Not in a merge group or on a push to main (DERIVED_STALE_OK, at the top of this file).
       - name: Shared-source lock is current
+        if: ${{ env.DERIVED_STALE_OK != '1' }}
         run: python lock_sources.py --check
+      # In a merge group or on a push to main the committed lock may trail a
+      # shared source (DERIVED_STALE_OK), and run_agentavow.py refuses a stale
+      # lock. Rewrite the file digests here, as derived-refresh.yml will after
+      # the merge; the fixture and license entries are left as committed.
+      - name: Shared-source lock follows the merged sources
+        if: ${{ env.DERIVED_STALE_OK == '1' }}
+        run: python lock_sources.py
       - name: Exercise signed-map and mutation controls
         env:
           PYTHONPATH: .
@@ -445,6 +462,40 @@ jobs:
     needs:
       - changes
     if: ${{ fromJSON(needs.changes.outputs.run)['agentavow_signed_map'] }}
+    permissions:
+      contents: read
+
+  # from aimarket-receipt (this check has no workflow of its own):
+  #  A newer push to the same pull request or branch supersedes the older run.
+  #  Main and tags never cancel: each main push keeps its own group by sha.
+  aimarket_receipt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: interop/aimarket-receipt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Install selected regression dependencies
+        run: python -m pip install -r ../a2a-s3-retain-2026-10-01/requirements.txt
+      - name: Source lock is current
+        run: python lock_sources.py --check
+      - name: Recorded run is current
+        env:
+          PYTHONPATH: .
+        run: python run_aimarket.py --check
+      - name: Exercise offer-receipt mapping and refusal controls
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests
+    needs:
+      - changes
+    if: ${{ fromJSON(needs.changes.outputs.run)['aimarket_receipt'] }}
     permissions:
       contents: read
 
@@ -995,13 +1046,22 @@ jobs:
       # rebuilds every record and native output, refuses any byte that differs,
       # and reads each record back with the intake checker under the repository
       # root. It needs the Go toolchain, so it lives in this job.
+      # Neither a merge group nor a push to main runs it (DERIVED_STALE_OK, at the top of this
+      # file): a strict check there refused every group of two corpus pull requests.
+      # derived-refresh.yml rebuilds the files on main after every merge; the nightly run, a
+      # release tag and release.yml's build-corpus job still run it strictly.
       - name: every derived file is what a fresh run writes (intake records, digest list, source lock, reference coverage)
+        if: ${{ env.DERIVED_STALE_OK != '1' }}
         run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived.py --check
       # The derived files (digest list, intake records, shared-source lock) are
       # marked in .gitattributes; this holds that marking, the ruff layout and
       # the merge resolution that replaces hand-editing generated records.
       - name: derived files are marked, checked together and resolved by regeneration
         run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived-test.py
+      # The intake generator reads a Python checker's summary line and takes the counts
+      # from the corpus manifest; this holds that reading to the one exact line.
+      - name: the intake generator reads a Python checker's summary line exactly
+        run: uv run --locked --extra generators python scripts/gen-intake-records-test.py
       # The a2a-jcs-v01 corpus is judged by a Go reader in aee-verify and the
       # Python reader other projects import as agent_evidence_vectors.a2ajcs,
       # each with its own canonicalizer. This holds the two to the same failing
@@ -1228,6 +1288,16 @@ jobs:
         run: uv run ruff check packaging vectors corpora/vectors-* scripts interop/*/
       - name: timestamp candidate custody and refusal controls
         run: python3 scripts/retain-timestamp-candidate-test.py
+      - name: the latest-release check orders versions by number, not by text
+        run: python3 scripts/check-latest-release-test.py
+      - name: the release timestamps refuse every offline mutation and name the network one
+        run: uv run --no-project --with opentimestamps-client==0.7.2 python scripts/release-timestamps-test.py
+      - name: the sitemap dates each page by its sources and IndexNow gets only what moved
+        run: uv run python -m pytest -q scripts/test_sitemap_dates.py
+      - name: a reworded cited sentence changes its anchor digest and a reflow does not
+        run: python3 scripts/test_spec_anchors.py
+      - name: every schema identifier names one document, whichever file carries it
+        run: uv run python -m pytest -q scripts/test_schema_ids_single_content.py
       - name: E2 compatibility tests in the shared development environment
         run: uv run python -m pytest -q interop/aps-priorseal-e2-2026-09-30/test_reproduction.py
       - name: WS4 prior witness candidate cases
@@ -1529,6 +1599,16 @@ jobs:
         run: |
           python3 scripts/suite-commit-gate.py
           python3 scripts/suite-commit-gate-test.py
+      # An outside implementation that publishes an index of its runs names a suite
+      # commit per record. The same question applies to each: would a fresh clone of
+      # this repository carry it, and does its cited tag still point where the
+      # record says. The index is read at one commit of the other project, so this
+      # job's result changes only when this repository changes; reading a newer
+      # index is a change to this line, and scripts/suite-commit-gate-test.py
+      # refuses a branch name here. An index that cannot be fetched or yields no
+      # commit exits 2 and fails the step.
+      - name: every suite commit an outside index cites is reachable in a clone
+        run: python3 scripts/suite-commit-gate.py --index https://raw.githubusercontent.com/Rul1an/aee-checker/e4d03fedaa45be14e2c5963db63489704d24f159/reports/INDEX.json
       # The two files that decide how this corpus is cited carried an author, an
       # address and an identifier that nothing read back. They were correct when
       # written and checked by nothing afterwards, which is indistinguishable
@@ -1714,6 +1794,10 @@ jobs:
         run: |
           python3 scripts/manifest-counts-gate.py
           python3 scripts/manifest-counts-gate-test.py
+      - name: every corpus manifest declares its verdict fields and comparison
+        run: |
+          python3 scripts/comparison-declaration-gate.py
+          python3 scripts/comparison-declaration-gate-test.py
       - name: no path that left this repository is tracked again
         run: |
           python3 scripts/removed-paths-gate.py
@@ -1723,6 +1807,8 @@ jobs:
         run: |
           python3 scripts/distribution-gate.py
           python3 scripts/distribution-gate-test.py
+          python3 scripts/pins-lag.py
+          python3 scripts/pins-lag-test.py
           uv run --extra dev python -m pytest -q scripts/test_doc_gate_migration.py
       # A Verified by Probity grant is re-checked against the evidence rule on
       # every run, so a revoked workflow SHA shows up before the release.
@@ -1941,6 +2027,13 @@ jobs:
       # a broken corpus.
       - name: the SCITT/COSE corpus behaves as its manifest claims
         run: uv run python corpora/vectors-scitt-cose/check_vectors.py
+      # The checker's own tests: the v0.40.0 bytes of the member issue 821
+      # reported (an exp 23 hours after its own verificationTime, declared
+      # statement-expired) are refused, and each time claim is moved across its
+      # member's clock to show the checker follows the member and not a clock
+      # of its own.
+      - name: the SCITT/COSE checker judges every time claim against its member's clock
+        run: uv run --extra dev pytest corpora/vectors-scitt-cose/tests -q
       # The artifact-binding corpus keeps a Python checker after the other five
       # were deleted, and the reason is one check the Go reader cannot make. A
       # member already expected to fail absorbs a second fault of the same class
@@ -2023,6 +2116,10 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-propagation-step/tests -q
       - name: containment-journal cases regenerate, force every check and refuse a cut edge that still delivers
         run: uv run --extra dev pytest corpora/vectors-containment-journal/tests -q
+      - name: gateway-revocation-replay cases regenerate, force every face and refuse a forward after a list was taken up
+        run: uv run --extra dev pytest corpora/vectors-gateway-revocation-replay/tests -q
+      - name: the gateway-revocation-replay corpus is judged by its own checker
+        run: uv run --extra generators python corpora/vectors-gateway-revocation-replay/check_vectors.py
       - name: decision-client cases regenerate, force every check and fail a client that reads a fault as an allow
         run: uv run --extra dev pytest corpora/vectors-decision-client-failure-modes/tests -q
       - name: refusal-reason-priority cases regenerate, force every check and refuse a checker that scores any applicable value
@@ -2053,6 +2150,8 @@ jobs:
         run: uv run --extra dev --extra generators pytest corpora/vectors-actor-marker-survival/tests -q
       - name: cbor-receipt-chain cases regenerate, force every check and refuse a verifier that checks signatures only
         run: uv run --extra dev pytest corpora/vectors-cbor-receipt-chain/tests -q
+      - name: tool-descriptor-digest cases regenerate, force every check and refuse a verifier that compares digests without their profiles
+        run: uv run --extra dev pytest corpora/vectors-tool-descriptor-digest/tests -q
       - name: agent-card-receipt cases regenerate and force every check
         run: uv run --extra dev pytest corpora/vectors-agent-card-receipt/tests -q
       - name: agent-identity-statement cases regenerate and force every check
@@ -2454,10 +2553,14 @@ jobs:
         run: uv run --group crosscheck python scripts/action-v8-test.py
       # The per-corpus N of M on the status shields (assets/status/reference/) is
       # recomputed from the reference verifier and must equal the committed files.
+      # The committed files are derived, so neither a merge group nor a push to main
+      # compares them (DERIVED_STALE_OK, at the top of this file); the other cases still run.
       - name: the reference coverage shields match the reference verifier
         run: |
           uv run --group crosscheck python scripts/reference-coverage-test.py
-          uv run --group crosscheck python scripts/reference-coverage.py --check
+          if [ "$DERIVED_STALE_OK" != 1 ]; then
+            uv run --group crosscheck python scripts/reference-coverage.py --check
+          fi
       # The release tag check accepts only a tag signed by the pinned key. The
       # test builds throwaway keys and ends by deleting the fingerprint pin in
       # a copy of the script and requiring itself to go red.
@@ -2536,7 +2639,7 @@ jobs:
   # run, by class and count, on every run.
   #
   # MEASURED on a 16-worker workstation, in CPU-seconds because that is the number
-  # that carries between machines: 617 of 1081 sites and ~1670 CPU-seconds there, against
+  # that carries between machines: 627 of 1116 sites and ~1670 CPU-seconds there, against
   # ~3370 for the full sweep. Wall time on that box was 88-110s at 8-16 workers. Both
   # CPU-second figures were taken while the sweep was smaller, before the quantifier
   # operator was added, and are not re-measured here: restating a figure for a machine
@@ -4109,6 +4212,27 @@ jobs:
     permissions:
       contents: read
 
+  # Conduct-statement cases written against draft-mckenna-webbotauth-collection-attestation-03.
+  webbotauth_conduct_statements:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: the cases behave as the manifest claims and each quotation is in the draft
+        run: uv run --no-project --python 3.13 python interop/webbotauth-conduct-statements-03/check_vectors.py
+      - name: the cases regenerate byte-identically
+        run: |
+          uv run --no-project --python 3.13 python interop/webbotauth-conduct-statements-03/gen_vectors.py
+          git diff --exit-code -- interop/webbotauth-conduct-statements-03
+    needs:
+      - changes
+    if: ${{ fromJSON(needs.changes.outputs.run)['webbotauth_conduct_statements'] }}
+    permissions:
+      contents: read
+
   # from heldout-runner.yml:
   #  The package declares requires-python >=3.11. A floor is a claim until a run
   #  on the floor proves it, so this builds the wheel once and installs it into a
@@ -4309,7 +4433,9 @@ jobs:
         with:
           go-version: ${{ matrix.go }}
           cache: false
+      # Not in a merge group or on a push to main (DERIVED_STALE_OK, at the top of this file).
       - name: The embedded copies match the corpora
+        if: ${{ env.DERIVED_STALE_OK != '1' }}
         run: |
           python3 scripts/gen-jcsvectors-data.py
           git status --porcelain -- jcsvectors crates/jcsvectors
@@ -5150,6 +5276,8 @@ jobs:
         run: |
           python3 -m pip install pytest==9.2.0
           python3 -m pytest -q scripts/secret-scan-scope-test.py
+      - name: prove the allowlist covers the fixture shapes and nothing wider
+        run: python3 -m pytest -q scripts/secret-scan-allowlist-test.py
     needs:
       - changes
     if: ${{ fromJSON(needs.changes.outputs.run)['secret_scan'] }}
@@ -5391,8 +5519,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The registry check reads this repository's releases from the GitHub API. Without a
+      # token it is one of 60 anonymous reads an hour shared by every job on the runner's
+      # address, and on 4 December 2026 it was refused with HTTP 403 (run 47375963735).
       - name: manifests, tags, registries and the family lock agree
         uses: probityai/.github/actions/version-pins@bfaca9ac2695e0bb5c669adaf19c7caad19761d3 # main
+        env:
+          GH_TOKEN: ${{ github.token }}
         with:
           command: registry
     needs:
@@ -5404,8 +5537,13 @@ jobs:
   #  Reruns every row of the results-to-inputs table for the W3C Agent Conformance
   #  CG's v0.1 reporting-format paper from its pins, and fails when a posted
   #  digest does not come out. interop/w3c-v01-appendix/README.md has the table.
-  #  The weekly run catches a pin that stops resolving upstream. Every job runs on
+  #  The weekly run catches a pin that stops resolving upstream. Every check runs on
   #  Linux x86_64, Linux arm64 and macOS arm64, and the results name the platform.
+  #  The Linux legs are the jobs below; macOS runs the same checks in the one job
+  #  w3c_v01_appendix__macos, after the W3C matrix jobs. A pull request, a merge group
+  #  and a push to main leave out macOS: a hosted macOS runner that is not acquired
+  #  fails the required check with no fault in the code. Every other event (a scheduled
+  #  run, a tag push, a manual dispatch) runs every platform.
   #  A newer push to the same pull request or branch supersedes the older run.
   #  Main and tags never cancel: each main push keeps its own group by sha.
   w3c_v01_appendix__harness:
@@ -5414,7 +5552,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -5435,8 +5573,8 @@ jobs:
   # The free plan runs five macOS jobs at a time, and on 24 Nov 2026 nine of the
   # twenty-two macOS jobs this workflow asked for in one batch run never got a
   # runner ("not acquired by Runner of type hosted even after multiple attempts",
-  # run 45429763085). So macOS takes every row in ONE job (`--all`, R14 last), and
-  # the whole workflow asks for three macOS jobs, which fit the five slots at once.
+  # run 45429763085). So macOS takes every row in ONE step (`--all`, R14 last) of
+  # w3c_v01_appendix__macos.
   w3c_v01_appendix__rerun:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -5467,9 +5605,6 @@ jobs:
           - 'R13'
           - 'R1 R2 R3 R3-v01 R4 R5 R14'
           - 'R15'
-        include:
-          - os: macos-15
-            rows: '--all'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -5482,7 +5617,7 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        if: matrix.rows == 'R9' || matrix.rows == 'R10' || matrix.rows == '--all'
+        if: matrix.rows == 'R9' || matrix.rows == 'R10'
         with:
           go-version: '1.26'
           cache: false
@@ -5509,7 +5644,8 @@ jobs:
   #  Reruns the appendix rows that write a v0.1 report, writes single-field
   #  mutants of each, and reads every report and mutant with every reader in
   #  interop/w3c-v01-appendix/matrix/matrix.py. Fails when a cell or an input
-  #  digest differs from the committed matrix.json, on any of three platforms.
+  #  digest differs from the committed matrix.json, on any of three platforms
+  #  (macOS in w3c_v01_appendix__macos, below).
   #  The weekly run catches a pin or a reader that stops behaving as committed.
   w3c_v01_matrix__tables:
     runs-on: ubuntu-24.04
@@ -5537,7 +5673,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -5575,6 +5711,77 @@ jobs:
     needs:
       - changes
     if: ${{ fromJSON(needs.changes.outputs.run)['w3c_v01_matrix'] }}
+    permissions:
+      contents: read
+
+  # macOS arm64 for both W3C areas in ONE job, so a run asks for one macOS runner here
+  # instead of three. One run of this workflow, with the reusable workflows parts.yml
+  # calls, then asks for five macOS jobs, the free plan's concurrent limit, which
+  # scripts/workflow-concurrency-gate.py enforces. Each area's steps run only when the
+  # area is selected, and each runs after an earlier one failed (!cancelled()), so a
+  # failed harness does not hide the rerun or the matrix. The artifact names are
+  # fixed: w3c-v01-appendix-macos-15 (the rows) and w3c-v01-matrix-macos-15.
+  w3c_v01_appendix__macos:
+    runs-on: macos-15
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26'
+          cache: false
+      - name: Refusal paths
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_appendix'] }}
+        working-directory: interop/w3c-v01-appendix
+        run: uv run --no-project --with pytest==9.1.1 python -m pytest -q tests second-producer
+      - name: Rerun every row from pins
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_appendix'] }}
+        run: uv run --no-project python interop/w3c-v01-appendix/rerun.py --all --work "$RUNNER_TEMP/w3c" --results results
+      - name: Show results
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_appendix'] }}
+        run: for f in results/*.json; do echo "== $f"; cat "$f"; done
+      - name: Retain results
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_appendix'] }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: w3c-v01-appendix-macos-15
+          path: results/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Install the Rust toolchain the Rust reader builds with
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_matrix'] }}
+        run: |
+          rustup toolchain install 1.90.0 --profile minimal
+          echo "RUSTUP_TOOLCHAIN=1.90.0" >> "$GITHUB_ENV"
+      - name: Rerun the reports, write the mutants, read them all
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_matrix'] }}
+        run: uv run --no-project python interop/w3c-v01-appendix/matrix/matrix.py run --work "$RUNNER_TEMP/m" --observed observed.json
+      - name: Every cell as committed
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_matrix'] }}
+        run: uv run --no-project python interop/w3c-v01-appendix/matrix/matrix.py check observed.json
+      - name: Retain the run
+        if: ${{ !cancelled() && fromJSON(needs.changes.outputs.run)['w3c_v01_matrix'] }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: w3c-v01-matrix-macos-15
+          path: |
+            observed.json
+            ${{ runner.temp }}/m/matrix-log.txt
+            ${{ runner.temp }}/m/results/
+          if-no-files-found: error
+          retention-days: 90
+    needs:
+      - changes
+    if: ${{ (fromJSON(needs.changes.outputs.run)['w3c_v01_appendix'] || fromJSON(needs.changes.outputs.run)['w3c_v01_matrix']) && !(github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' && github.ref == 'refs/heads/main') }}
     permissions:
       contents: read
 
@@ -5993,6 +6200,7 @@ jobs:
       - agentavow_signed_map
       - agentid_action_ref_v2
       - agentid_offline
+      - aimarket_receipt
       - agmi_anchored_chain
       - airgap_bundle
       - aps_jcs
@@ -6049,8 +6257,10 @@ jobs:
       - version_pins__registry
       - w3c_v01_appendix__harness
       - w3c_v01_appendix__rerun
+      - w3c_v01_appendix__macos
       - w3c_v01_matrix__tables
       - w3c_v01_matrix__matrix
+      - webbotauth_conduct_statements
       - wimse_reader_reproduction
       - jcs_admit_npm
       - mcp_sdk_jcs
@@ -6059,14 +6269,16 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - env:
+      - name: every needed job passed or was not needed
+        shell: python3 -I {0}
+        env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
-          python3 - <<'PY'
           import json, os, sys
           needs = json.loads(os.environ["NEEDS"])
-          bad = {k: v["result"] for k, v in needs.items() if v["result"] in ("failure", "cancelled")}
-          for k, v in sorted(needs.items()): print(f"{k}: {v['result']}")
-          if bad: print("FAILED:", bad); sys.exit(1)
-          print("all selected jobs passed")
-          PY
+          for name, job in sorted(needs.items()):
+              print(f"{name}: {job['result']}")
+          bad = {n: j["result"] for n, j in needs.items() if j["result"] not in ("success", "skipped")}
+          if bad:
+              sys.exit(f"failed: {bad}")
+          print("every needed job passed or was not needed")

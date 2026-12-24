@@ -73,6 +73,22 @@ def stage(destination: Path) -> None:
     fixture_git(destination, "init", "-q")
     for key, value in QUIESCENT.items():
         fixture_git(destination, "config", key, value)
+    # A merge group and a push to main may carry the committed digest list stale
+    # (DERIVED_STALE_OK in ci.yml), so the fixture signs a list written from its
+    # own corpora; each refusal case mutates the fixture after this. The generator
+    # reads the corpora through git ls-files, so the tree is added first.
+    fixture_git(destination, "add", "-A")
+    generator = REPO_ROOT / "scripts" / "release-digests.py"
+    written = subprocess.run(
+        [sys.executable, str(generator), "--root", str(destination)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if written.returncode != 0:
+        raise SystemExit(
+            f"release-gate-test: the fixture's digest list was not written.\n{written.stderr}"
+        )
     sign_fixture(destination)
     fixture_git(destination, "add", "-A")
     fixture_git(

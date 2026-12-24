@@ -135,6 +135,56 @@ def case_rejects_everything_without_the_uri(work: Path) -> list[str]:
     return errors
 
 
+def case_silent_verifier_is_not_checked(work: Path) -> list[str]:
+    """A verifier that exits 2 and writes no report line evaluated nothing.
+
+    Every vector is not checked rather than failed, the run still exits 1, and
+    nothing about the silence is booked as a suite-level refusal.
+    """
+    total = manifest_count()
+    rail = write_script(work, "silent", "exit 2")
+    run = harness(work, str(rail))
+    errors = ran_external("silent", run, total)
+    if run.report is None:
+        return errors
+    totals = run.report["totals"]
+    if run.code != 1:
+        errors.append(f"silent: exit {run.code}, expected 1 (nothing was judged, nothing passed)")
+    want = {"pass": 0, "fail": 0, "notChecked": total, "suiteRefusals": 0}
+    got = {key: totals.get(key) for key in want}
+    if got != want:
+        errors.append(f"silent: totals {got}, expected {want}")
+    statuses = {row["status"] for row in run.report["vectors"]}
+    if statuses != {"NOT-CHECKED"}:
+        errors.append(f"silent: row statuses {sorted(statuses)}, expected only NOT-CHECKED")
+    if f"0 fail, {total} not checked" not in run.out:
+        errors.append("silent: the totals line does not state the not-checked count")
+    return errors
+
+
+def case_one_pass_answered_is_a_fail(work: Path) -> list[str]:
+    """A verifier that answers the pinned-key pass and not the no-key pass evaluated the vector.
+
+    The unanswered pass fails the vector under its own name; it is not a vector
+    nobody checked.
+    """
+    report = '{"verdict": "invalid", "codes": []}'
+    body = f'if [ -n "$AEE_SUBSTRATE_KEYS" ]; then echo \'{report}\'; fi\nexit 1'
+    rail = write_script(work, "half-silent", body)
+    run = harness(work, str(rail))
+    if run.report is None:
+        return [f"half-silent: no report was written (exit {run.code}): {run.out[-400:]!r}"]
+    totals = run.report["totals"]
+    errors: list[str] = []
+    if totals.get("notChecked") != 0:
+        errors.append(f"half-silent: notChecked {totals.get('notChecked')!r}, expected 0")
+    if totals.get("fail") != totals.get("vectors"):
+        errors.append(f"half-silent: fail {totals.get('fail')!r} of {totals.get('vectors')!r}")
+    if run.code != 1:
+        errors.append(f"half-silent: exit {run.code}, expected 1")
+    return errors
+
+
 def case_not_executable(work: Path) -> list[str]:
     rail = write_script(work, "not-exec", "exit 0", executable=False)
     return refused("not-executable", harness(work, str(rail)))
@@ -202,8 +252,37 @@ def case_own_reader_corpora(work: Path) -> list[str]:
     """Corpora judged only by a built-in reader refuse a named verifier."""
     rail = write_script(work, "any", "exit 0")
     errors: list[str] = []
-    for corpus in ("vectors-w3c-report", "vectors-observed-effect"):
+    for corpus in ("vectors-observed-effect", "vectors-w3c-intake"):
         errors += refused(f"own-reader {corpus}", harness(work, str(rail), "--corpus", corpus))
+    return errors
+
+
+def case_w3c_report_runs_the_named_verifier(work: Path) -> list[str]:
+    """The v0.1 report corpus has a contract of its own, so a named verifier runs.
+
+    It is asked about every section 10 member. One that exits 0 and says nothing
+    started on every member and answered none: every member is errored, the run
+    exits 1, and the output never calls it a verifier that did not run.
+    """
+    rail = write_script(work, "silent", "exit 0")
+    run = harness(work, str(rail), "--corpus", "vectors-w3c-report")
+    label = "w3c-report"
+    if run.report is None:
+        return [f"{label}: no report for a verifier that started on every member"]
+    errors: list[str] = []
+    if run.code != 1:
+        errors.append(f"{label}: exit {run.code}, expected 1 (every member errored)")
+    if DID_NOT_RUN in run.out:
+        errors.append(f"{label}: a verifier that started on every member is called unstarted")
+    totals = run.report.get("totals") or {}
+    selected = totals.get("vectors")
+    if not selected or totals.get("errored") != selected or totals.get("pass") != 0:
+        errors.append(f"{label}: expected every selected member errored, got {totals}")
+    verifier = run.report.get("verifier") or {}
+    if verifier.get("vectorsExecuted") != selected or verifier.get("vectorsAnswered") != 0:
+        errors.append(f"{label}: expected {selected} calls and no answer, got {verifier}")
+    if run.report.get("rail") != "external":
+        errors.append(f"{label}: rail {run.report.get('rail')!r}, expected external")
     return errors
 
 
@@ -410,12 +489,15 @@ CORE: list[Callable[[Path], list[str]]] = [
     case_empty_setting,
     case_environment_variable,
     case_rejects_everything_without_the_uri,
+    case_silent_verifier_is_not_checked,
+    case_one_pass_answered_is_a_fail,
 ]
 FULL: list[Callable[[Path], list[str]]] = [
     *CORE,
     case_path_command_runs,
     case_stops_running_partway,
     case_own_reader_corpora,
+    case_w3c_report_runs_the_named_verifier,
     case_no_w3c_report_from_a_stale_file,
     case_action_summary,
     case_no_rail_judges_a_suite_it_does_not_implement,

@@ -176,14 +176,18 @@ def main() -> int:
     elif executed is not None:
         summary.append(f"The verifier ran on {executed} of {totals['vectors']} vectors.\n\n")
     summary.append(
-        "| vectors | pass | fail | conform | reason-parity mismatches | suite refusals |\n"
+        "| vectors | pass | fail | not checked | conform | reason-parity mismatches "
+        "| suite refusals |\n"
     )
-    summary.append("| ---: | ---: | ---: | ---: | ---: | ---: |\n")
+    summary.append("| ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n")
     # Not every reader reports every column: the source-coverage contract has no
     # pass or reason-parity count. A column the report does not carry is shown
     # as absent rather than read as zero, and never stops the summary from
     # being written; the verdict above does not depend on it.
-    columns = ("vectors", "pass", "fail", "conform", "reasonParityMismatch", "suiteRefusals")
+    columns = (
+        "vectors", "pass", "fail", "notChecked", "conform", "reasonParityMismatch",
+        "suiteRefusals",
+    )
     stated = {
         **totals,
         **({"pass": action_checks.report_pass_count(report)} if "pass" not in totals else {}),
@@ -272,6 +276,18 @@ def _gates(report: dict[str, Any], corpus_dir: str) -> tuple[dict[str, Any], lis
 def _count_gate(gates: _Gates, counted: dict[str, Any]) -> None:
     gates.rows.append(_count_line(counted) + "\n\n")
     gates.outputs.append(f"vectors-found={counted['present']}\n")
+    if counted.get("notAttempted"):
+        gates.rows.append(
+            f"**Outside the run:** {counted['notAttempted']} listed members the report "
+            "names under `notAttempted`, with the reason for each; they are not scored "
+            "and not counted as missing.\n\n"
+        )
+    refused = counted.get("notAttemptedRefused") or []
+    if refused:
+        gates.rows.append(
+            "**The report's `notAttempted` list was refused,** so its members count as "
+            "missing: " + "; ".join(refused[:MAX_ROWS]) + ".\n\n"
+        )
     missing = counted["missingOnDisk"] + counted["missingFromReport"]
     gates.outputs.append(f"missing-cases={len(counted['missingOnDisk']) + counted['reportGap']}\n")
     if not (missing or counted["reportGap"]):
@@ -319,14 +335,16 @@ def _profile_excuses(
     A profile excuses a failing exit only when that exit is explained by rows
     outside the profile: at least one out-of-profile row failed, no in-profile
     row failed, every vector the report counts is a row here, the report's own
-    fail count is exactly the out-of-profile failures, and the suite refused
-    nothing. An exit 1 with no out-of-profile failure has some other cause, and
-    a profile is never a reason to read it as a pass.
+    fail count is exactly the out-of-profile failures, the suite refused
+    nothing, and the verifier left no vector unchecked. An exit 1 with no
+    out-of-profile failure has some other cause, and a profile is never a
+    reason to read it as a pass.
     """
     totals = report["totals"]
     rows = action_checks.report_rows(report) or []
     return (
         not totals.get("suiteRefusals")
+        and not totals.get("notChecked")
         and inside["vectors"] > 0
         and inside["fail"] == 0
         and outside["fail"] > 0

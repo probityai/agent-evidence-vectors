@@ -1,0 +1,44 @@
+[
+  {
+    "body": {
+      "entries": [],
+      "issuedAt": "2026-12-01T09:00:00Z",
+      "issuerKey": "dBkXpe4e6fN6o3748rmbb4Cb0RvIzh+7Tv6IEsxzLpg=",
+      "listId": "example-revocations",
+      "previous": null,
+      "seq": 1,
+      "type": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/revocation-list"
+    },
+    "sig": "UbwrgK8IfxeY5vTvjlgp0K3XLFxFQGI7NPyGAbcJDlT/gZtx/dfdzdZ/fzx8XWzUhkxKEpmzivBtLuhh96uaCg=="
+  },
+  {
+    "body": {
+      "entries": [],
+      "issuedAt": "2026-12-01T09:10:00Z",
+      "issuerKey": "dBkXpe4e6fN6o3748rmbb4Cb0RvIzh+7Tv6IEsxzLpg=",
+      "listId": "example-revocations",
+      "previous": "sha256:08438c76926615701857cacaad6cdb7836c3d126790d040274a812d06272412f",
+      "seq": 2,
+      "type": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/revocation-list"
+    },
+    "sig": "Kgwxv332b/uAT1PDvmlBE757DCA1dJjaWpixKVVIBzncUHLy3zHjAzgaqZ491WDEHthbUd9wrawKv4YP++x8CA=="
+  },
+  {
+    "body": {
+      "entries": [
+        {
+          "id": "agent-b",
+          "kind": "agent",
+          "revokedAt": "2026-12-01T09:20:00Z"
+        }
+      ],
+      "issuedAt": "2026-12-01T09:20:00Z",
+      "issuerKey": "dBkXpe4e6fN6o3748rmbb4Cb0RvIzh+7Tv6IEsxzLpg=",
+      "listId": "example-revocations",
+      "previous": "sha256:07af421a1e02971149bb002952beb301bfb85394cd77b2688e8e93ed68e4005f",
+      "seq": 3,
+      "type": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/revocation-list"
+    },
+    "sig": "BD0EXygWfo/29Xg+Pmj5YAfPz6As4fsdUsw2KvVlWiUSHTOfTjyk4sRsUP+oHdfzYmyOkBN89ukEzkPOGbrdBw=="
+  }
+]

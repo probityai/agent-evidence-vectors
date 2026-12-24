@@ -37,6 +37,60 @@ binding, `W3C-R-029`) are in the v0.1 text and are agreed here. What remains:
   digest encoding below, `W3C-R-030` to `W3C-R-032`, was proposed on the list
   after the text froze and is marked proposed.
 
+## External-verifier contract
+
+`--verifier` runs your reader of v0.1 over the section 10 selection of this
+corpus. With your reader in `reader.py`, run
+`uvx agent-evidence-vectors --corpus vectors-w3c-report --verifier "python3 -I reader.py"`.
+
+In CI, the Action takes the same two inputs as `corpus` and `verifier`. Its
+case count reads the identifiers under `notAttempted` as outside the run, so
+they are not missing cases; a selected member with no row still is.
+
+The harness runs `<verifier> <directory>` once for each selected member. The
+directory holds that member alone, as `<id>.json`, cut down to `id`, `subject`
+and `resolves`. `expected`, `kind`, `family` and `requirements` are not given.
+A reader that reads a directory therefore runs with no adapter, and a crash
+costs one member. A call that has not finished after 60 seconds, exited with
+its output closed, is `errored`, and its whole process group is ended.
+
+| Channel or field | Contract |
+| --- | --- |
+| Exit status | `0` when the verifier answered. Any other status is `errored` |
+| Last nonempty stdout line | One JSON object on one line; other fields are ignored |
+| `verdict` | `accept`, `reject` or `cannot-tell` |
+| `rejects` | On a `reject`: the requirement identifiers the report is rejected under, as `MANIFEST.json` names them. Absent or empty otherwise |
+
+Each member is `agree`, `differ`, `cannot-tell` or `errored` on its verdict. A
+`cannot-tell` is counted on its own: it is neither agreement nor a difference.
+An agreeing accept passes when it names no row. An agreeing reject passes only
+when `rejects` names exactly the rows the member expects, each once, in any
+order: no other row, no unknown identifier and no repeat. Section 10 asks for
+rejection under the row the member names, and a list that also names other
+rows is not that. The reference reader meets this rule: its `rejections`
+returns exactly the expected rows for every member, and a reader handed only
+the cut-down member passes every selected one. A reader that answers verdicts alone still
+gets its verdict figures in `totals.agree`, `totals.differ` and
+`totals.cannotTell`; its rejects count in `totals.reasonParityMismatch`, and
+`totals.rejectsNamed` shows how many named the rows.
+
+The report lists, under `notAttempted`, the members the verifier was not asked
+about, by identifier, and why: the members resting on a proposed requirement,
+and the Run object and discovery snapshot members, which their own drafts
+judge. A run claims nothing about them. `verifier.answersSha256` is SHA-256
+over one line per selected member in identifier order: `<id>`, a tab, its
+answer line (empty when there was none) and a newline, so a run can be
+compared with one made outside this harness.
+
+The exit status is `0` only when every selected member passes, `1` otherwise,
+and `2` when the verifier could not be started. A verifier that started and
+never finished is not reported as unstarted: each such member is `errored`.
+
+A pass says what the verifier answered, not how. The verifier runs in the
+harness's working directory with its environment, and a member's identifier
+is a key into the public `MANIFEST.json`, so a verifier that looks the answer
+up passes too. A pass is evidence only about a verifier whose source was read.
+
 ## The text is vendored and every identifier is a sentence
 
 The list messages, the v0.1 text and the two drafts carry no requirement

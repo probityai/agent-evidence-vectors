@@ -43,8 +43,9 @@ fresh (FR2). ``TEXT_PROPOSED_05`` adds the rules docs/proposals/ propose for
 revision 05: the reference time is ``decision.evaluatedAt`` when the record
 carries it (FR21 to FR27), an age equal to ``maxAge`` is stale (FR28, PS1c), a
 principal may carry ``identityProvider`` and ``pinnedThumbprint`` (PR17 to
-PR27), and only a record dated after a held permit's deadline ends its hold
-(CS55). The judge reads each member under the text it is labelled with: a
+PR27), only a record dated after a held permit's deadline ends its hold
+(CS55), and the dating check of a record that cannot be read is not evaluated
+(X15). The judge reads each member under the text it is labelled with: a
 member carrying ``draftRevision`` under the published text, one carrying
 ``proposed`` under the proposed text.
 Rows R1 to R9 are retained records: the envelope beside the retention entry of
@@ -93,7 +94,11 @@ from urllib.parse import urlsplit
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from agent_evidence_vectors import strictb64, strictjson  # noqa: E402
+from agent_evidence_vectors import (  # noqa: E402
+    boundedrun,
+    strictb64,
+    strictjson,
+)
 from agent_evidence_vectors.identifiers import identifier, same_identifier
 
 SUITE = "agent-audit-record-conformance"
@@ -270,7 +275,7 @@ PERMITS = frozenset({"permit", "permit-with-conditions"})
 #: time (check_vectors.py): where the member sits, that ``reserved`` is the held
 #: sum, that held keys are distinct, that the call carries its operation key,
 #: that counts are non-negative integers, that stateRevision is required, and
-#: that one key is one request, that ``supersedes`` is a digest, and that it
+#: that one key is one request and one amount, that ``supersedes`` is a digest, and that it
 #: names another limit document than the record's own.
 CONSUMPTION_CHECKS = frozenset(
     {
@@ -281,6 +286,7 @@ CONSUMPTION_CHECKS = frozenset(
         "counts",
         "state-revision",
         "key-reuse",
+        "retry-amount",
         "supersedes-digest",
         "supersedes-self",
         "asset-id",
@@ -292,6 +298,7 @@ CONSUMPTION_CHECKS = frozenset(
         "settled-source",
         "zero-settled-transaction",
         "empty-transaction-nonzero",
+        "transaction-at-zero",
         "zero-settled-deadline",
     }
 )
@@ -1106,10 +1113,8 @@ def _asset_shape(asset: Any) -> None:
 def _settled_shape(settled: Any) -> None:
     """The optional settled terms: exactly amount, asset, payee, source and
     transaction; the amount a count, the asset an asset, the payee a digest, the
-    source the chain (CS47) and the transaction a string, empty only when the
-    amount is 0 (CS50): an x402 EVM upto permit that settles 0 sends no
-    transaction, so the empty string is a zero settlement and nothing else
-    (CS51)."""
+    source the chain (CS47) and the transaction a string that
+    ``_settled_transaction`` holds to the amount."""
     if not isinstance(settled, dict):
         raise Malformed("consumption-malformed")
     if any(name not in settled for name in SETTLED_MEMBERS):
@@ -1121,15 +1126,23 @@ def _settled_shape(settled: Any) -> None:
         raise Malformed("consumption-value-invalid")
     if "settled-source" in CONSUMPTION_CHECKS and settled["source"] not in SETTLED_SOURCES:
         raise Malformed("consumption-value-invalid")
-    transaction = settled["transaction"]
-    if not isinstance(transaction, str):
+    if not isinstance(settled["transaction"], str):
         raise Malformed("consumption-value-invalid")
-    if transaction:
-        return
-    zero = settled["amount"] == 0
-    if zero and "zero-settled-transaction" not in CONSUMPTION_CHECKS:
-        raise Malformed("consumption-value-invalid")
-    if not zero and "empty-transaction-nonzero" in CONSUMPTION_CHECKS:
+    _settled_transaction(settled["transaction"], zero=settled["amount"] == 0)
+
+
+def _settled_transaction(transaction: str, *, zero: bool) -> None:
+    """``settled.transaction`` is the empty string exactly when the settled amount
+    is 0. An x402 EVM upto permit that settles 0 sends no transaction, so the empty
+    string is accepted there (CS50) and a transaction named there is refused
+    (CS57), and the empty string beside any other amount is refused (CS51)."""
+    if zero and not transaction:
+        refused = "zero-settled-transaction" not in CONSUMPTION_CHECKS
+    elif zero:
+        refused = "transaction-at-zero" in CONSUMPTION_CHECKS
+    else:
+        refused = not transaction and "empty-transaction-nonzero" in CONSUMPTION_CHECKS
+    if refused:
         raise Malformed("consumption-value-invalid")
 
 
@@ -1181,7 +1194,7 @@ def _rule_consumption(state: _State) -> None:
     sum of the held amounts and the held operation keys are distinct. A record
     that carries consumption carries ``decision.operationKey``. A call whose key
     is held is a retry: its request digest and amount are the held entry's
-    (CS10), and it is not counted twice (CS4); a call whose key is not held is a
+    (CS10, CS56), and it is not counted twice (CS4); a call whose key is not held is a
     new operation even when its request digest is a held entry's (CS11, CS12)."""
     pred = state.predicate
     for entry in pred["evaluation"]["inputs"]:
@@ -1207,24 +1220,24 @@ def _rule_consumption(state: _State) -> None:
         raise Malformed("consumption-reserved-mismatch")
     if "operation-key" in CONSUMPTION_CHECKS and "operationKey" not in decision:
         raise Malformed("member-missing")
-    retried = held_for(consumption, decision)
-    if (
-        "key-reuse" in CONSUMPTION_CHECKS
-        and retried is not None
-        and (
-            retried["requestDigest"] != decision["requestDigest"]
-            or retried["amount"] != consumption["requested"]
-        )
-    ):
-        raise Malformed("consumption-key-reused")
-    if (
-        "retry-payee" in CONSUMPTION_CHECKS
-        and retried is not None
-        and retried.get("payee") != consumption.get("payee")
-    ):
-        raise Malformed("consumption-key-reused")
+    _retry_repeats_held(consumption, decision)
     _settled_against_approved(consumption)
     _zero_settlement_held(consumption, decision)
+
+
+def _retry_repeats_held(consumption: dict[str, Any], decision: dict[str, Any]) -> None:
+    """A call whose operation key is held is a retry, and it repeats the held
+    entry's request digest (CS10), amount (CS56) and payee (CS42)."""
+    retried = held_for(consumption, decision)
+    if retried is None:
+        return
+    differs = {
+        "key-reuse": retried["requestDigest"] != decision["requestDigest"],
+        "retry-amount": retried["amount"] != consumption["requested"],
+        "retry-payee": retried.get("payee") != consumption.get("payee"),
+    }
+    if any(differs[name] and name in CONSUMPTION_CHECKS for name in differs):
+        raise Malformed("consumption-key-reused")
 
 
 def _zero_settlement_held(consumption: dict[str, Any], decision: dict[str, Any]) -> None:
@@ -1640,7 +1653,7 @@ def _rule_empty_tree(state: _State) -> None:
 
 
 def _rule_commitment(state: _State) -> None:
-    """Order (C2), digest (C3), and key disjointness (C1) of the prior commitment."""
+    """Order (C2, C4), digest (C3), and key disjointness (C1) of the prior commitment."""
     pred = state.predicate
     if not _commitment_complete(pred):
         return
@@ -2379,6 +2392,30 @@ def block_header(height: int, header: bytes) -> BlockHeader:
     return BlockHeader(height, header[36:68], moment.strftime("%Y-%m-%dT%H:%M:%SZ"))
 
 
+#: What the dating check reports of the entry beside a record that cannot be read.
+#: Revision 04's Appendix B prints the entry malformed (row X15), and no section of it
+#: states a rule that makes it so; the text proposed for revision 05 says the check is
+#: not evaluated. A test sets one entry to ask what a reader of the other reading does.
+UNREADABLE_RECORD_ENTRY = {TEXT_PUBLISHED: "malformed", TEXT_PROPOSED_05: "not-evaluated"}
+
+
+def _dating_inputs(envelope: Any) -> tuple[str, str | None]:
+    """What the dating check reads from the record: issuedAt, and delegation.rootDigest
+    where it carries one. Malformed when the record cannot be read: the envelope has
+    another payloadType, its payload does not parse under the JSON profile, or its
+    predicate carries no issuedAt that is an RFC 3339 date-time. A record
+    malformed for any other reason still gives both."""
+    _, payload = _envelope_payload(json.dumps(envelope).encode())
+    try:
+        pred = parse_statement(payload)["predicate"]
+        issued_at = pred["issuedAt"]
+        delegation = pred.get("delegation")
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise Malformed("entry-record-unreadable") from exc
+    _instant(issued_at)
+    return issued_at, delegation.get("rootDigest") if isinstance(delegation, dict) else None
+
+
 def verify_retained(
     raw: bytes, policy: Policy, heads: AnchorTrust, *, disabled: str | None = None
 ) -> tuple[Report, Dating]:
@@ -2395,12 +2432,9 @@ def verify_retained(
         return Report("malformed", unreadable), Dating("malformed", unreadable)
     report = verify(json.dumps(envelope).encode(), policy, disabled=disabled)
     try:
-        _, payload = _envelope_payload(json.dumps(envelope).encode())
-        pred = parse_statement(payload)["predicate"]
-        issued_at = pred["issuedAt"]
-        root_digest = (pred.get("delegation") or {}).get("rootDigest")
-    except (Malformed, KeyError, TypeError, AttributeError):
-        return report, Dating("malformed", ["entry-record-unreadable"])
+        issued_at, root_digest = _dating_inputs(envelope)
+    except Malformed:
+        return report, Dating(UNREADABLE_RECORD_ENTRY[policy.text], ["entry-record-unreadable"])
     return report, date_retained(
         envelope, entry, issued_at, heads, disabled=disabled, root_digest=root_digest
     )
@@ -3331,7 +3365,7 @@ def contract_findings(entry: dict[str, Any], answer: dict[str, Any]) -> tuple[li
 
 def _external_answer(command: list[str], path: str) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run(
+        result = boundedrun.run(
             [*command, path, "--json"], capture_output=True, text=True, timeout=90, check=False
         )
     except (OSError, subprocess.TimeoutExpired) as exc:

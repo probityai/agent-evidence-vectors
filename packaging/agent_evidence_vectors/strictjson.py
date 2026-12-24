@@ -6,7 +6,10 @@ Python's ``json`` module reads three things a JSON text may not carry and keeps 
   A reader that compares ``amount > cap`` gets ``False`` for ``NaN``, so a record whose amount
   is ``NaN`` passes every cap a policy states.
 * A finite literal too large for a double, such as ``1e999``, which ``float`` turns into
-  ``inf``: the same value as ``Infinity`` under a spelling no constant hook sees.
+  ``inf``: the same value as ``Infinity`` under a spelling no constant hook sees. An integer
+  literal no double holds (``1`` and 400 zeros) is the same value to ``JSON.parse`` and to every
+  double reader, while ``int`` keeps it exact, so it is refused too; its length is checked before
+  ``int`` runs, so the refusal does not depend on the interpreter's digit limit.
 * An object that repeats a member. ``json`` keeps the last one; a reader in another language
   may keep the first, and a signature covers the bytes, so the record one reader verified is
   not the record another reader judged.
@@ -43,19 +46,41 @@ from __future__ import annotations
 import json
 import math
 import re
+from collections.abc import Iterator
 from typing import IO, Any
 
 __all__ = [
+    "DOUBLE_DIGITS",
+    "MAX_DEPTH",
     "MAX_INTEGER_DIGITS",
     "MAX_NESTING_DEPTH",
+    "NOT_IJSON",
+    "NotIJsonText",
     "NotStrictJson",
+    "check_record",
     "load",
     "loads",
     "loads_record",
     "nesting_depth",
+    "not_scalar_text",
     "refuse_constant",
+    "refuse_overflowing_int",
     "refuse_repeated",
+    "scalar_text_throughout",
+    "too_deep",
 ]
+
+MAX_DEPTH = 128
+"""The deepest nesting of objects and arrays a record may carry, as ``maxRecordDepth`` in Go."""
+
+# The code points RFC 7493 section 2.1 keeps out of every string: the surrogates (a lone
+# one is all a parsed string can still hold) and the 66 noncharacters. Go's aee.CheckIJSON
+# refuses the same set (isNoncharacter in aee/jcs.go).
+NOT_IJSON = re.compile(
+    "[\ud800-\udfff\ufdd0-\ufdef"
+    + "".join(chr(plane * 0x10000 + low) for plane in range(17) for low in (0xFFFE, 0xFFFF))
+    + "]"
+)
 
 #: The longest integer token the double profile reads (JSON-NUMBERS.md rule D2). It is the
 #: figure CPython's own integer parser stops at by default, written down here so the Go reader
@@ -81,6 +106,10 @@ _INT_CHUNK = 500
 
 class NotStrictJson(json.JSONDecodeError):
     """Bytes a strict reader refuses: not JSON, a non-finite number, or a repeated member."""
+
+
+class NotIJsonText(NotStrictJson):
+    """A record that is one JSON text but carries a string that is not I-JSON text."""
 
 
 def _refused(message: str) -> NotStrictJson:
@@ -112,6 +141,77 @@ def _finite_float(literal: str) -> float:
     if not math.isfinite(value):
         raise _refused(f"number-not-finite: {literal[:40]}")
     return value
+
+
+def too_deep(text: str, limit: int = MAX_DEPTH) -> bool:
+    """True when the text nests arrays and objects deeper than limit (strings are skipped).
+
+    The json module's C scanner refuses deep text at a depth that depends on the interpreter
+    (3.11 counts it against the recursion limit, 1000; 3.14 parses 100000 levels), so one text
+    read two ways by two interpreters; every interpreter refuses past :data:`MAX_DEPTH` instead,
+    before parsing."""
+    depth, in_string, escaped = 0, False, False
+    for ch in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch in "[{":
+            depth += 1
+            if depth > limit:
+                return True
+        elif ch in "]}":
+            depth -= 1
+    return False
+
+
+#: The most decimal digits an integer literal below the largest double (about 1.8e308) has.
+DOUBLE_DIGITS = 309
+
+
+def refuse_overflowing_int(literal: str) -> int:
+    """A ``parse_int`` hook: an integer literal no double holds is refused. The digit count is
+    read before ``int`` runs, so a 5000-digit literal is this refusal and not the interpreter's
+    digit-limit ValueError, whatever PYTHONINTMAXSTRDIGITS says."""
+    if len(literal.lstrip("-")) > DOUBLE_DIGITS:
+        raise _refused(f"integer of {len(literal.lstrip('-'))} digits overflows a double")
+    value = int(literal)
+    try:
+        float(value)
+    except OverflowError:
+        raise _refused(f"integer {literal} overflows a double") from None
+    return value
+
+
+def not_scalar_text(text: str) -> bool:
+    """RFC 7493 section 2.1: a surrogate or a noncharacter code point is not I-JSON text."""
+    return any(
+        0xD800 <= (o := ord(ch)) <= 0xDFFF or 0xFDD0 <= o <= 0xFDEF or (o & 0xFFFE) == 0xFFFE
+        for ch in text
+    )
+
+
+def scalar_text_throughout(value: Any) -> bool:
+    """Every member name and every string in a parsed value is I-JSON text. ``json`` turns a lone
+    surrogate escape into a lone surrogate, which Go's encoding/json reads as U+FFFD, so two
+    names that differ only there are two names here and one name twice there."""
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            if any(not_scalar_text(k) for k in item):
+                return False
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+        elif isinstance(item, str) and not_scalar_text(item):
+            return False
+    return True
 
 
 def _exact_int(literal: str) -> int:
@@ -234,3 +334,65 @@ def loads_record(data: str | bytes | bytearray) -> Any:
 def load(fp: IO[str] | IO[bytes]) -> Any:
     """:func:`loads` over a file object's whole contents."""
     return loads(fp.read())
+
+
+class Pairs(list):  # type: ignore[type-arg]
+    """One object's members as spelled, repeated ones included."""
+
+
+def walk(node: Any) -> Iterator[tuple[Any, int]]:
+    """Every value and member name in a parsed record with the number of containers
+    it sits in, itself included. Iterative, so no record overflows the stack.
+
+    A :class:`Pairs` list is an object as spelled, so a member a later one of the same
+    name would hide is walked too."""
+    stack: list[tuple[Any, int]] = [(node, 0)]
+    while stack:
+        value, depth = stack.pop()
+        if isinstance(value, dict):
+            depth += 1
+            stack.extend((item, depth) for pair in value.items() for item in pair)
+        elif isinstance(value, Pairs):
+            depth += 1
+            stack.extend((item, depth) for pair in value for item in pair)
+        elif isinstance(value, list):
+            depth += 1
+            stack.extend((item, depth) for item in value)
+        yield value, depth
+
+
+def _within_double(token: str) -> str:
+    if not math.isfinite(float(token)):
+        raise _refused(f"number {token[:40]} is past the range of a double")
+    return token
+
+
+def check_record(text: str) -> None:
+    """Apply the record grammar, in the order Go's ``readRecord`` applies it.
+
+    Raises :class:`NotStrictJson` for text that is not one JSON text or is nested deeper
+    than :data:`MAX_DEPTH`; then :class:`NotIJsonText` for a string, member names
+    included, that is not I-JSON text; then :class:`NotStrictJson` for a repeated member
+    or a number past the range of a double. Strings are checked before the repeated-member
+    rule, which a reader that decodes a lone surrogate to U+FFFD would apply to two
+    different names.
+    """
+    try:
+        spelled = json.loads(
+            text,
+            object_pairs_hook=Pairs,
+            parse_constant=refuse_constant,
+            parse_int=str,
+            parse_float=str,
+        )
+    except RecursionError:
+        raise _refused("nested past the parser's stack") from None
+    except NotStrictJson:
+        raise
+    except json.JSONDecodeError as exc:
+        raise NotStrictJson(exc.msg, exc.doc, exc.pos) from None
+    if any(depth > MAX_DEPTH for _, depth in walk(spelled)):
+        raise _refused(f"nested deeper than {MAX_DEPTH}")
+    if any(isinstance(value, str) and NOT_IJSON.search(value) for value, _ in walk(spelled)):
+        raise NotIJsonText("a string of the record is not I-JSON text", "", 0)
+    loads(text, parse_int=_within_double, parse_float=_within_double)

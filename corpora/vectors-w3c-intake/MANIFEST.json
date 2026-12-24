@@ -82,10 +82,19 @@
       "void"
     ]
   },
-  "corpusDigest": "4adf466724c9188ad6833ac30249c75c3e7000a8dabf70e175fe59a7abd06b85",
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "verdict"
+    ]
+  },
+  "corpusDigest": "a86af53e11a9f470b231c0c41965a75a09e65d41d505ddea922cf9c3cc84fe76",
   "counts": {
     "accept": 55,
-    "reject": 87
+    "reject": 88
   },
   "families": {
     "w3c-i-f-001": "rejection ground W3C-I-001, criterion 1",
@@ -720,8 +729,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-001",
-      "file": "vectors/v4b83c00e34b0f017.json",
-      "id": "v4b83c00e34b0f017",
+      "file": "vectors/vddbad8b5cfaf0b91.json",
+      "id": "vddbad8b5cfaf0b91",
       "kind": "accept",
       "requirements": [
         "W3C-I-001"
@@ -738,8 +747,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-001",
-      "file": "vectors/vc502dd813acb40e9.json",
-      "id": "vc502dd813acb40e9",
+      "file": "vectors/v94b1f521156d1dca.json",
+      "id": "v94b1f521156d1dca",
       "kind": "reject",
       "requirements": [
         "W3C-I-001"
@@ -756,8 +765,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-001",
-      "file": "vectors/vceba377fc0a40689.json",
-      "id": "vceba377fc0a40689",
+      "file": "vectors/vbcaf5d84d223a07d.json",
+      "id": "vbcaf5d84d223a07d",
       "kind": "reject",
       "requirements": [
         "W3C-I-001"
@@ -772,8 +781,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-002",
-      "file": "vectors/vd195e97000963f8b.json",
-      "id": "vd195e97000963f8b",
+      "file": "vectors/ve91d56299c1ad492.json",
+      "id": "ve91d56299c1ad492",
       "kind": "accept",
       "requirements": [
         "W3C-I-002"
@@ -790,8 +799,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-002",
-      "file": "vectors/v0654f6ef6601c278.json",
-      "id": "v0654f6ef6601c278",
+      "file": "vectors/vaf5f9b323a6221b1.json",
+      "id": "vaf5f9b323a6221b1",
       "kind": "reject",
       "requirements": [
         "W3C-I-002"
@@ -808,8 +817,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-002",
-      "file": "vectors/v98e61743e5cf5af3.json",
-      "id": "v98e61743e5cf5af3",
+      "file": "vectors/vc82e27e7c56b4135.json",
+      "id": "vc82e27e7c56b4135",
       "kind": "reject",
       "requirements": [
         "W3C-I-002"
@@ -826,8 +835,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-002",
-      "file": "vectors/vb7ff59f00191de36.json",
-      "id": "vb7ff59f00191de36",
+      "file": "vectors/vd0a257ce2d208ab4.json",
+      "id": "vd0a257ce2d208ab4",
       "kind": "reject",
       "requirements": [
         "W3C-I-002"
@@ -842,8 +851,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-003",
-      "file": "vectors/v3f9dd8a96d5d8fe5.json",
-      "id": "v3f9dd8a96d5d8fe5",
+      "file": "vectors/v9da1022b8d70d0df.json",
+      "id": "v9da1022b8d70d0df",
       "kind": "accept",
       "requirements": [
         "W3C-I-003"
@@ -860,8 +869,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-003",
-      "file": "vectors/v5e294201e4d78c83.json",
-      "id": "v5e294201e4d78c83",
+      "file": "vectors/vd6f890873b5d5c89.json",
+      "id": "vd6f890873b5d5c89",
       "kind": "reject",
       "requirements": [
         "W3C-I-003"
@@ -876,8 +885,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-004",
-      "file": "vectors/v196987dcaee25c28.json",
-      "id": "v196987dcaee25c28",
+      "file": "vectors/vedbc8b1d1bcb7286.json",
+      "id": "vedbc8b1d1bcb7286",
       "kind": "accept",
       "requirements": [
         "W3C-I-004"
@@ -894,8 +903,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-004",
-      "file": "vectors/v64f993725b2718a5.json",
-      "id": "v64f993725b2718a5",
+      "file": "vectors/vc48d977825c77dd7.json",
+      "id": "vc48d977825c77dd7",
       "kind": "reject",
       "requirements": [
         "W3C-I-004"
@@ -912,8 +921,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-004",
-      "file": "vectors/vc6de450064fef27d.json",
-      "id": "vc6de450064fef27d",
+      "file": "vectors/vd5506504b9bde7f3.json",
+      "id": "vd5506504b9bde7f3",
       "kind": "reject",
       "requirements": [
         "W3C-I-004"
@@ -928,8 +937,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-005",
-      "file": "vectors/v6f12200b29a3a1ab.json",
-      "id": "v6f12200b29a3a1ab",
+      "file": "vectors/v0d2c5effb52b241e.json",
+      "id": "v0d2c5effb52b241e",
       "kind": "accept",
       "requirements": [
         "W3C-I-005"
@@ -946,8 +955,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-005",
-      "file": "vectors/v07e63d8effcae2ac.json",
-      "id": "v07e63d8effcae2ac",
+      "file": "vectors/vfbb72d18f571f900.json",
+      "id": "vfbb72d18f571f900",
       "kind": "reject",
       "requirements": [
         "W3C-I-005"
@@ -962,8 +971,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-006",
-      "file": "vectors/v6ee3a7de40d1957f.json",
-      "id": "v6ee3a7de40d1957f",
+      "file": "vectors/v25bf94dca7fdb91f.json",
+      "id": "v25bf94dca7fdb91f",
       "kind": "accept",
       "requirements": [
         "W3C-I-006"
@@ -980,8 +989,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-006",
-      "file": "vectors/v40fd4666f3592403.json",
-      "id": "v40fd4666f3592403",
+      "file": "vectors/v7e6978a764933593.json",
+      "id": "v7e6978a764933593",
       "kind": "reject",
       "requirements": [
         "W3C-I-006"
@@ -996,8 +1005,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-007",
-      "file": "vectors/v8ad9d48bc6ecf88e.json",
-      "id": "v8ad9d48bc6ecf88e",
+      "file": "vectors/ve717d5726c4da341.json",
+      "id": "ve717d5726c4da341",
       "kind": "accept",
       "requirements": [
         "W3C-I-007"
@@ -1014,8 +1023,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-007",
-      "file": "vectors/v23c68056f1b47f0c.json",
-      "id": "v23c68056f1b47f0c",
+      "file": "vectors/v8d60f8de6093d406.json",
+      "id": "v8d60f8de6093d406",
       "kind": "reject",
       "requirements": [
         "W3C-I-007"
@@ -1030,8 +1039,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-008",
-      "file": "vectors/v32c6316200b07fd6.json",
-      "id": "v32c6316200b07fd6",
+      "file": "vectors/v4a3b733f099ac0ac.json",
+      "id": "v4a3b733f099ac0ac",
       "kind": "accept",
       "requirements": [
         "W3C-I-008"
@@ -1048,8 +1057,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-008",
-      "file": "vectors/v604f74c87542dbe5.json",
-      "id": "v604f74c87542dbe5",
+      "file": "vectors/vf914f46e38ac2bc3.json",
+      "id": "vf914f46e38ac2bc3",
       "kind": "reject",
       "requirements": [
         "W3C-I-008"
@@ -1064,8 +1073,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-009",
-      "file": "vectors/vd3d85012283a68af.json",
-      "id": "vd3d85012283a68af",
+      "file": "vectors/vc73ebc4526e1129a.json",
+      "id": "vc73ebc4526e1129a",
       "kind": "accept",
       "requirements": [
         "W3C-I-009"
@@ -1082,8 +1091,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-009",
-      "file": "vectors/v3e63e15a62cc5c71.json",
-      "id": "v3e63e15a62cc5c71",
+      "file": "vectors/v619582a5b11fa207.json",
+      "id": "v619582a5b11fa207",
       "kind": "reject",
       "requirements": [
         "W3C-I-009"
@@ -1098,27 +1107,9 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-010",
-      "file": "vectors/v470bbb15b57a7957.json",
-      "id": "v470bbb15b57a7957",
+      "file": "vectors/vd714f4247d19bbe6.json",
+      "id": "vd714f4247d19bbe6",
       "kind": "accept",
-      "requirements": [
-        "W3C-I-010"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "the record says two matched and lists three",
-      "expected": {
-        "rejects": [
-          "W3C-I-010"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-010",
-      "file": "vectors/v60f54bb64a2a7f5a.json",
-      "id": "v60f54bb64a2a7f5a",
-      "kind": "reject",
       "requirements": [
         "W3C-I-010"
       ],
@@ -1134,8 +1125,26 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-010",
-      "file": "vectors/vc818d34dff0f6b80.json",
-      "id": "vc818d34dff0f6b80",
+      "file": "vectors/v9b786f9f436a3846.json",
+      "id": "v9b786f9f436a3846",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-010"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the record says two matched and lists three",
+      "expected": {
+        "rejects": [
+          "W3C-I-010"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-010",
+      "file": "vectors/vbcb7a2274b43a67b.json",
+      "id": "vbcb7a2274b43a67b",
       "kind": "reject",
       "requirements": [
         "W3C-I-010"
@@ -1150,8 +1159,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-011",
-      "file": "vectors/v63f37f987a48e3c9.json",
-      "id": "v63f37f987a48e3c9",
+      "file": "vectors/vee546086fda04347.json",
+      "id": "vee546086fda04347",
       "kind": "accept",
       "requirements": [
         "W3C-I-011"
@@ -1168,8 +1177,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-011",
-      "file": "vectors/vd9fa2f1b06b5f28d.json",
-      "id": "vd9fa2f1b06b5f28d",
+      "file": "vectors/v8bd12698d0a9ad3c.json",
+      "id": "v8bd12698d0a9ad3c",
       "kind": "reject",
       "requirements": [
         "W3C-I-011"
@@ -1184,8 +1193,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-012",
-      "file": "vectors/v577e473ca378e169.json",
-      "id": "v577e473ca378e169",
+      "file": "vectors/v867f46bf6b653309.json",
+      "id": "v867f46bf6b653309",
       "kind": "accept",
       "requirements": [
         "W3C-I-012"
@@ -1202,8 +1211,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-012",
-      "file": "vectors/v3d96742348b1a1da.json",
-      "id": "v3d96742348b1a1da",
+      "file": "vectors/v8f1190a1282f0f81.json",
+      "id": "v8f1190a1282f0f81",
       "kind": "reject",
       "requirements": [
         "W3C-I-012"
@@ -1218,27 +1227,9 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-013",
-      "file": "vectors/v24cc422e8ea106c7.json",
-      "id": "v24cc422e8ea106c7",
+      "file": "vectors/v182568da4d5b9632.json",
+      "id": "v182568da4d5b9632",
       "kind": "accept",
-      "requirements": [
-        "W3C-I-013"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "only the per-case lines are carried; the aggregate line is gone",
-      "expected": {
-        "rejects": [
-          "W3C-I-013"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-013",
-      "file": "vectors/v8ba50600d1bad66d.json",
-      "id": "v8ba50600d1bad66d",
-      "kind": "reject",
       "requirements": [
         "W3C-I-013"
       ],
@@ -1254,8 +1245,26 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-013",
-      "file": "vectors/v939434da977cc776.json",
-      "id": "v939434da977cc776",
+      "file": "vectors/v86422dd9e351d04a.json",
+      "id": "v86422dd9e351d04a",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-013"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "only the per-case lines are carried; the aggregate line is gone",
+      "expected": {
+        "rejects": [
+          "W3C-I-013"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-013",
+      "file": "vectors/vf5c2c3a1acd9aff7.json",
+      "id": "vf5c2c3a1acd9aff7",
       "kind": "reject",
       "requirements": [
         "W3C-I-013"
@@ -1270,8 +1279,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-014",
-      "file": "vectors/v41e1b9aaeb1ed42b.json",
-      "id": "v41e1b9aaeb1ed42b",
+      "file": "vectors/vd705fe8371c0621d.json",
+      "id": "vd705fe8371c0621d",
       "kind": "accept",
       "requirements": [
         "W3C-I-014"
@@ -1288,8 +1297,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-014",
-      "file": "vectors/v1c4951ded00976bd.json",
-      "id": "v1c4951ded00976bd",
+      "file": "vectors/v02b867c01fd530d8.json",
+      "id": "v02b867c01fd530d8",
       "kind": "reject",
       "requirements": [
         "W3C-I-014"
@@ -1306,8 +1315,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-014",
-      "file": "vectors/vf29efbf50bc863d6.json",
-      "id": "vf29efbf50bc863d6",
+      "file": "vectors/v811d2cb7ff905aa2.json",
+      "id": "v811d2cb7ff905aa2",
       "kind": "reject",
       "requirements": [
         "W3C-I-014"
@@ -1324,8 +1333,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-014",
-      "file": "vectors/vf8fbdae5240189f6.json",
-      "id": "vf8fbdae5240189f6",
+      "file": "vectors/va4f794e758cffcfc.json",
+      "id": "va4f794e758cffcfc",
       "kind": "reject",
       "requirements": [
         "W3C-I-014"
@@ -1340,27 +1349,9 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-015",
-      "file": "vectors/ve11675708cde35ce.json",
-      "id": "ve11675708cde35ce",
+      "file": "vectors/v35b15c1313a67245.json",
+      "id": "v35b15c1313a67245",
       "kind": "accept",
-      "requirements": [
-        "W3C-I-015"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "the record states pass while c2's line fails",
-      "expected": {
-        "rejects": [
-          "W3C-I-015"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-015",
-      "file": "vectors/v0399cd28c63c6dbf.json",
-      "id": "v0399cd28c63c6dbf",
-      "kind": "reject",
       "requirements": [
         "W3C-I-015"
       ],
@@ -1376,8 +1367,26 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-015",
-      "file": "vectors/v50df62ce503c48df.json",
-      "id": "v50df62ce503c48df",
+      "file": "vectors/v03cedbfdfa18cc0f.json",
+      "id": "v03cedbfdfa18cc0f",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-015"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the record states pass while c2's line fails",
+      "expected": {
+        "rejects": [
+          "W3C-I-015"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-015",
+      "file": "vectors/vd144e6ef9310dbd8.json",
+      "id": "vd144e6ef9310dbd8",
       "kind": "reject",
       "requirements": [
         "W3C-I-015"
@@ -1392,27 +1401,9 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-016",
-      "file": "vectors/v7b8f37dcf6158376.json",
-      "id": "v7b8f37dcf6158376",
+      "file": "vectors/v13c197bac25316c0.json",
+      "id": "v13c197bac25316c0",
       "kind": "accept",
-      "requirements": [
-        "W3C-I-016"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "c2 is refused and the record names neither rule nor inputs",
-      "expected": {
-        "rejects": [
-          "W3C-I-016"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-016",
-      "file": "vectors/v9976931a80e05b88.json",
-      "id": "v9976931a80e05b88",
-      "kind": "reject",
       "requirements": [
         "W3C-I-016"
       ],
@@ -1428,8 +1419,26 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-016",
-      "file": "vectors/vb49a4fa47c8572a4.json",
-      "id": "vb49a4fa47c8572a4",
+      "file": "vectors/v92321c3b9525cd7c.json",
+      "id": "v92321c3b9525cd7c",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-016"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "c2 is refused and the record names neither rule nor inputs",
+      "expected": {
+        "rejects": [
+          "W3C-I-016"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-016",
+      "file": "vectors/v9b7c70e8254d0025.json",
+      "id": "v9b7c70e8254d0025",
       "kind": "reject",
       "requirements": [
         "W3C-I-016"
@@ -1444,8 +1453,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-017",
-      "file": "vectors/v13a8c5541daabc35.json",
-      "id": "v13a8c5541daabc35",
+      "file": "vectors/vc92e9ea7743e2746.json",
+      "id": "vc92e9ea7743e2746",
       "kind": "accept",
       "requirements": [
         "W3C-I-017"
@@ -1462,8 +1471,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-017",
-      "file": "vectors/v62b417a93ae2a89c.json",
-      "id": "v62b417a93ae2a89c",
+      "file": "vectors/v0022b3aea567cc61.json",
+      "id": "v0022b3aea567cc61",
       "kind": "reject",
       "requirements": [
         "W3C-I-017"
@@ -1478,27 +1487,9 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-018",
-      "file": "vectors/va6b4ca35ab2f03d1.json",
-      "id": "va6b4ca35ab2f03d1",
+      "file": "vectors/v22dba43dea83b64b.json",
+      "id": "v22dba43dea83b64b",
       "kind": "accept",
-      "requirements": [
-        "W3C-I-018"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "c1 carries a verdict and no reasons",
-      "expected": {
-        "rejects": [
-          "W3C-I-018"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-018",
-      "file": "vectors/v2b19e4f0d2247dbc.json",
-      "id": "v2b19e4f0d2247dbc",
-      "kind": "reject",
       "requirements": [
         "W3C-I-018"
       ],
@@ -1514,8 +1505,26 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-018",
-      "file": "vectors/v635f73ac277b3a0d.json",
-      "id": "v635f73ac277b3a0d",
+      "file": "vectors/v2bddce1f59c45c5e.json",
+      "id": "v2bddce1f59c45c5e",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-018"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "c1 carries a verdict and no reasons",
+      "expected": {
+        "rejects": [
+          "W3C-I-018"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-018",
+      "file": "vectors/v55955fd3b36f64c9.json",
+      "id": "v55955fd3b36f64c9",
       "kind": "reject",
       "requirements": [
         "W3C-I-018"
@@ -1530,8 +1539,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-019",
-      "file": "vectors/v24e118bd3c7e6242.json",
-      "id": "v24e118bd3c7e6242",
+      "file": "vectors/v6669d0723e9eb366.json",
+      "id": "v6669d0723e9eb366",
       "kind": "accept",
       "requirements": [
         "W3C-I-019"
@@ -1548,8 +1557,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-019",
-      "file": "vectors/v122341542c517218.json",
-      "id": "v122341542c517218",
+      "file": "vectors/va65b12ab52fd0c3b.json",
+      "id": "va65b12ab52fd0c3b",
       "kind": "reject",
       "requirements": [
         "W3C-I-019"
@@ -1566,8 +1575,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-019",
-      "file": "vectors/v7ce54363ea318e15.json",
-      "id": "v7ce54363ea318e15",
+      "file": "vectors/vb006d6fa88d812f7.json",
+      "id": "vb006d6fa88d812f7",
       "kind": "reject",
       "requirements": [
         "W3C-I-019"
@@ -1582,27 +1591,9 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-020",
-      "file": "vectors/v175fe9429cdaf5b3.json",
-      "id": "v175fe9429cdaf5b3",
+      "file": "vectors/v4715f5e0dd8fb179.json",
+      "id": "v4715f5e0dd8fb179",
       "kind": "accept",
-      "requirements": [
-        "W3C-I-020"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "an observation states a carry outside the three",
-      "expected": {
-        "rejects": [
-          "W3C-I-020"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-020",
-      "file": "vectors/v0a45c9233d71783b.json",
-      "id": "v0a45c9233d71783b",
-      "kind": "reject",
       "requirements": [
         "W3C-I-020"
       ],
@@ -1618,8 +1609,26 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-020",
-      "file": "vectors/v81d40bfca8e660b0.json",
-      "id": "v81d40bfca8e660b0",
+      "file": "vectors/v9fc91bbf781e6454.json",
+      "id": "v9fc91bbf781e6454",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-020"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "an observation states a carry outside the three",
+      "expected": {
+        "rejects": [
+          "W3C-I-020"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-020",
+      "file": "vectors/vfce3898cb93f5d22.json",
+      "id": "vfce3898cb93f5d22",
       "kind": "reject",
       "requirements": [
         "W3C-I-020"
@@ -1634,8 +1643,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-021",
-      "file": "vectors/v3ea516fc974f135b.json",
-      "id": "v3ea516fc974f135b",
+      "file": "vectors/vc9c93bf01d4fe9ad.json",
+      "id": "vc9c93bf01d4fe9ad",
       "kind": "accept",
       "requirements": [
         "W3C-I-021"
@@ -1652,27 +1661,11 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-021",
-      "file": "vectors/v9baa4a94e303af05.json",
-      "id": "v9baa4a94e303af05",
+      "file": "vectors/v345dbd0a40f5740f.json",
+      "id": "v345dbd0a40f5740f",
       "kind": "reject",
       "requirements": [
         "W3C-I-021"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "the anchor carries its reference, its digest and a verdict for each failure",
-      "expected": {
-        "rejects": [],
-        "verdict": "accept"
-      },
-      "family": "w3c-i-f-022",
-      "file": "vectors/v217fabb9bf9a3f9c.json",
-      "id": "v217fabb9bf9a3f9c",
-      "kind": "accept",
-      "requirements": [
-        "W3C-I-022"
       ],
       "root": null,
       "specVersion": "2"
@@ -1684,13 +1677,29 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-022",
-      "file": "vectors/v72cd7ca225cf4d8a.json",
-      "id": "v72cd7ca225cf4d8a",
+      "file": "vectors/v2fc11ad55bf2dc11.json",
+      "id": "v2fc11ad55bf2dc11",
       "kind": "accept",
       "requirements": [
         "W3C-I-022"
       ],
       "root": "trees/nested-suite",
+      "specVersion": "2"
+    },
+    {
+      "cites": "the anchor carries its reference, its digest and a verdict for each failure",
+      "expected": {
+        "rejects": [],
+        "verdict": "accept"
+      },
+      "family": "w3c-i-f-022",
+      "file": "vectors/v53f82f7dbc11970f.json",
+      "id": "v53f82f7dbc11970f",
+      "kind": "accept",
+      "requirements": [
+        "W3C-I-022"
+      ],
+      "root": null,
       "specVersion": "2"
     },
     {
@@ -1700,8 +1709,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-022",
-      "file": "vectors/ve83e7040319fbe35.json",
-      "id": "ve83e7040319fbe35",
+      "file": "vectors/v7f016f95079a946f.json",
+      "id": "v7f016f95079a946f",
       "kind": "accept",
       "requirements": [
         "W3C-I-022"
@@ -1710,7 +1719,7 @@
       "specVersion": "2"
     },
     {
-      "cites": "the anchor names a manifest the record does not hold",
+      "cites": "an anchor that does not resolve is named as a pass",
       "expected": {
         "rejects": [
           "W3C-I-022"
@@ -1718,44 +1727,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-022",
-      "file": "vectors/v0f85b685ac363d5b.json",
-      "id": "v0f85b685ac363d5b",
-      "kind": "reject",
-      "requirements": [
-        "W3C-I-022"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "the listed name ite/MANIFEST.json matches the record's corpora/suite/MANIFEST.json only inside a component, so it names no directory of the record's",
-      "expected": {
-        "rejects": [
-          "W3C-I-022"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-022",
-      "file": "vectors/v5452d3d4601924fc.json",
-      "id": "v5452d3d4601924fc",
-      "kind": "reject",
-      "requirements": [
-        "W3C-I-022"
-      ],
-      "root": "trees/anchor-inside-name",
-      "specVersion": "2"
-    },
-    {
-      "cites": "the anchor calls itself a signed digest list and names no signature, so nothing can be verified",
-      "expected": {
-        "rejects": [
-          "W3C-I-022"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-022",
-      "file": "vectors/v6eb48c78fb052aa4.json",
-      "id": "v6eb48c78fb052aa4",
+      "file": "vectors/v8c91487f77942db3.json",
+      "id": "v8c91487f77942db3",
       "kind": "reject",
       "requirements": [
         "W3C-I-022"
@@ -1772,8 +1745,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-022",
-      "file": "vectors/vabfd2622f5e13317.json",
-      "id": "vabfd2622f5e13317",
+      "file": "vectors/v91f06ab489bd6ccf.json",
+      "id": "v91f06ab489bd6ccf",
       "kind": "reject",
       "requirements": [
         "W3C-I-022"
@@ -1782,7 +1755,7 @@
       "specVersion": "2"
     },
     {
-      "cites": "an anchor that does not resolve is named as a pass",
+      "cites": "the listed name ite/MANIFEST.json matches the record's corpora/suite/MANIFEST.json only inside a component, so it names no directory of the record's",
       "expected": {
         "rejects": [
           "W3C-I-022"
@@ -1790,8 +1763,26 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-022",
-      "file": "vectors/vd96bd7a5c7cf0bbf.json",
-      "id": "vd96bd7a5c7cf0bbf",
+      "file": "vectors/va486f891fa698816.json",
+      "id": "va486f891fa698816",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-022"
+      ],
+      "root": "trees/anchor-inside-name",
+      "specVersion": "2"
+    },
+    {
+      "cites": "the anchor calls itself a signed digest list and names no signature, so nothing can be verified",
+      "expected": {
+        "rejects": [
+          "W3C-I-022"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-022",
+      "file": "vectors/vb4e647bc3a801c7f.json",
+      "id": "vb4e647bc3a801c7f",
       "kind": "reject",
       "requirements": [
         "W3C-I-022"
@@ -1800,19 +1791,21 @@
       "specVersion": "2"
     },
     {
-      "cites": "the signed digest list, its signature and its key all resolve",
+      "cites": "the anchor names a manifest the record does not hold",
       "expected": {
-        "rejects": [],
-        "verdict": "accept"
+        "rejects": [
+          "W3C-I-022"
+        ],
+        "verdict": "reject"
       },
-      "family": "w3c-i-f-023",
-      "file": "vectors/v1639766c332a12c6.json",
-      "id": "v1639766c332a12c6",
-      "kind": "accept",
+      "family": "w3c-i-f-022",
+      "file": "vectors/vd367e3383ac1c19d.json",
+      "id": "vd367e3383ac1c19d",
+      "kind": "reject",
       "requirements": [
-        "W3C-I-023"
+        "W3C-I-022"
       ],
-      "root": "trees/base",
+      "root": null,
       "specVersion": "2"
     },
     {
@@ -1822,8 +1815,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-023",
-      "file": "vectors/vc6e86cba2fb1ab40.json",
-      "id": "vc6e86cba2fb1ab40",
+      "file": "vectors/v322a19f6f8f52939.json",
+      "id": "v322a19f6f8f52939",
       "kind": "accept",
       "requirements": [
         "W3C-I-023"
@@ -1832,21 +1825,19 @@
       "specVersion": "2"
     },
     {
-      "cites": "the anchor does not resolve: an availability failure",
+      "cites": "the signed digest list, its signature and its key all resolve",
       "expected": {
-        "rejects": [
-          "W3C-I-023"
-        ],
-        "verdict": "reject"
+        "rejects": [],
+        "verdict": "accept"
       },
       "family": "w3c-i-f-023",
-      "file": "vectors/v65b38b09cf320169.json",
-      "id": "v65b38b09cf320169",
-      "kind": "reject",
+      "file": "vectors/v3ff4a545a1922f22.json",
+      "id": "v3ff4a545a1922f22",
+      "kind": "accept",
       "requirements": [
         "W3C-I-023"
       ],
-      "root": "trees/anchor-gone",
+      "root": "trees/base",
       "specVersion": "2"
     },
     {
@@ -1858,8 +1849,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-023",
-      "file": "vectors/vbaae5c116d3beea8.json",
-      "id": "vbaae5c116d3beea8",
+      "file": "vectors/v2a7f4fcffe3ff1d6.json",
+      "id": "v2a7f4fcffe3ff1d6",
       "kind": "reject",
       "requirements": [
         "W3C-I-023"
@@ -1868,19 +1859,21 @@
       "specVersion": "2"
     },
     {
-      "cites": "the manifest moved one directory down; the signed list and its signature, byte for byte the base's, still bind it",
+      "cites": "the anchor does not resolve: an availability failure",
       "expected": {
-        "rejects": [],
-        "verdict": "accept"
+        "rejects": [
+          "W3C-I-023"
+        ],
+        "verdict": "reject"
       },
-      "family": "w3c-i-f-024",
-      "file": "vectors/va47add900d6015a6.json",
-      "id": "va47add900d6015a6",
-      "kind": "accept",
+      "family": "w3c-i-f-023",
+      "file": "vectors/ve5ba71c427fc18c7.json",
+      "id": "ve5ba71c427fc18c7",
+      "kind": "reject",
       "requirements": [
-        "W3C-I-024"
+        "W3C-I-023"
       ],
-      "root": "trees/nested-suite",
+      "root": "trees/anchor-gone",
       "specVersion": "2"
     },
     {
@@ -1890,13 +1883,29 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-024",
-      "file": "vectors/vbb025aafb97b9047.json",
-      "id": "vbb025aafb97b9047",
+      "file": "vectors/v148ea6f2695689f2.json",
+      "id": "v148ea6f2695689f2",
       "kind": "accept",
       "requirements": [
         "W3C-I-024"
       ],
       "root": "trees/base",
+      "specVersion": "2"
+    },
+    {
+      "cites": "the manifest moved one directory down; the signed list and its signature, byte for byte the base's, still bind it",
+      "expected": {
+        "rejects": [],
+        "verdict": "accept"
+      },
+      "family": "w3c-i-f-024",
+      "file": "vectors/v248516362bd8fcef.json",
+      "id": "v248516362bd8fcef",
+      "kind": "accept",
+      "requirements": [
+        "W3C-I-024"
+      ],
+      "root": "trees/nested-suite",
       "specVersion": "2"
     },
     {
@@ -1906,13 +1915,49 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-024",
-      "file": "vectors/ve1a51105e388c4fc.json",
-      "id": "ve1a51105e388c4fc",
+      "file": "vectors/v726470c92e9c318c.json",
+      "id": "v726470c92e9c318c",
       "kind": "accept",
       "requirements": [
         "W3C-I-024"
       ],
       "root": "trees/base",
+      "specVersion": "2"
+    },
+    {
+      "cites": "c3 deleted from the suite, the record, the manifest and the digest list, and the list's signature no longer verifies",
+      "expected": {
+        "rejects": [
+          "W3C-I-024"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-024",
+      "file": "vectors/v00ba39f26881a4b5.json",
+      "id": "v00ba39f26881a4b5",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-024"
+      ],
+      "root": "trees/member-dropped-repinned",
+      "specVersion": "2"
+    },
+    {
+      "cites": "the list re-signed under another key placed beside it, which is not the key the record pins",
+      "expected": {
+        "rejects": [
+          "W3C-I-024"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-024",
+      "file": "vectors/v130fca739d911cb1.json",
+      "id": "v130fca739d911cb1",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-024"
+      ],
+      "root": "trees/other-signer",
       "specVersion": "2"
     },
     {
@@ -1924,8 +1969,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-024",
-      "file": "vectors/v6322f013ae1f2976.json",
-      "id": "v6322f013ae1f2976",
+      "file": "vectors/v65d21db6094913df.json",
+      "id": "v65d21db6094913df",
       "kind": "reject",
       "requirements": [
         "W3C-I-024"
@@ -1942,31 +1987,13 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-024",
-      "file": "vectors/v749fc2d101176654.json",
-      "id": "v749fc2d101176654",
+      "file": "vectors/ve70d0ed0e70a32e1.json",
+      "id": "ve70d0ed0e70a32e1",
       "kind": "reject",
       "requirements": [
         "W3C-I-024"
       ],
       "root": "trees/anchor-repinned",
-      "specVersion": "2"
-    },
-    {
-      "cites": "c3 deleted from the suite, the record, the manifest and the digest list, and the list's signature no longer verifies",
-      "expected": {
-        "rejects": [
-          "W3C-I-024"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-024",
-      "file": "vectors/v91e1c07c567654ab.json",
-      "id": "v91e1c07c567654ab",
-      "kind": "reject",
-      "requirements": [
-        "W3C-I-024"
-      ],
-      "root": "trees/member-dropped-repinned",
       "specVersion": "2"
     },
     {
@@ -1978,47 +2005,13 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-024",
-      "file": "vectors/vc2b423aba1b85d54.json",
-      "id": "vc2b423aba1b85d54",
+      "file": "vectors/vedb1b2a36758eada.json",
+      "id": "vedb1b2a36758eada",
       "kind": "reject",
       "requirements": [
         "W3C-I-024"
       ],
       "root": "trees/nested-suite",
-      "specVersion": "2"
-    },
-    {
-      "cites": "the list re-signed under another key placed beside it, which is not the key the record pins",
-      "expected": {
-        "rejects": [
-          "W3C-I-024"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-024",
-      "file": "vectors/vd18941600be3b53c.json",
-      "id": "vd18941600be3b53c",
-      "kind": "reject",
-      "requirements": [
-        "W3C-I-024"
-      ],
-      "root": "trees/other-signer",
-      "specVersion": "2"
-    },
-    {
-      "cites": "the checker named by a forty-digit commit and its command",
-      "expected": {
-        "rejects": [],
-        "verdict": "accept"
-      },
-      "family": "w3c-i-f-025",
-      "file": "vectors/v5422fc815eed1123.json",
-      "id": "v5422fc815eed1123",
-      "kind": "accept",
-      "requirements": [
-        "W3C-I-025"
-      ],
-      "root": null,
       "specVersion": "2"
     },
     {
@@ -2028,13 +2021,29 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-025",
-      "file": "vectors/ved758d92cc723e54.json",
-      "id": "ved758d92cc723e54",
+      "file": "vectors/v6abaa0714bd86025.json",
+      "id": "v6abaa0714bd86025",
       "kind": "accept",
       "requirements": [
         "W3C-I-025"
       ],
       "root": "trees/base",
+      "specVersion": "2"
+    },
+    {
+      "cites": "the checker named by a forty-digit commit and its command",
+      "expected": {
+        "rejects": [],
+        "verdict": "accept"
+      },
+      "family": "w3c-i-f-025",
+      "file": "vectors/vafba26716674eabb.json",
+      "id": "vafba26716674eabb",
+      "kind": "accept",
+      "requirements": [
+        "W3C-I-025"
+      ],
+      "root": null,
       "specVersion": "2"
     },
     {
@@ -2046,8 +2055,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-025",
-      "file": "vectors/v1669d7dab601c25b.json",
-      "id": "v1669d7dab601c25b",
+      "file": "vectors/v19d937ae406d2da4.json",
+      "id": "v19d937ae406d2da4",
       "kind": "reject",
       "requirements": [
         "W3C-I-025"
@@ -2064,8 +2073,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-025",
-      "file": "vectors/v67b40c39122cff5d.json",
-      "id": "v67b40c39122cff5d",
+      "file": "vectors/v2e01427852ba1192.json",
+      "id": "v2e01427852ba1192",
       "kind": "reject",
       "requirements": [
         "W3C-I-025"
@@ -2080,31 +2089,13 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-026",
-      "file": "vectors/vff145741230bad43.json",
-      "id": "vff145741230bad43",
+      "file": "vectors/vb06ffe4b98c6ecee.json",
+      "id": "vb06ffe4b98c6ecee",
       "kind": "accept",
       "requirements": [
         "W3C-I-026"
       ],
       "root": "trees/base",
-      "specVersion": "2"
-    },
-    {
-      "cites": "the dependency lock on disk is not the one pinned",
-      "expected": {
-        "rejects": [
-          "W3C-I-026"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-026",
-      "file": "vectors/vb1be3be87a101042.json",
-      "id": "vb1be3be87a101042",
-      "kind": "reject",
-      "requirements": [
-        "W3C-I-026"
-      ],
-      "root": "trees/lock-moved",
       "specVersion": "2"
     },
     {
@@ -2116,13 +2107,31 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-026",
-      "file": "vectors/vc1d6ed33740e9c9f.json",
-      "id": "vc1d6ed33740e9c9f",
+      "file": "vectors/v706c5714d855b39c.json",
+      "id": "v706c5714d855b39c",
       "kind": "reject",
       "requirements": [
         "W3C-I-026"
       ],
       "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the dependency lock on disk is not the one pinned",
+      "expected": {
+        "rejects": [
+          "W3C-I-026"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-026",
+      "file": "vectors/vaae860aa3e11916a.json",
+      "id": "vaae860aa3e11916a",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-026"
+      ],
+      "root": "trees/lock-moved",
       "specVersion": "2"
     },
     {
@@ -2132,8 +2141,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-027",
-      "file": "vectors/va29939ff0b1ced5a.json",
-      "id": "va29939ff0b1ced5a",
+      "file": "vectors/v6fc8ce345c1c4ec7.json",
+      "id": "v6fc8ce345c1c4ec7",
       "kind": "accept",
       "requirements": [
         "W3C-I-027"
@@ -2150,8 +2159,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-027",
-      "file": "vectors/v0c0dc92a002c939d.json",
-      "id": "v0c0dc92a002c939d",
+      "file": "vectors/vf75443c8f2aa235d.json",
+      "id": "vf75443c8f2aa235d",
       "kind": "reject",
       "requirements": [
         "W3C-I-027"
@@ -2166,8 +2175,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-028",
-      "file": "vectors/v46b78742477108a1.json",
-      "id": "v46b78742477108a1",
+      "file": "vectors/vf6397f4180353890.json",
+      "id": "vf6397f4180353890",
       "kind": "accept",
       "requirements": [
         "W3C-I-028"
@@ -2184,8 +2193,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-028",
-      "file": "vectors/v738c04d101c5c689.json",
-      "id": "v738c04d101c5c689",
+      "file": "vectors/v7f937a0a1a1447d1.json",
+      "id": "v7f937a0a1a1447d1",
       "kind": "reject",
       "requirements": [
         "W3C-I-028"
@@ -2202,8 +2211,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-028",
-      "file": "vectors/ve8ae46295104698d.json",
-      "id": "ve8ae46295104698d",
+      "file": "vectors/v95305785578ad356.json",
+      "id": "v95305785578ad356",
       "kind": "reject",
       "requirements": [
         "W3C-I-028"
@@ -2218,27 +2227,9 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-029",
-      "file": "vectors/vf4cd7b5b3eef423c.json",
-      "id": "vf4cd7b5b3eef423c",
+      "file": "vectors/vead06adf1cc8303a.json",
+      "id": "vead06adf1cc8303a",
       "kind": "accept",
-      "requirements": [
-        "W3C-I-029"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "the relationship is stated as independent, outside the closed set",
-      "expected": {
-        "rejects": [
-          "W3C-I-029"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-029",
-      "file": "vectors/v628d73a979719132.json",
-      "id": "v628d73a979719132",
-      "kind": "reject",
       "requirements": [
         "W3C-I-029"
       ],
@@ -2254,8 +2245,26 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-029",
-      "file": "vectors/veb9cf5b0aa451c86.json",
-      "id": "veb9cf5b0aa451c86",
+      "file": "vectors/vb924b3b3fbf5282b.json",
+      "id": "vb924b3b3fbf5282b",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-029"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the relationship is stated as independent, outside the closed set",
+      "expected": {
+        "rejects": [
+          "W3C-I-029"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-029",
+      "file": "vectors/vff30901e8f32b14f.json",
+      "id": "vff30901e8f32b14f",
       "kind": "reject",
       "requirements": [
         "W3C-I-029"
@@ -2270,27 +2279,9 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-030",
-      "file": "vectors/ve47e96cf568239e3.json",
-      "id": "ve47e96cf568239e3",
+      "file": "vectors/v8d62a1d073d3639f.json",
+      "id": "v8d62a1d073d3639f",
       "kind": "accept",
-      "requirements": [
-        "W3C-I-030"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "written from the specification while sharing checker/check.sh",
-      "expected": {
-        "rejects": [
-          "W3C-I-030"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-030",
-      "file": "vectors/v4394fc9a6d7eed10.json",
-      "id": "v4394fc9a6d7eed10",
-      "kind": "reject",
       "requirements": [
         "W3C-I-030"
       ],
@@ -2306,8 +2297,26 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-030",
-      "file": "vectors/vd13dd0fd58e925a4.json",
-      "id": "vd13dd0fd58e925a4",
+      "file": "vectors/v46a0dc09e3e8724d.json",
+      "id": "v46a0dc09e3e8724d",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-030"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "written from the specification while sharing checker/check.sh",
+      "expected": {
+        "rejects": [
+          "W3C-I-030"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-030",
+      "file": "vectors/v7fdc2bbc4974ca44.json",
+      "id": "v7fdc2bbc4974ca44",
       "kind": "reject",
       "requirements": [
         "W3C-I-030"
@@ -2322,8 +2331,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-031",
-      "file": "vectors/v79a9ccf2b634b93d.json",
-      "id": "v79a9ccf2b634b93d",
+      "file": "vectors/v25e0fe5a5b4f7aae.json",
+      "id": "v25e0fe5a5b4f7aae",
       "kind": "accept",
       "requirements": [
         "W3C-I-031"
@@ -2340,8 +2349,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-031",
-      "file": "vectors/v395079b1adf4edb4.json",
-      "id": "v395079b1adf4edb4",
+      "file": "vectors/vee465e386724d528.json",
+      "id": "vee465e386724d528",
       "kind": "reject",
       "requirements": [
         "W3C-I-031"
@@ -2356,8 +2365,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-032",
-      "file": "vectors/v9e1178909663e352.json",
-      "id": "v9e1178909663e352",
+      "file": "vectors/v9939d8519b7e98d2.json",
+      "id": "v9939d8519b7e98d2",
       "kind": "accept",
       "requirements": [
         "W3C-I-032"
@@ -2374,8 +2383,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-032",
-      "file": "vectors/v5e8673fc811ef3e5.json",
-      "id": "v5e8673fc811ef3e5",
+      "file": "vectors/v53b0ed565acd140f.json",
+      "id": "v53b0ed565acd140f",
       "kind": "reject",
       "requirements": [
         "W3C-I-032"
@@ -2392,8 +2401,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-032",
-      "file": "vectors/vd0d108b0ef7edc71.json",
-      "id": "vd0d108b0ef7edc71",
+      "file": "vectors/vd622c3f3b2454b67.json",
+      "id": "vd622c3f3b2454b67",
       "kind": "reject",
       "requirements": [
         "W3C-I-032"
@@ -2408,8 +2417,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-033",
-      "file": "vectors/v5f5a73fda7c3ab79.json",
-      "id": "v5f5a73fda7c3ab79",
+      "file": "vectors/v3183357025765b72.json",
+      "id": "v3183357025765b72",
       "kind": "accept",
       "requirements": [
         "W3C-I-033"
@@ -2424,8 +2433,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-033",
-      "file": "vectors/ve39b2f4c8ea1d1dd.json",
-      "id": "ve39b2f4c8ea1d1dd",
+      "file": "vectors/v7c16c0f1b75f439a.json",
+      "id": "v7c16c0f1b75f439a",
       "kind": "accept",
       "requirements": [
         "W3C-I-033"
@@ -2442,8 +2451,26 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-033",
-      "file": "vectors/v00e080a1b198e6ed.json",
-      "id": "v00e080a1b198e6ed",
+      "file": "vectors/v1393c39690acb3d6.json",
+      "id": "v1393c39690acb3d6",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-033"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the anchor digest's routine names a file outside the root",
+      "expected": {
+        "rejects": [
+          "W3C-I-033"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-033",
+      "file": "vectors/v2c5dde66de7ebd8f.json",
+      "id": "v2c5dde66de7ebd8f",
       "kind": "reject",
       "requirements": [
         "W3C-I-033"
@@ -2460,26 +2487,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-033",
-      "file": "vectors/v04069b8758ab69f1.json",
-      "id": "v04069b8758ab69f1",
-      "kind": "reject",
-      "requirements": [
-        "W3C-I-033"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "the corpus digest declares no input serialization",
-      "expected": {
-        "rejects": [
-          "W3C-I-033"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-033",
-      "file": "vectors/v766999c5a51f1f8f.json",
-      "id": "v766999c5a51f1f8f",
+      "file": "vectors/v4a2dee67223260c3.json",
+      "id": "v4a2dee67223260c3",
       "kind": "reject",
       "requirements": [
         "W3C-I-033"
@@ -2496,8 +2505,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-033",
-      "file": "vectors/vafc86806ac1ce5be.json",
-      "id": "vafc86806ac1ce5be",
+      "file": "vectors/v7a27e151d967817d.json",
+      "id": "v7a27e151d967817d",
       "kind": "reject",
       "requirements": [
         "W3C-I-033"
@@ -2506,7 +2515,7 @@
       "specVersion": "2"
     },
     {
-      "cites": "the anchor digest's routine names a file outside the root",
+      "cites": "the corpus digest declares no input serialization",
       "expected": {
         "rejects": [
           "W3C-I-033"
@@ -2514,8 +2523,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-033",
-      "file": "vectors/vb53fea686ca51c8c.json",
-      "id": "vb53fea686ca51c8c",
+      "file": "vectors/ve08ee66574fb03bf.json",
+      "id": "ve08ee66574fb03bf",
       "kind": "reject",
       "requirements": [
         "W3C-I-033"
@@ -2530,8 +2539,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-034",
-      "file": "vectors/vba319c75e16a4d2e.json",
-      "id": "vba319c75e16a4d2e",
+      "file": "vectors/v5d8bf4a9c2c0a459.json",
+      "id": "v5d8bf4a9c2c0a459",
       "kind": "accept",
       "requirements": [
         "W3C-I-034"
@@ -2548,8 +2557,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-034",
-      "file": "vectors/v78db7a2671fc5e18.json",
-      "id": "v78db7a2671fc5e18",
+      "file": "vectors/v0421b7b491551154.json",
+      "id": "v0421b7b491551154",
       "kind": "reject",
       "requirements": [
         "W3C-I-034"
@@ -2566,8 +2575,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-034",
-      "file": "vectors/vd989b5f2bbc3ebd7.json",
-      "id": "vd989b5f2bbc3ebd7",
+      "file": "vectors/v6db61ffa481937e6.json",
+      "id": "v6db61ffa481937e6",
       "kind": "reject",
       "requirements": [
         "W3C-I-034"
@@ -2582,27 +2591,9 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-035",
-      "file": "vectors/va731ab8247af278a.json",
-      "id": "va731ab8247af278a",
+      "file": "vectors/v2840488067c720b1.json",
+      "id": "v2840488067c720b1",
       "kind": "accept",
-      "requirements": [
-        "W3C-I-035"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "a digested stream with no ordering declared",
-      "expected": {
-        "rejects": [
-          "W3C-I-035"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-035",
-      "file": "vectors/v6e3c798cb67617bb.json",
-      "id": "v6e3c798cb67617bb",
-      "kind": "reject",
       "requirements": [
         "W3C-I-035"
       ],
@@ -2618,8 +2609,26 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-035",
-      "file": "vectors/ve2fdb89fd5bc4e08.json",
-      "id": "ve2fdb89fd5bc4e08",
+      "file": "vectors/v86f4636f6907f7b0.json",
+      "id": "v86f4636f6907f7b0",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-035"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "a digested stream with no ordering declared",
+      "expected": {
+        "rejects": [
+          "W3C-I-035"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-035",
+      "file": "vectors/va8122b5cfdeb7cf2.json",
+      "id": "va8122b5cfdeb7cf2",
       "kind": "reject",
       "requirements": [
         "W3C-I-035"
@@ -2634,8 +2643,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-036",
-      "file": "vectors/v0d5f7a30133c1ad9.json",
-      "id": "v0d5f7a30133c1ad9",
+      "file": "vectors/va251e843fcbafa50.json",
+      "id": "va251e843fcbafa50",
       "kind": "accept",
       "requirements": [
         "W3C-I-036"
@@ -2652,8 +2661,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-036",
-      "file": "vectors/vc816011a0ddeb31d.json",
-      "id": "vc816011a0ddeb31d",
+      "file": "vectors/vda7224c3c16334c7.json",
+      "id": "vda7224c3c16334c7",
       "kind": "reject",
       "requirements": [
         "W3C-I-036"
@@ -2668,8 +2677,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-037",
-      "file": "vectors/v629d3d1abe2fe7ff.json",
-      "id": "v629d3d1abe2fe7ff",
+      "file": "vectors/v6e1d53bcabb991f2.json",
+      "id": "v6e1d53bcabb991f2",
       "kind": "accept",
       "requirements": [
         "W3C-I-037"
@@ -2686,8 +2695,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-037",
-      "file": "vectors/v0ada7f2c7c7ed1b8.json",
-      "id": "v0ada7f2c7c7ed1b8",
+      "file": "vectors/v847de751ffc40905.json",
+      "id": "v847de751ffc40905",
       "kind": "reject",
       "requirements": [
         "W3C-I-037"
@@ -2702,8 +2711,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-038",
-      "file": "vectors/va027f60ef395a29c.json",
-      "id": "va027f60ef395a29c",
+      "file": "vectors/vb88019279da08881.json",
+      "id": "vb88019279da08881",
       "kind": "accept",
       "requirements": [
         "W3C-I-038"
@@ -2720,8 +2729,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-038",
-      "file": "vectors/v74b728792af7adad.json",
-      "id": "v74b728792af7adad",
+      "file": "vectors/v5954193163da0884.json",
+      "id": "v5954193163da0884",
       "kind": "reject",
       "requirements": [
         "W3C-I-038"
@@ -2736,27 +2745,9 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-039",
-      "file": "vectors/va43d286f6a188eb4.json",
-      "id": "va43d286f6a188eb4",
+      "file": "vectors/vb41a369a38b87ed3.json",
+      "id": "vb41a369a38b87ed3",
       "kind": "accept",
-      "requirements": [
-        "W3C-I-039"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "no separate fault record is kept",
-      "expected": {
-        "rejects": [
-          "W3C-I-039"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-039",
-      "file": "vectors/v67c48d1759b30e73.json",
-      "id": "v67c48d1759b30e73",
-      "kind": "reject",
       "requirements": [
         "W3C-I-039"
       ],
@@ -2772,8 +2763,26 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-039",
-      "file": "vectors/v9db47746ae609760.json",
-      "id": "v9db47746ae609760",
+      "file": "vectors/v2511f1fd5b381b17.json",
+      "id": "v2511f1fd5b381b17",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-039"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "no separate fault record is kept",
+      "expected": {
+        "rejects": [
+          "W3C-I-039"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-039",
+      "file": "vectors/v427fe24aa3f4d894.json",
+      "id": "v427fe24aa3f4d894",
       "kind": "reject",
       "requirements": [
         "W3C-I-039"
@@ -2788,8 +2797,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-040",
-      "file": "vectors/vd7632273f982647f.json",
-      "id": "vd7632273f982647f",
+      "file": "vectors/v91c511791bc52dbb.json",
+      "id": "v91c511791bc52dbb",
       "kind": "accept",
       "requirements": [
         "W3C-I-040"
@@ -2806,8 +2815,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-040",
-      "file": "vectors/v29dda8489237ed39.json",
-      "id": "v29dda8489237ed39",
+      "file": "vectors/v404a9166c926ed4c.json",
+      "id": "v404a9166c926ed4c",
       "kind": "reject",
       "requirements": [
         "W3C-I-040"
@@ -2822,8 +2831,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-041",
-      "file": "vectors/ve3b10dfcad449c5b.json",
-      "id": "ve3b10dfcad449c5b",
+      "file": "vectors/ve74e3dccf5c52711.json",
+      "id": "ve74e3dccf5c52711",
       "kind": "accept",
       "requirements": [
         "W3C-I-041"
@@ -2840,8 +2849,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-041",
-      "file": "vectors/v2b29945b722cd667.json",
-      "id": "v2b29945b722cd667",
+      "file": "vectors/v25ae43f0543fbf11.json",
+      "id": "v25ae43f0543fbf11",
       "kind": "reject",
       "requirements": [
         "W3C-I-041"
@@ -2856,8 +2865,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-042",
-      "file": "vectors/v738c5a840f12a1a3.json",
-      "id": "v738c5a840f12a1a3",
+      "file": "vectors/v31a4628c815aa921.json",
+      "id": "v31a4628c815aa921",
       "kind": "accept",
       "requirements": [
         "W3C-I-042"
@@ -2874,8 +2883,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-042",
-      "file": "vectors/v8416326f96fb18ae.json",
-      "id": "v8416326f96fb18ae",
+      "file": "vectors/vab0c44b038a604dc.json",
+      "id": "vab0c44b038a604dc",
       "kind": "reject",
       "requirements": [
         "W3C-I-042"
@@ -2890,8 +2899,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-043",
-      "file": "vectors/v9d8d5221698f0bef.json",
-      "id": "v9d8d5221698f0bef",
+      "file": "vectors/vd1d3bbb9033d3ab9.json",
+      "id": "vd1d3bbb9033d3ab9",
       "kind": "accept",
       "requirements": [
         "W3C-I-043"
@@ -2908,8 +2917,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-043",
-      "file": "vectors/ve60c2d370edfc450.json",
-      "id": "ve60c2d370edfc450",
+      "file": "vectors/v9a365bc46d29a5b1.json",
+      "id": "v9a365bc46d29a5b1",
       "kind": "reject",
       "requirements": [
         "W3C-I-043"
@@ -2924,8 +2933,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-044",
-      "file": "vectors/vb60a17e4bcc2c1d2.json",
-      "id": "vb60a17e4bcc2c1d2",
+      "file": "vectors/v3ca24db1db866d5a.json",
+      "id": "v3ca24db1db866d5a",
       "kind": "accept",
       "requirements": [
         "W3C-I-044"
@@ -2942,8 +2951,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-044",
-      "file": "vectors/v77332d7ec6433b51.json",
-      "id": "v77332d7ec6433b51",
+      "file": "vectors/v49a3a84975b9806d.json",
+      "id": "v49a3a84975b9806d",
       "kind": "reject",
       "requirements": [
         "W3C-I-044"
@@ -2958,8 +2967,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-045",
-      "file": "vectors/vf6107cb4aeb21c8b.json",
-      "id": "vf6107cb4aeb21c8b",
+      "file": "vectors/v184ee9f971cd7246.json",
+      "id": "v184ee9f971cd7246",
       "kind": "accept",
       "requirements": [
         "W3C-I-045"
@@ -2976,8 +2985,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-045",
-      "file": "vectors/vde213aa1e40c7a4f.json",
-      "id": "vde213aa1e40c7a4f",
+      "file": "vectors/vaa022266f54dd955.json",
+      "id": "vaa022266f54dd955",
       "kind": "reject",
       "requirements": [
         "W3C-I-045"
@@ -2994,8 +3003,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-045",
-      "file": "vectors/vf069ab4e78fa980d.json",
-      "id": "vf069ab4e78fa980d",
+      "file": "vectors/vb2315af4547cea8a.json",
+      "id": "vb2315af4547cea8a",
       "kind": "reject",
       "requirements": [
         "W3C-I-045"
@@ -3010,8 +3019,8 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-046",
-      "file": "vectors/v85a0bc1e581ab6d1.json",
-      "id": "v85a0bc1e581ab6d1",
+      "file": "vectors/v9aa6ea18dc84145a.json",
+      "id": "v9aa6ea18dc84145a",
       "kind": "accept",
       "requirements": [
         "W3C-I-046"
@@ -3030,6 +3039,24 @@
       "family": "w3c-i-f-046",
       "file": "vectors/v2962988bc3a086a5.json",
       "id": "v2962988bc3a086a5",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-046"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README declared unconsumed from an unchanged native result, which asserts a non-consumption no swap establishes",
+      "expected": {
+        "rejects": [
+          "W3C-I-046"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-046",
+      "file": "vectors/v625bdef6c257a6eb.json",
+      "id": "v625bdef6c257a6eb",
       "kind": "reject",
       "requirements": [
         "W3C-I-046"
@@ -3072,24 +3099,6 @@
       "specVersion": "2"
     },
     {
-      "cites": "the README declared unconsumed while its swap changes the native result",
-      "expected": {
-        "rejects": [
-          "W3C-I-047"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-047",
-      "file": "vectors/v1db7011ec5b557d6.json",
-      "id": "v1db7011ec5b557d6",
-      "kind": "reject",
-      "requirements": [
-        "W3C-I-047"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
       "cites": "the README declared consumed while its swap with every pin moved leaves the native result byte for byte the baseline",
       "expected": {
         "rejects": [
@@ -3108,14 +3117,32 @@
       "specVersion": "2"
     },
     {
-      "cites": "the README enters no verdict, and the record names the artifact pin's ground as what refuses its swap",
+      "cites": "the README declared no-observed-effect while its swap changes the native result",
+      "expected": {
+        "rejects": [
+          "W3C-I-047"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-047",
+      "file": "vectors/vaf5e40f94427874b.json",
+      "id": "vaf5e40f94427874b",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-047"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README shows no observed effect on the native result, and the record names the artifact pin's ground as what refuses its swap",
       "expected": {
         "rejects": [],
         "verdict": "accept"
       },
       "family": "w3c-i-f-048",
-      "file": "vectors/v6bec9169fc835e27.json",
-      "id": "v6bec9169fc835e27",
+      "file": "vectors/vcdb91be63744d0a8.json",
+      "id": "vcdb91be63744d0a8",
       "kind": "accept",
       "requirements": [
         "W3C-I-048"
@@ -3124,7 +3151,7 @@
       "specVersion": "2"
     },
     {
-      "cites": "the README enters no verdict and the record does not say which ground refused its swap",
+      "cites": "the README shows no observed effect on the native result and the record does not say which ground refused its swap",
       "expected": {
         "rejects": [
           "W3C-I-048"
@@ -3132,8 +3159,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-048",
-      "file": "vectors/v04a501d78fdeb67d.json",
-      "id": "v04a501d78fdeb67d",
+      "file": "vectors/va6b8c26c56fb7cdc.json",
+      "id": "va6b8c26c56fb7cdc",
       "kind": "reject",
       "requirements": [
         "W3C-I-048"
@@ -3150,8 +3177,8 @@
         "verdict": "reject"
       },
       "family": "w3c-i-f-048",
-      "file": "vectors/vac1aa4947a1c8098.json",
-      "id": "vac1aa4947a1c8098",
+      "file": "vectors/vf643a774a0809673.json",
+      "id": "vf643a774a0809673",
       "kind": "reject",
       "requirements": [
         "W3C-I-048"

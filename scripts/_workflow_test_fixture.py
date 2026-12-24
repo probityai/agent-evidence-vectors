@@ -38,18 +38,21 @@ def fixture_git(root: pathlib.Path, *args: str) -> str:
     ).stdout.strip()
 
 
-def fixture_authority(root: pathlib.Path) -> dict[str, Any]:
+def fixture_authority(root: pathlib.Path, default_branch: str = "trunk") -> dict[str, Any]:
     """Exercise the real authority parser with labelled fixture primary bytes."""
     origin = "https://github.com/example/workflow-fixture.git"
     fixture_git(root, "config", "remote.origin.url", origin)
     refs = frozen_refs(root)
-    ref = "refs/remotes/origin/trunk"
+    ref = f"refs/remotes/origin/{default_branch}"
     if not any(row["ref"] == ref for row in refs):
         fixture_git(root, "update-ref", ref, "HEAD")
         refs = frozen_refs(root)
     tip = next(row["object"] for row in refs if row["ref"] == ref)
-    api = json.dumps({"full_name": "example/workflow-fixture", "default_branch": "trunk"}).encode()
-    remote = f"ref: refs/heads/trunk\tHEAD\n{tip}\tHEAD\n{tip}\trefs/heads/trunk\n".encode()
+    api = json.dumps(
+        {"full_name": "example/workflow-fixture", "default_branch": default_branch}
+    ).encode()
+    head = f"refs/heads/{default_branch}"
+    remote = f"ref: {head}\tHEAD\n{tip}\tHEAD\n{tip}\t{head}\n".encode()
 
     def record(argv: list[str], data: bytes) -> dict[str, Any]:
         return {
@@ -74,9 +77,7 @@ def fixture_authority(root: pathlib.Path) -> dict[str, Any]:
             "repository": record(
                 ["gh", "api", "--method", "GET", "repos/example/workflow-fixture"], api
             ),
-            "remote_head": record(
-                ["git", "ls-remote", "--symref", origin, "HEAD", "refs/heads/trunk"], remote
-            ),
+            "remote_head": record(["git", "ls-remote", "--symref", origin, "HEAD", head], remote),
         },
     }
 

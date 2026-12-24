@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -68,7 +68,7 @@
       "sha256": "b612110899b2664a739841966cd8724010645f23bc1900d5d51de3622ea39966"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -91,7 +91,7 @@
       "sha256": "dab9f86a16866b72fd19386ab7cd4760071612a8424a25cc8afbbf4fc96bb03e"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -111,10 +111,10 @@
       },
       "path": "corpora/vectors-delegation-chain/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "68730e4419bdcc188c817025c39f6c3e5d8cece9faf08f743906f2d5b876ba2e"
+      "sha256": "dfea5c6ff81923a053f0c63224d00765ce5b04047a48adda812cbcd0eb1622b4"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -166,12 +166,12 @@
       {
         "path": "pyproject.toml",
         "serialization": "bytes",
-        "sha256": "bbee373f05251e3f513959dcb0ecb2ba06102a86e47d50be061e23c71a01b971"
+        "sha256": "0d9e16591b1e16f0ee2b64d5c1228ad3b9fb9b4d0d3d3a73b031ebb0692928d1"
       },
       {
         "path": "uv.lock",
         "serialization": "bytes",
-        "sha256": "0738dd68d023912b785ccff55f7bf1b0324584e7c217e7b73d446b0742ec435f"
+        "sha256": "f7f185f83994dccb952005f70131c6ab6cc212397e5fba424d071ba42d99c1c9"
       }
     ],
     "helpers": [],
@@ -357,7 +357,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "9bc435b17a8cdf00d58edb1f08e43e4fadce4690e6799f0062082aa2c01d2cdc"
+    "sha256": "7ec6df9d74d89f00374373be6547879b6e618ac7eb8978a674062784b9814d61"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -389,7 +389,7 @@
       "contract-id-unknown"
     ],
     "path": "corpora/vectors-delegation-chain/MANIFEST.json",
-    "sha256": "1cf59aa69fb3016434cd405f932d966b53c29c2d48fea57855535abd5f557e3e"
+    "sha256": "e671f077170369ed9c02b2ae981405e931a16fd50737b206b4e91e0ceeede0ff"
   },
   "members": [
     {

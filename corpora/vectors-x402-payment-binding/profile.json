@@ -6,8 +6,8 @@
     "authorization the buyer signed (exact scheme, EIP-3009)": "payment.authorization",
     "authorizationState(payer, nonce) at that head": "chain_read.authorization_state",
     "chain read of the bound network": "chain_read.network, chain_read.status",
-    "settlement reference: network, transaction, log index": "binding.settlement",
-    "the head the read was taken at, and whether it is final": "chain_read.head",
+    "settlement reference: network, transaction, log index, block number": "binding.settlement",
+    "the head the read was taken at (number and time), and whether it is final": "chain_read.head",
     "what binds the record: authorization one-time value or accepted option only": "binding.kind"
   },
   "networkIdentifiers": {
@@ -40,7 +40,7 @@
       "story": "eip155:1514"
     }
   },
-  "note": "Maps what binds an x402 evidence record to one payment, and what a chain read must show, to the record fields this suite checks. Two verdicts per case, each in the four states of the Evidence Chain RFP: verified, contradicted, indeterminate, not_evaluated.",
+  "note": "Maps what binds an x402 evidence record to one payment, and what a chain read must show, to the record fields this suite checks. Two verdicts per case, each in the four states of the Evidence Chain RFP: verified, contradicted, indeterminate, not_evaluated. Pairing a Transfer with its authorization: only logs emitted by the bound asset contract count, for AuthorizationUsed, AuthorizationCanceled and Transfer alike. With no log index, the settling transaction must carry exactly one Transfer of the bound asset; a Transfer of any other token in it is ignored. A log index names one log of the transaction, and it must be a Transfer of the bound asset on the authorization's terms. No verifier pairs logs by their position. A record may name the block that carries its settlement (binding.settlement.block_number, an integer). A read whose head has not reached that block, or whose head number is missing, cannot say the settlement is absent: unless the authorization was read as used or canceled, or expired unused at a finalized head, the settlement is indeterminate with chain_read_behind_settlement. At or past the block, the not-found rules decide. The field is optional and the suite stays x402-payment-binding/v1: a record that names no block is judged as before.",
   "suite": "x402-payment-binding/v1",
   "verdicts": {
     "authorization": {

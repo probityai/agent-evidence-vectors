@@ -112,7 +112,7 @@ crosscheck = ["agent-evidence-verify==0.14.0; python_full_version >= '3.12'"]
 # tests under tests/). The packages under packages/ are standalone projects built
 # by directory (`uv build packages/<name>`); none of them has a runtime dependency. Their ruff run
 # reads ruff-parts.toml, not the rules below, which the corpora and the rail keep.
-dev = ["jsonschema==4.26.0", "packaging==26.3", "pytest==9.2.0", "pyyaml==6.0.3", "ruff==0.17.5"]
+dev = ["jsonschema==4.26.0", "packaging==26.4", "pytest==9.2.0", "pyyaml==6.0.5", "ruff==0.17.7"]
 
 # What the wheel carries, and where. The rail is a single stdlib-only module
 # kept at packaging/run_vectors.py, where every gate in scripts/ imports it by
@@ -189,6 +189,7 @@ only-include = [
     "corpora/vectors-empty-interval-statement",
     "corpora/vectors-evidence-state",
     "corpora/vectors-execution-billing-finality",
+    "corpora/vectors-gateway-revocation-replay",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
     "corpora/vectors-htx-cases",
@@ -231,6 +232,7 @@ only-include = [
     "corpora/vectors-status-receipt-binding",
     "corpora/vectors-telemetry-evidence",
     "corpora/vectors-test-tampering",
+    "corpora/vectors-tool-descriptor-digest",
     "corpora/vectors-trace-anchor",
     "corpora/vectors-uncertain-effect",
     "corpora/vectors-w3c-intake",
@@ -298,6 +300,7 @@ exclude = [
     "corpora/vectors-empty-interval-statement/**/*.py",
     "corpora/vectors-evidence-state/**/*.py",
     "corpora/vectors-execution-billing-finality/**/*.py",
+    "corpora/vectors-gateway-revocation-replay/**/*.py",
     "corpora/vectors-grade-floor/**/*.py",
     "corpora/vectors-grader-isolation/**/*.py",
     "corpora/vectors-htx-cases/**/*.py",
@@ -340,6 +343,7 @@ exclude = [
     "corpora/vectors-status-receipt-binding/**/*.py",
     "corpora/vectors-telemetry-evidence/**/*.py",
     "corpora/vectors-test-tampering/**/*.py",
+    "corpora/vectors-tool-descriptor-digest/**/*.py",
     "corpora/vectors-trace-anchor/**/*.py",
     "corpora/vectors-uncertain-effect/**/*.py",
     "corpora/vectors-w3c-intake/**/*.py",
@@ -406,6 +410,7 @@ exclude = [
 "corpora/vectors-empty-interval-statement" = "agent_evidence_vectors/corpora/vectors-empty-interval-statement"
 "corpora/vectors-evidence-state" = "agent_evidence_vectors/corpora/vectors-evidence-state"
 "corpora/vectors-execution-billing-finality" = "agent_evidence_vectors/corpora/vectors-execution-billing-finality"
+"corpora/vectors-gateway-revocation-replay" = "agent_evidence_vectors/corpora/vectors-gateway-revocation-replay"
 "corpora/vectors-grade-floor" = "agent_evidence_vectors/corpora/vectors-grade-floor"
 "corpora/vectors-grader-isolation" = "agent_evidence_vectors/corpora/vectors-grader-isolation"
 "corpora/vectors-htx-cases" = "agent_evidence_vectors/corpora/vectors-htx-cases"
@@ -448,6 +453,7 @@ exclude = [
 "corpora/vectors-status-receipt-binding" = "agent_evidence_vectors/corpora/vectors-status-receipt-binding"
 "corpora/vectors-telemetry-evidence" = "agent_evidence_vectors/corpora/vectors-telemetry-evidence"
 "corpora/vectors-test-tampering" = "agent_evidence_vectors/corpora/vectors-test-tampering"
+"corpora/vectors-tool-descriptor-digest" = "agent_evidence_vectors/corpora/vectors-tool-descriptor-digest"
 "corpora/vectors-trace-anchor" = "agent_evidence_vectors/corpora/vectors-trace-anchor"
 "corpora/vectors-uncertain-effect" = "agent_evidence_vectors/corpora/vectors-uncertain-effect"
 "corpora/vectors-w3c-intake" = "agent_evidence_vectors/corpora/vectors-w3c-intake"
@@ -589,6 +595,7 @@ only-include = [
     "corpora/vectors-empty-interval-statement",
     "corpora/vectors-evidence-state",
     "corpora/vectors-execution-billing-finality",
+    "corpora/vectors-gateway-revocation-replay",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
     "corpora/vectors-htx-cases",
@@ -631,6 +638,7 @@ only-include = [
     "corpora/vectors-status-receipt-binding",
     "corpora/vectors-telemetry-evidence",
     "corpora/vectors-test-tampering",
+    "corpora/vectors-tool-descriptor-digest",
     "corpora/vectors-trace-anchor",
     "corpora/vectors-uncertain-effect",
     "corpora/vectors-w3c-intake",
@@ -683,7 +691,7 @@ artifact-binding = ["cryptography>=43"]
 # pymupdf is pinned exactly because interop/nist-ai-300-1 binds digests to the text
 # it extracts from the NIST AI 300-1 PDF; another release may extract other text.
 dev = ["cryptography>=43", "pycose>=1.1,<2", "cbor2>=5.6,<6", "markdown>=3.9",
-       "packaging>=25", "hypothesis==6.170.15", "pycryptodome==4.5.0", "jsonschema==4.26.0", "rfc8785==0.1.4",
+       "packaging>=25", "hypothesis==6.173.4", "pycryptodome==4.8.0", "jsonschema==4.26.0", "rfc8785==0.1.4",
        "mypy>=1.11", "pyright>=1.1.400", "pytest>=8", "pytest-cov>=5",
        "pyyaml>=6", "ruff>=0.6", "types-Markdown>=3.9", "types-PyYAML>=6",
        "numpy>=2.1", "mcp==2.3.0", "pymupdf==1.26.7", "types-jsonschema==4.26.0.20261006"]
@@ -692,7 +700,7 @@ dev = ["cryptography>=43", "pycose>=1.1,<2", "cbor2>=5.6,<6", "markdown>=3.9",
 # scripts/code-contract-gate.py imports the reference rail to drive its own
 # evaluator, so the rail's directory has to be importable when that gate is
 # checked on its own rather than alongside packaging/.
-mypy_path = "packaging:tools/artifact-binding:vectors"
+mypy_path = "packaging:tools/artifact-binding:vectors:corpora"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
@@ -733,8 +741,10 @@ include = ["corpora", "crates/jcs-admit", "docs/paper", "docs/proposals", "docs/
 # definitions of "the same corpus" inside one repository is the drift this gate
 # exists to catch. The gate inserts that directory on sys.path at runtime, and
 # a checker that cannot see the same path reports a configuration error for an
-# import that resolves fine when it runs.
-extraPaths = ["packaging", "vectors", "tools/artifact-binding",
+# import that resolves fine when it runs. `corpora` joins them for the same
+# reason: every corpus generator imports corpora/comparison_declarations.py,
+# which it puts on sys.path itself.
+extraPaths = ["packaging", "vectors", "corpora", "tools/artifact-binding",
               "corpora/vectors-artifact-binding", "corpora/vectors-observed-effect",
               "interop/a2a-s3-retain-2026-10-01", "crates/jcs-admit/python/pysrc"]
 
@@ -754,6 +764,13 @@ pythonVersion = "3.13"
 # own directory. The self-reported-record corpus therefore gets its own
 # execution root, so its `from canonical import jcs` resolves to the module
 # beside it -- the one Python itself imports when the script runs.
+# The appendix tests import `matrix`, which is both a directory beside them and
+# the module matrix.py inside it. At run time the test puts that directory first
+# on sys.path, so the module wins; without this the checker picks the directory.
+[[tool.pyright.executionEnvironments]]
+root = "interop/w3c-v01-appendix/tests"
+extraPaths = ["interop/w3c-v01-appendix", "interop/w3c-v01-appendix/matrix"]
+
 [[tool.pyright.executionEnvironments]]
 root = "vectors-poc-evidence"
 extraPaths = ["vectors-poc-evidence/package", "vectors-poc-evidence/build/spec-93d0e28/impl", "vectors-poc-evidence/build/spec-93d0e28/schema"]
@@ -818,6 +835,12 @@ root = "interop/nist-ai-300-1"
 [[tool.pyright.executionEnvironments]]
 root = "interop/agentavow-signed-map-v1"
 extraPaths = ["packaging", "interop/agentavow-live-mcp", "interop/agentavow-signed-map-v1"]
+
+# Scope the offer-receipt reader's own modules (reader, world) to its tree, so its short module
+# names do not shadow the generic ones of other readers on the global paths.
+[[tool.pyright.executionEnvironments]]
+root = "interop/aimarket-receipt"
+extraPaths = ["packaging", "interop/aimarket-receipt", "interop/aimarket-receipt/tests"]
 
 [tool.ruff]
 line-length = 100

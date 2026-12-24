@@ -1,0 +1,21 @@
+{
+  "scope": "Caller-selected public keys of one origin; no key URL is fetched and no key authority is resolved online.",
+  "origins": {
+    "https://modelmarket.dev": {
+      "keys": [
+        {
+          "role": "hub",
+          "did": "did:key:z6MkpVzc1yfzghPr7Q9swo8AwKPscpmXUhJCgvY6f4x9fKR6",
+          "public_key_b64": "lUgnD6FKzGU0gMaTVjtKzUbtIKd/aRqI3Kzn12vQio0=",
+          "published_at": "https://modelmarket.dev/.well-known/agent-marketplace (signer_public_key), read 2026-12-12"
+        },
+        {
+          "role": "gateway",
+          "did": "did:key:z6MkpAeJ8dZFwv12tvegWCPegzU17dvQrZLtrpPEse11aFqV",
+          "public_key_b64": "kFMnixTcXowBbzzR4QgXENcARaNmkoZGqPMJ/C1001w=",
+          "published_at": "https://modelmarket.dev/.well-known/x402 (offerReceipt.publicKey), read 2026-12-12"
+        }
+      ]
+    }
+  }
+}

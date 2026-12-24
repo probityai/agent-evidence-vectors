@@ -1,0 +1,14 @@
+[
+  {
+    "body": {
+      "entries": [],
+      "issuedAt": "9999-12-31T23:59:59Z",
+      "issuerKey": "dBkXpe4e6fN6o3748rmbb4Cb0RvIzh+7Tv6IEsxzLpg=",
+      "listId": "example-revocations",
+      "previous": null,
+      "seq": 1,
+      "type": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/revocation-list"
+    },
+    "sig": "6kHLeaLfce/YmCQfad14oqlutoiP4u15gJOZH6UTpWhROyItlwdL4v+cTJDeceZZvJw+GwSfhS/m8YXIIs9HAg=="
+  }
+]

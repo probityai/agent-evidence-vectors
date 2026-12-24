@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-observer/contract/converted-argument-binding/v1",
   "contractSource": {
     "commit": "a31b3b620254426ce7c037e8036b743a52ba6636",

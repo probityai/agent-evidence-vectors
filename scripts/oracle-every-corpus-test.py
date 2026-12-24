@@ -72,6 +72,7 @@ RUNS_A_VERIFIER = (
     "vectors-incident-evidence-cell",
     "vectors-propagation-step",
     "vectors-containment-journal",
+    "vectors-gateway-revocation-replay",
     "vectors-capability-requirement",
     "vectors-decision-client-failure-modes",
     "vectors-refusal-reason-priority",
@@ -86,6 +87,7 @@ RUNS_A_VERIFIER = (
     "vectors-physical-completion",
     "vectors-actor-marker-survival",
     "vectors-cbor-receipt-chain",
+    "vectors-tool-descriptor-digest",
     "vectors-agent-card-receipt",
     "vectors-agent-identity-statement",
     "vectors-credential-reachability",
@@ -112,6 +114,7 @@ RUNS_A_VERIFIER = (
     "vectors-open-weight-art53",
     "vectors-trace-anchor",
     "vectors-mcp-authz",
+    "vectors-w3c-report",
 )
 
 #: Corpora judged only by a reader of their own (``aee-verify <dir>`` or this
@@ -146,7 +149,6 @@ REFUSES_A_VERIFIER = (
     "vectors-ocsf-decision",
     "vectors-refund-connected",
     "vectors-self-reported-record",
-    "vectors-w3c-report",
     "vectors-w3c-intake",
 )
 
