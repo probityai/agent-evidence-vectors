@@ -44,6 +44,7 @@ var identifierHostCorpora = []string{
 	"vectors-agent-audit-record",
 	"vectors-aggregate-accounting",
 	"vectors-approval-binding",
+	"vectors-attestation-envelope",
 	"vectors-authority-at-dispatch",
 	"vectors-badge-vc-verify",
 	"vectors-budget-lineage",
