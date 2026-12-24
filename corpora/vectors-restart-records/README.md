@@ -1,7 +1,7 @@
 # Restart-records vectors
 
 A checker and synthetic members for the
-[restoration evidence profile](../profiles/restoration-evidence.md): the records
+[restoration evidence profile](../../profiles/restoration-evidence.md): the records
 that say who stopped an agent system, which credentials were revoked, and who
 decided it may run again, on what cited evidence.
 
@@ -14,7 +14,7 @@ failure.
 ```sh
 git clone https://github.com/probityai/agent-evidence-vectors
 cd agent-evidence-vectors
-python3 vectors-restart-records/check_vectors.py
+python3 corpora/vectors-restart-records/check_vectors.py
 ```
 
 The checker uses the standard library only. Pin the commit you cloned in your own
@@ -22,8 +22,8 @@ CI. With no argument it replays every member and exits 0 only when each verdict
 and reason match `MANIFEST.json`. To check your own records:
 
 ```sh
-python3 vectors-restart-records/check_vectors.py --record statement.json
-python3 vectors-restart-records/check_vectors.py --bundle path/to/bundle/
+python3 corpora/vectors-restart-records/check_vectors.py --record statement.json
+python3 corpora/vectors-restart-records/check_vectors.py --bundle path/to/bundle/
 ```
 
 Each prints `{"reason": ..., "verdict": ...}` and exits 0 for accept, 1 for
@@ -69,9 +69,9 @@ with a slot declared not addressed, is that party's own admission policy; a
 
 | Page | What it covers |
 | --- | --- |
-| [Profile](../profiles/restoration-evidence.md) | common members and the bundle rules |
-| [Predicate documents](../spec/predicates/REGISTRY.md) | the type URIs and their rules |
-| [JSON Schemas](../scripts/gen_restart_records_schemas.py) | shape and closed values only |
+| [Profile](../../profiles/restoration-evidence.md) | common members and the bundle rules |
+| [Predicate documents](../../spec/predicates/REGISTRY.md) | the type URIs and their rules |
+| [JSON Schemas](../../scripts/gen_restart_records_schemas.py) | shape and closed values only |
 | [INDEX.md](INDEX.md) | every member |
 
-Regenerate the members with `python3 vectors-restart-records/gen_vectors.py`.
+Regenerate the members with `python3 corpora/vectors-restart-records/gen_vectors.py`.
