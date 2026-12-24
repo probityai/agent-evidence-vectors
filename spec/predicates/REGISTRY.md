@@ -262,6 +262,18 @@ digest chain the attribution cites, each agent's exposures to outside sources an
 the receiver acted. Propagation needs a connected chain that reaches the receiver before
 it acted; a shared exposure with no edge is a common cause, never propagation.
 
+### `predicate/v1/payment-chain-join`
+
+- Document: `corpora/vectors-payment-chain-join/README.md`
+- Corpus: `corpora/vectors-payment-chain-join/`, suite `payment-chain-join/v1`
+- Rails: `corpusreaders/paymentchainjoin.go`, `packaging/agent_evidence_vectors/paymentchainjoin.py`
+
+The predicate carries the four records of one agent payment: the approval, the execution
+receipt, the settlement record and the outcome record. Each citation carries the digest of
+the record it names, every record names one subject, the amounts agree in one currency and
+stay within the approval's limit, and the records are in order. A record that passes alone
+does not make the chain consistent.
+
 ### `predicate/v1/uncertain-effect`
 
 - Document: `corpora/vectors-uncertain-effect/README.md`
