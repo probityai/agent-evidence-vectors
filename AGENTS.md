@@ -10,6 +10,10 @@ most often breaks here.
   writes both. A corpus id is a published name and never changes.
 - Never write or edit a vector file by hand. Change the generator in the corpus directory, then
   regenerate; `scripts/regenerability-gate.py` refuses a file no generator produces.
+- Never commit a derived file (the `derived` attribute in `.gitattributes`: intake records,
+  digest list, source lock, reference coverage) in a pull request. Leave them as main has them;
+  `.github/workflows/derived-refresh.yml` rebuilds them after the merge, and
+  `scripts/derived-untouched.py` refuses a pull request that changed one.
 - Never type a count into prose. Every published count is derived from a manifest, and
   `scripts/count-gate.py` refuses a new count-shaped integer that no source backs.
 - Don't change `aee/` to make a vector pass. If the reference rail must change, that is a
