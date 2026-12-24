@@ -1,0 +1,80 @@
+{
+  "approval": {
+    "approvalId": "approval-7731",
+    "approvedAt": "2026-12-01T09:01:30Z",
+    "approver": "approver-1",
+    "limit": {
+      "assetCode": "EUR",
+      "assetScale": 2,
+      "value": "12000"
+    },
+    "payee": "payee-acme",
+    "subject": "payment:order-7731"
+  },
+  "claim": {
+    "state": "settled"
+  },
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/payment-chain-join",
+  "execution": {
+    "amount": {
+      "assetCode": "EUR",
+      "assetScale": 2,
+      "value": "12000"
+    },
+    "approvalDigest": "sha256:50f478fa620e5f37454ef2860c6030a4a45a7a6bddd9afa115ee9e4f37b677ef",
+    "executedAt": "2026-12-01T09:01:00Z",
+    "payee": "payee-acme",
+    "receiptId": "receipt-7731",
+    "subject": "payment:order-7731"
+  },
+  "outcome": {
+    "amount": {
+      "assetCode": "EUR",
+      "assetScale": 2,
+      "value": "12000"
+    },
+    "approvalDigest": "sha256:50f478fa620e5f37454ef2860c6030a4a45a7a6bddd9afa115ee9e4f37b677ef",
+    "assertedAt": "2026-12-01T09:05:00Z",
+    "outcome": "settled",
+    "outcomeId": "outcome-7731",
+    "receiptDigest": "sha256:e17822d42a26aac1a2bbac8690c30800e66fbfbe49be05262fe27cbabaa4a9b7",
+    "settlingParty": "processor-1",
+    "subject": "payment:order-7731"
+  },
+  "recordId": "record-reject-execution-before-approval",
+  "settlement": {
+    "executionDigest": "sha256:e17822d42a26aac1a2bbac8690c30800e66fbfbe49be05262fe27cbabaa4a9b7",
+    "payeeObserved": {
+      "observedAt": "2026-12-01T09:03:00Z",
+      "receiveFee": {
+        "assetCode": "EUR",
+        "assetScale": 2,
+        "value": "0"
+      },
+      "received": {
+        "assetCode": "EUR",
+        "assetScale": 2,
+        "value": "12000"
+      },
+      "status": "settled"
+    },
+    "payerObserved": {
+      "amount": {
+        "assetCode": "EUR",
+        "assetScale": 2,
+        "value": "12000"
+      },
+      "observedAt": "2026-12-01T09:02:00Z",
+      "status": "settled"
+    },
+    "settlementId": "settlement-7731",
+    "subject": "payment:order-7731",
+    "terms": {
+      "amount": {
+        "assetCode": "EUR",
+        "assetScale": 2,
+        "value": "12000"
+      }
+    }
+  }
+}

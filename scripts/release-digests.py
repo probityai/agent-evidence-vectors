@@ -200,6 +200,7 @@ RECOMPUTERS: dict[str, Callable[[Path, dict[str, Any]], str]] = {
     "vectors-evidence-state": _recompute_from_generator,
     "vectors-incident-evidence-cell": _recompute_from_generator,
     "vectors-propagation-step": _recompute_from_generator,
+    "vectors-payment-chain-join": _recompute_from_generator,
     "vectors-containment-journal": _recompute_from_generator,
     "vectors-gateway-revocation-replay": _recompute_from_generator,
     "vectors-capability-requirement": _recompute_from_generator,

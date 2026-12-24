@@ -1457,6 +1457,18 @@ DELEGATED: tuple[Delegated, ...] = (
         r"(?m)^\d+ corpora\. Each is named",
         "scripts/corpus-registry.py",
     ),
+    # The refused-entry audit's per-language disposition tallies. The audit
+    # document is rendered from corpusreaders/testdata/refused-entry-audit.json
+    # by gen-refused-entry-audit.py, whose --check (run by
+    # tests/test_refused_entry_members.py) refuses a document the table would not
+    # write. It was reported only when the Go not-entry-state tally (38) walked
+    # onto the AI generation corpus's member total.
+    Delegated(
+        "docs/READER-REFUSED-ENTRY-AUDIT.md",
+        "the audit's per-language disposition tallies",
+        r"(?m)^\| (?:go|python) \| \d+ \| \d+ \| \d+ \|",
+        "scripts/gen-refused-entry-audit.py",
+    ),
     # The W3C v0.1 reader matrix. matrix.md is rendered from matrix.json by
     # render.py, and the matrix tests fail when the committed table differs from
     # what render.py would write, so each reader row's tallies are matrix.json's.
