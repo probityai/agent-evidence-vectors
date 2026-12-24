@@ -1230,6 +1230,13 @@ def declared_claims(src: Sources) -> tuple[Claim, ...]:
             published,
         ),
         Claim(
+            "corpora/vectors-agent-audit-record/INDEX.md",
+            "the audit-record proposed-text count the index states",
+            " members test rules a published revision states and ",
+            " test rules only text proposed for",
+            proposed,
+        ),
+        Claim(
             "corpora/vectors-agent-audit-record/README.md",
             "the audit-record published-text count the README states",
             "split: ",

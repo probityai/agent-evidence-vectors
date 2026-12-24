@@ -145,11 +145,11 @@
       "verdict"
     ]
   },
-  "corpusDigest": "94c252b2faf9a9900d290b64de1d2649aec92a8756933ea7ce95dd94da4d5931",
+  "corpusDigest": "a07f741d1852142a3c36887c3bde5570860927a23004edc0aed9ba4ce14fcf03",
   "counts": {
     "accept": 127,
     "indeterminate": 2,
-    "reject": 145
+    "reject": 147
   },
   "draft": "draft-gilda-audit-agent-audit-record-04",
   "emptyTree": {
@@ -201,7 +201,7 @@
   "skewTolerance": 300,
   "suite": "agent-audit-record-conformance",
   "textCounts": {
-    "proposed": 31,
+    "proposed": 33,
     "published": 243
   },
   "vectors": [
@@ -2271,18 +2271,21 @@
     {
       "draftId": "FR26",
       "expected": {
-        "codes": [],
-        "derivedTier": "authoritative",
-        "verdict": "valid"
+        "codes": [
+          "evaluation-result-after-decision"
+        ],
+        "verdict": "malformed"
       },
       "file": "statements/v4b4a73f73eee6cb5.json",
       "id": "v4b4a73f73eee6cb5",
-      "kind": "accept",
+      "kind": "reject",
+      "parent": "vc500431013be1967",
+      "parentDraftId": "FR1",
       "proposed": {
         "revision": "draft-gilda-audit-agent-audit-record-05",
         "text": "docs/proposals/audit-record-04-evaluated-at.md"
       },
-      "row": "FR1 with decision.evaluatedAt 300 seconds after decision.reportedAt, exactly the skew tolerance",
+      "row": "decision.evaluatedAt 300 seconds after decision.reportedAt, exactly the skew tolerance: both are the decision point's times, so no tolerance applies between them",
       "slug": "fr26-evaluated-at-at-skew-tolerance-after-report"
     },
     {
@@ -2326,6 +2329,43 @@
       },
       "row": "FR2 as a record of its own (recordId differs), standing-source's age at decision.reportedAt exactly its maxAge under evaluated: malformed under the proposed boundary, where an input exactly maxAge old is stale",
       "slug": "fr28-age-equal-to-max-age-stale-proposed"
+    },
+    {
+      "draftId": "FR29",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v9a8db1fcdcacab77.json",
+      "id": "v9a8db1fcdcacab77",
+      "kind": "accept",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "FR1 with decision.evaluatedAt equal to decision.reportedAt: a decision reported in the second it was taken",
+      "slug": "fr29-evaluated-at-equal-to-reported-at"
+    },
+    {
+      "draftId": "FR30",
+      "expected": {
+        "codes": [
+          "evaluation-result-after-decision"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v79fe1fff0f544081.json",
+      "id": "v79fe1fff0f544081",
+      "kind": "reject",
+      "parent": "vc500431013be1967",
+      "parentDraftId": "FR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "decision.evaluatedAt one second after decision.reportedAt, every entry fresh at either time",
+      "slug": "fr30-evaluated-at-one-second-after-report"
     },
     {
       "draftId": "CS1",

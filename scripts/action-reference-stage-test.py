@@ -336,11 +336,13 @@ AUDIT_RECORD = "vectors-agent-audit-record"
 # and 0.14.0 reads both. CS57 names a transaction at a settled amount of 0, which Section 5.9
 # of -04 refuses and 0.14.0 accepts. X15 dates an entry beside a record that cannot be read:
 # the proposed text (docs/proposals/audit-record-05-unreadable-record.md) evaluates no dating
-# there, and 0.14.0 reports the entry malformed, as Appendix B of -04 prints it. The case
-# below requires the stage to read exactly these as disagreements, so a release that stops or
-# starts agreeing makes the case fail until the list follows it; an empty list reads M of M
-# with FULL-RELEASE.
-AUDIT_RECORD_BEHIND: tuple[str, ...] = ("CS57", "X15")
+# there, and 0.14.0 reports the entry malformed, as Appendix B of -04 prints it. FR26 and FR30
+# state an evaluatedAt after reportedAt: the proposed text
+# (docs/proposals/audit-record-04-evaluated-at.md) allows no skew tolerance between two times
+# of one party, and 0.14.0 still allows 300 seconds there. The case below requires the stage
+# to read exactly these as disagreements, so a release that stops or starts agreeing makes the
+# case fail until the list follows it; an empty list reads M of M with FULL-RELEASE.
+AUDIT_RECORD_BEHIND: tuple[str, ...] = ("CS57", "FR26", "FR30", "X15")
 
 
 def case_the_audit_record_corpus_reads_m_of_m(work: Path) -> None:

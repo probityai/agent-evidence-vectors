@@ -851,15 +851,16 @@ def _entry_unavailable(
 def reference_time(pred: dict[str, Any], text: str = TEXT_PUBLISHED) -> datetime.datetime:
     """The time every evaluation entry's age is measured to. Under the published
     text it is ``decision.reportedAt``. Under the proposed text it is
-    ``decision.evaluatedAt`` when the record carries it (FR21 to FR24), and a
-    decision is not reported before it is evaluated, so an evaluatedAt later than
-    reportedAt by more than the skew tolerance is malformed (FR25) and one exactly
-    at the tolerance is not (FR26)."""
+    ``decision.evaluatedAt`` when the record carries it (FR21 to FR24). A decision
+    is not reported before it is evaluated, and both times are the decision
+    point's, so the skew tolerance does not apply between them: an evaluatedAt
+    later than reportedAt is malformed (FR25, FR26, FR30) and one equal to it is
+    not (FR29)."""
     reported_at = _instant(pred["decision"]["reportedAt"])
     if text != TEXT_PROPOSED_05 or "evaluatedAt" not in pred["decision"]:
         return reported_at
     evaluated_at = _instant(pred["decision"]["evaluatedAt"])
-    if evaluated_at - reported_at > SKEW_TOLERANCE:
+    if evaluated_at > reported_at:
         raise Malformed("evaluation-result-after-decision")
     return evaluated_at
 
