@@ -1297,6 +1297,10 @@ jobs:
         run: python3 scripts/check-latest-release-test.py
       - name: the release timestamps refuse every offline mutation and name the network one
         run: uv run --no-project --with opentimestamps-client==0.7.2 python scripts/release-timestamps-test.py
+      - name: every kept timestamp proof is finished and covers the signature inside its tag
+        run: |
+          python3 scripts/finished-timestamps-test.py
+          uv run --no-project --with opentimestamps-client==0.7.2 python scripts/finished-timestamps.py check
       - name: the sitemap dates each page by its sources and IndexNow gets only what moved
         run: uv run python -m pytest -q scripts/test_sitemap_dates.py
       - name: a reworded cited sentence changes its anchor digest and a reflow does not
