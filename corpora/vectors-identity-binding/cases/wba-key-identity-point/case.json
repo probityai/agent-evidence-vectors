@@ -1,0 +1,8 @@
+{
+  "envelope": "envelope.json",
+  "provenAt": "2026-03-10T12:01:00Z",
+  "resolutions": {
+    "did:wba:agents.example.com:user:alice:e1_eV9frzBXPTP92MWWMpoFOh0WI_kJLvGlhcNs15APU_s": "did-alice.json"
+  },
+  "schema_version": "agent-did-identity-binding-case/v2"
+}

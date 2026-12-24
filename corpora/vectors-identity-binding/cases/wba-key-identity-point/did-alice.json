@@ -1,0 +1,34 @@
+{
+  "did": "did:wba:agents.example.com:user:alice:e1_eV9frzBXPTP92MWWMpoFOh0WI_kJLvGlhcNs15APU_s",
+  "observedAt": "2026-08-01T00:00:00Z",
+  "versions": [
+    {
+      "didDocument": {
+        "@context": [
+          "https://www.w3.org/ns/did/v1",
+          "https://w3id.org/security/data-integrity/v2",
+          "https://w3id.org/security/multikey/v1"
+        ],
+        "assertionMethod": [
+          "did:wba:agents.example.com:user:alice:e1_eV9frzBXPTP92MWWMpoFOh0WI_kJLvGlhcNs15APU_s#key-1"
+        ],
+        "authentication": [
+          "did:wba:agents.example.com:user:alice:e1_eV9frzBXPTP92MWWMpoFOh0WI_kJLvGlhcNs15APU_s#key-1"
+        ],
+        "id": "did:wba:agents.example.com:user:alice:e1_eV9frzBXPTP92MWWMpoFOh0WI_kJLvGlhcNs15APU_s",
+        "verificationMethod": [
+          {
+            "controller": "did:wba:agents.example.com:user:alice:e1_eV9frzBXPTP92MWWMpoFOh0WI_kJLvGlhcNs15APU_s",
+            "id": "did:wba:agents.example.com:user:alice:e1_eV9frzBXPTP92MWWMpoFOh0WI_kJLvGlhcNs15APU_s#key-1",
+            "publicKeyMultibase": "z6MkeXATEjyXENzBXBxgC5EHk2JE5aqd7qMGGtDpLUH1e2Sj",
+            "type": "Multikey"
+          }
+        ]
+      },
+      "didDocumentMetadata": {
+        "updated": "2026-01-05T09:00:00Z",
+        "versionId": "1"
+      }
+    }
+  ]
+}

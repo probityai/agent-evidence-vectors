@@ -1,0 +1,10 @@
+{
+  "payload": "eyJzaWduZWRBdCI6IjIwMjYtMDUtMDFUMDA6MDA6MDBaIiwic3RhdGVtZW50IjoiT3BlbmVkIHRpY2tldCA0NDExIGluIHF1ZXVlIHN1cHBvcnQuIiwic3ViamVjdCI6eyJpZCI6ImRpZDp3ZWI6YWdlbnRzLmV4YW1wbGUuY29tOmFsaWNlIn19",
+  "payloadType": "application/vnd.agent-evidence.agent-record+json",
+  "signatures": [
+    {
+      "keyid": "did:web:agents.example.com:alice#key-1",
+      "sig": "jyDRWDNWmaTaR4sElzr5Vn0rus4OetIepacRsrbDrdJ1D3bgPQdN+1K80AIoupS7sbhMR+I+v5aQSCnjZ3S2Cg=="
+    }
+  ]
+}
