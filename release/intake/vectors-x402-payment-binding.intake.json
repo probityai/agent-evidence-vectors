@@ -451,6 +451,7 @@
         "corpusreaders/traceanchor.go",
         "corpusreaders/uncertaineffect.go",
         "corpusreaders/verdictlines.go",
+        "corpusreaders/verificationfee.go",
         "corpusreaders/w3cintake.go",
         "corpusreaders/w3cjcs.go",
         "corpusreaders/w3creport.go",
@@ -468,7 +469,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "04e22f7c47378b94c8ff287bad169045472a949c2a3e60676d94637e23185251"
+      "sha256": "77a1ef57d1cc4049a8c0f8847fce1d246ee866320e686b44f44da54fe857b17a"
     },
     "runtime": {
       "name": "go",
@@ -624,6 +625,7 @@
       "corpusreaders/traceanchor.go",
       "corpusreaders/uncertaineffect.go",
       "corpusreaders/verdictlines.go",
+      "corpusreaders/verificationfee.go",
       "corpusreaders/w3cintake.go",
       "corpusreaders/w3cjcs.go",
       "corpusreaders/w3creport.go",

@@ -217,6 +217,7 @@ from agent_evidence_vectors import (
     telemetryevidence,
     traceanchor,
     uncertaineffect,
+    verificationfee,
     w3cintake,
     w3creport,
     x402binding,
@@ -4059,6 +4060,8 @@ def _run_non_reference_suite(
         paymentmandate.SUITE,
         x402join.SUITE,
         x402binding.SUITE,
+        verificationfee.SUITE,
+
         x402identityusecases.SUITE,
         recorded.SUITE,
         changeadmission.SUITE,
@@ -4147,6 +4150,8 @@ def _run_non_reference_suite(
         paymentmandate.SUITE: paymentmandate.run,
         x402join.SUITE: x402join.run,
         x402binding.SUITE: x402binding.run,
+        verificationfee.SUITE: verificationfee.run,
+
         x402identityusecases.SUITE: x402identityusecases.run,
         recorded.SUITE: recorded.run,
         changeadmission.SUITE: changeadmission.run,
