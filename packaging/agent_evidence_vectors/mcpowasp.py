@@ -40,7 +40,7 @@ ROOT = (
     else _HERE.parents[1] / "corpora" / "vectors-mcp-owasp"
 )
 
-_ID = re.compile(r"^(MCPVS|MCPTM)-([1-9][0-9]*)$")
+_ID = re.compile(r"^(MCPVS|MCPTM)-([1-9][0-9]*)\Z")
 
 
 def sha(data: bytes) -> str:

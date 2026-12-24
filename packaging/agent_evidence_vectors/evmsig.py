@@ -221,9 +221,9 @@ TRANSFER_WITH_AUTHORIZATION: list[tuple[str, str]] = [
     ("validBefore", "uint256"),
     ("nonce", "bytes32"),
 ]
-_ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}$")
-_BYTES32 = re.compile(r"^0x[0-9a-fA-F]{64}$")
-_UINT = re.compile(r"^(0|[1-9][0-9]*)$")
+_ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}\Z")
+_BYTES32 = re.compile(r"^0x[0-9a-fA-F]{64}\Z")
+_UINT = re.compile(r"^(0|[1-9][0-9]*)\Z")
 
 
 def _deps(name: str, types: Types, found: set[str]) -> set[str]:

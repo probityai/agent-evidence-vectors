@@ -63,7 +63,7 @@
     },
     {
       "file": "../../packaging/agent_evidence_vectors/evmsig.py",
-      "sha256": "8845ca1527f9a94d7c6259eb0861b8f9fdfc4b6dc0add5a441fa3103e6887db8"
+      "sha256": "e40d80aa248aa2598aef9827bcc301a8a96eb056af2d5204c65a9d856cb5ff05"
     },
     {
       "file": "../../packaging/agent_evidence_vectors/caip2.py",

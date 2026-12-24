@@ -108,7 +108,7 @@ IJSON_LIMIT = 2**53
 #: [0-9] rather than \d: Python's \d matches every script's decimal digits and
 #: strptime reads them as numbers, so 00:00:0\u0665Z parsed here while the Go rail
 #: refused it, and it sorts after every ASCII timestamp.
-TIMESTAMP_GRAMMAR = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
+TIMESTAMP_GRAMMAR = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\Z")
 TIMESTAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 
 #: The object name of the empty tree per hash algorithm: the terminal case of

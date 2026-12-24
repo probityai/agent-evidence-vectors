@@ -226,7 +226,7 @@
       },
       "path": "corpora/vectors-agent-payment-mandate/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "2e39201f724a6104954341ae13dc01724de022235ebadf3d2d9a9ad50d973295"
+      "sha256": "bda4eb0e179ffc78df8c37420e57e3bec507db87348e324a2ea53e09d7bdd4ce"
     }
   ],
   "boundary": {
@@ -1103,7 +1103,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "6b58bd8c87de1361d185641a130f1810ac463e5783ce7e350356b2fa6f7d2ef3"
+    "sha256": "4f11f992a51b995fe99e2421400d7c40f12f8a58a9c202aef00416e5064045e6"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
