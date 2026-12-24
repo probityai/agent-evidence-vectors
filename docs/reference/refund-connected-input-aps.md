@@ -114,15 +114,11 @@ decision   : "APS-DECISION-REF-V1", "APS-DECISION-AUTHORITY-V1", "APS-DECISION-P
 
 `unsigned` is the receipt with its `signatures` member removed and every other member, `receipt_id` included, kept. The receipt id is the lowercase hex SHA-256 of the receipt-id preimage above.
 
-A receipt is well-formed when it is an object with `profile == "aps-receipt-v1"`, the
-expected `receipt_type`, the expected `issuer`, and a non-empty `signatures` list;
-when `receipt_id` equals the receipt-id form over its body (every member except
-`receipt_id` and `signatures`); and when **every** signature is well-formed and
-verifies. A signature is well-formed when it has `alg == "Ed25519"` and a string
-`value`; its key is looked up in the trust snapshot by `(signer, key_id)` and must
-satisfy `issued_at >= not_before`, `not_after` is null or `issued_at < not_after`, and
-— for the intent only — `revoked_at` is null or `revoked_at > issued_at`.
-`descriptor` is the signature object without `value`.
+Steps 3 and 6 ask whether a receipt is valid. One place defines that: the six items of
+["Receipt validity"](../../corpora/vectors-refund-connected/INPUT-CONTRACT.md#receipt-validity) in the
+corpus's input contract, which cover the type and issuer, the closed envelope, the signature
+entries, the receipt id, the signatures with their keys, and what the receipt's stage allows.
+`descriptor` above is the signature entry without `value`.
 
 Two fixed identifiers appear in this layer and are not configuration:
 worker `did:example:refund-worker`, boundary `did:example:refund-approval-boundary`.
@@ -139,10 +135,10 @@ Steps run in this order and the first failing one decides the layer. Every failu
 | 0b | every one of the eleven strict-parses | `REFUSED:STRICT_PARSE` |
 | 1 | the trust snapshot is an object with exactly `schema`, `profile`, `scope`, `keys`; schema `hs-aps-consumption-trust/0.1`; profile `aps-receipt-v1`; scope exactly `["payments:refund"]`; `keys` a non-empty list, and every key has exactly `signer`, `key_id`, `role`, `public_key`, `not_before`, `not_after`, `revoked_at` with `public_key` 64 lowercase hex characters | `TRUST_SELECTION` |
 | 2 | `intent.issuer` and `intent.subject_agent` both the worker | `INTENT_IDENTITY` |
-| 3 | the intent receipt is well-formed and verifies, with revocation checked at issuance | `INTENT_NOT_VALID` |
+| 3 | the intent is a valid `aps:action-intent:v1` receipt from the worker, with revocation checked at issuance | `INTENT_NOT_VALID` |
 | 4 | `decision` has exactly `authority_state`, `policy_input`, `decision_context`, `decision_output` | `DECISION_COMPONENTS` |
 | 5 | `approval.issuer` is the boundary | `APPROVAL_ISSUER` |
-| 6 | the approval receipt is well-formed and verifies, with revocation **not** checked at issuance | `APPROVAL_NOT_VALID` |
+| 6 | the approval is a valid `aps:policy-decision:v1` receipt from the boundary, with revocation **not** checked at issuance | `APPROVAL_NOT_VALID` |
 | 7 | `tag_ref("APS-DECISION-REF-V1", components) == approval.decision_ref`, where `components` is `profile: "aps-decision-ref-v1"`, `action_ref: approval.action_ref`, and the four tag refs of the decision's four members under their own separators, under the keys `authority_state_ref`, `policy_ref`, `context_ref` and `decision_output_ref`; and `JCS(decision.decision_output) == JCS(approval.result)` | `DECISION_NOT_BOUND` |
 | 8 | `approval.prev == intent.receipt_id` | `APPROVAL_PREV` |
 | 9 | `approval.action_ref == intent.action_ref` and `approval.subject_agent == intent.subject_agent` | `APPROVAL_INTENT_ACTION` |
@@ -186,7 +182,7 @@ The same order as data, with the finer check ids the corpus uses (`0a`, `0b`, `2
 [`input-aps/check-order.json`](../../corpora/vectors-refund-connected/input-aps/check-order.json).
 [`corpora/vectors-refund-connected/INPUT-CONTRACT.md`](../../corpora/vectors-refund-connected/INPUT-CONTRACT.md)
 states this layer for a reader built from the corpus, keeps this numbering, and carries
-ten fixtures built from `r2` `j01`, each naming the check it reaches.
+fixtures built from `r2` `j01`, each naming the check it reaches.
 
 ## Coverage in the corpus
 

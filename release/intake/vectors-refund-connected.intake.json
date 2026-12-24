@@ -47,7 +47,7 @@
       },
       "path": "corpora/vectors-refund-connected/INPUT-CONTRACT.md",
       "serialization": "bytes",
-      "sha256": "965e7773792c699b122d218e6efbeb3402cd8058745f0209c18bcf50164a581c"
+      "sha256": "46ebe1e9a0b49989ff39a2a41fe4c3b16531934cb5d4834ef2a0337de1c261c9"
     },
     {
       "consumed": "no-observed-effect",
@@ -116,7 +116,990 @@
       },
       "path": "corpora/vectors-refund-connected/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "a9686c551f8d996ad13eb848164bf4c8c74a46f0ef7719830e51cf0598490042"
+      "sha256": "403f82f7fc1fed4e5a311220be8a0f889ab880b2bf36c8d65641b8aeab6cb4c9"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/admission/state.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n3.resolution.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "ea8eeae5dc9f80ee6bb109ff5581e3444fdee9bb1e613187c3ded449944c960e"
+        },
+        "swapped-in": "428cc447624d10a1eeb04c5aa86a396eb08ac49b2e1b59da786e64c6c0038ff0",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/inputs/aps-action.json",
+      "serialization": "bytes",
+      "sha256": "db6d99d0c501a3f7ffb7e23dc260f864dfc279a233bfd588998b16413cb06d44"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "d6e349606baf4eb00bc6b6d93999a3c4d682f8a64ba0c5c56e4e072a2ed49bdc",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/inputs/aps-approval.json",
+      "serialization": "bytes",
+      "sha256": "1953dfd5f970c7d05dc9200cc927aab2b8f00183ee1dd68ea2a02760827d5d2d"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "28a61c3fdc0f94b7b29bf9a91ba3143a5550172b6aa05c4bbb907cd063f20329",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/inputs/aps-intent.json",
+      "serialization": "bytes",
+      "sha256": "19a04d39d752447cc8550adfe68c1bfe9c0abdff617ab7cc0eb7071b0dfa06f4"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/admission/state.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/signer/n3.resolution.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/admission/state.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n3.resolution.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "223773db2b7bf69a005e9b0eaf6f7afce5166ac0a74db8ea656fc95f36b3a232"
+        },
+        "swapped-in": "50e10eb2f2fc3e94669d528031b2aaaa0def4eb9eeb0823a34a91e1a48b2457f",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/inputs/aps-payload.json",
+      "serialization": "bytes",
+      "sha256": "06308c11ca6c26e4d0b423eb6dc2d0f9640a4e7fb89588b41606677d43fb13d3"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "0dbbbd517bb202691e3dbec2bfe7ed977deeafad84df4b5f9f3a0b404bc4698d",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/inputs/decision-evidence.json",
+      "serialization": "bytes",
+      "sha256": "6da8c48dcd84136f92a07925816e2c2e3b653872635aa4c6c450a257a772ae06"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/inputs/pic-verification.json"
+        ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "3648ddf3440a3ba28383f8410a66f5c5f5a8767e76d975e31a5257c109897f50",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/inputs/pic-proposal.json",
+      "serialization": "bytes",
+      "sha256": "a05b9143f6a5607eac2c9a3f4a99a70c93a752490718a473d954f8524c971a9f"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "7f8e2da0a97ea17a65004b6302e83e13a28c79c0efd9df3e525c07b877acf1fc",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/inputs/pic-verification.json",
+      "serialization": "bytes",
+      "sha256": "f3336502522308f8ae3570b0c5f8a98acb1b56b2dd605a9d988b7b42b2e08b73"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "6980a19bdbbe52699087910c6292bd432d436b93cbd0fd5edc0e0ac1158f4d52",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/aps-consumption.json",
+      "serialization": "bytes",
+      "sha256": "d80c9c9ed3132e0bc7bff74cdd8087ded30ea1bbe7976c6f69b37b83159a1775"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/executor/attempts.jsonl",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/executor/operations.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "69c429d5332ab28a07a0a7d0fe8dbb54b6ca0e97f7ad0605b45f426536ab5ef1"
+        },
+        "swapped-in": "3a945f35b79d88497a5b6e3fe3da97626819014b8f134a18a9712faf6cf0df2d",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+      "serialization": "bytes",
+      "sha256": "e222275ae7b431a86c1b3804638578b6315591fa4dc95a10e32ad8dbc80e9344"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-consumed-early/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-consumed-late/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-decision-edit/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-file-missing/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-intent-edit/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-payload-dup/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-trust-scope/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/j01/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n1a-pic-args/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n1b-aps-payload/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n3-reissue/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n3b-old-pic/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n4-lost-ack/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/signer/j01.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/signer/n3.resolution.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/signer/n4.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/j01/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n1a-pic-args/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n1b-aps-payload/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n3-reissue/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n3b-old-pic/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n4-lost-ack/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/j01.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n2-resigned.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n3.resolution.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n4.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/trust/handoff-evaluation.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "92f428fecea38f0149231d2bda006027329b9d8f7f3f78aebf1367bfa89b079a"
+        },
+        "swapped-in": "5ff0c2018e2b36dbe3aca1b74f60c7bdc49ffe6f605febf7cfb2dc906d35c27c",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-issuance.json",
+      "serialization": "bytes",
+      "sha256": "4bc619212384e0cfe61028cfd36dd16f1242b3753b2722724a3704f795927b12"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/inputs/pic-verification.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/inputs/pic-verification.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/inputs/pic-verification.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/inputs/pic-verification.json"
+        ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "03d3383df6cb0ce6c363dc19476c4f7ced87c88d7d8485adea909d69987ba236",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/pic-keys.json",
+      "serialization": "bytes",
+      "sha256": "ae6da7dd3c00fc00d6a2825fd2cb67299896928741289878aa4c70ec64c4bc23"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "6426d8ffde86f99e0a0696f158a2de5afb49b9bfe99ef295795219ad2ed946ab",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/expected.json",
+      "serialization": "bytes",
+      "sha256": "a9bea606b5ecda3d63ff49d06afc9ecfc811344206f13b5eeb47e60b3287c09f"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/admission/state.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n3.resolution.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "ea8eeae5dc9f80ee6bb109ff5581e3444fdee9bb1e613187c3ded449944c960e"
+        },
+        "swapped-in": "d4b5f1ebbfebea610194d0be56229720e1b0608bfb11509e5929249c71dfb34f",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/inputs/aps-action.json",
+      "serialization": "bytes",
+      "sha256": "db6d99d0c501a3f7ffb7e23dc260f864dfc279a233bfd588998b16413cb06d44"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "6f40cfbb8418e78976e2d6dc41fc326710435ad998b45c4ce898a3752e7a8635",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/inputs/aps-approval.json",
+      "serialization": "bytes",
+      "sha256": "f15faf3004943329988e1c0275b2b13f701d113708f28efdd058799d635ce9c4"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "b479c12fe79e3d06d8ab50311816b953168066c8ee5a3bd8ccba4ae8250455c2",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/inputs/aps-intent.json",
+      "serialization": "bytes",
+      "sha256": "19a04d39d752447cc8550adfe68c1bfe9c0abdff617ab7cc0eb7071b0dfa06f4"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/admission/state.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/signer/n3.resolution.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/admission/state.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n3.resolution.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "223773db2b7bf69a005e9b0eaf6f7afce5166ac0a74db8ea656fc95f36b3a232"
+        },
+        "swapped-in": "f2de228ebabb4e96c32b7b5487c787efe3571a64e8c665df9e4a4afc297fa284",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/inputs/aps-payload.json",
+      "serialization": "bytes",
+      "sha256": "06308c11ca6c26e4d0b423eb6dc2d0f9640a4e7fb89588b41606677d43fb13d3"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/admission/state.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "dcb697313ea4a03558cadd0864e544133477f76efe9e54f651a5adffc14f132e"
+        },
+        "swapped-in": "e99ab7b6be09e23d94aecd5f2c9ad648ccd05f8044540d603da2afea018634a9",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/inputs/decision-evidence.json",
+      "serialization": "bytes",
+      "sha256": "d3f89d5bb1f114dd6fff3e38fc9d7c63c6e5be80c092d0dcc4dd436a3babfc04"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/inputs/pic-verification.json"
+        ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "0b83101f63d146a0fccd4a0dbd11e37927a321ad85a50f381b933daab0f52522",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/inputs/pic-proposal.json",
+      "serialization": "bytes",
+      "sha256": "4bb9fa05f12a49169b811dd2c242a75760197b1cee2a44b5e944b053491dab93"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "59d2afd775eebd84f8c96bd62b1972a2d495f162eb72257d0ba35fa10122772d",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/inputs/pic-verification.json",
+      "serialization": "bytes",
+      "sha256": "97916eb4e90794fdb910faac3ea6aec20a93066e1ea898ee181c7957004b8455"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "7d1e19e16c3d8761ed4fbfab183c8373d5e939e4bd4084176ad1b31650cf8c5e",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/aps-consumption.json",
+      "serialization": "bytes",
+      "sha256": "d80c9c9ed3132e0bc7bff74cdd8087ded30ea1bbe7976c6f69b37b83159a1775"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/executor/attempts.jsonl",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/executor/operations.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "69c429d5332ab28a07a0a7d0fe8dbb54b6ca0e97f7ad0605b45f426536ab5ef1"
+        },
+        "swapped-in": "30de4d34fc4eb1bb075667aed5e1eea9bd919e9f1654c20a8e81c0c9e9930ca8",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+      "serialization": "bytes",
+      "sha256": "e222275ae7b431a86c1b3804638578b6315591fa4dc95a10e32ad8dbc80e9344"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-consumed-early/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-consumed-late/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-decision-edit/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-file-missing/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-intent-edit/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-payload-dup/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-trust-scope/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/j01/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n1a-pic-args/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n1b-aps-payload/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n3-reissue/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n3b-old-pic/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n4-lost-ack/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/signer/j01.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/signer/n3.resolution.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/signer/n4.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/j01/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n1a-pic-args/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n1b-aps-payload/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n3-reissue/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n3b-old-pic/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n4-lost-ack/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/j01.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n2-resigned.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n3.resolution.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n4.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/trust/handoff-evaluation.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "92f428fecea38f0149231d2bda006027329b9d8f7f3f78aebf1367bfa89b079a"
+        },
+        "swapped-in": "d795beb890c76e0b278f7dbfba438183841802fa20a0dcc7d1accd2348c33339",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-issuance.json",
+      "serialization": "bytes",
+      "sha256": "4bc619212384e0cfe61028cfd36dd16f1242b3753b2722724a3704f795927b12"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/inputs/pic-verification.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/inputs/pic-verification.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/inputs/pic-verification.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/inputs/pic-verification.json"
+        ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "6c3f6c045f542f478091782862e135d3c3e9d283b68521710bd7bdb2c15a2198",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/pic-keys.json",
+      "serialization": "bytes",
+      "sha256": "ae6da7dd3c00fc00d6a2825fd2cb67299896928741289878aa4c70ec64c4bc23"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "2631e78a62057b7fa776d3558cc6d067cb562eb8c536df0d7a48a64b9144c53a",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/expected.json",
+      "serialization": "bytes",
+      "sha256": "55c6de987817b0784fdc3052b62b8e730eae059ef22f97127a4e2cff1158b1a9"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/admission/state.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n3.resolution.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "ea8eeae5dc9f80ee6bb109ff5581e3444fdee9bb1e613187c3ded449944c960e"
+        },
+        "swapped-in": "e3b21ee34d7a6b53e1b1eac3d4aaa49942134783662c6cb320f05f762c3dd54b",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/inputs/aps-action.json",
+      "serialization": "bytes",
+      "sha256": "db6d99d0c501a3f7ffb7e23dc260f864dfc279a233bfd588998b16413cb06d44"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "be2acc57cd68d1462b11bc16d668208a3a6910bea7c16af90a707dfb3e8097bf",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/inputs/aps-approval.json",
+      "serialization": "bytes",
+      "sha256": "71fa59cfa6605b0c6578728043111359271b505707ee907b10f516f6e1938cec"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "f3545b5f2bc6d0d19ca6cda292ef55bec7c1f847b933465e8118acf6d44b07ba",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/inputs/aps-intent.json",
+      "serialization": "bytes",
+      "sha256": "4c6517ec3d393bea0574b04989e671ae9eb8d415a5231e912b53b375d9f76151"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/admission/state.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/signer/n3.resolution.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/admission/state.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n3.resolution.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "223773db2b7bf69a005e9b0eaf6f7afce5166ac0a74db8ea656fc95f36b3a232"
+        },
+        "swapped-in": "3ff304fbf62fa520c3ac30174d5576f7efd21d0ecb2367b8e0424ecd72ba5f25",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/inputs/aps-payload.json",
+      "serialization": "bytes",
+      "sha256": "06308c11ca6c26e4d0b423eb6dc2d0f9640a4e7fb89588b41606677d43fb13d3"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/admission/state.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "dcb697313ea4a03558cadd0864e544133477f76efe9e54f651a5adffc14f132e"
+        },
+        "swapped-in": "b3e0f52f85150abbef131d3f50e4cc732257d7a45b9f8a0ec1a13385637a26c9",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/inputs/decision-evidence.json",
+      "serialization": "bytes",
+      "sha256": "d3f89d5bb1f114dd6fff3e38fc9d7c63c6e5be80c092d0dcc4dd436a3babfc04"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/inputs/pic-verification.json"
+        ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "c1ddc296de38bbd7bf8177a487c8434be9ba4b4fd96cb695334d427b613058ef",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/inputs/pic-proposal.json",
+      "serialization": "bytes",
+      "sha256": "709e744ae6ee0c3138c17f60a795f7fd0265b1156baab3dc2f10f65c3bb71018"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "bc8adc5c6129d961e6901ce27ffb7bdddf4aa8a9a5f439b2e39e304886accc80",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/inputs/pic-verification.json",
+      "serialization": "bytes",
+      "sha256": "db108d706b01b75881a8eef9db0c27b6bcc1fa5fc64f77d662da9548e40147d0"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "554a09a520a04a62f1344acb04bd7edc1fa9c78c044b794ea24f86bc2f875f83",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/aps-consumption.json",
+      "serialization": "bytes",
+      "sha256": "d80c9c9ed3132e0bc7bff74cdd8087ded30ea1bbe7976c6f69b37b83159a1775"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/executor/attempts.jsonl",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/executor/operations.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "69c429d5332ab28a07a0a7d0fe8dbb54b6ca0e97f7ad0605b45f426536ab5ef1"
+        },
+        "swapped-in": "bf7385e82b41fed9a1150beb82fb33c5920bb172f0efcfa6f3809162ccaa3a08",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
+      "serialization": "bytes",
+      "sha256": "e222275ae7b431a86c1b3804638578b6315591fa4dc95a10e32ad8dbc80e9344"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-consumed-early/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-consumed-late/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-decision-edit/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-file-missing/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-intent-edit/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-payload-dup/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/x-trust-scope/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/j01/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n1a-pic-args/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n1b-aps-payload/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n3-reissue/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n3b-old-pic/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/cases/n4-lost-ack/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/signer/j01.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/signer/n3.resolution.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/signer/n4.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r1/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/j01/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n1a-pic-args/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n1b-aps-payload/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n3-reissue/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n3b-old-pic/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/cases/n4-lost-ack/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/results.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/j01.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n2-resigned.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n3.resolution.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/signer/n4.handoff.json",
+          "corpora/vectors-refund-connected/source/j01-connected-20261028-r2/trust/handoff-evaluation.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "92f428fecea38f0149231d2bda006027329b9d8f7f3f78aebf1367bfa89b079a"
+        },
+        "swapped-in": "79f84e5a2b2c7331125b206f94fa38cc23bad95536dfdf86fccfae0423a2a3af",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-issuance.json",
+      "serialization": "bytes",
+      "sha256": "4bc619212384e0cfe61028cfd36dd16f1242b3753b2722724a3704f795927b12"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/inputs/pic-verification.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/inputs/pic-verification.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/inputs/pic-verification.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/inputs/pic-verification.json"
+        ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "9a49df5e44baadde3141b3525006ad851ddf524296092cc58b2cc689a0eec344",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/pic-keys.json",
+      "serialization": "bytes",
+      "sha256": "ae6da7dd3c00fc00d6a2825fd2cb67299896928741289878aa4c70ec64c4bc23"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "swapped-in": "00e2c9de2ae8be0096d5ed9aee647c5b0bc1a5fd25b739710d6e8d2c06a8f345",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/expected.json",
+      "serialization": "bytes",
+      "sha256": "173d8ccaea70f703310b484ce6a32e8bc9e8272f7e0a767ffb178513a304c58d"
     },
     {
       "consumed": "consumed",
@@ -347,6 +1330,9 @@
         "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
         "pins-moved": [
           "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
@@ -401,6 +1387,9 @@
         },
         "corpus-digest": "unchanged",
         "pins-moved": [
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/inputs/pic-verification.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/inputs/pic-verification.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/inputs/pic-verification.json",
           "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/inputs/pic-verification.json"
         ],
         "refused-by": [
@@ -438,7 +1427,7 @@
       },
       "path": "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/expected.json",
       "serialization": "bytes",
-      "sha256": "5fee6ad97464143b61c7b11a711b374e566936497f93cd065b672d989f37fc23"
+      "sha256": "8ed9f10119f7fe65f50437b96c8e381461e6602872535743d69a5dae9c318ad5"
     },
     {
       "consumed": "no-observed-effect",
@@ -686,6 +1675,9 @@
         "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
         "pins-moved": [
           "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
@@ -1046,6 +2038,9 @@
         "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
         "pins-moved": [
           "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
@@ -1411,6 +2406,9 @@
         "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
         "pins-moved": [
           "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
@@ -1776,6 +2774,9 @@
         "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
         "pins-moved": [
           "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
@@ -2140,6 +3141,9 @@
         "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
         "pins-moved": [
           "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
@@ -2480,6 +3484,9 @@
         "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
         "pins-moved": [
           "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
@@ -2843,6 +3850,9 @@
         "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
         "pins-moved": [
           "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
@@ -3203,6 +4213,9 @@
         "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
         "pins-moved": [
           "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
@@ -3563,6 +4576,9 @@
         "corpus-digest": "not recomputable over the swapped bytes (ValueError)",
         "pins-moved": [
           "corpora/vectors-refund-connected/MANIFEST.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-authority-null/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-approval-signature-member/case/trust/handoff-evaluation.json",
+          "corpora/vectors-refund-connected/input-aps/cases/s-intent-member/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/s-intent-result-status/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-action-edit/case/trust/handoff-evaluation.json",
           "corpora/vectors-refund-connected/input-aps/cases/x-boundary-revoked/case/trust/handoff-evaluation.json",
@@ -3742,12 +4758,35 @@
           "exit-code": 0,
           "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
         },
+        "swapped-in": "9c31336d12c6ce4c26e47c7624e5537210cfa9cd0f30359c07e1cf80590659d4",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-refund-connected/tests/receipt_edits.py",
+      "serialization": "bytes",
+      "sha256": "7ab5bbc78af195aec68fbf81e36eaa1b1d7eb770e2e401ffaef94f23002ef4b1"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c27d456b06a8de69bee51bdaeb9c726c71dd2896e20022ab2cda1d10f3886b35"
+        },
         "swapped-in": "d97035ac3c72346108ef06abb75c66142fc47d04a00d13b1e7de3f1820d45ad7",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-refund-connected/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "eb7f586bf5826e1832d81f33891a0d59be1689f1535ae6c40ffb86eddf6c75f5"
+      "sha256": "823f8732caee5b3e795a74d4c58b0053f46d748683bfa1e832409272a31ba164"
     },
     {
       "consumed": "no-observed-effect",
@@ -3770,7 +4809,7 @@
       },
       "path": "corpora/vectors-refund-connected/tests/test_differential.py",
       "serialization": "bytes",
-      "sha256": "363eb6be9069d95d5ed1e76f8eaeb7be170808b5ee5327c3f662e0b768b409d2"
+      "sha256": "9d29e0bfd443fe814a95db7a2e75716c1e5d873cb8a4989b1fb67520198a0fff"
     }
   ],
   "boundary": {
@@ -3938,6 +4977,7 @@
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
+        "corpusreaders/refundconnected_receipt.go",
         "corpusreaders/refundconnected_run.go",
         "corpusreaders/refundconnected_steps.go",
         "corpusreaders/refundconnected_trust.go",
@@ -3980,7 +5020,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "720bd108a943c33f78f7ecb299026c0ffc96ead39627dcbe1c6d512b35c3e677"
+      "sha256": "4cf03e4fe6661f811ab1486bc1bb738879dc6d25b472d812f04d80f4c5bf225b"
     },
     "runtime": {
       "name": "go",
@@ -4109,6 +5149,7 @@
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
+      "corpusreaders/refundconnected_receipt.go",
       "corpusreaders/refundconnected_run.go",
       "corpusreaders/refundconnected_steps.go",
       "corpusreaders/refundconnected_trust.go",
@@ -4251,7 +5292,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "23ca3062b3dfb4bdc224ca65f2e27d1b73a69d621c4829e9786f06ffbfad17f5"
+    "sha256": "b7e96ea47e77969d4948f6c8f4f12f0498ea52cccfeca485cceb731e361e9745"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
