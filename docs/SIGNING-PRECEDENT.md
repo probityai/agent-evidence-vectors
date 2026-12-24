@@ -1,7 +1,7 @@
 # Signed and timestamped conformance corpora: what the field publishes
 
 Each corpus in this repository is signed over its own digest, stamped by an RFC
-3161 authority, and anchored by OpenTimestamps. This file exists because the
+3161 authority, and submitted to OpenTimestamps. This file exists because the
 sentence beside that fact is an ABSENCE claim, and an absence claim is the
 easiest kind to get wrong. A query that never ran, a query scoped to the wrong
 thing and a genuine nothing all print the same emptiness.
@@ -130,8 +130,9 @@ in `spec/tsa-roots.pem`, and worth exactly that authority's honesty. The
 OpenTimestamps proof is an anchor into a public chain that nobody here can
 rewrite, and it is worth nothing until its Bitcoin attestation lands about a day
 later. One is trusted and immediate. The other is trustless and slow. A release
-carries both. The weekly job in `.github/workflows/ots-upgrade.yml` finishes the
-slow one.
+carries both. The slow one is still pending when the tag is cut, so the weekly job
+in `.github/workflows/ots-upgrade.yml` proposes each finished proof for
+`release/timestamps/`.
 
 The signature is deliberately never uploaded to a transparency log. A consumer
 running a conformance suite has to be able to verify with no network and no
