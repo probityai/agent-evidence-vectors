@@ -344,7 +344,7 @@ of the ledger below.
 | Posted at | [#349, comment of 2026-11-09](https://github.com/probityai/agent-evidence-vectors/issues/349#issuecomment-6754503151), and [the earlier comment of the same day](https://github.com/probityai/agent-evidence-vectors/issues/349#issuecomment-6741522613) carries the same split |
 | Corpus | `vectors-authority-at-dispatch`, read from the installed package `agent-evidence-vectors==0.35.0` in a fresh venv |
 | Result | `verify.py` 20/20, exit 0. `map_authority_at_dispatch.py`, exit 0: 3 `dispatch_not_approved` mapped to `EFFECTIVE_CALL_REBINDING_FAILED`; 3 `AUDITABLE_VIA_NAMED_AUTHORITY` (`grant_revoked`, `authority_evidence_stale`, `evidence_age_inconsistent`); 2 `PARTIALLY_MODELED` (`scope_amplified`, `grant_expired`); 2 `NOT_MODELED` (`contract_id_missing`, `contract_id_unknown`) |
-| Label, by its author | none given |
+| Label, by its author | **directed**, stated on 2026-12-01 in [a comment on #731](https://github.com/probityai/agent-evidence-vectors/pull/731#issuecomment-7312054426) and in [the scope note of 2026-11-25](https://github.com/x402-foundation/x402/issues/2332#issuecomment-7167738878) it points to |
 
 What `AUDITABLE_VIA_NAMED_AUTHORITY` claims, in his words:
 
