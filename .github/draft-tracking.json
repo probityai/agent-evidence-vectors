@@ -62,6 +62,11 @@
       "why": "corpora/vectors-refusal-reason-priority encodes this revision and pins 02 beside it; corpora/vectors-rttp-route-shard encodes the ROUTE_SHARD address"
     },
     {
+      "slug": "draft-mckenna-webbotauth-collection-attestation",
+      "known_rev": "03",
+      "why": "interop/webbotauth-conduct-statements-03 encodes this revision"
+    },
+    {
       "slug": "draft-noa-scitt-ai-agent-receipt",
       "known_rev": "01",
       "why": "corpora/vectors-physical-completion encodes this revision"
