@@ -24,6 +24,7 @@ d4e2d5ab66d331ef7a3aa7b9ceb2c1c66b636675045c3e5539a59dc9d5a960a4  vectors-anchor
 9a0417bf109ccd8bedbc5c750597786f5833994a3d97b0e89f2461b8a2cb80fc  vectors-approval-binding/MANIFEST.json  approval-binding/v1  vectors=49  no-suiteRevision
 e26e5a50267f4f09052f3349388f703d0a332a41cf325a4d248e21414070cbef  vectors-artifact-binding/MANIFEST.json  artifact-binding-conformance  vectors=8  no-suiteRevision
 57905bda97e20196bb66a6c5486fe7e372c5854be3829cae15298e8422449514  vectors-assertion-grade/MANIFEST.json  assertion-grade/v1  vectors=53  no-suiteRevision
+3b4750126c7db93948f9fac3e63b0061613beff08440c161c159cdade923ee52  vectors-attestation-envelope/MANIFEST.json  attestation-envelope/v1  vectors=28  no-suiteRevision
 9b8f2a01b8de04f6d983d96b3ef1088ad2a4d8ead4fc4615365f03c7c8e0b457  vectors-authority-at-dispatch/MANIFEST.json  authority-at-dispatch/v1  vectors=29  no-suiteRevision
 fd3eda3644ca6f3d5bc4980a4f42f379ab2f9cff16cb7aa2f6430011fe98f5d0  vectors-authority-epoch-fence/MANIFEST.json  authority-epoch-fence/v1  vectors=49  no-suiteRevision
 5e3741be300ea425c4180ade6636531bd3b73361a7f4d3a99e9faef546c0c8fe  vectors-ave-id-resolution/MANIFEST.json  ave-id-resolution/v1  vectors=13  no-suiteRevision

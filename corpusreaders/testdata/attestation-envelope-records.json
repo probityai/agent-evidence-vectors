@@ -1,0 +1,290 @@
+[
+  {
+    "why": "the published frame",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "accept",
+    "reason": "frame_accepted"
+  },
+  {
+    "why": "readAt at the lease instant, fresh under step (2) and declared so",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761600}",
+    "decision": "accept",
+    "reason": "frame_accepted"
+  },
+  {
+    "why": "readAt one second past the lease",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761601}",
+    "decision": "reject",
+    "reason": "lease_expired"
+  },
+  {
+    "why": "readAt zero",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 0}",
+    "decision": "accept",
+    "reason": "frame_accepted"
+  },
+  {
+    "why": "readAt minus zero, an integer token of value zero",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": -0}",
+    "decision": "accept",
+    "reason": "frame_accepted"
+  },
+  {
+    "why": "readAt negative",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": -1}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "readAt at 2^53-1",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 9007199254740991}",
+    "decision": "reject",
+    "reason": "lease_expired"
+  },
+  {
+    "why": "readAt at 2^53",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 9007199254740992}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "readAt past 64 bits",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 18446744073709551616}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "readAt a float token",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540.0}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "readAt an exponent token",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1e9}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "readAt a string",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": \"1798761540\"}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "readAt true",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": true}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "readAt null",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": null}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "readAt absent",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\"}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "readAt under another spelling",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"ReadAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "frame absent",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "frame null",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": null, \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "frame a number",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": 4951, \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "frame in uppercase hex",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006B36EC80557C8154D3780CB78CC5FA1BD72B331C4BD14B6AE7B00904986294A326A0F0255847184FF2C9185539D4863EFB84596A4F52472D544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "frame with an odd number of digits",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d54455354000000000000000102000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "frame with a trailing newline",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\\n\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "frame with a space inside",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"49 51414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "frame with a digit of another script",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d54455354000000000000000102000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\\u0660\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "frame with a 0x prefix",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"0x4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "record_malformed"
+  },
+  {
+    "why": "frame empty, no octets",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "length_not_128"
+  },
+  {
+    "why": "frame of one octet",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"49\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "length_not_128"
+  },
+  {
+    "why": "frame of 256 octets, the published one twice",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d5445535400000000000000010200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "length_not_128"
+  },
+  {
+    "why": "contractId null",
+    "record": "{\"contractId\": null, \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "contract_id_unknown"
+  },
+  {
+    "why": "contractId a number",
+    "record": "{\"contractId\": 7, \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "contract_id_unknown"
+  },
+  {
+    "why": "contractId empty",
+    "record": "{\"contractId\": \"\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "contract_id_unknown"
+  },
+  {
+    "why": "contractId absent",
+    "record": "{\"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "contract_id_missing"
+  },
+  {
+    "why": "contractId absent and frame absent",
+    "record": "{\"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "contract_id_missing"
+  },
+  {
+    "why": "magic and version both wrong",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"5254545002010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "magic_unknown"
+  },
+  {
+    "why": "organ and standing both wrong, organ is listed first",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596aff52472d544553540000000000000001040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "organ_not_ascii"
+  },
+  {
+    "why": "flags wrong and lease ended, step (1) is before step (2)",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010001000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761601}",
+    "decision": "reject",
+    "reason": "flags_nonzero"
+  },
+  {
+    "why": "lease ended and nonce rewritten, step (2) is before step (3)",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb84596a4f52472d544553540000000000000007020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761601}",
+    "decision": "reject",
+    "reason": "lease_expired"
+  },
+  {
+    "why": "organ of eight NUL octets, US-ASCII, attested",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331ce9b593bc1539e48df6efe7967c98b4c671e105ad7080dc2fb12280a119bfa87600000000000000000000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "accept",
+    "reason": "frame_accepted"
+  },
+  {
+    "why": "organ with 0x7F, the last US-ASCII octet, attested",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c214e7b7314b55d187b9c1f7a23b774bde183893d7d177feaac5f1e8e7368794e4f52472d5445537f0000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "accept",
+    "reason": "frame_accepted"
+  },
+  {
+    "why": "organ with 0x80, attested",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c6d29dd30b5dc6dc8aefd3edf985010897e8660b9a21af357ace42a35657a95da4f52472d544553800000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "organ_not_ascii"
+  },
+  {
+    "why": "low flags octet set, attested",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010001000000006b36ec80557c8154d3780cb78cc5fa1bd72b331cdaf81070a75a765c28f8484ceceb0da3a307923e80cb90dc328f0802eaa7bc0a4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "flags_nonzero"
+  },
+  {
+    "why": "first reserved octet set, attested",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c538fb80511bdc317e0c38ee97e3b5d8609810316cb7a70adcabaac49db55cd014f52472d544553540000000000000001020100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "reserved_nonzero"
+  },
+  {
+    "why": "last reserved octet set, attested",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c9a7b78e9e8a665e64c4c929d46fc967a1945f9661891bfe730f3fd88fb5ddc294f52472d544553540000000000000001020000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "reserved_nonzero"
+  },
+  {
+    "why": "first extension octet set, attested",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c655caf97fd6cb53897eab5e7f3a17af75a0fbef812ff3a672b0dd5ac41621f7c4f52472d544553540000000000000001020000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "extension_nonzero"
+  },
+  {
+    "why": "last extension octet set, attested",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c1390b392451493c5b2195c6534d1e5c5cc35e3aefcf79dd6ba2d9499dba7dbf94f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "extension_nonzero"
+  },
+  {
+    "why": "lease at the last 64-bit second, attested",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000ffffffffffffffff557c8154d3780cb78cc5fa1bd72b331cc73374a4ce83fd1e4dd38215cee785aae822036f79d27833ccabf40182c80a2d4f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "accept",
+    "reason": "frame_accepted"
+  },
+  {
+    "why": "attestation all zero",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c00000000000000000000000000000000000000000000000000000000000000004f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "attestation_mismatch"
+  },
+  {
+    "why": "last attestation octet changed",
+    "record": "{\"contractId\": \"https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope\", \"frame\": \"4951414501010000000000006b36ec80557c8154d3780cb78cc5fa1bd72b331c4bd14b6ae7b00904986294a326a0f0255847184ff2c9185539d4863efb8459004f52472d544553540000000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"readAt\": 1798761540}",
+    "decision": "reject",
+    "reason": "attestation_mismatch"
+  }
+]

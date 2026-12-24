@@ -770,17 +770,20 @@ when the record, its signature and the JWKS are judged offline.
   (`0x00` ghost, `0x01` probation, `0x02` radiant, `0x03` genesis), the canonical signing rule and the
   verification procedure are normative in that section, and nothing on this page restates them as a definition.
   A later revision that keeps the layout and the set is a new confirmation; any change to either is a new URI.
+- Corpus: `corpora/vectors-attestation-envelope/`, suite `attestation-envelope/v1`
+- Rails: `corpusreaders/attestationenvelope.go`, `packaging/agent_evidence_vectors/attestationenvelope.py`
 - Envelope: the frame has no member that can hold a URI, so a record naming this type is a bare JSON record:
-  `contractId` (this URI), `recordId`, `frame` (the 128 octets as 256 lowercase hex characters) and the instant the
-  receiver read it. The member names are fixed when the corpus lands; no record carries this URI before then.
-- Example: `AE128-VECTOR-1` in Section 7.2.1 of the draft. Recomputed from its stated parameters (the shard from
+  `contractId` (this URI), `recordId`, `frame` (the octets as lowercase hex, 256 characters for a frame of the right
+  length) and `readAt` (the receiver's clock when it read the frame, a JSON integer of Unix seconds).
+- Example: `corpora/vectors-attestation-envelope/cases/accept-published-vector/record.json`, which is `AE128-VECTOR-1` of
+  Section 7.2.1 of the draft. Recomputed from its stated parameters (the shard from
   SHA-256 of the authority, HMAC-SHA256 over `frame[0:32] || 0x00*32 || frame[64:128]` with the draft's test key),
   the attestation field matches the draft's printed value `4bd14b6a...b84596a` in revision 03, the revision this
   entry names.
-- Corpus: pending. The fail-closed family (length, magic, version, algorithm byte, flags other than `0x0000`,
-  standing outside the closed set, non-zero reserved or extension fields, lease freshness against the receiver's
-  clock) is published by the emitter at <https://iqa.org/conformance/aicent-ae128-fail-closed/>. Its frames are listed
-  here as pending their hex; none is copied or derived on this page, and HMAC key material stays with the verifier.
+- Source of the cases: the fail-closed family its emitter publishes at
+  <https://iqa.org/conformance/aicent-ae128-fail-closed/>, filed in
+  [#962](https://github.com/probityai/agent-evidence-vectors/issues/962). The HMAC key stays with the verifier: a record
+  carries none, and the readers here apply the draft's published test key.
   The non-zero-flags case is a negative under revision 03, where the flags row reads "MUST be 0x0000 in version 1"
   and the verification procedure rejects such a frame; revision 02 said "sent as 0x0000".
 - confirmed_at: Aicent-com confirmed revision 03 (retrieved text sha256
@@ -790,8 +793,7 @@ when the record, its signature and the JWKS are judged offline.
   revision 02 seals. Revision 02 (sha256 `02491c5a59d1e7471be04e8e0d4933dfc22ce19f9b054ead0aa449d6b4485044`) was the
   first offered text; the refusal vocabulary was confirmed against it in
   [#492](https://github.com/probityai/agent-evidence-vectors/issues/492#issuecomment-6710136659).
-- Status: registered, corpus pending. The URI will not move, because a record carries it inside the bytes its
-  producer signed.
+- Status: current. The URI will not move, because every record of the corpus names it.
 
 ### `predicate/v2/revocation-list`
 

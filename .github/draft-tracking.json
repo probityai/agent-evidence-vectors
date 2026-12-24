@@ -59,7 +59,7 @@
     {
       "slug": "draft-li-rttp-iqa-addressing",
       "known_rev": "03",
-      "why": "corpora/vectors-refusal-reason-priority encodes this revision and pins 02 beside it; corpora/vectors-rttp-route-shard encodes the ROUTE_SHARD address"
+      "why": "corpora/vectors-refusal-reason-priority encodes this revision and pins 02 beside it; corpora/vectors-rttp-route-shard encodes the ROUTE_SHARD address; corpora/vectors-attestation-envelope encodes the attestation envelope of section 7.2"
     },
     {
       "slug": "draft-noa-scitt-ai-agent-receipt",

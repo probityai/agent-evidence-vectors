@@ -1198,12 +1198,12 @@ jobs:
             --gocyclo "$(go env GOPATH)/bin/gocyclo"
       - name: golangci-lint (core module)
         # curl-retry: exempt the action downloads its own binary; the workflow-steps-gate mirrors this step and it moves onto fetch-tool in a follow-up row
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           version: v2.11.4
       - name: golangci-lint (attestor module)
         # curl-retry: exempt the action downloads its own binary; the workflow-steps-gate mirrors this step and it moves onto fetch-tool in a follow-up row
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           version: v2.11.4
           working-directory: witnessattestor
@@ -2137,6 +2137,8 @@ jobs:
         run: uv run --extra dev pytest corpora/vectors-refusal-reason-priority/tests -q
       - name: rttp-route-shard cases regenerate, force every check and refuse a checker that normalises, coerces or maps the authority
         run: uv run --extra dev pytest corpora/vectors-rttp-route-shard/tests -q
+      - name: attestation-envelope cases regenerate, force every check and refuse a checker that compares with the published frame or authenticates less than all of it
+        run: uv run --extra dev pytest corpora/vectors-attestation-envelope/tests -q
       - name: responsibility-escalation cases regenerate, force every check and refuse a receiver that infers missing evidence
         run: uv run --extra dev pytest corpora/vectors-responsibility-escalation/tests -q
       - name: htx-cases cases regenerate, force every check and differ from their control by one field
