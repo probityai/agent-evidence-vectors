@@ -255,6 +255,21 @@ owner's reconciliation answers and ledger count, the reservation held for it and
 outcome the runtime reported, so a consumer can tell a settled effect from an
 unknown one and a safe resend from a duplicate.
 
+### `predicate/v1/claim-evidence`
+
+- Document: `corpora/vectors-claim-evidence/README.md`
+- Corpus: `corpora/vectors-claim-evidence/`, suite `claim-evidence/v1`
+- Rails: `packaging/agent_evidence_vectors/claimevidence.py`
+
+The predicate carries the signed records behind several claims about one order or one
+delegated read, so a verifier answers each claim on its own evidence: two valid replies
+filed under each other's requests fail attribution and nothing else, and a missing handoff
+receipt leaves the decision and the read as their own records have them.
+
+- Envelope: a bare JSON record that carries signed records, not an in-toto Statement.
+- Field semantics: defined here, as a proposal; the claim, state and reason names are this corpus's own.
+- Example: `corpora/vectors-claim-evidence/cases/exchange-replies-crossed/record.json`.
+
 ### `predicate/v1/decision-client-failure-modes`
 
 - Document: `corpora/vectors-decision-client-failure-modes/README.md`

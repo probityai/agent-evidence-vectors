@@ -402,6 +402,7 @@
         "corpusreaders/cborreceiptchain.go",
         "corpusreaders/changeadmission.go",
         "corpusreaders/chunkedexport.go",
+        "corpusreaders/claimevidence.go",
         "corpusreaders/common.go",
         "corpusreaders/completionconfirmation.go",
         "corpusreaders/connectorscope.go",
@@ -506,7 +507,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "13dc5a9a97d47d24890237f0dc2104b16ecbba4e15d5dd05769372ed683a6b75"
+      "sha256": "ea052c15a537152ddcc586d279f742d10740d80e204d02a9208ae1fe0b18f93c"
     },
     "runtime": {
       "name": "go",
@@ -570,6 +571,7 @@
       "corpusreaders/cborreceiptchain.go",
       "corpusreaders/changeadmission.go",
       "corpusreaders/chunkedexport.go",
+      "corpusreaders/claimevidence.go",
       "corpusreaders/common.go",
       "corpusreaders/completionconfirmation.go",
       "corpusreaders/connectorscope.go",

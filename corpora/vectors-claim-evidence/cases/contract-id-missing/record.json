@@ -1,0 +1,63 @@
+{
+  "attempts": [
+    {
+      "reply": null,
+      "request": {
+        "attemptId": "attempt-1",
+        "op": "submit",
+        "orderId": "order-1"
+      }
+    },
+    {
+      "reply": {
+        "claims": {
+          "orderId": "order-1",
+          "receiptDigest": "e47a33a3920c140cc6a2afa11bde149e4f03f90eeb120c3fe9f5469efe6286ef",
+          "requestDigest": "138c356f7b47da3f862009a6c83b93e9fee75347097871f2f20cb80ef0b490fe"
+        },
+        "sig": "5YdGUklHohFuudnZ5PwmtQNAMkPi2Fn3cmFTodFrhVGH3OpUJzMZG773K7C7uVAIONfSduY/D/vcKbqjA3qfAQ=="
+      },
+      "request": {
+        "attemptId": "attempt-2",
+        "op": "lookup",
+        "orderId": "order-1"
+      }
+    },
+    {
+      "reply": {
+        "claims": {
+          "orderId": "order-1",
+          "receiptDigest": "e47a33a3920c140cc6a2afa11bde149e4f03f90eeb120c3fe9f5469efe6286ef",
+          "requestDigest": "36b04db4bc4eeb5855a608a14fa7b8b409042d1a074099a40e78d8a3efa4b4c2"
+        },
+        "sig": "g+/c/K1uqMfZGxFe/L7ndbpKGD1jFaYytmH822DvlO8pMFDoR8MAIj5LlSUgezLC+oxiSeT0qFVOMNRELMviDg=="
+      },
+      "request": {
+        "attemptId": "attempt-3",
+        "op": "submit",
+        "orderId": "order-1"
+      }
+    }
+  ],
+  "commit": {
+    "claims": {
+      "orderId": "order-1",
+      "receiptDigest": "e47a33a3920c140cc6a2afa11bde149e4f03f90eeb120c3fe9f5469efe6286ef",
+      "requestDigest": "6c2ac060bd059b776e469a3a2a2e43c57c98e6912e7889308508e6cc9bf53e2b"
+    },
+    "sig": "3TvkAEu1KQayz4avjOxZ6+hVrkUq0zoGv6JiyCS7YdNKEQMg93GxB/wumZpV0qD/Th6mpdyyuJ9r8EPbS+7xBQ=="
+  },
+  "keys": {
+    "owner": "83W45c8jVvUAm5Oe3gHKqsPjXBTTrtLWzyNgfXhjk8U="
+  },
+  "kind": "exchange",
+  "orderId": "order-1",
+  "receipt": {
+    "claims": {
+      "orderId": "order-1",
+      "ticket": "ticket-1"
+    },
+    "sig": "6dW8M9lC61P2RK0WOmUq4INbhT5bFyWNybVA1e0ZmRokc5uPCbX1Z0KzplPNtj0TbLTtAiSELMWY2zJZQdCYDA=="
+  },
+  "recordId": "contract-id-missing"
+}

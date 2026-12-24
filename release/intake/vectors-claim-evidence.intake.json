@@ -1,0 +1,819 @@
+{
+  "aggregate": {
+    "counts": {
+      "accept": 3,
+      "indeterminate": 7,
+      "reject": 12
+    },
+    "line": "answered 22 of 22 cases",
+    "total": 22
+  },
+  "anchor": {
+    "kind": "digest-list-line",
+    "manifest": "vectors-claim-evidence/MANIFEST.json",
+    "reference": {
+      "path": "release/CORPUS-DIGESTS.txt",
+      "uri": "https://github.com/probityai/agent-evidence-vectors/blob/main/release/CORPUS-DIGESTS.txt"
+    },
+    "routine": "corpus_digest in corpora/vectors-claim-evidence/gen_vectors.py",
+    "routine-file": "corpora/vectors-claim-evidence/gen_vectors.py",
+    "serialization": "corpus-routine",
+    "sha256": "4f88ff2f3077816373115130101457c9d85ee7c87f5e71162765e9e440c19ca3",
+    "verdicts": {
+      "availability-failure": "inconclusive",
+      "integrity-failure": "fail"
+    }
+  },
+  "artifacts": [
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+        },
+        "swapped-in": "3de5b7daf63df0940dfc62a894e9c796b4cbac37a0e54beeffe1612ee0085be8",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-claim-evidence/README.md",
+      "serialization": "bytes",
+      "sha256": "41a272897875b3a21f8f55ca05c49c7611eacc60f477ff265955416dfc4ceb24"
+    },
+    {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "swapped-in": "2732e4dbeeec2429fb26b4d40872bd8b6d7a96dc743aff5e9aea7b30a495a27c",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-claim-evidence/check_vectors.py",
+      "serialization": "bytes",
+      "sha256": "a1ea6f41c0f802dbafc7a5e4b7750e62aa0d188611cbbaf8f95277b98535f89e"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+        },
+        "swapped-in": "e71b1a19bef3e411b1c1cb15532a76aec6a23616f8813b5c33d836f1939209bf",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-claim-evidence/gen_vectors.py",
+      "serialization": "bytes",
+      "sha256": "7aef09e2b90bc6ac2da215002993b623ae81a5eb05c4143e48095f0f04c7719d"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+        },
+        "swapped-in": "83716b4321a64955116d609eafa9a753ff654fe5531a91ca3c47afc88fbdce85",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-claim-evidence/tests/edits.json",
+      "serialization": "bytes",
+      "sha256": "411a842b89ab986ffb8d13dfc4878b91a5b246ce71cdac66ea73a876f177c80e"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+        },
+        "swapped-in": "30fdc90528586dbf9aa2cffd4f5121818705e7977889741c765ee48cda52c583",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-claim-evidence/tests/test_corpus.py",
+      "serialization": "bytes",
+      "sha256": "e5fe5e565e522f6236a94cf5dc655e58211b464befff33571e95e49a48d5c2e9"
+    }
+  ],
+  "boundary": {
+    "complete": true,
+    "member-locations": [
+      {
+        "dir": "cases",
+        "recursive": true,
+        "suffix": ""
+      }
+    ],
+    "root": "corpora/vectors-claim-evidence"
+  },
+  "byte-identity": {
+    "pins": 22,
+    "serialization": "bytes"
+  },
+  "canonicalization": {
+    "encoding": "jcs-sha256"
+  },
+  "checker": {
+    "commands": [
+      "uv sync --locked --extra generators",
+      "PYTHONHASHSEED=0 python corpora/vectors-claim-evidence/check_vectors.py --json",
+      "PYTHONHASHSEED=0 python corpora/vectors-claim-evidence/check_vectors.py --json",
+      "PYTHONHASHSEED=0 python corpora/vectors-claim-evidence/check_vectors.py"
+    ],
+    "dependencies": [
+      {
+        "path": "pyproject.toml",
+        "serialization": "bytes",
+        "sha256": "7cd3122e7bd6c519d2682ff211f53db6242e0b6886d3929d29fe9db95eed7e91"
+      },
+      {
+        "path": "uv.lock",
+        "serialization": "bytes",
+        "sha256": "f7f185f83994dccb952005f70131c6ab6cc212397e5fba424d071ba42d99c1c9"
+      }
+    ],
+    "helpers": [],
+    "name": "corpora/vectors-claim-evidence/check_vectors.py",
+    "relationship": "same-implementation",
+    "revision": {
+      "kind": "source-listing",
+      "paths": [
+        "corpora/vectors-claim-evidence/check_vectors.py"
+      ],
+      "serialization": "sha256-listing-v1",
+      "sha256": "8621c76ec6955a6f2736f4f9bba97d4dcb975a76625b92f04997b8640ae3c6ac"
+    },
+    "runtime": {
+      "name": "cpython",
+      "version": "3.13"
+    },
+    "shared-verification-code": [
+      "corpora/vectors-claim-evidence/check_vectors.py"
+    ]
+  },
+  "checks": [
+    {
+      "check": "exchange-as-issued",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-replies-crossed",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-replies-crossed-first-submit-removed",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-submissions-digest-only",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-repeated-submit",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-repeated-submit-replies-crossed",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-receipt-and-lookup-only",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-reply-altered",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-replies-lost",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-receipt-removed",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-commit-names-other-receipt",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "read-complete",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "read-handoff-removed",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "read-record-removed",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "read-decision-removed",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "read-handoff-signed-by-sender",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "read-handoff-for-other-request",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "read-participant-unchecked",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "read-by-other-participant",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "contract-id-missing",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "contract-id-unknown",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "record-member-unexpected",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    }
+  ],
+  "corpus-digest": {
+    "serialization": "sha256-listing-v1",
+    "sha256": "b0f7482d5f33b7501e4b02eaceedfc76e57567c7011f65f0530251e13cbbc82b"
+  },
+  "exit-code": 0,
+  "exit-rule": "zero-iff-every-check-passes",
+  "exposure": "visible",
+  "faults": [],
+  "format": "public-agent-conformance/intake-record/v2",
+  "manifest": {
+    "closed": true,
+    "ids": [
+      "exchange-as-issued",
+      "exchange-replies-crossed",
+      "exchange-replies-crossed-first-submit-removed",
+      "exchange-submissions-digest-only",
+      "exchange-repeated-submit",
+      "exchange-repeated-submit-replies-crossed",
+      "exchange-receipt-and-lookup-only",
+      "exchange-reply-altered",
+      "exchange-replies-lost",
+      "exchange-receipt-removed",
+      "exchange-commit-names-other-receipt",
+      "read-complete",
+      "read-handoff-removed",
+      "read-record-removed",
+      "read-decision-removed",
+      "read-handoff-signed-by-sender",
+      "read-handoff-for-other-request",
+      "read-participant-unchecked",
+      "read-by-other-participant",
+      "contract-id-missing",
+      "contract-id-unknown",
+      "record-member-unexpected"
+    ],
+    "path": "corpora/vectors-claim-evidence/MANIFEST.json",
+    "sha256": "7aaaa66fe9f1c6e6cb2db83ab4fb4c6849f6099059d9d695affc07837dbbf519"
+  },
+  "members": [
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-as-issued/record.json",
+          "sha256": "9521a236216e5b1edb10f8a2593fc11eedbdc0bb997ad3f393ea1d02e5b46e97"
+        }
+      ],
+      "id": "exchange-as-issued"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-replies-crossed/record.json",
+          "sha256": "83e868fd758889f19e51d8a63bc870674e63bdc6555c42ebb102e6cbee188def"
+        }
+      ],
+      "id": "exchange-replies-crossed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-replies-crossed-first-submit-removed/record.json",
+          "sha256": "817eb3e0cc0462b7f3c193127e2d797a551a1876c351cbd49bf27b746b8d1561"
+        }
+      ],
+      "id": "exchange-replies-crossed-first-submit-removed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-submissions-digest-only/record.json",
+          "sha256": "a72592631832e7f265153c3122e783aadd23f78d00cf76d9073417e95b8203d2"
+        }
+      ],
+      "id": "exchange-submissions-digest-only"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-repeated-submit/record.json",
+          "sha256": "82c8e3926c3e5b4e3b13d7717ca96f573de66648f7598d8c59e13e1a26f067c0"
+        }
+      ],
+      "id": "exchange-repeated-submit"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-repeated-submit-replies-crossed/record.json",
+          "sha256": "156c1151492becee9f855163f4024dfa4dbd462ca13c2dbcdcbc327de924643c"
+        }
+      ],
+      "id": "exchange-repeated-submit-replies-crossed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-receipt-and-lookup-only/record.json",
+          "sha256": "e1c4fb844af8cc99d682c0e6a999f9e6160174467d8ff9b31823716244fe9802"
+        }
+      ],
+      "id": "exchange-receipt-and-lookup-only"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-reply-altered/record.json",
+          "sha256": "d33e5a9d752ce5dd6a5b8121b14bd5c5899a7bca61c1eecbbcd1abe2bb828aa7"
+        }
+      ],
+      "id": "exchange-reply-altered"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-replies-lost/record.json",
+          "sha256": "4d93f6c28f13776631888b96a07da3de90be1065c491b83cf62f7c01d1eb703b"
+        }
+      ],
+      "id": "exchange-replies-lost"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-receipt-removed/record.json",
+          "sha256": "3d5c649109b55896f34dd7736ebaf1078b7ae0cd08f8145062e22fed345d8956"
+        }
+      ],
+      "id": "exchange-receipt-removed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-commit-names-other-receipt/record.json",
+          "sha256": "a776c76ee29c434c1ffeb3841a1ab7e611d1f6e561724d83b1ec3b69dfb9226e"
+        }
+      ],
+      "id": "exchange-commit-names-other-receipt"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/read-complete/record.json",
+          "sha256": "7d5c61ef9bca4a564d79d250224c7c6ce1a3f60d969893f992b949b62d730816"
+        }
+      ],
+      "id": "read-complete"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/read-handoff-removed/record.json",
+          "sha256": "db429944c669a0888bed7ffcb4194c4606982b9b065fee947027a0b510f5a02a"
+        }
+      ],
+      "id": "read-handoff-removed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/read-record-removed/record.json",
+          "sha256": "7b067af6ca9e7d3e294bb9b4fa21cfa493138c45daeb40cb4c4b8f9ab5adb50f"
+        }
+      ],
+      "id": "read-record-removed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/read-decision-removed/record.json",
+          "sha256": "604eb24b0451b767ac6cc84c6152ed0d4cc2984f4b5ab6d46cfe8e1a2fbd3948"
+        }
+      ],
+      "id": "read-decision-removed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/read-handoff-signed-by-sender/record.json",
+          "sha256": "4643efb888956f232273fc8d249a8a0297030e15a37773b5a86427231d7df629"
+        }
+      ],
+      "id": "read-handoff-signed-by-sender"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/read-handoff-for-other-request/record.json",
+          "sha256": "f94552b79fe632fdff779124be72e1f16439042ed341fcad5078158d3b7af84e"
+        }
+      ],
+      "id": "read-handoff-for-other-request"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/read-participant-unchecked/record.json",
+          "sha256": "4f0c16b101e97deb4072d61577b8b39478af36704790e7a75a035f0a4c9ef88a"
+        }
+      ],
+      "id": "read-participant-unchecked"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/read-by-other-participant/record.json",
+          "sha256": "82bb0c4e3710f8fa3c2c77a2061bd45d4427e55ef6feb3db3ee331b2b7e37ce3"
+        }
+      ],
+      "id": "read-by-other-participant"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/contract-id-missing/record.json",
+          "sha256": "735bc0a8fdc590113e69d7c9dc4b8da29abd1bec3b24af66bdaefc225d01d76f"
+        }
+      ],
+      "id": "contract-id-missing"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/contract-id-unknown/record.json",
+          "sha256": "03e5f4b3c6c5ff9742be9dadd27eaf19fc6e014c0c0f6553b6e1cb3a08556eed"
+        }
+      ],
+      "id": "contract-id-unknown"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/record-member-unexpected/record.json",
+          "sha256": "e9ccef32166cf1b086d5c507ceb656c6eed1e39f1ebed8b666b3a14c9d4686ac"
+        }
+      ],
+      "id": "record-member-unexpected"
+    }
+  ],
+  "native": {
+    "cases": "native-json",
+    "format": "corpus-result-json-v1",
+    "process-status": {
+      "exit-code": 0
+    },
+    "summary": null
+  },
+  "non-author-runs": [],
+  "observations": [
+    {
+      "carry": "referenced",
+      "id": "native-json",
+      "reference": {
+        "path": "release/intake/native/vectors-claim-evidence.json",
+        "serialization": "bytes",
+        "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+      }
+    },
+    {
+      "carry": "referenced",
+      "id": "native-text",
+      "reference": {
+        "path": "release/intake/native/vectors-claim-evidence.txt",
+        "serialization": "bytes",
+        "sha256": "df341fd320978f753e91660fc332c96b801e40cd0d7d778d055077332ef4c29e"
+      }
+    },
+    {
+      "carried": "",
+      "carry": "carried",
+      "id": "stderr"
+    }
+  ],
+  "pin-serialization": "bytes",
+  "refusal-verdicts": [
+    "contradicted",
+    "failed",
+    "must-reject",
+    "reject",
+    "rejected"
+  ],
+  "refusals": [
+    {
+      "check": "exchange-replies-crossed",
+      "inputs": [
+        "member:exchange-replies-crossed",
+        "check:exchange-replies-crossed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"established\",\"receipt\":\"established\",\"reply_attribution\":\"refused\",\"reply_signatures\":\"established\"},\"decision\":\"refused\",\"reason\":\"reply_attribution_mismatch\"}}"
+    },
+    {
+      "check": "exchange-replies-crossed-first-submit-removed",
+      "inputs": [
+        "member:exchange-replies-crossed-first-submit-removed",
+        "check:exchange-replies-crossed-first-submit-removed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"incomplete\",\"receipt\":\"established\",\"reply_attribution\":\"refused\",\"reply_signatures\":\"established\"},\"decision\":\"refused\",\"reason\":\"reply_attribution_mismatch\"}}"
+    },
+    {
+      "check": "exchange-repeated-submit-replies-crossed",
+      "inputs": [
+        "member:exchange-repeated-submit-replies-crossed",
+        "check:exchange-repeated-submit-replies-crossed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"established\",\"receipt\":\"established\",\"reply_attribution\":\"refused\",\"reply_signatures\":\"established\"},\"decision\":\"refused\",\"reason\":\"reply_attribution_mismatch\"}}"
+    },
+    {
+      "check": "exchange-reply-altered",
+      "inputs": [
+        "member:exchange-reply-altered",
+        "check:exchange-reply-altered"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"established\",\"receipt\":\"established\",\"reply_attribution\":\"incomplete\",\"reply_signatures\":\"refused\"},\"decision\":\"refused\",\"reason\":\"reply_signatures_invalid\"}}"
+    },
+    {
+      "check": "exchange-commit-names-other-receipt",
+      "inputs": [
+        "member:exchange-commit-names-other-receipt",
+        "check:exchange-commit-names-other-receipt"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"refused\",\"receipt\":\"established\",\"reply_attribution\":\"established\",\"reply_signatures\":\"established\"},\"decision\":\"refused\",\"reason\":\"original_attribution_mismatch\"}}"
+    },
+    {
+      "check": "read-handoff-signed-by-sender",
+      "inputs": [
+        "member:read-handoff-signed-by-sender",
+        "check:read-handoff-signed-by-sender"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"decision\":\"established\",\"handoff_history\":\"refused\",\"read\":\"established\"},\"decision\":\"refused\",\"reason\":\"handoff_history_invalid\"}}"
+    },
+    {
+      "check": "read-handoff-for-other-request",
+      "inputs": [
+        "member:read-handoff-for-other-request",
+        "check:read-handoff-for-other-request"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"decision\":\"established\",\"handoff_history\":\"refused\",\"read\":\"established\"},\"decision\":\"refused\",\"reason\":\"handoff_history_mismatch\"}}"
+    },
+    {
+      "check": "read-participant-unchecked",
+      "inputs": [
+        "member:read-participant-unchecked",
+        "check:read-participant-unchecked"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"decision\":\"refused\",\"handoff_history\":\"established\",\"read\":\"established\"},\"decision\":\"refused\",\"reason\":\"decision_mismatch\"}}"
+    },
+    {
+      "check": "read-by-other-participant",
+      "inputs": [
+        "member:read-by-other-participant",
+        "check:read-by-other-participant"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"decision\":\"established\",\"handoff_history\":\"established\",\"read\":\"refused\"},\"decision\":\"refused\",\"reason\":\"read_mismatch\"}}"
+    },
+    {
+      "check": "contract-id-missing",
+      "inputs": [
+        "member:contract-id-missing",
+        "check:contract-id-missing"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{},\"decision\":\"refused\",\"reason\":\"contract_id_missing\"}}"
+    },
+    {
+      "check": "contract-id-unknown",
+      "inputs": [
+        "member:contract-id-unknown",
+        "check:contract-id-unknown"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{},\"decision\":\"refused\",\"reason\":\"contract_id_unknown\"}}"
+    },
+    {
+      "check": "record-member-unexpected",
+      "inputs": [
+        "member:record-member-unexpected",
+        "check:record-member-unexpected"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{},\"decision\":\"refused\",\"reason\":\"record_malformed\"}}"
+    }
+  ],
+  "relaxed-controls": [],
+  "replay-stability": {
+    "cause": null,
+    "ordering": "emission-order",
+    "runs": [
+      {
+        "process": "run-1",
+        "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+      },
+      {
+        "process": "run-2",
+        "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+      }
+    ],
+    "seed": "PYTHONHASHSEED=0",
+    "state": "stable"
+  },
+  "scope": {
+    "does-not-claim": [
+      "whole-attack-surface",
+      "implementation-ranking",
+      "threats-outside-corpus",
+      "action-occurred-or-authority"
+    ],
+    "establishes": [
+      "corpora/vectors-claim-evidence/check_vectors.py, at the source listing named here, judges each of the 22 pinned members of claim-evidence/v1 as its manifest declares"
+    ],
+    "leaves-open": [
+      "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
+      "whether release/CORPUS-DIGESTS.txt is a list a release signed: the signature beside it does not verify over these bytes, so the anchor is a located line, not a verified one",
+      "whether a re-run by someone other than an author on these exact bytes agrees; none is on the record for them"
+    ]
+  },
+  "selector": {
+    "expression": "*",
+    "language": "id-glob",
+    "matched": 22,
+    "require": "at-least-one",
+    "selected": [
+      "exchange-as-issued",
+      "exchange-replies-crossed",
+      "exchange-replies-crossed-first-submit-removed",
+      "exchange-submissions-digest-only",
+      "exchange-repeated-submit",
+      "exchange-repeated-submit-replies-crossed",
+      "exchange-receipt-and-lookup-only",
+      "exchange-reply-altered",
+      "exchange-replies-lost",
+      "exchange-receipt-removed",
+      "exchange-commit-names-other-receipt",
+      "read-complete",
+      "read-handoff-removed",
+      "read-record-removed",
+      "read-decision-removed",
+      "read-handoff-signed-by-sender",
+      "read-handoff-for-other-request",
+      "read-participant-unchecked",
+      "read-by-other-participant",
+      "contract-id-missing",
+      "contract-id-unknown",
+      "record-member-unexpected"
+    ]
+  },
+  "specification-readers": [],
+  "state": "pass",
+  "suite": "claim-evidence/v1"
+}
