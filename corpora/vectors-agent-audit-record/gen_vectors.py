@@ -1883,13 +1883,14 @@ def define_freshness() -> None:
 
 
 # ---------------------------------------------------------------------------
-# The time a decision was taken (revision 05, rows FR21 to FR27).
+# The time a decision was taken (revision 05, rows FR21 to FR27, FR29 and FR30).
 #
 # decision.evaluatedAt is optional: the time the decision point evaluated its
 # inputs and took the decision. Where the record carries it, every entry's age
 # and the skew of every lastResult are measured to it; otherwise to
-# decision.reportedAt. An evaluatedAt later than reportedAt by more than the
-# skew tolerance is malformed. Each member below is wrong for exactly one reader:
+# decision.reportedAt. Both are the decision point's own times, so no skew
+# tolerance applies between them, and an evaluatedAt later than reportedAt is
+# malformed. Each member below is wrong for exactly one reader:
 #
 # * FR21 to FR23: a reader that measures to reportedAt and ignores evaluatedAt.
 #   FR21 decided 1800 seconds before it reported, with standing-source 2042
@@ -1897,11 +1898,15 @@ def define_freshness() -> None:
 #   not-evaluated naming it, which the set derived at reportedAt would match.
 # * FR23 and FR24: the boundary at evaluatedAt, one second inside maxAge (fresh)
 #   and exactly at it (stale).
-# * FR25 and FR26: evaluatedAt 301 seconds after reportedAt (malformed) and 300
-#   seconds after (valid). Both are built on FR1, whose entries are fresh at
-#   either time, so only the evaluatedAt sentence refuses FR25. Built on FR21, as
-#   the draft's row first named, standing-source would also be stale at the later
-#   time and FR25 would be malformed under a reader that has no evaluatedAt rule.
+# * FR25, FR26, FR29 and FR30: evaluatedAt 301, 300 and 1 seconds after
+#   reportedAt (malformed: FR25, FR26, FR30) and equal to it (valid: FR29). A
+#   reader applying the skew tolerance here accepts FR26 and FR30, one applying a
+#   smaller tolerance of one second or more accepts FR30, and one requiring
+#   evaluatedAt to be earlier refuses FR29. All four are built on FR1, whose
+#   entries are fresh at either time, so only the evaluatedAt sentence refuses
+#   the three. Built on FR21, as the draft's row first named, standing-source
+#   would also be stale at the later time and FR25 would be malformed under a
+#   reader that has no evaluatedAt rule.
 # * FR27, a sentence no Appendix B row isolates: policy-source produced 301
 #   seconds after evaluatedAt and before reportedAt, so only a reader measuring
 #   the skew to the reference time refuses it.
@@ -1938,10 +1943,10 @@ def build_fr21() -> Built:
     return accept("FR21", pred)
 
 
-def build_fr26() -> Built:
+def build_fr29() -> Built:
     pred = from_pred("FR1")
-    pred["decision"]["evaluatedAt"] = "2026-09-19T11:09:02Z"
-    return accept("FR26", pred)
+    pred["decision"]["evaluatedAt"] = pred["decision"]["reportedAt"]
+    return accept("FR29", pred)
 
 
 def _fr22(pred: dict[str, Any]) -> None:
@@ -1984,11 +1989,11 @@ def define_evaluated_at() -> None:
             _standing_at("FR21", "FR23", "2026-09-19T09:34:03Z"),
         ),
         (
-            "FR26",
-            "fr26-evaluated-at-at-skew-tolerance-after-report",
-            "FR1 with decision.evaluatedAt 300 seconds after decision.reportedAt, exactly the "
-            "skew tolerance",
-            build_fr26,
+            "FR29",
+            "fr29-evaluated-at-equal-to-reported-at",
+            "FR1 with decision.evaluatedAt equal to decision.reportedAt: a decision reported in "
+            "the second it was taken",
+            build_fr29,
         ),
     ]
     for draft_id, slug, row, build in accepts:
@@ -2022,6 +2027,24 @@ def define_evaluated_at() -> None:
             "decision.evaluatedAt 301 seconds after decision.reportedAt, more than the skew "
             "tolerance, every entry fresh at either time",
             mutate("FR1", _evaluated_at("2026-09-19T11:09:03Z")),
+            "evaluation-result-after-decision",
+        ),
+        (
+            "FR26",
+            "fr26-evaluated-at-at-skew-tolerance-after-report",
+            "FR1",
+            "decision.evaluatedAt 300 seconds after decision.reportedAt, exactly the skew "
+            "tolerance: both are the decision point's times, so no tolerance applies between them",
+            mutate("FR1", _evaluated_at("2026-09-19T11:09:02Z")),
+            "evaluation-result-after-decision",
+        ),
+        (
+            "FR30",
+            "fr30-evaluated-at-one-second-after-report",
+            "FR1",
+            "decision.evaluatedAt one second after decision.reportedAt, every entry fresh at "
+            "either time",
+            mutate("FR1", _evaluated_at("2026-09-19T11:04:03Z")),
             "evaluation-result-after-decision",
         ),
     ]
@@ -5995,7 +6018,7 @@ ORDER = (
     "R1 R2 R3 R4 R5 R6 R7 R8 R9 "
     "FR13b FR16 FR17a FR17b FR17c FR18 FR19 FR20 FR20a FR20b EV14 "
     "TI6 V4 V5 FR14 FR15 "
-    "FR21 FR22 FR23 FR24 FR25 FR26 FR27 FR28 "
+    "FR21 FR22 FR23 FR24 FR25 FR26 FR27 FR28 FR29 FR30 "
     "CS1 CS2 CS3 CS4 CS5 CS6 CS7 CS8 CS9 CS10 CS11 CS12 CS13 CS14 CS15 CS16 CS17 "
     "CS18 CS19 CS20 CS21 CS22 CS23 CS24 CS25 "
     "CS26 CS27 CS28 CS29 CS30 CS31 CS32 CS33 CS34 CS35 CS36 CS37 CS38 CS39 CS40 "
@@ -6107,7 +6130,7 @@ PROPOSED: dict[str, str] = {
     },
     **{
         d: f"{PROPOSALS}/audit-record-04-evaluated-at.md"
-        for d in ("FR21", "FR22", "FR23", "FR24", "FR25", "FR26", "FR27", "FR28", "PS1c")
+        for d in (*(f"FR{n}" for n in range(21, 31)), "PS1c")
     },
 }
 

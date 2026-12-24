@@ -32,7 +32,7 @@ to `X14` and `X16` are -03 members that -04 prints). A proposed member carries
 `proposed`, naming the next revision its rule is proposed for and the proposed
 text under [`docs/proposals/`](../../docs/proposals/), and no `draftRevision`,
 because no published revision states the rule it tests. `textCounts` gives the
-split: 243 published and 31 proposed at this commit. The reference readers (Python
+split: 243 published and 33 proposed at this commit. The reference readers (Python
 and Go) judge a published member under the latest published text and a proposed
 member under the proposed text, and the generator refuses a published member
 whose declared verdict is not the one the latest published text prints: its
