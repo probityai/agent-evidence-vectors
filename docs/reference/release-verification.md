@@ -45,10 +45,8 @@ A release is tagged minutes after stamping, so the OpenTimestamps proof inside a
 
 To check a finished proof, stay on the release tag and take the file from `main`:
 
-```bash
-git show origin/main:release/timestamps/v0.41.0/CORPUS-DIGESTS.txt.sig.ots > finished.ots
-ots --no-bitcoin verify -d "$(base64 -d release/CORPUS-DIGESTS.txt.sig | sha256sum | cut -d' ' -f1)" finished.ots
-```
+    git show origin/main:release/timestamps/v0.41.0/CORPUS-DIGESTS.txt.sig.ots > finished.ots
+    ots --no-bitcoin verify -d "$(base64 -d release/CORPUS-DIGESTS.txt.sig | sha256sum | cut -d' ' -f1)" finished.ots
 
 That confirms offline that the proof covers this signature, then prints a Bitcoin block height and the Merkle root that block must have. `ots` still exits with status 1 there, because it checked no block. The date holds once the block's header shows that root. Compare it with a source you trust, or leave out `--no-bitcoin` and let a Bitcoin node check it.
 
