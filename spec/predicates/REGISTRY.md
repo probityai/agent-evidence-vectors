@@ -324,6 +324,52 @@ and a token acted on despite an unknown critical header parameter (RFC 7515 sect
   its RFC 8785 bytes under a writer key and role taken from a trust bundle the verifier holds.
 - Example: `corpora/vectors-actor-marker-survival/cases/accept-protocol-change/record.json`.
 
+### `predicate/v1/destination-narrowed-exchange`
+
+- Document: `corpora/vectors-destination-narrowed-exchange/README.md`
+- Corpus: `corpora/vectors-destination-narrowed-exchange/`, suite `destination-narrowed-exchange/v1`
+- Rails: `packaging/agent_evidence_vectors/destexchange.py`
+
+The predicate carries one delegated token and its exchange for one token per destination
+(RFC 8693 section 2.1, `audience` and `resource`). A narrowed destination is not narrowed
+rights: a verifier refuses an exchange unless the holder proved the key the token is bound to
+(RFC 9449 `cnf.jkt`, RFC 7638), a named intermediary checked the destination against the
+reviewed list the verifier pins, the token was live and unrevoked at the exchange, the actor
+chain survived with the exchanger appended (RFC 8693 section 4.1), the exchanged token carries
+only rights the delegation names for that destination, and no token travelled in a request
+parameter (RFC 6750 section 2.3).
+
+- Envelope: a bare JSON record (`contractId`, `statements`), each statement Ed25519-signed over
+  its RFC 8785 bytes under a writer key and role taken from a trust bundle the verifier holds.
+- Example: `corpora/vectors-destination-narrowed-exchange/cases/accept-single-destination/record.json`.
+
+### `predicate/v1/holder-bound-credential`
+
+- Document: `corpora/vectors-holder-bound-credential/README.md`
+- Corpus: `corpora/vectors-holder-bound-credential/`, suite `holder-bound-credential/v1`
+- Rails: `corpusreaders/holderbound.go`, `packaging/agent_evidence_vectors/holderbound.py`
+
+The predicate carries one credential and the presentations made with it. A holder-bound
+credential names a key (`cnf.jkt`, RFC 7800 and RFC 9449 section 6.1), and each use carries a
+fresh DPoP proof (RFC 9449 section 4.2) signed by that key. A verifier refuses a credential
+that confirms no key, a proof signed by another key, and a proof that is stale, replayed,
+aimed at another request or unsigned.
+
+- Envelope: a bare JSON record (`contractId`, `credential`, `presentations`), each proof a DPoP
+  proof JWT in flattened JWS JSON form (RFC 7515 section 7.2.2).
+- Example: `corpora/vectors-holder-bound-credential/cases/accept-proof-at-the-age-limit/record.json`.
+
+### `predicate/v1/identity-assurance-levels`
+
+- Document: `spec/predicates/identity-assurance-levels.md`
+- Corpus: `corpora/vectors-identity-assurance/`, suite `identity-assurance-levels/v1`
+- Rails: `corpusreaders/identityassurance.go`, `packaging/agent_evidence_vectors/assurancelevels.py`
+
+The predicate carries one record set: a subject and the findings other suites reached about it,
+each finding pointing at its evidence in a sibling corpus by digest. A verifier prints the
+highest of seven levels, 0 to 6, that the set proves and the first deciding test above it that
+fails.
+
 ### `predicate/v1/refusal-reason-priority`
 
 - Document: `corpora/vectors-refusal-reason-priority/README.md`
