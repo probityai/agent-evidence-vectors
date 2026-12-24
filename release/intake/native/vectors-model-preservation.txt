@@ -1,0 +1,8 @@
+suite: model-preservation/v1
+members: 37
+  failed: 1
+  mismatch: 7
+  not_established: 7
+  rejected: 12
+  verified: 10
+verdict: every member behaves as MANIFEST.json declares
