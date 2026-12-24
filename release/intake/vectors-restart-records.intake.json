@@ -68,7 +68,7 @@
       },
       "path": "corpora/vectors-restart-records/README.md",
       "serialization": "bytes",
-      "sha256": "b91c3e80a473a20923504d00d511114e22cd3bb5c593159b464633bfcc949f39"
+      "sha256": "4a8a19a4c5640d25ae655e71cdc5673368593b20895141d123e0964de19a5208"
     },
     {
       "consumed": "no-observed-effect",
@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-restart-records/check_vectors.py",
       "serialization": "bytes",
-      "sha256": "f98a45408be1e86667b67836053195089adb5f56089ab3057e44f4e13ec0efce"
+      "sha256": "46e88922df7545675b3d42db1c866686e9e3a896d034a0fdc2f225a2d7c4263f"
     },
     {
       "consumed": "no-observed-effect",
@@ -114,7 +114,7 @@
       },
       "path": "corpora/vectors-restart-records/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "5ba5762adb9ddcc04a1ed9b1936f5e12c0ff0cd188f60ac0fa7451cd4b887e69"
+      "sha256": "80b18a3de96a61a283c82bdfe8f54e7a8327756c70b6b56e2aaaf44f66f3d26f"
     },
     {
       "consumed": "no-observed-effect",
@@ -263,6 +263,7 @@
         "corpusreaders/cborreceiptchain.go",
         "corpusreaders/changeadmission.go",
         "corpusreaders/chunkedexport.go",
+        "corpusreaders/claimevidence.go",
         "corpusreaders/common.go",
         "corpusreaders/completionconfirmation.go",
         "corpusreaders/connectorscope.go",
@@ -367,7 +368,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "13dc5a9a97d47d24890237f0dc2104b16ecbba4e15d5dd05769372ed683a6b75"
+      "sha256": "ea052c15a537152ddcc586d279f742d10740d80e204d02a9208ae1fe0b18f93c"
     },
     "runtime": {
       "name": "go",
@@ -431,6 +432,7 @@
       "corpusreaders/cborreceiptchain.go",
       "corpusreaders/changeadmission.go",
       "corpusreaders/chunkedexport.go",
+      "corpusreaders/claimevidence.go",
       "corpusreaders/common.go",
       "corpusreaders/completionconfirmation.go",
       "corpusreaders/connectorscope.go",
@@ -995,7 +997,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "71003f27f812a117387a105bb66e0425537479ad4f5f9694381d990fd8df4306"
+    "sha256": "c87db8906e536550446f011f4d1f34d04bb3454a015a2e3af3140c49019e9890"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
