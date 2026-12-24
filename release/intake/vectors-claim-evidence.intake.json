@@ -1,11 +1,11 @@
 {
   "aggregate": {
     "counts": {
-      "accept": 3,
-      "indeterminate": 7,
-      "reject": 12
+      "incomplete": 7,
+      "refused": 12,
+      "verified": 3
     },
-    "line": "answered 22 of 22 cases",
+    "line": "verdict: every member behaves as MANIFEST.json declares",
     "total": 22
   },
   "anchor": {
@@ -30,7 +30,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+          "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -39,41 +39,44 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+          "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
         },
         "swapped-in": "3de5b7daf63df0940dfc62a894e9c796b4cbac37a0e54beeffe1612ee0085be8",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-claim-evidence/README.md",
       "serialization": "bytes",
-      "sha256": "41a272897875b3a21f8f55ca05c49c7611eacc60f477ff265955416dfc4ceb24"
+      "sha256": "fa5f4e11ca888ea548569773f26fffe386c65f331521f8fde91327d680105d11"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+          "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          "exit-code": 0,
+          "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
         },
         "swapped-in": "2732e4dbeeec2429fb26b4d40872bd8b6d7a96dc743aff5e9aea7b30a495a27c",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-claim-evidence/check_vectors.py",
       "serialization": "bytes",
-      "sha256": "a1ea6f41c0f802dbafc7a5e4b7750e62aa0d188611cbbaf8f95277b98535f89e"
+      "sha256": "c68268663e2587d54009af0585bae2128dcf30abb9ff403ba40eb5c929b97bbe"
     },
     {
       "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+          "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -82,21 +85,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+          "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
         },
         "swapped-in": "e71b1a19bef3e411b1c1cb15532a76aec6a23616f8813b5c33d836f1939209bf",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-claim-evidence/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "47fa98d7c2b289bd4b5140b5e831be94419754bb6345928b87159104c7cd96c4"
+      "sha256": "bb9306979fab9493b02849679377907576808cdc1faedc0e1585e6eceb9e1e03"
     },
     {
       "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+          "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -105,21 +108,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+          "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
         },
         "swapped-in": "83716b4321a64955116d609eafa9a753ff654fe5531a91ca3c47afc88fbdce85",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-claim-evidence/tests/edits.json",
       "serialization": "bytes",
-      "sha256": "411a842b89ab986ffb8d13dfc4878b91a5b246ce71cdac66ea73a876f177c80e"
+      "sha256": "7dfe84d661b12c2ba5091d91982282da0cadda02973bfa523065d529d9fc9f31"
     },
     {
       "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+          "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -128,14 +131,14 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+          "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
         },
         "swapped-in": "30fdc90528586dbf9aa2cffd4f5121818705e7977889741c765ee48cda52c583",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-claim-evidence/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "e5fe5e565e522f6236a94cf5dc655e58211b464befff33571e95e49a48d5c2e9"
+      "sha256": "a66926838e5b3e2bb1eedb22eb104b42fe8326bae6dc888ca9c13865b618be1e"
     }
   ],
   "boundary": {
@@ -158,40 +161,360 @@
   },
   "checker": {
     "commands": [
-      "uv sync --locked --extra generators",
-      "PYTHONHASHSEED=0 python corpora/vectors-claim-evidence/check_vectors.py --json",
-      "PYTHONHASHSEED=0 python corpora/vectors-claim-evidence/check_vectors.py --json",
-      "PYTHONHASHSEED=0 python corpora/vectors-claim-evidence/check_vectors.py"
+      "go build -o aee-verify ./cmd/aee-verify",
+      "aee-verify -json corpora/vectors-claim-evidence",
+      "aee-verify -json corpora/vectors-claim-evidence",
+      "aee-verify corpora/vectors-claim-evidence"
     ],
     "dependencies": [
       {
-        "path": "pyproject.toml",
+        "path": "go.mod",
         "serialization": "bytes",
-        "sha256": "7cd3122e7bd6c519d2682ff211f53db6242e0b6886d3929d29fe9db95eed7e91"
+        "sha256": "bdaced9786d1897a3423a12ea42b0a348eb81d75be40c67321e9f6cf8c701365"
       },
       {
-        "path": "uv.lock",
+        "path": "go.work",
         "serialization": "bytes",
-        "sha256": "f7f185f83994dccb952005f70131c6ab6cc212397e5fba424d071ba42d99c1c9"
+        "sha256": "bba3245567badf24ef1d4e89bfbd02355dbe5786ab709b4299e2c006db2b9093"
       }
     ],
     "helpers": [],
-    "name": "corpora/vectors-claim-evidence/check_vectors.py",
+    "name": "aee-verify",
     "relationship": "same-implementation",
     "revision": {
       "kind": "source-listing",
       "paths": [
-        "corpora/vectors-claim-evidence/check_vectors.py"
+        "aee/admission.go",
+        "aee/carried_base64.go",
+        "aee/codes.go",
+        "aee/commitments.go",
+        "aee/jcs.go",
+        "aee/merkle.go",
+        "aee/pae.go",
+        "aee/recompute.go",
+        "aee/revocationlist.go",
+        "aee/runbinding.go",
+        "aee/statement.go",
+        "aee/tier.go",
+        "aee/types.go",
+        "aee/validity.go",
+        "aee/verify.go",
+        "cmd/aee-verify/corpus.go",
+        "cmd/aee-verify/main.go",
+        "corpusreaders/a2ajcs.go",
+        "corpusreaders/aci.go",
+        "corpusreaders/acscore.go",
+        "corpusreaders/actormarker.go",
+        "corpusreaders/admission.go",
+        "corpusreaders/aeecorpus.go",
+        "corpusreaders/agentaction.go",
+        "corpusreaders/agentaction_chain.go",
+        "corpusreaders/agentdecision.go",
+        "corpusreaders/agenticprocess.go",
+        "corpusreaders/agentidentity.go",
+        "corpusreaders/agentregistrationclassification.go",
+        "corpusreaders/agentrequestproof.go",
+        "corpusreaders/aggregateaccounting.go",
+        "corpusreaders/aigeneration.go",
+        "corpusreaders/anchoredchain.go",
+        "corpusreaders/anchorstream.go",
+        "corpusreaders/approvalbinding.go",
+        "corpusreaders/artifactbinding.go",
+        "corpusreaders/assertiongrade.go",
+        "corpusreaders/auditrecord.go",
+        "corpusreaders/auditrecord_consumption.go",
+        "corpusreaders/auditrecord_datasubject.go",
+        "corpusreaders/auditrecord_dating.go",
+        "corpusreaders/auditrecord_principal.go",
+        "corpusreaders/auditrecord_sequence.go",
+        "corpusreaders/authoritydispatch.go",
+        "corpusreaders/authorityepoch.go",
+        "corpusreaders/aveidresolution.go",
+        "corpusreaders/badgevc.go",
+        "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
+        "corpusreaders/canonical_base64.go",
+        "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardmandate.go",
+        "corpusreaders/cardreceipt.go",
+        "corpusreaders/catalogtrust.go",
+        "corpusreaders/cborreceiptchain.go",
+        "corpusreaders/changeadmission.go",
+        "corpusreaders/chunkedexport.go",
+        "corpusreaders/claimevidence.go",
+        "corpusreaders/common.go",
+        "corpusreaders/completionconfirmation.go",
+        "corpusreaders/connectorscope.go",
+        "corpusreaders/containmentjournal.go",
+        "corpusreaders/contextdiscovery.go",
+        "corpusreaders/controldecision.go",
+        "corpusreaders/convertedargs.go",
+        "corpusreaders/credreach.go",
+        "corpusreaders/decisionclient.go",
+        "corpusreaders/decisionrecord.go",
+        "corpusreaders/decisionrecord_binding.go",
+        "corpusreaders/decisionrecord_json.go",
+        "corpusreaders/decisionrecord_read.go",
+        "corpusreaders/definitiondigest.go",
+        "corpusreaders/delegationchain.go",
+        "corpusreaders/delegationlifecycle.go",
+        "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
+        "corpusreaders/dispatchfence.go",
+        "corpusreaders/dnsaid.go",
+        "corpusreaders/doneargv.go",
+        "corpusreaders/donechecks.go",
+        "corpusreaders/donerecords.go",
+        "corpusreaders/donerun.go",
+        "corpusreaders/ed25519_decoding.go",
+        "corpusreaders/emptyinterval.go",
+        "corpusreaders/evidencecell.go",
+        "corpusreaders/evidencestate.go",
+        "corpusreaders/evmsig.go",
+        "corpusreaders/executionbilling.go",
+        "corpusreaders/gatewayrevocationreplay.go",
+        "corpusreaders/gradefloor.go",
+        "corpusreaders/htxcases.go",
+        "corpusreaders/identitybinding.go",
+        "corpusreaders/ietfagentrecord.go",
+        "corpusreaders/keydirectory.go",
+        "corpusreaders/keyrevocation.go",
+        "corpusreaders/lifecyclebinding.go",
+        "corpusreaders/mcpauthz.go",
+        "corpusreaders/mcpowasp.go",
+        "corpusreaders/mcprecord.go",
+        "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/monitorcoverage.go",
+        "corpusreaders/oasfrecord.go",
+        "corpusreaders/observedeffect.go",
+        "corpusreaders/ocsfdecision.go",
+        "corpusreaders/ocsfjson.go",
+        "corpusreaders/ocsfrecord.go",
+        "corpusreaders/ocsfstream.go",
+        "corpusreaders/openweight.go",
+        "corpusreaders/paymentmandate.go",
+        "corpusreaders/physicalcompletion.go",
+        "corpusreaders/principalaction.go",
+        "corpusreaders/principalbinding.go",
+        "corpusreaders/printwitness.go",
+        "corpusreaders/propagationstep.go",
+        "corpusreaders/pyjson.go",
+        "corpusreaders/receiptchainend.go",
+        "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
+        "corpusreaders/recorded.go",
+        "corpusreaders/refundconnected.go",
+        "corpusreaders/refundconnected_aps.go",
+        "corpusreaders/refundconnected_run.go",
+        "corpusreaders/refundconnected_steps.go",
+        "corpusreaders/refundconnected_trust.go",
+        "corpusreaders/refundconnected_value.go",
+        "corpusreaders/refusalreason.go",
+        "corpusreaders/registry.go",
+        "corpusreaders/responsibilityescalation.go",
+        "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationfence.go",
+        "corpusreaders/revocationlist.go",
+        "corpusreaders/routeshard.go",
+        "corpusreaders/rsadigestinfo.go",
+        "corpusreaders/rulecorpus.go",
+        "corpusreaders/runmetrics.go",
+        "corpusreaders/scittcose.go",
+        "corpusreaders/selfreported.go",
+        "corpusreaders/signaturecoverage.go",
+        "corpusreaders/sourcecoverage.go",
+        "corpusreaders/statusreceipt.go",
+        "corpusreaders/strictjson.go",
+        "corpusreaders/strictrecord.go",
+        "corpusreaders/telemetryevidence.go",
+        "corpusreaders/traceanchor.go",
+        "corpusreaders/uncertaineffect.go",
+        "corpusreaders/verdictlines.go",
+        "corpusreaders/w3cintake.go",
+        "corpusreaders/w3cjcs.go",
+        "corpusreaders/w3creport.go",
+        "corpusreaders/x402binding.go",
+        "corpusreaders/x402identityusecases.go",
+        "corpusreaders/x402join.go",
+        "internal/identifiers/identifiers.go",
+        "internal/treecopy/open_other.go",
+        "internal/treecopy/open_unix.go",
+        "internal/treecopy/regular.go",
+        "internal/treecopy/treecopy.go",
+        "observedeffect/ijson.go",
+        "observedeffect/rules.go",
+        "observedeffect/verify.go",
+        "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "8621c76ec6955a6f2736f4f9bba97d4dcb975a76625b92f04997b8640ae3c6ac"
+      "sha256": "bacc93f41bdc8858b1bc3228659967d63b18a2723e629a4583377155f49013c2"
     },
     "runtime": {
-      "name": "cpython",
-      "version": "3.13"
+      "name": "go",
+      "version": "1.26"
     },
     "shared-verification-code": [
-      "corpora/vectors-claim-evidence/check_vectors.py"
+      "aee/admission.go",
+      "aee/carried_base64.go",
+      "aee/codes.go",
+      "aee/commitments.go",
+      "aee/jcs.go",
+      "aee/merkle.go",
+      "aee/pae.go",
+      "aee/recompute.go",
+      "aee/revocationlist.go",
+      "aee/runbinding.go",
+      "aee/statement.go",
+      "aee/tier.go",
+      "aee/types.go",
+      "aee/validity.go",
+      "aee/verify.go",
+      "cmd/aee-verify/corpus.go",
+      "cmd/aee-verify/main.go",
+      "corpusreaders/a2ajcs.go",
+      "corpusreaders/aci.go",
+      "corpusreaders/acscore.go",
+      "corpusreaders/actormarker.go",
+      "corpusreaders/admission.go",
+      "corpusreaders/aeecorpus.go",
+      "corpusreaders/agentaction.go",
+      "corpusreaders/agentaction_chain.go",
+      "corpusreaders/agentdecision.go",
+      "corpusreaders/agenticprocess.go",
+      "corpusreaders/agentidentity.go",
+      "corpusreaders/agentregistrationclassification.go",
+      "corpusreaders/agentrequestproof.go",
+      "corpusreaders/aggregateaccounting.go",
+      "corpusreaders/aigeneration.go",
+      "corpusreaders/anchoredchain.go",
+      "corpusreaders/anchorstream.go",
+      "corpusreaders/approvalbinding.go",
+      "corpusreaders/artifactbinding.go",
+      "corpusreaders/assertiongrade.go",
+      "corpusreaders/auditrecord.go",
+      "corpusreaders/auditrecord_consumption.go",
+      "corpusreaders/auditrecord_datasubject.go",
+      "corpusreaders/auditrecord_dating.go",
+      "corpusreaders/auditrecord_principal.go",
+      "corpusreaders/auditrecord_sequence.go",
+      "corpusreaders/authoritydispatch.go",
+      "corpusreaders/authorityepoch.go",
+      "corpusreaders/aveidresolution.go",
+      "corpusreaders/badgevc.go",
+      "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
+      "corpusreaders/canonical_base64.go",
+      "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardmandate.go",
+      "corpusreaders/cardreceipt.go",
+      "corpusreaders/catalogtrust.go",
+      "corpusreaders/cborreceiptchain.go",
+      "corpusreaders/changeadmission.go",
+      "corpusreaders/chunkedexport.go",
+      "corpusreaders/claimevidence.go",
+      "corpusreaders/common.go",
+      "corpusreaders/completionconfirmation.go",
+      "corpusreaders/connectorscope.go",
+      "corpusreaders/containmentjournal.go",
+      "corpusreaders/contextdiscovery.go",
+      "corpusreaders/controldecision.go",
+      "corpusreaders/convertedargs.go",
+      "corpusreaders/credreach.go",
+      "corpusreaders/decisionclient.go",
+      "corpusreaders/decisionrecord.go",
+      "corpusreaders/decisionrecord_binding.go",
+      "corpusreaders/decisionrecord_json.go",
+      "corpusreaders/decisionrecord_read.go",
+      "corpusreaders/definitiondigest.go",
+      "corpusreaders/delegationchain.go",
+      "corpusreaders/delegationlifecycle.go",
+      "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
+      "corpusreaders/dispatchfence.go",
+      "corpusreaders/dnsaid.go",
+      "corpusreaders/doneargv.go",
+      "corpusreaders/donechecks.go",
+      "corpusreaders/donerecords.go",
+      "corpusreaders/donerun.go",
+      "corpusreaders/ed25519_decoding.go",
+      "corpusreaders/emptyinterval.go",
+      "corpusreaders/evidencecell.go",
+      "corpusreaders/evidencestate.go",
+      "corpusreaders/evmsig.go",
+      "corpusreaders/executionbilling.go",
+      "corpusreaders/gatewayrevocationreplay.go",
+      "corpusreaders/gradefloor.go",
+      "corpusreaders/htxcases.go",
+      "corpusreaders/identitybinding.go",
+      "corpusreaders/ietfagentrecord.go",
+      "corpusreaders/keydirectory.go",
+      "corpusreaders/keyrevocation.go",
+      "corpusreaders/lifecyclebinding.go",
+      "corpusreaders/mcpauthz.go",
+      "corpusreaders/mcpowasp.go",
+      "corpusreaders/mcprecord.go",
+      "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/monitorcoverage.go",
+      "corpusreaders/oasfrecord.go",
+      "corpusreaders/observedeffect.go",
+      "corpusreaders/ocsfdecision.go",
+      "corpusreaders/ocsfjson.go",
+      "corpusreaders/ocsfrecord.go",
+      "corpusreaders/ocsfstream.go",
+      "corpusreaders/openweight.go",
+      "corpusreaders/paymentmandate.go",
+      "corpusreaders/physicalcompletion.go",
+      "corpusreaders/principalaction.go",
+      "corpusreaders/principalbinding.go",
+      "corpusreaders/printwitness.go",
+      "corpusreaders/propagationstep.go",
+      "corpusreaders/pyjson.go",
+      "corpusreaders/receiptchainend.go",
+      "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
+      "corpusreaders/recorded.go",
+      "corpusreaders/refundconnected.go",
+      "corpusreaders/refundconnected_aps.go",
+      "corpusreaders/refundconnected_run.go",
+      "corpusreaders/refundconnected_steps.go",
+      "corpusreaders/refundconnected_trust.go",
+      "corpusreaders/refundconnected_value.go",
+      "corpusreaders/refusalreason.go",
+      "corpusreaders/registry.go",
+      "corpusreaders/responsibilityescalation.go",
+      "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationfence.go",
+      "corpusreaders/revocationlist.go",
+      "corpusreaders/routeshard.go",
+      "corpusreaders/rsadigestinfo.go",
+      "corpusreaders/rulecorpus.go",
+      "corpusreaders/runmetrics.go",
+      "corpusreaders/scittcose.go",
+      "corpusreaders/selfreported.go",
+      "corpusreaders/signaturecoverage.go",
+      "corpusreaders/sourcecoverage.go",
+      "corpusreaders/statusreceipt.go",
+      "corpusreaders/strictjson.go",
+      "corpusreaders/strictrecord.go",
+      "corpusreaders/telemetryevidence.go",
+      "corpusreaders/traceanchor.go",
+      "corpusreaders/uncertaineffect.go",
+      "corpusreaders/verdictlines.go",
+      "corpusreaders/w3cintake.go",
+      "corpusreaders/w3cjcs.go",
+      "corpusreaders/w3creport.go",
+      "corpusreaders/x402binding.go",
+      "corpusreaders/x402identityusecases.go",
+      "corpusreaders/x402join.go",
+      "internal/identifiers/identifiers.go",
+      "internal/treecopy/open_other.go",
+      "internal/treecopy/open_unix.go",
+      "internal/treecopy/regular.go",
+      "internal/treecopy/treecopy.go",
+      "observedeffect/ijson.go",
+      "observedeffect/rules.go",
+      "observedeffect/verify.go",
+      "go.mod"
     ]
   },
   "checks": [
@@ -199,7 +522,7 @@
       "check": "exchange-as-issued",
       "native": {
         "reasons": [],
-        "verdict": "accept"
+        "verdict": "verified"
       },
       "state": "pass"
     },
@@ -207,7 +530,7 @@
       "check": "exchange-replies-crossed",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "refused"
       },
       "state": "pass"
     },
@@ -215,7 +538,7 @@
       "check": "exchange-replies-crossed-first-submit-removed",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "refused"
       },
       "state": "pass"
     },
@@ -223,7 +546,7 @@
       "check": "exchange-submissions-digest-only",
       "native": {
         "reasons": [],
-        "verdict": "indeterminate"
+        "verdict": "incomplete"
       },
       "state": "pass"
     },
@@ -231,7 +554,7 @@
       "check": "exchange-repeated-submit",
       "native": {
         "reasons": [],
-        "verdict": "accept"
+        "verdict": "verified"
       },
       "state": "pass"
     },
@@ -239,7 +562,7 @@
       "check": "exchange-repeated-submit-replies-crossed",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "refused"
       },
       "state": "pass"
     },
@@ -247,7 +570,7 @@
       "check": "exchange-receipt-and-lookup-only",
       "native": {
         "reasons": [],
-        "verdict": "indeterminate"
+        "verdict": "incomplete"
       },
       "state": "pass"
     },
@@ -255,7 +578,7 @@
       "check": "exchange-reply-altered",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "refused"
       },
       "state": "pass"
     },
@@ -263,7 +586,7 @@
       "check": "exchange-replies-lost",
       "native": {
         "reasons": [],
-        "verdict": "indeterminate"
+        "verdict": "incomplete"
       },
       "state": "pass"
     },
@@ -271,7 +594,7 @@
       "check": "exchange-receipt-removed",
       "native": {
         "reasons": [],
-        "verdict": "indeterminate"
+        "verdict": "incomplete"
       },
       "state": "pass"
     },
@@ -279,7 +602,7 @@
       "check": "exchange-commit-names-other-receipt",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "refused"
       },
       "state": "pass"
     },
@@ -287,7 +610,7 @@
       "check": "read-complete",
       "native": {
         "reasons": [],
-        "verdict": "accept"
+        "verdict": "verified"
       },
       "state": "pass"
     },
@@ -295,7 +618,7 @@
       "check": "read-handoff-removed",
       "native": {
         "reasons": [],
-        "verdict": "indeterminate"
+        "verdict": "incomplete"
       },
       "state": "pass"
     },
@@ -303,7 +626,7 @@
       "check": "read-record-removed",
       "native": {
         "reasons": [],
-        "verdict": "indeterminate"
+        "verdict": "incomplete"
       },
       "state": "pass"
     },
@@ -311,7 +634,7 @@
       "check": "read-decision-removed",
       "native": {
         "reasons": [],
-        "verdict": "indeterminate"
+        "verdict": "incomplete"
       },
       "state": "pass"
     },
@@ -319,7 +642,7 @@
       "check": "read-handoff-signed-by-sender",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "refused"
       },
       "state": "pass"
     },
@@ -327,7 +650,7 @@
       "check": "read-handoff-for-other-request",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "refused"
       },
       "state": "pass"
     },
@@ -335,7 +658,7 @@
       "check": "read-participant-unchecked",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "refused"
       },
       "state": "pass"
     },
@@ -343,7 +666,7 @@
       "check": "read-by-other-participant",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "refused"
       },
       "state": "pass"
     },
@@ -351,7 +674,7 @@
       "check": "contract-id-missing",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "refused"
       },
       "state": "pass"
     },
@@ -359,7 +682,7 @@
       "check": "contract-id-unknown",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "refused"
       },
       "state": "pass"
     },
@@ -367,14 +690,14 @@
       "check": "record-member-unexpected",
       "native": {
         "reasons": [],
-        "verdict": "reject"
+        "verdict": "refused"
       },
       "state": "pass"
     }
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "7ece6e1921590cf9121c31b053531fea312f8ce7a09fb7f869a209e2cf9a1733"
+    "sha256": "43197561c3273f28c1a33463265307926e171c3d1c07d1d9845c8d7af0885c08"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -408,7 +731,7 @@
       "record-member-unexpected"
     ],
     "path": "corpora/vectors-claim-evidence/MANIFEST.json",
-    "sha256": "47bcea38d8bff7d029b580364686d82ed0e803dc3debf3d2c83b88a05a31f009"
+    "sha256": "dd7ebb76a703b15d8e93e2503e9c0c19a544ed95a768532382aa33d4c72259cf"
   },
   "members": [
     {
@@ -616,7 +939,7 @@
     "process-status": {
       "exit-code": 0
     },
-    "summary": null
+    "summary": "native-text"
   },
   "non-author-runs": [],
   "observations": [
@@ -626,7 +949,7 @@
       "reference": {
         "path": "release/intake/native/vectors-claim-evidence.json",
         "serialization": "bytes",
-        "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+        "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
       }
     },
     {
@@ -635,7 +958,7 @@
       "reference": {
         "path": "release/intake/native/vectors-claim-evidence.txt",
         "serialization": "bytes",
-        "sha256": "df341fd320978f753e91660fc332c96b801e40cd0d7d778d055077332ef4c29e"
+        "sha256": "968f94573c41b680c90e338ee10faabb9fee6eb5ee703487a728194d164bfa38"
       }
     },
     {
@@ -652,104 +975,7 @@
     "reject",
     "rejected"
   ],
-  "refusals": [
-    {
-      "check": "exchange-replies-crossed",
-      "inputs": [
-        "member:exchange-replies-crossed",
-        "check:exchange-replies-crossed"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"established\",\"receipt\":\"established\",\"reply_attribution\":\"refused\",\"reply_signatures\":\"established\"},\"decision\":\"refused\",\"reason\":\"reply_attribution_mismatch\"}}"
-    },
-    {
-      "check": "exchange-replies-crossed-first-submit-removed",
-      "inputs": [
-        "member:exchange-replies-crossed-first-submit-removed",
-        "check:exchange-replies-crossed-first-submit-removed"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"incomplete\",\"receipt\":\"established\",\"reply_attribution\":\"refused\",\"reply_signatures\":\"established\"},\"decision\":\"refused\",\"reason\":\"reply_attribution_mismatch\"}}"
-    },
-    {
-      "check": "exchange-repeated-submit-replies-crossed",
-      "inputs": [
-        "member:exchange-repeated-submit-replies-crossed",
-        "check:exchange-repeated-submit-replies-crossed"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"established\",\"receipt\":\"established\",\"reply_attribution\":\"refused\",\"reply_signatures\":\"established\"},\"decision\":\"refused\",\"reason\":\"reply_attribution_mismatch\"}}"
-    },
-    {
-      "check": "exchange-reply-altered",
-      "inputs": [
-        "member:exchange-reply-altered",
-        "check:exchange-reply-altered"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"established\",\"receipt\":\"established\",\"reply_attribution\":\"incomplete\",\"reply_signatures\":\"refused\"},\"decision\":\"refused\",\"reason\":\"reply_signatures_invalid\"}}"
-    },
-    {
-      "check": "exchange-commit-names-other-receipt",
-      "inputs": [
-        "member:exchange-commit-names-other-receipt",
-        "check:exchange-commit-names-other-receipt"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"refused\",\"receipt\":\"established\",\"reply_attribution\":\"established\",\"reply_signatures\":\"established\"},\"decision\":\"refused\",\"reason\":\"original_attribution_mismatch\"}}"
-    },
-    {
-      "check": "read-handoff-signed-by-sender",
-      "inputs": [
-        "member:read-handoff-signed-by-sender",
-        "check:read-handoff-signed-by-sender"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"decision\":\"established\",\"handoff_history\":\"refused\",\"read\":\"established\"},\"decision\":\"refused\",\"reason\":\"handoff_history_invalid\"}}"
-    },
-    {
-      "check": "read-handoff-for-other-request",
-      "inputs": [
-        "member:read-handoff-for-other-request",
-        "check:read-handoff-for-other-request"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"decision\":\"established\",\"handoff_history\":\"refused\",\"read\":\"established\"},\"decision\":\"refused\",\"reason\":\"handoff_history_mismatch\"}}"
-    },
-    {
-      "check": "read-participant-unchecked",
-      "inputs": [
-        "member:read-participant-unchecked",
-        "check:read-participant-unchecked"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"decision\":\"refused\",\"handoff_history\":\"established\",\"read\":\"established\"},\"decision\":\"refused\",\"reason\":\"decision_mismatch\"}}"
-    },
-    {
-      "check": "read-by-other-participant",
-      "inputs": [
-        "member:read-by-other-participant",
-        "check:read-by-other-participant"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"decision\":\"established\",\"handoff_history\":\"established\",\"read\":\"refused\"},\"decision\":\"refused\",\"reason\":\"read_mismatch\"}}"
-    },
-    {
-      "check": "contract-id-missing",
-      "inputs": [
-        "member:contract-id-missing",
-        "check:contract-id-missing"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{},\"decision\":\"refused\",\"reason\":\"contract_id_missing\"}}"
-    },
-    {
-      "check": "contract-id-unknown",
-      "inputs": [
-        "member:contract-id-unknown",
-        "check:contract-id-unknown"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{},\"decision\":\"refused\",\"reason\":\"contract_id_unknown\"}}"
-    },
-    {
-      "check": "record-member-unexpected",
-      "inputs": [
-        "member:record-member-unexpected",
-        "check:record-member-unexpected"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{},\"decision\":\"refused\",\"reason\":\"record_malformed\"}}"
-    }
-  ],
+  "refusals": [],
   "relaxed-controls": [],
   "replay-stability": {
     "cause": null,
@@ -757,14 +983,14 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+        "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
       },
       {
         "process": "run-2",
-        "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
+        "sha256": "eee0d62592ad6568cbd4b0597150285abd95a07f717b7cf93cffe4cc4c7a57bc"
       }
     ],
-    "seed": "PYTHONHASHSEED=0",
+    "seed": null,
     "state": "stable"
   },
   "scope": {
@@ -775,7 +1001,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "corpora/vectors-claim-evidence/check_vectors.py, at the source listing named here, judges each of the 22 pinned members of claim-evidence/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 22 pinned members of claim-evidence/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",

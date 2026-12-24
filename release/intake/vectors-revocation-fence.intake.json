@@ -279,6 +279,7 @@
         "corpusreaders/donechecks.go",
         "corpusreaders/donerecords.go",
         "corpusreaders/donerun.go",
+        "corpusreaders/ed25519_decoding.go",
         "corpusreaders/emptyinterval.go",
         "corpusreaders/evidencecell.go",
         "corpusreaders/evidencestate.go",
@@ -359,7 +360,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "efc7b8a0db97f6a211e278011aa999527e7c7ab9e6da38393426b031ffd69275"
+      "sha256": "bacc93f41bdc8858b1bc3228659967d63b18a2723e629a4583377155f49013c2"
     },
     "runtime": {
       "name": "go",
@@ -448,6 +449,7 @@
       "corpusreaders/donechecks.go",
       "corpusreaders/donerecords.go",
       "corpusreaders/donerun.go",
+      "corpusreaders/ed25519_decoding.go",
       "corpusreaders/emptyinterval.go",
       "corpusreaders/evidencecell.go",
       "corpusreaders/evidencestate.go",
