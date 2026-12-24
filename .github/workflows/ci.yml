@@ -1061,6 +1061,10 @@ jobs:
       # the merge resolution that replaces hand-editing generated records.
       - name: derived files are marked, checked together and resolved by regeneration
         run: uv run --locked --extra generators --group crosscheck python scripts/regenerate-derived-test.py
+      # The offline verification page's pinned requirements are written from uv.lock; this holds
+      # that a drifted pin is caught and a regenerated file passes.
+      - name: offline verification pins follow uv.lock
+        run: uv run --locked --extra generators --group crosscheck python scripts/gen-offline-verify-pins-test.py
       # The intake generator reads a Python checker's summary line and takes the counts
       # from the corpus manifest; this holds that reading to the one exact line.
       - name: the intake generator reads a Python checker's summary line exactly

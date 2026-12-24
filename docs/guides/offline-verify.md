@@ -2,7 +2,7 @@
 
 Follow this page to check an agent evidence record on a machine with no network and no account. You need the record, a key set you chose, and the files in [offline-verify/](offline-verify/). Nothing on this page calls home: the verifier reads bytes from disk, prints a decision, and stops.
 
-The record format is the Adversarial Execution Evidence statement, an in-toto Statement whose predicate type is `https://in-toto.io/attestation/adversarial-execution-evidence/v0.7`. The verifier is the released `agent-evidence-verify` 0.5.1 from PyPI, pinned by hash.
+The record format is the Adversarial Execution Evidence statement, an in-toto Statement whose predicate type is `https://in-toto.io/attestation/adversarial-execution-evidence/v0.7`. The verifier is the released `agent-evidence-verify` 0.14.0 from PyPI, pinned by hash.
 
 ## What you need
 
@@ -22,7 +22,7 @@ python3 -m pip download --require-hashes --only-binary=:all: --dest wheels -r re
 (cd records && sha256sum -c ../SHA256SUMS)
 ```
 
-[requirements.txt](offline-verify/requirements.txt) pins `agent-evidence-verify==0.5.1` and its five dependencies, each with every published SHA-256, so pip refuses any wheel whose hash it does not list. The script also fetches eight example records from the `v0.36.3` tag of this repository into `records/` and checks them against [SHA256SUMS](offline-verify/SHA256SUMS). To check your own record instead, put it in `records/` and add its line to `SHA256SUMS`.
+[requirements.txt](offline-verify/requirements.txt) pins `agent-evidence-verify==0.14.0` and its five dependencies, each with the SHA-256 of every file this repository's lock file records for it, so pip refuses any wheel whose hash it does not list. The file is written from that lock file by `scripts/gen-offline-verify-pins.py` and is never edited by hand, so the verifier version here is the one the repository's own cross-check runs. The script also fetches eight example records from the `v0.36.3` tag of this repository into `records/` and checks them against [SHA256SUMS](offline-verify/SHA256SUMS). To check your own record instead, put it in `records/` and add its line to `SHA256SUMS`.
 
 ## 2. Move the folder
 
@@ -35,13 +35,13 @@ Run [offline.sh](offline-verify/offline.sh). Its steps:
 ```sh
 python3 -m venv venv
 venv/bin/pip install --no-index --find-links wheels --require-hashes -r requirements.txt
-python3 make_case.py --out pinned --keys keys.json records/*.json
+python3 make_case.py --out pinned --keys keys.json --allow-published-test-keys records/*.json
 python3 make_case.py --out unpinned records/*.json
 for c in pinned/*.case.json unpinned/*.case.json; do venv/bin/agent-evidence-verify "$c" --policy "$(dirname "$c")/policy.json" --artifact-root records --json > "${c%.case.json}.out.json"; done
 venv/bin/python summary.py pinned unpinned || echo "summary exit $?"
 ```
 
-`--no-index` stops pip from reaching any package index, and `--require-hashes` stops it installing anything the lock does not name. [make_case.py](offline-verify/make_case.py) uses the standard library only. It writes one case file per record, naming the record by path, length and SHA-256, and one policy file that holds your key set. The `pinned` run uses [keys.json](offline-verify/keys.json); the `unpinned` run pins no key, which is what a party holding only the record can check.
+`--no-index` stops pip from reaching any package index, and `--require-hashes` stops it installing anything the lock does not name. [make_case.py](offline-verify/make_case.py) uses the standard library only. It writes one case file per record, naming the record by path, length and SHA-256, and one policy file that holds your key set. The `pinned` run uses [keys.json](offline-verify/keys.json) and sets `allow_published_test_keys`, because that key is published (see below); the `unpinned` run pins no key, which is what a party holding only the record can check.
 
 [summary.py](offline-verify/summary.py) prints one line per record and exits 1 when any record carries a verdict code you did not allow with `--allow CODE`. Use that exit status as your gate.
 
@@ -55,7 +55,7 @@ A key set is a JSON file in the shape the [verifier contract](../reference/verif
 
 The keys are those of the observers you accept: the components that watched the agent from outside its reach and signed what they saw. Get them out of band, from a party and a channel you already trust, and never from the record. The record's `keyid` is a lookup hint and the verifier never takes a key from it.
 
-The [keys.json](offline-verify/keys.json) in this folder holds the corpus's published test key (derivation in [vectors/keys/README.md](../../vectors/keys/README.md)). Anyone can sign with it, so a clean verdict under it shows the mechanics and nothing about who observed. Never put it in a production key set. The Go verifier's admission stage refuses it as `observation-key-published`; the Python verifier on this page does not, so keeping it out is your key set's job.
+The [keys.json](offline-verify/keys.json) in this folder holds the corpus's published test key (derivation in [vectors/keys/README.md](../../vectors/keys/README.md)). Anyone can sign with it, so a clean verdict under it shows the mechanics and nothing about who observed. Never put it in a production key set. Neither verifier accepts it by default: the Go verifier's admission stage refuses it as `observation-key-published`, and the Python verifier on this page reports `NOT_PUBLICLY_VERIFIABLE` for a record checked under it. Setting `allow_published_test_keys` in the policy allows it, and `make_case.py --allow-published-test-keys` sets that field for the demonstration only; leave the flag out of your own runs.
 
 ## Reading the output
 
@@ -91,7 +91,7 @@ A limit is not a pass. Allow one with `--allow` only when your use of the record
 
 ## The recorded run
 
-[TRANSCRIPT.txt](offline-verify/TRANSCRIPT.txt) is a run of exactly these files on 2026-11-10 (Python 3.12, x86-64): [connected.sh](offline-verify/connected.sh) in a `python:3.12-slim` container, then [offline.sh](offline-verify/offline.sh) in a fresh container started with `--network none`, whose only interface was `lo` and whose probe of the package index failed with no route. [scripts/offline-verify-run.sh](../../scripts/offline-verify-run.sh) reproduces it. The summary it printed:
+[TRANSCRIPT.txt](offline-verify/TRANSCRIPT.txt) is a run of exactly these files (Python 3.12, x86-64), dated in its first line: [connected.sh](offline-verify/connected.sh) in a `python:3.12-slim` container, then [offline.sh](offline-verify/offline.sh) in a fresh container started with `--network none`, whose only interface was `lo` and whose probe of the package index failed with no route. [scripts/offline-verify-run.sh](../../scripts/offline-verify-run.sh) reproduces it. The summary it printed:
 
 ```text
 pinned v02fd1bc1d7916002 contradicted invalid LEAF_HASH_MISMATCH corpus-digest-mismatch None -

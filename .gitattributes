@@ -18,6 +18,7 @@ vectors-poc-evidence/package/poc_evidence_vectors/corpus/** -text
 release/CORPUS-DIGESTS.txt derived
 release/intake/** derived
 interop/agentavow-signed-map-v1/source-lock.json derived
+docs/guides/offline-verify/requirements.txt derived
 jcsvectors/vectors-a2a-jcs-v01/** derived
 jcsvectors/jcs-byte-vectors/** derived
 jcsvectors/digests.go derived
