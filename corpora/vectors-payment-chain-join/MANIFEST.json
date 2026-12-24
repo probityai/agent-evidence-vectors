@@ -1,0 +1,489 @@
+{
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/payment-chain-join",
+  "corpusDigest": "741021f307aa1bebbbb82a1eefce8634c36ba52c8b94fc3d58a4bec669d0b5ef",
+  "counts": {
+    "allow": 6,
+    "deny": 22
+  },
+  "suite": "payment-chain-join/v1",
+  "synthetic": true,
+  "vectors": [
+    {
+      "edit": "control: 120 EUR approved, 120 EUR paid, 120 EUR settled and 120 EUR settled by the outcome, one subject and one payee, in order",
+      "expected": {
+        "decision": "allow",
+        "reason": "chain_consistent"
+      },
+      "files": {
+        "record.json": "793b1147ba94865911bb8466fdc096314729eeee9753723b4b2ba80b966fe461"
+      },
+      "id": "allow-consistent-120-eur-chain",
+      "path": "cases/allow-consistent-120-eur-chain",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "control: the approval allows up to 150 EUR and the agent paid 120 EUR, which every later record states",
+      "expected": {
+        "decision": "allow",
+        "reason": "chain_consistent"
+      },
+      "files": {
+        "record.json": "e8e58df35b2b775bb5e7beeb38c4717d20957e67d09f3dedb7c5e8588ebac83f"
+      },
+      "id": "allow-payment-under-the-limit",
+      "path": "cases/allow-payment-under-the-limit",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "control: the payee received 118.50 EUR after a 1.50 EUR fee, so the payer's 120 EUR equals received plus fee",
+      "expected": {
+        "decision": "allow",
+        "reason": "chain_consistent"
+      },
+      "files": {
+        "record.json": "e25f6babf166417bfe981f0f0a66fc3d512aea47bb18dd97942968c46f4234c4"
+      },
+      "id": "allow-settlement-receive-fee",
+      "path": "cases/allow-settlement-receive-fee",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "control: the settlement counts 120 EUR at three decimal places, which equals 120 EUR at two",
+      "expected": {
+        "decision": "allow",
+        "reason": "chain_consistent"
+      },
+      "files": {
+        "record.json": "f6a67a184453bab885778b0043e58836f9494d7a7291c64062a61c7883036df3"
+      },
+      "id": "allow-settlement-scale-differs",
+      "path": "cases/allow-settlement-scale-differs",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "control: the outcome partially settled 70 EUR of the 120 EUR",
+      "expected": {
+        "decision": "allow",
+        "reason": "chain_consistent"
+      },
+      "files": {
+        "record.json": "3ee26bc4da8e2cdb607b5480d1037f41fefa18bb7ec7913df71304f13eb2c5db"
+      },
+      "id": "allow-outcome-partially-settled-less",
+      "path": "cases/allow-outcome-partially-settled-less",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "partially_settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "control: no outcome record exists and the chain claims nothing was settled",
+      "expected": {
+        "decision": "allow",
+        "reason": "chain_consistent"
+      },
+      "files": {
+        "record.json": "6dbc407a447a9d3b6b26edfd08a721001166dd2444d3adc417d86eaa74ea1c81"
+      },
+      "id": "allow-no-outcome-not-established",
+      "path": "cases/allow-no-outcome-not-established",
+      "retained": {
+        "claimedState": "not_established",
+        "outcome": "absent",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the chain names no contract",
+      "expected": {
+        "decision": "deny",
+        "reason": "contract_id_missing"
+      },
+      "files": {
+        "record.json": "44e6903b61e7d9335fc5506ffde7aa3408466db34d429adc6251350541856004"
+      },
+      "id": "reject-contract-id-missing",
+      "path": "cases/reject-contract-id-missing",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the chain names a contract version that does not exist",
+      "expected": {
+        "decision": "deny",
+        "reason": "contract_id_unknown"
+      },
+      "files": {
+        "record.json": "706778aeb34f5be9a21454ed12d1f4374ef63a0a556e84bfeace219c42b46d69"
+      },
+      "id": "reject-contract-id-unknown",
+      "path": "cases/reject-contract-id-unknown",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the settlement record fails its own amount rule: the payer sent 120 EUR and the payee received 119.00 EUR plus a 1.50 EUR fee",
+      "expected": {
+        "decision": "deny",
+        "reason": "record_invalid"
+      },
+      "files": {
+        "record.json": "b23d3b72f810c15b5c73df77a72c307b8f383e2cd882283334b73dabf83ef76f"
+      },
+      "id": "reject-settlement-fee-does-not-add-up",
+      "path": "cases/reject-settlement-fee-does-not-add-up",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the execution receipt cites an approval whose digest is not this approval's",
+      "expected": {
+        "decision": "deny",
+        "reason": "link_digest_mismatch"
+      },
+      "files": {
+        "record.json": "f366fcd58d64ddd4d7884fdff7bd7960236300e65473f40d16496f990bd4d57c"
+      },
+      "id": "reject-execution-cites-other-approval",
+      "path": "cases/reject-execution-cites-other-approval",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the settlement record cites an execution receipt whose digest is not this one's",
+      "expected": {
+        "decision": "deny",
+        "reason": "link_digest_mismatch"
+      },
+      "files": {
+        "record.json": "e4892a8b5d37712b36d571397a83a060b3a15ce6c4c7b094cc9c1fc56bf0d3f4"
+      },
+      "id": "reject-settlement-cites-other-execution",
+      "path": "cases/reject-settlement-cites-other-execution",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the outcome record answers a receipt whose digest is not this execution receipt's",
+      "expected": {
+        "decision": "deny",
+        "reason": "link_digest_mismatch"
+      },
+      "files": {
+        "record.json": "5b72dc9b5d9d295e097d9f94a08da280b08166a81129fb73047aa5a243b635cb"
+      },
+      "id": "reject-outcome-cites-other-receipt",
+      "path": "cases/reject-outcome-cites-other-receipt",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the settlement record names another payment, though it cites this receipt",
+      "expected": {
+        "decision": "deny",
+        "reason": "subject_mismatch"
+      },
+      "files": {
+        "record.json": "1505cb195fb407922504c7e20a4cd9c20c4af63f0156aab974f2a60aa6cbeb8d"
+      },
+      "id": "reject-settlement-other-subject",
+      "path": "cases/reject-settlement-other-subject",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the outcome record names another payment",
+      "expected": {
+        "decision": "deny",
+        "reason": "subject_mismatch"
+      },
+      "files": {
+        "record.json": "61bc67f3d1f3de0de5d42fd8347be7888e44a36f51df6f4ee7c2f8b104067147"
+      },
+      "id": "reject-outcome-other-subject",
+      "path": "cases/reject-outcome-other-subject",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the agent paid a party the approval did not name",
+      "expected": {
+        "decision": "deny",
+        "reason": "subject_mismatch"
+      },
+      "files": {
+        "record.json": "7df3ed6f80d15126944026ad2c87a926f2befe2fd5156317fe81dc393401a250"
+      },
+      "id": "reject-execution-other-payee",
+      "path": "cases/reject-execution-other-payee",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the settlement is consistent in USD, and the approval and the payment are in EUR",
+      "expected": {
+        "decision": "deny",
+        "reason": "currency_mismatch"
+      },
+      "files": {
+        "record.json": "9a92bb523212a385e714af149d70158486dec6da06d0a933fd2f8f5bbfbda61c"
+      },
+      "id": "reject-settlement-other-currency",
+      "path": "cases/reject-settlement-other-currency",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the outcome states 120 in GBP, and the rest of the chain is in EUR",
+      "expected": {
+        "decision": "deny",
+        "reason": "currency_mismatch"
+      },
+      "files": {
+        "record.json": "8406eb83edb4b4b3d4de53729be2516f2e502fb6f24a0721ebc190283982c06f"
+      },
+      "id": "reject-outcome-other-currency",
+      "path": "cases/reject-outcome-other-currency",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "an approval for 120 EUR, then 150 EUR paid, settled and settled by the outcome, every later record agreeing with the payment",
+      "expected": {
+        "decision": "deny",
+        "reason": "execution_exceeds_approval"
+      },
+      "files": {
+        "record.json": "2c03466154c5fa3a9376de20668255a8ed357c49dc6e09106feb2147a8feb67d"
+      },
+      "id": "reject-payment-exceeds-approval",
+      "path": "cases/reject-payment-exceeds-approval",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the receipt says 120 EUR was paid and both settlement legs agree on 100 EUR",
+      "expected": {
+        "decision": "deny",
+        "reason": "settlement_amount_differs"
+      },
+      "files": {
+        "record.json": "7494a290eb09f9a4b5f80abbe2d51d730b558c2727a12d065d24afd57d5b690e"
+      },
+      "id": "reject-settlement-amount-below-payment",
+      "path": "cases/reject-settlement-amount-below-payment",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the receipt says 120 EUR was paid, both settlement legs agree on 150 EUR, and the approval allows it",
+      "expected": {
+        "decision": "deny",
+        "reason": "settlement_amount_differs"
+      },
+      "files": {
+        "record.json": "59791bd5364983c91cb6f7894cc4e01269a28d7c75a575f72cf033291bf194ca"
+      },
+      "id": "reject-settlement-amount-above-payment",
+      "path": "cases/reject-settlement-amount-above-payment",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "both settlement legs agree on the 120 EUR paid and the terms leg they answer says 150 EUR",
+      "expected": {
+        "decision": "deny",
+        "reason": "settlement_amount_differs"
+      },
+      "files": {
+        "record.json": "3c21ff7343a19d8ab0bf3e3a94b2be7fb78fd90f3458d9e39aee18404907eb24"
+      },
+      "id": "reject-settlement-terms-differ-from-payment",
+      "path": "cases/reject-settlement-terms-differ-from-payment",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the outcome settled 150 EUR against a settlement of 120 EUR, inside the approval's limit",
+      "expected": {
+        "decision": "deny",
+        "reason": "outcome_amount_differs"
+      },
+      "files": {
+        "record.json": "217fdd24de01446f78f134b94bc69d87d8f6af91f0f644294831f4549c70c086"
+      },
+      "id": "reject-outcome-settles-more-than-settlement",
+      "path": "cases/reject-outcome-settles-more-than-settlement",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the outcome is settled in full and states 100 EUR against a settlement of 120 EUR",
+      "expected": {
+        "decision": "deny",
+        "reason": "outcome_amount_differs"
+      },
+      "files": {
+        "record.json": "855c81948764c2b5f08ee33b197265bcc840bc46df48a5f0ee0e0c3916763aa5"
+      },
+      "id": "reject-outcome-settles-less-than-settlement",
+      "path": "cases/reject-outcome-settles-less-than-settlement",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the outcome is partially settled and states more than the settlement",
+      "expected": {
+        "decision": "deny",
+        "reason": "outcome_amount_differs"
+      },
+      "files": {
+        "record.json": "34688aab7c3c94636523d0d0fd5a1b45d60579aa17ea8c882cd04bf9603de7a7"
+      },
+      "id": "reject-outcome-partially-settles-more",
+      "path": "cases/reject-outcome-partially-settles-more",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "partially_settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the agent paid at 09:01 and the approval is dated 09:01:30",
+      "expected": {
+        "decision": "deny",
+        "reason": "execution_before_approval"
+      },
+      "files": {
+        "record.json": "38caf2bc2b1c60e5f4db67be5a0cca91e1b29e657eb1e9a2e0c81ab4c9839409"
+      },
+      "id": "reject-execution-before-approval",
+      "path": "cases/reject-execution-before-approval",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the payer's system reports the settlement before the receipt says the payment was made",
+      "expected": {
+        "decision": "deny",
+        "reason": "settlement_before_execution"
+      },
+      "files": {
+        "record.json": "f316dbd7e5edfb82d56a5e180ac615714dd0aca3d4a1ef3469bef75f2864196e"
+      },
+      "id": "reject-settlement-before-execution",
+      "path": "cases/reject-settlement-before-execution",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the outcome is asserted before the payee's system reports the settlement",
+      "expected": {
+        "decision": "deny",
+        "reason": "outcome_before_settlement"
+      },
+      "files": {
+        "record.json": "bda26da36ad6c6473e38803bc143f3efeba4f0a42a8f72e4514e137a5e13383a"
+      },
+      "id": "reject-outcome-before-settlement",
+      "path": "cases/reject-outcome-before-settlement",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "settled",
+        "payee": "payee-acme"
+      }
+    },
+    {
+      "edit": "the chain claims the payment settled and carries no outcome record",
+      "expected": {
+        "decision": "deny",
+        "reason": "outcome_not_proven"
+      },
+      "files": {
+        "record.json": "9dbf70f92ab2ba8ed7dbfd5d63d9eadc7e716396f41db6e9e63988d95006c137"
+      },
+      "id": "reject-settled-claim-without-outcome",
+      "path": "cases/reject-settled-claim-without-outcome",
+      "retained": {
+        "claimedState": "settled",
+        "outcome": "absent",
+        "payee": "payee-acme"
+      }
+    }
+  ],
+  "verifierContract": "verifier record.json --json; exit 0 allow, 1 deny"
+}

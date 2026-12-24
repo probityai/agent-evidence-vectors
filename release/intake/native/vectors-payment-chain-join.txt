@@ -1,0 +1,5 @@
+suite: payment-chain-join/v1
+members: 28
+  allow: 6
+  deny: 22
+verdict: every member behaves as MANIFEST.json declares
