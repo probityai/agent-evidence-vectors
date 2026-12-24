@@ -43,8 +43,9 @@ fresh (FR2). ``TEXT_PROPOSED_05`` adds the rules docs/proposals/ propose for
 revision 05: the reference time is ``decision.evaluatedAt`` when the record
 carries it (FR21 to FR27), an age equal to ``maxAge`` is stale (FR28, PS1c), a
 principal may carry ``identityProvider`` and ``pinnedThumbprint`` (PR17 to
-PR27), and only a record dated after a held permit's deadline ends its hold
-(CS55). The judge reads each member under the text it is labelled with: a
+PR27), only a record dated after a held permit's deadline ends its hold
+(CS55), and the dating check of a record that cannot be read is not evaluated
+(X15). The judge reads each member under the text it is labelled with: a
 member carrying ``draftRevision`` under the published text, one carrying
 ``proposed`` under the proposed text.
 Rows R1 to R9 are retained records: the envelope beside the retention entry of
@@ -2391,6 +2392,30 @@ def block_header(height: int, header: bytes) -> BlockHeader:
     return BlockHeader(height, header[36:68], moment.strftime("%Y-%m-%dT%H:%M:%SZ"))
 
 
+#: What the dating check reports of the entry beside a record that cannot be read.
+#: Revision 04's Appendix B prints the entry malformed (row X15), and no section of it
+#: states a rule that makes it so; the text proposed for revision 05 says the check is
+#: not evaluated. A test sets one entry to ask what a reader of the other reading does.
+UNREADABLE_RECORD_ENTRY = {TEXT_PUBLISHED: "malformed", TEXT_PROPOSED_05: "not-evaluated"}
+
+
+def _dating_inputs(envelope: Any) -> tuple[str, str | None]:
+    """What the dating check reads from the record: issuedAt, and delegation.rootDigest
+    where it carries one. Malformed when the record cannot be read: the envelope has
+    another payloadType, its payload does not parse under the JSON profile, or its
+    predicate carries no issuedAt that is an RFC 3339 date-time. A record
+    malformed for any other reason still gives both."""
+    _, payload = _envelope_payload(json.dumps(envelope).encode())
+    try:
+        pred = parse_statement(payload)["predicate"]
+        issued_at = pred["issuedAt"]
+        delegation = pred.get("delegation")
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise Malformed("entry-record-unreadable") from exc
+    _instant(issued_at)
+    return issued_at, delegation.get("rootDigest") if isinstance(delegation, dict) else None
+
+
 def verify_retained(
     raw: bytes, policy: Policy, heads: AnchorTrust, *, disabled: str | None = None
 ) -> tuple[Report, Dating]:
@@ -2407,12 +2432,9 @@ def verify_retained(
         return Report("malformed", unreadable), Dating("malformed", unreadable)
     report = verify(json.dumps(envelope).encode(), policy, disabled=disabled)
     try:
-        _, payload = _envelope_payload(json.dumps(envelope).encode())
-        pred = parse_statement(payload)["predicate"]
-        issued_at = pred["issuedAt"]
-        root_digest = (pred.get("delegation") or {}).get("rootDigest")
-    except (Malformed, KeyError, TypeError, AttributeError):
-        return report, Dating("malformed", ["entry-record-unreadable"])
+        issued_at, root_digest = _dating_inputs(envelope)
+    except Malformed:
+        return report, Dating(UNREADABLE_RECORD_ENTRY[policy.text], ["entry-record-unreadable"])
     return report, date_retained(
         envelope, entry, issued_at, heads, disabled=disabled, root_digest=root_digest
     )

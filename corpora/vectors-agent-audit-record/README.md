@@ -15,7 +15,7 @@ revision 02: `A21` (an `api-key` agent authentication), `SQ1` to `SQ5` (the
 `sequence` member and record identity) and `R10` to `R16` (OpenTimestamps
 anchors and the delegation root), then the rows written for revision 03:
 `IS1` and `IS2`, a record issued before its interval was sealed, and `PS1` and `PS2`, principal standing under the `v2` predicate type URI (below), then the rows written for revision 04: `CS41` to `CS49`, the payee and the settled terms of a paid call, and `PR1` to `PR27`, the authenticated principal, its identity provider and its issuer key pin ([proposed text](../../docs/proposals/audit-record-04-principal.md)), and `DS1` to `DS10`, whose data a call touched and for what purpose ([proposed text](../../docs/proposals/audit-record-04-data-subject.md)), and `PS3` to `PS5`, principal standing established from a published commitment (below), with `PS6` beside them for a sentence of Section 5.4 of -04 that Appendix B has no row for. Each carries `draftRevision` and the
-identifier the draft prints. After them come `X1` to `X18`, each an existing member with one field changed that reaches a refusal code no earlier member produced: the JSON profile (`X1`, `X2`), `issuedAt` without an offset (`X3`), the statement and predicate types (`X4`, `X5`), consumption shape and the operation key (`X6`, `X7`), the first subject (`X8`), an envelope and a statement that cannot be read (`X9`, `X10`), a retention entry that is malformed or names another envelope or an unexpected or unreadable delegation root (`X11` to `X14`), a retained member whose record or entry cannot be read (`X15`, `X16`), and a set that cannot be read or whose records are malformed (`X17`, `X18`). Then comes `T3b`, which is `T3` for a parser that keeps the first occurrence of a repeated name (below). `CS57` is a settlement of 0 that names a transaction (below). The last are `C4`, `CS56`, `R29` and `R30`, one member for each of four rules that no earlier member isolated ([below](#four-rules-no-earlier-member-isolated)). [`INDEX.md`](INDEX.md) lists every member beside its
+identifier the draft prints. After them come `X1` to `X18`, each an existing member with one field changed that reaches a refusal code no earlier member produced: the JSON profile (`X1`, `X2`), `issuedAt` without an offset (`X3`), the statement and predicate types (`X4`, `X5`), consumption shape and the operation key (`X6`, `X7`), the first subject (`X8`), an envelope and a statement that cannot be read (`X9`, `X10`), a retention entry that is malformed or names another envelope or an unexpected or unreadable delegation root (`X11` to `X14`), a retained member whose record (`X15`, [proposed text](../../docs/proposals/audit-record-05-unreadable-record.md)) or entry (`X16`) cannot be read, and a set that cannot be read or whose records are malformed (`X17`, `X18`). Then comes `T3b`, which is `T3` for a parser that keeps the first occurrence of a repeated name (below). `CS57` is a settlement of 0 that names a transaction (below). The last are `C4`, `CS56`, `R29` and `R30`, one member for each of four rules that no earlier member isolated ([below](#four-rules-no-earlier-member-isolated)). [`INDEX.md`](INDEX.md) lists every member beside its
 file.
 
 [![Checked with Probity](https://img.shields.io/badge/checked-with_Probity-blue?style=flat-square&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAkFBMVEX8%2B%2Bzr5NPgyrfKyLnSq5Wzo4tWltqRkZI2kPU1kvk1j%2FMwkPgzjfI2jO80jO40jO3MdWOZc1SLblN1aFxxXFJzVDY2i%2B40i%2B00i%2Bw0i%2Bs0ius1iOZAapwugNYtdbUqaq0qV4tkRzJXOB47Oz43JRkjNEYiHBwlFxIfFxMcEg0XEQ0WEAwXDAUWCAEOCQcJAgCa503RAAAB3klEQVR42rWT2ZacIBCGceHYoN240SK2Crig4vL%2BbxfszJyZTmaSm6S4rI9a%2FwK3vxj41wDj5E9AwS%2Foxjn7DmARqgVHCBHyJcBxJeZtEG2Nv4hAGEPXYVumddvWAbFfgJJECDfDukxa63ldmw%2FiCTCEK%2BteFzNbQI%2BbQPwzwKJGjNO2LMacxNqK1wgcNfO2mqfbHMs8NEkeXT8AjurRTKfbMlqOa5vFyc8cZclu4PSvWptlPlOMeb4PsQu78MoYQWFIwKUet0nPZl%2FMki1H3x%2FKd1PVhhdkS2tDgM7m9bR3XX8EXtYde59SSVVXNx2NMwuIbbGl74HUu%2BcFXrArSpXqlVSpGz8sUG%2FjoCej1RHA6ZAgl1SmUvVUQjduEGDIdt0MxuwjCHYNAZSwT1IbhaZ%2BFt7BrUAXbguxnx3gZ9AJVJLal0hKaYv4OShGbu249Z4F4jhQ1PcpTUYLDBF5WxZB9dBB14O%2Bm6eu48QQpjBXIizf113iS9sF0LYxZMD1PODbVvtznu96sGOrWyFEiwQEwHNcC8gaF58UxfG1qiqMqzx2AACJ0i0qXyRXEIwjwnD1SBOYdKJ%2B7vxF1eRUaxGF9ePRVgiX3xxOccdhiK5v6v%2Fysgp2Z%2BR%2F3ebv9gP5RU8tSdZhDwAAAABJRU5ErkJggg%3D%3D)](https://github.com/probityai/probity)
@@ -27,12 +27,12 @@ Every member is **published** or **proposed**. A published member carries
 them under `publishedRevisions`, with the SHA-256 of each text): for a row, the
 first revision whose Appendix B prints it; for a member carrying
 `draftSection`, the revision whose section first states its rule, which keeps
-that revision when a later Appendix B also prints the row (`X2`, `X3` and `X8`
-to `X16` are -03 members that -04 prints). A proposed member carries
+that revision when a later Appendix B also prints the row (`X2`, `X3`, `X8`
+to `X14` and `X16` are -03 members that -04 prints). A proposed member carries
 `proposed`, naming the next revision its rule is proposed for and the proposed
 text under [`docs/proposals/`](../../docs/proposals/), and no `draftRevision`,
 because no published revision states the rule it tests. `textCounts` gives the
-split: 242 published and 30 proposed at this commit. The reference readers (Python
+split: 241 published and 31 proposed at this commit. The reference readers (Python
 and Go) judge a published member under the latest published text and a proposed
 member under the proposed text, and the generator refuses a published member
 whose declared verdict is not the one the latest published text prints: its
@@ -52,6 +52,17 @@ two readings), and the proposed boundary is tested on bytes of its own: `FR28`
 proposed. A verifier of the published text scored against v0.39.0 should score
 `FR2` and `PS1b` against this release instead.
 
+**`X15` is proposed, although -04 prints it.** Its record cannot be read, so it
+gives no `issuedAt` to date. Appendix B of -04 prints the entry malformed, and no
+section of -04 states a rule that makes it so. Through v0.41.0 the member was
+published and declared the entry malformed. It now declares the dating check
+`not-evaluated`, under text proposed for revision 05
+([proposed text](../../docs/proposals/audit-record-05-unreadable-record.md)). Its
+bytes, its identifier and its record verdict are unchanged. This is not the case of
+`FR2` above, whose published result a sentence of -04 states and which keeps it.
+Reported by robertolocatelli81-dev in
+[#625](https://github.com/probityai/agent-evidence-vectors/issues/625).
+
 [Revision 04](https://datatracker.ietf.org/doc/draft-gilda-audit-agent-audit-record/04/)
 was published on 19 November 2026, and its Appendix B prints all 68 members
 that were proposed for it: `CS18` to `CS54`, `PS3` to `PS5`, `PR1` to `PR11`,
@@ -69,8 +80,8 @@ the row, and a proposed member whose text is missing.
 
 | Release | Draft revision the corpus tests | Members |
 | --- | --- | --- |
-| After v0.38.0 | `draft-gilda-audit-agent-audit-record-04` | all 242 members: every member the row below lists, `PS6`, labelled -04 from Section 5.4, `T3b`, labelled -00 from Section 4.1.2, `CS57`, labelled -04 from Section 5.9, and `C4`, `CS56`, `R29` and `R30`, each labelled with the revision whose section first stated its rule |
-| v0.38.0 | `draft-gilda-audit-agent-audit-record-04` | 235 members: every member the row below lists, with the 68 rows -04 first prints labelled -04 |
+| After v0.41.0 | `draft-gilda-audit-agent-audit-record-04` | all 241 members: every member the row below lists except `X15`, which is now proposed (above); with `PS6`, labelled -04 from Section 5.4, `T3b`, labelled -00 from Section 4.1.2, `CS57`, labelled -04 from Section 5.9, and `C4`, `CS56`, `R29` and `R30`, each labelled with the revision whose section first stated its rule |
+| v0.38.0 to v0.41.0 | `draft-gilda-audit-agent-audit-record-04` | 235 members: every member the row below lists, with the 68 rows -04 first prints labelled -04 |
 | After v0.28.0, before v0.38.0 | `draft-gilda-audit-agent-audit-record-03`, and rows of `-04` | every member the v0.28.0 row lists, rows `IS1`, `IS2`, `PS1` and `PS2` of -03 and the open member `PS1b` beside them, and rows `CS41` to `CS54` written for -04 |
 | v0.28.0 | `draft-gilda-audit-agent-audit-record-02` | the 99 Appendix B rows of -00, 7 Section 5.4 members, 22 rows of -01 and 13 rows of -02 |
 | v0.27.0 | `draft-gilda-audit-agent-audit-record-00`, and 22 rows of `-01` | the 99 Appendix B rows, 7 Section 5.4 members and 22 rows of -01 |
@@ -620,7 +631,8 @@ verdict and which never changes it:
   validates over `envelopeDigest`; it is absent when none validates (`R8`).
   No issuance time the record states dates it, so `R2` is dated by the
   sender's own anchor at 11:04:20, earlier than the retaining party's.
-- `entry` is `well-formed` or `malformed`, and `codes` names the reference
+- `entry` is `well-formed`, `malformed`, or, under text proposed for revision 05,
+  `not-evaluated` for a record that cannot be read (`X15`), and `codes` names the reference
   reader's first refusal: a received record with no anchor of origin
   `retainer` (`R4`), a `receivedAt` more than the 300-second skew tolerance
   before `issuedAt` (`R6`) or after the retaining party's earliest anchor

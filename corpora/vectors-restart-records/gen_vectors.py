@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the restart-records corpus byte-identically.
 
-    python3 vectors-restart-records/gen_vectors.py
+    python3 corpora/vectors-restart-records/gen_vectors.py
 
 Every member is synthetic: an unsigned in-toto Statement of one predicate of
 the restoration-evidence/v1 profile, or a directory of them read as one bundle.

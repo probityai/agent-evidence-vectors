@@ -334,10 +334,13 @@ AUDIT_RECORD = "vectors-agent-audit-record"
 # R25 declare dating.delegationRoot.binding and .keyThumbprint for a key set root (corpus PR
 # 750); agent-evidence-verify 0.11.0 to 0.13.0 reported the root's result and algorithm only,
 # and 0.14.0 reads both. CS57 names a transaction at a settled amount of 0, which Section 5.9
-# of -04 refuses and 0.14.0 accepts. The case below requires the stage to read exactly these
-# as disagreements, so a release that stops or starts agreeing makes the case fail until the
-# list follows it; an empty list reads M of M with FULL-RELEASE.
-AUDIT_RECORD_BEHIND: tuple[str, ...] = ("CS57",)
+# of -04 refuses and 0.14.0 accepts. X15 dates an entry beside a record that cannot be read:
+# the proposed text (docs/proposals/audit-record-05-unreadable-record.md) evaluates no dating
+# there, and 0.14.0 reports the entry malformed, as Appendix B of -04 prints it. The case
+# below requires the stage to read exactly these as disagreements, so a release that stops or
+# starts agreeing makes the case fail until the list follows it; an empty list reads M of M
+# with FULL-RELEASE.
+AUDIT_RECORD_BEHIND: tuple[str, ...] = ("CS57", "X15")
 
 
 def case_the_audit_record_corpus_reads_m_of_m(work: Path) -> None:
