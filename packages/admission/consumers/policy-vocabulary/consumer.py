@@ -216,7 +216,7 @@ def download(output: Path) -> None:
     _fetch_retry.call(
         lambda: download_once(output),
         selection()["archive"]["url"],
-        transient=lambda error: str(error) != DEADLINE and _fetch_retry.is_transient(error),
+        transient=lambda error: DEADLINE not in str(error) and _fetch_retry.is_transient(error),
     )
 
 

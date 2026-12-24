@@ -67,9 +67,6 @@ from agent_evidence_vectors.identifiers import (  # noqa: E402
     canonical_identifier,
 )
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _fetch_retry  # noqa: E402
-
 ORIGIN = f"https://{IDENTIFIER_HOST}"
 SITE = "agent-evidence-vectors"
 FAMILIES = ("predicate", "contract", "schema", "evaluator", "verifiers")
@@ -477,7 +474,7 @@ def hermetic(roots: list[Path], today: datetime.date | None = None) -> list[str]
 
 def status(url: str) -> int | str:
     try:
-        with _fetch_retry.urlopen(url, timeout=30) as response:  # noqa: S310 -- a fixed https host
+        with urllib.request.urlopen(url, timeout=30) as response:  # noqa: S310 -- a fixed https host
             return int(response.status)
     except urllib.error.HTTPError as err:
         return err.code

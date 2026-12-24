@@ -22,6 +22,7 @@ or the network read path is broken. Standard library only.
 from __future__ import annotations
 
 import argparse
+import http.client
 import re
 import sys
 import urllib.error
@@ -158,7 +159,7 @@ def answers(url: str) -> int | None:
             return int(response.status)
     except urllib.error.HTTPError as err:
         return int(err.code)
-    except (urllib.error.URLError, TimeoutError, OSError):
+    except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException):
         return None
 
 

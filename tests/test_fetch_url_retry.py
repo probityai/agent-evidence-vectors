@@ -323,3 +323,11 @@ def test_a_body_cut_short_of_the_read_limit_is_asked_again(server: Server) -> No
     with helper().urlopen(server.url, timeout=10, max_bytes=1000, sleep=waits.append) as reply:
         assert reply.read() == BODY
     assert (server.seen, len(waits)) == (2, 1)
+
+
+def test_shell_cut_body_is_asked_again(server: Server, tmp_path: pathlib.Path) -> None:
+    server.answers = [(200, {"X-Cut": "1"}), (200, {})]
+    done, waits = shell(tmp_path, fetch_args(server, tmp_path / "out"))
+    assert done.returncode == 0, done.stderr
+    assert (tmp_path / "out").read_bytes() == BODY
+    assert (server.seen, len(waits)) == (2, 1)
