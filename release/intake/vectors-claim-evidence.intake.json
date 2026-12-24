@@ -1,12 +1,12 @@
 {
   "aggregate": {
     "counts": {
-      "accept": 2,
-      "indeterminate": 6,
-      "reject": 10
+      "accept": 3,
+      "indeterminate": 7,
+      "reject": 12
     },
-    "line": "answered 18 of 18 cases",
-    "total": 18
+    "line": "answered 22 of 22 cases",
+    "total": 22
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -18,7 +18,7 @@
     "routine": "corpus_digest in corpora/vectors-claim-evidence/gen_vectors.py",
     "routine-file": "corpora/vectors-claim-evidence/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "15d3374d63f02ab158dd70610aaeed782eba6009602c68e216f9f2abaca35181",
+    "sha256": "4f88ff2f3077816373115130101457c9d85ee7c87f5e71162765e9e440c19ca3",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -30,7 +30,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "4bb049fb0a1ae0b4040772b49cb8c7f3ab97921e5b377142e6c6e1ff09e64cae"
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -39,21 +39,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "4bb049fb0a1ae0b4040772b49cb8c7f3ab97921e5b377142e6c6e1ff09e64cae"
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
         },
         "swapped-in": "3de5b7daf63df0940dfc62a894e9c796b4cbac37a0e54beeffe1612ee0085be8",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-claim-evidence/README.md",
       "serialization": "bytes",
-      "sha256": "036c786d3139f49569bf8e0b276f08acaaf64a2d870dd703b1195af6a2b9b1d7"
+      "sha256": "41a272897875b3a21f8f55ca05c49c7611eacc60f477ff265955416dfc4ceb24"
     },
     {
       "consumed": "consumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "4bb049fb0a1ae0b4040772b49cb8c7f3ab97921e5b377142e6c6e1ff09e64cae"
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -73,7 +73,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "4bb049fb0a1ae0b4040772b49cb8c7f3ab97921e5b377142e6c6e1ff09e64cae"
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -82,21 +82,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "4bb049fb0a1ae0b4040772b49cb8c7f3ab97921e5b377142e6c6e1ff09e64cae"
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
         },
         "swapped-in": "e71b1a19bef3e411b1c1cb15532a76aec6a23616f8813b5c33d836f1939209bf",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-claim-evidence/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "cd5bf4d3cec55b8161d49e4ff30453d31db3897a1af8122c84b07fbdc930d9a8"
+      "sha256": "47fa98d7c2b289bd4b5140b5e831be94419754bb6345928b87159104c7cd96c4"
     },
     {
       "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "4bb049fb0a1ae0b4040772b49cb8c7f3ab97921e5b377142e6c6e1ff09e64cae"
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -105,21 +105,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "4bb049fb0a1ae0b4040772b49cb8c7f3ab97921e5b377142e6c6e1ff09e64cae"
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
         },
         "swapped-in": "83716b4321a64955116d609eafa9a753ff654fe5531a91ca3c47afc88fbdce85",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-claim-evidence/tests/edits.json",
       "serialization": "bytes",
-      "sha256": "0fdb7f76a81c645c99c89db8493464a649ece6dbf313bb7ffc964e135e31b98d"
+      "sha256": "411a842b89ab986ffb8d13dfc4878b91a5b246ce71cdac66ea73a876f177c80e"
     },
     {
       "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "4bb049fb0a1ae0b4040772b49cb8c7f3ab97921e5b377142e6c6e1ff09e64cae"
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -128,14 +128,14 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "4bb049fb0a1ae0b4040772b49cb8c7f3ab97921e5b377142e6c6e1ff09e64cae"
+          "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
         },
         "swapped-in": "30fdc90528586dbf9aa2cffd4f5121818705e7977889741c765ee48cda52c583",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-claim-evidence/tests/test_corpus.py",
       "serialization": "bytes",
-      "sha256": "85b5403da614c6d4a157c4a4d014a011eed05fda222a25f446daf300b9e75913"
+      "sha256": "e5fe5e565e522f6236a94cf5dc655e58211b464befff33571e95e49a48d5c2e9"
     }
   ],
   "boundary": {
@@ -150,7 +150,7 @@
     "root": "corpora/vectors-claim-evidence"
   },
   "byte-identity": {
-    "pins": 18,
+    "pins": 22,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -167,7 +167,7 @@
       {
         "path": "pyproject.toml",
         "serialization": "bytes",
-        "sha256": "1b62a1ec50b247b837a3d97eeb449377351c784702e86ad3b76f7fbc8675770b"
+        "sha256": "7cd3122e7bd6c519d2682ff211f53db6242e0b6886d3929d29fe9db95eed7e91"
       },
       {
         "path": "uv.lock",
@@ -205,6 +205,38 @@
     },
     {
       "check": "exchange-replies-crossed",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-replies-crossed-first-submit-removed",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-submissions-digest-only",
+      "native": {
+        "reasons": [],
+        "verdict": "indeterminate"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-repeated-submit",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "exchange-repeated-submit-replies-crossed",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -342,7 +374,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "8cd63167246b2238f41db4c6c8a03e74341266d31882f9f1f3add0b7c39e6dad"
+    "sha256": "7ece6e1921590cf9121c31b053531fea312f8ce7a09fb7f869a209e2cf9a1733"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -354,6 +386,10 @@
     "ids": [
       "exchange-as-issued",
       "exchange-replies-crossed",
+      "exchange-replies-crossed-first-submit-removed",
+      "exchange-submissions-digest-only",
+      "exchange-repeated-submit",
+      "exchange-repeated-submit-replies-crossed",
       "exchange-receipt-and-lookup-only",
       "exchange-reply-altered",
       "exchange-replies-lost",
@@ -372,7 +408,7 @@
       "record-member-unexpected"
     ],
     "path": "corpora/vectors-claim-evidence/MANIFEST.json",
-    "sha256": "173f3ee4ed3863fbc66dc45b7addc0c0f83c1c795ab35b566032d9f315184253"
+    "sha256": "47bcea38d8bff7d029b580364686d82ed0e803dc3debf3d2c83b88a05a31f009"
   },
   "members": [
     {
@@ -392,6 +428,42 @@
         }
       ],
       "id": "exchange-replies-crossed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-replies-crossed-first-submit-removed/record.json",
+          "sha256": "817eb3e0cc0462b7f3c193127e2d797a551a1876c351cbd49bf27b746b8d1561"
+        }
+      ],
+      "id": "exchange-replies-crossed-first-submit-removed"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-submissions-digest-only/record.json",
+          "sha256": "a72592631832e7f265153c3122e783aadd23f78d00cf76d9073417e95b8203d2"
+        }
+      ],
+      "id": "exchange-submissions-digest-only"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-repeated-submit/record.json",
+          "sha256": "82c8e3926c3e5b4e3b13d7717ca96f573de66648f7598d8c59e13e1a26f067c0"
+        }
+      ],
+      "id": "exchange-repeated-submit"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-claim-evidence/cases/exchange-repeated-submit-replies-crossed/record.json",
+          "sha256": "156c1151492becee9f855163f4024dfa4dbd462ca13c2dbcdcbc327de924643c"
+        }
+      ],
+      "id": "exchange-repeated-submit-replies-crossed"
     },
     {
       "files": [
@@ -554,7 +626,7 @@
       "reference": {
         "path": "release/intake/native/vectors-claim-evidence.json",
         "serialization": "bytes",
-        "sha256": "4bb049fb0a1ae0b4040772b49cb8c7f3ab97921e5b377142e6c6e1ff09e64cae"
+        "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
       }
     },
     {
@@ -563,7 +635,7 @@
       "reference": {
         "path": "release/intake/native/vectors-claim-evidence.txt",
         "serialization": "bytes",
-        "sha256": "b487607dd758931e2da790c574a74f5a892d507d1f5f71b97b837618bc7e8683"
+        "sha256": "df341fd320978f753e91660fc332c96b801e40cd0d7d778d055077332ef4c29e"
       }
     },
     {
@@ -586,6 +658,22 @@
       "inputs": [
         "member:exchange-replies-crossed",
         "check:exchange-replies-crossed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"established\",\"receipt\":\"established\",\"reply_attribution\":\"refused\",\"reply_signatures\":\"established\"},\"decision\":\"refused\",\"reason\":\"reply_attribution_mismatch\"}}"
+    },
+    {
+      "check": "exchange-replies-crossed-first-submit-removed",
+      "inputs": [
+        "member:exchange-replies-crossed-first-submit-removed",
+        "check:exchange-replies-crossed-first-submit-removed"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"incomplete\",\"receipt\":\"established\",\"reply_attribution\":\"refused\",\"reply_signatures\":\"established\"},\"decision\":\"refused\",\"reason\":\"reply_attribution_mismatch\"}}"
+    },
+    {
+      "check": "exchange-repeated-submit-replies-crossed",
+      "inputs": [
+        "member:exchange-repeated-submit-replies-crossed",
+        "check:exchange-repeated-submit-replies-crossed"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"claims\":{\"original_attribution\":\"established\",\"receipt\":\"established\",\"reply_attribution\":\"refused\",\"reply_signatures\":\"established\"},\"decision\":\"refused\",\"reason\":\"reply_attribution_mismatch\"}}"
     },
@@ -669,11 +757,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "4bb049fb0a1ae0b4040772b49cb8c7f3ab97921e5b377142e6c6e1ff09e64cae"
+        "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
       },
       {
         "process": "run-2",
-        "sha256": "4bb049fb0a1ae0b4040772b49cb8c7f3ab97921e5b377142e6c6e1ff09e64cae"
+        "sha256": "488e9d51d649ad04d0d53a2753d4f9a6e9cc0028b84aa721b5007c5dfd03963a"
       }
     ],
     "seed": "PYTHONHASHSEED=0",
@@ -687,7 +775,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "corpora/vectors-claim-evidence/check_vectors.py, at the source listing named here, judges each of the 18 pinned members of claim-evidence/v1 as its manifest declares"
+      "corpora/vectors-claim-evidence/check_vectors.py, at the source listing named here, judges each of the 22 pinned members of claim-evidence/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -698,11 +786,15 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 18,
+    "matched": 22,
     "require": "at-least-one",
     "selected": [
       "exchange-as-issued",
       "exchange-replies-crossed",
+      "exchange-replies-crossed-first-submit-removed",
+      "exchange-submissions-digest-only",
+      "exchange-repeated-submit",
+      "exchange-repeated-submit-replies-crossed",
       "exchange-receipt-and-lookup-only",
       "exchange-reply-altered",
       "exchange-replies-lost",
