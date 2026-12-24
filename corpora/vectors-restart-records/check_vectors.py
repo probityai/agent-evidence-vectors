@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Check restoration-evidence records and bundles, and replay this corpus.
 
-    python3 vectors-restart-records/check_vectors.py
-    python3 vectors-restart-records/check_vectors.py --record statement.json
-    python3 vectors-restart-records/check_vectors.py --bundle <directory>
+    python3 corpora/vectors-restart-records/check_vectors.py
+    python3 corpora/vectors-restart-records/check_vectors.py --record statement.json
+    python3 corpora/vectors-restart-records/check_vectors.py --bundle <directory>
 
 With no argument it replays every member of MANIFEST.json and exits 0 only when
 every verdict and reason match the manifest. ``--record`` checks one decoded
