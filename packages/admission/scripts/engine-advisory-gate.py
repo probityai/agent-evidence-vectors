@@ -33,6 +33,9 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+import _fetch_retry  # noqa: E402
+
 HERE = Path(__file__).resolve().parent.parent
 DISPOSITIONS = HERE / "ENGINE-ADVISORIES.toml"
 OSV_QUERY = "https://api.osv.dev/v1/query"
@@ -57,7 +60,7 @@ def query(module: str, version: str) -> list[dict]:
     request = urllib.request.Request(
         OSV_QUERY, data=body, headers={"Content-Type": "application/json"}
     )
-    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+    with _fetch_retry.urlopen(request, timeout=TIMEOUT) as response:
         return json.load(response).get("vulns", [])
 
 

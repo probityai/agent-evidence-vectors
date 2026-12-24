@@ -16,6 +16,10 @@ import pathlib
 import re
 import sys
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+import _fetch_retry  # noqa: E402
 
 PAGE = pathlib.Path(__file__).resolve().parent.parent / "docs" / "aimm-levels.md"
 PINS = re.compile(r"<!-- pins: vectors=(\S+) admission=([0-9a-f]{40}) -->")
@@ -53,7 +57,7 @@ def fetch_tree(repo, ref):
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    with _fetch_retry.urlopen(req, timeout=30) as resp:
         body = json.load(resp)
     if body.get("truncated"):
         raise ValueError(f"{repo} tree at {ref} came back truncated")

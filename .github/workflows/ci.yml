@@ -2207,13 +2207,16 @@ jobs:
           verify="${RUNNER_TEMP:-$(mktemp -d)}/verify-sdist"
           mkdir -p "$verify"
           examples=$(python3 - "$verify" <<'PY'
-          import hashlib, sys, tarfile, tomllib, urllib.request
+          import hashlib, sys, tarfile, tomllib
           from pathlib import Path
+
+          sys.path.insert(0, "scripts")
+          import _fetch_retry
 
           out = Path(sys.argv[1])
           pkg = next(p for p in tomllib.load(open("uv.lock", "rb"))["package"]
                      if p["name"] == "agent-evidence-verify")
-          data = urllib.request.urlopen(pkg["sdist"]["url"], timeout=120).read()
+          data = _fetch_retry.urlopen(pkg["sdist"]["url"], timeout=120).read()
           if "sha256:" + hashlib.sha256(data).hexdigest() != pkg["sdist"]["hash"]:
               sys.exit("the sdist does not match the hash locked in uv.lock")
           archive = out / "sdist.tar.gz"
@@ -3624,7 +3627,7 @@ jobs:
         run: |
           rm -rf .crosswalk-upstream
           mkdir -p .crosswalk-upstream
-          git clone --depth 1 https://github.com/aveproject/ave .crosswalk-upstream/ave
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" git clone --depth 1 https://github.com/aveproject/ave .crosswalk-upstream/ave
       - name: the crosswalk still describes both trees
         run: |
           set +e
@@ -3983,13 +3986,16 @@ jobs:
           import io
           import json
           import os
+          import sys
           import tarfile
-          import urllib.request
           from pathlib import Path
+
+          sys.path.insert(0, "scripts")
+          import _fetch_retry
 
           manifest = json.loads(Path("interop/gemara-method-link/native/MANIFEST.json").read_text())
           tool = manifest["tool"]
-          with urllib.request.urlopen(tool["archive_url"], timeout=60) as response:
+          with _fetch_retry.urlopen(tool["archive_url"], timeout=60) as response:
               archive = response.read()
           assert hashlib.sha256(archive).hexdigest() == tool["archive_sha256"], "CUE archive drift"
           with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as release:
@@ -5326,11 +5332,12 @@ jobs:
           mkdir -p .build
           capture=$(mktemp -d .build/trace-acta-receipts.XXXXXXXX)
           echo "TRACE_CAPTURE_DIR=$capture" >> "$GITHUB_ENV"
-          curl --retry 5 --retry-delay 5 --retry-all-errors --fail --location --proto '=https' --max-time 60 \
+          sh "$GITHUB_WORKSPACE/scripts/curl-retry.sh" --fail --location --proto '=https' --max-time 60 \
             --dump-header "$capture/source-http-headers.txt" \
             'https://raw.githubusercontent.com/agentrust-io/trace-spec/b938790f7f46d3a943c76a5360d2de60bb72112c/tools/acta_receipt_verifier.py' \
             --output "$capture/acta_receipt_verifier.py" \
-            2> "$capture/source-fetch.stderr"
+            2> "$capture/source-fetch.stderr" || { cat "$capture/source-fetch.stderr" >&2; exit 1; }
+          cat "$capture/source-fetch.stderr" >&2
           printf '%s  %s\n' \
             44fd005825432c1179d4722f7439f1225b45fde6f36e827e911aa64f88bc5349 \
             "$capture/acta_receipt_verifier.py" > "$capture/source.sha256"

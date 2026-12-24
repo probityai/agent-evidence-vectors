@@ -61,6 +61,9 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 DATASET = "probityai/agent-evidence-vectors"
@@ -654,7 +657,7 @@ def hf_json(url: str, token: str | None) -> Any:
     request = urllib.request.Request(url)
     if token:
         request.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(request, timeout=60) as response:
+    with _fetch_retry.urlopen(request, timeout=60) as response:
         return json.load(response)
 
 
@@ -708,7 +711,7 @@ def read_back(tag: str, directory: Path, token: str | None) -> None:
         request = urllib.request.Request(url)
         if token:
             request.add_header("Authorization", f"Bearer {token}")
-        with urllib.request.urlopen(request, timeout=120) as response:
+        with _fetch_retry.urlopen(request, timeout=120) as response:
             served = response.read()
         if served != (directory / name).read_bytes():
             raise PublishError(f"{url} differs from the built {name}")

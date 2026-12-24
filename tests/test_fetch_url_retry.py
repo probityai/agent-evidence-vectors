@@ -315,3 +315,11 @@ def test_shell_refused_connection_is_retried(tmp_path: pathlib.Path) -> None:
     done, waits = shell(tmp_path, ["-sS", "-o", os.devnull, f"http://127.0.0.1:{port}/x"])
     assert done.returncode == 7
     assert len(waits) == 5
+
+
+def test_a_body_cut_short_of_the_read_limit_is_asked_again(server: Server) -> None:
+    server.answers = [(200, {"X-Cut": "1"}), (200, {})]
+    waits: list[float] = []
+    with helper().urlopen(server.url, timeout=10, max_bytes=1000, sleep=waits.append) as reply:
+        assert reply.read() == BODY
+    assert (server.seen, len(waits)) == (2, 1)

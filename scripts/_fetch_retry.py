@@ -18,6 +18,7 @@ from __future__ import annotations
 import errno
 import http.client
 import io
+import os
 import random
 import socket
 import ssl
@@ -77,13 +78,15 @@ def call(  # noqa: UP047 -- hosted runners run these scripts on Python before 3.
     transient: Callable[[BaseException], bool] = is_transient,
 ) -> T:
     """The result of ``attempt``, which runs again while it fails in a transient way."""
+    # scripts/fetch-retry.sh reads the same variable; a test of a fault handler sets 1.
+    attempts = int(os.environ.get("FETCH_RETRY_ATTEMPTS") or ATTEMPTS)
     waited = 0.0
     number = 1
     while True:
         try:
             return attempt()
         except (OSError, http.client.HTTPException) as error:
-            if not transient(error) or number >= ATTEMPTS or waited >= BUDGET_S:
+            if not transient(error) or number >= attempts or waited >= BUDGET_S:
                 raise
             draw = (rand or random.random)()
             asked = retry_after_s(error)
@@ -96,7 +99,7 @@ def call(  # noqa: UP047 -- hosted runners run these scripts on Python before 3.
                       else f"{type(error).__name__}: {error}")
             # The query is left out: a signed URL carries its credential there.
             print(f"fetch-retry: {url.split('?')[0]} failed with {status}; attempt {number} of "
-                  f"{ATTEMPTS}, waiting {wait:.1f}s", file=sys.stderr, flush=True)
+                  f"{attempts}, waiting {wait:.1f}s", file=sys.stderr, flush=True)
             (sleep or time.sleep)(wait)
             waited += wait
             number += 1
@@ -139,6 +142,10 @@ def urlopen(
     def once() -> Reply:
         with (opener or urllib.request.urlopen)(request, timeout=timeout) as response:
             body = response.read() if max_bytes is None else response.read(max_bytes + 1)
+            # A read with a limit returns short on a cut connection instead of raising.
+            unread = getattr(response, "length", None)
+            if max_bytes is not None and unread and len(body) <= max_bytes:
+                raise http.client.IncompleteRead(body, unread)
             return Reply(body, response)
 
     return call(once, url, sleep=sleep, rand=rand, transient=transient)

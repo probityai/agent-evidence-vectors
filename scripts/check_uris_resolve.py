@@ -33,6 +33,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 W3ID = "https://w3id.org/agent-evidence/"
 PAGES_BASE = "https://probityai.github.io/agent-evidence/"
@@ -123,7 +126,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 def _get(url: str) -> tuple[int, bytes]:
     """The status and body of ``url`` after redirects; an HTTP error is a status, not an exception."""
     try:
-        with urllib.request.urlopen(url, timeout=30) as response:
+        with _fetch_retry.urlopen(url, timeout=30) as response:
             return response.status, response.read()
     except urllib.error.HTTPError as err:
         return err.code, b""
@@ -140,7 +143,7 @@ def control_answers(urls: tuple[str, ...] = CONTROLS) -> bool:
 def check_network(pages: Path, index: dict, table: list[tuple[re.Pattern, str]],
                   registry: str = "") -> list[str]:
     failures = []
-    with urllib.request.urlopen(LIVE_RULES, timeout=30) as response:
+    with _fetch_retry.urlopen(LIVE_RULES, timeout=30) as response:
         live = rules(response.read().decode("utf-8"))
     if [(p.pattern, t) for p, t in live] != [(p.pattern, t) for p, t in table]:
         failures.append(f"w3id/agent-evidence.htaccess differs from the live rules at {LIVE_RULES}")
@@ -151,7 +154,8 @@ def check_network(pages: Path, index: dict, table: list[tuple[re.Pattern, str]],
             failures.append(f"{uri}: no w3id.org rule matches")
             continue
         try:
-            opener.open(urllib.request.Request(uri, method="HEAD"), timeout=30)
+            _fetch_retry.urlopen(urllib.request.Request(uri, method="HEAD"), timeout=30,
+                                  opener=opener.open)
             failures.append(f"{uri}: answered without a redirect")
             continue
         except urllib.error.HTTPError as err:

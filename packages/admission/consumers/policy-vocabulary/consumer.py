@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -17,6 +18,9 @@ import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
+import _fetch_retry  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 SELECTION = HERE / "host-selection.json"
@@ -201,7 +205,22 @@ def verify_installation(output: Path) -> Path:
     return site
 
 
+DEADLINE = "selected archive download exceeded 90 seconds"
+
+
 def download(output: Path) -> None:
+    """Download the selected archive, asking again only while the server is busy or cut off.
+
+    The overall deadline of one attempt is a boundary of its own and is never retried.
+    """
+    _fetch_retry.call(
+        lambda: download_once(output),
+        selection()["archive"]["url"],
+        transient=lambda error: str(error) != DEADLINE and _fetch_retry.is_transient(error),
+    )
+
+
+def download_once(output: Path) -> None:
     """Download in the standalone Linux CLI, with no other active alarm timer."""
     selected = selection()["archive"]
     if output.exists():
@@ -214,7 +233,7 @@ def download(output: Path) -> None:
     created = False
     previous = signal.getsignal(signal.SIGALRM)
     def deadline(_signum: int, _frame: object) -> None:
-        raise TimeoutError("selected archive download exceeded 90 seconds")
+        raise TimeoutError(DEADLINE)
     signal.signal(signal.SIGALRM, deadline)
     signal.setitimer(signal.ITIMER_REAL, 90)
     try:
@@ -229,6 +248,9 @@ def download(output: Path) -> None:
                         raise TimeoutError("selected archive download exceeded 90 seconds")
                     chunk = response.read(min(65536, remaining))
                     if not chunk:
+                        # A declared length still unread means the connection was cut.
+                        if getattr(response, "length", None):
+                            raise http.client.IncompleteRead(b"", response.length)
                         raise ValueError("selected archive response ended early")
                     stream.write(chunk)
                     remaining -= len(chunk)

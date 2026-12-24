@@ -29,9 +29,11 @@ import shutil
 import subprocess
 import sys
 import tarfile
-import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
 
 DISTRIBUTION = "agent-evidence-vectors"
 WHEEL_PREFIX = "agent_evidence_vectors-"
@@ -100,7 +102,7 @@ def read_lock(path: Path) -> list[str]:
 def write_lock(version: str, out: Path) -> None:
     """Write the lock for one published release from the digests PyPI states."""
     url = PYPI_JSON.format(name=DISTRIBUTION, version=version)
-    with urllib.request.urlopen(url, timeout=30) as reply:  # noqa: S310 - fixed https host
+    with _fetch_retry.urlopen(url, timeout=30) as reply:  # noqa: S310 - fixed https host
         meta = json.load(reply)
     runtime = [r for r in meta["info"].get("requires_dist") or [] if "extra ==" not in r]
     if runtime:
