@@ -1,13 +1,13 @@
 {
-  "cites": "the README declared consumed while its swap with every pin moved leaves the native result byte for byte the baseline",
+  "cites": "the README's swap changes the native result and the trace is null",
   "expected": {
     "rejects": [
-      "W3C-I-047"
+      "W3C-I-049"
     ],
     "verdict": "reject"
   },
-  "family": "w3c-i-f-047",
-  "id": "v5561407ca5b4acf2",
+  "family": "w3c-i-f-049",
+  "id": "v49a073963d6eec60",
   "kind": "reject",
   "record": {
     "aggregate": {
@@ -43,10 +43,11 @@
             "sha256": "fbee0f186f2b73c53ccca62b9db28c7f5454bec7b07ef4bf7bc1c016a5af7181"
           },
           "swapped": {
-            "exit-code": 0,
-            "sha256": "fbee0f186f2b73c53ccca62b9db28c7f5454bec7b07ef4bf7bc1c016a5af7181"
+            "exit-code": 1,
+            "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
           },
-          "test": "swap-and-re-pin"
+          "test": "swap-and-re-pin",
+          "traced-to": null
         },
         "path": "suite/README.md",
         "serialization": "bytes",
@@ -281,7 +282,7 @@
     "suite": "fixture-suite"
   },
   "requirements": [
-    "W3C-I-047"
+    "W3C-I-049"
   ],
   "root": null,
   "specVersion": "2",

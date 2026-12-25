@@ -142,19 +142,20 @@
       "sha256": "cfa7f062b75afdeb88f4a8d8540f6536b98fc4440354e9f32e4f9da90f60870b"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
           "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "corpus-digest": "unchanged",
-        "pins-moved": [
-          "corpora/vectors-ai-generation/MANIFEST.json"
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
         ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "675b7b6696e4e6d2bec7b644f89b81b4455246e06cecdda111e835cffb1c07e8"
+          "exit-code": 0,
+          "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "swapped-in": "da9e8d84eb217f54806a3c25827481b30adfdb28f107dc2616a922ad38da4006",
         "test": "swap-and-re-pin"
@@ -189,19 +190,20 @@
       "sha256": "a66870141435585d4e4715c7936ad415b0c882be7d71a18ceab2605c2375169c"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
           "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "corpus-digest": "unchanged",
-        "pins-moved": [
-          "corpora/vectors-ai-generation/MANIFEST.json"
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
         ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "4f26d477be4e5060953ec065319cf781643594ea90d5835e23d2be42ccd87a32"
+          "exit-code": 0,
+          "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "swapped-in": "f4547628c5f2a5bb3d31e0ce49dfc7d5ab0520e5750c1c08f3322caa0970865c",
         "test": "swap-and-re-pin"
@@ -259,7 +261,7 @@
       "sha256": "de793f9e4ae47e1ff37ffa9c3649a5ca1f9416aff2cde8e98f30c85e79c8acf5"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -267,12 +269,14 @@
         },
         "corpus-digest": "unchanged",
         "pins-moved": [
-          "corpora/vectors-ai-generation/MANIFEST.json",
           "corpora/vectors-ai-generation/gen_vectors.py"
         ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "027bb99986a06dc3c0093c332b31868a54c5a8cfdeffe0f91b1370778eebf093"
+          "exit-code": 0,
+          "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "swapped-in": "c3ca7c518868f75f81764b5b4c4595ae93b15720a31cc23a5da90120aae5330a",
         "test": "swap-and-re-pin"
@@ -282,7 +286,7 @@
       "sha256": "041297f0f0ed52ca0f52ff6015f969f57ad244548b25e414214ae79045107e30"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -290,12 +294,14 @@
         },
         "corpus-digest": "unchanged",
         "pins-moved": [
-          "corpora/vectors-ai-generation/MANIFEST.json",
           "corpora/vectors-ai-generation/gen_vectors.py"
         ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "d83816f0e7265d39c7f33400b1b01fb8bf4d0bebaaf5afb468ef083c0c023b9a"
+          "exit-code": 0,
+          "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "swapped-in": "b59ec6d338435dbb05e9fb04f0fb1294b64886f30dd960052df04b8a3571b8ab",
         "test": "swap-and-re-pin"
@@ -305,7 +311,7 @@
       "sha256": "e86dfb45f930fa4413f0e6a65c67e829cc866ed0de6d53a31c9f691e13b9d759"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -313,12 +319,14 @@
         },
         "corpus-digest": "unchanged",
         "pins-moved": [
-          "corpora/vectors-ai-generation/MANIFEST.json",
           "corpora/vectors-ai-generation/gen_vectors.py"
         ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "7f949e605acf3700bad1a141efc494efa5d508d74707cd3cc1e463943cadd3f5"
+          "exit-code": 0,
+          "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "swapped-in": "0f5a49ca4d3d57087c9e876797b98d0266c52e0d8be36226c7b0526bfd55f52e",
         "test": "swap-and-re-pin"
@@ -328,7 +336,7 @@
       "sha256": "85612623f15946486b4b8c021014ecebaf1c1a11b1565a94dca6441a8a9d9a8f"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -336,12 +344,14 @@
         },
         "corpus-digest": "unchanged",
         "pins-moved": [
-          "corpora/vectors-ai-generation/MANIFEST.json",
           "corpora/vectors-ai-generation/gen_vectors.py"
         ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "cee3a5ae6954ca30823647a3e2be12186c2de965ced650eceb58d46482d4f9fd"
+          "exit-code": 0,
+          "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "swapped-in": "0965735ca90fe842dae704d464e3a64ee5103989d0803c3607997e5eb4418744",
         "test": "swap-and-re-pin"
@@ -351,20 +361,20 @@
       "sha256": "8ba9dcb28847aac2e87240d9dcba63cf8b12d79223142f64b97bd191f82cbaea"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
           "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "corpus-digest": "unchanged",
-        "pins-moved": [
-          "corpora/vectors-ai-generation/MANIFEST.json",
-          "corpora/vectors-ai-generation/gen_vectors.py"
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
         ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "027bb99986a06dc3c0093c332b31868a54c5a8cfdeffe0f91b1370778eebf093"
+          "exit-code": 0,
+          "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "swapped-in": "c60f645faaaad3efe449baece69448c5afdb2e4f25224da42d2c48f0fb3ed3c6",
         "test": "swap-and-re-pin"
@@ -374,20 +384,20 @@
       "sha256": "041297f0f0ed52ca0f52ff6015f969f57ad244548b25e414214ae79045107e30"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
           "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "corpus-digest": "unchanged",
-        "pins-moved": [
-          "corpora/vectors-ai-generation/MANIFEST.json",
-          "corpora/vectors-ai-generation/gen_vectors.py"
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
         ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "d83816f0e7265d39c7f33400b1b01fb8bf4d0bebaaf5afb468ef083c0c023b9a"
+          "exit-code": 0,
+          "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "swapped-in": "5c126c3c8b4c6c079a5d8ffa3f99e256f00b6c5566b3ae42ecb8948b0c84ed17",
         "test": "swap-and-re-pin"
@@ -397,20 +407,20 @@
       "sha256": "e86dfb45f930fa4413f0e6a65c67e829cc866ed0de6d53a31c9f691e13b9d759"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
           "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "corpus-digest": "unchanged",
-        "pins-moved": [
-          "corpora/vectors-ai-generation/MANIFEST.json",
-          "corpora/vectors-ai-generation/gen_vectors.py"
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
         ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "7f949e605acf3700bad1a141efc494efa5d508d74707cd3cc1e463943cadd3f5"
+          "exit-code": 0,
+          "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "swapped-in": "efc66e353dd7d6d752146e90b9131206cf79aafeff101c2bdc7fc9d60486506a",
         "test": "swap-and-re-pin"
@@ -420,20 +430,20 @@
       "sha256": "85612623f15946486b4b8c021014ecebaf1c1a11b1565a94dca6441a8a9d9a8f"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
           "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "corpus-digest": "unchanged",
-        "pins-moved": [
-          "corpora/vectors-ai-generation/MANIFEST.json",
-          "corpora/vectors-ai-generation/gen_vectors.py"
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
         ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "cee3a5ae6954ca30823647a3e2be12186c2de965ced650eceb58d46482d4f9fd"
+          "exit-code": 0,
+          "sha256": "c9a36370c1f7bec4c56f1cb5d0e50db3a0a4ab2f1412e35512ad482ddf148823"
         },
         "swapped-in": "81279d8ae06c0cac6dc8ac1dbda4e3c099bbeac6e7d61da895205cedceabb16d",
         "test": "swap-and-re-pin"
@@ -660,7 +670,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "720bd108a943c33f78f7ecb299026c0ffc96ead39627dcbe1c6d512b35c3e677"
+      "sha256": "10a5720b6f8d3d62e6162bb200066b04f4fd2e1276b23fe4a5f3cf57e09176b9"
     },
     "runtime": {
       "name": "go",

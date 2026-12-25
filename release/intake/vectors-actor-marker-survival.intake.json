@@ -55,6 +55,9 @@
           "sha256": "a371ab7a235a6144d0bc7576f09745ccd88600d463308c49b9cf20090f808749"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "the checker stopped before its first check with exit code 2: aee-verify: corpora/vectors-actor-marker-survival/TRUST.json does not parse: invalid character 'r' looking for beginning of value"
+        ],
         "pins-moved": [
           "corpora/vectors-actor-marker-survival/MANIFEST.json"
         ],
@@ -369,7 +372,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "720bd108a943c33f78f7ecb299026c0ffc96ead39627dcbe1c6d512b35c3e677"
+      "sha256": "10a5720b6f8d3d62e6162bb200066b04f4fd2e1276b23fe4a5f3cf57e09176b9"
     },
     "runtime": {
       "name": "go",

@@ -133,7 +133,27 @@
           "sha256": "b33e7dcbc071fc719dc2d0a98a06ce2418e27f2cddcf07daf5454b07d4ffce8e"
         },
         "swapped-in": "6988bb3b1a8b1ba9abb41b5318321e7268e5fafaacdc218d06c5a08d9e7bb744",
-        "test": "swap-and-re-pin"
+        "test": "swap-and-re-pin",
+        "traced-to": [
+          "control-denied-request-repeats",
+          "control-first-prev-pinned",
+          "control-intact-anchored",
+          "cut-tail-anchored",
+          "cut-tail-unanchored",
+          "duplicate-line",
+          "embedded-key-unpinned",
+          "first-receipt-dropped",
+          "foreign-key-extends",
+          "middle-receipt-dropped",
+          "no-effect-member",
+          "receipt-malformed",
+          "receipts-swapped",
+          "reissued-authorization",
+          "restart-hides-lost-tail",
+          "restart-honest",
+          "signature-flipped",
+          "unanchored-intact"
+        ]
       },
       "path": "corpora/vectors-cbor-receipt-chain/profile.json",
       "serialization": "bytes",
@@ -393,7 +413,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "720bd108a943c33f78f7ecb299026c0ffc96ead39627dcbe1c6d512b35c3e677"
+      "sha256": "10a5720b6f8d3d62e6162bb200066b04f4fd2e1276b23fe4a5f3cf57e09176b9"
     },
     "runtime": {
       "name": "go",
