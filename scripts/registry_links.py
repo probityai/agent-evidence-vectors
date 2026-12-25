@@ -28,6 +28,9 @@ import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRIES = ("crates.io", "pypi", "npm")
 # The corpus release is a bare v<version> tag, so release.toml has no unit for it.
@@ -57,7 +60,7 @@ def fetch_json(url: str) -> dict | None:
         url, headers={"Accept": "application/json", "User-Agent": "registry-links-check"}
     )
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with _fetch_retry.urlopen(request, timeout=30) as response:
             body = json.load(response)
     except urllib.error.HTTPError as error:
         if error.code == 404:

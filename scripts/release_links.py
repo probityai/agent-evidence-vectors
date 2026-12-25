@@ -30,6 +30,9 @@ import urllib.request
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
+
 OWNER = "probityai"
 _GITHUB = re.compile(
     r"https?://(?:www\.)?github\.com/(?P<owner>[^/\s#?]+)/(?P<repo>[^/\s#?]+)(?P<rest>/[^\s#?]*)?"
@@ -103,7 +106,7 @@ def _json_get(url: str) -> tuple[int, dict | list | None]:
     if token:
         request.add_header("Authorization", f"Bearer {token}")
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with _fetch_retry.urlopen(request, timeout=30) as response:
             return response.status, json.load(response)
     except urllib.error.HTTPError as error:
         if error.code == 404:
