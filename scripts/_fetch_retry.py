@@ -118,7 +118,7 @@ class Reply(io.BytesIO):
     def geturl(self) -> str | None:
         return self.url
 
-    def getcode(self) -> int | None:
+    def getcode(self) -> Any:
         return self.status
 
 
