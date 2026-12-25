@@ -1,11 +1,11 @@
 {
   "aggregate": {
     "counts": {
-      "accept": 55,
-      "reject": 88
+      "accept": 57,
+      "reject": 100
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 143
+    "total": 157
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -17,7 +17,7 @@
     "routine": "corpus_digest in corpora/vectors-w3c-intake/gen_vectors.py",
     "routine-file": "corpora/vectors-w3c-intake/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "a86af53e11a9f470b231c0c41965a75a09e65d41d505ddea922cf9c3cc84fe76",
+    "sha256": "9732bff8d791f04a4736151744eede6e506646ce4f084c1a6d6a48f02b22daf5",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -29,7 +29,7 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -38,21 +38,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "swapped-in": "e6dc3cc2a6de28264082f2e16a6eaeaebf376fb83f08c3310b75d60d485c137f",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-w3c-intake/INDEX.md",
       "serialization": "bytes",
-      "sha256": "50500acf6e7fc7f835c4685ffd6cf71128b5ed592e6c76ca84d219730753a82b"
+      "sha256": "454703088417d29bd9010859c8099a078ba04168d01f8e6a3c251740ca43e0b3"
     },
     {
       "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -61,21 +61,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "swapped-in": "e27dba7a75e9788bbc25d5c74e4cdcdd6f8569e529a639b579bf4fc93dbc0b24",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-w3c-intake/README.md",
       "serialization": "bytes",
-      "sha256": "348ae2d6869906e55a50398eca12888b1961eac2ef6ed3e18f6140ddc69562dc"
+      "sha256": "ca843acecc954e9dbdd3c1e4d5c0328700587175257eb3bbae560697c856180b"
     },
     {
       "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -84,29 +84,63 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "swapped-in": "2125a4a3eed74d5f248f05459ec722a83dad3defb4e0fa528dd5a4c1acdc7d88",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-w3c-intake/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "bd46d20fa6705d331827aaf02114b483f56fc7cff8639a37a56aed1c6e72b449"
+      "sha256": "54153e5f21da4da0905413601df56a699d05f82a23320e8f354af5e3f5e401d6"
     },
     {
       "consumed": "consumed",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-I-001: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-002: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-003: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-004: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-005: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-006: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-010: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-011: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-012: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-013: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-014: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-015: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-016: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-018: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-019: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-020: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-021: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-022: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-023: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-024: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-025: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-026: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-027: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-028: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-032: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-033: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-034: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-038: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-039: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-040: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-044: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-045: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-intake/MANIFEST.json"
         ],
         "swapped": {
           "exit-code": 1,
-          "sha256": "6e86b6a47cce348b15c35147d17e9e336b96637358ea8bbd4964178ff64c1930"
+          "sha256": "9a41613b5d4fe98874e158a3fa9703c0c0308d179f13e2a321ff07ef0401cf3c"
         },
         "swapped-in": "ee94b976d57c7f2c0209a74bbd3265181735bb58a616e8da0401d36298c2ac5b",
         "test": "swap-and-re-pin"
@@ -120,15 +154,28 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-I-007: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-008: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-009: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-029: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-030: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-035: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-036: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-037: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-041: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-042: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-043: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-intake/MANIFEST.json"
         ],
         "swapped": {
           "exit-code": 1,
-          "sha256": "0317bc32537f427f1a2bb16cc4b76f504c2909fc9c87afb99f32ee13dbaab3fd"
+          "sha256": "c1222eb9862cb3fea910459f13fbc8c4aca6bd762e4fd00e36882b065731d6b2"
         },
         "swapped-in": "a9deefd07034e77f261f0d87b2d66b694edf15a7aaf202e4ee281bd3f202cd8c",
         "test": "swap-and-re-pin"
@@ -142,15 +189,18 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-I-031: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-intake/MANIFEST.json"
         ],
         "swapped": {
           "exit-code": 1,
-          "sha256": "a8a546847ac7af58fe6fa430a3271126fd17212a60650eb0bd962962c9f05848"
+          "sha256": "fe783b288b1804565518df485171f3fe6f902aa179dcff03e6b4d9d3f3487c3e"
         },
         "swapped-in": "5cd6b6aefa613ef5f17cf9c52f3cef5cf2f43f6dad519076cb4a07fe2d844fe3",
         "test": "swap-and-re-pin"
@@ -164,15 +214,18 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-I-017: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-intake/MANIFEST.json"
         ],
         "swapped": {
           "exit-code": 1,
-          "sha256": "8713cabe691899dd55cd1c0c0be6258e70fe95c0f7c362785a011a6a961af1c8"
+          "sha256": "48f14768fb1cfce5ae2df19a2cb825d7998b925ff74032b853b5c9cfbcf66caa"
         },
         "swapped-in": "24148d9ea69656eafc083458bff0a6bf6899b996bb99530ab1151dd313e4b414",
         "test": "swap-and-re-pin"
@@ -186,15 +239,19 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-I-046: quotes a sentence the vendored copy no longer carries",
+          "W3C-I-047: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-intake/MANIFEST.json"
         ],
         "swapped": {
           "exit-code": 1,
-          "sha256": "4fe92b88e25966ebbc32a1c27cf28dc1a56f05d186ad0aa1f395661ee022032a"
+          "sha256": "915053119a452c35ae670f9cd439a8cd1f18557cebcb88e434fcd8a005e10ede"
         },
         "swapped-in": "9afa6c78ab7f12d4616c28e68f31548bee85f834ec08f5286b9106f6634ef0e1",
         "test": "swap-and-re-pin"
@@ -208,15 +265,18 @@
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-I-048: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-intake/MANIFEST.json"
         ],
         "swapped": {
           "exit-code": 1,
-          "sha256": "d1c306e7b69fecceb8e9cbc5ab210394432137e31faab84979a0e7a55657c0cc"
+          "sha256": "a7bf27484011e53486416cdbd1abbe35c96eb89b3aa31fffbbb610c58670d562"
         },
         "swapped-in": "96207d51d3d4e9105317be86dd16357e2366b76ebe396ae567d3b00f4e4e3acd",
         "test": "swap-and-re-pin"
@@ -226,11 +286,36 @@
       "sha256": "df9be3d00cc18f67955617ade47e9c3fed528cee8e74e5beee15b356e7a218cb"
     },
     {
+      "consumed": "consumed",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
+        },
+        "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-I-049: quotes a sentence the vendored copy no longer carries"
+        ],
+        "pins-moved": [
+          "corpora/vectors-w3c-intake/MANIFEST.json"
+        ],
+        "swapped": {
+          "exit-code": 1,
+          "sha256": "2abe2321b425064a9027a610b0fd33f231c7f79205ca3dbe4ab687ad99c73331"
+        },
+        "swapped-in": "45e451b50ce50c4426a6279fb933b82329bc5e5667770864c800b7bfdca8ba9a",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-w3c-intake/spec-vendored/2026Oct-0126-wang-2026-10-17-three-proposals.txt",
+      "serialization": "bytes",
+      "sha256": "057d8ae49adcfd6ad24f53baab4efac89f80a28e077eaa0ed855644af137e89f"
+    },
+    {
       "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -239,7 +324,7 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
         },
         "swapped-in": "dd73ab831a4f9baa13834e9436aab1e002535d9bba268c6516da6b65835793f3",
         "test": "swap-and-re-pin"
@@ -247,6 +332,29 @@
       "path": "corpora/vectors-w3c-intake/tests/test_corpus.py",
       "serialization": "bytes",
       "sha256": "7b68aa536b0ac7fa98a5d6002e317cdfcbee76e18fba08189f3bc0cc1d5ce51b"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
+        },
+        "swapped-in": "5f7097c3d2b84c22b610963e3ac163357cf657d56c9ceb9054bc95ffe5b0db6a",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-w3c-intake/tests/test_repin.py",
+      "serialization": "bytes",
+      "sha256": "d16e09d162e349a1655bc1a24bd3fd9321eebd680692574d26b287157d1728a5"
     }
   ],
   "boundary": {
@@ -266,7 +374,7 @@
     "root": "corpora/vectors-w3c-intake"
   },
   "byte-identity": {
-    "pins": 589,
+    "pins": 603,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -461,7 +569,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "905dfe223983c31e8cd9779a63362b8605dd88da05d26ec556155bddb7069748"
+      "sha256": "26ecc2efd4ab6f6f746357770653573a1969f23592ca19a859e468ccf9a38c7b"
     },
     "runtime": {
       "name": "go",
@@ -1730,7 +1838,7 @@
       "state": "pass"
     },
     {
-      "check": "v4b9b26a25da20dea",
+      "check": "vfc7a8d7db8657652",
       "native": {
         "reasons": [],
         "verdict": "accept"
@@ -1738,7 +1846,7 @@
       "state": "pass"
     },
     {
-      "check": "v5561407ca5b4acf2",
+      "check": "vaf5e40f94427874b",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -1746,7 +1854,7 @@
       "state": "pass"
     },
     {
-      "check": "vaf5e40f94427874b",
+      "check": "vbc22be40340769d3",
       "native": {
         "reasons": [],
         "verdict": "reject"
@@ -1776,11 +1884,123 @@
         "verdict": "reject"
       },
       "state": "pass"
+    },
+    {
+      "check": "v2be55e2996545dd5",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "va7c6f7026281a92e",
+      "native": {
+        "reasons": [],
+        "verdict": "accept"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v05a2fb503ec442c3",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v433a8e1ec8b15fcf",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v43a53984a7562ea7",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v49a073963d6eec60",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v96c8f07a466fc1f1",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v9e13a9d9a64a11dc",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vb524e76243863e67",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vcc0a6572352a6c31",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vd4eb00044c7f901e",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vddae387360bab1e7",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "ve964a00b14df0a8a",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vfdd94deb0036f23d",
+      "native": {
+        "reasons": [],
+        "verdict": "reject"
+      },
+      "state": "pass"
     }
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "6758898e4b4378888c293cef9538a4b8008ba6d44fabba567056877d5fbe2038"
+    "sha256": "108c85cd9ceb4ccfb4dd85c4f58697cbdcaedfbd08ec97356d87a431d1554606"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -1927,15 +2147,29 @@
       "v2962988bc3a086a5",
       "v625bdef6c257a6eb",
       "va8f590d984b0d3bb",
-      "v4b9b26a25da20dea",
-      "v5561407ca5b4acf2",
+      "vfc7a8d7db8657652",
       "vaf5e40f94427874b",
+      "vbc22be40340769d3",
       "vcdb91be63744d0a8",
       "va6b8c26c56fb7cdc",
-      "vf643a774a0809673"
+      "vf643a774a0809673",
+      "v2be55e2996545dd5",
+      "va7c6f7026281a92e",
+      "v05a2fb503ec442c3",
+      "v433a8e1ec8b15fcf",
+      "v43a53984a7562ea7",
+      "v49a073963d6eec60",
+      "v96c8f07a466fc1f1",
+      "v9e13a9d9a64a11dc",
+      "vb524e76243863e67",
+      "vcc0a6572352a6c31",
+      "vd4eb00044c7f901e",
+      "vddae387360bab1e7",
+      "ve964a00b14df0a8a",
+      "vfdd94deb0036f23d"
     ],
     "path": "corpora/vectors-w3c-intake/MANIFEST.json",
-    "sha256": "3e49cffd7a9978c7b645c0e763a062edc545e7bb82463beda1c70cbb55477204"
+    "sha256": "af1f9c1972d6f03bb5ba1243f4ffcdaf4b97f8c781344750f6969541041b980c"
   },
   "members": [
     {
@@ -4958,20 +5192,11 @@
     {
       "files": [
         {
-          "path": "corpora/vectors-w3c-intake/vectors/v4b9b26a25da20dea.json",
-          "sha256": "c385b43eb73b6fb19a7841d884dbaaf4e489182e6625d8aac4208128ede6966c"
+          "path": "corpora/vectors-w3c-intake/vectors/vfc7a8d7db8657652.json",
+          "sha256": "2780b6b7766f14edb591256189e44723049e53e4d9639d17339c584e6ba9ac34"
         }
       ],
-      "id": "v4b9b26a25da20dea"
-    },
-    {
-      "files": [
-        {
-          "path": "corpora/vectors-w3c-intake/vectors/v5561407ca5b4acf2.json",
-          "sha256": "c65046e531b8bf4cd4e5737bc03c05a9fb243263e3bef9234d9b1df7b2b199f8"
-        }
-      ],
-      "id": "v5561407ca5b4acf2"
+      "id": "vfc7a8d7db8657652"
     },
     {
       "files": [
@@ -4981,6 +5206,15 @@
         }
       ],
       "id": "vaf5e40f94427874b"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/vbc22be40340769d3.json",
+          "sha256": "f96cb7395cd8462a54de892e180cfec11175d0c7f7f903384b0d971d1da31f0b"
+        }
+      ],
+      "id": "vbc22be40340769d3"
     },
     {
       "files": [
@@ -5008,6 +5242,132 @@
         }
       ],
       "id": "vf643a774a0809673"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/v2be55e2996545dd5.json",
+          "sha256": "3a6969cb316cec48d8520c490f5a631280f14445a76863370d35357e5e7a8c8d"
+        }
+      ],
+      "id": "v2be55e2996545dd5"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/va7c6f7026281a92e.json",
+          "sha256": "cf26e257a439f15d6dc4db03fda1a6f39308e99ec7b8f067214c6c39815a6f2e"
+        }
+      ],
+      "id": "va7c6f7026281a92e"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/v05a2fb503ec442c3.json",
+          "sha256": "c49a94a2613ca406885776782cc13c5498649dd6da096044d75524a455b363b4"
+        }
+      ],
+      "id": "v05a2fb503ec442c3"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/v433a8e1ec8b15fcf.json",
+          "sha256": "b04e34a349a0dbaae6dc888b7259a1e2bccda116874b1134d12ad4bd9c585579"
+        }
+      ],
+      "id": "v433a8e1ec8b15fcf"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/v43a53984a7562ea7.json",
+          "sha256": "50cae3dbb81fe5f5b2b348612f1435f557cd4cde5e8bff6c8d23a212ec7a7a92"
+        }
+      ],
+      "id": "v43a53984a7562ea7"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/v49a073963d6eec60.json",
+          "sha256": "688aa4712d0e42f0ff2b13691690011d5fae04dcc40640b52aa1580043567955"
+        }
+      ],
+      "id": "v49a073963d6eec60"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/v96c8f07a466fc1f1.json",
+          "sha256": "aa8c85fe03ca69962119d3bec7a0c4917cdfafb19c4fd03f0d39fd474231e822"
+        }
+      ],
+      "id": "v96c8f07a466fc1f1"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/v9e13a9d9a64a11dc.json",
+          "sha256": "0e8077d88627541b6f6fa9f142fc29ce586dd9ebceb305ebf0bd97fd078d37c7"
+        }
+      ],
+      "id": "v9e13a9d9a64a11dc"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/vb524e76243863e67.json",
+          "sha256": "bea02eb1192bd5b70092951b4f11e7003273c425f689ad1cfdadc90a403f9347"
+        }
+      ],
+      "id": "vb524e76243863e67"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/vcc0a6572352a6c31.json",
+          "sha256": "5cca97118f4352a6366df11606ba30da1eb201a1a1b843967bd2eef06274c3c2"
+        }
+      ],
+      "id": "vcc0a6572352a6c31"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/vd4eb00044c7f901e.json",
+          "sha256": "67d7599cdd069ba4eb719927e94e91f6cab74d2be2af8206601c779195ca96ec"
+        }
+      ],
+      "id": "vd4eb00044c7f901e"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/vddae387360bab1e7.json",
+          "sha256": "3d9aa5d270a26843f8c4f67317a6dc6e175e1f632ba8e6df51c327224c586bab"
+        }
+      ],
+      "id": "vddae387360bab1e7"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/ve964a00b14df0a8a.json",
+          "sha256": "061dc826254834d0d02c454044cd0b3fb5a9841d1fdc840993e8b8657a871311"
+        }
+      ],
+      "id": "ve964a00b14df0a8a"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-w3c-intake/vectors/vfdd94deb0036f23d.json",
+          "sha256": "4b6a4f595c8f531ef1a6d37ad4174990a53150dcdf2b7416bb233712a3be7f08"
+        }
+      ],
+      "id": "vfdd94deb0036f23d"
     }
   ],
   "native": {
@@ -5026,7 +5386,7 @@
       "reference": {
         "path": "release/intake/native/vectors-w3c-intake.json",
         "serialization": "bytes",
-        "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+        "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
       }
     },
     {
@@ -5035,7 +5395,7 @@
       "reference": {
         "path": "release/intake/native/vectors-w3c-intake.txt",
         "serialization": "bytes",
-        "sha256": "7bf04494cf73dd127a6d4e622571e9e34e1621b8fdcad80c1a6dd603c9e87c1e"
+        "sha256": "7334508ba351de6156c835de34e0cae501c9172ad6266586fd31a9af98466a95"
       }
     },
     {
@@ -5726,18 +6086,18 @@
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-046\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-046\"]}"
     },
     {
-      "check": "v5561407ca5b4acf2",
-      "inputs": [
-        "member:v5561407ca5b4acf2",
-        "check:v5561407ca5b4acf2"
-      ],
-      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-047\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-047\"]}"
-    },
-    {
       "check": "vaf5e40f94427874b",
       "inputs": [
         "member:vaf5e40f94427874b",
         "check:vaf5e40f94427874b"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-047\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-047\"]}"
+    },
+    {
+      "check": "vbc22be40340769d3",
+      "inputs": [
+        "member:vbc22be40340769d3",
+        "check:vbc22be40340769d3"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-047\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-047\"]}"
     },
@@ -5756,6 +6116,102 @@
         "check:vf643a774a0809673"
       ],
       "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-048\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-048\"]}"
+    },
+    {
+      "check": "v05a2fb503ec442c3",
+      "inputs": [
+        "member:v05a2fb503ec442c3",
+        "check:v05a2fb503ec442c3"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-049\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-049\"]}"
+    },
+    {
+      "check": "v433a8e1ec8b15fcf",
+      "inputs": [
+        "member:v433a8e1ec8b15fcf",
+        "check:v433a8e1ec8b15fcf"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-049\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-049\"]}"
+    },
+    {
+      "check": "v43a53984a7562ea7",
+      "inputs": [
+        "member:v43a53984a7562ea7",
+        "check:v43a53984a7562ea7"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-049\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-049\"]}"
+    },
+    {
+      "check": "v49a073963d6eec60",
+      "inputs": [
+        "member:v49a073963d6eec60",
+        "check:v49a073963d6eec60"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-049\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-049\"]}"
+    },
+    {
+      "check": "v96c8f07a466fc1f1",
+      "inputs": [
+        "member:v96c8f07a466fc1f1",
+        "check:v96c8f07a466fc1f1"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-049\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-049\"]}"
+    },
+    {
+      "check": "v9e13a9d9a64a11dc",
+      "inputs": [
+        "member:v9e13a9d9a64a11dc",
+        "check:v9e13a9d9a64a11dc"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-049\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-049\"]}"
+    },
+    {
+      "check": "vb524e76243863e67",
+      "inputs": [
+        "member:vb524e76243863e67",
+        "check:vb524e76243863e67"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-049\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-049\"]}"
+    },
+    {
+      "check": "vcc0a6572352a6c31",
+      "inputs": [
+        "member:vcc0a6572352a6c31",
+        "check:vcc0a6572352a6c31"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-049\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-049\"]}"
+    },
+    {
+      "check": "vd4eb00044c7f901e",
+      "inputs": [
+        "member:vd4eb00044c7f901e",
+        "check:vd4eb00044c7f901e"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-049\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-049\"]}"
+    },
+    {
+      "check": "vddae387360bab1e7",
+      "inputs": [
+        "member:vddae387360bab1e7",
+        "check:vddae387360bab1e7"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-049\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-049\"]}"
+    },
+    {
+      "check": "ve964a00b14df0a8a",
+      "inputs": [
+        "member:ve964a00b14df0a8a",
+        "check:ve964a00b14df0a8a"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-049\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-049\"]}"
+    },
+    {
+      "check": "vfdd94deb0036f23d",
+      "inputs": [
+        "member:vfdd94deb0036f23d",
+        "check:vfdd94deb0036f23d"
+      ],
+      "rule": "the corpus reader's rule for this member, as its manifest entry states it: {\"expected\":{\"rejects\":[\"W3C-I-049\"],\"verdict\":\"reject\"},\"requirements\":[\"W3C-I-049\"]}"
     }
   ],
   "relaxed-controls": [],
@@ -5765,11 +6221,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+        "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
       },
       {
         "process": "run-2",
-        "sha256": "f82259326dbf11035eb63fb130e959b60b3c3684532186316da8ee4b06dd38c1"
+        "sha256": "58dcd72194c39a60d91f62ef7af271f9457834df703a94ff37433730eae6b64f"
       }
     ],
     "seed": null,
@@ -5783,7 +6239,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 143 pinned members of w3c-intake-v2-conformance as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 157 pinned members of w3c-intake-v2-conformance as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -5794,7 +6250,7 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 143,
+    "matched": 157,
     "require": "at-least-one",
     "selected": [
       "vddbad8b5cfaf0b91",
@@ -5934,12 +6390,26 @@
       "v2962988bc3a086a5",
       "v625bdef6c257a6eb",
       "va8f590d984b0d3bb",
-      "v4b9b26a25da20dea",
-      "v5561407ca5b4acf2",
+      "vfc7a8d7db8657652",
       "vaf5e40f94427874b",
+      "vbc22be40340769d3",
       "vcdb91be63744d0a8",
       "va6b8c26c56fb7cdc",
-      "vf643a774a0809673"
+      "vf643a774a0809673",
+      "v2be55e2996545dd5",
+      "va7c6f7026281a92e",
+      "v05a2fb503ec442c3",
+      "v433a8e1ec8b15fcf",
+      "v43a53984a7562ea7",
+      "v49a073963d6eec60",
+      "v96c8f07a466fc1f1",
+      "v9e13a9d9a64a11dc",
+      "vb524e76243863e67",
+      "vcc0a6572352a6c31",
+      "vd4eb00044c7f901e",
+      "vddae387360bab1e7",
+      "ve964a00b14df0a8a",
+      "vfdd94deb0036f23d"
     ]
   },
   "specification-readers": [],

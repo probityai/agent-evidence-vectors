@@ -1,5 +1,5 @@
 suite: w3c-intake-v2-conformance
-members: 143
-  accept: 55
-  reject: 88
+members: 157
+  accept: 57
+  reject: 100
 verdict: every member behaves as MANIFEST.json declares

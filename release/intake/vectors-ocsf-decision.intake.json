@@ -140,7 +140,7 @@
       "sha256": "f57bb0d1b58b18e61e2e72775cc4e232eb59fb695524dd3b9b5ab4f63d4f18eb"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -151,9 +151,12 @@
           "corpora/vectors-ocsf-decision/MANIFEST.json",
           "corpora/vectors-ocsf-decision/source/SOURCE.json"
         ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "6e807f6bec23e9b38b8394e9f38a048b6b5d43b3e2cae13c507691726dbf515b"
+          "exit-code": 0,
+          "sha256": "c3887d8525824b28756b9902624e885969a180e61979bf07aa97989fc94edb7d"
         },
         "swapped-in": "fa8b9ac3bcaeb59d1235653b5bc494a00f5a341ce7e422c5e4143184f6b0cbe0",
         "test": "swap-and-re-pin"
@@ -163,7 +166,7 @@
       "sha256": "4b81b36188cfe4bdc5bf6a460f8e3b57175de0261ab868c0230bf1d274b17c5d"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -174,9 +177,12 @@
           "corpora/vectors-ocsf-decision/MANIFEST.json",
           "corpora/vectors-ocsf-decision/source/SOURCE.json"
         ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "7e116200f765098f16caf3be50a55a3a5a77f4f9402ac12a5c8f07d2d78f3c8c"
+          "exit-code": 0,
+          "sha256": "c3887d8525824b28756b9902624e885969a180e61979bf07aa97989fc94edb7d"
         },
         "swapped-in": "b6c9ab4738f729253ad7befccb116a3b720015a61f5210d3e27436ff0aeec494",
         "test": "swap-and-re-pin"
@@ -186,7 +192,7 @@
       "sha256": "d8a3cfd0ae8124b35b2d68046ea3debfcb621806b6d2f3029db5ba934d248d65"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -197,9 +203,12 @@
           "corpora/vectors-ocsf-decision/MANIFEST.json",
           "corpora/vectors-ocsf-decision/source/SOURCE.json"
         ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "1b84a8d4b8bd640ee9d0b26babb202e99fd04fe65e8e77e91a8fc05ae7a1bf5d"
+          "exit-code": 0,
+          "sha256": "c3887d8525824b28756b9902624e885969a180e61979bf07aa97989fc94edb7d"
         },
         "swapped-in": "5a7d2deb5177efd8198be09c477233607fa44021ae5d81f352616cd7de0c27e4",
         "test": "swap-and-re-pin"
@@ -216,6 +225,9 @@
           "sha256": "c3887d8525824b28756b9902624e885969a180e61979bf07aa97989fc94edb7d"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "source/SOURCE.json does not parse: invalid character 'r' looking for beginning of value"
+        ],
         "pins-moved": [],
         "swapped": {
           "exit-code": 1,
@@ -436,7 +448,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "905dfe223983c31e8cd9779a63362b8605dd88da05d26ec556155bddb7069748"
+      "sha256": "26ecc2efd4ab6f6f746357770653573a1969f23592ca19a859e468ccf9a38c7b"
     },
     "runtime": {
       "name": "go",
