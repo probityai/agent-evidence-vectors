@@ -176,8 +176,8 @@ jobs:
         run: |
           set -euo pipefail
           case "$ARTIFACT_ID" in ''|*[!0-9]*) echo "::error::no numeric artifact id"; exit 1 ;; esac
-          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID" > "$RUNNER_TEMP/artifact.json"
-          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/artifact.zip"
+          sh scripts/fetch-retry.sh sh -c 'gh api "$1" >"$2"' _ "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID" "$RUNNER_TEMP/artifact.json"
+          sh scripts/fetch-retry.sh sh -c 'gh api "$1" >"$2"' _ "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" "$RUNNER_TEMP/artifact.zip"
           gh api "repos/$REPOSITORY" --jq .default_branch > "$RUNNER_TEMP/default-branch"
           mkdir -p "$RUNNER_TEMP/replay"
           python3 -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extract('transcript.json', sys.argv[2])" \

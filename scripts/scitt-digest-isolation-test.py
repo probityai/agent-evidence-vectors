@@ -81,7 +81,7 @@ def main() -> int:
             and os.environ.get("DERIVED_STALE_OK") == "1"
             and "is not what the corpora on disk produce" in output
         ):
-            # A merge group and a push to main may carry the digest list stale
+            # A pull request, a merge group and a push to main may carry the digest list stale
             # (ci.yml); the check still ran to its verdict with nothing installed,
             # which is the property this test owns.
             print(

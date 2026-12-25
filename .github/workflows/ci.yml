@@ -38,13 +38,15 @@ on:
 permissions:
   contents: read
 # Derived files (the `derived` attribute in .gitattributes) are a function of the whole tree,
-# so two queued pull requests that each change a corpus always disagree on them. A merge group
-# and a push to main therefore let them be stale: every check that compares them with a fresh
-# run skips (as a step, or as the one case that reads the committed bytes), and
-# derived-refresh.yml rebuilds them on main after each merge. A pull request, the nightly run,
-# a release tag and a manual run still judge them strictly.
+# so two pull requests that each change a corpus always disagree on them, and when both
+# committed them the second conflicted on every generated line the first had rewritten. A pull
+# request therefore leaves them as its base has them (scripts/derived-untouched.py, in
+# commit_message_lint), and a pull request, a merge group and a push to main let them be
+# stale: every check that compares them with a fresh run skips (as a step, or as a case that
+# reads the committed bytes), and derived-refresh.yml rebuilds them on main after each merge.
+# The nightly run, a release tag, a manual run and release.yml still judge them strictly.
 env:
-  DERIVED_STALE_OK: ${{ (github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && '1' || '' }}
+  DERIVED_STALE_OK: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && '1' || '' }}
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event.schedule || github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -73,17 +75,17 @@ jobs:
           REF: ${{ github.ref }}
           FULL_CRON: '13 4 * * *'
           FILTERS: '{"a2a_s3_retain": {"crons": [], "ignore": [], "paths": ["interop/a2a-s3-retain-2026-10-01/**", ".github/workflows/a2a-s3-retain.yml"], "pr": true, "push": true, "range": false}, "a2a_s4_dual_name": {"crons": [], "ignore": [], "paths": ["interop/a2a-s4-dual-name-2026-10-02/**", "interop/a2a-s3-retain-2026-10-01/**", ".github/workflows/a2a-s4-dual-name.yml"], "pr": true, "push": true, "range": false}, "aae_verdict_binding": {"crons": [], "ignore": [], "paths": ["interop/aae-verdict-binding-v1/**", "corpora/vectors-observed-effect/check_vectors.py", "corpora/vectors-observed-effect/gen_vectors.py", ".github/workflows/aae-verdict-binding.yml", "uv.lock"], "pr": true, "push": true, "range": false}, "acs_outage": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/acs_outage/**", "scripts/acs-outage-build.py", "scripts/acs-outage-test.py", ".github/workflows/acs-outage.yml"], "pr": true, "push": true, "range": false}, "action_tuple_framed": {"crons": [],
-            "ignore": [], "paths": ["interop/action-tuple-framed-v1/**", ".github/workflows/action-tuple-framed.yml"], "pr": true, "push": true, "range": false}, "adjudication_d1": {"crons": [], "ignore": [], "paths": ["interop/adjudication-disagreement-d1/**"], "pr": true, "push": true, "range": false}, "agentavow_signed_map": {"crons": [], "ignore": [], "paths": ["interop/agentavow-signed-map-v1/**", "interop/agentavow-live-mcp/**", "packaging/run_vectors.py", ".github/workflows/agentavow-signed-map.yml"], "pr": true, "push": true, "range": false}, "agentid_action_ref_v2": {"crons": [], "ignore": [], "paths": ["interop/agentid-action-ref-v2/**", ".github/workflows/agentid-action-ref-v2.yml", "uv.lock"], "pr": true, "push": true, "range": false}, "agentid_offline": {"crons": [], "ignore": [], "paths": ["interop/agentid-offline/**", ".github/workflows/agentid-offline.yml", "uv.lock"], "pr": true, "push": true, "range": false}, "aimarket_receipt": {"crons": [], "ignore": [], "paths": ["interop/aimarket-receipt/**", "packaging/agent_evidence_vectors/evmsig.py", "packaging/agent_evidence_vectors/caip2.py"], "pr": true, "push": true, "range": false}, "agmi_anchored_chain": {"crons": ["23 7 * * 3"], "ignore": [], "paths": ["corpora/vectors-anchored-chain/**", "packaging/**", "pyproject.toml", "interop/agmi-anchored-chain/**", ".github/workflows/agmi-anchored-chain.yml"],
-            "pr": true, "push": true, "range": false}, "airgap_bundle": {"crons": [], "ignore": [], "paths": ["release/airgap/**", "docs/guides/airgap-enclave.md", "scripts/airgap-bundle.py", "scripts/airgap-bundle-test.py", ".github/workflows/airgap-bundle.yml"], "pr": true, "push": true, "range": false}, "aps_jcs": {"crons": [], "ignore": [], "paths": ["interop/aps-jcs/**", ".github/workflows/aps-jcs.yml"], "pr": true, "push": true, "range": false}, "building_effect": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/building_effect/**", "scripts/building-effect-build.py", "scripts/building-effect-test.py", ".github/workflows/building-effect.yml"], "pr": true, "push": true, "range": false}, "ccs_draft10_reader": {"crons": [], "ignore": [], "paths": ["interop/ccs-draft10-reader/**", ".github/workflows/ccs-draft10-reader.yml"], "pr": true, "push": true, "range": false}, "ci": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "claim_record":
-            {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/claim_record/**", "packaging/run_vectors.py", "spec/predicates/evaluation-claim.md", "scripts/claim-record-build.py", "scripts/claim-record-test.py", ".github/workflows/claim-record.yml"], "pr": true, "push": true, "range": false}, "codeql": {"crons": ["41 6 * * 3"], "ignore": ["**/*.md", "LICENSE", "DCO"], "paths": [], "pr": true, "push": true, "range": false}, "commit_message_lint": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": true}, "crosswalk": {"crons": ["40 5 * * 1"], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "e2_reproduction": {"crons": [], "ignore": [], "paths": ["interop/aps-priorseal-e2-2026-09-30/**", ".github/workflows/e2-reproduction.yml"], "pr": true, "push": true, "range": false}, "eval_result": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/eval_result/**", "packaging/run_vectors.py", "scripts/eval-result-build.py",
-            "scripts/eval-result-test.py", ".github/workflows/eval-result.yml"], "pr": true, "push": true, "range": false}, "event_absence_c1": {"crons": [], "ignore": [], "paths": ["interop/event-absence-c1-sergeev/**", ".github/workflows/event-absence-c1.yml"], "pr": true, "push": true, "range": false}, "event_absence_c1_checker": {"crons": [], "ignore": [], "paths": ["interop/event-absence-c1-sergeev/**", ".github/workflows/ci.yml"], "pr": true, "push": true, "range": false}, "field_readiness": {"crons": ["30 6 * * *"], "ignore": [], "paths": ["scripts/field-readiness.py", "scripts/field-readiness-test.py", "release/field-readiness.toml", ".github/workflows/field-readiness.yml"], "pr": true, "push": false, "range": false}, "gemara_method_link": {"crons": [], "ignore": [], "paths": ["interop/gemara-method-link/**", ".github/workflows/gemara-method-link.yml", "pyproject.toml", "uv.lock"], "pr": true, "push": true, "range": false}, "governance": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "govops_capability_id": {"crons": [], "ignore": [], "paths": ["interop/govops-capability-id/**", ".github/workflows/govops-capability-id.yml"],
+            "ignore": [], "paths": ["interop/action-tuple-framed-v1/**", ".github/workflows/action-tuple-framed.yml"], "pr": true, "push": true, "range": false}, "adjudication_d1": {"crons": [], "ignore": [], "paths": ["interop/adjudication-disagreement-d1/**"], "pr": true, "push": true, "range": false}, "agentavow_signed_map": {"crons": [], "ignore": [], "paths": ["scripts/_fetch_retry.py", "interop/agentavow-signed-map-v1/**", "interop/agentavow-live-mcp/**", "packaging/run_vectors.py", ".github/workflows/agentavow-signed-map.yml"], "pr": true, "push": true, "range": false}, "agentid_action_ref_v2": {"crons": [], "ignore": [], "paths": ["interop/agentid-action-ref-v2/**", ".github/workflows/agentid-action-ref-v2.yml", "uv.lock"], "pr": true, "push": true, "range": false}, "agentid_offline": {"crons": [], "ignore": [], "paths": ["interop/agentid-offline/**", ".github/workflows/agentid-offline.yml", "uv.lock"], "pr": true, "push": true, "range": false}, "aimarket_receipt": {"crons": [], "ignore": [], "paths": ["interop/aimarket-receipt/**", "packaging/agent_evidence_vectors/evmsig.py", "packaging/agent_evidence_vectors/caip2.py"], "pr": true, "push": true, "range": false}, "agmi_anchored_chain": {"crons": ["23 7 * * 3"], "ignore": [], "paths": ["corpora/vectors-anchored-chain/**", "packaging/**", "pyproject.toml", "interop/agmi-anchored-chain/**", ".github/workflows/agmi-anchored-chain.yml"],
+            "pr": true, "push": true, "range": false}, "airgap_bundle": {"crons": [], "ignore": [], "paths": ["scripts/_fetch_retry.py", "release/airgap/**", "docs/guides/airgap-enclave.md", "scripts/airgap-bundle.py", "scripts/airgap-bundle-test.py", ".github/workflows/airgap-bundle.yml"], "pr": true, "push": true, "range": false}, "aps_jcs": {"crons": [], "ignore": [], "paths": ["interop/aps-jcs/**", ".github/workflows/aps-jcs.yml"], "pr": true, "push": true, "range": false}, "building_effect": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/building_effect/**", "scripts/building-effect-build.py", "scripts/building-effect-test.py", ".github/workflows/building-effect.yml"], "pr": true, "push": true, "range": false}, "ccs_draft10_reader": {"crons": [], "ignore": [], "paths": ["interop/ccs-draft10-reader/**", ".github/workflows/ccs-draft10-reader.yml"], "pr": true, "push": true, "range": false}, "ci": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "claim_record":
+            {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/claim_record/**", "packaging/run_vectors.py", "spec/predicates/evaluation-claim.md", "scripts/claim-record-build.py", "scripts/claim-record-test.py", ".github/workflows/claim-record.yml"], "pr": true, "push": true, "range": false}, "codeql": {"crons": ["41 6 * * 3"], "ignore": ["**/*.md", "LICENSE", "DCO"], "paths": [], "pr": true, "push": true, "range": false}, "commit_message_lint": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": true}, "crosswalk": {"crons": ["40 5 * * 1"], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "e2_reproduction": {"crons": [], "ignore": [], "paths": ["scripts/curl-retry.sh", "interop/aps-priorseal-e2-2026-09-30/**", ".github/workflows/e2-reproduction.yml"], "pr": true, "push": true, "range": false}, "eval_result": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/eval_result/**", "packaging/run_vectors.py", "scripts/eval-result-build.py",
+            "scripts/eval-result-test.py", ".github/workflows/eval-result.yml"], "pr": true, "push": true, "range": false}, "event_absence_c1": {"crons": [], "ignore": [], "paths": ["interop/event-absence-c1-sergeev/**", ".github/workflows/event-absence-c1.yml"], "pr": true, "push": true, "range": false}, "event_absence_c1_checker": {"crons": [], "ignore": [], "paths": ["interop/event-absence-c1-sergeev/**", ".github/workflows/ci.yml"], "pr": true, "push": true, "range": false}, "field_readiness": {"crons": ["30 6 * * *"], "ignore": [], "paths": ["scripts/_fetch_retry.py", "scripts/field-readiness.py", "scripts/field-readiness-test.py", "release/field-readiness.toml", ".github/workflows/field-readiness.yml"], "pr": true, "push": false, "range": false}, "gemara_method_link": {"crons": [], "ignore": [], "paths": ["scripts/_fetch_retry.py", "interop/gemara-method-link/**", ".github/workflows/gemara-method-link.yml", "pyproject.toml", "uv.lock"], "pr": true, "push": true, "range": false}, "governance": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "govops_capability_id": {"crons": [], "ignore": [], "paths": ["interop/govops-capability-id/**", ".github/workflows/govops-capability-id.yml"],
             "pr": true, "push": true, "range": false}, "govops_trace_profile": {"crons": [], "ignore": [], "paths": ["interop/govops-trace-profile/**", "pyproject.toml", "uv.lock", ".github/workflows/govops-trace-profile.yml"], "pr": true, "push": true, "range": false}, "webbotauth_conduct_statements": {"crons": [], "ignore": [], "paths": ["interop/webbotauth-conduct-statements-03/**"], "pr": true, "push": true, "range": false}, "heldout_runner": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "identity_scan": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": true}, "invocation_axes": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/invocation_axes/**", "scripts/invocation-axes-build.py", "scripts/invocation-axes-test.py", ".github/workflows/invocation-axes.yml"], "pr": true, "push": true, "range": false}, "jcs_admit_npm": {"crons": [], "ignore": [], "paths": ["crates/jcs-admit/**", ".github/workflows/crate-jcs-admit-npm.yml", ".github/workflows/jcs-admit-npm.yml", ".github/workflows/release.yml", "release.toml", "scripts/workspace.py"], "pr": true, "push": true,
-            "range": false}, "jcsvectors": {"crons": [], "ignore": [], "paths": ["jcsvectors/**", "crates/jcsvectors/**", "corpora/vectors-a2a-jcs-v01/**", "corpora/jcs-byte-vectors/**", "scripts/gen-jcsvectors-data.py", ".github/workflows/jcsvectors.yml"], "pr": true, "push": true, "range": false}, "jep_core07_reader": {"crons": [], "ignore": [], "paths": ["interop/jep-core07-reader/**", ".github/workflows/jep-core07-reader.yml"], "pr": true, "push": true, "range": false}, "mcp_sdk_jcs": {"crons": [], "ignore": [], "paths": ["interop/mcp-sdks/**", "scripts/fetch-retry.sh", ".github/workflows/mcp-sdk-jcs.yml"], "pr": true, "push": true, "range": false}, "nist_ai_300_1": {"crons": [], "ignore": [], "paths": ["interop/nist-ai-300-1/**", "pyproject.toml", "uv.lock", ".github/workflows/nist-ai-300-1.yml"], "pr": true, "push": true, "range": false}, "no_internal_drafts": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "observed_code_digest": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true,
+            "range": false}, "jcsvectors": {"crons": [], "ignore": [], "paths": ["jcsvectors/**", "crates/jcsvectors/**", "corpora/vectors-a2a-jcs-v01/**", "corpora/jcs-byte-vectors/**", "scripts/gen-jcsvectors-data.py", ".github/workflows/jcsvectors.yml"], "pr": true, "push": true, "range": false}, "jep_core07_reader": {"crons": [], "ignore": [], "paths": ["interop/jep-core07-reader/**", ".github/workflows/jep-core07-reader.yml"], "pr": true, "push": true, "range": false}, "mcp_sdk_jcs": {"crons": [], "ignore": [], "paths": ["scripts/_fetch_retry.py", "interop/mcp-sdks/**", "scripts/fetch-retry.sh", ".github/workflows/mcp-sdk-jcs.yml"], "pr": true, "push": true, "range": false}, "nist_ai_300_1": {"crons": [], "ignore": [], "paths": ["interop/nist-ai-300-1/**", "pyproject.toml", "uv.lock", ".github/workflows/nist-ai-300-1.yml"], "pr": true, "push": true, "range": false}, "no_internal_drafts": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "observed_code_digest": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true,
             "range": false}, "observed_invocation_binding": {"crons": [], "ignore": [], "paths": ["interop/observed-invocation-binding-candidate/**", "corpora/vectors-observed-effect/**", "observedeffect/**", "packaging/**", "spec/**", "go.mod", "go.work", "go.work.sum", "pyproject.toml", "uv.lock", ".github/workflows/observed-invocation-binding.yml"], "pr": true, "push": true, "range": false}, "occurrence_binding": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/occurrence_binding/**", "scripts/occurrence-binding-build.py", "scripts/occurrence-binding-test.py", ".github/workflows/occurrence-binding.yml"], "pr": true, "push": true, "range": false}, "operand_provenance": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/operand_provenance/**", "scripts/operand-provenance-build.py", "scripts/operand-provenance-test.py", ".github/workflows/operand-provenance.yml"], "pr": true, "push": true, "range": false}, "ot_federation": {"crons": [], "ignore":
-            [], "paths": ["packaging/agent_evidence_vectors/ot_federation/**", "scripts/ot-federation-build.py", "scripts/ot-federation-test.py", ".github/workflows/ot-federation.yml"], "pr": true, "push": true, "range": false}, "parts": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": true}, "poc_evidence": {"crons": [], "ignore": [], "paths": ["vectors-poc-evidence/**", ".github/workflows/poc-evidence.yml"], "pr": true, "push": true, "range": false}, "publish_hf_dataset": {"crons": [], "ignore": [], "paths": ["scripts/publish-hf-dataset.py", "scripts/publish-hf-dataset-test.py", "scripts/publish-hf-dataset-v0.25.0.json", "scripts/hf-publish-requirements.txt", ".github/workflows/publish-hf-dataset.yml"], "pr": true, "push": true, "range": false}, "record_paths": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "remora_boundary_readers": {"crons": [], "ignore": [], "paths": ["interop/remora-boundary-readers/**", ".github/workflows/remora-boundary-readers.yml"],
-            "pr": true, "push": true, "range": false}, "remora_e7_reader": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/remora_e7/**", "scripts/remora-e7-reader-test.py", ".github/workflows/remora-e7-reader.yml"], "pr": true, "push": true, "range": false}, "resume_turns": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/resume_turns/**", "scripts/resume-turns-build.py", "scripts/resume-turns-test.py", ".github/workflows/resume-turns.yml"], "pr": true, "push": true, "range": false}, "secret_scan": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "trace_acta_receipts": {"crons": ["19 8 * * 1"], "ignore": [], "paths": ["corpora/vectors-receipt-signature/**", "packaging/**", "interop/trace-acta-receipts/**", "pyproject.toml", "uv.lock", ".github/workflows/trace-acta-receipts.yml"], "pr": true, "push": true, "range": false}, "trace_anchor_tr_anc": {"crons": ["41 8 * * 1"], "ignore": [], "paths": ["corpora/vectors-trace-anchor/**",
+            [], "paths": ["packaging/agent_evidence_vectors/ot_federation/**", "scripts/ot-federation-build.py", "scripts/ot-federation-test.py", ".github/workflows/ot-federation.yml"], "pr": true, "push": true, "range": false}, "parts": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": true}, "poc_evidence": {"crons": [], "ignore": [], "paths": ["vectors-poc-evidence/**", ".github/workflows/poc-evidence.yml"], "pr": true, "push": true, "range": false}, "publish_hf_dataset": {"crons": [], "ignore": [], "paths": ["scripts/_fetch_retry.py", "scripts/publish-hf-dataset.py", "scripts/publish-hf-dataset-test.py", "scripts/publish-hf-dataset-v0.25.0.json", "scripts/hf-publish-requirements.txt", ".github/workflows/publish-hf-dataset.yml"], "pr": true, "push": true, "range": false}, "record_paths": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "remora_boundary_readers": {"crons": [], "ignore": [], "paths": ["interop/remora-boundary-readers/**", ".github/workflows/remora-boundary-readers.yml"],
+            "pr": true, "push": true, "range": false}, "remora_e7_reader": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/remora_e7/**", "scripts/remora-e7-reader-test.py", ".github/workflows/remora-e7-reader.yml"], "pr": true, "push": true, "range": false}, "resume_turns": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/resume_turns/**", "scripts/resume-turns-build.py", "scripts/resume-turns-test.py", ".github/workflows/resume-turns.yml"], "pr": true, "push": true, "range": false}, "secret_scan": {"crons": [], "ignore": [], "paths": [], "pr": true, "push": true, "range": false}, "trace_acta_receipts": {"crons": ["19 8 * * 1"], "ignore": [], "paths": ["scripts/curl-retry.sh", "corpora/vectors-receipt-signature/**", "packaging/**", "interop/trace-acta-receipts/**", "pyproject.toml", "uv.lock", ".github/workflows/trace-acta-receipts.yml"], "pr": true, "push": true, "range": false}, "trace_anchor_tr_anc": {"crons": ["41 8 * * 1"], "ignore": [], "paths": ["scripts/_fetch_retry.py", "corpora/vectors-trace-anchor/**",
             "packaging/agent_evidence_vectors/traceanchor.py", "interop/trace-anchor-tr-anc/**", ".github/workflows/trace-anchor-tr-anc.yml"], "pr": true, "push": true, "range": false}, "trade_booking": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/trade_booking/**", "scripts/trade-booking-build.py", "scripts/trade-booking-test.py", ".github/workflows/trade-booking.yml"], "pr": true, "push": true, "range": false}, "verdict_evidence": {"crons": [], "ignore": [], "paths": ["packaging/agent_evidence_vectors/verdict_evidence/**", "scripts/verdict-evidence-build.py", "scripts/verdict-evidence-test.py", ".github/workflows/verdict-evidence.yml"], "pr": true, "push": true, "range": false}, "version_pins": {"crons": ["47 7 * * *"], "ignore": [], "paths": ["version-pins.toml", "**/*.md", "pyproject.toml", "scripts/version-pins-config-test.py", ".github/workflows/version-pins.yml"], "pr": true, "push": true, "range": false}, "w3c_v01_appendix": {"crons": ["35 5 * * 1"], "ignore":
-            [], "paths": ["interop/w3c-v01-appendix/**", ".github/workflows/w3c-v01-appendix.yml"], "pr": true, "push": true, "range": false}, "w3c_v01_matrix": {"crons": ["50 5 * * 1"], "ignore": [], "paths": ["interop/w3c-v01-appendix/matrix/**", ".github/workflows/w3c-v01-matrix.yml"], "pr": true, "push": true, "range": false}, "wimse_reader_reproduction": {"crons": [], "ignore": [], "paths": ["interop/wimse-agent-audit-record-reader-2026-10-01/**", ".github/workflows/wimse-reader-reproduction.yml"], "pr": true, "push": true, "range": false}}'
+            [], "paths": ["interop/w3c-v01-appendix/**", ".github/workflows/w3c-v01-appendix.yml"], "pr": true, "push": true, "range": false}, "w3c_v01_matrix": {"crons": ["50 5 * * 1"], "ignore": [], "paths": ["interop/w3c-v01-appendix/matrix/**", ".github/workflows/w3c-v01-matrix.yml"], "pr": true, "push": true, "range": false}, "wimse_reader_reproduction": {"crons": [], "ignore": [], "paths": ["scripts/_fetch_retry.py", "interop/wimse-agent-audit-record-reader-2026-10-01/**", ".github/workflows/wimse-reader-reproduction.yml"], "pr": true, "push": true, "range": false}}'
           INFRA: '[".github/", "pyproject.toml", "uv.lock", "Cargo.toml", "Cargo.lock", "go.mod", "go.sum", "package.json", "package-lock.json"]'
           # The cheap tier a merge-train/* pull request runs (each under five minutes):
           # the secret, identity, internal-draft, commit-message, governance and
@@ -433,11 +435,11 @@ jobs:
           python-version: '3.13'
       - name: Install selected regression dependencies
         run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install -r ../a2a-s3-retain-2026-10-01/requirements.txt
-      # Not in a merge group or on a push to main (DERIVED_STALE_OK, at the top of this file).
+      # Not on a pull request, in a merge group or on a push to main (DERIVED_STALE_OK, at the top of this file).
       - name: Shared-source lock is current
         if: ${{ env.DERIVED_STALE_OK != '1' }}
         run: python lock_sources.py --check
-      # In a merge group or on a push to main the committed lock may trail a
+      # On a pull request, in a merge group or on a push to main the committed lock may trail a
       # shared source (DERIVED_STALE_OK), and run_agentavow.py refuses a stale
       # lock. Rewrite the file digests here, as derived-refresh.yml will after
       # the merge; the fixture and license entries are left as committed.
@@ -1049,7 +1051,7 @@ jobs:
       # rebuilds every record and native output, refuses any byte that differs,
       # and reads each record back with the intake checker under the repository
       # root. It needs the Go toolchain, so it lives in this job.
-      # Neither a merge group nor a push to main runs it (DERIVED_STALE_OK, at the top of this
+      # No pull request, merge group or push to main runs it (DERIVED_STALE_OK, at the top of this
       # file): a strict check there refused every group of two corpus pull requests.
       # derived-refresh.yml rebuilds the files on main after every merge; the nightly run, a
       # release tag and release.yml's build-corpus job still run it strictly.
@@ -1253,7 +1255,7 @@ jobs:
           corpora/vectors-receipt-signature/tools/veritasacta-verify.py scripts/gen-w3c-appendix.py vectors/reject/gen_invalid_vectors.py vectors/accept/gen_valid_vectors.py vectors/gen_manifest.py scripts/spec-drift-gate.py scripts/interpretation-registry-gate.py scripts/interpretation-registry-gate-test.py scripts/coverage-matrix-gate.py scripts/complexity-table-gate.py scripts/specpins.py scripts/spec-anchor-gate.py scripts/spec-anchor-gate-test.py scripts/code-contract-gate.py scripts/code-contract-gate-test.py scripts/receipt-verdict-codes-gate.py scripts/receipt-verdict-codes-gate-test.py scripts/offline-verify-page-test.py docs/guides/offline-verify/make_case.py docs/guides/offline-verify/summary.py scripts/consumer-lag-gate.py scripts/consumer-lag-gate-test.py scripts/independent-runs-gate.py scripts/suite-commit-gate.py scripts/suite-commit-gate-test.py scripts/condition-registry-gate.py scripts/condition-registry-gate-test.py scripts/condition-forcing-gate.py scripts/condition-forcing-gate-test.py scripts/condition-forcing-crosscheck.py scripts/condition-forcing-crosscheck-test.py 
           scripts/external-rail-gate.py scripts/predicate-state-gate.py scripts/forcing-gate.py scripts/forcing-gate-test.py scripts/countcensus.py scripts/countcensus-sparse-test.py scripts/count-gate.py scripts/count-gate-test.py scripts/distribution-gate.py scripts/distribution-gate-test.py scripts/test_doc_gate_migration.py scripts/test_site_navigation.py docs/site/build.py scripts/regenerability-gate.py scripts/mutationdiff.py scripts/accept-anchor-gate.py scripts/accept-anchor-gate-test.py scripts/liveness-probe.py scripts/liveness-probe-test.py scripts/citation-metadata-gate.py scripts/citation-metadata-gate-test.py scripts/expectation-slack-gate.py scripts/expectation-slack-gate-test.py scripts/observed-code-closure-gate.py scripts/observed-code-closure-gate-test.py scripts/uncited-crosscheck-gate.py scripts/reading-differential.py scripts/reading-differential-test.py scripts/vendor-remap-test.py scripts/vector-distinctness-gate.py scripts/vector-distinctness-gate-test.py 
           scripts/surface-leakage-gate.py scripts/surface-leakage-gate-test.py scripts/harness-output-contract-test.py scripts/stage-column-test.py scripts/starhint-test.py packaging/agent_evidence_vectors/starhint.py scripts/verifier-must-run-test.py scripts/report-provenance-test.py scripts/report-default-test.py scripts/report-clobber-test.py scripts/report-fresh-gate.py scripts/report-fresh-gate-test.py scripts/action-retention-test.py scripts/action-build-pin-test.py scripts/verify-release-tag.py scripts/verify-release-tag-test.py scripts/workflow-steps-gate.py scripts/workflow-steps-gate-test.py scripts/workflow-python-env-gate.py scripts/workflow-python-env-gate-test.py scripts/readme-lint.py scripts/readme-lint-test.py scripts/action-download-budget.py scripts/action-download-budget-test.py scripts/runner-labels-gate.py scripts/runner-labels-gate-test.py scripts/_go_selector.py scripts/go-selector-test.py scripts/_lockfile.py scripts/_lockfile-test.py scripts/manifest-revision-test.py scripts/statement-layer-test.py scripts/independent-runs-gate-test.py scripts/indeterminate-readers-test.py scripts/write-chain-replay-test.py scripts/audit-record-dating-rows-test.py 
-          scripts/indeterminate-scoring-gate.py scripts/indeterminate-scoring-gate-test.py interop/action-tuple-framed-v1/reader.py packaging/agent_evidence_vectors/heldout.py scripts/heldout-runner-test.py scripts/identifier-pages-gate.py scripts/identifier-pages-gate-test.py scripts/oracle-verifier.py scripts/oracle-every-corpus-test.py scripts/pre-queue.py scripts/pre-queue-test.py packaging/agent_evidence_vectors/admission.py scripts/admission-rails-test.py packaging/agent_evidence_vectors/w3cintake.py scripts/w3c-intake-parity-test.py scripts/gen-intake-records.py scripts/badge-grants-gate.py scripts/badge-grants-gate-test.py packaging/agent_evidence_vectors/selfreportedrecord.py scripts/self-reported-record-rails-test.py packaging/agent_evidence_vectors/approvalbinding.py scripts/approval-binding-rails-test.py scripts/conformance_receipt.py scripts/merge-group-fail-fast.py scripts/merge-group-fail-fast-test.py scripts/ci-select-test.py scripts/sibling-pins.py scripts/sibling-pins-test.py
+          scripts/indeterminate-scoring-gate.py scripts/indeterminate-scoring-gate-test.py interop/action-tuple-framed-v1/reader.py packaging/agent_evidence_vectors/heldout.py scripts/heldout-runner-test.py scripts/identifier-pages-gate.py scripts/identifier-pages-gate-test.py scripts/oracle-verifier.py scripts/oracle-every-corpus-test.py scripts/pre-queue.py scripts/pre-queue-test.py scripts/derived-untouched.py scripts/derived-untouched-test.py packaging/agent_evidence_vectors/admission.py scripts/admission-rails-test.py packaging/agent_evidence_vectors/w3cintake.py scripts/w3c-intake-parity-test.py scripts/gen-intake-records.py scripts/badge-grants-gate.py scripts/badge-grants-gate-test.py packaging/agent_evidence_vectors/selfreportedrecord.py scripts/self-reported-record-rails-test.py packaging/agent_evidence_vectors/approvalbinding.py scripts/approval-binding-rails-test.py scripts/conformance_receipt.py scripts/merge-group-fail-fast.py scripts/merge-group-fail-fast-test.py scripts/ci-select-test.py scripts/sibling-pins.py scripts/sibling-pins-test.py
       # Type-checks by DIRECTORY, which is why it sits beside the pass above
       # rather than replacing it. That one is driven from the list of files
       # written out on the line above, and a list is only accurate on the day it
@@ -1799,6 +1801,10 @@ jobs:
       # each one still names a step this file declares, and that ci-ok waits for it.
       - name: the pre-queue checks name real steps and block the enqueue
         run: uv run python scripts/pre-queue-test.py
+      # A pull request leaves the derived files as its base has them; this holds the check
+      # that refuses one that changed them, and the stale allowance it relies on.
+      - name: a pull request that changes a derived file is refused
+        run: uv run --locked --group crosscheck python scripts/derived-untouched-test.py
       - name: every corpus manifest carries counts that match its entries
         run: |
           python3 scripts/manifest-counts-gate.py
@@ -2207,13 +2213,16 @@ jobs:
           verify="${RUNNER_TEMP:-$(mktemp -d)}/verify-sdist"
           mkdir -p "$verify"
           examples=$(python3 - "$verify" <<'PY'
-          import hashlib, sys, tarfile, tomllib, urllib.request
+          import hashlib, sys, tarfile, tomllib
           from pathlib import Path
+
+          sys.path.insert(0, "scripts")
+          import _fetch_retry
 
           out = Path(sys.argv[1])
           pkg = next(p for p in tomllib.load(open("uv.lock", "rb"))["package"]
                      if p["name"] == "agent-evidence-verify")
-          data = urllib.request.urlopen(pkg["sdist"]["url"], timeout=120).read()
+          data = _fetch_retry.urlopen(pkg["sdist"]["url"], timeout=120).read()
           if "sha256:" + hashlib.sha256(data).hexdigest() != pkg["sdist"]["hash"]:
               sys.exit("the sdist does not match the hash locked in uv.lock")
           archive = out / "sdist.tar.gz"
@@ -3482,6 +3491,16 @@ jobs:
           printf '%s\n' "$subject" > "$message_file"
           .githooks/commit-msg "$message_file"
 
+      # A pull request leaves every derived file as its base has it: derived-refresh.yml
+      # rebuilds them on main after the merge, so two open pull requests never conflict on
+      # generated lines. The refresh pull request (derived-refresh/main) and a release cut, from a
+      # branch of this repository, are exempt (scripts/derived-untouched.py says how each is known).
+      - name: a pull request leaves every derived file as its base has it
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: python3 scripts/derived-untouched.py "origin/${GITHUB_BASE_REF:-main}" --head-ref "${GITHUB_HEAD_REF:-}"
+
       - name: Lint the commit messages this event introduces
         env:
           # No merge-group base: it is the head of the entry ahead, and the queue
@@ -3624,7 +3643,7 @@ jobs:
         run: |
           rm -rf .crosswalk-upstream
           mkdir -p .crosswalk-upstream
-          git clone --depth 1 https://github.com/aveproject/ave .crosswalk-upstream/ave
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" git clone --depth 1 https://github.com/aveproject/ave .crosswalk-upstream/ave
       - name: the crosswalk still describes both trees
         run: |
           set +e
@@ -3983,13 +4002,16 @@ jobs:
           import io
           import json
           import os
+          import sys
           import tarfile
-          import urllib.request
           from pathlib import Path
+
+          sys.path.insert(0, "scripts")
+          import _fetch_retry
 
           manifest = json.loads(Path("interop/gemara-method-link/native/MANIFEST.json").read_text())
           tool = manifest["tool"]
-          with urllib.request.urlopen(tool["archive_url"], timeout=60) as response:
+          with _fetch_retry.urlopen(tool["archive_url"], timeout=60) as response:
               archive = response.read()
           assert hashlib.sha256(archive).hexdigest() == tool["archive_sha256"], "CUE archive drift"
           with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as release:
@@ -4446,7 +4468,7 @@ jobs:
         with:
           go-version: ${{ matrix.go }}
           cache: false
-      # Not in a merge group or on a push to main (DERIVED_STALE_OK, at the top of this file).
+      # Not on a pull request, in a merge group or on a push to main (DERIVED_STALE_OK, at the top of this file).
       - name: The embedded copies match the corpora
         if: ${{ env.DERIVED_STALE_OK != '1' }}
         run: |
@@ -5326,11 +5348,12 @@ jobs:
           mkdir -p .build
           capture=$(mktemp -d .build/trace-acta-receipts.XXXXXXXX)
           echo "TRACE_CAPTURE_DIR=$capture" >> "$GITHUB_ENV"
-          curl --retry 5 --retry-delay 5 --retry-all-errors --fail --location --proto '=https' --max-time 60 \
+          sh "$GITHUB_WORKSPACE/scripts/curl-retry.sh" --fail --location --proto '=https' --max-time 60 \
             --dump-header "$capture/source-http-headers.txt" \
             'https://raw.githubusercontent.com/agentrust-io/trace-spec/b938790f7f46d3a943c76a5360d2de60bb72112c/tools/acta_receipt_verifier.py' \
             --output "$capture/acta_receipt_verifier.py" \
-            2> "$capture/source-fetch.stderr"
+            2> "$capture/source-fetch.stderr" || { cat "$capture/source-fetch.stderr" >&2; exit 1; }
+          cat "$capture/source-fetch.stderr" >&2
           printf '%s  %s\n' \
             44fd005825432c1179d4722f7439f1225b45fde6f36e827e911aa64f88bc5349 \
             "$capture/acta_receipt_verifier.py" > "$capture/source.sha256"
@@ -5894,6 +5917,7 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: uv run --locked --extra dev --extra generators python scripts/pre-queue.py
   # The required check ci-ok waits for every job, so a merge group whose first job failed
   # held its runners until the slowest one finished: 3.3 failed group runs per queue drop

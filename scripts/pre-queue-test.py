@@ -349,6 +349,23 @@ def test_regenerated_then_merged_main_passes() -> None:
         check("::notice" in text, "and its stale file is named in a notice")
 
 
+def test_derived_files_put_back_as_main_has_them_pass() -> None:
+    """A pull request that once committed derived files and then put them back as main has
+    them (what scripts/derived-untouched.py asks) is main's bytes, not a hand edit."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        scratch_repo(root)
+        base = (root / "out.txt").read_text()
+        write_input(root, 1, 3)
+        generate(root)
+        sh(root, "commit", "-q", "-am", "pr: y=3, regenerated")
+        (root / "out.txt").write_text(base)
+        sh(root, "commit", "-q", "-am", "put the derived file back as main has it")
+        status, text = judge(root)
+        check(status == 0, "a derived file put back as main has it passes on a pull request")
+        check("::notice" in text, "and it is named as stale, not as hand-made")
+
+
 def test_hand_resolved_merge_fails() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -434,6 +451,7 @@ def main() -> int:
     test_hand_edited_receipt_fails()
     test_regenerated_then_merged_main_passes()
     test_hand_resolved_merge_fails()
+    test_derived_files_put_back_as_main_has_them_pass()
     test_pull_request_runs_the_lenient_form_and_the_batch_the_strict()
     print(f"pre-queue-test: {len(FAILURES)} failed")
     return 1 if FAILURES else 0

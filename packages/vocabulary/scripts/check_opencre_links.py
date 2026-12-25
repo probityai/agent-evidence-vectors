@@ -45,6 +45,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+import _fetch_retry
+
 _ROOT = Path(__file__).resolve().parent.parent
 _VOCAB = _ROOT / "vocabulary.yaml"
 _DOC = _ROOT / "docs" / "OPENCRE.md"
@@ -229,7 +232,7 @@ def resolve(cre_id: str) -> tuple[bool | None, str]:
     # catalogue was not asked, and is never read as a finding about the link.
     request = urllib.request.Request(url, headers={"User-Agent": "agent-evidence-vocabulary-check"})
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with _fetch_retry.urlopen(request, timeout=30) as response:
             body = json.load(response)
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
