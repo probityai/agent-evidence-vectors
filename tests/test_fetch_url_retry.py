@@ -130,7 +130,7 @@ def test_retry_after_date_is_the_least_wait(server: Server) -> None:
 
 def test_backoff_doubles_up_to_the_cap(server: Server) -> None:
     server.answers = [(503, {})]
-    error, waits = failing(server.url, rand=1.0)
+    _, waits = failing(server.url, rand=1.0)
     assert waits == [10.0, 20.0, 40.0, 80.0, 90.0]
     assert server.seen == 6 and sum(waits) == 240
 

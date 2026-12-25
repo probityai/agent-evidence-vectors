@@ -19,7 +19,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
-import _fetch_retry  # noqa: E402
+import _fetch_retry
 
 PAGE = pathlib.Path(__file__).resolve().parent.parent / "docs" / "aimm-levels.md"
 PINS = re.compile(r"<!-- pins: vectors=(\S+) admission=([0-9a-f]{40}) -->")

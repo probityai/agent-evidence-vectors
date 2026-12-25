@@ -20,7 +20,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
-import _fetch_retry  # noqa: E402
+import _fetch_retry
 
 HERE = Path(__file__).resolve().parent
 SELECTION = HERE / "host-selection.json"

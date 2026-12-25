@@ -36,7 +36,7 @@ from packaging.utils import canonicalize_name
 from packaging.version import Version
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _fetch_retry  # noqa: E402
+import _fetch_retry
 
 ROOT = Path(__file__).resolve().parents[1]
 FAMILY_FILE = ROOT / "scripts" / "family-packages.toml"

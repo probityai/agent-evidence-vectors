@@ -34,7 +34,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
-import _fetch_retry  # noqa: E402
+import _fetch_retry
 
 HERE = Path(__file__).resolve().parent.parent
 DISPOSITIONS = HERE / "ENGINE-ADVISORIES.toml"

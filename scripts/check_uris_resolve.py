@@ -34,7 +34,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _fetch_retry  # noqa: E402
+import _fetch_retry
 
 ROOT = Path(__file__).resolve().parents[1]
 W3ID = "https://w3id.org/agent-evidence/"
