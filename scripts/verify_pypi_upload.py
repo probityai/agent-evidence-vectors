@@ -20,6 +20,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
+
 SUFFIXES = (".whl", ".tar.gz", ".zip")
 ATTEMPTS = 30
 PAUSE_S = 10
@@ -41,7 +44,7 @@ def listed_digests(index: str, project: str) -> dict[str, str]:
         headers={"Accept": "application/vnd.pypi.simple.v1+json"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with _fetch_retry.urlopen(request, timeout=30) as response:
             page = json.load(response)
     except urllib.error.HTTPError as error:
         if error.code == 404:

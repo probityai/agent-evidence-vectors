@@ -59,6 +59,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWLIST = ROOT / "scripts" / "archived-repo-allowlist.txt"
 REPOS = ROOT / "scripts" / "archived-repos.toml"
@@ -221,7 +224,7 @@ def github_fetch(url: str) -> object:
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if token:
         request.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(request, timeout=30) as response:
+    with _fetch_retry.urlopen(request, timeout=30) as response:
         return json.load(response)
 
 

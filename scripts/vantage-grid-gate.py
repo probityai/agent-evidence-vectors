@@ -22,12 +22,16 @@ or the network read path is broken. Standard library only.
 from __future__ import annotations
 
 import argparse
+import http.client
 import re
 import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "reference" / "vantage-grid.md"
@@ -151,11 +155,11 @@ def check(page: Path) -> tuple[list[str], list[str]]:
 def answers(url: str) -> int | None:
     request = urllib.request.Request(url, headers={"User-Agent": "vantage-grid-gate"})
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with _fetch_retry.urlopen(request, timeout=30) as response:
             return int(response.status)
     except urllib.error.HTTPError as err:
         return int(err.code)
-    except (urllib.error.URLError, TimeoutError, OSError):
+    except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException):
         return None
 
 

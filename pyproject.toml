@@ -158,6 +158,7 @@ only-include = [
     "corpora/vectors-approval-binding",
     "corpora/vectors-artifact-binding",
     "corpora/vectors-assertion-grade",
+    "corpora/vectors-attestation-envelope",
     "corpora/vectors-authority-at-dispatch",
     "corpora/vectors-authority-epoch-fence",
     "corpora/vectors-ave-id-resolution",
@@ -273,6 +274,7 @@ exclude = [
     "corpora/vectors-approval-binding/**/*.py",
     "corpora/vectors-artifact-binding/**/*.py",
     "corpora/vectors-assertion-grade/**/*.py",
+    "corpora/vectors-attestation-envelope/**/*.py",
     "corpora/vectors-authority-at-dispatch/**/*.py",
     "corpora/vectors-authority-epoch-fence/**/*.py",
     "corpora/vectors-ave-id-resolution/**/*.py",
@@ -387,6 +389,7 @@ exclude = [
 "corpora/vectors-approval-binding" = "agent_evidence_vectors/corpora/vectors-approval-binding"
 "corpora/vectors-artifact-binding" = "agent_evidence_vectors/corpora/vectors-artifact-binding"
 "corpora/vectors-assertion-grade" = "agent_evidence_vectors/corpora/vectors-assertion-grade"
+"corpora/vectors-attestation-envelope" = "agent_evidence_vectors/corpora/vectors-attestation-envelope"
 "corpora/vectors-authority-at-dispatch" = "agent_evidence_vectors/corpora/vectors-authority-at-dispatch"
 "corpora/vectors-authority-epoch-fence" = "agent_evidence_vectors/corpora/vectors-authority-epoch-fence"
 "corpora/vectors-ave-id-resolution" = "agent_evidence_vectors/corpora/vectors-ave-id-resolution"
@@ -581,6 +584,7 @@ only-include = [
     "corpora/vectors-approval-binding",
     "corpora/vectors-artifact-binding",
     "corpora/vectors-assertion-grade",
+    "corpora/vectors-attestation-envelope",
     "corpora/vectors-authority-at-dispatch",
     "corpora/vectors-authority-epoch-fence",
     "corpora/vectors-ave-id-resolution",
@@ -767,7 +771,9 @@ include = ["corpora", "crates/jcs-admit", "docs/paper", "docs/proposals", "docs/
 # which it puts on sys.path itself.
 extraPaths = ["packaging", "vectors", "corpora", "tools/artifact-binding",
               "corpora/vectors-artifact-binding", "corpora/vectors-observed-effect",
-              "interop/a2a-s3-retain-2026-10-01", "crates/jcs-admit/python/pysrc"]
+              "interop/a2a-s3-retain-2026-10-01", "crates/jcs-admit/python/pysrc",
+              # Interop scripts import the shared download retry after adding scripts/ to sys.path.
+              "scripts"]
 
 # "standard" rather than "strict", chosen rather than defaulted into. Standard
 # carries every rule that describes a script CRASHING -- an undefined name, a
@@ -855,7 +861,7 @@ root = "interop/nist-ai-300-1"
 # A global path would make its generic run.py shadow unrelated native readers.
 [[tool.pyright.executionEnvironments]]
 root = "interop/agentavow-signed-map-v1"
-extraPaths = ["packaging", "interop/agentavow-live-mcp", "interop/agentavow-signed-map-v1"]
+extraPaths = ["packaging", "scripts", "interop/agentavow-live-mcp", "interop/agentavow-signed-map-v1"]
 
 # Scope the offer-receipt reader's own modules (reader, world) to its tree, so its short module
 # names do not shadow the generic ones of other readers on the global paths.

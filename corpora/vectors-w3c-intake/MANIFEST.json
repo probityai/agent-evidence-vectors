@@ -91,10 +91,10 @@
       "verdict"
     ]
   },
-  "corpusDigest": "a86af53e11a9f470b231c0c41965a75a09e65d41d505ddea922cf9c3cc84fe76",
+  "corpusDigest": "9732bff8d791f04a4736151744eede6e506646ce4f084c1a6d6a48f02b22daf5",
   "counts": {
-    "accept": 55,
-    "reject": 88
+    "accept": 57,
+    "reject": 100
   },
   "families": {
     "w3c-i-f-001": "rejection ground W3C-I-001, criterion 1",
@@ -144,7 +144,8 @@
     "w3c-i-f-045": "rejection ground W3C-I-045, criterion 12",
     "w3c-i-f-046": "rejection ground W3C-I-046, criterion 6",
     "w3c-i-f-047": "rejection ground W3C-I-047, criterion 6",
-    "w3c-i-f-048": "rejection ground W3C-I-048, criterion 6"
+    "w3c-i-f-048": "rejection ground W3C-I-048, criterion 6",
+    "w3c-i-f-049": "rejection ground W3C-I-049, criterion 6"
   },
   "identifierPolicy": "A ground identifier is minted by this corpus and bound to the sentence of the list message that fixed it by sha256 over its bytes. The messages carry no identifiers, and a criterion number names a paragraph rather than a ground.",
   "note": "A member is one intake record, judged with the bytes under its root when it names one. Each reject member is refused under exactly one ground and every ground has a member that must be admitted, so a reader that refuses every record scores zero. Criterion 13 carries no ground: the criteria name no implementation, and these vectors, not any reader, are the shared test.",
@@ -677,9 +678,20 @@
       "sentenceDigest": "ef4370828453f5ecb04809d13b0c4c6149a3ad19614ead011fe988d59537298d",
       "status": "v2.1-proposed",
       "vendored": "spec-vendored/2026Oct-0091-rocchia-2026-10-14-swap-and-re-pin.txt"
+    },
+    {
+      "criterion": "6",
+      "file": "2026Oct-0126",
+      "id": "W3C-I-049",
+      "line": 24,
+      "needsRoot": false,
+      "sentence": "a changed result still has to be traced to the\nspecific check that read it",
+      "sentenceDigest": "82d4c68902267f6d47f13e2eb020362614e37f7a0983a953c24789f815375acd",
+      "status": "v2.1-editor-condition",
+      "vendored": "spec-vendored/2026Oct-0126-wang-2026-10-17-three-proposals.txt"
     }
   ],
-  "specAmendments": "the five wording deltas accepted in 2026Oct/0070 and 2026Oct/0075, the field announced in 2026Oct/0073, and the criterion-6 consumed state proposed in 2026Oct/0090 and measured in 2026Oct/0091, for the consolidated v2.1",
+  "specAmendments": "the five wording deltas accepted in 2026Oct/0070 and 2026Oct/0075, the field announced in 2026Oct/0073, and the criterion-6 consumed state proposed in 2026Oct/0090 and measured in 2026Oct/0091, and the trace of a changed result to the check that read the artifact, asked for as a wording condition in 2026Oct/0126, for the consolidated v2.1",
   "specName": "W3C public-agent-conformance intake criteria for a submitted conformance result",
   "specVendored": {
     "2026Oct-0067": {
@@ -717,6 +729,12 @@
       "path": "spec-vendored/2026Oct-0091-rocchia-2026-10-14-swap-and-re-pin.txt",
       "sha256": "df9be3d00cc18f67955617ade47e9c3fed528cee8e74e5beee15b356e7a218cb",
       "source": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Oct/0091.html"
+    },
+    "2026Oct-0126": {
+      "author": "Guigui Wang",
+      "path": "spec-vendored/2026Oct-0126-wang-2026-10-17-three-proposals.txt",
+      "sha256": "057d8ae49adcfd6ad24f53baab4efac89f80a28e077eaa0ed855644af137e89f",
+      "source": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Oct/0126.html"
     }
   },
   "specVersion": "2",
@@ -3089,27 +3107,9 @@
         "verdict": "accept"
       },
       "family": "w3c-i-f-047",
-      "file": "vectors/v4b9b26a25da20dea.json",
-      "id": "v4b9b26a25da20dea",
+      "file": "vectors/vfc7a8d7db8657652.json",
+      "id": "vfc7a8d7db8657652",
       "kind": "accept",
-      "requirements": [
-        "W3C-I-047"
-      ],
-      "root": null,
-      "specVersion": "2"
-    },
-    {
-      "cites": "the README declared consumed while its swap with every pin moved leaves the native result byte for byte the baseline",
-      "expected": {
-        "rejects": [
-          "W3C-I-047"
-        ],
-        "verdict": "reject"
-      },
-      "family": "w3c-i-f-047",
-      "file": "vectors/v5561407ca5b4acf2.json",
-      "id": "v5561407ca5b4acf2",
-      "kind": "reject",
       "requirements": [
         "W3C-I-047"
       ],
@@ -3127,6 +3127,24 @@
       "family": "w3c-i-f-047",
       "file": "vectors/vaf5e40f94427874b.json",
       "id": "vaf5e40f94427874b",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-047"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README declared consumed while its swap with every pin moved leaves the native result byte for byte the baseline",
+      "expected": {
+        "rejects": [
+          "W3C-I-047"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-047",
+      "file": "vectors/vbc22be40340769d3.json",
+      "id": "vbc22be40340769d3",
       "kind": "reject",
       "requirements": [
         "W3C-I-047"
@@ -3182,6 +3200,254 @@
       "kind": "reject",
       "requirements": [
         "W3C-I-048"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the record traces the change to check c2, a check of the record",
+      "expected": {
+        "rejects": [],
+        "verdict": "accept"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/v2be55e2996545dd5.json",
+      "id": "v2be55e2996545dd5",
+      "kind": "accept",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the record traces the change to check c2 and to a finding about the whole corpus",
+      "expected": {
+        "rejects": [],
+        "verdict": "accept"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/va7c6f7026281a92e.json",
+      "id": "va7c6f7026281a92e",
+      "kind": "accept",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the finding the record keeps is blank",
+      "expected": {
+        "rejects": [
+          "W3C-I-049"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/v05a2fb503ec442c3.json",
+      "id": "v05a2fb503ec442c3",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the record's list of findings about the whole corpus is empty",
+      "expected": {
+        "rejects": [
+          "W3C-I-049"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/v433a8e1ec8b15fcf.json",
+      "id": "v433a8e1ec8b15fcf",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the finding the record keeps is a bare string, not a list of them",
+      "expected": {
+        "rejects": [
+          "W3C-I-049"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/v43a53984a7562ea7.json",
+      "id": "v43a53984a7562ea7",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the trace is null",
+      "expected": {
+        "rejects": [
+          "W3C-I-049"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/v49a073963d6eec60.json",
+      "id": "v49a073963d6eec60",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the record names no check that read it",
+      "expected": {
+        "rejects": [
+          "W3C-I-049"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/v96c8f07a466fc1f1.json",
+      "id": "v96c8f07a466fc1f1",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the trace names c2 and a ground identifier, which is no check of the record",
+      "expected": {
+        "rejects": [
+          "W3C-I-049"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/v9e13a9d9a64a11dc.json",
+      "id": "v9e13a9d9a64a11dc",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the trace is an empty list",
+      "expected": {
+        "rejects": [
+          "W3C-I-049"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/vb524e76243863e67.json",
+      "id": "vb524e76243863e67",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the second finding the record keeps is a number",
+      "expected": {
+        "rejects": [
+          "W3C-I-049"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/vcc0a6572352a6c31.json",
+      "id": "vcc0a6572352a6c31",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the trace is null and a finding about the whole corpus is kept beside it",
+      "expected": {
+        "rejects": [
+          "W3C-I-049"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/vd4eb00044c7f901e.json",
+      "id": "vd4eb00044c7f901e",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the trace is a bare check identifier, not a list of them",
+      "expected": {
+        "rejects": [
+          "W3C-I-049"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/vddae387360bab1e7.json",
+      "id": "vddae387360bab1e7",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the trace names c9, which is no check of the record, and a finding about the whole corpus is kept beside it",
+      "expected": {
+        "rejects": [
+          "W3C-I-049"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/ve964a00b14df0a8a.json",
+      "id": "ve964a00b14df0a8a",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-049"
+      ],
+      "root": null,
+      "specVersion": "2"
+    },
+    {
+      "cites": "the README's swap changes the native result and the trace names c9, which is no check of the record",
+      "expected": {
+        "rejects": [
+          "W3C-I-049"
+        ],
+        "verdict": "reject"
+      },
+      "family": "w3c-i-f-049",
+      "file": "vectors/vfdd94deb0036f23d.json",
+      "id": "vfdd94deb0036f23d",
+      "kind": "reject",
+      "requirements": [
+        "W3C-I-049"
       ],
       "root": null,
       "specVersion": "2"

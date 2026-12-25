@@ -22,9 +22,9 @@ the tests use it. The dependency is `packaging`, declared in the root pyproject'
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import sys
-import time
 import tomllib
 import urllib.error
 import urllib.request
@@ -35,10 +35,12 @@ from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 from packaging.version import Version
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry
+
 ROOT = Path(__file__).resolve().parents[1]
 FAMILY_FILE = ROOT / "scripts" / "family-packages.toml"
 PYPI_URL = "https://pypi.org/pypi/{name}/json"
-ATTEMPTS = 4
 
 
 class MetadataError(Exception):
@@ -81,19 +83,15 @@ def _parse(name: str, document: dict) -> Release:
 
 
 def _read(url: str) -> dict:
-    last: Exception | None = None
-    for attempt in range(ATTEMPTS):
-        try:
-            with urllib.request.urlopen(url, timeout=30) as response:
-                return json.load(response)
-        except urllib.error.HTTPError as error:
-            if error.code == 404:
-                raise NotPublished(url) from error
-            last = error
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
-            last = error
-        time.sleep(2**attempt)
-    raise MetadataError(f"{url}: {last}")
+    try:
+        with _fetch_retry.urlopen(url, timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            raise NotPublished(url) from error
+        raise MetadataError(f"{url}: {error}") from error
+    except (OSError, http.client.HTTPException, json.JSONDecodeError) as error:
+        raise MetadataError(f"{url}: {error}") from error
 
 
 def fetch(name: str, metadata_dir: Path | None = None) -> Release:
