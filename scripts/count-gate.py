@@ -1002,6 +1002,56 @@ def w3c_selection_claims() -> tuple[Claim, ...]:
     )
 
 
+W3C_INTAKE_DIR = "corpora/vectors-w3c-intake"
+
+
+def w3c_intake_claims() -> tuple[Claim, ...]:
+    """The W3C intake corpus's size, split and grounds, wherever the prose states them.
+
+    The corpus is judged by its own reader and is not in EXTRA_CORPORA: its
+    index says "members" and "admit" or "refuse", not the fixed sentence
+    claims_for_corpus reads. Its generator prints the figures into INDEX.md, and
+    the README and docs/reference/w3c-intake.md restate them by hand, so each is
+    claimed against a tally of the manifest's entries and its requirements,
+    checked first against the counts the manifest declares.
+    """
+    manifest = json.loads(read_source(f"{W3C_INTAKE_DIR}/MANIFEST.json"))
+    entries = manifest["vectors"]
+    accept = sum(1 for entry in entries if entry.get("kind") == "accept")
+    reject = sum(1 for entry in entries if entry.get("kind") == "reject")
+    declared = manifest.get("counts", {})
+    if declared != {"accept": accept, "reject": reject} or accept + reject != len(entries):
+        raise SystemExit(
+            f"FAIL: {W3C_INTAKE_DIR}/MANIFEST.json declares {declared} and carries "
+            f"{len(entries)} entries, {accept} accept and {reject} reject. The counts this "
+            "gate claims for that corpus descend from this field, so it may not disagree "
+            "with the entries it counts."
+        )
+    total, grounds = str(len(entries)), str(len(manifest["requirements"]))
+    index = f"{W3C_INTAKE_DIR}/INDEX.md"
+    readme = f"{W3C_INTAKE_DIR}/README.md"
+    reference = "docs/reference/w3c-intake.md"
+    return (
+        Claim(index, "the W3C intake corpus total", "This corpus is ", " members: ", total),
+        Claim(index, "the W3C intake admit count", " members: ",
+              " a conformant intake reader must admit", str(accept)),
+        Claim(index, "the W3C intake refuse count", "intake reader must admit and ",
+              " it must refuse, over ", str(reject)),
+        Claim(index, "the W3C intake ground count", " it must refuse, over ",
+              " grounds. Corpus digest", grounds),
+        Claim(readme, "the W3C intake ground count the README states", "lists all ",
+              " grounds with criterion", grounds),
+        Claim(reference, "the W3C intake ground count the reference states", " holds ",
+              " rejection grounds, ", grounds),
+        Claim(reference, "the W3C intake corpus total the reference states",
+              "The corpus has ", " members: ", total),
+        Claim(reference, "the W3C intake admit count the reference states", " members: ",
+              " records an intake reader must admit", str(accept)),
+        Claim(reference, "the W3C intake refuse count the reference states",
+              "an intake reader must admit and ", " it must refuse. ", str(reject)),
+    )
+
+
 NIST_AI_300_1_DIR = "interop/nist-ai-300-1"
 
 
@@ -1109,6 +1159,7 @@ def claims(src: Sources) -> tuple[Claim, ...]:
         declared_claims(src)
         + reply_claims(src)
         + w3c_selection_claims()
+        + w3c_intake_claims()
         + nist_member_claims()
         + telemetry_claims()
         + tuple(

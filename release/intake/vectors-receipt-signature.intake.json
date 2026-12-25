@@ -126,6 +126,15 @@
           "sha256": "f2758209ff479b817b743d4e1e067bc12a24c4590b0700e5572c7e9797c4931c"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "the key sets carry 5 and 0 keys",
+          "the key sets disagree on key sb:issuer:3z2uVgw6LZYr beyond its window",
+          "the key sets disagree on key sb:issuer:6XRv8ZfPuxt1 beyond its window",
+          "the key sets disagree on key test:chained:ed25519 beyond its window",
+          "the key sets disagree on key test:revoked:ed25519 beyond its window",
+          "the key sets disagree on key test:signing-input:ed25519 beyond its window",
+          "the withoutWindows key set keys/jwks-no-window.json does not parse: invalid character 'r' looking for beginning of value"
+        ],
         "pins-moved": [
           "corpora/vectors-receipt-signature/MANIFEST.json"
         ],
@@ -134,7 +143,34 @@
           "sha256": "372be65934244734ab59a48e9c8be761fb56ff4079fb3fb7ea4f3fd7bc40c294"
         },
         "swapped-in": "d9779196886a4bd1e0fd383ee39c5370a33376404207b4f3713a28943f934bdb",
-        "test": "swap-and-re-pin"
+        "test": "swap-and-re-pin",
+        "traced-to": [
+          "v0142580fad54af78",
+          "v03377fbbac6d12f8",
+          "v0340fed8ef07e072",
+          "v1adc0db0267a742b",
+          "v2f0a83c1364e52bc",
+          "v390b5e86d1184069",
+          "v429ea40212de7b5d",
+          "v4ec9fa36ae77ce07",
+          "v4f9fe96e52a39bfb",
+          "v6d872b14889dc9e2",
+          "v75158ebfd05a56e5",
+          "v814de39bf68212fc",
+          "v967bcffede491026",
+          "v9f2a63a5186a2fa8",
+          "vaafe541bbd74c320",
+          "vab0c4dde2038340e",
+          "vad088133176d7114",
+          "vb19450def8dcc5cd",
+          "vb27b15aa51e9da9b",
+          "vbc25ef71da0567f9",
+          "vc4b43c5739979581",
+          "vcc3cdb871ff27027",
+          "ve116653dd041dda0",
+          "ve24bce7210cacee9",
+          "vea8370fb85e1b4b1"
+        ]
       },
       "path": "corpora/vectors-receipt-signature/keys/jwks-no-window.json",
       "serialization": "bytes",
@@ -148,6 +184,11 @@
           "sha256": "f2758209ff479b817b743d4e1e067bc12a24c4590b0700e5572c7e9797c4931c"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "the key sets carry 0 and 5 keys",
+          "the windowed key set carries no window, so the two passes are the same pass",
+          "the withWindows key set keys/jwks.json does not parse: invalid character 'r' looking for beginning of value"
+        ],
         "pins-moved": [
           "corpora/vectors-receipt-signature/MANIFEST.json"
         ],
@@ -156,7 +197,38 @@
           "sha256": "8014c8f1fd0e719185b15e98bf983fbabcdae3ad02695b51785e4073090de12a"
         },
         "swapped-in": "1aeab573499ba040f805b71b4a613d2badc26cd706c4679829925e1bad371a1e",
-        "test": "swap-and-re-pin"
+        "test": "swap-and-re-pin",
+        "traced-to": [
+          "v0142580fad54af78",
+          "v03377fbbac6d12f8",
+          "v0340fed8ef07e072",
+          "v1adc0db0267a742b",
+          "v2c8c0aabb75e8aa0",
+          "v2e98d2f14251c8d6",
+          "v2f0a83c1364e52bc",
+          "v390b5e86d1184069",
+          "v3bb98f09b3068de5",
+          "v429ea40212de7b5d",
+          "v4ec9fa36ae77ce07",
+          "v4f9fe96e52a39bfb",
+          "v5397adb77c3e6754",
+          "v6d872b14889dc9e2",
+          "v75158ebfd05a56e5",
+          "v814de39bf68212fc",
+          "v967bcffede491026",
+          "v9f2a63a5186a2fa8",
+          "vaafe541bbd74c320",
+          "vab0c4dde2038340e",
+          "vad088133176d7114",
+          "vb19450def8dcc5cd",
+          "vb27b15aa51e9da9b",
+          "vbc25ef71da0567f9",
+          "vc4b43c5739979581",
+          "vcc3cdb871ff27027",
+          "ve116653dd041dda0",
+          "ve24bce7210cacee9",
+          "vea8370fb85e1b4b1"
+        ]
       },
       "path": "corpora/vectors-receipt-signature/keys/jwks.json",
       "serialization": "bytes",
@@ -170,6 +242,14 @@
           "sha256": "f2758209ff479b817b743d4e1e067bc12a24c4590b0700e5572c7e9797c4931c"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "requirement RS-R-001 quotes a sentence the vendored specification does not contain",
+          "requirement RS-R-002 quotes a sentence the vendored specification does not contain",
+          "requirement RS-R-003 quotes a sentence the vendored specification does not contain",
+          "requirement RS-R-004 quotes a sentence the vendored specification does not contain",
+          "requirement RS-R-005 quotes a sentence the vendored specification does not contain",
+          "requirement RS-R-006 quotes a sentence the vendored specification does not contain"
+        ],
         "pins-moved": [
           "corpora/vectors-receipt-signature/MANIFEST.json"
         ],
@@ -420,7 +500,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "720bd108a943c33f78f7ecb299026c0ffc96ead39627dcbe1c6d512b35c3e677"
+      "sha256": "10a5720b6f8d3d62e6162bb200066b04f4fd2e1276b23fe4a5f3cf57e09176b9"
     },
     "runtime": {
       "name": "go",
