@@ -19,6 +19,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable
+from http import HTTPStatus
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -38,6 +39,16 @@ def direct(url: str, part: Path) -> None:
             part.write_bytes(reply.read())
     except http.client.HTTPException as error:
         raise OSError(f"direct download failed: {error}") from error
+
+
+def refused(said: str) -> bool:
+    """Whether gh reports a client error that asking again cannot change."""
+    found = re.search(r"HTTP (\d+)", said)
+    if found is None:
+        return False
+    status = int(found[1])
+    client = HTTPStatus.BAD_REQUEST <= status < HTTPStatus.INTERNAL_SERVER_ERROR
+    return client and status not in _fetch_retry.RETRY_STATUS
 
 
 def via_api(repo: str, tag: str, asset: str, part: Path) -> None:
@@ -78,7 +89,7 @@ def via_api(repo: str, tag: str, asset: str, part: Path) -> None:
             said = said.decode("utf-8", "replace") if isinstance(said, bytes) else said
             if said:
                 print(said.strip(), file=sys.stderr)
-            if re.search(r"HTTP 4(?!29)[0-9][0-9]", said):
+            if refused(said):
                 break
             if attempt + 1 < ATTEMPTS:
                 time.sleep(random.random() * min(_fetch_retry.CAP_S, DELAY * 2**attempt))
