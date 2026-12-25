@@ -515,6 +515,10 @@
           "sha256": "8f87f6340100fe1cfd8ed6ce264f35f918004ed8dc117335f3597071de693b54"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "profile \"compromised-attestor-resistant\": lines 1271-1274 fall outside the vendored specification, which has 2 lines",
+          "profile \"default\": lines 1275-1277 fall outside the vendored specification, which has 2 lines"
+        ],
         "pins-moved": [
           "corpora/vectors-ai-agent-action/MANIFEST.json"
         ],
@@ -523,7 +527,42 @@
           "sha256": "66fbf1a9b99eec38a1a58fcd61f8e459f48eaf9de5140ecc9f62160478955e82"
         },
         "swapped-in": "5eea31e274e5b1ddcad6bc66f500c3509e83a57265587663d8dd6475d8a9d90f",
-        "test": "swap-and-re-pin"
+        "test": "swap-and-re-pin",
+        "traced-to": [
+          "v031c8b3d46725200",
+          "v0805461f7a5c9a1f",
+          "v0f4f2093061d303f",
+          "v16f7e58b18eed9ce",
+          "v1a09354386e0ed57",
+          "v26230ff87959bda5",
+          "v4163675fb8d766a9",
+          "v4d02dbb1731f4972",
+          "v5441e430ab64dcbe",
+          "v5e1aca8594076334",
+          "v679f56481420e45a",
+          "v79fbd4b605a4d914",
+          "v861f20f3fa63ce2b",
+          "v86bb8bc8908fea42",
+          "v925e6daf8ac78ef3",
+          "v92de4e2cb2a687c8",
+          "v95fcded705b036d0",
+          "v97f5d8777e514257",
+          "v9bcf0d6fd251418f",
+          "v9cc43bcbf367a00e",
+          "v9e2642dc299801e5",
+          "vb0d8a7a7dbeb9f87",
+          "vb1262555f2fd8afe",
+          "vb1f091f42efd0715",
+          "vb5fff22526265bef",
+          "vb7ceb3d8d07bbeab",
+          "vbbea645b85eb9836",
+          "vbc437bec9fff72d6",
+          "vc4898200910d84a2",
+          "vc6a1b1b8e0388411",
+          "vdb3c544d148ad808",
+          "ve763abe0a98c932f",
+          "ve82a71e39c20e5a7"
+        ]
       },
       "path": "corpora/vectors-ai-agent-action/spec-vendored/ai-agent-action-a5dd509.md",
       "serialization": "bytes",
@@ -742,7 +781,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "720bd108a943c33f78f7ecb299026c0ffc96ead39627dcbe1c6d512b35c3e677"
+      "sha256": "10a5720b6f8d3d62e6162bb200066b04f4fd2e1276b23fe4a5f3cf57e09176b9"
     },
     "runtime": {
       "name": "go",

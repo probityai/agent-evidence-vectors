@@ -79,6 +79,9 @@
           "sha256": "76ac325bde0edd4ef208259a94c7779e61044d7a17b346a068e33145fd70bf1f"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "the checker stopped before its first check with exit code 1: SyntaxError: invalid syntax"
+        ],
         "pins-moved": [],
         "swapped": {
           "exit-code": 1,
