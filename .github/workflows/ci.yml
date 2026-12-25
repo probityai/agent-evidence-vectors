@@ -1804,7 +1804,7 @@ jobs:
       # A pull request leaves the derived files as its base has them; this holds the check
       # that refuses one that changed them, and the stale allowance it relies on.
       - name: a pull request that changes a derived file is refused
-        run: uv run python scripts/derived-untouched-test.py
+        run: uv run --locked --group crosscheck python scripts/derived-untouched-test.py
       - name: every corpus manifest carries counts that match its entries
         run: |
           python3 scripts/manifest-counts-gate.py
