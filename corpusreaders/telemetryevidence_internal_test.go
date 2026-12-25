@@ -52,11 +52,11 @@ func TestTelemetryEvidenceIntegerPastTheSafeBound(t *testing.T) {
 			t.Errorf("%s: got %v, %v; want %s %s", tc.token, got, err, tc.decision, tc.reason)
 		}
 	}
-	for _, copy := range []string{`{"amount":9007199254740993}`, `{"amount":9007199254740992}`,
+	for _, consumedText := range []string{`{"amount":9007199254740993}`, `{"amount":9007199254740992}`,
 		`{"amount":9007199254740993.0}`} {
-		got, err := teJudge(teDigestRecord(t, `{"amount":9007199254740992}`, copy))
+		got, err := teJudge(teDigestRecord(t, `{"amount":9007199254740992}`, consumedText))
 		if err != nil || got.Decision != "contradicted" || got.Reason != "record_shape" {
-			t.Errorf("%s: got %v, %v; want contradicted record_shape", copy, got, err)
+			t.Errorf("%s: got %v, %v; want contradicted record_shape", consumedText, got, err)
 		}
 	}
 }
@@ -94,7 +94,7 @@ func TestTelemetryEvidenceZeroPastTheDecimalExponentRange(t *testing.T) {
 	}
 }
 
-func teDigestRecord(t *testing.T, signed, copy string) teRecord {
+func teDigestRecord(t *testing.T, signed, consumedText string) teRecord {
 	t.Helper()
 	sum := sha256.Sum256([]byte(signed))
 	manifest, err := json.Marshal(map[string]any{
@@ -105,7 +105,7 @@ func teDigestRecord(t *testing.T, signed, copy string) teRecord {
 	if err != nil {
 		t.Fatal(err)
 	}
-	consumed, err := json.Marshal(map[string]any{"e1": map[string]any{"text": copy}})
+	consumed, err := json.Marshal(map[string]any{"e1": map[string]any{"text": consumedText}})
 	if err != nil {
 		t.Fatal(err)
 	}
