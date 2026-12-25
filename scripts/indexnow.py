@@ -21,6 +21,10 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
 
 HOST = "probityai.github.io"
 ENDPOINT = "https://api.indexnow.org/IndexNow"
@@ -37,7 +41,9 @@ def http(
         url, data=data, headers={"User-Agent": "probityai-indexnow", **(headers or {})}
     )
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        # A read is asked again while the host is busy; the submission is a write and is not.
+        get = req.get_method() == "GET"
+        with (_fetch_retry.urlopen if get else urllib.request.urlopen)(req, timeout=60) as resp:
             return resp.status, resp.read()
     except urllib.error.HTTPError as err:
         return err.code, err.read()

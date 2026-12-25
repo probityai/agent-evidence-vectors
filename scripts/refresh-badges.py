@@ -24,13 +24,16 @@ import sys
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
+
 REF = re.compile(r"badges%2Fdl-(pypi|crates)-([A-Za-z0-9._-]+)\.json")
 UA = "probityai-badge-refresh"
 
 
 def fetch(url: str, headers: dict[str, str] | None = None) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    with _fetch_retry.urlopen(req, timeout=30) as resp:
         return json.load(resp)
 
 

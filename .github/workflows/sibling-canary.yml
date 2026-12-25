@@ -43,7 +43,9 @@ jobs:
         run: |
           set -euo pipefail
           pinned=$(python3 scripts/sibling-pins.py get probity)
-          head=$(git ls-remote https://github.com/probityai/probity.git refs/heads/main | cut -f1)
+          refs="$RUNNER_TEMP/probity-main"
+          sh scripts/fetch-retry.sh sh -c 'git ls-remote https://github.com/probityai/probity.git refs/heads/main >"$1"' _ "$refs"
+          head=$(cut -f1 "$refs")
           [[ "$head" =~ ^[0-9a-f]{40}$ ]] || { echo "could not read probityai/probity main: '$head'" >&2; exit 2; }
           echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
           echo "head=$head" >> "$GITHUB_OUTPUT"

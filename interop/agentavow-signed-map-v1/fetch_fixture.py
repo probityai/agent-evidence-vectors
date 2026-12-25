@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import urllib.request
+import sys
 from pathlib import Path
 
 from map_reader import ROOT, load_json, refuse
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import _fetch_retry  # noqa: E402
 
 
 def fetch(output: Path) -> None:
@@ -26,7 +29,7 @@ def fetch(output: Path) -> None:
         selection. Network and filesystem errors propagate as failures.
     """
     selected = load_json((ROOT / "source-lock.json").read_bytes())["fixture"]
-    with urllib.request.urlopen(selected["url"], timeout=30) as response:
+    with _fetch_retry.urlopen(selected["url"], timeout=30, max_bytes=256 * 1024) as response:
         raw = response.read(256 * 1024 + 1)
     if len(raw) > 256 * 1024:
         refuse("native fixture exceeds the selected size guard")
