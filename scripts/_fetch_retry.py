@@ -110,8 +110,8 @@ class Reply(io.BytesIO):
 
     def __init__(self, body: bytes, response: Any) -> None:
         super().__init__(body)
-        self.status = getattr(response, "status", None)
-        self.headers = getattr(response, "headers", None)
+        self.status: Any = getattr(response, "status", None)
+        self.headers: Any = getattr(response, "headers", None)
         final = getattr(response, "geturl", None)
         self.url = final() if final else None
 
