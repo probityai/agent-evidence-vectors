@@ -759,7 +759,9 @@ include = ["corpora", "crates/jcs-admit", "docs/paper", "docs/proposals", "docs/
 # which it puts on sys.path itself.
 extraPaths = ["packaging", "vectors", "corpora", "tools/artifact-binding",
               "corpora/vectors-artifact-binding", "corpora/vectors-observed-effect",
-              "interop/a2a-s3-retain-2026-10-01", "crates/jcs-admit/python/pysrc"]
+              "interop/a2a-s3-retain-2026-10-01", "crates/jcs-admit/python/pysrc",
+              # Interop scripts import the shared download retry after adding scripts/ to sys.path.
+              "scripts"]
 
 # "standard" rather than "strict", chosen rather than defaulted into. Standard
 # carries every rule that describes a script CRASHING -- an undefined name, a
