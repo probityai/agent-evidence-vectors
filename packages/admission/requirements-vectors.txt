@@ -7,4 +7,4 @@
 # build until the projection, the registry and the profile maps are
 # re-measured against it; scripts/vectors-pin-gate.py holds the prose to the
 # same version.
-agent-evidence-vectors==0.38.0 --hash=sha256:248628defbad6220a3af34b9be2dc223787fa658adc9c4b390f7e3d323edc8da --hash=sha256:ce32f15b3798fd8fbdb6f18e7054fa3fc905c9f3983692f59ba11e9ea2db3948
+agent-evidence-vectors==0.41.0 --hash=sha256:87401778441ce40c6d6393d362c7443606258594b78bf3236a84d4b1ab04e93b --hash=sha256:d1d666fffdaae97d8cb2dc80034160d407c9dedf539e822d64eaae11150375a5
