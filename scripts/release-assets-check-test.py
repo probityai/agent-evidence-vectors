@@ -11,9 +11,10 @@ checkout passed. These cases therefore read what is ATTACHED:
    keeps a release on disk: nothing is uploaded to a registry, and no draft is
    published, unless the attached files verify.
 
-The positive case uses the signed files committed under release/, so it holds the
-real signature, timestamp token and proof. `cosign`, `openssl` and `ots` must be
-present; a missing one fails the run.
+The files under release/ on a branch are signed only when a release is cut, so the
+fixture signs its own list with a throwaway key, stamps it with a throwaway
+timestamp authority and writes a pending OpenTimestamps proof. `cosign`,
+`openssl` and `ots` must be present; a missing one fails the run.
 
 Usage: uv run --locked --extra dev --with opentimestamps-client==0.7.2 \
            python scripts/release-assets-check-test.py
@@ -23,6 +24,7 @@ Exit 0 when every case holds; 1 otherwise.
 from __future__ import annotations
 
 import base64
+import hashlib
 import os
 import shutil
 import subprocess
@@ -47,17 +49,86 @@ OTS = "CORPUS-DIGESTS.txt.sig.ots"
 ASSETS = (LIST, SIG, TSR, OTS)
 TAG = "v0.0.0-assets-test"
 
-#: Everything the two steps and the check read from the tree.
+#: What the two steps and the check read from the tree, beside the signed files.
 TREE = (
-    *(f"release/{name}" for name in ASSETS),
-    "release/cosign.pub",
-    "spec/tsa-roots.pem",
     "scripts/release-assets-check.py",
     "scripts/release-gate.py",
     "scripts/release-timestamps.sh",
-    "scripts/_branch_authority.py",
     "scripts/fetch-retry.sh",
+    *(f"scripts/{path.name}" for path in (REPO_ROOT / "scripts").glob("_*.py")),
 )
+
+#: A pending OpenTimestamps proof: header, SHA-256, the digest, one calendar.
+OTS_HEADER = bytes.fromhex(
+    "004f70656e54696d657374616d7073000050726f6f6600bf89e2e884e892940108"
+)
+OTS_PENDING = bytes.fromhex("0083dfe30d2ef90c8e")
+CALENDAR = b"https://calendar.invalid"
+
+TSA_CONFIG = """
+[tsa]
+default_tsa = test
+[test]
+serial = {dir}/serial
+signer_digest = sha256
+default_policy = 1.2.3.4
+digests = sha256
+[ext]
+extendedKeyUsage = critical,timeStamping
+basicConstraints = CA:false
+"""
+
+
+def openssl(*args: str) -> None:
+    subprocess.run(["openssl", *args], check=True, capture_output=True)
+
+
+def sign_release(tree: Path, work: Path) -> None:
+    """A digest list with its key, signature, token, pinned root and proof."""
+    release = tree / "release"
+    release.mkdir(parents=True)
+    (tree / "spec").mkdir()
+    (release / LIST).write_bytes(b"0" * 64 + b"  vectors/a.json\n")
+    key, raw = work / "key.pem", work / "signature.raw"
+    openssl("genpkey", "-algorithm", "ed25519", "-out", str(key))
+    openssl("pkey", "-in", str(key), "-pubout", "-out", str(release / "cosign.pub"))
+    openssl(
+        "pkeyutl", "-sign", "-rawin", "-inkey", str(key), "-in", str(release / LIST), "-out", str(raw)
+    )
+    (release / SIG).write_bytes(base64.b64encode(raw.read_bytes()))
+
+    config = work / "tsa.cnf"
+    config.write_text(TSA_CONFIG.format(dir=work), encoding="utf-8")
+    (work / "serial").write_text("01\n", encoding="utf-8")
+    root, tsa_key, tsa_csr, tsa = (work / n for n in ("root.key", "tsa.key", "tsa.csr", "tsa.pem"))
+    openssl(
+        "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=test root",
+        "-keyout", str(root), "-out", str(tree / "spec" / "tsa-roots.pem"),
+    )
+    openssl(
+        "req", "-newkey", "rsa:2048", "-nodes", "-subj", "/CN=test tsa",
+        "-keyout", str(tsa_key), "-out", str(tsa_csr),
+    )
+    openssl(
+        "x509", "-req", "-in", str(tsa_csr), "-CA", str(tree / "spec" / "tsa-roots.pem"),
+        "-CAkey", str(root), "-set_serial", "2", "-days", "2",
+        "-extfile", str(config), "-extensions", "ext", "-out", str(tsa),
+    )
+    query = work / "request.tsq"
+    openssl("ts", "-query", "-data", str(raw), "-sha256", "-cert", "-out", str(query))
+    openssl(
+        "ts", "-reply", "-config", str(config), "-queryfile", str(query),
+        "-signer", str(tsa), "-inkey", str(tsa_key), "-out", str(release / TSR),
+    )
+    pending = bytes([len(CALENDAR)]) + CALENDAR
+    (release / OTS).write_bytes(
+        OTS_HEADER
+        + hashlib.sha256(raw.read_bytes()).digest()
+        + OTS_PENDING
+        + bytes([len(pending)])
+        + pending
+    )
+
 
 #: A stand-in for `gh release`: one release, kept in $GH_STATE.
 FAKE_GH = '''#!/usr/bin/env python3
@@ -101,6 +172,8 @@ def copy_tree(to: Path) -> Path:
         target = to / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(REPO_ROOT / rel, target)
+    with tempfile.TemporaryDirectory() as work:
+        sign_release(to, Path(work))
     return to
 
 
@@ -145,7 +218,7 @@ class CheckerTest(unittest.TestCase):
                 check=False,
             )
 
-    def test_the_committed_files_pass(self) -> None:
+    def test_the_signed_files_pass(self) -> None:
         done = self.check()
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
