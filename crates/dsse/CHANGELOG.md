@@ -4,6 +4,15 @@ A record of every notable change to this Rust crate. Its format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and its version numbers
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+The capacity hint `pae` computes before building the pre-authentication encoding was a plain
+add. On a 32-bit target, inputs whose lengths sum to within 29 of `usize::MAX` panicked with
+"attempt to add with overflow" in a debug build instead of reaching `Vec`'s own capacity
+error. The hint now saturates. Output for every ordinary input is unchanged.
+
 ## 0.1.7
 
 ### Changed
