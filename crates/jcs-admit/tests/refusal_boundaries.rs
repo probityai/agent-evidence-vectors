@@ -130,6 +130,31 @@ fn the_safe_integer_bound_is_exclusive_and_two_sided() {
     }
 }
 
+/// An explicit `+` on the exponent is the unsigned exponent. `15e+0` is the
+/// safe integer 15, and the bound at 2^53 sits where it does without the sign.
+#[test]
+fn an_explicit_plus_exponent_reads_as_the_unsigned_exponent() {
+    for (token, canonical) in [
+        ("15e+0", "15"),
+        ("15E+0", "15"),
+        ("1e+2", "100"),
+        ("9.007199254740991e+15", "9007199254740991"),
+    ] {
+        assert_eq!(
+            admit_ijson(token.as_bytes()).expect("a safe integer"),
+            canonical.as_bytes(),
+            "{token}"
+        );
+    }
+    assert!(
+        matches!(
+            admit_ijson(b"9.007199254740992e+15"),
+            Err(Error::UnsafeInteger { .. })
+        ),
+        "2^53 with an explicit plus exponent is still 2^53"
+    );
+}
+
 /// The depth cap admits exactly `DEFAULT_MAX_DEPTH` containers and refuses one
 /// more, counted per OPEN container so an empty one cannot slip a level past.
 #[test]
