@@ -345,6 +345,15 @@ sha256 back from PyPI. Nobody uploads by hand. A failed publish is a token uploa
 same turn: set the secret and rerun the failed job, and never hand the registry step to
 a person.
 
+Before it uploads anything, the publish job stages the GitHub release as a draft
+with the digest list, signature, timestamp token and OpenTimestamps proof,
+downloads those four files back from the release and verifies them
+(`scripts/release-assets-check.py`). It publishes the draft, after the same check,
+only once PyPI and the dataset hold the release. A release that is already
+published is never overwritten: if its files do not verify, the job fails before
+any upload. Do not create the release or attach its files by hand; the signature
+files of an earlier release once went up that way, from outside the run.
+
 Two properties of the wheel are worth stating because they have been wrong
 before. The wheel carries the corpora as data, so **a corpus absent from the
 `[tool.hatch.build.targets.wheel]` and `sdist` lists in `pyproject.toml` does not
