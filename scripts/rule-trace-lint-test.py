@@ -75,6 +75,12 @@ def test_a_parameterised_code_is_named_by_its_stem(tmp_path: Path) -> None:
     assert run(tmp_path)[1] == []
 
 
+def test_a_code_with_a_space_is_named_by_its_backticks(tmp_path: Path) -> None:
+    document = "| `level=0 next=T1:no_finding` | no verified binding |"
+    tree(tmp_path, document, [case("level=0 next=T1:no_finding")])
+    assert run(tmp_path)[1] == []
+
+
 def test_a_table_cell_suffix_names_a_second_code(tmp_path: Path) -> None:
     document = "| 2 | key | `peer_unverified:untrusted_key`, `:signature_invalid` |"
     tree(tmp_path, document, [case("peer_unverified:signature_invalid")])
