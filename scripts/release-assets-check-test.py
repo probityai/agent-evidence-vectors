@@ -23,7 +23,9 @@ Exit 0 when every case holds; 1 otherwise.
 
 from __future__ import annotations
 
+import atexit
 import base64
+import functools
 import hashlib
 import os
 import shutil
@@ -35,7 +37,6 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-
 from _workflow_test_fixture import fixture_git
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -59,9 +60,7 @@ TREE = (
 )
 
 #: A pending OpenTimestamps proof: header, SHA-256, the digest, one calendar.
-OTS_HEADER = bytes.fromhex(
-    "004f70656e54696d657374616d7073000050726f6f6600bf89e2e884e892940108"
-)
+OTS_HEADER = bytes.fromhex("004f70656e54696d657374616d7073000050726f6f6600bf89e2e884e892940108")
 OTS_PENDING = bytes.fromhex("0083dfe30d2ef90c8e")
 CALENDAR = b"https://calendar.invalid"
 
@@ -83,42 +82,101 @@ def openssl(*args: str) -> None:
     subprocess.run(["openssl", *args], check=True, capture_output=True)
 
 
-def sign_release(tree: Path, work: Path) -> None:
-    """A digest list with its key, signature, token, pinned root and proof."""
-    release = tree / "release"
+def sign_release(tree: Path, work: Path, listed: str = "vectors/a.json") -> None:
+    """A digest list with its key, signature, token, pinned root and proof.
+
+    A second call with the same work directory signs with the same key and
+    authority, which is what an earlier release of this repository looks like.
+    """
+    release, spec = tree / "release", tree / "spec"
     release.mkdir(parents=True)
-    (tree / "spec").mkdir()
-    (release / LIST).write_bytes(b"0" * 64 + b"  vectors/a.json\n")
+    spec.mkdir()
+    (release / LIST).write_bytes(b"0" * 64 + f"  {listed}\n".encode())
     key, raw = work / "key.pem", work / "signature.raw"
-    openssl("genpkey", "-algorithm", "ed25519", "-out", str(key))
+    root, root_cert, tsa_key, tsa_csr, tsa = (
+        work / n for n in ("root.key", "root.pem", "tsa.key", "tsa.csr", "tsa.pem")
+    )
+    config = work / "tsa.cnf"
+    if not key.exists():
+        openssl("genpkey", "-algorithm", "ed25519", "-out", str(key))
+        config.write_text(TSA_CONFIG.format(dir=work), encoding="utf-8")
+        (work / "serial").write_text("01\n", encoding="utf-8")
+        openssl(
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-days",
+            "2",
+            "-subj",
+            "/CN=test root",
+            "-keyout",
+            str(root),
+            "-out",
+            str(root_cert),
+        )
+        openssl(
+            "req",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-subj",
+            "/CN=test tsa",
+            "-keyout",
+            str(tsa_key),
+            "-out",
+            str(tsa_csr),
+        )
+        openssl(
+            "x509",
+            "-req",
+            "-in",
+            str(tsa_csr),
+            "-CA",
+            str(root_cert),
+            "-CAkey",
+            str(root),
+            "-set_serial",
+            "2",
+            "-days",
+            "2",
+            "-extfile",
+            str(config),
+            "-extensions",
+            "ext",
+            "-out",
+            str(tsa),
+        )
+    shutil.copy(root_cert, spec / "tsa-roots.pem")
     openssl("pkey", "-in", str(key), "-pubout", "-out", str(release / "cosign.pub"))
     openssl(
-        "pkeyutl", "-sign", "-rawin", "-inkey", str(key), "-in", str(release / LIST), "-out", str(raw)
+        "pkeyutl",
+        "-sign",
+        "-rawin",
+        "-inkey",
+        str(key),
+        "-in",
+        str(release / LIST),
+        "-out",
+        str(raw),
     )
     (release / SIG).write_bytes(base64.b64encode(raw.read_bytes()))
-
-    config = work / "tsa.cnf"
-    config.write_text(TSA_CONFIG.format(dir=work), encoding="utf-8")
-    (work / "serial").write_text("01\n", encoding="utf-8")
-    root, tsa_key, tsa_csr, tsa = (work / n for n in ("root.key", "tsa.key", "tsa.csr", "tsa.pem"))
-    openssl(
-        "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=test root",
-        "-keyout", str(root), "-out", str(tree / "spec" / "tsa-roots.pem"),
-    )
-    openssl(
-        "req", "-newkey", "rsa:2048", "-nodes", "-subj", "/CN=test tsa",
-        "-keyout", str(tsa_key), "-out", str(tsa_csr),
-    )
-    openssl(
-        "x509", "-req", "-in", str(tsa_csr), "-CA", str(tree / "spec" / "tsa-roots.pem"),
-        "-CAkey", str(root), "-set_serial", "2", "-days", "2",
-        "-extfile", str(config), "-extensions", "ext", "-out", str(tsa),
-    )
     query = work / "request.tsq"
     openssl("ts", "-query", "-data", str(raw), "-sha256", "-cert", "-out", str(query))
     openssl(
-        "ts", "-reply", "-config", str(config), "-queryfile", str(query),
-        "-signer", str(tsa), "-inkey", str(tsa_key), "-out", str(release / TSR),
+        "ts",
+        "-reply",
+        "-config",
+        str(config),
+        "-queryfile",
+        str(query),
+        "-signer",
+        str(tsa),
+        "-inkey",
+        str(tsa_key),
+        "-out",
+        str(release / TSR),
     )
     pending = bytes([len(CALENDAR)]) + CALENDAR
     (release / OTS).write_bytes(
@@ -131,7 +189,7 @@ def sign_release(tree: Path, work: Path) -> None:
 
 
 #: A stand-in for `gh release`: one release, kept in $GH_STATE.
-FAKE_GH = '''#!/usr/bin/env python3
+FAKE_GH = """#!/usr/bin/env python3
 import os, pathlib, shutil, sys
 state = pathlib.Path(os.environ["GH_STATE"])
 args = sys.argv[1:]
@@ -164,7 +222,18 @@ elif verb == "edit":
         (state / "draft").unlink(missing_ok=True)
 else:
     sys.exit("unknown verb " + verb)
-'''
+"""
+
+
+@functools.cache
+def signed() -> Path:
+    """The current release and an earlier one, signed once for the whole run."""
+    base = Path(tempfile.mkdtemp(prefix="release-assets-"))
+    atexit.register(shutil.rmtree, base, ignore_errors=True)
+    (base / "work").mkdir()
+    sign_release(base / "current", base / "work")
+    sign_release(base / "earlier", base / "work", "vectors/earlier.json")
+    return base
 
 
 def copy_tree(to: Path) -> Path:
@@ -172,8 +241,8 @@ def copy_tree(to: Path) -> Path:
         target = to / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(REPO_ROOT / rel, target)
-    with tempfile.TemporaryDirectory() as work:
-        sign_release(to, Path(work))
+    for part in ("release", "spec"):
+        shutil.copytree(signed() / "current" / part, to / part)
     return to
 
 
@@ -188,23 +257,43 @@ def flip(path: Path, offset: int) -> None:
     path.write_bytes(bytes(data))
 
 
-#: name of the case -> (file the message must name, how the attached files go wrong)
+def attach_earlier_release(assets: Path) -> None:
+    """All four files of an earlier release: consistent, and not this one."""
+    for name in ASSETS:
+        shutil.copy(signed() / "earlier" / "release" / name, assets / name)
+
+
+NOT_THIS_LIST = f"is not release/{LIST}"
+BAD_SIGNATURE = f"attached {SIG}: the signature"
+
+#: name of the case -> (what the message must say, how the attached files go wrong)
 BAD: dict[str, tuple[str, Any]] = {
-    "signature of another list": (SIG, lambda d: (d / SIG).write_bytes(other_signature())),
+    "signature of another list": (
+        BAD_SIGNATURE,
+        lambda d: (d / SIG).write_bytes(other_signature()),
+    ),
     "timestamp token over other bytes": ("time evidence", lambda d: flip(d / TSR, -1)),
     "proof over another signature": ("time evidence", lambda d: flip(d / OTS, 40)),
-    "digest list of another release": (LIST, lambda d: (d / LIST).write_bytes(b"x\n")),
+    "digest list of another release": (NOT_THIS_LIST, lambda d: (d / LIST).write_bytes(b"x\n")),
+    "every file of an earlier release": (NOT_THIS_LIST, attach_earlier_release),
     **{
-        f"{name} not attached": (name, lambda d, name=name: (d / name).unlink())
+        f"{name} not attached": (
+            f"not attached to the release: {name}\n",
+            lambda d, name=name: (d / name).unlink(),
+        )
         for name in ASSETS
     },
 }
 
 
 class CheckerTest(unittest.TestCase):
-    def check(self, mutate: Any = None) -> subprocess.CompletedProcess[str]:
+    def check(
+        self, mutate: Any = None, *, committed: bytes | None = None
+    ) -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory() as tmp:
             root = copy_tree(Path(tmp) / "tree")
+            if committed:
+                (root / "release" / SIG).write_bytes(committed)
             assets = Path(tmp) / "assets"
             assets.mkdir()
             for name in ASSETS:
@@ -228,6 +317,11 @@ class CheckerTest(unittest.TestCase):
                 done = self.check(mutate)
                 self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
                 self.assertIn(named, done.stderr)
+
+    def test_agreeing_with_the_tree_is_not_verifying(self) -> None:
+        done = self.check(committed=other_signature())
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn(BAD_SIGNATURE, done.stderr)
 
 
 def publish_steps() -> list[dict[str, Any]]:
@@ -314,6 +408,12 @@ class WorkflowTest(unittest.TestCase):
         self.assert_refused(self.run_step("release-publish"))
         self.assertTrue((self.state / "draft").exists(), "a wrong release was published")
         self.assertNotIn("--draft=false", self.calls())
+
+    def test_a_release_changed_after_staging_is_not_published(self) -> None:
+        self.assert_ok(self.run_step("release-assets"))
+        (self.state / "assets" / SIG).write_bytes(other_signature())
+        self.assert_refused(self.run_step("release-publish"))
+        self.assertTrue((self.state / "draft").exists())
 
     def test_the_assets_are_checked_before_any_registry_upload(self) -> None:
         steps = publish_steps()
