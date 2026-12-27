@@ -102,7 +102,7 @@ RESULTS = ("fail", "degraded", "pass_indirect", "pass")
 PASSING = ("pass_indirect", "pass")
 ACCEPT, REJECT = "accept", "reject"
 EXIT_FOR = {ACCEPT: 0, REJECT: 1}
-TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 HEX = re.compile(r"[0-9a-f]{64}")
 THUMBPRINT = re.compile(r"[A-Za-z0-9_-]{43}")
 #: A lowercase host, the port only when written (the default-port rule is checked apart).

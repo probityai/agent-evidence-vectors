@@ -225,8 +225,9 @@ class _Freshness:
     skew: datetime.timedelta | None = auditrecord.SKEW_TOLERANCE
     #: The skew of a lastResult measured to the reference time, or to reportedAt.
     skew_to_reported: bool = False
-    #: How far evaluatedAt may follow reportedAt; None accepts it however late.
-    evaluated_skew: datetime.timedelta | None = auditrecord.SKEW_TOLERANCE
+    #: How far evaluatedAt may follow reportedAt, which is not at all; None accepts it
+    #: however late, and a negative value refuses one equal to reportedAt.
+    evaluated_skew: datetime.timedelta | None = datetime.timedelta(0)
     never_held_unavailable: bool = True
     refuse_negative: bool = True
     refuse_extra: bool = True
@@ -787,7 +788,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "an age measured to issuedAt rather than the reference time",
         lambda: _freshness(reference="issuedAt"),
-        "FR2,FR9,FR21,FR22,FR23,FR25",
+        "FR2,FR9,FR21,FR22,FR23,FR25,FR26,FR30",
     ),
     (
         "the proposed text read with the published boundary: an age equal to maxAge fresh",
@@ -807,12 +808,17 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "a decision.evaluatedAt after decision.reportedAt accepted however late",
         lambda: _freshness(evaluated_skew=None),
-        "FR25",
+        "FR25,FR26,FR30",
     ),
     (
-        "a decision.evaluatedAt after decision.reportedAt refused with no skew tolerance",
-        lambda: _freshness(evaluated_skew=datetime.timedelta(0)),
-        "FR26",
+        "the skew tolerance applied between decision.evaluatedAt and decision.reportedAt",
+        lambda: _freshness(evaluated_skew=auditrecord.SKEW_TOLERANCE),
+        "FR26,FR30",
+    ),
+    (
+        "a decision.evaluatedAt equal to decision.reportedAt refused",
+        lambda: _freshness(evaluated_skew=datetime.timedelta(microseconds=-1)),
+        "FR29",
     ),
     (
         "a lastResult's skew measured to decision.reportedAt rather than the reference time",

@@ -158,6 +158,9 @@ func teStrictValue(dec *json.Decoder) (any, error) {
 	if err != nil {
 		return nil, teRefuse("record_shape")
 	}
+	if n, isNumber := tok.(json.Number); isNumber && !teNumberHeld(n.String()) {
+		return nil, teRefuse("record_shape")
+	}
 	delim, isDelim := tok.(json.Delim)
 	if !isDelim {
 		return tok, nil
@@ -180,6 +183,42 @@ func teStrictValue(dec *json.Decoder) (any, error) {
 		return items, nil
 	}
 	return nil, teRefuse("record_shape")
+}
+
+// teNumberHeld reports whether every reader reads the token as the same number, as
+// agent-evidence-verify requires: an integer token inside +-(2^53 - 1), and any other
+// token equal to the shortest decimal of its double. Past the bound a double reader
+// reads 9007199254740993 as 9007199254740992, so one digest would bind two copies.
+func teNumberHeld(token string) bool {
+	if !strings.ContainsAny(token, ".eE") {
+		return decomposeNumber(token).belowSafeBound()
+	}
+	if !teDecimalExponentHeld(token) {
+		return false
+	}
+	_, exact := a2aExactNumber(token)
+	return exact
+}
+
+// The exponent range of Python's decimal module (MIN_ETINY and MAX_EMAX), which the
+// Python reader and agent-evidence-verify read every non-integer token through.
+const (
+	teDecimalMinExponent = -1999999999999999997
+	teDecimalMaxExponent = 999999999999999999
+)
+
+// teDecimalExponentHeld reports whether Python's Decimal holds the token: its exponent
+// less its fraction digits must lie inside the decimal module's range. Past it Decimal
+// raises and both Python readers refuse the token. Only a zero (0e-2000000000000000000)
+// can otherwise pass the double check out there, and it must be refused here as well.
+func teDecimalExponentHeld(token string) bool {
+	mantissa, exponent := token, ""
+	if i := strings.IndexAny(token, "eE"); i >= 0 {
+		mantissa, exponent = token[:i], token[i+1:]
+	}
+	_, fraction, _ := strings.Cut(mantissa, ".")
+	exp, digits := saturatingExponent(exponent), int64(len(fraction))
+	return exp >= teDecimalMinExponent+digits && exp <= teDecimalMaxExponent+digits
 }
 
 func teStrictObject(dec *json.Decoder) (any, error) {

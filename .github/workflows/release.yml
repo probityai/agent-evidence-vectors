@@ -401,6 +401,48 @@ jobs:
         run: python scripts/publish-hf-dataset.py build --tag "$GITHUB_REF_NAME" --commit "$GITHUB_SHA" --out "$RUNNER_TEMP/dataset"
       - name: check the built tree
         run: python scripts/publish-hf-dataset.py check "$RUNNER_TEMP/dataset"
+      # The corpus GitHub release is staged as a draft in this same approved job,
+      # so one approval publishes the wheel, the dataset and the release. Before
+      # anything is published, the attached files are downloaded back and
+      # verified: a release once carried an earlier release's signature beside a
+      # correct tag tree, which no check of the checkout can see. A release that
+      # is already published is judged as it stands and never overwritten. A
+      # release made with the workflow token does not start another run of this
+      # workflow.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: the release assets verify before anything is published
+        id: release-assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          files=(release/CORPUS-DIGESTS.txt release/CORPUS-DIGESTS.txt.sig release/CORPUS-DIGESTS.txt.sig.ots release/CORPUS-DIGESTS.txt.sig.tsr)
+          if draft="$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)"; then
+            if [ "$draft" = true ]; then
+              gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+            fi
+          else
+            prev="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | while read -r t; do
+              if [ "$t" != "$GITHUB_REF_NAME" ] && [ "$(printf '%s\n%s\n' "$t" "$GITHUB_REF_NAME" | sort -V | head -n1)" = "$t" ]; then echo "$t"; break; fi
+            done)"
+            args=(--verify-tag --title "$GITHUB_REF_NAME" --generate-notes)
+            if [ -n "$prev" ]; then
+              args+=(--notes-start-tag "$prev")
+              # The cases each corpus added, changed and removed since the
+              # previous tag (ruling P-48 step 3), above GitHub's list of pull
+              # requests, so a pinning consumer reads them in its bump PR.
+              python3 scripts/changed-cases.py notes --from "$prev" --to "$GITHUB_REF_NAME" > "$RUNNER_TEMP/changed-cases.md"
+              args+=(--notes-file "$RUNNER_TEMP/changed-cases.md")
+            fi
+            gh release create "$GITHUB_REF_NAME" --draft "${args[@]}" "${files[@]}"
+          fi
+          assets="$RUNNER_TEMP/release-assets"
+          # curl-retry: exempt the release's own assets are under test; fetch-tool pins a digest known beforehand
+          sh scripts/fetch-retry.sh gh release download "$GITHUB_REF_NAME" --dir "$assets" --pattern 'CORPUS-DIGESTS.txt*'
+          uv run --no-project --with opentimestamps-client==0.7.2 python scripts/release-assets-check.py --assets "$assets"
       - id: download_1
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
@@ -467,40 +509,20 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python scripts/publish-hf-dataset.py upload "$RUNNER_TEMP/dataset" --tag "$GITHUB_REF_NAME"
 
-      # The corpus GitHub release, created in this same approved job so one
-      # approval publishes the wheel, the dataset and the release. Before these
-      # steps existed, tags after v0.31.0 had a PyPI file and no release, and a
-      # sub-package release became Latest. They attach the signed digest list
-      # and make this release the Latest one. A release created with the
-      # workflow token does not start another run of this workflow.
-      - name: create the release and mark it Latest
+      # Read from the release itself and not from the checkout, again here, so a
+      # release edited by hand while this job ran is caught before it goes out.
+      - name: publish the verified release and mark it Latest
+        id: release-publish
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "release $GITHUB_REF_NAME already exists; only the Latest flag is set"
-          else
-            prev="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | while read -r t; do
-              if [ "$t" != "$GITHUB_REF_NAME" ] && [ "$(printf '%s\n%s\n' "$t" "$GITHUB_REF_NAME" | sort -V | head -n1)" = "$t" ]; then echo "$t"; break; fi
-            done)"
-            args=(--verify-tag --title "$GITHUB_REF_NAME" --generate-notes)
-            if [ -n "$prev" ]; then
-              args+=(--notes-start-tag "$prev")
-              # The cases each corpus added, changed and removed since the
-              # previous tag (ruling P-48 step 3), above GitHub's list of pull
-              # requests, so a pinning consumer reads them in its bump PR.
-              python3 scripts/changed-cases.py notes --from "$prev" --to "$GITHUB_REF_NAME" > "$RUNNER_TEMP/changed-cases.md"
-              args+=(--notes-file "$RUNNER_TEMP/changed-cases.md")
-            fi
-            assets=()
-            for f in release/CORPUS-DIGESTS.txt release/CORPUS-DIGESTS.txt.sig release/CORPUS-DIGESTS.txt.sig.ots release/CORPUS-DIGESTS.txt.sig.tsr; do
-              if [ -f "$f" ]; then assets+=("$f"); fi
-            done
-            gh release create "$GITHUB_REF_NAME" "${args[@]}" "${assets[@]}"
-          fi
-          gh release edit "$GITHUB_REF_NAME" --latest
+          assets="$RUNNER_TEMP/release-assets-final"
+          # curl-retry: exempt the release's own assets are under test; fetch-tool pins a digest known beforehand
+          sh scripts/fetch-retry.sh gh release download "$GITHUB_REF_NAME" --dir "$assets" --pattern 'CORPUS-DIGESTS.txt*'
+          uv run --no-project --with opentimestamps-client==0.7.2 python scripts/release-assets-check.py --assets "$assets"
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
       - name: Latest is the newest corpus tag
         env:
           GH_TOKEN: ${{ github.token }}

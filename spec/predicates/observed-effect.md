@@ -2,7 +2,7 @@
 
 Type URI: https://probityai.github.io/agent-evidence-vectors/predicate/v1/observed-effect
 
-Version: 0.10.0
+Version: 0.10.1
 
 Predicate Name: Observed Effect
 
@@ -485,6 +485,35 @@ A statement carrying `tier: authoritative` that fails any clause is invalid, not
 downgraded. Downgrading would let a producer emit an authoritative-shaped record
 and rely on the verifier to relabel it, which is the same substitution [ASQAV]
 Section 8.2 forbids for an advisory digest.
+
+**Verifier output.** A verifier derives three results from the record and MUST
+report them, beside its verdict, under these names:
+
+-   `derivedTier`: the tier the recompute above reaches, `authoritative` or
+    `voluntary`, and never a copy of the `tier` the statement claims.
+-   `effectsIndependentlyObserved`: `true` if and only if the statement is valid
+    and its `observation.vantage` is `below-observed`. It says the reads and
+    writes the record carries were seen by an observer the observed party does
+    not control. It does not depend on the tier: a valid `below-observed` record
+    that discloses a blind spot is `voluntary` and reports `true` here.
+-   `absenceEstablished`: `true` if and only if the statement is valid and
+    `derivedTier` is `authoritative`. It says nothing the record does not carry
+    happened inside `pathScope`.
+
+A verifier MUST report all three for a statement it finds valid. For a statement
+it refuses, it MUST NOT report either of the last two as `true`. A refusal can
+come before the recompute, and then there is no tier: a verifier MUST leave
+`derivedTier` out or empty rather than fill it from the claim. A refusal can also
+come after it, so a refused statement can carry a `derivedTier` of
+`authoritative`, as an authoritative record with no rows does. That value
+explains the refusal and establishes nothing.
+
+None of the three is a member of the statement, and a verifier MUST NOT read one
+from it. A consumer MUST NOT read the record as establishing an absence unless
+`absenceEstablished` is `true`, and MUST NOT read its effects as independently
+observed unless `effectsIndependentlyObserved` is `true`. The names are the
+member names of a report written as JSON; a library may spell its own attributes
+in the style of its language.
 
 `mutation` _string, required_
 
@@ -1214,6 +1243,14 @@ A consumer implementing this predicate MUST, at minimum:
     observed, per the prohibition under [`tier`].
 
 ## Changelog and Migrations
+
+0.10.1 names the three results a verifier reports, `derivedTier`,
+`effectsIndependentlyObserved` and `absenceEstablished`, and says when each is
+reported and what a refused statement may carry. The two readings date from
+0.4.0, whose text told a verifier to report them and gave them no names, so a
+consumer could learn the names only from the corpus manifest or a reference
+verifier. Both reference verifiers and every valid corpus member already use these
+names with these meanings. No record's bytes, verdict or reading changes.
 
 0.10.0 adds `coverage.unobservedIntervals`, which locates a coverage gap in time:
 the spans of the interval during which the observer observed nothing under

@@ -109,7 +109,7 @@ def case_report_names_signed_digest(work: Path) -> None:
 
 def case_every_signed_corpus_matches(work: Path) -> None:
     del work
-    # The signed list is derived; a merge group and a push to main may carry it
+    # The signed list is derived; a pull request, a merge group and a push to main may carry it
     # stale (ci.yml sets DERIVED_STALE_OK there), and derived-refresh.yml rebuilds it.
     if os.environ.get("DERIVED_STALE_OK") == "1":
         print("skip the signed digest list may be stale here (DERIVED_STALE_OK)")

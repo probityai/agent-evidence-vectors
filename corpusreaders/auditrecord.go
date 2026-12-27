@@ -791,9 +791,9 @@ func arEntryUnavailable(entry map[string]any, maxAge int64, reference time.Time,
 // arReferenceTime is the time every evaluation entry's age is measured to:
 // decision.reportedAt under the published text; under the proposed text,
 // decision.evaluatedAt when the record carries it. A decision is not reported
-// before it is evaluated, so an evaluatedAt later than reportedAt by more than
-// the skew tolerance is malformed (FR25), and one exactly at the tolerance is
-// not (FR26).
+// before it is evaluated, and both times are the decision point's, so the skew
+// tolerance does not apply between them: an evaluatedAt later than reportedAt is
+// malformed (FR25, FR26, FR30), and one equal to it is not (FR29).
 func arReferenceTime(pred map[string]any, text string) (time.Time, error) {
 	reportedAt, err := arInstant(arStr(pred, "decision.reportedAt"))
 	if err != nil {
@@ -811,7 +811,7 @@ func arReferenceTime(pred map[string]any, text string) (time.Time, error) {
 	if err != nil {
 		return time.Time{}, err
 	}
-	if evaluatedAt.Sub(reportedAt) > arSkewTolerance {
+	if evaluatedAt.After(reportedAt) {
 		return time.Time{}, arRefuse("evaluation-result-after-decision")
 	}
 	return evaluatedAt, nil

@@ -18,6 +18,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
+
 ENTRY = re.compile(r"<url>(.*?)</url>", re.S)
 LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
 LASTMOD = re.compile(r"<lastmod>\s*([^<\s]+)\s*</lastmod>")
@@ -42,7 +45,7 @@ def changed(built: dict[str, str | None], live: dict[str, str | None]) -> list[s
 def read_live(url: str) -> dict[str, str | None]:
     """The live sitemap's entries; an unreadable sitemap is an empty one, so everything is new."""
     try:
-        with urllib.request.urlopen(url, timeout=60) as resp:
+        with _fetch_retry.urlopen(url, timeout=60) as resp:
             return entries(resp.read().decode("utf-8", errors="replace"))
     except (urllib.error.URLError, TimeoutError, ConnectionError):
         print(f"note: {url} could not be read; every built URL counts as new")
