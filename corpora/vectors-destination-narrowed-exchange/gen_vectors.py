@@ -50,7 +50,7 @@ from agent_evidence_vectors import destexchange as reader  # noqa: E402
 
 SUITE = reader.SUITE
 U = "user:alice@example.com"
-T0 = 1795359600  # 2026-11-21T15:00:00Z
+T0 = 1795359600  # 2026-11-22T15:00:00Z
 LIFETIME = 300
 ISSUER = "idp.example"
 HOLDER = "agent:researcher"
