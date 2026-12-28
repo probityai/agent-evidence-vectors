@@ -885,6 +885,12 @@ jobs:
           .venv/bin/python -B scripts/release-digests-test.py
           .venv/bin/python -B scripts/release-gate-test.py
           .venv/bin/python -B scripts/changed-cases-test.py
+      # Judges the files attached to a release, which no check of a checkout
+      # can see, and runs release.yml's two release steps as written.
+      - name: a release whose attached files do not verify is never published
+        run: >-
+          uv run --locked --extra dev --with opentimestamps-client==0.7.2
+          python scripts/release-assets-check-test.py
       # The install release.yml's publish job runs, on every pull request, so a
       # lock pip refuses in --require-hashes mode (an unpinned transitive
       # requirement, a missing hash) fails here and never at a release.

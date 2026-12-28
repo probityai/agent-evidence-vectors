@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/holder-bound-credential",
   "corpusDigest": "e9d1876a1bdfbf716618d6d12de54540e9554c351ba6121cf424b57d838f25fd",
   "counts": {
