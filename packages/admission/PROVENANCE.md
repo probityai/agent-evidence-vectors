@@ -69,15 +69,19 @@ somewhere else would be a claim about different bytes.
 
 ## The corpus these rails are measured against
 
-Not lifted, and not vendored wholesale. `rego/corpus_vectors.json` is a mechanical
-projection of the published conformance corpus at the tag `v0.38.0` of
+`rego/corpus_vectors.json` is a mechanical
+projection of the published conformance corpus at the tag `v0.41.0` of
 [probityai/agent-evidence-vectors](https://github.com/probityai/agent-evidence-vectors)
-at commit `c74c8a7337b2186ec120eb4f988d7daab9f16caa`, corpus digest
-`bf3e5befd71640757ff1b3f0af63507364b823b5e3f9059678f72f64a46e11c1`. Continuous
-integration installs the published `agent-evidence-vectors` 0.38.0 package from PyPI,
+at commit `8089b1e6b0206152ed2cacd9cc17bb10807a588d`, corpus digest
+`bf3e5befd71640757ff1b3f0af63507364b823b5e3f9059678f72f64a46e11c1`.
+The earlier release 0.30.0 at commit `c74c8a7337b2186ec120eb4f988d7daab9f16caa`
+and the previous pin 0.38.0 have the same `vectors/MANIFEST.json`. The profile
+measurements identify that corpus by digest.
+
+Continuous integration installs the published `agent-evidence-vectors` 0.41.0 package from PyPI,
 which ships that corpus unchanged, pinned by version and wheel SHA-256 in
 `requirements-vectors.txt`. It refuses a package whose corpus digest is not the one
 the repository-root `.github/workflows/package-admission.yml` records as measured,
 and re-derives the projection; a projection that no longer reproduces fails the build
 rather than being quietly regenerated. `scripts/vectors-pin-gate.py` holds this page,
-the README, `llms.txt` and the design page to the same version and digest.
+the README, `llms.txt`, the design page and the consumer policy guide to the same version and digest.
