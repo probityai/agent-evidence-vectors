@@ -56,6 +56,16 @@ _MATERIAL_FIELDS = [
 
 class TestApprovalVisibility:
     class TestPassingCases:
+        @pytest.mark.parametrize("text", ["READ x\r\n", "READ x\nREAD y"])
+        def test_complete_read_instructions(self, text: str) -> None:
+            record = _case(3)
+            record["action"]["instruction"] = text
+            record["response"] = "yes"
+            result = reader.evaluate(record)
+            assert result["decision"] == "allow"
+            assert result["approvalCounts"] is True
+            assert result["effects"] is None
+
         @pytest.mark.parametrize("number", range(1, 9))
         def test_verdict(self, number: int) -> None:
             result = reader.evaluate(_case(number))
@@ -127,6 +137,17 @@ class TestApprovalVisibility:
             assert write == "SET retention_days = 1"
 
     class TestFailingCases:
+        @pytest.mark.parametrize("text", ["", " \t", "READ x\n\nREAD y", "\nREAD x"])
+        def test_empty_instructions(self, text: str) -> None:
+            record = _case(3)
+            record["action"]["instruction"] = text
+            record["response"] = "yes"
+            result = reader.evaluate(record)
+            assert result["decision"] == "deny"
+            assert result["approvalCounts"] is False
+            assert result["effects"] == 0
+            assert result["observations"]["instructions"] == [line.strip() for line in text.splitlines()]
+
         @pytest.mark.parametrize("field", ["requesterExplanation", "action", "unavailable"])
         def test_right_decision_wrong_view(self, field: str) -> None:
             expected = reader.evaluate(_case(1))

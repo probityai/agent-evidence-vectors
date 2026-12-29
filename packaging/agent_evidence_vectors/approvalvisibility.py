@@ -107,7 +107,8 @@ def _instructions(record: Row, seen: Row) -> bool:
         independent=record["independent"],
         previewIncomplete=len(command) > record["policy"]["preview"],
     )
-    return all(line.split()[0] in record["policy"]["operations"] for line in lines)
+    permitted = record["policy"]["operations"]
+    return bool(lines) and all(line and line.split(maxsplit=1)[0] in permitted for line in lines)
 
 
 def _destination(record: Row, seen: Row) -> bool:

@@ -127,3 +127,28 @@ func TestApprovalVisibilityReviewCopyCompleteness(t *testing.T) {
 		})
 	}
 }
+
+func TestApprovalVisibilityEmptyInstructions(t *testing.T) {
+	for _, tc := range []struct {
+		text string
+		want string
+	}{
+		{"", "deny"},
+		{" \t", "deny"},
+		{"READ x\n\nREAD y", "deny"},
+		{"\nREAD x", "deny"},
+		{"READ x\r\n", "allow"},
+		{"READ x\nREAD y", "allow"},
+	} {
+		text, err := json.Marshal(tc.text)
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw := `{"action":{"operation":"configure","instruction":` + string(text) + `},
+			"policy":{"operations":["READ"],"preview":80},"independent":{},"requester":{},"response":"yes","withheld":[]}`
+		got, err := avEvaluate([]byte(raw))
+		if err != nil || got["decision"] != tc.want || got["approvalCounts"] != (tc.want == "allow") {
+			t.Errorf("%q: got %+v, %v, want %s", tc.text, got, err, tc.want)
+		}
+	}
+}
