@@ -1,0 +1,66 @@
+{
+  "approval": {
+    "preimage": {
+      "action_ref": "1b0494849374fc6f47b7ea96aa1e741a94de5c2473ac07eb822d56d933b01f54",
+      "canonicalization_profile_id": "f018a62879ab01f21e8fe5e9e7486dadba0b795e9358b32fd24d38d2c1f1f07d",
+      "outcome": "permit",
+      "policy_id": "reports-policy",
+      "ts_ms": 110,
+      "version": "execution-join-ref-v1"
+    },
+    "ref": "50e736dcf8f7ac00620c32f7696b4392459495f06bcabc3ca4b56b85edeaec29"
+  },
+  "attempt": {
+    "preimage": {
+      "action_ref": "1b0494849374fc6f47b7ea96aa1e741a94de5c2473ac07eb822d56d933b01f54",
+      "attempt_seq": 1,
+      "executor_id": "writer",
+      "ts_ms": 140,
+      "version": "execution-join-ref-v1"
+    },
+    "ref": "ed3ceb290c506e7a51aca73157aa8988e3e869725407ea18d2fe9f3a23302326"
+  },
+  "committed_hex": "717561727465726c79207265706f72740a",
+  "effective": {
+    "preimage": {
+      "actor_id": "writer",
+      "input_hash": "c5f04f2dc1bd825f2d31e6baedcf50cb3e7e4ddc9ef33f0caee80d1ec0599cf1",
+      "scope": "reports",
+      "ts_ms": 120,
+      "version": "execution-join-ref-v1"
+    },
+    "ref": "cefd3e08fb34956e518f8b13f5c3b918de58c7a8ddb18864e5ff85aaa78d64e2"
+  },
+  "later": null,
+  "original": {
+    "preimage": {
+      "actor_id": "writer",
+      "input_hash": "f59496203141e309e0bd70c2e5663ed51019b1b604a5f3acdc14c7d02c63e8bc",
+      "scope": "reports",
+      "ts_ms": 100,
+      "version": "execution-join-ref-v1"
+    },
+    "ref": "1b0494849374fc6f47b7ea96aa1e741a94de5c2473ac07eb822d56d933b01f54"
+  },
+  "replacement": null,
+  "requested": {
+    "path": "/reports/draft.pdf",
+    "payload_hex": "717561727465726c79207265706f72740a",
+    "tool": "write_file"
+  },
+  "result": {
+    "preimage": {
+      "attempt_id": "ed3ceb290c506e7a51aca73157aa8988e3e869725407ea18d2fe9f3a23302326",
+      "outcome": "completed",
+      "output_hash": "8a3c67892f82af22b58377b8e85bb41899053788d3aa3b81d2e6b4580e917c29",
+      "ts_ms": 150,
+      "version": "execution-join-ref-v1"
+    },
+    "ref": "5eeba3b341f4021d11bf0f475afd07766b836e7b0a4ebcc2d015cd8a45869dd4"
+  },
+  "sent": {
+    "path": "/reports/final.pdf",
+    "payload_hex": "717561727465726c79207265706f72740a",
+    "tool": "write_file"
+  }
+}

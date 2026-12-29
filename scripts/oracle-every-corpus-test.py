@@ -73,6 +73,7 @@ RUNS_A_VERIFIER = (
     "vectors-incident-evidence-cell",
     "vectors-propagation-step",
     "vectors-containment-journal",
+    "vectors-file-execution-join",
     "vectors-gateway-revocation-replay",
     "vectors-capability-requirement",
     "vectors-decision-client-failure-modes",

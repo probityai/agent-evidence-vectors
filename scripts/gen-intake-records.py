@@ -153,13 +153,14 @@ GO_DEPENDENCIES = ["go.mod", "go.work"]
 SCITT = "vectors-scitt-cose"
 DELEGATION = "vectors-delegation-chain"
 REGISTRATION = "vectors-agent-registration-classification"
+FILE_JOIN = "vectors-file-execution-join"
 GATEWAY = "vectors-gateway-revocation-replay"
 #: Corpora whose checker is a Python script in the corpus directory, not aee-verify.
 HOLDER_BOUND = "vectors-holder-bound-credential"
 ASSURANCE = "vectors-identity-assurance"
 DESTINATION_EXCHANGE = "vectors-destination-narrowed-exchange"
 PYTHON_CHECKERS = (SCITT, DELEGATION, REGISTRATION, GATEWAY, HOLDER_BOUND, ASSURANCE,
-                   DESTINATION_EXCHANGE)
+                   DESTINATION_EXCHANGE, FILE_JOIN)
 PYTHON_DEPENDENCIES = ["pyproject.toml", "uv.lock"]
 
 REFUSAL_VERDICTS = ["contradicted", "failed", "must-reject", "reject", "rejected"]
@@ -1237,6 +1238,7 @@ SCITT_LINE = re.compile(r"^OK (\d+) accept, (\d+) reject, (\d+) indeterminate, "
 #: M) must have answered every case.
 MANIFEST_COUNTED: dict[str, tuple[re.Pattern[str], dict[str, str]]] = {
     DELEGATION: (DELEGATION_LINE, {"accept": "allow", "reject": "deny"}),
+    FILE_JOIN: (DELEGATION_LINE, {"accept": "accept", "reject": "reject"}),
     GATEWAY: (GATEWAY_LINE, {"accept": "allow", "reject": "deny",
                              "indeterminate": "not_established"}),
     REGISTRATION: (REGISTRATION_LINE, {"accept": "registration_credit",
@@ -1301,6 +1303,9 @@ def listing(paths: list[str]) -> str:
 def checker(directory: str, runs: tuple[Run, Run, Run]) -> dict[str, Any]:
     if directory in PYTHON_CHECKERS:
         source, deps = [python_script(directory)], PYTHON_DEPENDENCIES
+        if directory == FILE_JOIN:
+            source.extend(f"packaging/agent_evidence_vectors/{name}.py"
+                          for name in ("__init__", "filejoin", "boundedrun", "strictjson"))
         name, runtime = python_script(directory), {
             "name": "cpython", "version": ".".join(map(str, PYTHON_RUNTIME)),
         }

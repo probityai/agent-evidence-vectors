@@ -345,6 +345,12 @@ scope = "expected"
 verdict = ["decision", "reason"]
 comparison = ["single-case"]
 
+["vectors-file-execution-join"]
+suite = "file-execution-join/v1"
+scope = "expected"
+verdict = ["decision", "reason", "join", "later"]
+comparison = ["single-case"]
+
 ["vectors-gateway-revocation-replay"]
 suite = "gateway-revocation-replay/v1"
 scope = "expected"
