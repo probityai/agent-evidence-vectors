@@ -171,16 +171,30 @@ func hbShape(record map[string]any) bool {
 		return false
 	}
 	credential, ok := record["credential"].(map[string]any)
-	if !ok {
+	if !ok || !hbCredentialShape(credential) {
 		return false
 	}
+	presentations, ok := record["presentations"].([]any)
+	if !ok || len(presentations) == 0 {
+		return false
+	}
+	for _, raw := range presentations {
+		if !hbPresentationShape(raw) {
+			return false
+		}
+	}
+	return true
+}
+
+// hbCredentialShape checks the four required credential members and the optional cnf.
+func hbCredentialShape(credential map[string]any) bool {
 	for _, k := range []string{"issuer", "iat", "exp", "token"} {
 		if _, present := credential[k]; !present {
 			return false
 		}
 	}
-	extra := len(credential) - 4
-	if _, hasCnf := credential["cnf"]; extra != 0 && !(extra == 1 && hasCnf) || !hbIsText(credential["issuer"]) {
+	cnf, hasCnf := credential["cnf"]
+	if extra := len(credential) - 4; extra != 0 && (extra != 1 || !hasCnf) || !hbIsText(credential["issuer"]) {
 		return false
 	}
 	iat, okIat := deInt(credential["iat"])
@@ -197,42 +211,42 @@ func hbShape(record map[string]any) bool {
 			return false
 		}
 	}
-	if raw, present := credential["cnf"]; present {
-		cnf, ok := raw.(map[string]any)
-		if !ok || !hbKeys(cnf, "jkt") {
-			return false
-		}
-		if jkt, ok := hbUnB64(cnf["jkt"]); !ok || len(jkt) != 32 {
-			return false
-		}
-	}
-	presentations, ok := record["presentations"].([]any)
-	if !ok || len(presentations) == 0 {
+	return !hasCnf || hbConfirmationShape(cnf)
+}
+
+// hbConfirmationShape checks a cnf that is present: one jkt member, 32 bytes of base64url.
+func hbConfirmationShape(raw any) bool {
+	cnf, ok := raw.(map[string]any)
+	if !ok || !hbKeys(cnf, "jkt") {
 		return false
 	}
-	for _, raw := range presentations {
-		item, ok := raw.(map[string]any)
-		if !ok || !hbKeys(item, "at", "request", "proof") {
+	jkt, ok := hbUnB64(cnf["jkt"])
+	return ok && len(jkt) == 32
+}
+
+// hbPresentationShape checks one presentation: its instant, its request and its proof.
+func hbPresentationShape(raw any) bool {
+	item, ok := raw.(map[string]any)
+	if !ok || !hbKeys(item, "at", "request", "proof") {
+		return false
+	}
+	if _, ok := deInt(item["at"]); !ok {
+		return false
+	}
+	request, ok := item["request"].(map[string]any)
+	if !ok || !hbKeys(request, "htm", "htu") || !hbIsText(request["htm"]) || !hbIsText(request["htu"]) {
+		return false
+	}
+	if strings.ContainsAny(request["htu"].(string), "?#") {
+		return false
+	}
+	proof, ok := item["proof"].(map[string]any)
+	if !ok || !hbKeys(proof, "protected", "payload", "signature") {
+		return false
+	}
+	for _, v := range proof {
+		if _, ok := v.(string); !ok {
 			return false
-		}
-		if _, ok := deInt(item["at"]); !ok {
-			return false
-		}
-		request, ok := item["request"].(map[string]any)
-		if !ok || !hbKeys(request, "htm", "htu") || !hbIsText(request["htm"]) || !hbIsText(request["htu"]) {
-			return false
-		}
-		if strings.ContainsAny(request["htu"].(string), "?#") {
-			return false
-		}
-		proof, ok := item["proof"].(map[string]any)
-		if !ok || !hbKeys(proof, "protected", "payload", "signature") {
-			return false
-		}
-		for _, v := range proof {
-			if _, ok := v.(string); !ok {
-				return false
-			}
 		}
 	}
 	return true

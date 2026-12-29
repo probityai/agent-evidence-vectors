@@ -35,6 +35,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -43,6 +44,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
 
 GRACE = timedelta(hours=24)
 SIMPLE_URL = "https://pypi.org/simple/agent-evidence-vectors/"
@@ -101,7 +105,13 @@ Opener = Callable[[urllib.request.Request, float], Any]
 
 
 def _urlopen(request: urllib.request.Request, timeout: float) -> Any:
-    return urllib.request.urlopen(request, timeout=timeout)  # noqa: S310 -- fixed https URL
+    # Only a busy server is retried here; read_published retries a network error itself,
+    # and two loops over one fault would multiply their bounds.
+    return _fetch_retry.urlopen(
+        request, timeout,
+        transient=lambda error: isinstance(error, urllib.error.HTTPError)
+        and _fetch_retry.is_transient(error),
+    )
 
 
 def _fetch(opener: Opener) -> bytes:

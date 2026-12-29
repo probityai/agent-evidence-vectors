@@ -50,7 +50,7 @@ from agent_evidence_vectors import holderbound as reader  # noqa: E402
 SUITE = reader.SUITE
 SUBJECT = "agent:planner"
 ISSUER = "idp.example"
-AT = 1795359600  # 2026-11-21T15:00:00Z, the time the relying party saw the first request
+AT = 1795359600  # 2026-11-22T15:00:00Z, the time the relying party saw the first request
 IAT = AT - 600
 EXP = AT + 3000
 URI = "https://api.example/v1/tickets"
@@ -600,6 +600,10 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         "verifierContract": "verifier record.json --json; exit 0 accept, 1 reject",
         "vectors": entries,
     }
+    sys.path.insert(0, str(ROOT.parent))
+    from comparison_declarations import declared
+
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     return manifest
 

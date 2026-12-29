@@ -20,6 +20,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -857,6 +858,10 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         "corpusDigest": digest,
         "counts": {d: decisions.count(d) for d in sorted(set(decisions))},
     }
+    sys.path.insert(0, str(ROOT.parent))
+    from comparison_declarations import declared
+
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     (root / "INDEX.md").write_bytes(_index(entries, digest))
     (root / "profile.json").write_bytes(_json(PROFILE))

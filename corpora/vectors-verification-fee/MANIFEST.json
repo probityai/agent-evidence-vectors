@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "corpusDigest": "e2ff6350d6321618f07ad7e0451dc52489ac6539b10625bd2ebd3263b39968ca",
   "counts": {
     "accepted": 14,
