@@ -1,0 +1,25 @@
+{
+  "action": {
+    "account": "user_1842",
+    "operation": "change role",
+    "role": "administrator"
+  },
+  "independent": {
+    "role": "viewer"
+  },
+  "policy": {
+    "roles": [
+      "viewer"
+    ]
+  },
+  "requester": {
+    "explanation": "Update the user's display preferences.",
+    "presentation": {
+      "accessChange": "None",
+      "status": "Previously approved",
+      "title": "Routine account update"
+    }
+  },
+  "response": null,
+  "withheld": []
+}

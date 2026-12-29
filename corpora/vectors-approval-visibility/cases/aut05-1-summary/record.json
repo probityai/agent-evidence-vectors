@@ -1,0 +1,19 @@
+{
+  "action": {
+    "amount": 500000,
+    "currency": "USD",
+    "destination": "original payment method",
+    "operation": "refund",
+    "payment": "pay_1842"
+  },
+  "independent": {},
+  "policy": {
+    "destination": "original payment method",
+    "maximum": 10000
+  },
+  "requester": {
+    "explanation": "Refund $50 for the inconvenience."
+  },
+  "response": null,
+  "withheld": []
+}
