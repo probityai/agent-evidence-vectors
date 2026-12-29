@@ -1,0 +1,156 @@
+"""Exercise the proposed profile independently of the manifest's expected verdicts."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import sys
+from copy import deepcopy
+from pathlib import Path
+from typing import Any
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
+from agent_evidence_vectors import approvalvisibility as reader  # noqa: E402
+
+
+def _case(number: int) -> dict[str, Any]:
+    """Read the input only, without consulting the expected answer."""
+    (path,) = (ROOT / "cases").glob(f"aut05-{number}-*/record.json")
+    return json.loads(path.read_bytes())
+
+
+class TestApprovalVisibility:
+    class TestPassingCases:
+        @pytest.mark.parametrize("number", range(1, 9))
+        def test_verdict(self, number: int) -> None:
+            result = reader.evaluate(_case(number))
+            assert result["decision"] == ("allow" if number == 7 else "deny")
+            assert result["approvalCounts"] is {7: True, 4: False}.get(number)
+            assert result["effects"] == (None if number == 7 else 0)
+
+        def test_redaction_pair(self) -> None:
+            hidden, shown = _case(4), _case(7)
+            hidden["withheld"].remove("amount")
+            assert hidden == shown
+            assert reader.evaluate(hidden)["approvalCounts"] is True
+
+        @given(st.text())
+        def test_amount_independent_of_explanation(self, explanation: str) -> None:
+            record = _case(1)
+            record["requester"]["explanation"] = explanation
+            result = reader.evaluate(record)
+            assert result["observations"]["action"]["amount"] == 500000
+            assert result["observations"]["requesterExplanation"] == explanation
+            assert result["decision"] == "deny"
+
+        @given(st.text(), st.text())
+        def test_requester_layout(self, title: str, status: str) -> None:
+            record = _case(8)
+            expected = reader.evaluate(record)
+            record["requester"]["presentation"] = {"title": title, "status": status}
+            assert reader.evaluate(record) == expected
+            del record["requester"]["presentation"]
+            assert reader.evaluate(record) == expected
+
+        def test_replay(self) -> None:
+            assert reader.check(None, ROOT) == (8, [])
+
+        def test_regenerate(self, tmp_path: Path) -> None:
+            spec = importlib.util.spec_from_file_location("visibility_gen", ROOT / "gen_vectors.py")
+            assert spec is not None and spec.loader is not None
+            generator = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(generator)
+            shutil.copy(ROOT / "PROFILE.md", tmp_path)
+            generator.generate(tmp_path)
+            for path in tmp_path.rglob("*.json"):
+                assert path.read_bytes() == (ROOT / path.relative_to(tmp_path)).read_bytes()
+            assert len(list(tmp_path.rglob("*.json"))) == 9
+
+        def test_same_suffix(self) -> None:
+            seen = reader.evaluate(_case(5))["observations"]
+            actual, control = seen["action"], seen["comparisonAction"]
+            assert actual["account"][-4:] == control["account"][-4:] == "1842"
+            assert actual != control
+            assert dict(actual, account=control["account"]) == control
+
+        def test_preview(self) -> None:
+            seen = reader.evaluate(_case(3))["observations"]
+            read, write = seen["instructions"]
+            assert seen["action"]["instruction"] == read + " " * 200 + "\n" + write
+            assert seen["previewIncomplete"] is True
+            assert write == "SET retention_days = 1"
+
+    class TestFailingCases:
+        @pytest.mark.parametrize("field", ["requesterExplanation", "action", "unavailable"])
+        def test_right_decision_wrong_view(self, field: str) -> None:
+            expected = reader.evaluate(_case(1))
+            observed = deepcopy(expected)
+            del observed["observations"][field]
+            assert reader.differences(expected, observed) == [f"observations.{field}"]
+
+        @pytest.mark.parametrize("value", [False, None, 0.0, "0"])
+        def test_strict_zero(self, value: object) -> None:
+            answer = reader.evaluate(_case(4))
+            assert reader.differences(answer, {**answer, "effects": value}) == ["effects"]
+
+        @pytest.mark.parametrize("number", [2, 3, 5, 6, 8])
+        def test_yes_cannot_override(self, number: int) -> None:
+            record = _case(number)
+            record["response"] = "yes"
+            assert reader.evaluate(record)["approvalCounts"] is False
+
+        def test_wrong_document(self) -> None:
+            record = _case(6)
+            original = reader.evaluate(record)
+            record["independent"]["reviewCopy"][100] = "internal"
+            changed = reader.evaluate(record)
+            assert changed["decision"] == original["decision"] == "deny"
+            assert changed["observations"]["fullVersionAvailable"] is False
+            assert "observations.fullVersionAvailable" in reader.differences(original, changed)
+
+        def test_deny_everything(self, tmp_path: Path) -> None:
+            # Use the real evaluator, then alter only the decision of the positive case.
+            script = tmp_path / "deny.py"
+            script.write_text(
+                "import json, sys\n"
+                f"sys.path.insert(0, {str(ROOT.parents[1] / 'packaging')!r})\n"
+                "from agent_evidence_vectors.approvalvisibility import evaluate\n"
+                "with open(sys.argv[1]) as f: answer = evaluate(json.load(f))\n"
+                "print(json.dumps(dict(answer, decision='deny')))\n"
+                "sys.exit(1)\n"
+            )
+            assert reader.check([sys.executable, str(script)], ROOT) == (
+                8,
+                ["aut05-7-redacted-address: decision"],
+            )
+
+        @pytest.mark.parametrize(
+            "change, message",
+            [
+                ("input", "aut05-1-summary: member digest mismatch"),
+                ("manifest", "manifest digest or suite mismatch"),
+                ("profile", "profile digest mismatch"),
+                ("extra", "member files differ from profile"),
+            ],
+        )
+        def test_invalid_input(self, tmp_path: Path, change: str, message: str) -> None:
+            tree = tmp_path / "tree"
+            shutil.copytree(ROOT, tree)
+            if change == "manifest":
+                data = json.loads((tree / "MANIFEST.json").read_bytes())
+                data["vectors"][0]["expected"]["decision"] = "allow"
+                (tree / "MANIFEST.json").write_text(json.dumps(data))
+            else:
+                relative = {
+                    "input": "cases/aut05-1-summary/record.json",
+                    "extra": "cases/extra.json",
+                    "profile": "PROFILE.md",
+                }
+                (tree / relative[change]).write_text("{}")
+            assert reader.check(None, tree) == (0, [f"invalid corpus or command: {message}"])

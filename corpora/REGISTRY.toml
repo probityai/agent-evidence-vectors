@@ -390,6 +390,18 @@ standards = []
 shapes = ["missing-binding", "replay", "stale-authority"]
 
 [[corpus]]
+id = "vectors-approval-visibility"
+path = "corpora/vectors-approval-visibility"
+wheel = true
+sdist = true
+title = "Approval visibility"
+summary = "The proposed AUT-05 profile compares what reaches an approver with the decision and whether an affirmative response counts."
+record_class = "record"
+domains = ["approval", "authority"]
+standards = []
+shapes = ["missing-binding", "coverage-gap"]
+
+[[corpus]]
 id = "vectors-artifact-binding"
 path = "corpora/vectors-artifact-binding"
 wheel = true

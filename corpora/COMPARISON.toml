@@ -690,3 +690,9 @@ suite = "adversarial-execution-evidence-conformance"
 scope = "expected"
 verdict = ["verdict"]
 comparison = ["single-case", "set"]
+
+["vectors-approval-visibility"]
+suite = "approval-visibility/v1"
+scope = "expected"
+verdict = ["observations", "decision", "approvalCounts", "effects"]
+comparison = ["single-case", "multi-observation"]

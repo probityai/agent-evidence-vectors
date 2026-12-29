@@ -156,6 +156,7 @@ only-include = [
     "corpora/vectors-anchor-stream",
     "corpora/vectors-anchored-chain",
     "corpora/vectors-approval-binding",
+    "corpora/vectors-approval-visibility",
     "corpora/vectors-artifact-binding",
     "corpora/vectors-assertion-grade",
     "corpora/vectors-attestation-envelope",
@@ -274,6 +275,7 @@ exclude = [
     "corpora/vectors-anchor-stream/**/*.py",
     "corpora/vectors-anchored-chain/**/*.py",
     "corpora/vectors-approval-binding/**/*.py",
+    "corpora/vectors-approval-visibility/**/*.py",
     "corpora/vectors-artifact-binding/**/*.py",
     "corpora/vectors-assertion-grade/**/*.py",
     "corpora/vectors-attestation-envelope/**/*.py",
@@ -391,6 +393,7 @@ exclude = [
 "corpora/vectors-anchor-stream" = "agent_evidence_vectors/corpora/vectors-anchor-stream"
 "corpora/vectors-anchored-chain" = "agent_evidence_vectors/corpora/vectors-anchored-chain"
 "corpora/vectors-approval-binding" = "agent_evidence_vectors/corpora/vectors-approval-binding"
+"corpora/vectors-approval-visibility" = "agent_evidence_vectors/corpora/vectors-approval-visibility"
 "corpora/vectors-artifact-binding" = "agent_evidence_vectors/corpora/vectors-artifact-binding"
 "corpora/vectors-assertion-grade" = "agent_evidence_vectors/corpora/vectors-assertion-grade"
 "corpora/vectors-attestation-envelope" = "agent_evidence_vectors/corpora/vectors-attestation-envelope"
@@ -587,6 +590,7 @@ only-include = [
     "corpora/vectors-anchor-stream",
     "corpora/vectors-anchored-chain",
     "corpora/vectors-approval-binding",
+    "corpora/vectors-approval-visibility",
     "corpora/vectors-artifact-binding",
     "corpora/vectors-assertion-grade",
     "corpora/vectors-attestation-envelope",
