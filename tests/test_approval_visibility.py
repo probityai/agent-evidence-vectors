@@ -14,7 +14,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1] / "corpora" / "vectors-approval-visibility"
 sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
 from agent_evidence_vectors import approvalvisibility as reader  # noqa: E402
 

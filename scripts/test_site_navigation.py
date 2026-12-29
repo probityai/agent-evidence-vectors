@@ -202,7 +202,6 @@ def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "corpora/vectors-evidence-state/README.md",
         "corpora/vectors-incident-evidence-cell/README.md",
         "corpora/vectors-propagation-step/README.md",
-        "corpora/vectors-approval-visibility/README.md",
         "corpora/vectors-payment-chain-join/README.md",
         "corpora/vectors-containment-journal/README.md",
         "corpora/vectors-key-directory-observation/README.md",
