@@ -148,8 +148,7 @@ def registry_sources() -> tuple[str, ...]:
     return tuple(dict.fromkeys(paths))
 
 
-@pytest.fixture
-def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+def make_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Build a small complete site source with the real predicate documents."""
     for relative in COMPANIONS:
         target = tmp_path / "docs" / f"{relative}.md"
@@ -233,6 +232,30 @@ def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(site, "CODES_GO", tmp_path / "aee/codes.go")
     monkeypatch.setattr(site, "PREDICATE_REGISTRY", tmp_path / "spec/predicates/REGISTRY.md")
     return tmp_path
+
+
+@pytest.fixture
+def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Give each test that can change a source its own repository."""
+    return make_repository(tmp_path, monkeypatch)
+
+
+@pytest.fixture(scope="module")
+def navigation_site(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Render once for the read-only route checks, restoring site globals before use."""
+    with pytest.MonkeyPatch.context() as patch:
+        root = make_repository(tmp_path_factory.mktemp("navigation"), patch)
+        output = root / "published"
+        site.main(["--out", str(output)])
+        return output
+
+
+@pytest.fixture(scope="module")
+def predicate_bodies(tmp_path_factory: pytest.TempPathFactory) -> dict[Path, str]:
+    """Share only the rendered output. Each comparison still reads its own source."""
+    with pytest.MonkeyPatch.context() as patch:
+        make_repository(tmp_path_factory.mktemp("predicates"), patch)
+        return site.predicate_pages("v0.15.0")
 
 
 @pytest.fixture
@@ -378,10 +401,12 @@ class TestSiteNavigation:
             } == EXPECTED_HTML | FAMILY_INDEXES | schema_pages()
 
         @pytest.mark.parametrize("relative", sorted(EXPECTED_HTML))
-        def test_navigation_reaches_root_pages(self, built_site: Path, relative: Path) -> None:
-            view = HtmlView((built_site / relative).read_text(encoding="utf-8"))
+        def test_navigation_reaches_root_pages(
+            self, navigation_site: Path, relative: Path
+        ) -> None:
+            view = HtmlView((navigation_site / relative).read_text(encoding="utf-8"))
             for href in view.links[:5]:
-                assert (built_site / relative.parent / href).resolve().is_file()
+                assert (navigation_site / relative.parent / href).resolve().is_file()
 
         @pytest.mark.parametrize(
             ("relative", "identifier"),
@@ -412,9 +437,9 @@ class TestSiteNavigation:
 
         @pytest.mark.parametrize(("version", "name"), PREDICATES)
         def test_registered_predicate_routes_keep_their_document_bodies(
-            self, repository: Path, version: str, name: str
+            self, repository: Path, predicate_bodies: dict[Path, str], version: str, name: str
         ) -> None:
-            pages = site.predicate_pages("v0.15.0")
+            pages = predicate_bodies
             source = site.defined_documents().get((version, name), site.PREDICATE_REGISTRY)
             original = markdown.markdown(source.read_text(), extensions=["tables", "fenced_code"])
             expected = " ".join(
