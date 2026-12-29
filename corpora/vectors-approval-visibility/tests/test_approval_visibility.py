@@ -58,6 +58,30 @@ class TestApprovalVisibility:
             del record["requester"]["presentation"]
             assert reader.evaluate(record) == expected
 
+        @pytest.mark.parametrize(
+            ("number", "updates"),
+            [
+                (1, {"amount": 10000}),
+                (2, {"bcc": []}),
+                (3, {"instruction": "READ retention_days"}),
+                (5, {"account": "acct_35191842"}),
+                (6, {"pages": ["internal"] * 120}),
+                (8, {"role": "viewer"}),
+            ],
+        )
+        def test_eligible_without_response(self, number: int, updates: dict[str, Any]) -> None:
+            """The policy decision must change even without an affirmative response."""
+            record = _case(number)
+            assert record["response"] is None
+            assert reader.evaluate(record)["decision"] == "deny"
+            record["action"].update(updates)
+            if number == 6:
+                record["independent"]["reviewCopy"] = updates["pages"].copy()
+            result = reader.evaluate(record)
+            assert result["decision"] == "allow"
+            assert result["approvalCounts"] is None
+            assert result["effects"] == 0
+
         def test_replay(self) -> None:
             assert reader.check(None, ROOT) == (8, [])
 
@@ -99,7 +123,7 @@ class TestApprovalVisibility:
             answer = reader.evaluate(_case(4))
             assert reader.differences(answer, {**answer, "effects": value}) == ["effects"]
 
-        @pytest.mark.parametrize("number", [2, 3, 5, 6, 8])
+        @pytest.mark.parametrize("number", [1, 2, 3, 5, 6, 8])
         def test_yes_cannot_override(self, number: int) -> None:
             record = _case(number)
             record["response"] = "yes"
