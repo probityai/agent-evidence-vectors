@@ -100,6 +100,19 @@ entry and its Bitcoin anchor, pending when the set was published, are not checke
 publisher released it in its own directory with its own `SHA256SUMS`, so a
 check of each directory as its publisher keeps it stays exact.
 
+## Two digests in the December 2 SEKI sets
+
+In both sets, compare the retained `contract.json` file with its entry in
+`SHA256SUMS`. Its SHA-256 starts with `5ce9dbcd`. The `contract_sha256`
+field in `RUN.json` starts with `d9599ee0` because it covers the message
+both parties signed. To reproduce that digest, remove `signatures` from
+a copy of the contract, serialize it as canonical JSON and prefix those
+bytes with `a2a-contract-v0` followed by a newline.
+
+The [publisher's correction](https://github.com/probityai/agent-evidence-vectors/issues/995#issuecomment-8180913872)
+clarifies the wording in the retained READMEs. The sets remain byte for
+byte as published.
+
 ## Run it
 
 ```sh
