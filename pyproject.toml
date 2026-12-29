@@ -214,6 +214,7 @@ only-include = [
     "corpora/vectors-observed-effect",
     "corpora/vectors-ocsf-decision",
     "corpora/vectors-open-weight-art53",
+    "corpora/vectors-payment-chain-join",
     "corpora/vectors-physical-completion",
     "corpora/vectors-principal-action",
     "corpora/vectors-principal-binding",
@@ -331,6 +332,7 @@ exclude = [
     "corpora/vectors-observed-effect/**/*.py",
     "corpora/vectors-ocsf-decision/**/*.py",
     "corpora/vectors-open-weight-art53/**/*.py",
+    "corpora/vectors-payment-chain-join/**/*.py",
     "corpora/vectors-physical-completion/**/*.py",
     "corpora/vectors-principal-action/**/*.py",
     "corpora/vectors-principal-binding/**/*.py",
@@ -447,6 +449,7 @@ exclude = [
 "corpora/vectors-observed-effect" = "agent_evidence_vectors/corpora/vectors-observed-effect"
 "corpora/vectors-ocsf-decision" = "agent_evidence_vectors/corpora/vectors-ocsf-decision"
 "corpora/vectors-open-weight-art53" = "agent_evidence_vectors/corpora/vectors-open-weight-art53"
+"corpora/vectors-payment-chain-join" = "agent_evidence_vectors/corpora/vectors-payment-chain-join"
 "corpora/vectors-physical-completion" = "agent_evidence_vectors/corpora/vectors-physical-completion"
 "corpora/vectors-principal-action" = "agent_evidence_vectors/corpora/vectors-principal-action"
 "corpora/vectors-principal-binding" = "agent_evidence_vectors/corpora/vectors-principal-binding"
@@ -550,7 +553,6 @@ only-include = [
     "spec/self-reported-record/v1.md",
     "docs/proposals/ai-generation-v01-findings.md",
     "docs/INTEROP-EVIDENCE.md",
-    "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
     "docs/mcp-response-phase.md",
     "corpora/jcs-byte-vectors/cases.json",
     "corpora/jcs-byte-vectors/README.md",
@@ -643,6 +645,7 @@ only-include = [
     "corpora/vectors-observed-effect",
     "corpora/vectors-ocsf-decision",
     "corpora/vectors-open-weight-art53",
+    "corpora/vectors-payment-chain-join",
     "corpora/vectors-physical-completion",
     "corpora/vectors-principal-action",
     "corpora/vectors-principal-binding",
