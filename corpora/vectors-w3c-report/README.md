@@ -282,7 +282,7 @@ cat $(ls vectors/*.json | LC_ALL=C sort) | sha256sum
 The digest must equal `corpusDigest` in `MANIFEST.json` and the first field of
 the `vectors-w3c-report/MANIFEST.json` line of `release/CORPUS-DIGESTS.txt`.
 That file is signed: check the signature and its timestamps as
-[docs/reference/release-verification.md](../docs/reference/release-verification.md)
+[docs/reference/release-verification.md](../../docs/reference/release-verification.md)
 says, with `cosign verify-blob` and `release/cosign.pub`.
 
 ## The mutation sweep
