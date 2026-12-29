@@ -26,3 +26,5 @@
 | swarm-id-null | false | malformed_or_missing_evidence |
 | parent-marker-absent | false | malformed_or_missing_evidence |
 | duplicate-consent-scope | false | evidence_bytes_not_strict_json |
+| challenge-binding-case-variant | false | challenge_binding_mismatch |
+| challenge-binding-trailing-nbsp | false | challenge_binding_mismatch |

@@ -1396,5 +1396,14 @@
       "profile": "compromised-attestor-resistant",
       "records": "records/vf89ec86066d8cf9b.jsonl"
     }
-  ]
+  ],
+  "comparisonSurface": {
+    "verdictFields": [
+      "verdict"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case"
+    ]
+  }
 }

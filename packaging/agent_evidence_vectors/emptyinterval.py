@@ -86,7 +86,7 @@ _OUTCOME = {
     "ledger_query_failed": QUERY_FAILED,
     "federation_not_synchronised": UNSYNCHRONISED,
 }
-_INSTANT = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+_INSTANT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 _HERE = Path(__file__).resolve().parent
 ROOT = (
     _HERE / "corpora" / "vectors-empty-interval-statement"

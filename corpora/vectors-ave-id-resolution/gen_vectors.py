@@ -344,6 +344,12 @@ def generate(out: Path) -> None:
                     (HERE / "snapshots" / release / name).read_bytes()
                 )
     manifest["corpusDigest"] = corpus_digest(manifest, str(out))
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (out / "MANIFEST.json").write_bytes(dump(manifest))
     (out / "INDEX.md").write_text(index(manifest), encoding="ascii")
 

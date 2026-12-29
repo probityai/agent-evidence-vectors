@@ -177,11 +177,11 @@ var arCAIP19 = regexp.MustCompile(`^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}/[-a-z0-9]
 // limit document than the record's own.
 var arConsumptionChecks = map[string]bool{
 	"misplaced": true, "reserved": true, "distinct-keys": true, "operation-key": true,
-	"counts": true, "state-revision": true, "key-reuse": true,
+	"counts": true, "state-revision": true, "key-reuse": true, "retry-amount": true,
 	"supersedes-digest": true, "supersedes-self": true,
 	"asset-id": true, "asset-decimals": true, "asset-exclusive": true,
 	"retry-payee": true, "settled-amount": true, "settled-terms": true, "settled-source": true,
-	"zero-settled-transaction": true, "empty-transaction-nonzero": true, "zero-settled-deadline": true,
+	"zero-settled-transaction": true, "empty-transaction-nonzero": true, "transaction-at-zero": true, "zero-settled-deadline": true,
 }
 
 // arTextPublished is the latest revision the IETF has published, the text a
@@ -206,6 +206,12 @@ var arStaleAtMaxAge = map[string]bool{arTextPublished: false, arTextProposed05: 
 // (CS54), only after it under the proposed text (CS55). A
 // test sets it false.
 var arDeadlineInclusive = map[string]bool{arTextPublished: true, arTextProposed05: false}
+
+// arUnreadableRecordEntry says, by text, what the dating check reports of the
+// entry beside a record that cannot be read. Revision 04's Appendix B prints the
+// entry malformed (row X15), and no section of it states a rule that makes it so;
+// the text proposed for revision 05 says the check is not evaluated.
+var arUnreadableRecordEntry = map[string]string{arTextPublished: "malformed", arTextProposed05: "not-evaluated"}
 
 // arSettledReadingHeld reads the held amount, not the settled one, as what a
 // later record of the ledger counts for a call that carries settled. A test
@@ -785,9 +791,9 @@ func arEntryUnavailable(entry map[string]any, maxAge int64, reference time.Time,
 // arReferenceTime is the time every evaluation entry's age is measured to:
 // decision.reportedAt under the published text; under the proposed text,
 // decision.evaluatedAt when the record carries it. A decision is not reported
-// before it is evaluated, so an evaluatedAt later than reportedAt by more than
-// the skew tolerance is malformed (FR25), and one exactly at the tolerance is
-// not (FR26).
+// before it is evaluated, and both times are the decision point's, so the skew
+// tolerance does not apply between them: an evaluatedAt later than reportedAt is
+// malformed (FR25, FR26, FR30), and one equal to it is not (FR29).
 func arReferenceTime(pred map[string]any, text string) (time.Time, error) {
 	reportedAt, err := arInstant(arStr(pred, "decision.reportedAt"))
 	if err != nil {
@@ -805,7 +811,7 @@ func arReferenceTime(pred map[string]any, text string) (time.Time, error) {
 	if err != nil {
 		return time.Time{}, err
 	}
-	if evaluatedAt.Sub(reportedAt) > arSkewTolerance {
+	if evaluatedAt.After(reportedAt) {
 		return time.Time{}, arRefuse("evaluation-result-after-decision")
 	}
 	return evaluatedAt, nil

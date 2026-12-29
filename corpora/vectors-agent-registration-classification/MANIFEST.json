@@ -1,7 +1,17 @@
 {
-  "corpusDigest": "81e499ef59b0ad8b82679b59045ad5bc819696630ac53b419303f1f69dbb28af",
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "registration_credit",
+      "reason"
+    ]
+  },
+  "corpusDigest": "5ec78225ec526ab3283a8f419cdbf8edfe78d46169dd75a1b19cacb6ba9718bf",
   "counts": {
-    "no_registration_credit": 23,
+    "no_registration_credit": 25,
     "registration_credit": 1
   },
   "normativeScope": "BuddyLists policy proposal; MCP has no general agent registration rule",
@@ -319,6 +329,32 @@
       },
       "id": "duplicate-consent-scope",
       "path": "cases/duplicate-consent-scope"
+    },
+    {
+      "difference_from_positive_control": "signed core and receipt carry an upper-case variant of the id the challenge was issued for",
+      "expected": {
+        "reason": "challenge_binding_mismatch",
+        "registration_credit": false
+      },
+      "files": {
+        "context.json": "70febd618cee77ace82dbc78c1b4248d36c868f20fd1cd28c59dfd820d7b8341",
+        "record.json": "2c9d97eedc0ae2186f9448790bd97566b25e4d59d8b017af579f5e52fc5a4fcc"
+      },
+      "id": "challenge-binding-case-variant",
+      "path": "cases/challenge-binding-case-variant"
+    },
+    {
+      "difference_from_positive_control": "signed core and receipt carry the issued id plus a trailing no-break space",
+      "expected": {
+        "reason": "challenge_binding_mismatch",
+        "registration_credit": false
+      },
+      "files": {
+        "context.json": "70febd618cee77ace82dbc78c1b4248d36c868f20fd1cd28c59dfd820d7b8341",
+        "record.json": "7e3c93cc0b3d0a9139ec32a866febdeabc3b57c4a4a9ba72e35499caf436d2be"
+      },
+      "id": "challenge-binding-trailing-nbsp",
+      "path": "cases/challenge-binding-trailing-nbsp"
     }
   ]
 }

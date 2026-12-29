@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/decision-client-failure-modes",
   "corpusDigest": "dbadd1d78f0615878edf5b3c71fc054c35c62afecf7d23e0b28670c4ba7c6aad",
   "counts": {

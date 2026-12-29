@@ -1,5 +1,15 @@
 {
   "agentKeyid": "6b0c184dc9b6d3e033f0624fbde5112c1d75dfd99f1ceb21e89c06653d16144f",
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "corpusDigest": "c965700e60eeed555cee2bec753af9020e93e7db065ba303494ddacd51e5d00b",
   "counts": {
     "contradicted": 26,

@@ -71,7 +71,7 @@ CASE_LISTS = ("vectors", "cases")
 # Defined predicates whose corpus carries no expected reason, rule or condition, and why.
 NO_CODES: dict[str, str] = {}
 
-BACKTICKED = re.compile(r"`([^`\s]+)`")
+BACKTICKED = re.compile(r"`([^`\s][^`\n]*)`")
 NUMBERED = re.compile(r"^\s*(?:\|\s*)?(\d+)(?:\.\s|\s*\|)")
 ROW = re.compile(r"^\s*\|\s*`?([A-Za-z0-9][A-Za-z0-9._-]*)`?\s*\|(.*)$")
 ITEM = re.compile(r"^\s*(\d+)\.\s(.*)$")

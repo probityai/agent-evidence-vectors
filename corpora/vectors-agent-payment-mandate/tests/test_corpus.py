@@ -273,3 +273,37 @@ def test_a_pack_of_one_is_malformed() -> None:
     pack = _case("authorized-two-mandates-two-rails")
     pack["records"] = pack["records"][:1]
     assert paymentmandate.decide(pack)["reason"] == "record_malformed"
+
+
+@pytest.mark.parametrize(
+    ("path", "reason"),
+    [
+        ("mandate.signature.value", "mandate_unsigned"),
+        ("receipt.signature.value", "receipt_signature_invalid"),
+        (
+            "credential.facilitator_request.paymentPayload.payload.signature",
+            "signature_not_canonical",
+        ),
+        ("credential.facilitator_request.paymentRequirements.amount", "amount_not_offer_amount"),
+        (
+            "credential.facilitator_request.paymentPayload.payload.authorization.validAfter",
+            "authorization_outside_validity_window",
+        ),
+    ],
+)
+def test_a_value_with_a_final_newline_is_refused(path: str, reason: str) -> None:
+    """Each was accepted while the patterns ended in ``$``; the Go reader refused all five."""
+    r = _case("x402-exact-evm-settled-once")
+    assert paymentmandate.decide(r)["decision"] == "accepted"
+    *parents, last = path.split(".")
+    node = r
+    for name in parents:
+        node = node[name]
+    node[last] += "\n"
+    assert paymentmandate.decide(r) == {"decision": "rejected", "reason": reason}
+
+
+def test_a_date_in_other_digits_is_not_a_time() -> None:
+    digits = str.maketrans("0123456789", "".join(chr(0x660 + n) for n in range(10)))
+    assert paymentmandate.RFC3339.match("2026-11-29T23:30:00Z")
+    assert not paymentmandate.RFC3339.match("2026-11-29T23:30:00Z".translate(digits))

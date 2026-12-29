@@ -388,6 +388,12 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
     }
     verdict_words = [entry["expected"]["decision"] for entry in entries]
     manifest["counts"] = {word: verdict_words.count(word) for word in sorted(set(verdict_words))}
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     (root / "INDEX.md").write_bytes(_index(entries, digest))
     (root / "profile.json").write_bytes(_json(PROFILE))

@@ -1,0 +1,24 @@
+{
+  "claim_id": "hs-seki-demo-2026-12-22-compare-not-asked",
+  "coverage": "complete",
+  "events": [
+    {
+      "id": "c40c94529c5a79bd3c2a35be10b527b01a5c9464feccab996eecfe5c16c6ae4b",
+      "time": "2026-12-22T21:20:58Z",
+      "type": "request"
+    },
+    {
+      "id": "a211f38fa7d85fd9e11c61c839b28c88c6d79d9112736713750dd997553b99c9",
+      "time": "2026-12-22T21:20:58Z",
+      "type": "answer"
+    }
+  ],
+  "invocation_id": "c40c94529c5a79bd3c2a35be10b527b01a5c9464feccab996eecfe5c16c6ae4b",
+  "producer": "hs-gateway coverage log (src/seki_log.js)",
+  "schema_version": "probity-observation/v1",
+  "scope": {
+    "end": "2026-12-23T00:00:00Z",
+    "id": "hs-seki-demo /report 2026-12-22",
+    "start": "2026-12-22T00:00:00Z"
+  }
+}

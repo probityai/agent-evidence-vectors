@@ -73,12 +73,43 @@ const maxSafeInteger = int64(1) << 53 // exclusive bound: |i| must be < 2^53
 // magnitude comparison in checkSafeInteger.
 var maxSafeIntBig = big.NewInt(maxSafeInteger)
 
+// maxDecimalExponent bounds a number token's decimal exponent: the exponent it
+// writes less the digits it writes after the point, so 1.50e3 has exponent 1.
+// A token outside the bound, zero included, is refused before its value is
+// read. Without one stated bound the value reader decides: big.Rat refuses a
+// nonzero token past a million but reads 0e1000000000000000000 as 0, and
+// Python's Decimal refuses that zero but reads 1.000...0 with a million and one
+// zeros as 1, so two readers of one record disagreed on which tokens have a
+// value. The Python readers apply the same bound
+// (packaging/agent_evidence_vectors/descriptordigest.py, MAX_DECIMAL_EXPONENT).
+const maxDecimalExponent = 1_000_000
+
+// decimalExponent is the decimal exponent of a JSON number token, and false
+// when it does not fit an int64.
+func decimalExponent(s string) (int64, bool) {
+	mantissa, written, hasExponent := strings.Cut(strings.ToLower(s), "e")
+	var exponent int64
+	if hasExponent {
+		parsed, err := strconv.ParseInt(written, 10, 64)
+		if err != nil {
+			return 0, false
+		}
+		exponent = parsed
+	}
+	if _, fraction, ok := strings.Cut(mantissa, "."); ok {
+		if exponent < math.MinInt64+int64(len(fraction)) {
+			return 0, false
+		}
+		exponent -= int64(len(fraction))
+	}
+	return exponent, true
+}
+
 // checkSafeInteger enforces the number profile the rails share for a JSON
 // number token, in ANY notation: the safe-integer bound the specification pins
 // (spec:req-wireprofile-toto-attestation-framework-plus-understanding@9b70dfbc01b9a3f6,req-fields-fields-divide-identity-whose-signature@80666d820c397ce5), tightened to integers only.
 //   - a non-integer (1.5) is rejected: every numeric member the specification
-//     defines is an integer, and rejecting non-integers keeps the two rails in
-//     lockstep (the Python rail rejects all non-integers) without needing
+//     defines is an integer, and rejecting non-integers means no rail needs
 //     cross-language float-format parity;
 //   - an integer with magnitude at or above 2^53 is rejected, including one
 //     written in exponent form (1e21) or with a decimal point (1.0e21) that a
@@ -90,20 +121,29 @@ var maxSafeIntBig = big.NewInt(maxSafeInteger)
 // and was never range-checked. A safe integer written in exponent or
 // decimal-point form (1e2, 100.0) passes here and canonicalizes to plain form.
 func checkSafeInteger(s string) error {
+	_, err := safeInteger(s)
+	return err
+}
+
+// safeInteger is the exact value of a number token checkSafeInteger admits.
+func safeInteger(s string) (*big.Int, error) {
+	if exponent, ok := decimalExponent(s); !ok || exponent < -maxDecimalExponent || exponent > maxDecimalExponent {
+		return nil, fmt.Errorf("%w: decimal exponent past %d: %.40s", ErrNonIntegerNumber, maxDecimalExponent, s)
+	}
 	r, ok := new(big.Rat).SetString(s)
 	if !ok {
-		// Not parseable as a rational here; a json.Number is always valid JSON
-		// number grammar, so this is unreachable for real input. Defer any
-		// rejection to the surrounding parse rather than masking it.
-		return nil
+		// Not reached for a JSON number token within the exponent bound; kept so
+		// that a token nobody can read exactly is refused, never read through a
+		// float, which reads a negative exponent past its range as 0.
+		return nil, fmt.Errorf("%w: %.40s", ErrNonIntegerNumber, s)
 	}
 	if !r.IsInt() {
-		return fmt.Errorf("%w: %s", ErrNonIntegerNumber, s)
+		return nil, fmt.Errorf("%w: %s", ErrNonIntegerNumber, s)
 	}
 	if new(big.Int).Abs(r.Num()).Cmp(maxSafeIntBig) >= 0 {
-		return fmt.Errorf("%w: %s", ErrUnsafeInteger, s)
+		return nil, fmt.Errorf("%w: %s", ErrUnsafeInteger, s)
 	}
-	return nil
+	return r.Num(), nil
 }
 
 // maxParseDepth bounds JSON nesting on untrusted input. It is set far below
@@ -534,54 +574,19 @@ func utf16Less(a, b string) bool {
 	return len(ua) < len(ub)
 }
 
-// es6Number serializes a number per RFC 8785 (ES6 Number::toString).
+// es6Number serializes a number per RFC 8785 (ES6 Number::toString). The profile
+// admits only integers below 2^53 in magnitude, whose ES6 form is their decimal
+// digits, so the value is written from its exact reading. A float64 reading would
+// mis-read a token with a long mantissa: strconv stops accumulating the written
+// exponent once it reaches 10000, so 1 followed by a hundred thousand zeros and
+// e-100000, which is 1, is read with an exponent of -10000.
 func es6Number(n json.Number) (string, error) {
-	s := string(n)
 	// Independently enforce the safe-integer profile so canonicalization can
 	// never emit an unsafe integer even if reached without a prior CheckIJSON
 	// pass (the same shared check the parse path runs, no forked logic).
-	if err := checkSafeInteger(s); err != nil {
-		return "", err
-	}
-	if !strings.ContainsAny(s, ".eE") {
-		i, err := strconv.ParseInt(s, 10, 64)
-		if err != nil {
-			return "", fmt.Errorf("%w: %s", ErrUnsafeInteger, s)
-		}
-		if i == 0 {
-			return "0", nil // covers -0
-		}
-		return strconv.FormatInt(i, 10), nil
-	}
-	f, err := strconv.ParseFloat(s, 64)
+	value, err := safeInteger(string(n))
 	if err != nil {
 		return "", err
 	}
-	return formatES6Float(f)
-}
-
-func formatES6Float(f float64) (string, error) {
-	if math.IsNaN(f) || math.IsInf(f, 0) {
-		return "", errors.New("non-finite number")
-	}
-	if f == 0 {
-		return "0", nil // covers -0
-	}
-	abs := math.Abs(f)
-	if abs < 1e21 && abs >= 1e-6 {
-		return strconv.FormatFloat(f, 'f', -1, 64), nil
-	}
-	// ES6 exponent form: shortest mantissa, "e+"/"e-", no zero-padded exponent.
-	out := strconv.FormatFloat(f, 'e', -1, 64)
-	mantissa, exp, _ := strings.Cut(out, "e")
-	sign := "+"
-	if exp[0] == '+' || exp[0] == '-' {
-		sign = string(exp[0])
-		exp = exp[1:]
-	}
-	exp = strings.TrimLeft(exp, "0")
-	if exp == "" {
-		exp = "0"
-	}
-	return mantissa + "e" + sign + exp, nil
+	return value.String(), nil // -0 and 0.0 are the integer 0
 }

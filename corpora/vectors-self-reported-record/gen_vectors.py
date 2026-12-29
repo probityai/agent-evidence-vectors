@@ -717,6 +717,10 @@ def main() -> None:
     }
     manifest["corpusDigest"] = corpus_digest(manifest, str(HERE))
 
+    sys.path.insert(0, str(HERE.parent))
+    from comparison_declarations import declared
+
+    manifest = declared(manifest)
     (HERE / "MANIFEST.json").write_bytes(
         json.dumps(manifest, indent=2, ensure_ascii=False).encode() + b"\n"
     )

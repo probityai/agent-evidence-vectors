@@ -68,7 +68,7 @@ KEY_TYPES = ("Ed25519",)
 ACCEPT, REJECT = "accept", "reject"
 EXIT_FOR = {ACCEPT: 0, REJECT: 1}
 PASS_REASON = "key_in_force"
-TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 HEX = re.compile(r"[0-9a-f]{64}")
 MAX_VERSION = 2**53 - 1
 

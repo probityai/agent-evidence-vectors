@@ -36,7 +36,7 @@ jobs:
       # this file would be free to drift from the one the checker reads, and the
       # site would then be built by a renderer nothing had type-checked against.
       - name: sync the toolchain
-        run: uv sync --locked --extra dev
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --locked --extra dev
       - name: check page routes and links
         run: uv run --locked --extra dev python -m pytest -q scripts/test_site_navigation.py
       # pages/ holds the identifier pages imported from agent-evidence, which
@@ -65,7 +65,7 @@ jobs:
           name: indexnow-changed
           path: changed/urls.txt
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: _site
 
@@ -96,7 +96,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: sync the toolchain
-        run: uv sync --locked --extra dev
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv sync --locked --extra dev
       - name: every identifier answers as listed from the published host (200 served, 404 negative vector)
         run: uv run --locked --extra dev python scripts/identifier-pages-gate.py --live
 
@@ -110,7 +110,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - id: download_1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        continue-on-error: true
+        with:
+          name: indexnow-changed
+          path: changed
+      # One more try: the artifact service sometimes resets a connection (ECONNRESET).
+      - if: steps.download_1.outcome == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: indexnow-changed
           path: changed

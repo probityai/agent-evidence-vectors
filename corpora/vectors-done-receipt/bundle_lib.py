@@ -440,6 +440,12 @@ def write_corpus(root: Path, suite: str, members: list[Member], extra: dict[str,
     manifest = {"suite": suite, "corpusDigest": sha(enc(entries)), **extra, "vectors": entries}
     verdict_words = [entry["kind"] for entry in entries]
     manifest["counts"] = {word: verdict_words.count(word) for word in sorted(set(verdict_words))}
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(enc(manifest))
 
 

@@ -648,7 +648,11 @@ func xiDispatchDecision(c *xiCtx) (scDecision, bool) {
 	if err != nil {
 		return scDecision{}, false
 	}
-	got, err := atdDecide(record, atdMatchesApproval(record, dispatched))
+	body, err := readIn(c.dir, "authority.json")
+	if err != nil {
+		return scDecision{}, false
+	}
+	got, err := atdDecide(record, atdMatchesApproval(record, dispatched), atdRestoreNotRechecked(body, record.Evidence.ObservedAt))
 	return got, err == nil
 }
 

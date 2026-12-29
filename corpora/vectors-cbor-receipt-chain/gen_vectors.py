@@ -312,6 +312,12 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         "verifierContract": "verifier case.json --json; exit 0 supported, 1 contradicted, "
         "3 not_established",
     }
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     return manifest
 

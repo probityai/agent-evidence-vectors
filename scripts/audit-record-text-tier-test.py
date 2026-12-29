@@ -8,8 +8,10 @@ beside each member group. They are now derived from the published texts vendored
 under the corpus, and a member whose rule no published text states is
 ``proposed``. Revision 04 was published on 19 November 2026 and its Appendix B
 prints all 68 members that were proposed for it, so none is proposed for it now;
-the 30 members of the principal, evaluated-at, deadline-boundary and delegation-root
-binding proposals are proposed for revision 05. Release v0.39.0 moved the expected
+the members of the principal, evaluated-at, deadline-boundary and delegation-root
+binding proposals are proposed for revision 05. X15 is proposed for it too: -04 prints
+the row, and its printed dating result is one its Section 4.7.1 does not state, so the
+generator lists it as restated. Release v0.39.0 moved the expected
 verdicts of the published members FR2 and PS1b to the proposed freshness boundary
 while keeping their published labels; the published text prints FR2 valid and PS1b
 open, so the generator now holds every published member's verdict to the latest
@@ -20,7 +22,7 @@ PS1c). This test pins that:
   (revision 01 prints CS1 to CS9 and no CS10, revision 02 adds CS10 to CS17,
   revision 04 adds CS18 to CS54, PS3 to PS5, PR, DS and X1 to X18);
 - the committed manifest labels every member with a published revision: the 38
-  members and CS32 with revision 04, and X2, X3 and X8 to X16, which -04 also
+  members and CS32 with revision 04, and X2, X3, X8 to X14 and X16, which -04 also
   prints, with -03, whose sections first stated their rules; PS6, which no
   Appendix B prints, with -04, whose Section 5.4 states its rule;
 - the generator refuses a member that is published and proposed at once, a
@@ -75,20 +77,20 @@ REV04 = "draft-gilda-audit-agent-audit-record-04"
 # The text findings the manifest records: members the published text states, and members
 # proposed for revision 05 by docs/proposals/audit-record-04-evaluated-at.md.
 REV05 = "draft-gilda-audit-agent-audit-record-05"
-PUBLISHED_TEXT_FINDINGS = 239
-PROPOSED_TEXT_FINDINGS = 30
+PROPOSED_TEXT_FINDINGS = 33
 #: Every proposed member is proposed for revision 05, by the proposal that states its rule.
 PROPOSED_BY_TEXT = collections.Counter(
     {
         (REV05, "docs/proposals/audit-record-04-principal.md"): 16,
-        (REV05, "docs/proposals/audit-record-04-evaluated-at.md"): 9,
+        (REV05, "docs/proposals/audit-record-04-evaluated-at.md"): 11,
         (REV05, "docs/proposals/audit-record-05-deadline-boundary.md"): 1,
         (REV05, "docs/proposals/audit-record-05-delegation-root-binding.md"): 4,
+        (REV05, "docs/proposals/audit-record-05-unreadable-record.md"): 1,
     }
 )
 
 
-def _check_rows(gen, failures: list[str]) -> None:
+def _check_rows(gen, failures: list[str]) -> set[str]:
     rows = {
         rev: gen.appendix_b_rows(gen._published_text(rev))
         for rev, _ in gen.PUBLISHED_REVISIONS
@@ -102,8 +104,13 @@ def _check_rows(gen, failures: list[str]) -> None:
     if "CS18" not in rows["04"] or "X18" not in rows["04"] or len(rows["04"]) != 218:
         failures.append(f"revision 04 prints 218 rows with CS18 and X18, read {len(rows['04'])}")
 
+    # Revision 04 marks R17 as "next". A restated row tests proposed text.
+    # Include rules stated in a published section before an appendix prints them.
+    published: set[str] = set().union(*rows.values(), gen.SECTION_REVISION)
+    return published.difference(gen.RESTATED, {"R17"})
 
-def _check_labels(manifest: dict, failures: list[str]) -> None:
+
+def _check_labels(manifest: dict, published: set[str], failures: list[str]) -> None:
     by_id = {e["draftId"]: e for e in manifest["vectors"]}
     if len(DIFFERED) != 39:
         failures.append("the differing list should hold 38 members and CS32")
@@ -111,11 +118,14 @@ def _check_labels(manifest: dict, failures: list[str]) -> None:
         if by_id[draft_id].get("draftRevision") != REV04:
             failures.append(f"{draft_id} tests text revision 04 publishes and is not labelled -04")
     labelled04 = sorted(d for d, e in by_id.items() if e.get("draftRevision") == REV04)
-    if len(labelled04) != 72:
+    if len(labelled04) != 75:
         failures.append(
-            "-04 first states the rules of its 68 rows, PS6 and X19 to X21, "
+            "-04 first states the rules of its 68 rows, PS6, CS57, A22, A23 and X19 to X21, "
             f"read {len(labelled04)} members"
         )
+    for case, section in (("X19", "4.9"), ("X20", "4.1.1"), ("X21", "4.1.1")):
+        if case not in labelled04 or by_id[case].get("draftSection") != section:
+            failures.append(f"{case} tests Section {section} of -04")
     if by_id["PS6"].get("draftSection") != "5.4":
         failures.append("PS6 tests a sentence of Section 5.4 of -04, which prints no row for it")
     for draft_id in ("X2", "X3", "X8", "X16"):
@@ -123,16 +133,32 @@ def _check_labels(manifest: dict, failures: list[str]) -> None:
             failures.append(
                 f"{draft_id}'s rule is stated by a section of -03, which -04 only prints"
             )
-    _check_manifest_header(manifest, by_id, failures)
+    _check_published(manifest, published, failures)
+    _check_manifest_header(manifest, by_id, len(published), failures)
 
 
-def _check_manifest_header(manifest: dict, by_id: dict, failures: list[str]) -> None:
+def _check_published(manifest: dict, published: set[str], failures: list[str]) -> None:
+    """Compare identities as well as totals so one duplicate cannot hide a missing row."""
+    observed = collections.Counter(
+        e["draftId"] for e in manifest["vectors"] if "draftRevision" in e
+    )
+    expected = collections.Counter(published)
+    if observed != expected:
+        failures.append(
+            f"published members differ: missing {sorted((expected - observed).elements())}, "
+            f"extra {sorted((observed - expected).elements())}"
+        )
+
+
+def _check_manifest_header(
+    manifest: dict, by_id: dict, published: int, failures: list[str]
+) -> None:
     if by_id["CS10"].get("draftRevision") != "draft-gilda-audit-agent-audit-record-02":
         failures.append("CS10 is first printed by revision 02")
     counts = manifest.get("textCounts")
-    if counts != {"proposed": PROPOSED_TEXT_FINDINGS, "published": PUBLISHED_TEXT_FINDINGS}:
+    if counts != {"proposed": PROPOSED_TEXT_FINDINGS, "published": published}:
         failures.append(
-            f"textCounts should be {PUBLISHED_TEXT_FINDINGS} published and "
+            f"textCounts should be {published} published and "
             f"{PROPOSED_TEXT_FINDINGS} proposed: {counts}"
         )
     members = [v["proposed"] for v in manifest["vectors"] if "proposed" in v]
@@ -148,7 +174,14 @@ def _check_manifest_header(manifest: dict, by_id: dict, failures: list[str]) -> 
         failures.append(f"the committed manifest has text findings: {findings}")
 
 
-def _check_harness(manifest: dict, failures: list[str]) -> None:
+def _check_harness(manifest: dict, published: set[str], failures: list[str]) -> None:
+    bad = copy.deepcopy(manifest)
+    entries = [e for e in bad["vectors"] if "draftRevision" in e]
+    entries[0]["draftId"] = entries[1]["draftId"]
+    findings: list[str] = []
+    _check_published(bad, published, findings)
+    if not findings:
+        failures.append("a duplicate published member concealed a missing one")
     rev05 = REV05
     bad = copy.deepcopy(manifest)
     bad["vectors"][0]["draftRevision"] = rev05
@@ -194,6 +227,17 @@ def _check_generator(gen, failures: list[str]) -> None:
     gen.SECTION_REVISION["X4"] = "03"
     refused("the generator accepted X4 under a Section 4.8 that -03 lacks")
     del gen.SECTION_REVISION["X4"]
+    gen.RESTATED["FR28"] = "docs/proposals/audit-record-04-evaluated-at.md"
+    refused("the generator accepted FR28 as restated, which no published Appendix B prints")
+    del gen.RESTATED["FR28"]
+    gen.SECTION_REVISION["X15"] = "03"
+    refused("the generator accepted X15 as restated and labelled from a published section")
+    del gen.SECTION_REVISION["X15"]
+    restated = gen.RESTATED.pop("X15")
+    printed = gen._first_printed({r: gen._published_text(r) for r, _ in gen.PUBLISHED_REVISIONS})
+    if printed.get("X15") != "04" or "X15" in gen.PROPOSED:
+        failures.append("X15 is first printed by -04 and is proposed only as restated")
+    gen.RESTATED["X15"] = restated
     gen.text_fields(gen.MEMBERS)
     _check_printed_verdicts(gen, refused, failures)
 
@@ -210,6 +254,8 @@ def _check_printed_verdicts(gen, refused, failures: list[str]) -> None:  # type:
          "CS54's set declared malformed, which Appendix B of -04 prints valid"),
         ("N2", {"verdict": "valid", "readings": None},
          "N2 settled to valid, which Appendix B of -04 prints indeterminate"),
+        ("X15", {"verdict": "valid", "codes": []},
+         "X15's record declared valid, which Appendix B of -04 prints malformed"),
         ("FR13b", {"verdict": None, "readings": [{"verdict": "valid"}, {"verdict": "malformed"}]},
          "FR13b declared open, which no published text names open"),
     ]
@@ -232,10 +278,10 @@ def _check_printed_verdicts(gen, refused, failures: list[str]) -> None:  # type:
 def main() -> int:
     failures: list[str] = []
     gen = _gen()
-    _check_rows(gen, failures)
+    published = _check_rows(gen, failures)
     manifest = json.loads((CORPUS / "MANIFEST.json").read_text(encoding="utf-8"))
-    _check_labels(manifest, failures)
-    _check_harness(manifest, failures)
+    _check_labels(manifest, published, failures)
+    _check_harness(manifest, published, failures)
     _check_generator(gen, failures)
 
     for failure in failures:

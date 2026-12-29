@@ -5048,5 +5048,14 @@
       "coverage": "effective",
       "cites": "the same approval presented for the agent and tool it names."
     }
-  ]
+  ],
+  "comparisonSurface": {
+    "verdictFields": [
+      "verdict"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case"
+    ]
+  }
 }

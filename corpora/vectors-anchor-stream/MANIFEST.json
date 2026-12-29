@@ -840,5 +840,16 @@
       "cites": "the only binding in the stream, declaring a line count of JSON true. A verifier written in a language where a boolean is an integer reads it as one, attests a single line, and prints the boolean where a count belongs.",
       "streamSha256": "ad23a26fc3abd4343af9a2620f7d4b69f550e386cb460763e439262620f8d32c"
     }
-  ]
+  ],
+  "comparisonSurface": {
+    "verdictFields": [
+      "outcome",
+      "exit",
+      "stopReason"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case"
+    ]
+  }
 }

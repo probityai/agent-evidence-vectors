@@ -114,34 +114,6 @@ identifiers = [
 ]
 
 [[pending]]
-predicate = "predicate/v1/key-set-inclusion"
-why = """spec/predicates/key-set-inclusion.md defines the checks in prose without the reason codes the corpus pins; the code table is the board row TRACE-BATCH-1124-CODES."""
-identifiers = [
-    "alg-not-es256",
-    "base64url-non-canonical",
-    "crit-refused",
-    "endpoint-mismatch",
-    "expired",
-    "header-duplicate-member",
-    "iat-in-future",
-    "jwks-host-not-zone",
-    "jws-malformed",
-    "key-authority-absent",
-    "key-authority-kind-unread",
-    "key-set-not-pinned",
-    "key-unusable",
-    "payload-duplicate-member",
-    "payload-integer-required",
-    "payload-not-object",
-    "signature-invalid",
-    "signature-length",
-    "svcb-claim-absent",
-    "svcb1-digest-mismatch",
-    "zone-absent",
-
-]
-
-[[pending]]
 predicate = "predicate/v1/physical-completion"
 why = """corpora/vectors-physical-completion/README.md lists its proposed rules by reason but does not name the rule ids (R-*, P-*) the manifest pins or the accept reasons; the rule table is the board row TRACE-BATCH-1124-CODES."""
 identifiers = [

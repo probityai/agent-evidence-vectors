@@ -429,8 +429,8 @@ func TestAuditRecordMembersScoreUnderTheirOwnText(t *testing.T) {
 
 // TestAuditRecordReferenceTime pins the reference time of the proposed text:
 // decision.reportedAt when no evaluatedAt is carried, decision.evaluatedAt when
-// one is, an evaluatedAt up to the skew tolerance after reportedAt accepted and
-// one second past it malformed, and an evaluatedAt that is not a date-time
+// one is, an evaluatedAt equal to reportedAt accepted and any later one malformed,
+// inside the skew tolerance or past it, and an evaluatedAt that is not a date-time
 // malformed. Under the published text it is decision.reportedAt whatever the
 // record carries.
 func TestAuditRecordReferenceTime(t *testing.T) {
@@ -442,7 +442,9 @@ func TestAuditRecordReferenceTime(t *testing.T) {
 	}{
 		{nil, reportedAt, ""},
 		{"2026-09-19T10:34:02Z", "2026-09-19T10:34:02Z", ""},
-		{"2026-09-19T11:09:02Z", "2026-09-19T11:09:02Z", ""},
+		{reportedAt, reportedAt, ""},
+		{"2026-09-19T11:04:03Z", "", "evaluation-result-after-decision"},
+		{"2026-09-19T11:09:02Z", "", "evaluation-result-after-decision"},
 		{"2026-09-19T11:09:03Z", "", "evaluation-result-after-decision"},
 		{"yesterday", "", "timestamp-malformed"},
 		{json.Number("1"), "", "timestamp-malformed"},

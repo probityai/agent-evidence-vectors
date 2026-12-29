@@ -6,6 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"reflect"
+	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // errRepeatedMember is the refusal for an object that names one member twice.
@@ -110,4 +114,198 @@ func walkUnique(dec *json.Decoder) error {
 	}
 	_, err = dec.Token() // the closing delimiter
 	return err
+}
+
+// foldedRepeat returns the first object member name in data that repeats within one
+// object, compared the way encoding/json matches a name to a struct field
+// (bytes.EqualFold: Unicode simple case folding, so "Expected", "EXPECTED" and
+// "expected" are one field, and so are "s" and the long s U+017F), or "" when none
+// does. json.Unmarshal into a struct gives the last such member to the field, while a
+// reader in another language reads the exact name, so a manifest that carries both
+// shows the two rails two different answers. Bytes that are not one JSON value give
+// "": the caller's decode reports those.
+func foldedRepeat(data []byte) string {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	name, _ := walkFolded(dec)
+	return name
+}
+
+// foldedRepeatExcept is foldedRepeat over a member file whose top-level member named
+// except, byte for byte, is not walked: a repeat inside the judged member is a defect
+// the corpus's own reader names as the member's verdict. A top-level name that folds
+// onto except ("Record" beside "record") is still a repeat. Bytes that are not one
+// JSON object give "": the caller's decode reports those.
+func foldedRepeatExcept(data []byte, except string) string {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
+		return ""
+	}
+	seen := map[string]bool{}
+	for dec.More() {
+		key, err := dec.Token()
+		if err != nil {
+			return ""
+		}
+		name, _ := key.(string)
+		folded := foldFieldName(name)
+		if seen[folded] {
+			return name
+		}
+		seen[folded] = true
+		if name == except {
+			var skip json.RawMessage
+			if dec.Decode(&skip) != nil {
+				return ""
+			}
+			continue
+		}
+		if inner, err := walkFolded(dec); inner != "" || err != nil {
+			return inner
+		}
+	}
+	return ""
+}
+
+func walkFolded(dec *json.Decoder) (string, error) {
+	tok, err := dec.Token()
+	if err != nil {
+		return "", err
+	}
+	delim, ok := tok.(json.Delim)
+	if !ok {
+		return "", nil
+	}
+	seen := map[string]bool{}
+	for dec.More() {
+		if delim == '{' {
+			key, err := dec.Token()
+			if err != nil {
+				return "", err
+			}
+			name, _ := key.(string)
+			folded := foldFieldName(name)
+			if seen[folded] {
+				return name, nil
+			}
+			seen[folded] = true
+		}
+		if name, err := walkFolded(dec); name != "" || err != nil {
+			return name, err
+		}
+	}
+	_, err = dec.Token() // the closing delimiter
+	return "", err
+}
+
+// foldFieldName maps a name to the smallest rune of each rune's simple fold orbit, so
+// two names map to one string exactly when bytes.EqualFold reports them equal.
+func foldFieldName(name string) string {
+	var out []byte
+	for _, r := range name {
+		out = utf8.AppendRune(out, smallestFold(r))
+	}
+	return string(out)
+}
+
+func smallestFold(r rune) rune {
+	least := r
+	for next := unicode.SimpleFold(r); next != r; next = unicode.SimpleFold(next) {
+		if next < least {
+			least = next
+		}
+	}
+	return least
+}
+
+// exactUnmarshal is strictUnmarshal with each member name matched exactly.
+// encoding/json fills a struct field from a member whose name differs only in case
+// (ObservedAt or OBSERVEDAT for observedAt), and the Python readers, which look a
+// member up by its exact name, do not read that member at all. Every member that
+// no field names exactly is dropped before the decode, so the struct holds what
+// the Python reader reads: a member under a case variant alone reads as absent, and
+// beside its exact name it is not read.
+func exactUnmarshal(data []byte, v any) error {
+	if err := refuseRepeatedMembers(data); err != nil {
+		return err
+	}
+	var tree any
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	if err := dec.Decode(&tree); err != nil {
+		return err
+	}
+	kept, err := json.Marshal(exactMembers(tree, reflect.TypeOf(v)))
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(kept, v)
+}
+
+// exactMembers is value with every object member that the type at its place does
+// not name exactly removed. A value of another shape is left for the decode to refuse.
+func exactMembers(value any, t reflect.Type) any {
+	for t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	switch t.Kind() {
+	case reflect.Struct:
+		members, ok := value.(map[string]any)
+		if !ok {
+			return value
+		}
+		fields := jsonFields(t)
+		kept := map[string]any{}
+		for name, member := range members {
+			if field, named := fields[name]; named {
+				kept[name] = exactMembers(member, field)
+			}
+		}
+		return kept
+	case reflect.Slice, reflect.Array:
+		items, ok := value.([]any)
+		if !ok {
+			return value
+		}
+		kept := make([]any, len(items))
+		for i, item := range items {
+			kept[i] = exactMembers(item, t.Elem())
+		}
+		return kept
+	case reflect.Map:
+		members, ok := value.(map[string]any)
+		if !ok {
+			return value
+		}
+		kept := map[string]any{}
+		for name, member := range members {
+			kept[name] = exactMembers(member, t.Elem())
+		}
+		return kept
+	}
+	return value
+}
+
+// jsonFields is the member name encoding/json reads into each field of a struct
+// type, and the field's type. An embedded struct without a name lends its fields.
+func jsonFields(t reflect.Type) map[string]reflect.Type {
+	fields := map[string]reflect.Type{}
+	for i := range t.NumField() {
+		field := t.Field(i)
+		name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+		switch {
+		case name == "-" || (!field.IsExported() && !field.Anonymous):
+			continue
+		case name == "" && field.Anonymous && field.Type.Kind() == reflect.Struct:
+			for inner, innerType := range jsonFields(field.Type) {
+				fields[inner] = innerType
+			}
+			continue
+		case name == "":
+			name = field.Name
+		}
+		fields[name] = field.Type
+	}
+	return fields
 }

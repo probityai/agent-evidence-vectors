@@ -6,6 +6,7 @@ package corpusreaders_test
 // package so the per-file coverage floor counts them.
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -124,5 +125,81 @@ func TestVerdictLinesReportABrokenRecordAsAnError(t *testing.T) {
 		if !hit {
 			t.Fatalf("%s: a record that does not parse produced no error line", dir)
 		}
+	}
+}
+
+func TestVerdictLinesAnswerThePaymentBindingCorpusInV2(t *testing.T) {
+	lines := vlLines(t, corpusPath("vectors-x402-payment-binding"))
+	if len(lines) == 0 {
+		t.Fatal("no lines")
+	}
+	for _, l := range lines {
+		if l.Schema != corpusreaders.VerdictLineSchemaV2 || l.Outcome != "answered" || l.Verdict != "" {
+			t.Fatalf("%s: %+v", l.Vector, l)
+		}
+		for _, name := range []string{"authorization", "settlement"} {
+			f, ok := l.Findings[name]
+			if !ok || f.State == "" || f.Reason == "" {
+				t.Fatalf("%s: finding %s is %+v", l.Vector, name, f)
+			}
+		}
+	}
+}
+
+func TestVerdictLinePrintsOnlyTheMembersOfItsShape(t *testing.T) {
+	reason := "r"
+	v1 := corpusreaders.VerdictLine{Schema: corpusreaders.VerdictLineSchema, Suite: "s", CorpusDigest: "d",
+		Vector: "a", Verdict: "reject", Reason: &reason, Result: "x", Outcome: "answered",
+		Findings: map[string]corpusreaders.Finding{"f": {State: "s", Reason: "r"}}, Verifier: vlVerifier}
+	v2 := v1
+	v2.Schema = corpusreaders.VerdictLineSchemaV2
+	for name, c := range map[string]struct {
+		line      corpusreaders.VerdictLine
+		has, lack []string
+	}{
+		"v1": {v1, []string{"verdict", "reason", "result"}, []string{"outcome", "findings"}},
+		"v2": {v2, []string{"outcome", "findings", "reason"}, []string{"verdict", "result"}},
+	} {
+		raw, err := json.Marshal(c.line)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got map[string]any
+		if err := json.Unmarshal(raw, &got); err != nil {
+			t.Fatal(err)
+		}
+		for _, k := range c.has {
+			if _, ok := got[k]; !ok {
+				t.Fatalf("%s: no %q in %s", name, k, raw)
+			}
+		}
+		for _, k := range c.lack {
+			if _, ok := got[k]; ok {
+				t.Fatalf("%s: %q in %s", name, k, raw)
+			}
+		}
+	}
+}
+
+func TestVerdictLinesReportABrokenPaymentBindingCaseAsAnError(t *testing.T) {
+	staged := vlStage(t, "vectors-x402-payment-binding")
+	cases, err := filepath.Glob(filepath.Join(staged, "cases", "*", "case.json"))
+	if err != nil || len(cases) < 2 {
+		t.Fatalf("no cases (%v)", err)
+	}
+	if err := os.WriteFile(cases[0], []byte("{"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(cases[1]); err != nil {
+		t.Fatal(err)
+	}
+	reasons := map[string]bool{}
+	for _, l := range vlLines(t, staged) {
+		if l.Verdict == "error" && l.Reason != nil {
+			reasons[strings.SplitN(*l.Reason, ":", 2)[0]] = true
+		}
+	}
+	if !reasons["case-unparseable"] || !reasons["vector-unreadable"] {
+		t.Fatalf("error reasons %v", reasons)
 	}
 }

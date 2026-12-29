@@ -1,5 +1,14 @@
 {
   "checker": "check_vectors.py",
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "verdict"
+    ]
+  },
   "corpusDigest": "5b7f58c91b517bd7c96dcccdef0d827a4f730fd4a650b4992b362bb9925cae29",
   "counts": {
     "accept": 15,

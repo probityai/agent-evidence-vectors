@@ -1,5 +1,5 @@
 name: "agent-evidence-vectors"
-description: "Check a verifier of AI-agent and supply-chain formats against public conformance corpora, check the records a producer emits with the pinned readers, or admit or refuse AI-agent evidence in CI with the pinned admission rules"
+description: "Test verifiers against public corpora, check producer records, and enforce evidence admission rules in CI."
 author: "Sankalp Gilda"
 
 # One root Action with three modes, chosen by the inputs a workflow supplies.
@@ -357,7 +357,7 @@ runs:
         python -m venv "$build/venv"
         build_python="$build/venv/bin/python"
         [ -x "$build_python" ] || build_python="$build/venv/Scripts/python.exe"
-        "$build_python" -m pip install --quiet --disable-pip-version-check \
+        sh "$ACTION_PATH/scripts/fetch-retry.sh" "$build_python" -m pip install --quiet --disable-pip-version-check \
           --require-hashes --only-binary :all: \
           -r "$ACTION_PATH/action-build-requirements.txt"
         # The checkout this action runs from IS the release the consumer pinned
@@ -478,7 +478,7 @@ runs:
         python -m venv "$ref/venv"
         ref_python="$ref/venv/bin/python"
         [ -x "$ref_python" ] || ref_python="$ref/venv/Scripts/python.exe"
-        "$ref_python" -m pip install --quiet --disable-pip-version-check \
+        sh "$ACTION_PATH/scripts/fetch-retry.sh" "$ref_python" -m pip install --quiet --disable-pip-version-check \
           --require-hashes --only-binary :all: \
           -r "$ACTION_PATH/action-reference-requirements.txt"
         "$ref_python" -m pip install --quiet --disable-pip-version-check \

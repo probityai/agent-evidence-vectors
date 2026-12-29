@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://probityai.github.io/agent-evidence-vectors/schema/verdict-line/v2",
+  "title": "Corpus verdict line, v2: one state and one reason per finding",
+  "description": "One verifier's answer for one corpus member, printed as one JSON object per line by a verifier's corpus mode, for a suite whose MANIFEST.json declares this shape in its verdictLine member. An answered line states every finding the suite judges, each in one of the four states with its own reason; a not-applicable or error line states none. Lines from several verifiers over the same corpora are compared member by member. packaging/agent_evidence_vectors/verdictlines.py checks lines against this schema and against the corpus manifests.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "suite",
+    "corpusDigest",
+    "vector",
+    "outcome",
+    "verifier"
+  ],
+  "properties": {
+    "schema": {
+      "const": "https://probityai.github.io/agent-evidence-vectors/schema/verdict-line/v2"
+    },
+    "suite": {
+      "description": "The suite field of the corpus MANIFEST.json the member belongs to.",
+      "type": "string",
+      "minLength": 1
+    },
+    "corpusDigest": {
+      "description": "The corpusDigest field of that MANIFEST.json, so a line names the exact corpus bytes it judged.",
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "vector": {
+      "description": "The member id as the manifest lists it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "outcome": {
+      "description": "answered: the line states every finding. not-applicable: the verifier does not implement this suite, never a pass. error: the verifier ran and could not answer.",
+      "enum": [
+        "answered",
+        "not-applicable",
+        "error"
+      ]
+    },
+    "reason": {
+      "description": "Why a not-applicable or error line answers nothing. An answered line carries its reasons in its findings.",
+      "type": "string",
+      "minLength": 1
+    },
+    "findings": {
+      "description": "Every finding of the member, by the names the manifest's verdictLine declares.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "reason"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "verified",
+              "contradicted",
+              "indeterminate",
+              "not_evaluated"
+            ]
+          },
+          "reason": {
+            "$ref": "#/$defs/name"
+          }
+        }
+      }
+    },
+    "verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "answered"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "findings"
+        ],
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "reason"
+        ],
+        "not": {
+          "required": [
+            "findings"
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "name": {
+      "description": "Lowercase words joined by underscores. The not clause closes the one gap of a regular expression engine whose $ also matches before a final newline.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "not": {
+        "pattern": "\\n"
+      }
+    }
+  }
+}

@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/containment-journal",
   "corpusDigest": "12a950150e65350d3dd0acb848c014536a16c8520705cdbe742e77d8d389b63c",
   "counts": {

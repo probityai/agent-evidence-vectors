@@ -1,0 +1,777 @@
+{
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/attestation-envelope",
+  "corpusDigest": "3b4750126c7db93948f9fac3e63b0061613beff08440c161c159cdade923ee52",
+  "counts": {
+    "accept": 4,
+    "reject": 24
+  },
+  "provenance": {
+    "author": "ShaoBao Li (Lee), Aicent Stack",
+    "families": [
+      "https://github.com/Aicent-Stack/conformance/tree/main/candidates/aicent-ae128-fail-closed"
+    ],
+    "familyRevision": {
+      "commit": "76ec7e509a8ee9eb52f098f8761405d48627c105",
+      "vectorsSha256": "5b05eb8da7f3d8637d5e6e3fd7fcc49068019247ea669293dbd1791a1495d11f"
+    },
+    "issue": "https://github.com/probityai/agent-evidence-vectors/issues/962",
+    "note": "The family is cited, not copied: each frame is built here from the draft's own parameters and the edit the family states, equals the frame the family publishes, and carries the family's case id in source. The members marked own are written here.",
+    "source": "Aicent Stack, issue 962"
+  },
+  "spec": {
+    "draft": "draft-li-rttp-iqa-addressing-03",
+    "posted": "2026-11-21",
+    "sections": [
+      "6.1",
+      "7",
+      "7.2",
+      "7.2.1"
+    ],
+    "sha256": "73470850daae844c51f281d6acf6d74419bb1b8c762270f1c411469c78cbc52c",
+    "status": "Informational Internet-Draft published for the public record; not the agreed text of any working group, and a later revision can change it.",
+    "url": "https://www.ietf.org/archive/id/draft-li-rttp-iqa-addressing-03.txt"
+  },
+  "suite": "attestation-envelope/v1",
+  "synthetic": true,
+  "vectors": [
+    {
+      "anchor": {
+        "quote": "Any implementation MUST reproduce the following frame byte for byte from the parameters alone, and MUST accept the frame after a round trip.",
+        "section": "7.2.1"
+      },
+      "basis": [
+        "7.2.1"
+      ],
+      "edit": "the frame of section 7.2.1, rebuilt from its printed parameters",
+      "expected": {
+        "decision": "accept",
+        "reason": "frame_accepted"
+      },
+      "files": {
+        "record.json": "4200573d859a327f3644214a6fd4752770cffd3df8421bc302d37d5fd323c3d8"
+      },
+      "id": "accept-published-vector",
+      "path": "cases/accept-published-vector",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "5768f1ee0f9b9180fb9fe24ccf75c95cdb98c7cf21496e29b3c6870451309aba",
+        "readAt": 1798761540
+      },
+      "rule": "R-REPRODUCE",
+      "source": "aicent-ae128-fail-closed AE-P01"
+    },
+    {
+      "anchor": {
+        "quote": "a receiver MUST reject any frame whose length is not exactly 128 octets, or whose magic or version it does not know",
+        "section": "7"
+      },
+      "basis": [
+        "7"
+      ],
+      "edit": "the last octet is cut",
+      "expected": {
+        "decision": "reject",
+        "reason": "length_not_128"
+      },
+      "files": {
+        "record.json": "28651b4a91eae3f7a82279b9cf5cdfd24958bf3038fd390e11aae317d59803da"
+      },
+      "id": "reject-length-127",
+      "path": "cases/reject-length-127",
+      "retained": {
+        "frameOctets": 127,
+        "frameSha256": "e2abf13228cf3376b46388738bd17511cff4ddb4fca804b48de02decf2b67eaa",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N01"
+    },
+    {
+      "anchor": {
+        "quote": "a receiver MUST reject any frame whose length is not exactly 128 octets, or whose magic or version it does not know",
+        "section": "7"
+      },
+      "basis": [
+        "7"
+      ],
+      "edit": "one zero octet is appended",
+      "expected": {
+        "decision": "reject",
+        "reason": "length_not_128"
+      },
+      "files": {
+        "record.json": "b13241ad0864a6ee73c4c16af6d8bf1dfef8f1370758b02cbddf276f6a712761"
+      },
+      "id": "reject-length-129",
+      "path": "cases/reject-length-129",
+      "retained": {
+        "frameOctets": 129,
+        "frameSha256": "71c125cfba3e954a6902c6cfa6ab947eef742b85791041b85c8d71707690d4cb",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N02"
+    },
+    {
+      "anchor": {
+        "quote": "rejects the frame if its length is not 128, its magic is not \"IQAE\", its version is not 1, its algorithm is not 0x01, its flags are not 0x0000, its organ is not exactly 8 octets of US-ASCII, its standing byte is outside the closed set, its reserved or extension fields are not all zero",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the magic is the one of the pulse header",
+      "expected": {
+        "decision": "reject",
+        "reason": "magic_unknown"
+      },
+      "files": {
+        "record.json": "af1af9632742deacc8c1778b5ca739ae61be8d5ed4e9d7a0462ce8b576235315"
+      },
+      "id": "reject-pulse-magic",
+      "path": "cases/reject-pulse-magic",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "179475ef75f3f0b7e9294ea1aa4ca3c121015862e5f41aa72f5c0ad18a50337c",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N03"
+    },
+    {
+      "anchor": {
+        "quote": "rejects the frame if its length is not 128, its magic is not \"IQAE\", its version is not 1, its algorithm is not 0x01, its flags are not 0x0000, its organ is not exactly 8 octets of US-ASCII, its standing byte is outside the closed set, its reserved or extension fields are not all zero",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the version is 2",
+      "expected": {
+        "decision": "reject",
+        "reason": "version_unknown"
+      },
+      "files": {
+        "record.json": "5993d4eeb1079c8002d4c7f323c7cf953d243c0c3244c4a7744605b728497e6e"
+      },
+      "id": "reject-version-2",
+      "path": "cases/reject-version-2",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "ead02fcc0d8c9228d5d48440aaa37751465f6bf254fb5d20e010f8ceb710e279",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N04"
+    },
+    {
+      "anchor": {
+        "quote": "rejects the frame if its length is not 128, its magic is not \"IQAE\", its version is not 1, its algorithm is not 0x01, its flags are not 0x0000, its organ is not exactly 8 octets of US-ASCII, its standing byte is outside the closed set, its reserved or extension fields are not all zero",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the algorithm is 0x00, which the field table calls invalid",
+      "expected": {
+        "decision": "reject",
+        "reason": "algorithm_not_hmac_sha256"
+      },
+      "files": {
+        "record.json": "b08f0b5208946329ea1ffffa1e2e2a57b1047e18934ea6fc6a5dcff2190cffa7"
+      },
+      "id": "reject-algorithm-0",
+      "path": "cases/reject-algorithm-0",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "d475ce4eefb2e13d231d4a360b3659c4038e97806d4f4e5585f83aece0dc6ea7",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N05"
+    },
+    {
+      "anchor": {
+        "quote": "rejects the frame if its length is not 128, its magic is not \"IQAE\", its version is not 1, its algorithm is not 0x01, its flags are not 0x0000, its organ is not exactly 8 octets of US-ASCII, its standing byte is outside the closed set, its reserved or extension fields are not all zero",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the algorithm is 0x02, which version 1 leaves undefined",
+      "expected": {
+        "decision": "reject",
+        "reason": "algorithm_not_hmac_sha256"
+      },
+      "files": {
+        "record.json": "fbd72fafff25409ce1a1959ab34800b2763718ee80f4072b3e28534a058ee02b"
+      },
+      "id": "reject-algorithm-2",
+      "path": "cases/reject-algorithm-2",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "11d6a7af46b11496ad66fc6e4c17c51909aa00fc63d6838a416083b511a1b000",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N06"
+    },
+    {
+      "anchor": {
+        "quote": "rejects the frame if its length is not 128, its magic is not \"IQAE\", its version is not 1, its algorithm is not 0x01, its flags are not 0x0000, its organ is not exactly 8 octets of US-ASCII, its standing byte is outside the closed set, its reserved or extension fields are not all zero",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the flags are 0x0100 and the attestation is the published one",
+      "expected": {
+        "decision": "reject",
+        "reason": "flags_nonzero"
+      },
+      "files": {
+        "record.json": "fe05107fb2fade6f4db9b70adc6e62bffdf013a472c6f475649df0a0e8f76b34"
+      },
+      "id": "reject-flags-nonzero",
+      "path": "cases/reject-flags-nonzero",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "1442402695a963b30728f2d1d4c944b25798f76b74d3a8b2ea3e94d519508f98",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N07"
+    },
+    {
+      "anchor": {
+        "quote": "rejects the frame if its length is not 128, its magic is not \"IQAE\", its version is not 1, its algorithm is not 0x01, its flags are not 0x0000, its organ is not exactly 8 octets of US-ASCII, its standing byte is outside the closed set, its reserved or extension fields are not all zero",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the standing byte is 0x04",
+      "expected": {
+        "decision": "reject",
+        "reason": "standing_outside_set"
+      },
+      "files": {
+        "record.json": "d865dae0289ba5fed3a40437ca168e54fe5abbd3f81801772b94a089caf35a8e"
+      },
+      "id": "reject-standing-4",
+      "path": "cases/reject-standing-4",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "2e1de9f816f5cd39e237db0d712105c755cc35676e5ba24d1cd51159e3af1386",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N08"
+    },
+    {
+      "anchor": {
+        "quote": "rejects the frame if its length is not 128, its magic is not \"IQAE\", its version is not 1, its algorithm is not 0x01, its flags are not 0x0000, its organ is not exactly 8 octets of US-ASCII, its standing byte is outside the closed set, its reserved or extension fields are not all zero",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the reserved octet at offset 85 is 1",
+      "expected": {
+        "decision": "reject",
+        "reason": "reserved_nonzero"
+      },
+      "files": {
+        "record.json": "26a45b6d5cec9b3f17d57cf9a5365a393f55cfb7a7aa9992b27bd96607d0a0f5"
+      },
+      "id": "reject-reserved-nonzero",
+      "path": "cases/reject-reserved-nonzero",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "f3c930c12cff0248bcc960e7dfe9e68766014f7e53778fa3797f99a1ca85b7f6",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N09"
+    },
+    {
+      "anchor": {
+        "quote": "rejects the frame if its length is not 128, its magic is not \"IQAE\", its version is not 1, its algorithm is not 0x01, its flags are not 0x0000, its organ is not exactly 8 octets of US-ASCII, its standing byte is outside the closed set, its reserved or extension fields are not all zero",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the extension octet at offset 100 is 1",
+      "expected": {
+        "decision": "reject",
+        "reason": "extension_nonzero"
+      },
+      "files": {
+        "record.json": "b8ea571e7d7021ae234ebb542890305bc997955ce58b164bdfd5aaf2cc9bfbf9"
+      },
+      "id": "reject-extension-nonzero",
+      "path": "cases/reject-extension-nonzero",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "50204ab2e3d6e3850fc24bbd2586fd614fae615893205bf110870ee88f6d6fd3",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N10"
+    },
+    {
+      "anchor": {
+        "quote": "rejects the frame if its length is not 128, its magic is not \"IQAE\", its version is not 1, its algorithm is not 0x01, its flags are not 0x0000, its organ is not exactly 8 octets of US-ASCII, its standing byte is outside the closed set, its reserved or extension fields are not all zero",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the first organ octet is 0xFF and the attestation is the published one",
+      "expected": {
+        "decision": "reject",
+        "reason": "organ_not_ascii"
+      },
+      "files": {
+        "record.json": "46df932fc433faab490c44e5ebc0f5ac70260df60e5e823b71ef04f7dfc7ddd2"
+      },
+      "id": "reject-organ-not-ascii",
+      "path": "cases/reject-organ-not-ascii",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "b743825b92fa06c7c7eae81e45769edf0ed28af5a2f65b53be7262a4fcc6be8e",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N11"
+    },
+    {
+      "anchor": {
+        "quote": "rejects the frame if its length is not 128, its magic is not \"IQAE\", its version is not 1, its algorithm is not 0x01, its flags are not 0x0000, its organ is not exactly 8 octets of US-ASCII, its standing byte is outside the closed set, its reserved or extension fields are not all zero",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the flags are 0x0100 and the attestation is computed over this frame, so the flags are the only defect",
+      "expected": {
+        "decision": "reject",
+        "reason": "flags_nonzero"
+      },
+      "files": {
+        "record.json": "2212601cf1f0db64dfbf17b3a84d74a88b830aeb0bb2da3688168f53674f7cc2"
+      },
+      "id": "reject-flags-nonzero-attested",
+      "path": "cases/reject-flags-nonzero-attested",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "b6c4b0a50f07f8b3647850bcc2aac8f16af40db415724c568dbda80b3d743b0f",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N12"
+    },
+    {
+      "anchor": {
+        "quote": "rejects the frame if its length is not 128, its magic is not \"IQAE\", its version is not 1, its algorithm is not 0x01, its flags are not 0x0000, its organ is not exactly 8 octets of US-ASCII, its standing byte is outside the closed set, its reserved or extension fields are not all zero",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the first organ octet is 0xFF and the attestation is computed over this frame, so the organ is the only defect",
+      "expected": {
+        "decision": "reject",
+        "reason": "organ_not_ascii"
+      },
+      "files": {
+        "record.json": "4266631880212b2ee9bedf9422080c77e717e511c2771b7d47e05001adc7b543"
+      },
+      "id": "reject-organ-not-ascii-attested",
+      "path": "cases/reject-organ-not-ascii-attested",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "beee5b65b04e56716bb7b723f29497f183f481567ba53be41f6def44ce20f0e2",
+        "readAt": 1798761540
+      },
+      "rule": "R-PARSE-FAIL-CLOSED",
+      "source": "aicent-ae128-fail-closed AE-N13"
+    },
+    {
+      "anchor": {
+        "quote": "The attestation field covers the entire frame with the attestation field itself zeroed, keyed as specified by HMAC [RFC2104]",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "one bit of the attestation is flipped",
+      "expected": {
+        "decision": "reject",
+        "reason": "attestation_mismatch"
+      },
+      "files": {
+        "record.json": "a50865864a7d4f3ba7ea198f08a42ff4393e25ab5bfbc6697413552dd3e35aaf"
+      },
+      "id": "reject-attestation-bit-flipped",
+      "path": "cases/reject-attestation-bit-flipped",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "aa69267d57a1eab6a9c18975140dfe0acd61fff20646ae9ce0b5306c0e071d75",
+        "readAt": 1798761540
+      },
+      "rule": "R-HMAC-COVERS-FRAME",
+      "source": "aicent-ae128-fail-closed AE-T01"
+    },
+    {
+      "anchor": {
+        "quote": "The attestation field covers the entire frame with the attestation field itself zeroed, keyed as specified by HMAC [RFC2104]",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the organ tag reads ORG-TESU",
+      "expected": {
+        "decision": "reject",
+        "reason": "attestation_mismatch"
+      },
+      "files": {
+        "record.json": "22fe219f3dd784edb7a6fd7fc64ae14ed10b5b89925c625d843e954d1f11d702"
+      },
+      "id": "reject-organ-rewritten",
+      "path": "cases/reject-organ-rewritten",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "bc7c717f7f8c81fc1b96a696aa8b62a2cac65c1e2b2e9f76cd832edda5f07660",
+        "readAt": 1798761540
+      },
+      "rule": "R-HMAC-COVERS-FRAME",
+      "source": "aicent-ae128-fail-closed AE-T02"
+    },
+    {
+      "anchor": {
+        "quote": "The attestation field covers the entire frame with the attestation field itself zeroed, keyed as specified by HMAC [RFC2104]",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the nonce is 2",
+      "expected": {
+        "decision": "reject",
+        "reason": "attestation_mismatch"
+      },
+      "files": {
+        "record.json": "d57d858da2d920dfc9763d9ad7b05ff5ab7e339b106bbf99cc1bdf989709d468"
+      },
+      "id": "reject-nonce-rewritten",
+      "path": "cases/reject-nonce-rewritten",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "0f80c403437f10eced8b3929aaa49dd169337c4436fa13780cb6a60ec09e374a",
+        "readAt": 1798761540
+      },
+      "rule": "R-HMAC-COVERS-FRAME",
+      "source": "aicent-ae128-fail-closed AE-T03"
+    },
+    {
+      "anchor": {
+        "quote": "The attestation field covers the entire frame with the attestation field itself zeroed, keyed as specified by HMAC [RFC2104]",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the standing is genesis where radiant was attested",
+      "expected": {
+        "decision": "reject",
+        "reason": "attestation_mismatch"
+      },
+      "files": {
+        "record.json": "5bbd2cd6d958f009223155fe6f13521bb8389386f400b06220960d5b38088793"
+      },
+      "id": "reject-standing-rewritten",
+      "path": "cases/reject-standing-rewritten",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "1c6f4f863522c87c08d2e2ee0acb5eba5c68c7fa43e2dca0114672a157c33a73",
+        "readAt": 1798761540
+      },
+      "rule": "R-HMAC-COVERS-FRAME",
+      "source": "aicent-ae128-fail-closed AE-T04"
+    },
+    {
+      "anchor": {
+        "quote": "The attestation field covers the entire frame with the attestation field itself zeroed, keyed as specified by HMAC [RFC2104]",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the lease ends one second later than was attested",
+      "expected": {
+        "decision": "reject",
+        "reason": "attestation_mismatch"
+      },
+      "files": {
+        "record.json": "3aaa1dbc8012e0ecba32bbaed00498343623fcda34541d73b441dceea5802ce4"
+      },
+      "id": "reject-lease-rewritten",
+      "path": "cases/reject-lease-rewritten",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "ca0106564d328222387146c791e76f3a24ae8f85dbf1cb557614b77a98a033b2",
+        "readAt": 1798761540
+      },
+      "rule": "R-HMAC-COVERS-FRAME",
+      "source": "aicent-ae128-fail-closed AE-T05"
+    },
+    {
+      "anchor": {
+        "quote": "The attestation field covers the entire frame with the attestation field itself zeroed, keyed as specified by HMAC [RFC2104]",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the frame names another subject",
+      "expected": {
+        "decision": "reject",
+        "reason": "attestation_mismatch"
+      },
+      "files": {
+        "record.json": "f4bb8845cf560bcf39eecf7e71bd973257c79bf81e50efd973fdf7cd5f6f1e4f"
+      },
+      "id": "reject-shard-rewritten",
+      "path": "cases/reject-shard-rewritten",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "8551275fe08dd7df57ba8c7d3daa63bfd9693d00508790dad5928b9865853614",
+        "readAt": 1798761540
+      },
+      "rule": "R-HMAC-COVERS-FRAME",
+      "source": "aicent-ae128-fail-closed AE-T06"
+    },
+    {
+      "anchor": {
+        "quote": "The attestation field covers the entire frame with the attestation field itself zeroed, keyed as specified by HMAC [RFC2104]",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the attestation was computed under a different key",
+      "expected": {
+        "decision": "reject",
+        "reason": "attestation_mismatch"
+      },
+      "files": {
+        "record.json": "3bbd872433b5bbcbd1b19b273a1026f044453e1dded3b107347861c40c27a2f3"
+      },
+      "id": "reject-attested-under-another-key",
+      "path": "cases/reject-attested-under-another-key",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "0ddec0c2160b0a7d8ac2535dbac9261123defae6181a4b229fa29b5bb4a40604",
+        "readAt": 1798761540
+      },
+      "rule": "R-HMAC-COVERS-FRAME",
+      "source": "aicent-ae128-fail-closed AE-T07"
+    },
+    {
+      "anchor": {
+        "quote": "a closed set fixed in this document: 0x00 (ghost), 0x01 (probation), 0x02 (radiant), 0x03 (genesis).",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the standing is ghost and the attestation is computed over this frame",
+      "expected": {
+        "decision": "accept",
+        "reason": "frame_accepted"
+      },
+      "files": {
+        "record.json": "834e4008ef3c7c7b86ac5143a727ebdeb4e0821a9600e3ff615abe62461c0b9b"
+      },
+      "id": "accept-standing-ghost",
+      "path": "cases/accept-standing-ghost",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "749f40f5ebb2a4054d2fdec09f85c80d25a4316fa802ac2c643ca29b81b95128",
+        "readAt": 1798761540
+      },
+      "rule": "R-STANDING-SET",
+      "source": "own, draft section 7.2"
+    },
+    {
+      "anchor": {
+        "quote": "a closed set fixed in this document: 0x00 (ghost), 0x01 (probation), 0x02 (radiant), 0x03 (genesis).",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the standing is probation and the attestation is computed over this frame",
+      "expected": {
+        "decision": "accept",
+        "reason": "frame_accepted"
+      },
+      "files": {
+        "record.json": "03d12ef191bd2cf72676062c4f936e148a81d95504d2a7c539605a57bea83792"
+      },
+      "id": "accept-standing-probation",
+      "path": "cases/accept-standing-probation",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "4761a3fef3bc268fa063a0b638eb820ebe1eae07e5deeb6991951c67fce06be1",
+        "readAt": 1798761540
+      },
+      "rule": "R-STANDING-SET",
+      "source": "own, draft section 7.2"
+    },
+    {
+      "anchor": {
+        "quote": "a closed set fixed in this document: 0x00 (ghost), 0x01 (probation), 0x02 (radiant), 0x03 (genesis).",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the standing is genesis and the attestation is computed over this frame",
+      "expected": {
+        "decision": "accept",
+        "reason": "frame_accepted"
+      },
+      "files": {
+        "record.json": "6d2cfdd191f6685955dbbd8bf31760c615106aae9b390a4a7ba3068688500e1b"
+      },
+      "id": "accept-standing-genesis",
+      "path": "cases/accept-standing-genesis",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "440274d4f2489bba7bac08e9ed575c3321beee74696784e74afda67124c3c0c3",
+        "readAt": 1798761540
+      },
+      "rule": "R-STANDING-SET",
+      "source": "own, draft section 7.2"
+    },
+    {
+      "anchor": {
+        "quote": "rejects the frame if lease_expiry is earlier than the current time, checked against the receiver's own clock (Section 6.1)",
+        "section": "7.2"
+      },
+      "basis": [
+        "7.2"
+      ],
+      "edit": "the published frame, read one second after its lease ended",
+      "expected": {
+        "decision": "reject",
+        "reason": "lease_expired"
+      },
+      "files": {
+        "record.json": "ad47cb1677cf6efbd3b70b3b212fe17ea31d81f4c808f7e06e8f1d5012ade0ba"
+      },
+      "id": "reject-lease-ended",
+      "path": "cases/reject-lease-ended",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "5768f1ee0f9b9180fb9fe24ccf75c95cdb98c7cf21496e29b3c6870451309aba",
+        "readAt": 1798761601
+      },
+      "rule": "R-LEASE",
+      "source": "own, draft section 7.2"
+    },
+    {
+      "anchor": {
+        "quote": "The record names the contract it is written against and carries the frame and the instant of reading, as the registry entry of this type says.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the record names no contract",
+      "expected": {
+        "decision": "reject",
+        "reason": "contract_id_missing"
+      },
+      "files": {
+        "record.json": "f14de950f01037100c08693c69a74227465ffe63eb95e3ce64569590f7388e79"
+      },
+      "id": "reject-contract-id-missing",
+      "path": "cases/reject-contract-id-missing",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "5768f1ee0f9b9180fb9fe24ccf75c95cdb98c7cf21496e29b3c6870451309aba",
+        "readAt": 1798761540
+      },
+      "rule": "envelope",
+      "source": "envelope"
+    },
+    {
+      "anchor": {
+        "quote": "The record names the contract it is written against and carries the frame and the instant of reading, as the registry entry of this type says.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the record names a contract version that does not exist",
+      "expected": {
+        "decision": "reject",
+        "reason": "contract_id_unknown"
+      },
+      "files": {
+        "record.json": "404d0e80e1583422633769477b9963f18419c71e0e41d06ba0c27486b78febae"
+      },
+      "id": "reject-contract-id-unknown",
+      "path": "cases/reject-contract-id-unknown",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "5768f1ee0f9b9180fb9fe24ccf75c95cdb98c7cf21496e29b3c6870451309aba",
+        "readAt": 1798761540
+      },
+      "rule": "envelope",
+      "source": "envelope"
+    },
+    {
+      "anchor": {
+        "quote": "The record names the contract it is written against and carries the frame and the instant of reading, as the registry entry of this type says.",
+        "section": "n/a"
+      },
+      "basis": [
+        "n/a"
+      ],
+      "edit": "the record does not say when the frame was read, so step (2) has no clock",
+      "expected": {
+        "decision": "reject",
+        "reason": "record_malformed"
+      },
+      "files": {
+        "record.json": "08122e3dd207b49fcc8cb9f5050c2f7c2e3b19d46a2cef921c12e95ee99781f5"
+      },
+      "id": "reject-read-instant-missing",
+      "path": "cases/reject-read-instant-missing",
+      "retained": {
+        "frameOctets": 128,
+        "frameSha256": "5768f1ee0f9b9180fb9fe24ccf75c95cdb98c7cf21496e29b3c6870451309aba",
+        "readAt": null
+      },
+      "rule": "envelope",
+      "source": "envelope"
+    }
+  ],
+  "verifierContract": "verifier record.json --json; exit 0 accept, 1 reject"
+}

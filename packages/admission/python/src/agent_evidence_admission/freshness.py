@@ -159,8 +159,9 @@ def _predicate(context: Context) -> tuple[dict[str, Any], str]:
 def _reference(context: Context) -> int:
     """The time every entry's age is measured to: ``decision.reportedAt`` under the published text;
     under the proposed text, ``decision.evaluatedAt`` when the record carries it. A decision is not
-    reported before it is evaluated, so there an ``evaluatedAt`` later than ``reportedAt`` by more
-    than the skew tolerance is refused, and one exactly at the tolerance is not."""
+    reported before it is evaluated, and both times are the decision point's, so the skew tolerance
+    does not apply between them: there an ``evaluatedAt`` later than ``reportedAt`` is refused, and
+    one equal to it is not."""
     predicate, where = _predicate(context)
     decision = predicate.get("decision")
     if not isinstance(decision, dict) or "reportedAt" not in decision:
@@ -169,11 +170,11 @@ def _reference(context: Context) -> int:
     if "evaluatedAt" not in decision or _text(context) != TEXT_PROPOSED_05:
         return reported
     evaluated = instant(decision["evaluatedAt"], f"{where}/decision/evaluatedAt")
-    if evaluated - reported > _skew(context) * NANOS:
+    if evaluated > reported:
         raise Refusal(
             "evaluation-result-after-decision",
             f"{where}/decision/evaluatedAt",
-            "evaluatedAt is later than reportedAt by more than the skew tolerance",
+            "evaluatedAt is later than reportedAt",
         )
     return evaluated
 
@@ -300,7 +301,7 @@ AUDIT_FRESHNESS = register(
         name="audit-freshness",
         summary="audit record: every evaluation entry range-checked, then fresh or stale under asymmetric bounds",
         checks=(
-            Check("reference-time", "decision.reportedAt is present, and under the proposed text decision.evaluatedAt when present is an RFC 3339 instant no later than it by more than the skew tolerance", _check_reference),
+            Check("reference-time", "decision.reportedAt is present, and under the proposed text decision.evaluatedAt when present is an RFC 3339 instant no later than it", _check_reference),
             Check("entry-shape", "each entry is input, lastResult and maxAge, maxAge in 0..2**53 - 1", _check_entry_shape),
             Check("future-bound", "no lastResult later than the reference time by more than the skew tolerance", _check_future_bound),
             Check("status", "status is evaluated or not-evaluated and, with unavailableInput, equals what the entries derive", _check_status),

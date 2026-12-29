@@ -15,8 +15,9 @@
 # refused by name (exit 2) because its suite has no reader here. A third state
 # -- a verdict printed by a rail that does not implement the suite -- fails.
 # The refused suites also run through the Go directory reader against the
-# installed wheel data. SCITT-COSE explicitly needs a CBOR reader, and delegation-chain
-# has only its Python reference reader, so the Go directory route refuses it by name.
+# installed wheel data. SCITT-COSE explicitly needs a CBOR reader, and delegation-chain and
+# gateway-revocation-replay have only their Python reference readers, so the Go directory
+# route refuses them by name.
 set -euo pipefail
 if [ "$#" -ne 2 ]; then
   echo "usage: $0 <wheel> <aee-verify binary>" >&2
@@ -32,6 +33,18 @@ uv run --no-project --with "$wheel" agent-evidence-vectors --self-test
 uv run --no-project --with "$wheel" agent-evidence-vectors --report report.json
 python3 -c "import json; t = json.load(open('report.json'))['totals']; assert t['fail'] == 0 and t['suiteRefusals'] == 0, t; print(t)"
 corpus_root="$(uv run --no-project --with "$wheel" python -c 'import pathlib, agent_evidence_vectors; print(pathlib.Path(agent_evidence_vectors.__file__).parent / "corpora")')"
+# A corpus its own Python checker judges is also replayed through the packaged Python
+# reader from the installed wheel: the rail must judge every member, refuse none and fail none.
+replay_python_reader() {
+  uv run --no-project --with "$wheel" agent-evidence-vectors --corpus "$1" \
+    --report "report-$1.json" > "out-$1.txt" 2>&1 || {
+      cat "out-$1.txt"
+      echo "::error::the packaged Python reader of $1 did not judge it clean"
+      exit 1
+    }
+  python3 -c "import json, sys; t = json.load(open(sys.argv[1]))['totals']; assert t['fail'] == 0 and t['suiteRefusals'] == 0, t" "report-$1.json"
+  echo "$1: judged clean by its packaged Python reader"
+}
 while read -r corpus; do
   # Exercise the advertised directory route against installed data.
   # Repository-only criterion files must not hide a broken wheel.
@@ -45,6 +58,9 @@ while read -r corpus; do
     elif [ "$corpus" = vectors-delegation-chain ] && [ "$directory_rc" = 2 ] && \
        grep -q 'its only reader is the Python reference reader' "directory-$corpus.txt"; then
       echo "$corpus: judged by its Python reference reader, refused by name here"
+    elif [ "$corpus" = vectors-gateway-revocation-replay ] && [ "$directory_rc" = 2 ] && \
+       grep -q 'its only reader is the Python reference reader' "directory-$corpus.txt"; then
+      echo "$corpus: judged by its Python reference reader, refused by name here"
     elif [ "$corpus" = vectors-agent-registration-classification ] && [ "$directory_rc" = 2 ] && \
        grep -q 'no reader in this binary judges it' "directory-$corpus.txt"; then
       echo "$corpus: judged by its own check_vectors.py, refused by name here"
@@ -53,6 +69,18 @@ while read -r corpus; do
       echo "::error::installed directory route for $corpus exited $directory_rc"
       exit 1
     fi
+  fi
+  if [ "$corpus" = vectors-holder-bound-credential ]; then
+    replay_python_reader "$corpus"
+    continue
+  fi
+  if [ "$corpus" = vectors-destination-narrowed-exchange ]; then
+    replay_python_reader "$corpus"
+    continue
+  fi
+  if [ "$corpus" = vectors-identity-assurance ]; then
+    replay_python_reader "$corpus"
+    continue
   fi
   if [ "$corpus" = vectors-source-coverage ]; then
     if uv run --no-project --with "$wheel" agent-evidence-vectors \
@@ -93,10 +121,14 @@ fi
 # The corpus directories' generators and checkers are repository
 # tools. In the wheel they crashed on import (a repository-relative
 # specification path, build-only dependencies) and nothing loaded them.
+# A file under a case directory is not one of them: it is fixture bytes a
+# manifest pins by digest (the model-preservation reference copy carries a
+# loader file), carried by name and read, never imported.
 python3 - "$wheel" <<'PY'
 import sys, zipfile
 names = zipfile.ZipFile(sys.argv[1]).namelist()
-stray = [n for n in names if n.startswith("agent_evidence_vectors/corpora/") and n.endswith(".py")]
+stray = [n for n in names if n.startswith("agent_evidence_vectors/corpora/") and n.endswith(".py")
+         and "/cases/" not in n]
 if stray:
     sys.exit("the wheel ships corpus-directory scripts: " + ", ".join(stray))
 print("the wheel carries corpus data and the packaged readers only")

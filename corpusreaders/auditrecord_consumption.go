@@ -220,9 +220,8 @@ func arAssetShape(raw any) error {
 
 // arSettledShape: the optional settled terms carry exactly amount, asset,
 // payee, source and transaction; the amount a count, the asset an asset, the
-// payee a digest, the source the chain (CS47) and the transaction a string,
-// empty only when the amount is 0 (CS50, CS51): an x402 EVM upto permit that
-// settles 0 sends no transaction.
+// payee a digest, the source the chain (CS47) and the transaction a string that
+// arSettledTransaction holds to the amount.
 func arSettledShape(raw any) error {
 	settled, ok := raw.(map[string]any)
 	if !ok {
@@ -251,14 +250,26 @@ func arSettledShape(raw any) error {
 	if !ok {
 		return arRefuse("consumption-value-invalid")
 	}
-	if transaction != "" {
-		return nil
+	amount, _ := arInt(settled["amount"])
+	return arSettledTransaction(transaction, amount == 0)
+}
+
+// arSettledTransaction: settled.transaction is the empty string exactly when the
+// settled amount is 0. An x402 EVM upto permit that settles 0 sends no
+// transaction, so the empty string is accepted there (CS50) and a transaction
+// named there is refused (CS57), and the empty string beside any other amount is
+// refused (CS51).
+func arSettledTransaction(transaction string, zero bool) error {
+	var refused bool
+	switch {
+	case zero && transaction == "":
+		refused = !arConsumptionChecks["zero-settled-transaction"]
+	case zero:
+		refused = arConsumptionChecks["transaction-at-zero"]
+	default:
+		refused = transaction == "" && arConsumptionChecks["empty-transaction-nonzero"]
 	}
-	if amount, _ := arInt(settled["amount"]); amount == 0 {
-		if !arConsumptionChecks["zero-settled-transaction"] {
-			return arRefuse("consumption-value-invalid")
-		}
-	} else if arConsumptionChecks["empty-transaction-nonzero"] {
+	if refused {
 		return arRefuse("consumption-value-invalid")
 	}
 	return nil
@@ -384,15 +395,15 @@ func arZeroSettlementHeld(consumption, decision map[string]any) error {
 // arRetryChecks: a call whose operation key is held is a retry, and it repeats
 // the held entry's request digest, amount and payee.
 func arRetryChecks(consumption, decision map[string]any) error {
-	if retried := arHeldFor(consumption, decision); arConsumptionChecks["key-reuse"] && retried != nil {
-		requested, _ := arInt(consumption["requested"])
-		amount, _ := arInt(retried["amount"])
-		if retried["requestDigest"] != decision["requestDigest"] || amount != requested {
-			return arRefuse("consumption-key-reused")
-		}
+	retried := arHeldFor(consumption, decision)
+	if retried == nil {
+		return nil
 	}
-	if retried := arHeldFor(consumption, decision); arConsumptionChecks["retry-payee"] && retried != nil &&
-		!arSameValue(retried["payee"], consumption["payee"]) {
+	requested, _ := arInt(consumption["requested"])
+	amount, _ := arInt(retried["amount"])
+	if (arConsumptionChecks["key-reuse"] && retried["requestDigest"] != decision["requestDigest"]) ||
+		(arConsumptionChecks["retry-amount"] && amount != requested) ||
+		(arConsumptionChecks["retry-payee"] && !arSameValue(retried["payee"], consumption["payee"])) {
 		return arRefuse("consumption-key-reused")
 	}
 	return nil

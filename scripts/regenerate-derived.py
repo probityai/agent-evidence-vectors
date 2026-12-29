@@ -31,11 +31,15 @@ never a real disagreement. This script is the one place that knows that:
       the plain pull request's form of --check (scripts/pre-queue.py): pass a
       derived file that is only stale and refuse one no generator run wrote.
 
-STALE OR HAND-MADE. The derived files are committed, and the batch run (the
-merge group, after merge-train has regenerated the pull request's head on main)
-refuses any that is not what a run writes now, so main is always exact. A plain
-pull request goes stale the moment it touches a corpus or a checker, or merges
-main, and regenerating there only makes two open pull requests conflict. So
+STALE OR HAND-MADE. The derived files are committed. Neither a pull request, a
+merge group nor a push to main judges them strictly, since two pull requests that
+each change a corpus always disagree on them; instead .github/workflows/derived-refresh.yml
+rebuilds them on main after every merge and lands the result. The nightly run,
+a release tag and release.yml's build-corpus job run --check strictly, so no
+corpus release is cut from stale files. A plain pull request leaves the derived
+files as its base has them (scripts/derived-untouched.py refuses one that changed
+them), since regenerating there only made two open pull requests conflict, so
+its derived files are stale whenever it touches a corpus or a checker. So
 --stale-ok regenerates the committed HEAD in a throwaway worktree and asks, for
 each file the run would change, where the committed bytes came from. Walking
 back from HEAD through every commit that left the file as it was, the bytes
@@ -76,8 +80,10 @@ STEPS: list[tuple[str, str]] = [
 
 #: What a failed check tells the person who has to make it pass.
 REGENERATE_HINT = (
-    "regenerate: uv run --locked --python 3.13 --extra generators --group crosscheck python "
-    "scripts/regenerate-derived.py, commit the derived files it changes "
+    "in a pull request, put the derived files back as main has them "
+    "(derived-refresh.yml rebuilds them after the merge); on main, the refresh branch or a "
+    "release cut, regenerate: uv run --locked --python 3.13 --extra generators --group "
+    "crosscheck python scripts/regenerate-derived.py and commit the derived files it changes "
     "(after a conflicted `git merge origin/main`: add --resolve-merge)"
 )
 
@@ -280,8 +286,14 @@ def stale_ok(repo: Path, main: str) -> int:
     if not stale:
         print("derived files: every one is what a run writes now")
         return 0
+    # A pull request leaves the derived files as its base has them (scripts/derived-untouched.py),
+    # so bytes equal to the merge base's are main's, however the branch got back to them: a
+    # pull request that once committed derived files and then put them back is not a writer.
+    base = git(repo, "merge-base", head, main).strip()
     witnesses: dict[str, list[str]] = {}
     for path in stale:
+        if history.blob(head, path) == history.blob(base, path):
+            continue
         for commit in history.writers(path, head):
             witnesses.setdefault(commit, []).append(path)
     if len(witnesses) > MAX_WITNESSES:
@@ -305,8 +317,8 @@ def stale_ok(repo: Path, main: str) -> int:
         f" and {len(stale) - NOTICE_PATHS} more" if len(stale) > NOTICE_PATHS else "")
     print(f"::notice title=derived files are stale, not hand-made::{len(stale)} derived files "
           f"are not what a run writes now, and each came from main, a clean merge, or a "
-          f"generator run. The batch run regenerates them before the merge queue, and the "
-          f"merge group refuses any still stale: {shown}")
+          f"generator run. derived-refresh.yml rebuilds them on main after the merge: "
+          f"{shown}")
     return 0
 
 

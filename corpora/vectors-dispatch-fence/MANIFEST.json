@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-observer/contract/dispatch-fence/v1",
   "corpusDigest": "dca334323b0fb1b178692ef0f6c6179fc598be7594df36aae4e0390c1d1abcce",
   "counts": {

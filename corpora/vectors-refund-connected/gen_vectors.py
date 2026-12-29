@@ -121,6 +121,12 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
     outcomes = [_outcome(entry["expected"]["steps"]) for entry in vectors]
     manifest["counts"] = {word: outcomes.count(word) for word in sorted(set(outcomes))}
     manifest["corpusDigest"] = corpus_digest(manifest, root)
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     write_input_aps(root, manifest)
     return manifest

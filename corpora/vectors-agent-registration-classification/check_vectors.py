@@ -177,6 +177,38 @@ try:
         forced += 1
 finally:
     contract.required_types_hold = strict_types
+
+
+# A reader that normalises ids before the challenge binding. Each lookalike
+# case must be credited by the normaliser it pins, so exact comparison is forced.
+# The mutant is swapped in by rebinding the module global, which classify looks
+# up at call time. Do not use importlib.reload(contract) for this: it does not
+# reliably swap the mutant in, and a mutant-vs-mutant run reads as "0 flips".
+# Run each arm of a hand-edited contract.py in a fresh interpreter (kuangmi-bit, #352).
+exact_binding = contract._challenge_refusal
+
+
+def normalising(norm):
+    def refusal(core, context):
+        issued = context["issued_challenge"]
+        if norm(issued["agent_id"]) == norm(core["agent_id"]):
+            context = copy.deepcopy(context)
+            context["issued_challenge"]["agent_id"] = core["agent_id"]
+        return exact_binding(core, context)
+
+    return refusal
+
+
+for case, norm in (
+    ("challenge-binding-case-variant", str.casefold),
+    ("challenge-binding-trailing-nbsp", str.strip),
+):
+    contract._challenge_refusal = normalising(norm)
+    try:
+        assert lenient(case)[0] is True, (case, lenient(case))
+        forced += 1
+    finally:
+        contract._challenge_refusal = exact_binding
 print(
     "CLASSIFICATION_PASS "
     + str(len(manifest["vectors"]))

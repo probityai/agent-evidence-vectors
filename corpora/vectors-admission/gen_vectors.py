@@ -477,6 +477,12 @@ def build() -> dict[str, bytes]:
         "corpusDigest": digest_of(entries, lambda rel: files[rel]),
         "vectors": sorted(entries, key=lambda e: e["id"]),
     }
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     files["MANIFEST.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
     files["INDEX.md"] = index(entries, manifest).encode()
     return files

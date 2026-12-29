@@ -14,7 +14,6 @@
 package treecopy
 
 import (
-	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -53,22 +52,12 @@ func Copy(from, to string) error {
 // ReadAll reads every regular file of the tree at dir. The keys are the
 // slash-separated paths relative to dir, each present once.
 func ReadAll(dir string) (map[string][]byte, error) {
-	files := map[string][]byte{}
-	err := walk(dir, func(rel string, d fs.DirEntry, read func() ([]byte, error)) error {
-		if d.IsDir() {
-			return nil
-		}
-		body, err := read()
-		if err != nil {
-			return err
-		}
-		files[rel] = body
-		return nil
-	})
+	root, err := os.OpenRoot(dir)
 	if err != nil {
 		return nil, err
 	}
-	return files, nil
+	defer func() { _ = root.Close() }()
+	return collect(root)
 }
 
 // walk opens dir as a root and calls visit for each directory and each regular
@@ -79,20 +68,12 @@ func walk(dir string, visit func(rel string, d fs.DirEntry, read func() ([]byte,
 		return err
 	}
 	defer func() { _ = root.Close() }()
-	tree := root.FS()
-	return fs.WalkDir(tree, ".", func(rel string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if !d.IsDir() && !d.Type().IsRegular() {
-			return fmt.Errorf("treecopy: %s in %s is %s, not a regular file or a directory", rel, dir, d.Type())
-		}
-		read := func() ([]byte, error) {
-			if beforeRead != nil {
-				beforeRead(rel)
-			}
-			return fs.ReadFile(tree, rel)
-		}
-		return visit(rel, d, read)
-	})
+	info, err := root.Stat(".")
+	if err != nil {
+		return err
+	}
+	if err := visit(".", fs.FileInfoToDirEntry(info), nil); err != nil {
+		return err
+	}
+	return walkTree(root, "", visit)
 }

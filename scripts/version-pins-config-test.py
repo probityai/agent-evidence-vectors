@@ -96,5 +96,24 @@ class HistoricalExclusions(unittest.TestCase):
         self.assertNotIn("source-lock.json", done.stdout + done.stderr)
 
 
+class RegistryStepToken(unittest.TestCase):
+    """The registry check in ci.yml reads GitHub with the workflow token, never anonymously."""
+
+    def test_the_registry_step_carries_the_workflow_token(self):
+        text = (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        start = text.index("\n  version_pins__registry:\n")
+        following = text.find("\n  ", start + 1)
+        while following != -1 and text[following + 3] == " ":
+            following = text.find("\n  ", following + 1)
+        job = text[start:following] if following != -1 else text[start:]
+        steps = job.split("\n      - ")
+        registry = [s for s in steps if "actions/version-pins@" in s and "command: registry" in s]
+        self.assertEqual(len(registry), 1, job)
+        token = (
+            r"\n        env:\n(?:          .*\n)*?          GH_TOKEN: \$\{\{ github\.token \}\}\n"
+        )
+        self.assertRegex(registry[0], token)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

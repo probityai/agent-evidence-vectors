@@ -247,5 +247,16 @@
       },
       "cites": "the same side with its invocation written out."
     }
-  ]
+  ],
+  "comparisonSurface": {
+    "verdictFields": [
+      "recheckable",
+      "figureMeansWhatItSays",
+      "independence"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case"
+    ]
+  }
 }

@@ -123,8 +123,15 @@ def _derivations(record: Record) -> list[Record]:
     return found
 
 
+def _refused(derivation: Record) -> bool:
+    """A derivation is refused only when its ``refused`` member is the JSON value true; any
+    other value or spelling is a derivation that took effect and every check reads it as
+    one."""
+    return derivation.get("refused") is True
+
+
 def _derived(record: Record) -> list[Record]:
-    return [d for d in _derivations(record) if not d.get("refused")]
+    return [d for d in _derivations(record) if not _refused(d)]
 
 
 def _identifier(record: Record) -> str:
@@ -133,7 +140,7 @@ def _identifier(record: Record) -> str:
 
 def retained(record: Record) -> dict[str, Any]:
     """The addresses produced and how the subject was identified, as a verifier keeps them."""
-    shards = [str(d["routeShard"]) if not d.get("refused") else "refused"
+    shards = [str(d["routeShard"]) if not _refused(d) else "refused"
               for d in _derivations(record)]
     return {"identifier": _identifier(record), "shards": "|".join(shards)}
 
@@ -153,7 +160,7 @@ def _first_failure(record: Record, skip: frozenset[str]) -> str | None:
         "noncanonical_authority_derived": lambda: any(
             not canonical(authority_of(d["presented"])) for d in _derived(record)),
         "canonical_authority_refused": lambda: any(
-            d.get("refused") and canonical(authority_of(d["presented"]))
+            _refused(d) and canonical(authority_of(d["presented"]))
             for d in _derivations(record)),
         "derivation_input_not_authority": lambda: any(
             d["input"] != authority_of(d["presented"]) for d in _derived(record)),

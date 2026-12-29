@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -145,6 +146,11 @@ def test_every_published_corpus_has_an_intake_record() -> None:
     assert sorted(f"{d}.intake.json" for d in listed) == sorted(r.name for r in RECORDS)
 
 
+@pytest.mark.skipif(
+    os.environ.get("DERIVED_STALE_OK") == "1",
+    reason="intake records are derived; a merge group and a push to main may carry them "
+    "stale (DERIVED_STALE_OK in ci.yml), and derived-refresh.yml rebuilds them",
+)
 @pytest.mark.parametrize("record", RECORDS, ids=lambda p: p.name)
 def test_every_intake_record_is_admitted_under_the_repository_root(record: Path) -> None:
     proc = cli(str(record.relative_to(REPO)), "--root", ".")
@@ -161,8 +167,13 @@ def test_a_record_whose_native_output_moved_is_refused(tmp_path: Path) -> None:
 
 
 def test_the_scitt_checker_attributes_a_finding_to_its_member(tmp_path: Path) -> None:
-    copy = tmp_path / "vectors-scitt-cose"
-    shutil.copytree(REPO / "corpora" / "vectors-scitt-cose", copy)
+    # The checker finds the package three directories above itself, so the copy keeps
+    # the repository layout: corpora/vectors-scitt-cose beside a copy of packaging.
+    copy = tmp_path / "corpora" / "vectors-scitt-cose"
+    shutil.copytree(REPO / "corpora" / "vectors-scitt-cose", copy,
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(REPO / "packaging", tmp_path / "packaging",
+                    ignore=shutil.ignore_patterns("__pycache__"))
     data = json.loads((copy / "MANIFEST.json").read_text())
     entry = data["vectors"][0]
     target = copy / entry["file"]

@@ -978,9 +978,14 @@ def _audit_report() -> dict[str, Any]:
     with each member a draft revision adds. Reading the recording alone would
     leave every later member unscored and fail the cases on the count; each
     gained member is therefore added as the row a conforming replay writes,
-    and the totals follow, so the report always names every listed member.
+    and the totals follow, so the report always names every listed member. A
+    member regenerated since keeps its draftId and moves its id, which is a digest
+    of its bytes, so its recorded row takes the id the corpus lists now.
     """
     report = json.loads(AUDIT_REPORT.read_text(encoding="utf-8"))
+    listed_id = {member["draftId"]: member["id"] for member in LISTED}
+    for row in report["rows"]:
+        row["id"] = listed_id.get(row["draftId"], row["id"])
     scored = {row["id"] for row in report["rows"]}
     for member in LISTED:
         if member["id"] in scored:
@@ -1024,7 +1029,8 @@ def case_a_rows_report_is_counted_by_its_rows(work: Path) -> None:
     got = summarize(work, report, "0", CORPUS_DIR=str(AUDIT))
     assert got["result"] == "pass" and got["missing-cases"] == "0", got
     assert got["vectors-found"] == str(MEMBERS) and got["executed"] == str(MEMBERS), got
-    row = f"| {MEMBERS} | {MEMBERS} | 0 | {MEMBERS} |"
+    # The audit report counts no unchecked vectors, so that column is shown as absent.
+    row = f"| {MEMBERS} | {MEMBERS} | 0 | n/a | {MEMBERS} |"
     assert row in (work / "summary.md").read_text(), "the pass column"
     # The bypass: a replay that scored one member fewer, with its totals
     # edited to agree, still names the member it dropped and fails.

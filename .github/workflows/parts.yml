@@ -141,14 +141,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: every needed job passed or was not needed
+        shell: python3 -I {0}
         env:
-          RESULTS: ${{ toJSON(needs) }}
+          NEEDS: ${{ toJSON(needs) }}
         run: |
-          python3 - <<'PYCODE'
-          import json, os
-          needs = json.loads(os.environ["RESULTS"])
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS"])
           for name, job in sorted(needs.items()):
               print(f"{name}: {job['result']}")
           bad = {n: j["result"] for n, j in needs.items() if j["result"] not in ("success", "skipped")}
-          raise SystemExit(f"failed: {bad}" if bad else 0)
-          PYCODE
+          if bad:
+              sys.exit(f"failed: {bad}")
+          print("every needed job passed or was not needed")

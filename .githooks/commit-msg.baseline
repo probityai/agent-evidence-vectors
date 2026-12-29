@@ -5,7 +5,13 @@
 # characters over the subject limit. Linting them reports history that predates
 # the rule as though it were a finding, which is not one.
 #
-# This is not an allowlist and it does not grow. It names the point of
-# adoption. Every commit after it is checked, and the run prints the baseline it
+# This is not an allowlist. It named the point of adoption, and has moved
+# once since (below), only past history that cannot be rewritten. Every commit after it is checked, and the run prints the baseline it
 # used so the scope is visible rather than assumed.
-15a9a30dfd2345f9dd3afe9bb4a81f4f9011bd72
+#
+# Moved on 2026-12-19 to ba50eb6a, the tip of main after #1017 and #1018 landed by squash merge with assistant
+# attribution trailers in their messages. Main cannot be rewritten, so those two messages stay as they are; every
+# commit after this point is checked by the same rules. A push to main lints only the pushed range, so main heals
+# on its next clean push either way; this move keeps a range that reaches back past ba50eb6a (pre-push over a stale
+# origin/main, a manual --check-range) from reporting those two messages again.
+ba50eb6a59290fbc548d5283c10c2941f64b55cc

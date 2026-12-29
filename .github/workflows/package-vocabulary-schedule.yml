@@ -28,6 +28,7 @@ jobs:
           fetch-depth: 0
 
       - name: no commit reachable from origin/main carries a private path, dossier name or product name
+        working-directory: .
         run: |
           set -uo pipefail
           python3 scripts/history-identity-audit.py --ref origin/main

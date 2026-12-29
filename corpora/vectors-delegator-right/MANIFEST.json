@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/contract/delegator-right/v1",
   "corpusDigest": "255ee8c8f4a42f860b1c3690fcff9ac222fb6dc0395923e91fabeaeb579ad1ed",
   "counts": {

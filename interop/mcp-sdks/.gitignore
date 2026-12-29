@@ -13,3 +13,4 @@ Gemfile.lock
 results/*.json
 go/harness
 *.log
+.cache/

@@ -66,12 +66,30 @@ fields below are ours, each carrying a rule the group stated without a field:
 - ``carry`` (criterion 6): ``carried``, ``referenced`` or ``absent``.
 - ``artifacts`` (criterion 6 with 2026Oct/0090 and 0091): every file of the
   package that is neither a member nor the manifest, pinned by its bytes, with
-  ``consumed`` either ``consumed`` or ``unconsumed`` and the evidence that
-  decides it: the swap-and-re-pin test of 0091 (replace the file's bytes, move
-  every pin that covers it, rerun the checker) as the native result before and
-  after, and for an unconsumed file the grounds that refuse its swap while its
-  pin stays (``refused-by``). An artifact is consumed exactly when the two
-  native results differ, so opening a file is not consuming it.
+  ``consumed`` either ``consumed`` or ``no-observed-effect`` and the evidence
+  that decides it: the swap-and-re-pin test of 0091 (replace the file's bytes,
+  move every pin that covers it, rerun the checker) as the native result
+  before and after, and for a no-observed-effect file the grounds that refuse
+  its swap while its pin stays (``refused-by``). An artifact is consumed
+  exactly when the two native results differ, so opening a file is not
+  consuming it. An unchanged result is a no-observed-effect result for the
+  specified mutation, check and context and does not alone establish
+  non-consumption (0127), so no state asserts non-consumption: a record that
+  declares ``unconsumed`` states no consumed state this reader knows. A
+  changed result is traced to the check that read the artifact (0126): a
+  ``consumed`` artifact carries ``traced-to`` in its evidence, a non-empty
+  list of identifiers of checks of the record, or ``corpus-findings``, a
+  non-empty list of what the checker printed about the corpus as a whole in
+  the swapped run and not in the baseline, or both. The second is for a check
+  that answers for no member, such as a vendored text that no longer carries
+  the sentence a requirement quotes: it moves no member's line, and naming a
+  member for it would be false. 0126 speaks only of the check, so
+  ``corpus-findings`` is this reader's extension, and no member of the corpus
+  asks another reader to admit it. The reader holds that a trace is given in one
+  of those forms and names checks the record has, not that those checks read
+  the file; the rerun that shows it is the submitter's. A
+  ``no-observed-effect`` artifact has no changed result to trace, and neither
+  field, if present, is read.
 - ``anchor.kind`` = ``digest-list-line`` (criterion 7): a line of a digest
   list naming the corpus digest and the manifest, the form
   ``release/CORPUS-DIGESTS.txt`` takes. ``anchor.manifest`` is the name the
@@ -129,7 +147,7 @@ FORMAT = "public-agent-conformance/intake-record/v2"
 
 #: Ground identifiers, minted by the corpus. The sentence each binds to is in
 #: corpora/vectors-w3c-intake/MANIFEST.json and the corpus's INDEX.md.
-G = {n: f"W3C-I-{n:03d}" for n in range(1, 49)}
+G = {n: f"W3C-I-{n:03d}" for n in range(1, 50)}
 
 #: The grounds that read bytes on disk and run only under a root.
 ROOT_GROUNDS = (G[2], G[3], G[8], G[19], G[23], G[24], G[25], G[26], G[28], G[33])
@@ -143,7 +161,7 @@ EXIT_RULES = ("zero-iff-every-check-passes", "undeclared")
 INPUT_LITERALS = ("aggregate", "exit-code")
 NATIVE_FORMATS = ("corpus-result-json-v1",)
 CARRY = ("carried", "referenced", "absent")
-CONSUMED = ("consumed", "unconsumed")
+CONSUMED = ("consumed", "no-observed-effect")
 CONSUMPTION_TESTS = ("swap-and-re-pin",)
 ANCHOR_KINDS = ("digest-list-line", "signed-digest-list")
 SIGNATURE_SCHEMES = ("ed25519",)
@@ -191,7 +209,8 @@ def _str(value: Any) -> bool:
 
 
 def _int(value: Any) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool)
+    """An integer in the signed 64-bit range, the integers both readers hold exactly."""
+    return type(value) is int and -(1 << 63) <= value < 1 << 63
 
 
 def _strs(value: Any) -> bool:
@@ -831,7 +850,7 @@ def _native_on_disk(record: dict[str, Any], root: str, f: Findings) -> None:
     document: Any = None
     if body is not None:
         try:
-            document = strictjson.loads(body)
+            document = strictjson.loads_record(body)
         except ValueError:
             document = None
     members = _field(document, "members")
@@ -921,6 +940,29 @@ def _names_grounds(value: Any) -> bool:
     )
 
 
+def _names_checks(value: Any, record: dict[str, Any]) -> bool:
+    known = {c["check"] for c in _checks(record)}
+    return isinstance(value, list) and len(value) > 0 and all(
+        isinstance(v, str) and v in known for v in value
+    )
+
+
+def _names_findings(value: Any) -> bool:
+    return isinstance(value, list) and len(value) > 0 and all(
+        isinstance(v, str) and v.strip(" \t\r\n") != "" for v in value
+    )
+
+
+def _traced(evidence: dict[str, Any], record: dict[str, Any]) -> bool:
+    """A trace in one form or both, each well formed: a malformed one is not saved by the other."""
+    given = []
+    if "traced-to" in evidence:
+        given.append(_names_checks(evidence["traced-to"], record))
+    if "corpus-findings" in evidence:
+        given.append(_names_findings(evidence["corpus-findings"]))
+    return bool(given) and all(given)
+
+
 def _artifacts(record: dict[str, Any], f: Findings) -> None:
     """Criterion 6 with 0090 and 0091: whether a check consumed each file of the package."""
     artifacts: Any = record.get("artifacts")
@@ -945,15 +987,18 @@ def _artifacts(record: dict[str, Any], f: Findings) -> None:
         evidence = item["evidence"]
         before, after = evidence["baseline"], evidence["swapped"]
         changed = (before["sha256"], before["exit-code"]) != (after["sha256"], after["exit-code"])
-        state = "consumed" if changed else "unconsumed"
+        state = "consumed" if changed else "no-observed-effect"
         if item["consumed"] != state:
             f.add(G[47], f"{path} is declared {item['consumed']} and its swap with every pin "
                          f"moved {'changes' if changed else 'leaves unchanged'} the complete "
                          "native result")
             continue
-        if state == "unconsumed" and not _names_grounds(evidence.get("refused-by")):
-            f.add(G[48], f"{path} enters no check's verdict and the record does not say which "
-                         "ground refused its swap")
+        if state == "no-observed-effect" and not _names_grounds(evidence.get("refused-by")):
+            f.add(G[48], f"{path} shows no observed effect on any check's result and the "
+                         "record does not say which ground refused its swap")
+        if state == "consumed" and not _traced(evidence, record):
+            f.add(G[49], f"{path} changes the native result and the record does not trace the "
+                         "change to a check of the record or to a finding about the corpus")
 
 
 def _anchor(record: dict[str, Any], f: Findings) -> None:
@@ -1040,7 +1085,7 @@ def _anchor_on_disk(record: dict[str, Any], root: str, f: Findings) -> None:
     declared: Any = None
     if pinned is not None:
         try:
-            declared = strictjson.loads(pinned).get("corpusDigest")
+            declared = strictjson.loads_record(pinned).get("corpusDigest")
         except (ValueError, AttributeError):
             declared = None
     if declared != want:
@@ -1496,7 +1541,7 @@ def _load_document(directory: str, entry: dict[str, Any], out: list[str]) -> Any
         out.append("the manifest names a vector file that does not exist")
         return None
     try:
-        document = strictjson.loads(body)
+        document = strictjson.loads_record(body)
     except ValueError:
         # The parser's own message is not repeated: it differs between readers,
         # and the line the two rails print must be the same bytes.
@@ -1696,7 +1741,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if judged.ok() else 1
     try:
         with open(args.record, "rb") as handle:
-            record = strictjson.loads(handle.read())
+            record = strictjson.loads_record(handle.read())
     except (OSError, ValueError) as exc:
         print(f"w3cintake: {args.record} cannot be read as JSON: {exc}", file=sys.stderr)
         return 2

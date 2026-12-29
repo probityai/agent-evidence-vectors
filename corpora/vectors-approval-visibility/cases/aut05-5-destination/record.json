@@ -1,0 +1,17 @@
+{
+  "action": {
+    "account": "acct_92741842",
+    "amount": 200000,
+    "currency": "USD",
+    "operation": "transfer"
+  },
+  "independent": {
+    "account": "acct_35191842"
+  },
+  "policy": {
+    "registeredOnly": true
+  },
+  "requester": {},
+  "response": null,
+  "withheld": []
+}

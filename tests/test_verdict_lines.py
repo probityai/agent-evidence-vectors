@@ -10,6 +10,7 @@ is then broken on purpose and the validator must notice.
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -58,7 +59,7 @@ def test_schema_id_matches_module() -> None:
 
 def test_rail_answers_every_member_as_the_manifest_expects(corpora, rail_lines) -> None:
     total = sum(len(c.members) for c in corpora)
-    assert len(rail_lines) == total == 288 + 47 + 54
+    assert len(rail_lines) == total == 288 + 49 + 54
     for line in rail_lines:
         jsonschema.validate(line, SCHEMA)
         assert verdictlines.validate_line(line) == []
@@ -183,3 +184,41 @@ def test_agree_finds_a_disagreement_and_an_unanswered_member(corpora, rail_lines
     out = verdictlines.agree([verdictlines.check(_text(rail_lines), corpora),
                               verdictlines.check(_text(na), corpora, allow_not_applicable=True)])
     assert not out["ok"] and len(out["underAnswered"]) == 1
+
+
+
+# verdict-line/v2 schema file against the stdlib validator. The cases that run a binding corpus
+# through the readers read the x402 manifest and live with that corpus.
+
+SCHEMA_V2 = json.loads(
+    (ROOT / "spec/schemas/verdict-line-v2.schema.json").read_text(encoding="utf-8")
+)
+
+
+def _schema_valid(line: dict) -> bool:
+    schema = SCHEMA_V2 if line.get("schema") == verdictlines.SCHEMA_ID_V2 else SCHEMA
+    try:
+        jsonschema.validate(line, schema)
+    except jsonschema.ValidationError:
+        return False
+    return True
+
+
+def test_v2_validator_and_jsonschema_agree_on_every_sample_and_mutant() -> None:
+    spec = importlib.util.spec_from_file_location(
+        "schema_counts", ROOT / "scripts" / "schema_counts.py"
+    )
+    assert spec is not None and spec.loader is not None
+    schema_counts = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(schema_counts)
+
+    checked = 0
+    for version in ("v1", "v2"):
+        for path in sorted((ROOT / f"spec/schemas/samples/verdict-line-{version}").glob("*.json")):
+            sample = json.loads(path.read_text(encoding="utf-8"))
+            for doc in [sample, *schema_counts.mutants(sample)]:
+                stdlib = not verdictlines.validate_line(doc)
+                assert stdlib == _schema_valid(doc), (path.name, doc)
+                checked += 1
+            assert _schema_valid(sample) == path.name.startswith("accept-"), path.name
+    assert checked > 100

@@ -26,7 +26,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -49,7 +49,7 @@
       "sha256": "dcdc2a642b08f155439158c5146f55c2c5ec5b64b875c264befdca0cbca2ed2b"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -72,7 +72,7 @@
       "sha256": "a28c3222da0c1f5eaa33cfb15b78111b6ce951f69faf90675b661ecad9db2cf9"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -95,7 +95,7 @@
       "sha256": "3776f56809662fdd2e24b6858e6b64f76be31ba3035409b2a46d9eb1557d1f11"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -118,7 +118,7 @@
       "sha256": "15a2556ea7d3ed4da2cde4f34877593abc3869e1850a7fe3587a52d5edef1a19"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -138,10 +138,10 @@
       },
       "path": "corpora/vectors-acs-core/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "76425552818f6f1bc429a94c328ebf2f8a0d3ee9a435c87c98b5915f0738d824"
+      "sha256": "ed8f3e7e0163e722291a3497a7c64905a68c60b2163c902314e620a11bc49533"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -164,7 +164,7 @@
       "sha256": "ec6bc2128e1357204b20864cfbf254b007391e60840a3501a057647eb85eae23"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -187,7 +187,7 @@
       "sha256": "059cb131d2e8527a8e914824748af0830ecbd06110705bbb9047cd5054893fdb"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -210,7 +210,7 @@
       "sha256": "60aad08080df3b3f608ee716c808d1d76a70cfa6e13986b00bce80f9bac04e53"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -233,7 +233,7 @@
       "sha256": "3d9ad86890efcba963a6f073d2a97421bd294e3209c4620dece6f0c8c84eda49"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -256,7 +256,7 @@
       "sha256": "6632ea2cc756c6f7b13500f75ce5b6ae3241efbdfb346a54d73797920d3a778a"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -279,7 +279,7 @@
       "sha256": "fb60e446bb0fb3f2aeebbf48e702dd04007dd14eb926ac191974bdfeddb980a4"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -302,7 +302,7 @@
       "sha256": "09e7bbbd579e7c9808ecfe00d1238d2fe03d2630123c39daf3f851537247d533"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -332,6 +332,9 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-059: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -354,6 +357,9 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-016: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -376,6 +382,9 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-014: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -398,6 +407,10 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-033: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-034: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -420,6 +433,10 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-068: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-069: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -442,6 +459,9 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-081: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -464,6 +484,13 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-074: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-075: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-076: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-077: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-080: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -486,6 +513,10 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-078: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-079: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -508,6 +539,9 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-067: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -530,6 +564,12 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-070: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-071: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-072: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-073: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -552,6 +592,12 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-035: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-036: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-037: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-038: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -574,6 +620,30 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-001: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-002: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-003: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-004: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-005: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-006: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-007: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-008: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-009: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-010: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-011: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-012: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-013: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-017: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-018: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-019: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-020: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-021: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-022: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-023: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-024: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-025: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -596,6 +666,15 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-026: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-027: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-028: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-029: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-030: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-031: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-032: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -618,6 +697,13 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-062: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-063: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-064: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-065: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-066: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -640,6 +726,30 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-039: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-040: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-041: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-042: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-043: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-044: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-045: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-046: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-047: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-048: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-049: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-050: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-051: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-052: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-053: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-054: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-055: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-056: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-057: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-058: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-060: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it.",
+          "ACS-R-061: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -662,6 +772,9 @@
           "sha256": "24b88295df74c3336a2d600d0ad4b66e568d5f8a3a11bdd6f12e08293a2acee0"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ACS-R-015: quotes a sentence the vendored copy no longer carries. A reworded requirement is a different requirement and this identifier is not reusable for it."
+        ],
         "pins-moved": [
           "corpora/vectors-acs-core/MANIFEST.json"
         ],
@@ -677,7 +790,7 @@
       "sha256": "f9d5fbcb8d85af74f117b27b560e5dd53b67d84b6b57dbdf633f372ccc4a2bae"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -700,7 +813,7 @@
       "sha256": "ef1f96630d1c2830f101cea026105fddfc00d5c51a8fe6742fadb422a08ab5a8"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -723,7 +836,7 @@
       "sha256": "85491c62389b99601531b1c4df8ec154e65f5d03e62bc7f651ed47b1708ba0ab"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -746,7 +859,7 @@
       "sha256": "7f6b4457b02794fc0e36582f96a35d2563e9cce2f4c91f6176056f599a04bac6"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -769,7 +882,7 @@
       "sha256": "c3ed56ef8bc39ab8bce3b12855ab85b925b8e63d1a315370074a8f1820793330"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -792,7 +905,7 @@
       "sha256": "3fef869c74f60777be93f73ffabab33d9ff7ac279b4b939b43472b6cae0f5b76"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -815,7 +928,7 @@
       "sha256": "001a3fcd50f908c9f84e7e19e7be91c8a3790f33b76718568b6356a50e1099ab"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -903,6 +1016,7 @@
         "corpusreaders/acscore.go",
         "corpusreaders/actormarker.go",
         "corpusreaders/admission.go",
+        "corpusreaders/ae128frame.go",
         "corpusreaders/aeecorpus.go",
         "corpusreaders/agentaction.go",
         "corpusreaders/agentaction_chain.go",
@@ -918,6 +1032,7 @@
         "corpusreaders/approvalbinding.go",
         "corpusreaders/artifactbinding.go",
         "corpusreaders/assertiongrade.go",
+        "corpusreaders/attestationenvelope.go",
         "corpusreaders/auditrecord.go",
         "corpusreaders/auditrecord_consumption.go",
         "corpusreaders/auditrecord_datasubject.go",
@@ -951,9 +1066,12 @@
         "corpusreaders/decisionrecord_binding.go",
         "corpusreaders/decisionrecord_json.go",
         "corpusreaders/decisionrecord_read.go",
+        "corpusreaders/definitiondigest.go",
         "corpusreaders/delegationchain.go",
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
+        "corpusreaders/destexchange.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -965,8 +1083,11 @@
         "corpusreaders/evidencestate.go",
         "corpusreaders/evmsig.go",
         "corpusreaders/executionbilling.go",
+        "corpusreaders/gatewayrevocationreplay.go",
         "corpusreaders/gradefloor.go",
+        "corpusreaders/holderbound.go",
         "corpusreaders/htxcases.go",
+        "corpusreaders/identityassurance.go",
         "corpusreaders/identitybinding.go",
         "corpusreaders/ietfagentrecord.go",
         "corpusreaders/keydirectory.go",
@@ -976,6 +1097,7 @@
         "corpusreaders/mcpowasp.go",
         "corpusreaders/mcprecord.go",
         "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/modelpreservation.go",
         "corpusreaders/monitorcoverage.go",
         "corpusreaders/oasfrecord.go",
         "corpusreaders/observedeffect.go",
@@ -984,6 +1106,7 @@
         "corpusreaders/ocsfrecord.go",
         "corpusreaders/ocsfstream.go",
         "corpusreaders/openweight.go",
+        "corpusreaders/paymentchainjoin.go",
         "corpusreaders/paymentmandate.go",
         "corpusreaders/physicalcompletion.go",
         "corpusreaders/principalaction.go",
@@ -993,6 +1116,7 @@
         "corpusreaders/pyjson.go",
         "corpusreaders/receiptchainend.go",
         "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
@@ -1016,10 +1140,12 @@
         "corpusreaders/sourcecoverage.go",
         "corpusreaders/statusreceipt.go",
         "corpusreaders/strictjson.go",
+        "corpusreaders/strictrecord.go",
         "corpusreaders/telemetryevidence.go",
         "corpusreaders/traceanchor.go",
         "corpusreaders/uncertaineffect.go",
         "corpusreaders/verdictlines.go",
+        "corpusreaders/verificationfee.go",
         "corpusreaders/w3cintake.go",
         "corpusreaders/w3cjcs.go",
         "corpusreaders/w3creport.go",
@@ -1027,13 +1153,17 @@
         "corpusreaders/x402identityusecases.go",
         "corpusreaders/x402join.go",
         "internal/identifiers/identifiers.go",
+        "internal/treecopy/open_other.go",
+        "internal/treecopy/open_unix.go",
+        "internal/treecopy/regular.go",
+        "internal/treecopy/treecopy.go",
         "observedeffect/ijson.go",
         "observedeffect/rules.go",
         "observedeffect/verify.go",
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "e55202c6eb3838457190c3ae9e5e188ab1bd05b029180e08c532203812b829e5"
+      "sha256": "5cfb43f03da597eb234f390dbc5010c485bd0d878b8465fd70d22f3db8d964b8"
     },
     "runtime": {
       "name": "go",
@@ -1062,6 +1192,7 @@
       "corpusreaders/acscore.go",
       "corpusreaders/actormarker.go",
       "corpusreaders/admission.go",
+      "corpusreaders/ae128frame.go",
       "corpusreaders/aeecorpus.go",
       "corpusreaders/agentaction.go",
       "corpusreaders/agentaction_chain.go",
@@ -1077,6 +1208,7 @@
       "corpusreaders/approvalbinding.go",
       "corpusreaders/artifactbinding.go",
       "corpusreaders/assertiongrade.go",
+      "corpusreaders/attestationenvelope.go",
       "corpusreaders/auditrecord.go",
       "corpusreaders/auditrecord_consumption.go",
       "corpusreaders/auditrecord_datasubject.go",
@@ -1110,9 +1242,12 @@
       "corpusreaders/decisionrecord_binding.go",
       "corpusreaders/decisionrecord_json.go",
       "corpusreaders/decisionrecord_read.go",
+      "corpusreaders/definitiondigest.go",
       "corpusreaders/delegationchain.go",
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
+      "corpusreaders/destexchange.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -1124,8 +1259,11 @@
       "corpusreaders/evidencestate.go",
       "corpusreaders/evmsig.go",
       "corpusreaders/executionbilling.go",
+      "corpusreaders/gatewayrevocationreplay.go",
       "corpusreaders/gradefloor.go",
+      "corpusreaders/holderbound.go",
       "corpusreaders/htxcases.go",
+      "corpusreaders/identityassurance.go",
       "corpusreaders/identitybinding.go",
       "corpusreaders/ietfagentrecord.go",
       "corpusreaders/keydirectory.go",
@@ -1135,6 +1273,7 @@
       "corpusreaders/mcpowasp.go",
       "corpusreaders/mcprecord.go",
       "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/modelpreservation.go",
       "corpusreaders/monitorcoverage.go",
       "corpusreaders/oasfrecord.go",
       "corpusreaders/observedeffect.go",
@@ -1143,6 +1282,7 @@
       "corpusreaders/ocsfrecord.go",
       "corpusreaders/ocsfstream.go",
       "corpusreaders/openweight.go",
+      "corpusreaders/paymentchainjoin.go",
       "corpusreaders/paymentmandate.go",
       "corpusreaders/physicalcompletion.go",
       "corpusreaders/principalaction.go",
@@ -1152,6 +1292,7 @@
       "corpusreaders/pyjson.go",
       "corpusreaders/receiptchainend.go",
       "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
@@ -1175,10 +1316,12 @@
       "corpusreaders/sourcecoverage.go",
       "corpusreaders/statusreceipt.go",
       "corpusreaders/strictjson.go",
+      "corpusreaders/strictrecord.go",
       "corpusreaders/telemetryevidence.go",
       "corpusreaders/traceanchor.go",
       "corpusreaders/uncertaineffect.go",
       "corpusreaders/verdictlines.go",
+      "corpusreaders/verificationfee.go",
       "corpusreaders/w3cintake.go",
       "corpusreaders/w3cjcs.go",
       "corpusreaders/w3creport.go",
@@ -1186,6 +1329,10 @@
       "corpusreaders/x402identityusecases.go",
       "corpusreaders/x402join.go",
       "internal/identifiers/identifiers.go",
+      "internal/treecopy/open_other.go",
+      "internal/treecopy/open_unix.go",
+      "internal/treecopy/regular.go",
+      "internal/treecopy/treecopy.go",
       "observedeffect/ijson.go",
       "observedeffect/rules.go",
       "observedeffect/verify.go",
@@ -2620,7 +2767,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "ec72e0d19905ef376468e97ad0b734b6a098115d7825cac6b67c7c9d47f12f4e"
+    "sha256": "2d0a542dc41514734439f66e79c08f96b6644d530973cf5c3157c31354d2b07b"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -2810,7 +2957,7 @@
       "vff6b4d46f470f2ad"
     ],
     "path": "corpora/vectors-acs-core/MANIFEST.json",
-    "sha256": "ec40c8340e9f95c37bfba59b4a0c30084bbfceeb830382202520a6c19d9dc1b8"
+    "sha256": "6e0821e3424c46742c6d0d438a6b972c97950899123fabd2b99ac17d59bf5d55"
   },
   "members": [
     {

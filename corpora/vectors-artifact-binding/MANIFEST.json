@@ -1,4 +1,13 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "verdict"
+    ]
+  },
   "contract": "artifact-binding/v1",
   "contractSpec": "spec/artifact-binding/v1.md",
   "corpusDigest": "e26e5a50267f4f09052f3349388f703d0a332a41cf325a4d248e21414070cbef",

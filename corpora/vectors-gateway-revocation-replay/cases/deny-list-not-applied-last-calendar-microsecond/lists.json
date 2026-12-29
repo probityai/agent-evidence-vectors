@@ -1,0 +1,26 @@
+[
+  {
+    "body": {
+      "entries": [],
+      "issuedAt": "2026-12-01T09:00:00Z",
+      "issuerKey": "dBkXpe4e6fN6o3748rmbb4Cb0RvIzh+7Tv6IEsxzLpg=",
+      "listId": "example-revocations",
+      "previous": null,
+      "seq": 1,
+      "type": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/revocation-list"
+    },
+    "sig": "UbwrgK8IfxeY5vTvjlgp0K3XLFxFQGI7NPyGAbcJDlT/gZtx/dfdzdZ/fzx8XWzUhkxKEpmzivBtLuhh96uaCg=="
+  },
+  {
+    "body": {
+      "entries": [],
+      "issuedAt": "9999-12-31T23:59:58Z",
+      "issuerKey": "dBkXpe4e6fN6o3748rmbb4Cb0RvIzh+7Tv6IEsxzLpg=",
+      "listId": "example-revocations",
+      "previous": "sha256:08438c76926615701857cacaad6cdb7836c3d126790d040274a812d06272412f",
+      "seq": 2,
+      "type": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/revocation-list"
+    },
+    "sig": "sdD3WGEzp5lqeBoeSkouvBKI4Sbh4uyowXcTwFfywAb8vz2t0pVaQBtNzmUkGz1mUCHQbpwhqZvnVhlSwfpwDQ=="
+  }
+]

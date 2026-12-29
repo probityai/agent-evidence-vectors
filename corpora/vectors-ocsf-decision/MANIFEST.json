@@ -452,5 +452,14 @@
       "shows": "the chain's first two records not supplied"
     }
   ],
-  "corpusDigest": "f0ceef28cc6129acdc0028e3a02139d1604f89d0a2a1b13f1d198ae654b0bfcb"
+  "corpusDigest": "f0ceef28cc6129acdc0028e3a02139d1604f89d0a2a1b13f1d198ae654b0bfcb",
+  "comparisonSurface": {
+    "verdictFields": [
+      "verdict"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case"
+    ]
+  }
 }

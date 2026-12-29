@@ -209,7 +209,7 @@ def venv(work: Path, name: str, python: str, packages: list[str], log: Path) -> 
 
 #: HTTP statuses that say "not now" rather than "no": the archive and GitHub answer a burst
 #: of fetches from a shared CI runner address with 429, and a proxy in front of them with 503.
-RETRYABLE_STATUS = frozenset({429, 503})
+RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
 #: Attempts per URL, and the cap on one wait. Five attempts at 2, 4, 8 and 16 seconds wait
 #: 30 seconds in all when the server names no Retry-After; a named wait is honoured up to the cap.
 FETCH_ATTEMPTS = 5

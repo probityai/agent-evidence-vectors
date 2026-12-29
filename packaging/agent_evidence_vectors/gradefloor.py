@@ -57,7 +57,7 @@ EXIT_FOR = {ACCEPTED: 0, REJECTED: 1}
 GRADES = ("E0", "E1", "E2", "E3", "E4")
 CONFORMANT = "operationally-conformant"
 OBSERVER_SOURCES = ("framework", "gateway")
-HEX64 = re.compile(r"^[0-9a-f]{64}$")
+HEX64 = re.compile(r"^[0-9a-f]{64}\Z")
 
 # Every rule the reader applies. The first two are not refusal codes: they are
 # the property under test, that declared values never raise the grade, and the

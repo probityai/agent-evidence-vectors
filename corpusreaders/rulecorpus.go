@@ -23,6 +23,56 @@ type ruleCorpus struct {
 	accept        string
 	rules         []rlRule
 	indeterminate map[string]bool
+	// malformed, when it names a rule code, decides a case file a strict parser
+	// refuses (a repeated member, a constant JSON does not admit) as that rule's
+	// refusal, as the corpus's Python reader does, rather than as an unreadable member.
+	malformed string
+	// maxDepth, when above zero, refuses a case file holding more arrays and
+	// objects open at once, counted before it is decoded (textDepth), so the
+	// answer never rests on how deep encoding/json or the Python interpreter reads.
+	maxDepth int
+}
+
+// read decodes one case file the way the corpus's Python reader reads it:
+// nesting past maxDepth is refused before the decode, then decodeJSONNumbers
+// refuses a repeated member and keeps numbers as json.Number.
+func (c ruleCorpus) read(body []byte) (any, error) {
+	if c.maxDepth > 0 && textDepth(body) > c.maxDepth {
+		return nil, fmt.Errorf("more than %d arrays and objects open at once", c.maxDepth)
+	}
+	return decodeJSONNumbers(body)
+}
+
+// textDepth is the most arrays and objects open at once in a JSON text, read
+// lexically without decoding it: a bracket inside a string does not count, and a
+// backslash in a string takes the next byte with it. An unterminated string or an
+// unbalanced bracket is left for the decoder to refuse. It counts what the
+// Python readers' _deepest counts, byte for byte, since every byte it reads
+// outside a string is ASCII.
+func textDepth(b []byte) int {
+	depth, deepest := 0, 0
+	inString, escaped := false, false
+	for _, c := range b {
+		switch {
+		case inString && escaped:
+			escaped = false
+		case inString && c == '\\':
+			escaped = true
+		case inString && c == '"':
+			inString = false
+		case inString:
+		case c == '"':
+			inString = true
+		case c == '[' || c == '{':
+			depth++
+			if depth > deepest {
+				deepest = depth
+			}
+		case c == ']' || c == '}':
+			depth--
+		}
+	}
+	return deepest
 }
 
 func (c ruleCorpus) Suite() string { return c.suite }
@@ -89,11 +139,17 @@ func (c ruleCorpus) judgeMember(caseDir string, v rlVector) []string {
 	if err != nil {
 		return append(findings, "case.json cannot be read: "+err.Error())
 	}
-	record, err := decodeJSONNumbers(body)
-	if err != nil {
+	var got rlExpected
+	record, err := c.read(body)
+	switch {
+	case err == nil:
+		got = c.decide(record)
+	case c.malformed != "":
+		got = rlExpected{Decision: "rejected", Reason: c.malformed}
+	default:
 		return append(findings, "case.json does not parse: "+err.Error())
 	}
-	if got := c.decide(record); got != v.Expected {
+	if got != v.Expected {
 		findings = append(findings, fmt.Sprintf("derived %s/%s, the manifest declares %s/%s",
 			got.Decision, got.Reason, v.Expected.Decision, v.Expected.Reason))
 	}

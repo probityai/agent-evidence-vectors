@@ -32,7 +32,14 @@
     "measured": [
       "codes"
     ],
-    "note": "A rail conforms when its verdict matches this manifest. The codes are this corpus's reference verifier's own vocabulary: the registry the contract draws its closed value sets from defines axes and not refusal codes, so a rail naming a different code for the same member has produced a reason-parity datum rather than a failure."
+    "note": "A rail conforms when its verdict matches this manifest. The codes are this corpus's reference verifier's own vocabulary: the registry the contract draws its closed value sets from defines axes and not refusal codes, so a rail naming a different code for the same member has produced a reason-parity datum rather than a failure.",
+    "verdictFields": [
+      "verdict"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case"
+    ]
   },
   "note": "Every reject member declares the accept member it is one mutation from, so a verifier that refuses everything scores zero rather than full marks. Every reject member is refused by exactly one rule, which is what lets its code name the rule that caught it.",
   "conditions": {

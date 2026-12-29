@@ -14,8 +14,8 @@ Five statements are checked:
    scripts/workflow-steps-gate.py or to set AEV_PRE_PUSH_VENUE to local or pool.
 2. The pre-push hook defaults to the leak tier.
 3. The Go race test in ci.yml carries an explicit -timeout, so Go's 10 minute
-   default is never the limit on a slow machine (the corpora package took 281 s
-   on a GitHub runner and exceeded 600 s on a shared box).
+   default is never the limit on a slow machine (the corpora package took 281 seconds
+   on a GitHub runner and exceeded 600 seconds on a shared box).
 4. Every `gh pr merge` in RELEASING.md makes a merge commit outside main's merge
    queue (--merge --admin) and names its subject. The queue squashes, and a
    squashed release pull request leaves the tagged commit off main: on

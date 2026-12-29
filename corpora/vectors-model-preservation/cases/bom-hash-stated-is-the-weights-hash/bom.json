@@ -1,0 +1,9 @@
+{
+  "model": {
+    "hashAlgorithm": "sha-256",
+    "hashValue": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+    "identifier": "example-org/small-model",
+    "producer": "example-org",
+    "version": "48a8db4f47eb477843c027e04a255372b4db5ac3"
+  }
+}

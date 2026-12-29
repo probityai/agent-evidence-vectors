@@ -107,9 +107,45 @@
     "text": "draft-gilda-audit-agent-audit-record-05-proposed"
    },
    "expect": {
+    "verdict": "refuse",
+    "code": "evaluation-result-after-decision"
+   },
+   "rationale": "evaluatedAt exactly the skew tolerance after reportedAt: both are the decision point's times, so none applies"
+  },
+  {
+   "id": "fr29-evaluated-at-equal-to-reported-at",
+   "text": "{\"_type\":\"https://in-toto.io/Statement/v1\",\"subject\":[{\"name\":\"record\",\"digest\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"predicateType\":\"https://example.org/agent-audit-record/v1\",\"predicate\":{\"decision\":{\"action\":\"write\",\"reported\":\"permit\",\"reportedAt\":\"2026-09-19T11:04:02Z\",\"evaluatedAt\":\"2026-09-19T11:04:02Z\"},\"evaluation\":{\"inputs\":[{\"input\":\"policy-source\",\"lastResult\":\"2026-09-19T10:00:00Z\",\"maxAge\":86400}],\"status\":\"evaluated\"}}}",
+   "options": {
+    "text": "draft-gilda-audit-agent-audit-record-05-proposed"
+   },
+   "expect": {
     "verdict": "admit"
    },
-   "rationale": "evaluatedAt exactly the skew tolerance after reportedAt"
+   "rationale": "a decision reported in the second it was taken"
+  },
+  {
+   "id": "fr30-evaluated-at-one-second-after-reported-at",
+   "text": "{\"_type\":\"https://in-toto.io/Statement/v1\",\"subject\":[{\"name\":\"record\",\"digest\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"predicateType\":\"https://example.org/agent-audit-record/v1\",\"predicate\":{\"decision\":{\"action\":\"write\",\"reported\":\"permit\",\"reportedAt\":\"2026-09-19T11:04:02Z\",\"evaluatedAt\":\"2026-09-19T11:04:03Z\"},\"evaluation\":{\"inputs\":[{\"input\":\"policy-source\",\"lastResult\":\"2026-09-19T10:00:00Z\",\"maxAge\":86400}],\"status\":\"evaluated\"}}}",
+   "options": {
+    "text": "draft-gilda-audit-agent-audit-record-05-proposed"
+   },
+   "expect": {
+    "verdict": "refuse",
+    "code": "evaluation-result-after-decision"
+   },
+   "rationale": "evaluatedAt one second after reportedAt"
+  },
+  {
+   "id": "evaluated-at-1ns-after-reported-at",
+   "text": "{\"_type\":\"https://in-toto.io/Statement/v1\",\"subject\":[{\"name\":\"record\",\"digest\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"predicateType\":\"https://example.org/agent-audit-record/v1\",\"predicate\":{\"decision\":{\"action\":\"write\",\"reported\":\"permit\",\"reportedAt\":\"2026-09-19T11:04:02Z\",\"evaluatedAt\":\"2026-09-19T11:04:02.000000001Z\"},\"evaluation\":{\"inputs\":[{\"input\":\"policy-source\",\"lastResult\":\"2026-09-19T10:00:00Z\",\"maxAge\":86400}],\"status\":\"evaluated\"}}}",
+   "options": {
+    "text": "draft-gilda-audit-agent-audit-record-05-proposed"
+   },
+   "expect": {
+    "verdict": "refuse",
+    "code": "evaluation-result-after-decision"
+   },
+   "rationale": "evaluatedAt one nanosecond after reportedAt: a reader that truncates to microseconds admits it"
   },
   {
    "id": "fr27-result-301-after-evaluated-at",

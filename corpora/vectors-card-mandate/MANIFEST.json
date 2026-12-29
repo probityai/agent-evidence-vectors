@@ -9,6 +9,16 @@
     "card_mandate_expired",
     "capture_exceeds_authorization"
   ],
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "corpusDigest": "7d1819ad5b8c5a6bd8966a9d010b6bd4668f5f2a5559d7fcb67f459d3326c1a8",
   "counts": {
     "accept": 5,

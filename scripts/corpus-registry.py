@@ -179,12 +179,16 @@ def pyproject_block(registry: dict) -> str:
             f"{toml_string(entry['src'])} = {toml_string(package_dest + '/' + entry['wheel'])}"
         )
     lines += ["", "[tool.hatch.build.targets.sdist]"]
-    sdist = toml_list(
-        build["sdist_extra"]
-        + [package_src]
-        + [entry["src"] for entry in registry["data"]]
-        + [row["path"] for row in sdist_rows]
-    )
+    # A wheel may force-include a single fixture inside a corpus directory.
+    # Hatch walks that directory for the sdist. Listing the file too creates
+    # two tar members at the same path, even when their contents are identical.
+    roots = [package_src] + [row["path"] for row in sdist_rows]
+    extra_data = [
+        entry["src"]
+        for entry in registry["data"]
+        if not any(Path(entry["src"]).is_relative_to(root) for root in roots)
+    ]
+    sdist = toml_list(build["sdist_extra"] + [package_src] + extra_data + roots[1:])
     lines.append("only-include = " + sdist[0])
     lines += sdist[1:]
     sdist_exclude = toml_list(build["exclude"])

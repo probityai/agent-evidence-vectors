@@ -3225,5 +3225,14 @@
       "shows": "a key later revoked as compromised signs a time before the revocation; only an independent timestamp can say when it signed, and none is read"
     }
   ],
-  "corpusDigest": "f00cd10dd87032162271bc91aa4393d546dbaec344a309ee91942c70352bf1b5"
+  "corpusDigest": "f00cd10dd87032162271bc91aa4393d546dbaec344a309ee91942c70352bf1b5",
+  "comparisonSurface": {
+    "verdictFields": [
+      "verdict"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case"
+    ]
+  }
 }

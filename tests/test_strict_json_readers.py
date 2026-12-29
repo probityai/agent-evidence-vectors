@@ -38,6 +38,7 @@ CASE_READERS = (
     "aggregateaccounting",
     "anchoredchain",
     "approvalbinding",
+    "attestationenvelope",
     "authoritydispatch",
     "badgevc",
     "changeadmission",
@@ -49,13 +50,19 @@ CASE_READERS = (
     "credreach",
     "decisionclient",
     "delegatorright",
+    "assurancelevels",
+    "destexchange",
+    "holderbound",
     "dispatchfence",
     "evidencecell",
     "evidencestate",
+    "gatewayreplay",
     "gradefloor",
     "identitybinding",
+    "modelpreservation",
     "monitorcoverage",
     "openweight",
+    "paymentchainjoin",
     "paymentmandate",
     "propagationstep",
     "receiptchainend",
@@ -66,6 +73,7 @@ CASE_READERS = (
     "statusreceipt",
     "traceanchor",
     "uncertaineffect",
+    "verificationfee",
     "agentrequestproof",
     "assertiongrade",
     "authorityepoch",
@@ -74,6 +82,7 @@ CASE_READERS = (
     "cardmandate",
     "cborreceiptchain",
     "delegationchain",
+    "descriptordigest",
     "emptyinterval",
     "executionbilling",
     "htxcases",
@@ -249,6 +258,10 @@ OWN_PROFILE = {
     # corpus mutation check skips the malformed-record refusal, to show that refusal is
     # load-bearing and the strict loader ahead of it is what refuses the spelling.
     ("packaging/agent_evidence_vectors/paymentmandate.py", "verify"),
+    # The verification-fee reader's mutant read: verify calls it only when the corpus mutation
+    # check skips record_malformed, to show that refusal is load-bearing. The strict read
+    # ahead of it (_strict) refuses every spelling this parse lets through.
+    ("packaging/agent_evidence_vectors/verificationfee.py", "_lenient"),
     # A forcing check: it reads each case with the plain json module on purpose, to show the
     # case is credited by a reader without the strict loader and refused by the strict one.
     ("corpora/vectors-agent-registration-classification/check_vectors.py", "lenient"),
@@ -291,3 +304,20 @@ def _lenient_calls(source: Path) -> list[str]:
 def test_no_reader_parses_with_the_lenient_json_module() -> None:
     found = [site for source in _module_sources() for site in _lenient_calls(source)]
     assert found == [], "\n".join(found)
+
+
+def test_an_integer_literal_that_overflows_a_double_is_refused() -> None:
+    """An integer literal no double holds is Infinity to JSON.parse, to a Go decode into any
+    and to every double reader: the Infinity literal under another spelling. A reader that
+    reads integers as doubles (the DNS-AID checkers) passes refuse_overflowing_int, whose
+    length check runs before int() does, so the refusal does not depend on the interpreter's
+    digit limit (PYTHONINTMAXSTRDIGITS). The default reader keeps rule D2's exact integers."""
+    for literal in ("1" + "0" * 400, "-1" + "0" * 400, "2" + "0" * 308, "1" + "0" * 4400):
+        for text in (literal, '{"a": ' + literal + "}", "[1, " + literal + "]"):
+            with pytest.raises(strictjson.NotStrictJson):
+                strictjson.loads(text, parse_int=strictjson.refuse_overflowing_int)
+    hook = strictjson.refuse_overflowing_int
+    assert strictjson.loads("1" + "0" * 308, parse_int=hook) == 10**308
+    assert strictjson.loads("-1" + "0" * 308, parse_int=hook) == -(10**308)
+    assert strictjson.loads("[9007199254740993]", parse_int=hook) == [9007199254740993]
+    assert strictjson.loads("1" + "0" * 400) == 10**400

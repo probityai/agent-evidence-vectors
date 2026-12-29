@@ -207,5 +207,15 @@
       },
       "cites": "a mutator scrubbing an upstream error's text. The caller gets the redacted error, and it remains an error rather than being turned into a success or dropped."
     }
-  ]
+  ],
+  "comparisonSurface": {
+    "verdictFields": [
+      "callerReceives",
+      "policyInvoked"
+    ],
+    "fieldScope": "expected",
+    "comparison": [
+      "single-case"
+    ]
+  }
 }

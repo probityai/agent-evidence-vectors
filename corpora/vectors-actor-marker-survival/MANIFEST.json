@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/actor-marker-survival",
   "corpusDigest": "3652a5f9d522dd944f2b225fac13c086704b2af1e7d6ce1e94d0795469d3d334",
   "counts": {

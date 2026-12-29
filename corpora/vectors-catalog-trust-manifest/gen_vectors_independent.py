@@ -316,6 +316,11 @@ def mint(table: dict[str, Any], target: Path) -> None:
                      "id": case["id"], "path": "cases/" + case["id"]})
     accepted = sum(row["expected"]["decision"] == "accept" for row in rows)
     (target / "MANIFEST.json").write_bytes(dump({
+        "comparisonSurface": {
+            "comparison": ["single-case"],
+            "fieldScope": "expected",
+            "verdictFields": ["decision", "reason"],
+        },
         "corpusDigest": digest(dump(rows)),
         "counts": {"accept": accepted, "reject": len(rows) - accepted},
         "suite": table["suite"], "vectors": rows}))

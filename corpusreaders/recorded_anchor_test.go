@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+
+	"github.com/probityai/agent-evidence-vectors/internal/treecopy"
 )
 
 // The recorded acknowledgement member carries real OpenTimestamps proofs. Held
@@ -47,16 +49,20 @@ func TestARealProofAgainstAnotherHeldHeaderIsRefused(t *testing.T) {
 			t.Fatal("the member does not bind the astrogilda budget acknowledgement at both blocks")
 		}
 		dir := filepath.Join(root, filepath.FromSlash(e.Dir))
-		got, err := recordedCheck(dir, e.SumsSHA256, []recordedBinding{*own})
-		if err != nil || len(got) != 0 {
-			t.Fatalf("intact binding: %v %v", got, err)
+		files, err := treecopy.ReadAll(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := recordedCheck(files, e.SumsSHA256, []recordedBinding{*own})
+		if len(got) != 0 {
+			t.Fatalf("intact binding: %v", got)
 		}
 		height := *own.Block.Height
 		wrong := *own
 		wrong.Block = &recordedBlock{Height: &height, Header: next.Block.Header, ID: next.Block.ID}
-		got, err = recordedCheck(dir, e.SumsSHA256, []recordedBinding{wrong})
-		if err != nil || !reflect.DeepEqual(got, []string{"anchor-mismatch"}) {
-			t.Fatalf("another block's header: %v %v", got, err)
+		got = recordedCheck(files, e.SumsSHA256, []recordedBinding{wrong})
+		if !reflect.DeepEqual(got, []string{"anchor-mismatch"}) {
+			t.Fatalf("another block's header: %v", got)
 		}
 		return
 	}

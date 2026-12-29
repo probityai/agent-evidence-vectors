@@ -411,6 +411,57 @@ def wrappers() -> None:
     refused(fixture(run_step("python3 'scripts/gate.py")), "cannot be read")
 
 
+RETRY_SCRIPT = """#!/bin/sh
+# Runs "$@" again when a registry throttled it.
+attempt=1
+while :; do
+    { "$@" </dev/null 2>&1; echo "$?" >rc; } | tee log >&2
+    [ "$(cat rc)" -eq 0 ] && exit 0
+    attempt=$((attempt + 1))
+    [ "$attempt" -le 4 ] || exit 1
+done
+"""
+
+
+def scripts_that_run_their_arguments() -> None:
+    """A step that hands its install to a script of the repository still installs it."""
+    retry = {"scripts/retry.sh": RETRY_SCRIPT}
+    gate = run_step(".venv/bin/python scripts/gate.py")
+    for spelling in (
+        'sh "$GITHUB_WORKSPACE/scripts/retry.sh"',
+        "bash scripts/retry.sh",
+        "./scripts/retry.sh",
+        "timeout 600 sh scripts/retry.sh",
+        "FETCH_RETRY_ATTEMPTS=2 sh scripts/retry.sh",
+    ):
+        passed(fixture(run_step(f"{spelling} uv sync --locked --extra dev") + gate, scripts=retry))
+        # The wrapped command is read, not waved through: what it leaves out is still missing,
+        # and a Python run it starts is judged like any other.
+        refused(
+            fixture(run_step(f"{spelling} uv sync --locked") + gate, scripts=retry),
+            "needs markdown",
+        )
+        refused(
+            fixture(run_step(f"{spelling} python3 scripts/gate.py"), scripts=retry),
+            "needs markdown",
+        )
+    # A script that does something else with its words installs nothing the gate can credit: the
+    # list only quoted in a comment, passed to another program, moved first, or a function's own.
+    for body in (
+        '#!/bin/sh\n# "$@"\nexit 0\n',
+        '#!/bin/sh\necho "$@"\n',
+        '#!/bin/sh\nshift\n"$@"\n',
+        '#!/bin/sh\nrun() {\n  "$@"\n}\nrun true\n',
+    ):
+        refused(
+            fixture(
+                run_step("sh scripts/retry.sh uv sync --locked --extra dev") + gate,
+                scripts={"scripts/retry.sh": body},
+            ),
+            "needs markdown",
+        )
+
+
 def inline_code() -> None:
     refused(fixture(run_step("python3 -c 'import markdown'")), "needs markdown")
     refused(fixture(run_step("python3 - <<'PY'\nimport markdown\nPY")), "needs markdown")
@@ -676,6 +727,7 @@ def main() -> int:
         uv_run_forms,
         directories,
         wrappers,
+        scripts_that_run_their_arguments,
         inline_code,
         modules_and_shebangs,
         pytest_runs,

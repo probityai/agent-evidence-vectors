@@ -32,7 +32,12 @@ DESCRIPTION = "Fail when the archive an Action user downloads grows past its bud
 # physical completion, agent request proof, CBOR receipt chain, OCSF decision, key
 # revocation list and the rest) plus their readers, to 17,103,444 bytes. The growth is case
 # bytes an adopter's run judges, so it is kept.
-BUDGET_BYTES = 19_000_000
+# Raised from 19 MB to 21 MB (2026-12-22): origin/main at 2f41ea52f archives to 18,964,466
+# bytes, and the DNS-AID reader fixes (#849), which grow the sig corpus from 33 to 69 members
+# and the RRset corpus from 11 to 18, take it to 19,043,156. The gateway revocation replay
+# corpus (#794) is next at about 19.2 MB. The growth is case bytes an adopter's run judges,
+# so it is kept.
+BUDGET_BYTES = 21_000_000
 
 
 def archive_size(ref: str) -> int:

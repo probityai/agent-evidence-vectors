@@ -1,0 +1,12 @@
+{
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/tool-descriptor-digest",
+  "observation": {
+    "digest": "not-a-digest",
+    "profile": "name-description-inputschema.omit-absent.jcs"
+  },
+  "pin": {
+    "digest": "not-a-digest",
+    "profile": "name-description-inputschema.omit-absent.jcs"
+  },
+  "recordId": "record-refused-descriptors-absent-digests-not-digests"
+}

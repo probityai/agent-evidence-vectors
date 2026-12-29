@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the restart-records corpus byte-identically.
 
-    python3 vectors-restart-records/gen_vectors.py
+    python3 corpora/vectors-restart-records/gen_vectors.py
 
 Every member is synthetic: an unsigned in-toto Statement of one predicate of
 the restoration-evidence/v1 profile, or a directory of them read as one bundle.
@@ -634,6 +634,12 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         "corpusDigest": _sha(_pretty(entries)),
         "vectors": entries,
     }
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_pretty(manifest))
     (root / "INDEX.md").write_text(_index(entries, counts), encoding="utf-8")
     return manifest

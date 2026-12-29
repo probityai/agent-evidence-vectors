@@ -40,7 +40,7 @@ manifest = "packages/vocabulary/pyproject.toml"
 tag = "agent-evidence-vocabulary-v{version}"
 
 [family]
-"pypi:probityai" = "0.1.1"
+"pypi:probityai" = "0.1.2"
 "crates:jcs-admit" = "0.1.5"
 "action:agent-evidence-vectors" = "0.41.0"
 "pypi:agent-evidence-vectors" = "0.41.0"

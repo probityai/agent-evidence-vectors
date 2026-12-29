@@ -1,0 +1,12 @@
+{
+  "bindings": [],
+  "commit": "3914e955d57155557af660f43de404f0007c8da8",
+  "contributor": "Toshikatsu Oga (HORIZON SHIELD, The HORIZONs Co., Ltd., GitHub ogasurfproject-jpg)",
+  "licence": "MIT, copyright notice in LICENSE beside bytes/",
+  "path": "workers/hs-ledger/nenrin/seki-heartbeat/recorded/2026-12-22-coverage",
+  "publishedDigests": {},
+  "publishedIn": "https://github.com/probityai/agent-evidence-vectors/issues/995#issuecomment-7979251798",
+  "repository": "https://github.com/ogasurfproject-jpg/horizon-shield",
+  "scope": "The check says the retained bytes match the digests their publisher listed. The set is one UTC day of the gateway's own coverage log for the SEKI heartbeat (lines.json, 23 lines, and its closed head) and two cases made from it in the shape agent-evidence-verify's event_absence/v1 reads: in compare-not-asked the gateway answered HTTP 400 before asking the door and the log has no door line, and in report-admitted the log has the door's admit. The set declares no bindings: its publisher put the day's head on the ledger as entry 569, and the Bitcoin anchor was pending when the set was published, so neither is checked here. The line hashes and the event_absence/v1 answers are not read by this check either. The agent, the gateway and the door are run by one company, so the log is that company's own account of itself, self_reported under event_absence/v2. The digests show the coverage statement was not changed afterwards; they do not show that it was true when it was written.",
+  "sumsSha256": "0a5002b17af794a1cfe511b8dcc51173e26f9c3bc2fc04fc28ad076448444309"
+}

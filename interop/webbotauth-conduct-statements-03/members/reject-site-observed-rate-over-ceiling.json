@@ -1,0 +1,56 @@
+{
+ "corroboration": {
+  "maxRatePerMin": 41,
+  "mode": "per-collector",
+  "pseudonym": "pn-7f3a",
+  "requests": 1000
+ },
+ "policy": {
+  "maxCeilingPerMin": 60,
+  "policyVersion": "certifier-policy-1",
+  "reactionSecondsMax": 30,
+  "tolerancePercent": 5
+ },
+ "statements": [
+  {
+   "ceilingPerMin": 40,
+   "epoch": "epoch-1",
+   "events": [
+    {
+     "classification": "site",
+     "paths": [
+      {
+       "affected": true,
+       "id": "p1",
+       "vendor": "vendor-a"
+      },
+      {
+       "affected": true,
+       "id": "p2",
+       "vendor": "vendor-b"
+      },
+      {
+       "affected": true,
+       "id": "p3",
+       "vendor": "vendor-c"
+      }
+     ],
+     "rateAfterPerMin": 20,
+     "rateBeforePerMin": 40,
+     "reactionSeconds": 12,
+     "signal": "overload"
+    }
+   ],
+   "id": "cs-1",
+   "interval": {
+    "end": "2026-12-01T01:00:00Z",
+    "start": "2026-12-01T00:00:00Z"
+   },
+   "maxRatePerMin": 40,
+   "meanRatePerMin": 16,
+   "pseudonym": "pn-7f3a",
+   "requests": 1000,
+   "siteRef": "k:0123456789abcdef"
+  }
+ ]
+}

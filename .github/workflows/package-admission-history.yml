@@ -27,7 +27,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The authorship-mark check of a change reads only the commits it lands, so this
+      # is where every blob and every commit of every ref is read in full.
+      - name: no blob or commit of any ref carries an authorship mark
+        run: python3 scripts/docs-style-gate.py --history --full
+
       - name: no commit reachable from origin/main carries a private path, dossier name or product name
+        working-directory: .
         run: |
           set -uo pipefail
           python3 scripts/history-identity-audit.py --ref origin/main

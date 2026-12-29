@@ -1,4 +1,13 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "multi-observation"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "checks"
+    ]
+  },
   "corpusDigest": "b3c47a5974eefa98dace6fe23957eb286d4ba5f57eed46c3c22cc8cc49c754e9",
   "counts": {
     "contradicted": 21,

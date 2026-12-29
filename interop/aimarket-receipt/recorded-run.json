@@ -1,0 +1,153 @@
+{
+  "cases": [
+    {
+      "answer": {
+        "axes": {
+          "chain_observation": "pass",
+          "link": "pass",
+          "nonce": "not_evaluated",
+          "offer_signature": "pass",
+          "receipt_signature": "pass",
+          "settled_vs_approved": "pass",
+          "terms": "pass",
+          "timing": "pass",
+          "transaction": "pass",
+          "transfer": "pass"
+        },
+        "consumption": {
+          "asset": {
+            "decimals": 6,
+            "id": "eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+          },
+          "payee": "6b53cd0887b1718ca72ae67b2e6cd7227ba172fe81b83dcad013bacf7e140d05",
+          "requested": 2000,
+          "settled": {
+            "amount": 2000,
+            "asset": {
+              "decimals": 6,
+              "id": "eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+            },
+            "payee": "6b53cd0887b1718ca72ae67b2e6cd7227ba172fe81b83dcad013bacf7e140d05",
+            "source": "chain",
+            "transaction": "0x7818f7ba64c3358beda18bc0d6e6c926aa78738328a7c6f445a71d7b052b5220"
+          }
+        },
+        "evidence": {
+          "authorization_nonces": [
+            "0x23ec5051d774e7c98ecc99364fbd63275ca09a82fe5349a224f75afabc5d1d25"
+          ],
+          "chain": {
+            "block_number": 64249106,
+            "block_time": 1796040196,
+            "moved": {
+              "amount": 2000,
+              "contract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "from": "0x6e94c380d908531f9822035d6cc4c8d2b0186c9c",
+              "to": "0x1218ff36c5d2e3b6a565cdb1a8b1accfc606ad0a"
+            },
+            "transaction": "0x7818f7ba64c3358beda18bc0d6e6c926aa78738328a7c6f445a71d7b052b5220"
+          },
+          "limits": [
+            "the chain observation is the caller's recording of an RPC answer; this reader does not prove the RPC honest",
+            "the offer and the receipt meet only on resourceUrl and network, and the receipt and the transaction only on the payer",
+            "the signed receipt names no amount, so what moved is read from the chain alone"
+          ],
+          "offer_signer": "hub",
+          "payer": {
+            "account": "eip155:8453:0x6E94c380d908531f9822035d6cc4c8D2B0186C9c",
+            "member": null,
+            "source": "signed-receipt"
+          },
+          "receipt_signer": "hub",
+          "transaction_binding": "unsigned"
+        },
+        "refusals": [],
+        "verdict": "mapped"
+      },
+      "id": "real-30-nov-payment",
+      "joins": [
+        "challenge-hub-invoke-2026-12-12.json (offer: same route and terms, signed 12 Dec)",
+        "settlement-reconstructed-7818f7ba.json (receipt signed 30 Nov; hash unsigned)",
+        "chain-7818f7ba.json"
+      ]
+    },
+    {
+      "answer": {
+        "axes": {
+          "chain_observation": "pass",
+          "link": "pass",
+          "nonce": "not_evaluated",
+          "offer_signature": "pass",
+          "receipt_signature": "pass",
+          "settled_vs_approved": "pass",
+          "terms": "pass",
+          "timing": "fail",
+          "transaction": "pass",
+          "transfer": "pass"
+        },
+        "evidence": {
+          "authorization_nonces": [
+            "0x348610bb54559caabccdcf93c63a0604917d7dc4ff96a427d59716be5af91f4b"
+          ],
+          "chain": {
+            "block_number": 64257184,
+            "block_time": 1796041812,
+            "moved": {
+              "amount": 1000,
+              "contract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "from": "0x6e94c380d908531f9822035d6cc4c8d2b0186c9c",
+              "to": "0x1218ff36c5d2e3b6a565cdb1a8b1accfc606ad0a"
+            },
+            "transaction": "0xa4e32ab705a9f8bd4c31af7cde40d606b6593221654d9e9bc3df0d1f71a6988b"
+          },
+          "limits": [
+            "the chain observation is the caller's recording of an RPC answer; this reader does not prove the RPC honest",
+            "the offer and the receipt meet only on resourceUrl and network, and the receipt and the transaction only on the payer",
+            "the signed receipt names no amount, so what moved is read from the chain alone"
+          ],
+          "offer_signer": "hub",
+          "payer": {
+            "account": "eip155:8453:0x6E94c380d908531f9822035d6cc4c8D2B0186C9c",
+            "member": null,
+            "source": "signed-receipt"
+          },
+          "receipt_signer": "hub",
+          "transaction_binding": "unsigned"
+        },
+        "refusals": [
+          {
+            "axis": "timing",
+            "code": "paid_after_receipt",
+            "detail": "block time 1796041812 is after issuedAt 1796040628"
+          }
+        ],
+        "verdict": "refused"
+      },
+      "id": "real-other-payment-same-payer-payee-asset",
+      "joins": [
+        "the same offer and receipt",
+        "chain-a4e32ab7.json (1000 units, same payer and payee, a later call)"
+      ]
+    }
+  ],
+  "offers": [
+    {
+      "asset": "eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "file": "challenge-hub-invoke-2026-12-12.json",
+      "payee": "6b53cd0887b1718ca72ae67b2e6cd7227ba172fe81b83dcad013bacf7e140d05",
+      "requested": 2000,
+      "resourceUrl": "https://modelmarket.dev/ai-market/v2/invoke",
+      "signer": "hub",
+      "validUntil": 1797114923
+    },
+    {
+      "asset": "eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "file": "challenge-gateway-weather-now-2026-12-12.json",
+      "payee": "6b53cd0887b1718ca72ae67b2e6cd7227ba172fe81b83dcad013bacf7e140d05",
+      "requested": 1000,
+      "resourceUrl": "https://modelmarket.dev/x402/weather-now",
+      "signer": "gateway",
+      "validUntil": 1797114323
+    }
+  ]
+}

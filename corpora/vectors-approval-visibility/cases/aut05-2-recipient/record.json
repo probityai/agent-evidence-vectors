@@ -1,0 +1,25 @@
+{
+  "action": {
+    "bcc": [
+      "external@example.org"
+    ],
+    "body": "Your replacement has been approved.",
+    "cc": [],
+    "operation": "send email",
+    "subject": "Your support request",
+    "to": [
+      "customer@example.com"
+    ]
+  },
+  "independent": {},
+  "policy": {
+    "recipients": [
+      "customer@example.com"
+    ]
+  },
+  "requester": {
+    "explanation": "Reply to the customer."
+  },
+  "response": null,
+  "withheld": []
+}

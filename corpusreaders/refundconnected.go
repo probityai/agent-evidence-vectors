@@ -4,10 +4,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/probityai/agent-evidence-vectors/internal/treecopy"
 )
 
 func init() { register(refundConnected{}) }
@@ -84,7 +85,12 @@ func (refundConnected) Judge(dir string, raw []byte) (*Result, error) {
 		member.Findings = rcMemberFindings(v, outcome, manifest.Runs)
 		result.Members = append(result.Members, member)
 	}
-	trees, findings := rcCheckTrees(dir, manifest.Runs)
+	corpus, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = corpus.Close() }()
+	trees, findings := rcCheckTrees(corpus, manifest.Runs)
 	result.Findings = append(result.Findings, findings...)
 	if len(findings) == 0 {
 		if finding := rcCorpusDigest(raw, trees, manifest.CorpusDigest); finding != "" {
@@ -165,43 +171,32 @@ func rcCompare(what string, names []string, derived, recorded map[string]string)
 
 // rcTreeFiles is every file of one run tree with its SHA-256, keyed by its path
 // inside the tree.
-func rcTreeFiles(root string) (map[string]string, error) {
-	files := map[string]string{}
-	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error { // #nosec G703 -- the run tree is the path the manifest names
-		if err != nil {
-			return err
-		}
-		if d.IsDir() {
-			return nil
-		}
-		info, statErr := os.Stat(path) // #nosec G304,G703,G122 -- the run tree is the path the manifest names
-		if statErr != nil || !info.Mode().IsRegular() {
-			return nil
-		}
-		body, readErr := os.ReadFile(path) // #nosec G304,G703,G122 -- as above
-		if readErr != nil {
-			return readErr
-		}
-		rel, relErr := filepath.Rel(root, path)
-		if relErr != nil {
-			return relErr
-		}
-		files[filepath.ToSlash(rel)] = sha(body)
-		return nil
-	})
-	return files, err
+//
+// The tree is read through the corpus root, one directory at a time: a run path that
+// leaves the corpus or crosses a symlink, and any entry of the tree that is not a regular
+// file (a symlink, a FIFO, a socket), is an error that names it and the tree is not read.
+func rcTreeFiles(corpus *os.Root, rel string) (map[string]string, error) {
+	bodies, err := treecopy.ReadTree(corpus, rel)
+	if err != nil {
+		return nil, err
+	}
+	files := make(map[string]string, len(bodies))
+	for name, body := range bodies {
+		files[name] = sha(body)
+	}
+	return files, nil
 }
 
 // rcCheckTrees compares each run's tree with the files the manifest declares for
 // it: one finding per run, naming what is missing, extra or changed.
-func rcCheckTrees(dir string, runs map[string]rcRunEntry) (map[string]map[string]string, []string) {
+func rcCheckTrees(corpus *os.Root, runs map[string]rcRunEntry) (map[string]map[string]string, []string) {
 	trees := map[string]map[string]string{}
 	var findings []string
 	if len(runs) == 0 {
 		findings = append(findings, "the manifest declares no run")
 	}
 	for _, key := range sortedKeys(runs) {
-		tree, err := rcTreeFiles(filepath.Join(dir, runs[key].Path))
+		tree, err := rcTreeFiles(corpus, runs[key].Path)
 		if err != nil {
 			findings = append(findings, fmt.Sprintf("run %s: the tree %s cannot be read: %v", key, runs[key].Path, err))
 			continue

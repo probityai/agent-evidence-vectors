@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/contract/oasf-record/v1",
   "corpusDigest": "1ec7eec314a2d98df13be892af77514a0854c4d633c073f9b02f6a39d57dd5e8",
   "counts": {

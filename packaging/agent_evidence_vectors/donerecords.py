@@ -63,7 +63,7 @@ DETECTOR_REASONS = ("impure_on_visible", "type_strict_on_visible", "repeat_diver
                     "isolated_branch")
 ATTRIBUTIONS = ("agent", "test_author")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
-INSTANT = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+INSTANT = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
 ORIGIN_FIELDS = {"claim_id", "invocation_id", "producer", "vantage", "witness_scope"}
 MAX_ARTIFACT_BYTES = 16 * 1024 * 1024
 UNWITNESSED = "no witness bundle is pinned for this record"
