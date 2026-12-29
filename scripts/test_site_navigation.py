@@ -255,7 +255,8 @@ def predicate_bodies(tmp_path_factory: pytest.TempPathFactory) -> dict[Path, str
     """Share only the rendered output. Each comparison still reads its own source."""
     with pytest.MonkeyPatch.context() as patch:
         make_repository(tmp_path_factory.mktemp("predicates"), patch)
-        return site.predicate_pages("v0.15.0")
+        pages: dict[Path, str] = site.predicate_pages("v0.15.0")
+        return pages
 
 
 @pytest.fixture
@@ -401,9 +402,7 @@ class TestSiteNavigation:
             } == EXPECTED_HTML | FAMILY_INDEXES | schema_pages()
 
         @pytest.mark.parametrize("relative", sorted(EXPECTED_HTML))
-        def test_navigation_reaches_root_pages(
-            self, navigation_site: Path, relative: Path
-        ) -> None:
+        def test_navigation_reaches_root_pages(self, navigation_site: Path, relative: Path) -> None:
             view = HtmlView((navigation_site / relative).read_text(encoding="utf-8"))
             for href in view.links[:5]:
                 assert (navigation_site / relative.parent / href).resolve().is_file()
