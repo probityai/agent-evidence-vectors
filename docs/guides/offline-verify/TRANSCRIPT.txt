@@ -1,7 +1,7 @@
-# recorded 2026-12-21T03:03:41Z on Linux x86_64, docker 28.0.4
-# image python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 linux/amd64
+# recorded 2026-12-24T08:44:41Z on Linux x86_64, docker 28.0.4
+# image python@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 linux/amd64
 # python 3.12.16 x86_64
-# page folder digest: d175f33282ffda80051298cee1b179be63f45bbe8fe436ce330d6d5cf818981a
+# page folder digest: 48c57cb96f2011fb9afe36369e4ba18b5f695d199affb1a2436a8c61c71b840a
 ## stage 1: connected container
 + set -eu
 + python3 -m pip download --require-hashes --only-binary=:all: --dest wheels -r requirements.txt
@@ -11,20 +11,20 @@ Collecting agent-evidence-vocabulary==0.9.0 (from -r requirements.txt (line 6))
   Downloading agent_evidence_vocabulary-0.9.0-py3-none-any.whl (73 kB)
 Collecting cffi==2.1.1 (from -r requirements.txt (line 10))
   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
-Collecting cryptography==50.0.2 (from -r requirements.txt (line 100))
-  Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 47.2 MB/s eta 0:00:00
-Collecting pycparser==3.0 (from -r requirements.txt (line 161))
+Collecting cryptography==51.0.1 (from -r requirements.txt (line 100))
+  Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 78.5 MB/s eta 0:00:00
+Collecting pycparser==3.0 (from -r requirements.txt (line 164))
   Downloading pycparser-3.0-py3-none-any.whl (48 kB)
-Collecting pyyaml==6.0.3 (from -r requirements.txt (line 165))
-  Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 807.9/807.9 kB 73.1 MB/s eta 0:00:00
+Collecting pyyaml==6.0.5 (from -r requirements.txt (line 168))
+  Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (848 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 848.8/848.8 kB 104.9 MB/s eta 0:00:00
 Saved ./wheels/agent_evidence_verify-0.14.0-py3-none-any.whl
 Saved ./wheels/agent_evidence_vocabulary-0.9.0-py3-none-any.whl
 Saved ./wheels/cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
-Saved ./wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl
+Saved ./wheels/cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl
 Saved ./wheels/pycparser-3.0-py3-none-any.whl
-Saved ./wheels/pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+Saved ./wheels/pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
 Successfully downloaded agent-evidence-verify agent-evidence-vocabulary cffi cryptography pycparser pyyaml
 
 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
@@ -58,11 +58,11 @@ Looking in links: wheels
 Processing ./wheels/agent_evidence_verify-0.14.0-py3-none-any.whl (from -r requirements.txt (line 3))
 Processing ./wheels/agent_evidence_vocabulary-0.9.0-py3-none-any.whl (from -r requirements.txt (line 6))
 Processing ./wheels/cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r requirements.txt (line 10))
-Processing ./wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (from -r requirements.txt (line 100))
-Processing ./wheels/pycparser-3.0-py3-none-any.whl (from -r requirements.txt (line 161))
-Processing ./wheels/pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r requirements.txt (line 165))
+Processing ./wheels/cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (from -r requirements.txt (line 100))
+Processing ./wheels/pycparser-3.0-py3-none-any.whl (from -r requirements.txt (line 164))
+Processing ./wheels/pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r requirements.txt (line 168))
 Installing collected packages: pyyaml, pycparser, agent-evidence-vocabulary, cffi, cryptography, agent-evidence-verify
-Successfully installed agent-evidence-verify-0.14.0 agent-evidence-vocabulary-0.9.0 cffi-2.1.1 cryptography-50.0.2 pycparser-3.0 pyyaml-6.0.3
+Successfully installed agent-evidence-verify-0.14.0 agent-evidence-vocabulary-0.9.0 cffi-2.1.1 cryptography-51.0.1 pycparser-3.0 pyyaml-6.0.5
 + cd records
 + sha256sum -c ../SHA256SUMS
 vfcb846afff2d6979.json: OK
@@ -110,8 +110,8 @@ vcb23d2c4509c9daf.json: OK
 + cat pinned/vfcb846afff2d6979.out.json
 {"case_id":"vfcb846afff2d6979","checks":[{"codes":[],"id":"execution_evidence","policy_codes":[],"primary_code":null,"result":"pass","status":"met","tiers":["attested"],"verdict":"valid","verdict_code":null}],"claim_type":"adversarial_execution_evidence/v1","decision":"supported","policy_sha256":"2a37155969311f9829b67d07df02c3e59a0260ef27a3eee0afddab1f2267a105","reason":"statement_valid","reference":{"verifier":{"id":"https://probityai.github.io/probity/verifiers/agent-evidence-verify","package_sha256":"b6cc96bc156e4ba11bae9114e35702b6367e9a6233614a467e91b90d04742bfb","version":"0.14.0"}},"run_context":{"deployment_mode":"offline","trust_root_source":"consumer_file"},"schema_version":"probity-decision/v1","scope":{"allow_published_test_keys":true,"claim_type":"adversarial_execution_evidence/v1","limit":"The verdict, result and tiers are recomputed from the statement's own bytes. A tier is attested only under a key the consumer pinned here; this program does not establish who holds that key, and a valid statement's result is the producer's run as recorded, not a fresh execution.","predicate_type":"https://in-toto.io/attestation/adversarial-execution-evidence/v0.7","statement":{"artifact":{"length":3869,"path":"vfcb846afff2d6979.json","sha256":"fcb846afff2d6979e356bb33f144f24ed526d818ffee6ab9e78d4d3788daf99d","status":"bound"},"id":"statement"},"substrate_observation_keys":["496cbe15e391eccd3a0864f2709df0eeb4f5b6c1bad750c95cc80ee49bceae62"]}}
 + echo
-
 + venv/bin/python summary.py pinned unpinned
+
 pinned v02fd1bc1d7916002 contradicted invalid LEAF_HASH_MISMATCH corpus-digest-mismatch None -
 pinned v131478f1be775746 contradicted invalid CLAIM_NOT_BOUND refs-empty,interception-record-orphaned None -
 pinned v28b0cf874ea02de1 contradicted invalid PROOF_BROKEN batch-root-mismatch None -
@@ -143,9 +143,9 @@ refused unpinned/v577011f7dd9a08fe: MALFORMED
 refused unpinned/v9cc570167acf4ae8: NOT_RECONSTRUCTIBLE
 refused unpinned/vcb23d2c4509c9daf: SUMMARY_MISMATCH
 refused unpinned/vfcb846afff2d6979: NOT_PUBLICLY_VERIFIABLE
-summary exit 1
 + echo summary exit 1
 + venv/bin/python summary.py pinned/ --allow NOT_RECONSTRUCTIBLE --allow NOT_PUBLICLY_VERIFIABLE
+summary exit 1
 pinned v02fd1bc1d7916002 contradicted invalid LEAF_HASH_MISMATCH corpus-digest-mismatch None -
 pinned v131478f1be775746 contradicted invalid CLAIM_NOT_BOUND refs-empty,interception-record-orphaned None -
 pinned v28b0cf874ea02de1 contradicted invalid PROOF_BROKEN batch-root-mismatch None -
@@ -159,5 +159,5 @@ refused pinned/v131478f1be775746: CLAIM_NOT_BOUND
 refused pinned/v28b0cf874ea02de1: PROOF_BROKEN
 refused pinned/v577011f7dd9a08fe: MALFORMED
 refused pinned/vcb23d2c4509c9daf: SUMMARY_MISMATCH
-summary exit 1
 + echo summary exit 1
+summary exit 1

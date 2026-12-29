@@ -1,7 +1,7 @@
-# recorded 2026-12-21T03:03:45Z on Linux aarch64, docker 28.0.4
-# image python@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534 linux/arm64
+# recorded 2026-12-24T08:44:46Z on Linux aarch64, docker 28.0.4
+# image python@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f linux/arm64
 # python 3.13.18 aarch64
-# page folder digest: d175f33282ffda80051298cee1b179be63f45bbe8fe436ce330d6d5cf818981a
+# page folder digest: 48c57cb96f2011fb9afe36369e4ba18b5f695d199affb1a2436a8c61c71b840a
 ## stage 1: connected container
 + set -eu
 + python3 -m pip download --require-hashes --only-binary=:all: --dest wheels -r requirements.txt
@@ -11,19 +11,19 @@ Collecting agent-evidence-vocabulary==0.9.0 (from -r requirements.txt (line 6))
   Downloading agent_evidence_vocabulary-0.9.0-py3-none-any.whl (73 kB)
 Collecting cffi==2.1.1 (from -r requirements.txt (line 10))
   Downloading cffi-2.1.1-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (222 kB)
-Collecting cryptography==50.0.2 (from -r requirements.txt (line 100))
-  Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl (4.7 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.7/4.7 MB 48.8 MB/s  0:00:00
-Collecting pycparser==3.0 (from -r requirements.txt (line 161))
+Collecting cryptography==51.0.1 (from -r requirements.txt (line 100))
+  Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_aarch64.whl (4.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 118.8 MB/s  0:00:00
+Collecting pycparser==3.0 (from -r requirements.txt (line 164))
   Downloading pycparser-3.0-py3-none-any.whl (48 kB)
-Collecting pyyaml==6.0.3 (from -r requirements.txt (line 165))
-  Downloading pyyaml-6.0.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (767 kB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 767.1/767.1 kB 64.4 MB/s  0:00:00
+Collecting pyyaml==6.0.5 (from -r requirements.txt (line 168))
+  Downloading pyyaml-6.0.5-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (805 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 805.5/805.5 kB 137.0 MB/s  0:00:00
 Saved ./wheels/agent_evidence_verify-0.14.0-py3-none-any.whl
 Saved ./wheels/agent_evidence_vocabulary-0.9.0-py3-none-any.whl
-Saved ./wheels/pyyaml-6.0.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
+Saved ./wheels/pyyaml-6.0.5-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
 Saved ./wheels/cffi-2.1.1-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl
-Saved ./wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl
+Saved ./wheels/cryptography-51.0.1-cp311-abi3-manylinux_2_34_aarch64.whl
 Saved ./wheels/pycparser-3.0-py3-none-any.whl
 Successfully downloaded agent-evidence-verify agent-evidence-vocabulary pyyaml cffi cryptography pycparser
 
@@ -58,12 +58,12 @@ Looking in links: wheels
 Processing ./wheels/agent_evidence_verify-0.14.0-py3-none-any.whl (from -r requirements.txt (line 3))
 Processing ./wheels/agent_evidence_vocabulary-0.9.0-py3-none-any.whl (from -r requirements.txt (line 6))
 Processing ./wheels/cffi-2.1.1-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from -r requirements.txt (line 10))
-Processing ./wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl (from -r requirements.txt (line 100))
-Processing ./wheels/pycparser-3.0-py3-none-any.whl (from -r requirements.txt (line 161))
-Processing ./wheels/pyyaml-6.0.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (from -r requirements.txt (line 165))
+Processing ./wheels/cryptography-51.0.1-cp311-abi3-manylinux_2_34_aarch64.whl (from -r requirements.txt (line 100))
+Processing ./wheels/pycparser-3.0-py3-none-any.whl (from -r requirements.txt (line 164))
+Processing ./wheels/pyyaml-6.0.5-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (from -r requirements.txt (line 168))
 Installing collected packages: pyyaml, pycparser, agent-evidence-vocabulary, cffi, cryptography, agent-evidence-verify
 
-Successfully installed agent-evidence-verify-0.14.0 agent-evidence-vocabulary-0.9.0 cffi-2.1.1 cryptography-50.0.2 pycparser-3.0 pyyaml-6.0.3
+Successfully installed agent-evidence-verify-0.14.0 agent-evidence-vocabulary-0.9.0 cffi-2.1.1 cryptography-51.0.1 pycparser-3.0 pyyaml-6.0.5
 + cd records
 + sha256sum -c ../SHA256SUMS
 vfcb846afff2d6979.json: OK
