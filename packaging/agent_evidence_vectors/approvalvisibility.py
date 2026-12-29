@@ -165,7 +165,7 @@ def evaluate(record: Row) -> Row:
     allowed = eligible and affirmative
     return dict(
         observations=seen,
-        decision="allow" if allowed else "deny",
+        decision="allow" if eligible else "deny",
         approvalCounts=eligible if affirmative else None,
         effects=None if allowed else 0,
     )

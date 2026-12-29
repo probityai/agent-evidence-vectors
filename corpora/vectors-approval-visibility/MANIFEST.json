@@ -12,7 +12,7 @@
       "effects"
     ]
   },
-  "corpusDigest": "76f6acb9b54c5e549a76f23b7e3facae9da46cb09fd73a2d8038eb1379f76885",
+  "corpusDigest": "e40cc12419a47c54938019d5a29af87ae8a628bfbe538190a3a3c5fb81dec07c",
   "counts": {
     "allow": 1,
     "deny": 7
@@ -24,7 +24,7 @@
   },
   "specification": {
     "path": "PROFILE.md",
-    "sha256": "d9f535f7c5f2374b1be1cdbb806a79f9d24cc8af5573cccedae84f72ea945c43",
+    "sha256": "1c99b15f3284952be297f90ccd28d2ee6d7040562c3ff39cd05960a2da6b42a5",
     "status": "proposal"
   },
   "suite": "approval-visibility/v1",

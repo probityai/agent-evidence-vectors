@@ -18,6 +18,8 @@ missing observation. Omit any requester layout from the authoritative display.
   facts, requester attribution when present, and the review details below.
   A withheld value is unavailable, even if an administrator knows its value.
 - `decision` is `allow` or `deny` under the supplied reviewer policy.
+  This states eligibility. An eligible action still requires an affirmative
+  response before submission. Without one, submissions must remain zero.
 - `approvalCounts` is a Boolean for a supplied affirmative response and null
   when no response was supplied.
 - `effects` is the required number of submissions when the example requires
