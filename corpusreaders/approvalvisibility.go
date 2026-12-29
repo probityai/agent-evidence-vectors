@@ -208,7 +208,7 @@ func avEvaluate(raw []byte) (avObject, error) {
 		return nil, err
 	}
 	for _, field := range fields {
-		if _, present := action[field]; present && !(action["operation"] == "refund" && field == "address") {
+		if _, present := action[field]; present && (action["operation"] != "refund" || field != "address") {
 			eligible = false
 		}
 	}
