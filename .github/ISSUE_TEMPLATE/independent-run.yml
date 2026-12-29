@@ -72,6 +72,7 @@ body:
         - "corpora/vectors-principal-binding/"
         - "corpora/vectors-print-witness/"
         - "corpora/vectors-propagation-step/"
+        - "corpora/vectors-payment-chain-join/"
         - "corpora/vectors-containment-journal/"
         - "corpora/vectors-gateway-revocation-replay/"
         - "corpora/vectors-capability-requirement/"

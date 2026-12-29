@@ -22,6 +22,7 @@ https://probityai.github.io/agent-evidence-vectors/contract/v0/containment-journ
 https://probityai.github.io/agent-evidence-vectors/contract/v0/evidence-state
 https://probityai.github.io/agent-evidence-vectors/contract/v0/monitor-coverage
 https://probityai.github.io/agent-evidence-vectors/contract/v0/physical-completion
+https://probityai.github.io/agent-evidence-vectors/contract/v0/payment-chain-join
 https://probityai.github.io/agent-evidence-vectors/contract/v0/propagation-step
 https://probityai.github.io/agent-evidence-vectors/contract/v0/refusal-reason-priority
 https://probityai.github.io/agent-evidence-vectors/contract/v0/rttp-route-shard

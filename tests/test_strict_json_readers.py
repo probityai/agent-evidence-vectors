@@ -62,6 +62,7 @@ CASE_READERS = (
     "modelpreservation",
     "monitorcoverage",
     "openweight",
+    "paymentchainjoin",
     "paymentmandate",
     "propagationstep",
     "receiptchainend",
