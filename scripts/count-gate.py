@@ -1943,6 +1943,36 @@ _OUTSIDE_RUN_WHY = (
 )
 
 FROZEN: tuple[Frozen, ...] = (
+    # ---- four figures that the agent-audit-record corpus total met when it grew to 278
+    # members. None is a size of that corpus.
+    Frozen(
+        'corpora/vectors-acs-core/README.md',
+        'the pull request number 278 in the October text provenance',
+        'the heads of pull requests 272 (`f2304bf`) and 278',
+        "A pull request number of another project's repository, a name and not a count. "
+        'It met the agent-audit-record corpus total of 278 by coincidence.',
+    ),
+    Frozen(
+        'corpora/vectors-acs-core/README.md',
+        'the pull request number 278 in the October text heading',
+        'pull requests 272 and 278, and issue 264',
+        "A pull request number of another project's repository, a name and not a count. "
+        'It met the agent-audit-record corpus total of 278 by coincidence.',
+    ),
+    Frozen(
+        'corpora/vectors-acs-core/gen_vectors.py',
+        'the pull request number 278 in a case description',
+        '278; the class is Application Lifecycle',
+        "A pull request number of another project's repository, a name and not a count. "
+        'It met the agent-audit-record corpus total of 278 by coincidence.',
+    ),
+    Frozen(
+        'corpora/vectors-acs-core/gen_vectors.py',
+        'the source key pr-278',
+        '"pr-278": {',
+        'A key named after the same pull request number, not a count. '
+        'It met the agent-audit-record corpus total of 278 by coincidence.',
+    ),
     # ---- six figures that the agent-audit-record corpus total met when it grew to 272
     # members. None is a size of that corpus.
     Frozen(
