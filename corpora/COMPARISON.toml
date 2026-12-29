@@ -655,6 +655,12 @@ scope = "expected"
 verdict = ["decision", "reason"]
 comparison = ["single-case"]
 
+["vectors-verification-fee"]
+suite = "verification-fee/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
 ["vectors-w3c-intake"]
 suite = "w3c-intake-v2-conformance"
 scope = "expected"
