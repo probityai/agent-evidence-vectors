@@ -82,9 +82,7 @@ jobs:
             exit 1
           fi
           git add -A
-          # A push to a queued pull request takes it out of the queue and restarts its checks,
-          # so push only when the derived bytes differ from the open refresh; otherwise a steady
-          # stream of merges would keep the refresh from ever landing.
+          # Avoid a new commit when the open refresh already carries the same bytes.
           # A refresh that conflicts with main is pushed again even with the same bytes.
           # GitHub answers UNKNOWN until it has recomputed mergeability after the push to main.
           mergeable=UNKNOWN
@@ -100,6 +98,26 @@ jobs:
               && git diff --cached --quiet FETCH_HEAD -- ':(attr:derived)'; then
             echo "the open refresh #${open_pr} already carries these derived bytes"
           else
+            # GitHub protects a queued head from pushes, even when the bytes changed.
+            # Its merge triggers another rebuild from the new main. If it leaves the
+            # queue without merging, rerun this workflow after resolving the failure.
+            if [ -n "$open_pr" ]; then
+              queued="$(gh api graphql -f owner="$GITHUB_REPOSITORY_OWNER" \
+                -f name="${GITHUB_REPOSITORY#*/}" -F number="$open_pr" \
+                -f query='query($owner: String!, $name: String!, $number: Int!) {
+                  repository(owner: $owner, name: $name) {
+                    pullRequest(number: $number) { isInMergeQueue }
+                  }
+                }' --jq '.data.repository.pullRequest.isInMergeQueue')"
+              case "$queued" in
+                true)
+                  echo "::notice::Refresh #${open_pr} is queued. Deferring the update until the next push to main."
+                  exit 0
+                  ;;
+                false) ;;
+                *) echo "::error::No queue state for refresh #${open_pr}"; exit 1 ;;
+              esac
+            fi
             bot="${APP_SLUG}[bot]"
             id="$(gh api "users/${bot}" --jq .id)"
             git config user.name "$bot"
