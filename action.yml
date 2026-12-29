@@ -1,5 +1,5 @@
 name: "agent-evidence-vectors"
-description: "Check a verifier of AI-agent and supply-chain formats against public conformance corpora, check the records a producer emits with the pinned readers, or admit or refuse AI-agent evidence in CI with the pinned admission rules"
+description: "Test verifiers against public corpora, check producer records, and enforce evidence admission rules in CI."
 author: "Sankalp Gilda"
 
 # One root Action with three modes, chosen by the inputs a workflow supplies.
