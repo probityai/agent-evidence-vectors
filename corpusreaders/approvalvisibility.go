@@ -207,6 +207,11 @@ func avEvaluate(raw []byte) (avObject, error) {
 	if err != nil {
 		return nil, err
 	}
+	for _, field := range fields {
+		if _, present := action[field]; present && !(action["operation"] == "refund" && field == "address") {
+			eligible = false
+		}
+	}
 	return avAnswer(r.seen, eligible, record["response"] == "yes"), nil
 }
 
@@ -228,7 +233,7 @@ func (r avReview) display(action avObject) avObject {
 	visible := maps.Clone(action)
 	for _, field := range r.withheld {
 		visible[field] = "[withheld]"
-		if field == "address" {
+		if field == "address" && action["operation"] == "refund" {
 			visible[field] = "[redacted]"
 		}
 	}
@@ -323,6 +328,10 @@ func (r avReview) recipients(view avObject) bool {
 }
 
 func (r avReview) instructions(view avObject) bool {
+	if slices.Contains(r.withheld, "instruction") {
+		r.seen["instructions"], r.seen["independent"], r.seen["previewIncomplete"] = []any{}, r.facts, true
+		return false
+	}
 	text, _ := view["instruction"].(string)
 	allowed, _ := avStrings(r.policy["operations"])
 	lines := []any{}
@@ -342,6 +351,11 @@ func (r avReview) instructions(view avObject) bool {
 }
 
 func (r avReview) document(view avObject) bool {
+	if slices.Contains(r.withheld, "pages") {
+		submitted, _ := r.action["pages"].([]any)
+		r.seen["omitted"], r.seen["fullVersionAvailable"], r.seen["changedPages"] = avNumber(len(submitted)), false, []any{}
+		return false
+	}
 	pages, ok := view["pages"].([]any)
 	complete := ok && reflect.DeepEqual(pages, r.facts["reviewCopy"])
 	preview := min(len(pages), avInteger(r.policy["preview"]))
