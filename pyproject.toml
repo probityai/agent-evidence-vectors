@@ -547,7 +547,6 @@ only-include = [
     "spec/self-reported-record/v1.md",
     "docs/proposals/ai-generation-v01-findings.md",
     "docs/INTEROP-EVIDENCE.md",
-    "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
     "docs/mcp-response-phase.md",
     "corpora/jcs-byte-vectors/cases.json",
     "corpora/jcs-byte-vectors/README.md",
