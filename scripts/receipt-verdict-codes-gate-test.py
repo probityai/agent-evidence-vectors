@@ -24,7 +24,8 @@ validity, policy = gate.parse_codes(gate.CODES_GO)
 
 
 def entry(reg: dict[str, Any], name: str) -> dict[str, Any]:
-    return next(item for item in reg["codes"] if item["code"] == name)
+    codes: list[dict[str, Any]] = reg["codes"]
+    return next(item for item in codes if item["code"] == name)
 
 
 def drop_validity_code(reg: dict[str, Any]) -> None:
