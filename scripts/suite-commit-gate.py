@@ -74,9 +74,11 @@ import os
 import re
 import subprocess
 import sys
-import urllib.request
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LEDGER = Path("docs") / "INDEPENDENT-RUNS.json"
@@ -248,7 +250,7 @@ def read_index(source: str) -> list[tuple[str, dict[str, Any]]]:
     """The rows of an outside implementation's INDEX.json, from a path or a URL."""
     try:
         if "://" in source:
-            with urllib.request.urlopen(source, timeout=30) as response:  # noqa: S310
+            with _fetch_retry.urlopen(source, timeout=30) as response:  # noqa: S310
                 raw = response.read()
         else:
             raw = Path(source).read_bytes()

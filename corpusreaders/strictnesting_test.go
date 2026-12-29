@@ -17,6 +17,7 @@ package corpusreaders
 import (
 	"bufio"
 	"bytes"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -360,9 +361,9 @@ func utf16Bytes(text []byte, bigEndian bool) []byte {
 	var out []byte
 	for _, unit := range utf16.Encode([]rune(string(text))) {
 		if bigEndian {
-			out = append(out, byte(unit>>8), byte(unit))
+			out = binary.BigEndian.AppendUint16(out, unit)
 		} else {
-			out = append(out, byte(unit), byte(unit>>8))
+			out = binary.LittleEndian.AppendUint16(out, unit)
 		}
 	}
 	return out
@@ -371,7 +372,7 @@ func utf16Bytes(text []byte, bigEndian bool) []byte {
 func utf32LEBytes(text []byte) []byte {
 	var out []byte
 	for _, r := range string(text) {
-		out = append(out, byte(r), byte(r>>8), byte(r>>16), byte(r>>24))
+		out = binary.LittleEndian.AppendUint32(out, uint32(r)) // #nosec G115 -- a rune read from a string is never negative
 	}
 	return out
 }
@@ -379,7 +380,7 @@ func utf32LEBytes(text []byte) []byte {
 func utf32BEBytes(text []byte) []byte {
 	var out []byte
 	for _, r := range string(text) {
-		out = append(out, byte(r>>24), byte(r>>16), byte(r>>8), byte(r))
+		out = binary.BigEndian.AppendUint32(out, uint32(r)) // #nosec G115 -- a rune read from a string is never negative
 	}
 	return out
 }

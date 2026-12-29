@@ -1,0 +1,100 @@
+Sankalp, Lars, Nicolas, all,
+
+Thank you for consolidating v2.1. As the editor of v1 (0057) and v2
+(0067), I accept the v2.1 text as the replacement base, subject to the
+three points below. Every sentence traces to the list record, the five
+deltas I accepted in 0070 and 0075 are in place, the criterion-8
+terminology correction from 0073 is in the body rather than a footnote,
+and criterion 6 now carries the unconsumed state from 0090 with the
+measured swap-and-re-pin case from 0091. Criterion 11 cites both worked
+examples together, each with its re-run and its limit, as 0089 asks. I
+have nothing to add on the CHECK lines: they are informative and name
+no implementation, which is what criterion 13 requires.
+
+On the three proposals kept apart for comment:
+
+P1 (criterion 6, consumption by the C3 test). Accepted into the text.
+The operational form - an artifact is consumed only if moving its bytes,
+with every pin that covers it moved, changes the complete native result
+of some check - is the definition 0090 and 0091 already measured, and it
+is strictly stronger than "the file was opened". Your own control shows
+why: a reader that opens README.md on a clean run is not consuming it.
+One wording condition: the test establishes non-consumption
+unidirectionally. An unchanged result proves the artifact does not enter
+that check's verdict; a changed result still has to be traced to the
+specific check that read it, or the change could be noise from an
+unrelated ground. I would add that clause so C3 is read as a
+non-consumption witness, not an open-ended consumption witness.
+
+P2 (criterion 7, a signed anchor is verified, not located). Accepted.
+Locating an anchor line is an integrity claim only when the signature on
+the anchor is itself verified against a declared key. Your measured pair
+- the re-pinned list admitted by a locator-only check and refused by
+cosign - is exactly the availability/integrity separation criterion 7
+already asks for; the sentence just closes the locator shortcut.
+
+P3 (criterion 1, pins cover every input a check consumes, including key
+sets and vendored specifications). Accepted. The key-set control you
+ran - an unused key added to both sets, manifest re-pinned, verdict
+unchanged - is the same class of finding as the unconsumed signature.sig
+of 0090, one layer up: an input the verdict depends on must be inside the
+pins, or a silent key change is indistinguishable from a pinned one. This
+extends "member" in criterion 1 to every consumed input, not only the
+population members criterion 2 bounds; the two criteria should say so
+explicitly so "member" is not silently overloaded.
+
+With P1-P3 folded in as v2.1 wording (each marked with its message as
+provenance, exactly as you did for the deltas), the text can circulate
+as final on 22 October. If anyone objects to any of the three on the
+list by 21 October, that proposal drops back out and the base stands
+without it; I would rather ship the accepted 13 criteria clean than hold
+the whole text for one proposal.
+
+One substantive disclosure, from me as the author of the CCS draft, not
+as editor. The interop/ccs-draft10-reader result is the first
+implementation written from draft-correctover-ccs-10 without opening
+the reference checker, which is precisely the field criterion 8 was
+written to force into the open. I re-checked the divergences it reports
+against the draft text and the v1.4.0 corpus on this side, and they are
+real: the draft signs fields 1-21 and encodes the signature as 128
+lowercase hex characters, while the corpus signs every member except
+"signature" and encodes in base64; the draft's verdict tokens are
+allow/deny/escalate while the corpus carries "block"; the draft writes a
+"sha256:" prefix on the three hashes and the corpus does not; the
+section 6.5 params_hash construction and the section 6.4 action form do
+not match what the issued receipts carry; the fingerprint is the full
+key digest in the draft and the first 8 bytes in the corpus; and the
+corpus receipts carry fixed 2025 timestamps with no pinned evaluation
+instant. Read literally, the draft verifies 0 of 73 signatures, and I do
+not contest that number.
+
+Two things this result is not, so the record stays precise. It is a
+specification-to-implementation conformance gap, not a cryptographic
+failure of the receipts: the four mutation controls (flipped signature
+byte, changed signed field, substituted embedded key, added member) are
+all refused, and the embedded Ed25519-over-JCS signature that the corpus
+actually implements is enforced and a forged embedded signature is
+rejected, as Lars measured in 0056. It also does not retract any intake
+claim, because no run on the record ever claimed a reader written from
+the specification; criterion 8's explicit field was written precisely
+because that leg was missing.
+
+The gap is mine to close and it cannot be closed by editing one side in
+secret - bytes and text have to be brought together with the change
+visible. I will post a reconciliation note before 22 October that lists
+each D1-D14 item with a direction: which conventions the normative text
+will adopt from the issued receipts (so a future draft matches the
+corpus that exists), and which corpus fields will change in a reissued,
+re-pinned bundle (where the draft's form is the one worth keeping). Until
+that note lands, the correct statement for the record is the one you
+made: one specification-written reader exists, it shares no verification
+code, and at draft-10 it agrees with the corpus on 37 of 66 cases under
+the section 7.2 reading and verifies 0 of 73 signatures read literally.
+Lars's second reader from the v0.1 text, due 21 October, will give a
+second data point on the reporting-format side and I will treat its
+findings the same way.
+
+Thank you for running this on the bytes rather than on the labels.
+
+Guigui Wang | Correctover
+wangguigui@correctover.com

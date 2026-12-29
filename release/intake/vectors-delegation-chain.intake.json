@@ -55,6 +55,9 @@
           "sha256": "21e48fd6520f91baeef7b88d934166fd691e51b08f9fdade001d584c0e696bff"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "the checker stopped before its first check with exit code 1: SyntaxError: invalid syntax"
+        ],
         "pins-moved": [],
         "swapped": {
           "exit-code": 1,
@@ -166,7 +169,7 @@
       {
         "path": "pyproject.toml",
         "serialization": "bytes",
-        "sha256": "2405222840d9b36963323f3fb172557c8f1fa0d52da9ec58afb32d481909ff0f"
+        "sha256": "46c72137c9c71052365270adb889b458cac3758cb246fee12fc54ab296b9e25c"
       },
       {
         "path": "uv.lock",

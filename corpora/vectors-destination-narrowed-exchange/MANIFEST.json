@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/destination-narrowed-exchange",
   "corpusDigest": "bd3cdfdd69d7ab8bab250792f3c8ca3d692e2ba0062c73e296137b463ccfb27d",
   "counts": {

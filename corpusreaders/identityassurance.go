@@ -50,8 +50,6 @@ type iaFinding struct {
 	hasRung                                        bool
 }
 
-type iaBad string
-
 // iaText is a non-empty string with no leading or trailing whitespace.
 func iaText(v any) (string, bool) {
 	s, ok := v.(string)
@@ -111,29 +109,37 @@ func iaFindingOf(v any) (iaFinding, bool) {
 		}
 		f.rung, f.hasRung = rung, true
 	}
-	evidence, ok := item["evidence"].(map[string]any)
+	digest, ok := iaEvidenceDigest(item["evidence"])
 	if !ok {
 		return iaFinding{}, false
 	}
+	f.digest = digest
+	return f, true
+}
+
+// iaEvidenceDigest reads a finding's evidence, a SHA-256 alone or with the full pointer to
+// the member it digests, and returns the digest.
+func iaEvidenceDigest(v any) (string, bool) {
+	evidence, ok := v.(map[string]any)
+	if !ok {
+		return "", false
+	}
 	if _, present := evidence["sha256"]; !present {
-		return iaFinding{}, false
+		return "", false
 	}
 	pointer := []string{"corpus", "member", "file"}
 	if len(evidence) != 1 && !iaKeysWithin(evidence, pointer, []string{"sha256"}) {
-		return iaFinding{}, false
+		return "", false
 	}
 	for _, m := range pointer {
 		if raw, present := evidence[m]; present {
 			if _, ok := iaText(raw); !ok {
-				return iaFinding{}, false
+				return "", false
 			}
 		}
 	}
-	f.digest, _ = evidence["sha256"].(string)
-	if !iaIsHex64(f.digest) {
-		return iaFinding{}, false
-	}
-	return f, true
+	digest, _ := evidence["sha256"].(string)
+	return digest, iaIsHex64(digest)
 }
 
 // iaShape returns the findings of a well-formed set, or the check code that refuses it.

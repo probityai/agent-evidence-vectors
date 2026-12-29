@@ -125,7 +125,11 @@ class Layout(unittest.TestCase):
         status = json.loads((REPO / coverage.STATUS).read_text(encoding="utf-8"))
         written = sorted(coverage.render(status))
         registry = tomllib.loads((REPO / "corpora/REGISTRY.toml").read_text(encoding="utf-8"))
-        self.assertEqual(len(written), len(registry["corpus"]) + 2)
+        # The committed status may be stale (DERIVED_STALE_OK in ci.yml): a pull request that adds
+        # or removes a corpus leaves it as its base has it, so a shield is missing or left over
+        # until the refresh. The count is held only where the status must be current.
+        if os.environ.get("DERIVED_STALE_OK") != "1":
+            self.assertEqual(len(written), len(registry["corpus"]) + 2)
         missing = [str(p) for p in written if not module.is_derived(REPO, str(p))]
         self.assertEqual(missing, [])
         # the shield of a corpus nobody has added yet is derived before it exists
@@ -397,6 +401,11 @@ class IntakeListing(unittest.TestCase):
             self.assertIn("corpusreaders/added.go", module.go_source(root))
 
     def test_the_committed_records_name_the_compiled_files(self) -> None:
+        # A pull request, a merge group and a push to main carry the records stale
+        # (DERIVED_STALE_OK in ci.yml): a pull request that adds a Go file leaves them as its
+        # base has them, and derived-refresh.yml relists the files after the merge.
+        if os.environ.get("DERIVED_STALE_OK") == "1":
+            self.skipTest("the committed records may be stale here (DERIVED_STALE_OK)")
         module = load_intake()
         record = json.loads((REPO / "release/intake/vectors.intake.json").read_text("utf-8"))
         self.assertEqual(record["checker"]["revision"]["paths"], module.go_source())

@@ -1,4 +1,14 @@
 {
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason"
+    ]
+  },
   "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/payment-chain-join",
   "corpusDigest": "741021f307aa1bebbbb82a1eefce8634c36ba52c8b94fc3d58a4bec669d0b5ef",
   "counts": {

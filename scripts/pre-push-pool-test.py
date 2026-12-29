@@ -146,6 +146,7 @@ class Controls(unittest.TestCase):
             "_native_provider.py",
             "secret-scan.sh",
             "fetch-tool.py",
+            "_fetch_retry.py",
         ):
             shutil.copyfile(HERE / name, self.root / "scripts" / name)
         shutil.copyfile(HERE.parent / ".gitleaks.toml", self.root / ".gitleaks.toml")

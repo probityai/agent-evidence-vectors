@@ -414,7 +414,9 @@ def run_case(gate: Path, case: Case) -> str | None:
         repo, extra = built if isinstance(built, tuple) else (built, [])
         done = subprocess.run(
             [sys.executable, str(gate), "--repo", str(repo), *extra],
-            capture_output=True, text=True, env=ENV,
+            capture_output=True, text=True,
+            # One try per request: a planted server answers once, and the handler is what is tested.
+            env={**ENV, "FETCH_RETRY_ATTEMPTS": "1"},
         )
     output = done.stdout + done.stderr
     if done.returncode != want:

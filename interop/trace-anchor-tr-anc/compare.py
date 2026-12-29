@@ -19,7 +19,6 @@ import hashlib
 import json
 import os
 import sys
-import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -28,6 +27,9 @@ sys.path.insert(0, str(REPO / "packaging"))
 
 from agent_evidence_vectors import traceanchor  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import _fetch_retry  # noqa: E402
+
 
 def fetch(pin: dict[str, object], files: dict[str, str], repository: str, into: Path) -> None:
     raw = repository.replace("https://github.com/", "https://raw.githubusercontent.com/")
@@ -35,7 +37,7 @@ def fetch(pin: dict[str, object], files: dict[str, str], repository: str, into: 
     assert isinstance(digests, dict)
     for local, remote in files.items():
         url = f"{raw}/{pin['commit']}/{remote}"
-        with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (pinned https)
+        with _fetch_retry.urlopen(url, timeout=60) as response:  # noqa: S310 (pinned https)
             data = response.read()
         actual = hashlib.sha256(data).hexdigest()
         if actual != digests[local]:
