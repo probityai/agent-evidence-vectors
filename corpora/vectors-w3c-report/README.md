@@ -37,6 +37,16 @@ binding, `W3C-R-029`) are in the v0.1 text and are agreed here. What remains:
   digest encoding below, `W3C-R-030` to `W3C-R-032`, was proposed on the list
   after the text froze and is marked proposed.
 
+## One execution, two declared checks
+
+The [KRK-19 worked example](https://github.com/kkrlstrm/kirkaldy-conformance-kit/tree/c13d60e97f65064ec06f7de5dd2fbab5cda9d9eb/examples/krk19-dispatch-only)
+uses a synthetic receiver that checks authorization at dispatch. In the
+[saved report](https://github.com/kkrlstrm/kirkaldy-conformance-kit/blob/c13d60e97f65064ec06f7de5dd2fbab5cda9d9eb/examples/krk19-dispatch-only/results/report.json),
+an effect commits after authorization is withdrawn, within the stated
+ten-second limit. The time check passes. The check for valid authorization
+at commit fails. Each result describes the same execution. This example
+is outside the scored corpus and changes no v0.1 rule.
+
 ## External-verifier contract
 
 `--verifier` runs your reader of v0.1 over the section 10 selection of this

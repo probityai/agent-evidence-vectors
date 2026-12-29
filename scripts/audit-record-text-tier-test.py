@@ -77,7 +77,6 @@ REV04 = "draft-gilda-audit-agent-audit-record-04"
 # The text findings the manifest records: members the published text states, and members
 # proposed for revision 05 by docs/proposals/audit-record-04-evaluated-at.md.
 REV05 = "draft-gilda-audit-agent-audit-record-05"
-PUBLISHED_TEXT_FINDINGS = 243
 PROPOSED_TEXT_FINDINGS = 33
 #: Every proposed member is proposed for revision 05, by the proposal that states its rule.
 PROPOSED_BY_TEXT = collections.Counter(
@@ -91,7 +90,7 @@ PROPOSED_BY_TEXT = collections.Counter(
 )
 
 
-def _check_rows(gen, failures: list[str]) -> None:
+def _check_rows(gen, failures: list[str]) -> set[str]:
     rows = {
         rev: gen.appendix_b_rows(gen._published_text(rev))
         for rev, _ in gen.PUBLISHED_REVISIONS
@@ -105,8 +104,13 @@ def _check_rows(gen, failures: list[str]) -> None:
     if "CS18" not in rows["04"] or "X18" not in rows["04"] or len(rows["04"]) != 218:
         failures.append(f"revision 04 prints 218 rows with CS18 and X18, read {len(rows['04'])}")
 
+    # Revision 04 marks R17 as "next". A restated row tests proposed text.
+    # Include rules stated in a published section before an appendix prints them.
+    published: set[str] = set().union(*rows.values(), gen.SECTION_REVISION)
+    return published.difference(gen.RESTATED, {"R17"})
 
-def _check_labels(manifest: dict, failures: list[str]) -> None:
+
+def _check_labels(manifest: dict, published: set[str], failures: list[str]) -> None:
     by_id = {e["draftId"]: e for e in manifest["vectors"]}
     if len(DIFFERED) != 39:
         failures.append("the differing list should hold 38 members and CS32")
@@ -126,16 +130,32 @@ def _check_labels(manifest: dict, failures: list[str]) -> None:
             failures.append(
                 f"{draft_id}'s rule is stated by a section of -03, which -04 only prints"
             )
-    _check_manifest_header(manifest, by_id, failures)
+    _check_published(manifest, published, failures)
+    _check_manifest_header(manifest, by_id, len(published), failures)
 
 
-def _check_manifest_header(manifest: dict, by_id: dict, failures: list[str]) -> None:
+def _check_published(manifest: dict, published: set[str], failures: list[str]) -> None:
+    """Compare identities as well as totals so one duplicate cannot hide a missing row."""
+    observed = collections.Counter(
+        e["draftId"] for e in manifest["vectors"] if "draftRevision" in e
+    )
+    expected = collections.Counter(published)
+    if observed != expected:
+        failures.append(
+            f"published members differ: missing {sorted((expected - observed).elements())}, "
+            f"extra {sorted((observed - expected).elements())}"
+        )
+
+
+def _check_manifest_header(
+    manifest: dict, by_id: dict, published: int, failures: list[str]
+) -> None:
     if by_id["CS10"].get("draftRevision") != "draft-gilda-audit-agent-audit-record-02":
         failures.append("CS10 is first printed by revision 02")
     counts = manifest.get("textCounts")
-    if counts != {"proposed": PROPOSED_TEXT_FINDINGS, "published": PUBLISHED_TEXT_FINDINGS}:
+    if counts != {"proposed": PROPOSED_TEXT_FINDINGS, "published": published}:
         failures.append(
-            f"textCounts should be {PUBLISHED_TEXT_FINDINGS} published and "
+            f"textCounts should be {published} published and "
             f"{PROPOSED_TEXT_FINDINGS} proposed: {counts}"
         )
     members = [v["proposed"] for v in manifest["vectors"] if "proposed" in v]
@@ -151,7 +171,14 @@ def _check_manifest_header(manifest: dict, by_id: dict, failures: list[str]) -> 
         failures.append(f"the committed manifest has text findings: {findings}")
 
 
-def _check_harness(manifest: dict, failures: list[str]) -> None:
+def _check_harness(manifest: dict, published: set[str], failures: list[str]) -> None:
+    bad = copy.deepcopy(manifest)
+    entries = [e for e in bad["vectors"] if "draftRevision" in e]
+    entries[0]["draftId"] = entries[1]["draftId"]
+    findings: list[str] = []
+    _check_published(bad, published, findings)
+    if not findings:
+        failures.append("a duplicate published member concealed a missing one")
     rev05 = REV05
     bad = copy.deepcopy(manifest)
     bad["vectors"][0]["draftRevision"] = rev05
@@ -248,10 +275,10 @@ def _check_printed_verdicts(gen, refused, failures: list[str]) -> None:  # type:
 def main() -> int:
     failures: list[str] = []
     gen = _gen()
-    _check_rows(gen, failures)
+    published = _check_rows(gen, failures)
     manifest = json.loads((CORPUS / "MANIFEST.json").read_text(encoding="utf-8"))
-    _check_labels(manifest, failures)
-    _check_harness(manifest, failures)
+    _check_labels(manifest, published, failures)
+    _check_harness(manifest, published, failures)
     _check_generator(gen, failures)
 
     for failure in failures:
