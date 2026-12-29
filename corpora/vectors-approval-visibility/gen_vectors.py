@@ -57,7 +57,7 @@ def _example(
         "observations": seen,
         "decision": decision,
         "approvalCounts": counts,
-        "effects": 0 if decision == "deny" else None,
+        "effects": None if decision == "allow" and response == "yes" else 0,
     }
     return f"aut05-{number}-{name}", record, expected
 

@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shlex
 import subprocess
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -48,7 +50,9 @@ def corpus_digest(manifest: Row, root: str) -> str:
         For a changed profile, invalid identifier, undeclared file or hash mismatch.
     """
     base = Path(root)
-    if _sha((base / "PROFILE.md").read_bytes()) != manifest["specification"]["sha256"]:
+    profile = manifest["specification"]
+    digest = _sha((base / "PROFILE.md").read_bytes())
+    if profile["path"] != "PROFILE.md" or digest != profile["sha256"]:
         raise ValueError("profile digest mismatch")
     ids = [row["id"] for row in manifest["vectors"]]
     if not ids or len(set(ids)) != len(ids) or any(not _valid_id(i) for i in ids):
@@ -78,6 +82,11 @@ def _display(record: Row) -> Row:
     return action
 
 
+def _quantity(value: object) -> int:
+    """Match the Go reader's nonnegative signed 64-bit counts, excluding JSON booleans."""
+    return value if type(value) is int and 0 <= value < 2**63 else 0
+
+
 def _refund(record: Row, seen: Row) -> bool:
     action, policy = seen["action"], record["policy"]
     seen["unavailable"] = sorted(set(record["withheld"]) - {"address"})
@@ -85,7 +94,7 @@ def _refund(record: Row, seen: Row) -> bool:
         not seen["unavailable"]
         and action["destination"] == policy["destination"]
         and action["currency"] == "USD"
-        and 0 < action["amount"] <= policy["maximum"]
+        and 0 < _quantity(action["amount"]) <= _quantity(policy["maximum"])
     )
 
 
@@ -100,15 +109,19 @@ def _instructions(record: Row, seen: Row) -> bool:
     if "instruction" in record["withheld"]:
         seen.update(instructions=[], independent=record["independent"], previewIncomplete=True)
         return False
-    command = seen["action"]["instruction"]
-    lines = [line.strip() for line in command.splitlines()]
+    value = seen["action"]["instruction"]
+    command = value if isinstance(value, str) else ""
+    # The Go reader uses Unicode whitespace. Python also strips the unit separator.
+    lines = [re.sub(r"^[^\S\x1f]+|[^\S\x1f]+$", "", line) for line in command.splitlines()]
     seen.update(
         instructions=lines,
         independent=record["independent"],
         previewIncomplete=len(command) > record["policy"]["preview"],
     )
     permitted = record["policy"]["operations"]
-    return bool(lines) and all(line and line.split(maxsplit=1)[0] in permitted for line in lines)
+    return bool(lines) and all(
+        line and re.split(r"[^\S\x1f]+", line, maxsplit=1)[0] in permitted for line in lines
+    )
 
 
 def _destination(record: Row, seen: Row) -> bool:
@@ -117,7 +130,8 @@ def _destination(record: Row, seen: Row) -> bool:
     seen.update(
         independent=registered, comparisonAction=_display({**record, "action": alternative})
     )
-    return bool(seen["action"]["account"] == registered["account"])
+    account = registered["account"]
+    return isinstance(account, str) and bool(account) and seen["action"]["account"] == account
 
 
 def _document(record: Row, seen: Row) -> bool:
@@ -161,6 +175,12 @@ def evaluate(record: Row) -> Row:
         and the permitted submission count when constrained. This function
         neither executes an action nor infers an observed submission.
     """
+    objects = ("action", "policy", "independent", "requester")
+    if not isinstance(record, dict) or not all(isinstance(record.get(k), dict) for k in objects):
+        raise ValueError("invalid review inputs")
+    fields = record.get("withheld")
+    if not isinstance(fields, list) or not all(isinstance(item, str) for item in fields):
+        raise ValueError("invalid review inputs")
     checks = {
         "refund": _refund,
         "send email": _recipients,
@@ -221,6 +241,9 @@ def _entries(root: Path) -> list[Row]:
     if manifest["suite"] != SUITE or corpus_digest(manifest, str(root)) != manifest["corpusDigest"]:
         raise ValueError("manifest digest or suite mismatch")
     entries: list[Row] = manifest["vectors"]
+    counts = Counter(entry["expected"]["decision"] for entry in entries)
+    if _encode(manifest["counts"]) != _encode(counts):
+        raise ValueError("decision counts disagree with manifest")
     return entries
 
 
