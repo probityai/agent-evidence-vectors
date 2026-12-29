@@ -252,6 +252,23 @@ func TestGatewayRevocationReplaySuiteRefusesByName(t *testing.T) {
 	}
 }
 
+func TestFileExecutionJoinSuiteRefusesByName(t *testing.T) {
+	dir := t.TempDir()
+	manifest := `{"suite":"file-execution-join/v1","vectors":[]}`
+	if err := os.WriteFile(filepath.Join(dir, corpusreaders.ManifestName), []byte(manifest), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	result, err := corpusreaders.Judge(dir)
+	if result != nil || err == nil {
+		t.Fatal("a suite with no reader behind it returned a result")
+	}
+	for _, want := range []string{"file-execution-join/v1", "Python reference reader", "not a pass"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("the refusal does not mention %q: %v", want, err)
+		}
+	}
+}
+
 // TestRegisteredButUnimplementedSuiteRefuses: the SCITT/COSE corpus is a real
 // corpus this binary cannot yet judge. It must refuse by name rather than pass.
 func TestRegisteredButUnimplementedSuiteRefuses(t *testing.T) {

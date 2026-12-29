@@ -58,6 +58,9 @@ while read -r corpus; do
     elif [ "$corpus" = vectors-delegation-chain ] && [ "$directory_rc" = 2 ] && \
        grep -q 'its only reader is the Python reference reader' "directory-$corpus.txt"; then
       echo "$corpus: judged by its Python reference reader, refused by name here"
+    elif [ "$corpus" = vectors-file-execution-join ] && [ "$directory_rc" = 2 ] && \
+       grep -q 'its only reader is the Python reference reader' "directory-$corpus.txt"; then
+      echo "$corpus: checking the packaged Python reader below"
     elif [ "$corpus" = vectors-gateway-revocation-replay ] && [ "$directory_rc" = 2 ] && \
        grep -q 'its only reader is the Python reference reader' "directory-$corpus.txt"; then
       echo "$corpus: judged by its Python reference reader, refused by name here"
@@ -69,6 +72,10 @@ while read -r corpus; do
       echo "::error::installed directory route for $corpus exited $directory_rc"
       exit 1
     fi
+  fi
+  if [ "$corpus" = vectors-file-execution-join ]; then
+    replay_python_reader "$corpus"
+    continue
   fi
   if [ "$corpus" = vectors-holder-bound-credential ]; then
     replay_python_reader "$corpus"

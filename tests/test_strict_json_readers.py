@@ -56,6 +56,7 @@ CASE_READERS = (
     "dispatchfence",
     "evidencecell",
     "evidencestate",
+    "filejoin",
     "gatewayreplay",
     "gradefloor",
     "identitybinding",

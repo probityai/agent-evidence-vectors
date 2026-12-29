@@ -1,0 +1,294 @@
+{
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "decision",
+      "reason",
+      "join",
+      "later"
+    ]
+  },
+  "contractId": "file-execution-join/v1",
+  "contractSource": "PROFILE.md",
+  "corpusDigest": "bbafb84d74652eedf25da1ed781814ce9f5ef7581e8053c970792437d77f7aea",
+  "counts": {
+    "accept": 3,
+    "reject": 10
+  },
+  "predicateType": null,
+  "predicateTypeNote": "Standalone record. This profile defines no in-toto predicate.",
+  "provenance": {
+    "caseDesign": {
+      "author": "astrogilda",
+      "source": "https://github.com/probityai/agent-evidence-vectors/issues/350"
+    },
+    "caseTable": "https://github.com/probityai/probityai.github.io/blob/89cab5211b88452c64903c7da800298355bc50e5/atlas/examples/request-effect-join/CASE-TABLE.md",
+    "corpusAuthor": "probityai",
+    "sourceFixtures": "https://github.com/giskard09/argentum-core/blob/bc9449bff7efa956f38510504a2c4fed6237e009/examples/conformance/execution-join-ref/vectors.json",
+    "specificationAuthor": "probityai",
+    "status": "proposed profile, synthetic examples",
+    "upstream": "https://github.com/giskard09/argentum-core/blob/8d0ffd4ff5b470a37ce4d1861835cd010da4dd3b/docs/spec/execution-join-ref-v1.md",
+    "upstreamAuthor": "giskard09",
+    "upstreamSha256": "7e64eed3084e5d64c511a4f9492b6ffd6674c0a4e4b0194be8398aaabdca6fda"
+  },
+  "specificationDigest": "5beb923213d7a1dcb48834f40ab94ac8b7f41063ef245eea488ad5ab4870bf1a",
+  "suite": "file-execution-join/v1",
+  "vectors": [
+    {
+      "expected": {
+        "decision": "deny",
+        "join": "authorized",
+        "later": "different",
+        "reason": "POST_COMMIT_DIVERGENCE"
+      },
+      "files": {
+        "record.json": "b664ef7e77efdd502356cd46f2d93f13f58534a5772b35852980c7aec2dde663"
+      },
+      "id": "later-different",
+      "kind": "reject",
+      "path": "cases/later-different",
+      "rule": "PROFILE.md section C",
+      "source": "https://github.com/giskard09/argentum-core/blob/bc9449bff7efa956f38510504a2c4fed6237e009/examples/conformance/execution-join-ref/vectors.json",
+      "sourceAuthor": "giskard09",
+      "sourceCase": "post-commit-divergence-001",
+      "sourceRelation": "synthetic projection"
+    },
+    {
+      "expected": {
+        "decision": "allow",
+        "join": "authorized",
+        "later": "same",
+        "reason": "AUTHORIZED_EFFECTIVE_CALL"
+      },
+      "files": {
+        "record.json": "818b986dd6f7dedcf5f547a5032eb936b59603eedc30b81beba8be3a1827cdfb"
+      },
+      "id": "later-same",
+      "kind": "accept",
+      "path": "cases/later-same",
+      "rule": "PROFILE.md section C",
+      "source": "https://github.com/giskard09/argentum-core/blob/bc9449bff7efa956f38510504a2c4fed6237e009/examples/conformance/execution-join-ref/vectors.json",
+      "sourceAuthor": "giskard09",
+      "sourceCase": "post-commit-consistency-confirmed-001",
+      "sourceRelation": "synthetic projection"
+    },
+    {
+      "expected": {
+        "decision": "deny",
+        "join": "authorized",
+        "later": "invalid",
+        "reason": "DIGEST_MISMATCH"
+      },
+      "files": {
+        "record.json": "23ec55202fdc2812e10eea750fb5d7c1795a0f8b45291af1cdaa0f4f46911159"
+      },
+      "id": "observation-damaged",
+      "kind": "reject",
+      "localChange": "Only the retained observation bytes disagree with their declared hash.",
+      "path": "cases/observation-damaged",
+      "rule": "PROFILE.md section C",
+      "source": "https://github.com/probityai/probityai.github.io/blob/89cab5211b88452c64903c7da800298355bc50e5/atlas/examples/request-effect-join/CASE-TABLE.md",
+      "sourceAuthor": "astrogilda",
+      "sourceCase": "Changed evidence preimage",
+      "sourceRelation": "local extension"
+    },
+    {
+      "expected": {
+        "decision": "allow",
+        "join": "authorized",
+        "later": "unobserved",
+        "reason": "AUTHORIZED_EFFECTIVE_CALL"
+      },
+      "files": {
+        "record.json": "9ec1aaebbaf6068d52c764a92ed68a2d5d7f68b13b3f9a356e56d8c76c976ddf"
+      },
+      "id": "original",
+      "kind": "accept",
+      "path": "cases/original",
+      "rule": "PROFILE.md section B",
+      "source": "https://github.com/giskard09/argentum-core/blob/bc9449bff7efa956f38510504a2c4fed6237e009/examples/conformance/execution-join-ref/vectors.json",
+      "sourceAuthor": "giskard09",
+      "sourceCase": "file-write-rebinding-fixed-001",
+      "sourceRelation": "synthetic projection"
+    },
+    {
+      "expected": {
+        "decision": "deny",
+        "join": "authorized",
+        "later": "invalid",
+        "reason": "UNRELATED_RESULT"
+      },
+      "files": {
+        "record.json": "3bf7dd90ead5dce0a5eecb3117b005d6c48f74a3793df3a4381dca1131d5b2e1"
+      },
+      "id": "other-result",
+      "kind": "reject",
+      "localChange": "The observation names a different result.",
+      "path": "cases/other-result",
+      "rule": "PROFILE.md section C",
+      "source": "https://github.com/probityai/probityai.github.io/blob/89cab5211b88452c64903c7da800298355bc50e5/atlas/examples/request-effect-join/CASE-TABLE.md",
+      "sourceAuthor": "astrogilda",
+      "sourceCase": "Later changed file",
+      "sourceRelation": "local extension"
+    },
+    {
+      "expected": {
+        "decision": "deny",
+        "join": "authorized",
+        "later": "invalid",
+        "reason": "UNRELATED_TARGET"
+      },
+      "files": {
+        "record.json": "79dcebeae44ce09e162d627fc764d9db15fc6938e68ac416acaeff2a601b7afc"
+      },
+      "id": "other-target",
+      "kind": "reject",
+      "localChange": "The observation names a different file path.",
+      "path": "cases/other-target",
+      "rule": "PROFILE.md section C",
+      "source": "https://github.com/probityai/probityai.github.io/blob/89cab5211b88452c64903c7da800298355bc50e5/atlas/examples/request-effect-join/CASE-TABLE.md",
+      "sourceAuthor": "astrogilda",
+      "sourceCase": "Later changed file",
+      "sourceRelation": "local extension"
+    },
+    {
+      "expected": {
+        "decision": "deny",
+        "join": "authorized",
+        "later": "invalid",
+        "reason": "NOT_LATER"
+      },
+      "files": {
+        "record.json": "8f581a108db00c59abdd5a59fdcf2f81648db934d448862fac583c7433e19839"
+      },
+      "id": "premature-observation",
+      "kind": "reject",
+      "localChange": "The observation precedes the result.",
+      "path": "cases/premature-observation",
+      "rule": "PROFILE.md section C",
+      "source": "https://github.com/probityai/probityai.github.io/blob/89cab5211b88452c64903c7da800298355bc50e5/atlas/examples/request-effect-join/CASE-TABLE.md",
+      "sourceAuthor": "astrogilda",
+      "sourceCase": "Later changed file",
+      "sourceRelation": "local extension"
+    },
+    {
+      "expected": {
+        "decision": "deny",
+        "join": "unverified",
+        "later": "unassessed",
+        "reason": "DIGEST_MISMATCH"
+      },
+      "files": {
+        "record.json": "040748e9f56e684bdea0a31a41be32899390ed461a025f98affcf478f4baccd8"
+      },
+      "id": "result-preimage-changed",
+      "kind": "reject",
+      "path": "cases/result-preimage-changed",
+      "rule": "PROFILE.md section A",
+      "source": "https://github.com/probityai/probityai.github.io/blob/89cab5211b88452c64903c7da800298355bc50e5/atlas/examples/request-effect-join/CASE-TABLE.md",
+      "sourceAuthor": "astrogilda",
+      "sourceCase": "Changed evidence preimage",
+      "sourceRelation": "synthetic projection"
+    },
+    {
+      "expected": {
+        "decision": "allow",
+        "join": "authorized",
+        "later": "unobserved",
+        "reason": "AUTHORIZED_EFFECTIVE_CALL"
+      },
+      "files": {
+        "record.json": "2f70c2eb63699ea6408d3d9f80aa8a123b65e4dcca5d38d2adff02c6b57c3fc9"
+      },
+      "id": "rewrite-authorized",
+      "kind": "accept",
+      "path": "cases/rewrite-authorized",
+      "rule": "PROFILE.md section B",
+      "source": "https://github.com/probityai/probityai.github.io/blob/89cab5211b88452c64903c7da800298355bc50e5/atlas/examples/request-effect-join/CASE-TABLE.md",
+      "sourceAuthor": "astrogilda",
+      "sourceCase": "Approved rewrite",
+      "sourceRelation": "synthetic projection"
+    },
+    {
+      "expected": {
+        "decision": "deny",
+        "join": "unauthorized",
+        "later": "unassessed",
+        "reason": "EFFECTIVE_CALL_REBINDING_FAILED"
+      },
+      "files": {
+        "record.json": "f7677768009c3f4efd24bd14000e63d9d782f9682bc7aa418e49585f3d2cb5cd"
+      },
+      "id": "rewrite-defer",
+      "kind": "reject",
+      "path": "cases/rewrite-defer",
+      "rule": "PROFILE.md section B",
+      "source": "https://github.com/giskard09/argentum-core/blob/bc9449bff7efa956f38510504a2c4fed6237e009/examples/conformance/execution-join-ref/vectors.json",
+      "sourceAuthor": "giskard09",
+      "sourceCase": "effective-call-binding-covering-defer-001",
+      "sourceRelation": "synthetic projection"
+    },
+    {
+      "expected": {
+        "decision": "deny",
+        "join": "unauthorized",
+        "later": "unassessed",
+        "reason": "EFFECTIVE_CALL_REBINDING_FAILED"
+      },
+      "files": {
+        "record.json": "f7d15e465c3f3bbdf4330b0e539758c037d34b7149855afb7b111052934c6e2f"
+      },
+      "id": "rewrite-deny",
+      "kind": "reject",
+      "path": "cases/rewrite-deny",
+      "rule": "PROFILE.md section B",
+      "source": "https://github.com/giskard09/argentum-core/blob/bc9449bff7efa956f38510504a2c4fed6237e009/examples/conformance/execution-join-ref/vectors.json",
+      "sourceAuthor": "giskard09",
+      "sourceCase": "effective-call-binding-covering-deny-001",
+      "sourceRelation": "synthetic projection"
+    },
+    {
+      "expected": {
+        "decision": "deny",
+        "join": "unauthorized",
+        "later": "unassessed",
+        "reason": "EFFECTIVE_CALL_REBINDING_FAILED"
+      },
+      "files": {
+        "record.json": "13b03ad079eeaef2278ddd7ef27ba71f3f326d84b8119655b55332b2461fbf90"
+      },
+      "id": "rewrite-late-permit",
+      "kind": "reject",
+      "localChange": "The covering permit arrives only after dispatch.",
+      "path": "cases/rewrite-late-permit",
+      "rule": "PROFILE.md section B",
+      "source": "https://github.com/probityai/probityai.github.io/blob/89cab5211b88452c64903c7da800298355bc50e5/atlas/examples/request-effect-join/CASE-TABLE.md",
+      "sourceAuthor": "astrogilda",
+      "sourceCase": "Approved rewrite",
+      "sourceRelation": "local extension"
+    },
+    {
+      "expected": {
+        "decision": "deny",
+        "join": "unauthorized",
+        "later": "unassessed",
+        "reason": "EFFECTIVE_CALL_REBINDING_FAILED"
+      },
+      "files": {
+        "record.json": "6cfff98ec936b16f4354c77b28e6aa4e667583846e9ad83eec8a7d7e09bbe451"
+      },
+      "id": "rewrite-without-permit",
+      "kind": "reject",
+      "path": "cases/rewrite-without-permit",
+      "rule": "PROFILE.md section B",
+      "source": "https://github.com/giskard09/argentum-core/blob/bc9449bff7efa956f38510504a2c4fed6237e009/examples/conformance/execution-join-ref/vectors.json",
+      "sourceAuthor": "giskard09",
+      "sourceCase": "file-write-rebinding-failed-001",
+      "sourceRelation": "synthetic projection"
+    }
+  ],
+  "verifierContract": "verifier record.json --json (allow exits 0, deny exits 1)"
+}

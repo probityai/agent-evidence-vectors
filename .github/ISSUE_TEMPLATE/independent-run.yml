@@ -74,6 +74,7 @@ body:
         - "corpora/vectors-propagation-step/"
         - "corpora/vectors-payment-chain-join/"
         - "corpora/vectors-containment-journal/"
+        - "corpora/vectors-file-execution-join/"
         - "corpora/vectors-gateway-revocation-replay/"
         - "corpora/vectors-capability-requirement/"
         - "corpora/vectors-decision-client-failure-modes/"

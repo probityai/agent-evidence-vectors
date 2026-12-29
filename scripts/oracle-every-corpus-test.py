@@ -74,6 +74,7 @@ RUNS_A_VERIFIER = (
     "vectors-propagation-step",
     "vectors-payment-chain-join",
     "vectors-containment-journal",
+    "vectors-file-execution-join",
     "vectors-gateway-revocation-replay",
     "vectors-capability-requirement",
     "vectors-decision-client-failure-modes",

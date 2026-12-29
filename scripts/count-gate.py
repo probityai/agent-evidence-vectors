@@ -301,6 +301,7 @@ EXTRA_CORPORA: tuple[str, ...] = (
     "corpora/vectors-receipt-signature",
     "corpora/vectors-agent-audit-record",
     "corpora/vectors-admission",
+    "corpora/vectors-file-execution-join",
     "corpora/vectors-restart-records",
 )
 CHANGES_REL = "vectors/CHANGES.md"
