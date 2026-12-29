@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from unittest.mock import mock_open, patch
 
 import pytest
 
@@ -38,9 +39,42 @@ def _running(pid: int) -> bool:
     try:
         with open(f"/proc/{pid}/stat", encoding="utf-8") as handle:
             state = handle.read().rsplit(")", 1)[1].split()[0]
-    except FileNotFoundError:
+    except (FileNotFoundError, ProcessLookupError):
+        # Linux can report ESRCH on read if the process exited after open.
         return False
     return state not in ("Z", "X")
+
+
+class TestRunning:
+    """The process can disappear between opening its stat file and reading it."""
+
+    class TestPassingCases:
+        @pytest.mark.parametrize(
+            ("state", "live"), [("R", True), ("S", True), ("Z", False), ("X", False)]
+        )
+        def test_state_after_the_last_parenthesis(self, state: str, live: bool) -> None:
+            stat = mock_open(read_data=f"42 (worker) name) {state} 1 42")
+            with patch(f"{__name__}.open", stat, create=True):
+                assert _running(42) is live
+
+        @pytest.mark.parametrize("error", [FileNotFoundError, ProcessLookupError])
+        def test_exit_during_read(self, error: type[OSError]) -> None:
+            stat = mock_open()
+            stat.return_value.read.side_effect = error()
+            with patch(f"{__name__}.open", stat, create=True):
+                assert not _running(42)
+            stat.assert_called_once_with("/proc/42/stat", encoding="utf-8")
+            stat.return_value.read.assert_called_once_with()
+
+    class TestFailingCases:
+        def test_inaccessible_state_does_not_prove_exit(self) -> None:
+            stat = mock_open()
+            stat.return_value.read.side_effect = PermissionError("cannot read process state")
+            with (
+                patch(f"{__name__}.open", stat, create=True),
+                pytest.raises(PermissionError, match="^cannot read process state$"),
+            ):
+                _running(42)
 
 
 def _gone_within(pid: int, seconds: float) -> bool:
