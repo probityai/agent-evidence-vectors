@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import shutil
@@ -23,7 +24,8 @@ ROOT = Path(__file__).resolve().parents[1] / "corpora" / "vectors-approval-visib
 def _case(number: int) -> dict[str, Any]:
     """Read the input only, without consulting the expected answer."""
     (path,) = (ROOT / "cases").glob(f"aut05-{number}-*/record.json")
-    return json.loads(path.read_bytes())
+    record: dict[str, Any] = json.loads(path.read_bytes())
+    return record
 
 
 _ELIGIBLE_ACTIONS = {
@@ -75,6 +77,8 @@ class TestApprovalVisibility:
 
         def test_redaction_pair(self) -> None:
             hidden, shown = _case(4), _case(7)
+            view = reader.evaluate(hidden)["observations"]["action"]
+            assert (view["address"], view["amount"]) == ("[redacted]", "[withheld]")
             hidden["withheld"].remove("amount")
             assert hidden == shown
             assert reader.evaluate(hidden)["approvalCounts"] is True
@@ -117,6 +121,8 @@ class TestApprovalVisibility:
             generator = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(generator)
             shutil.copy(ROOT / "PROFILE.md", tmp_path)
+            _, _, answer = generator._example(9, "pending", {}, {}, {}, decision="allow")
+            assert answer["effects"] == 0
             generator.generate(tmp_path)
             for path in tmp_path.rglob("*.json"):
                 assert path.read_bytes() == (ROOT / path.relative_to(tmp_path)).read_bytes()
@@ -137,6 +143,50 @@ class TestApprovalVisibility:
             assert write == "SET retention_days = 1"
 
     class TestFailingCases:
+        @pytest.mark.parametrize("value", [True, 1.5, "7500", 2**64])
+        @pytest.mark.parametrize("group,field", [("action", "amount"), ("policy", "maximum")])
+        def test_whole_minor_units(self, group: str, field: str, value: object) -> None:
+            record = _eligible(7)
+            record[group][field] = value
+            assert reader.evaluate(record)["decision"] == "deny"
+
+        def test_no_registered_destination(self) -> None:
+            record = _eligible(5)
+            record["independent"]["account"] = record["action"]["account"] = ""
+            assert reader.evaluate(record)["decision"] == "deny"
+
+        @pytest.mark.parametrize("value", [None, "READ\x1fretention_days"])
+        def test_invalid_command(self, value: object) -> None:
+            record = _eligible(3)
+            record["action"]["instruction"] = value
+            assert reader.evaluate(record)["decision"] == "deny"
+
+        @pytest.mark.parametrize("field", ["independent", "withheld", "requester", "policy"])
+        def test_review_shape(self, field: str) -> None:
+            with pytest.raises(ValueError, match="^invalid review inputs$"):
+                reader.evaluate({**_case(7), field: False})
+
+        @pytest.mark.parametrize("field", ["counts", "specification"])
+        def test_resealed_manifest(self, tmp_path: Path, field: str) -> None:
+            tree = tmp_path / "copy"
+            shutil.copytree(ROOT, tree)
+            path = tree / "MANIFEST.json"
+            manifest = json.loads(path.read_bytes())
+            del manifest["corpusDigest"]
+            if field == "counts":
+                manifest[field]["allow"] = True
+            else:
+                manifest[field]["path"] = "wrong.md"
+            data = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
+            manifest["corpusDigest"] = hashlib.sha256(data).hexdigest()
+            path.write_text(json.dumps(manifest))
+            message = (
+                "decision counts disagree with manifest"
+                if field == "counts"
+                else "profile digest mismatch"
+            )
+            assert reader.check(None, tree) == (0, [f"invalid corpus or command: {message}"])
+
         @pytest.mark.parametrize("text", ["", " \t", "READ x\n\nREAD y", "\nREAD x"])
         def test_empty_instructions(self, text: str) -> None:
             record = _case(3)
@@ -146,7 +196,8 @@ class TestApprovalVisibility:
             assert result["decision"] == "deny"
             assert result["approvalCounts"] is False
             assert result["effects"] == 0
-            assert result["observations"]["instructions"] == [line.strip() for line in text.splitlines()]
+            lines = [line.strip() for line in text.splitlines()]
+            assert result["observations"]["instructions"] == lines
 
         @pytest.mark.parametrize("field", ["requesterExplanation", "action", "unavailable"])
         def test_right_decision_wrong_view(self, field: str) -> None:
