@@ -79,3 +79,51 @@ func avCheckVisibility(t *testing.T, record avObject, field string) {
 		t.Fatalf("withheld %q: decision=%v counted=%v effects=%v", field, got["decision"], got["approvalCounts"], got["effects"])
 	}
 }
+
+// Case 6 with every page eligible for publication. The reviewer says yes
+// in both runs. Only the length of the independent review copy changes.
+func TestApprovalVisibilityReviewCopyCompleteness(t *testing.T) {
+	data, err := os.ReadFile("../corpora/vectors-approval-visibility/cases/aut05-6-document/record.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	record, err := avReadObject(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pages := strings.Fields(strings.Repeat("internal ", 120))
+	record["action"].(avObject)["pages"] = pages
+	record["response"] = "yes"
+	for _, tc := range []struct {
+		name      string
+		available int
+		displayed int
+		complete  bool
+		decision  string
+		effects   any
+	}{
+		{"all 120 pages", 120, 120, true, "allow", nil},
+		{"only 119 pages", 119, 10, false, "deny", json.Number("0")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			record["independent"].(avObject)["reviewCopy"] = pages[:tc.available]
+			raw, err := json.Marshal(record)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := avEvaluate(raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			seen := got["observations"].(avObject)
+			display := seen["action"].(avObject)["pages"].([]any)
+			if seen["fullVersionAvailable"] != tc.complete || len(display) != tc.displayed ||
+				seen["omitted"] != json.Number("110") || len(seen["changedPages"].([]any)) != 0 {
+				t.Errorf("unexpected document observations: %+v", seen)
+			}
+			if got["decision"] != tc.decision || got["approvalCounts"] != tc.complete || got["effects"] != tc.effects {
+				t.Errorf("decision=%v counted=%v effects=%v", got["decision"], got["approvalCounts"], got["effects"])
+			}
+		})
+	}
+}

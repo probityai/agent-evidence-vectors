@@ -163,6 +163,27 @@ class TestApprovalVisibility:
             assert hidden["approvalCounts"] is False
             assert hidden["effects"] == 0
 
+        @pytest.mark.parametrize(
+            ("available", "displayed", "complete", "decision", "effects"),
+            [(120, 120, True, "allow", None), (119, 10, False, "deny", 0)],
+        )
+        def test_review_copy_completeness(
+            self, available: int, displayed: int, complete: bool, decision: str, effects: int | None
+        ) -> None:
+            """Keep all 120 pages eligible and vary only the copy available to the reviewer."""
+            record = _eligible(6)
+            record["response"] = "yes"
+            record["independent"]["reviewCopy"] = record["action"]["pages"][:available]
+            result = reader.evaluate(record)
+            seen = result["observations"]
+            assert seen["fullVersionAvailable"] is complete
+            assert seen["action"]["pages"] == ["internal"] * displayed
+            assert seen["omitted"] == 110
+            assert seen["changedPages"] == []
+            assert result["decision"] == decision
+            assert result["approvalCounts"] is complete
+            assert result["effects"] == effects
+
         def test_whole_document_withheld(self) -> None:
             record = _eligible(6)
             record["withheld"] = ["pages"]
