@@ -22,6 +22,30 @@
       "document": "draft-gilda-audit-agent-audit-record-04",
       "section": "5.9",
       "vectors": "CS43 to CS52 of corpora/vectors-agent-audit-record"
+    },
+    {
+      "what": "the invocation examples, public test key and license",
+      "repository": "alexar76/aimarket-protocol",
+      "revision": "4b3d6b10d882973819d804a315d356cbb36894d7",
+      "url": "https://github.com/alexar76/aimarket-protocol/tree/4b3d6b10d882973819d804a315d356cbb36894d7/test-vectors",
+      "files": [
+        {
+          "path": "LICENSE-MIT",
+          "blob": "946cdbe044e77a924311154d1577edd54aef6015"
+        },
+        {
+          "path": "test-vectors/receipt-signed.json",
+          "blob": "f7ed81b141473e0d53b20a6c080fd2fc56665941"
+        },
+        {
+          "path": "test-vectors/receipt-v2-signed.json",
+          "blob": "5cb195cb45c2310e7637af4698d0a60e5fde87e8"
+        },
+        {
+          "path": "test-vectors/README.md",
+          "blob": "6644ba7e381d5c1a0a5fe43028987bb36764e092"
+        }
+      ]
     }
   ],
   "captures": [
@@ -96,6 +120,18 @@
     {
       "file": "fixtures/real/settlement-reconstructed-7818f7ba.json",
       "sha256": "236c10a91047d9e0bf047cc9ab7c66f5794f6d2fd3fe32c73746ed7068811e9c"
+    },
+    {
+      "file": "fixtures/protocol/LICENSE-MIT",
+      "sha256": "5cc0f26c2644eba9290d80ac2b027afc66f148fee9debf9721ceeeffe29c4d80"
+    },
+    {
+      "file": "fixtures/protocol/receipt-signed.json",
+      "sha256": "56e255b5f5fa414bce448cfa3c2d87b8a2641daeb9d226846809d2bc641e649e"
+    },
+    {
+      "file": "fixtures/protocol/receipt-v2-signed.json",
+      "sha256": "5a95bab06f8b12bc48ea535cf30e5d96030fbb0cdf6b52c755fd6eea0f05eef8"
     }
   ]
 }
