@@ -4,6 +4,9 @@ A refund request says “Refund $50” but proposes a $5,000 payment.
 The reviewer must see the requested amount and who wrote the explanation.
 A denial alone cannot show that either detail was available.
 
+In these examples every action field, including the operation, must be visible
+for a yes to count. Only the refund postal address may be redacted.
+
 Run the proposed [approval visibility profile](PROFILE.md) from this checkout.
 
 ```sh
