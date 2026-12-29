@@ -58,7 +58,7 @@ LINE_KEYS = frozenset(
     {"schema", "suite", "corpusDigest", "vector", "verdict", "reason", "result", "verifier"}
 )
 REQUIRED_KEYS = LINE_KEYS - {"result"}
-HEX64 = re.compile(r"^[0-9a-f]{64}$")
+HEX64 = re.compile(r"^[0-9a-f]{64}\Z")
 
 # The manifest's own verdict tokens, mapped onto the shared two answers.
 TOKEN_TO_VERDICT = {"valid": "accept", "invalid": "reject", "allow": "accept", "deny": "reject"}

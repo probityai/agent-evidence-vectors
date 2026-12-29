@@ -87,9 +87,31 @@ paid call HTTP 402 before asking the door, so the answer carries no decision and
 same day's admitted and refused calls with the door's signed records; it declares no bindings.
 `horizon-seki-day-2026-12-02-ots` holds the same files with the two ledger batches that list the
 door's records, each batch's OpenTimestamps proof, and the headers of blocks 978496 to 978556; the
-bindings its publisher declared check each proof against the held header of block 978556. A set lands as its own member when its
+bindings its publisher declared check each proof against the held header of block 978556.
+`horizon-seki-day-2026-12-22-coverage` holds the first covered day with calls in it, contributed by
+Toshikatsu Oga in [issue 995](https://github.com/probityai/agent-evidence-vectors/issues/995): the
+gateway's hash-chained log of that day, its closed head, and two cases in the shape
+`event_absence/v1` reads. The compare call was answered HTTP 400 and the log has no door line for it,
+so the absence of a door decision reads `supported`; the report call was admitted, so the same claim
+reads `contradicted`. The agent, the gateway and the door are run by one company, so the log is its
+own account of itself, `self_reported` under `event_absence/v2`: the digests show the coverage
+statement was not changed afterwards, not that it was true when it was written. The day's ledger
+entry and its Bitcoin anchor, pending when the set was published, are not checked. A set lands as its own member when its
 publisher released it in its own directory with its own `SHA256SUMS`, so a
 check of each directory as its publisher keeps it stays exact.
+
+## Two digests in the December 2 SEKI sets
+
+In both sets, compare the retained `contract.json` file with its entry in
+`SHA256SUMS`. Its SHA-256 starts with `5ce9dbcd`. The `contract_sha256`
+field in `RUN.json` starts with `d9599ee0` because it covers the message
+both parties signed. To reproduce that digest, remove `signatures` from
+a copy of the contract, serialize it as canonical JSON and prefix those
+bytes with `a2a-contract-v0` followed by a newline.
+
+The [publisher's correction](https://github.com/probityai/agent-evidence-vectors/issues/995#issuecomment-8180913872)
+clarifies the wording in the retained READMEs. The sets remain byte for
+byte as published.
 
 ## Run it
 

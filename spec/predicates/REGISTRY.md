@@ -71,6 +71,26 @@ seen, and reads a key the list does not cover as no statement.
 - Field semantics: defined here, as a proposal; the check order and reason tokens are this corpus's own.
 - Example: `corpora/vectors-key-revocation-list/cases/revoked-in-list/list.json`.
 
+### `predicate/v1/model-swap`
+
+- Document: `corpora/vectors-model-preservation/README.md`
+- Corpus: `corpora/vectors-model-preservation/`, suite `model-preservation/v1`
+- Rails: `corpusreaders/modelpreservation.go`, `packaging/agent_evidence_vectors/modelpreservation.py`
+
+The predicate records that a service replaced one model with another: the old model, by
+digest where there is one and by service and observation date where there is not; the new
+model as the statement's subject; the digest of the test set the swap was run against; the
+verdict of that run; and the party that made the swap, whose key signs it. A verifier
+accepts it only from the swapper's key, refuses a test set other than the required one or a
+subject other than the deployed model, keeps a failed run on record, and reports a hosted
+old model's identity as unproven apart from the verdict. The same corpus checks the
+reference record a swap's old model is named by, which uses the OpenSSF model-signing
+v1.0 predicate and is not registered here.
+
+- Envelope: an in-toto Statement v1 in a DSSE envelope.
+- Field semantics: defined here, as a proposal; the check order and reason tokens are this corpus's own.
+- Example: `corpora/vectors-model-preservation/cases/swap-passed/record.dsse.json`.
+
 ### `predicate/v1/rttp-route-shard`
 
 - Document: `corpora/vectors-rttp-route-shard/README.md`
@@ -242,6 +262,18 @@ digest chain the attribution cites, each agent's exposures to outside sources an
 the receiver acted. Propagation needs a connected chain that reaches the receiver before
 it acted; a shared exposure with no edge is a common cause, never propagation.
 
+### `predicate/v1/payment-chain-join`
+
+- Document: `corpora/vectors-payment-chain-join/README.md`
+- Corpus: `corpora/vectors-payment-chain-join/`, suite `payment-chain-join/v1`
+- Rails: `corpusreaders/paymentchainjoin.go`, `packaging/agent_evidence_vectors/paymentchainjoin.py`
+
+The predicate carries the four records of one agent payment: the approval, the execution
+receipt, the settlement record and the outcome record. Each citation carries the digest of
+the record it names, every record names one subject, the amounts agree in one currency and
+stay within the approval's limit, and the records are in order. A record that passes alone
+does not make the chain consistent.
+
 ### `predicate/v1/uncertain-effect`
 
 - Document: `corpora/vectors-uncertain-effect/README.md`
@@ -318,6 +350,52 @@ and a token acted on despite an unknown critical header parameter (RFC 7515 sect
 - Envelope: a bare JSON record (`contractId`, `statements`), each statement Ed25519-signed over
   its RFC 8785 bytes under a writer key and role taken from a trust bundle the verifier holds.
 - Example: `corpora/vectors-actor-marker-survival/cases/accept-protocol-change/record.json`.
+
+### `predicate/v1/destination-narrowed-exchange`
+
+- Document: `corpora/vectors-destination-narrowed-exchange/README.md`
+- Corpus: `corpora/vectors-destination-narrowed-exchange/`, suite `destination-narrowed-exchange/v1`
+- Rails: `packaging/agent_evidence_vectors/destexchange.py`
+
+The predicate carries one delegated token and its exchange for one token per destination
+(RFC 8693 section 2.1, `audience` and `resource`). A narrowed destination is not narrowed
+rights: a verifier refuses an exchange unless the holder proved the key the token is bound to
+(RFC 9449 `cnf.jkt`, RFC 7638), a named intermediary checked the destination against the
+reviewed list the verifier pins, the token was live and unrevoked at the exchange, the actor
+chain survived with the exchanger appended (RFC 8693 section 4.1), the exchanged token carries
+only rights the delegation names for that destination, and no token travelled in a request
+parameter (RFC 6750 section 2.3).
+
+- Envelope: a bare JSON record (`contractId`, `statements`), each statement Ed25519-signed over
+  its RFC 8785 bytes under a writer key and role taken from a trust bundle the verifier holds.
+- Example: `corpora/vectors-destination-narrowed-exchange/cases/accept-single-destination/record.json`.
+
+### `predicate/v1/holder-bound-credential`
+
+- Document: `corpora/vectors-holder-bound-credential/README.md`
+- Corpus: `corpora/vectors-holder-bound-credential/`, suite `holder-bound-credential/v1`
+- Rails: `corpusreaders/holderbound.go`, `packaging/agent_evidence_vectors/holderbound.py`
+
+The predicate carries one credential and the presentations made with it. A holder-bound
+credential names a key (`cnf.jkt`, RFC 7800 and RFC 9449 section 6.1), and each use carries a
+fresh DPoP proof (RFC 9449 section 4.2) signed by that key. A verifier refuses a credential
+that confirms no key, a proof signed by another key, and a proof that is stale, replayed,
+aimed at another request or unsigned.
+
+- Envelope: a bare JSON record (`contractId`, `credential`, `presentations`), each proof a DPoP
+  proof JWT in flattened JWS JSON form (RFC 7515 section 7.2.2).
+- Example: `corpora/vectors-holder-bound-credential/cases/accept-proof-at-the-age-limit/record.json`.
+
+### `predicate/v1/identity-assurance-levels`
+
+- Document: `spec/predicates/identity-assurance-levels.md`
+- Corpus: `corpora/vectors-identity-assurance/`, suite `identity-assurance-levels/v1`
+- Rails: `corpusreaders/identityassurance.go`, `packaging/agent_evidence_vectors/assurancelevels.py`
+
+The predicate carries one record set: a subject and the findings other suites reached about it,
+each finding pointing at its evidence in a sibling corpus by digest. A verifier prints the
+highest of seven levels, 0 to 6, that the set proves and the first deciding test above it that
+fails.
 
 ### `predicate/v1/refusal-reason-priority`
 
@@ -765,17 +843,20 @@ when the record, its signature and the JWKS are judged offline.
   (`0x00` ghost, `0x01` probation, `0x02` radiant, `0x03` genesis), the canonical signing rule and the
   verification procedure are normative in that section, and nothing on this page restates them as a definition.
   A later revision that keeps the layout and the set is a new confirmation; any change to either is a new URI.
+- Corpus: `corpora/vectors-attestation-envelope/`, suite `attestation-envelope/v1`
+- Rails: `corpusreaders/attestationenvelope.go`, `packaging/agent_evidence_vectors/attestationenvelope.py`
 - Envelope: the frame has no member that can hold a URI, so a record naming this type is a bare JSON record:
-  `contractId` (this URI), `recordId`, `frame` (the 128 octets as 256 lowercase hex characters) and the instant the
-  receiver read it. The member names are fixed when the corpus lands; no record carries this URI before then.
-- Example: `AE128-VECTOR-1` in Section 7.2.1 of the draft. Recomputed from its stated parameters (the shard from
+  `contractId` (this URI), `recordId`, `frame` (the octets as lowercase hex, 256 characters for a frame of the right
+  length) and `readAt` (the receiver's clock when it read the frame, a JSON integer of Unix seconds).
+- Example: `corpora/vectors-attestation-envelope/cases/accept-published-vector/record.json`, which is `AE128-VECTOR-1` of
+  Section 7.2.1 of the draft. Recomputed from its stated parameters (the shard from
   SHA-256 of the authority, HMAC-SHA256 over `frame[0:32] || 0x00*32 || frame[64:128]` with the draft's test key),
   the attestation field matches the draft's printed value `4bd14b6a...b84596a` in revision 03, the revision this
   entry names.
-- Corpus: pending. The fail-closed family (length, magic, version, algorithm byte, flags other than `0x0000`,
-  standing outside the closed set, non-zero reserved or extension fields, lease freshness against the receiver's
-  clock) is published by the emitter at <https://iqa.org/conformance/aicent-ae128-fail-closed/>. Its frames are listed
-  here as pending their hex; none is copied or derived on this page, and HMAC key material stays with the verifier.
+- Source of the cases: the fail-closed family its emitter publishes at
+  <https://iqa.org/conformance/aicent-ae128-fail-closed/>, filed in
+  [#962](https://github.com/probityai/agent-evidence-vectors/issues/962). The HMAC key stays with the verifier: a record
+  carries none, and the readers here apply the draft's published test key.
   The non-zero-flags case is a negative under revision 03, where the flags row reads "MUST be 0x0000 in version 1"
   and the verification procedure rejects such a frame; revision 02 said "sent as 0x0000".
 - confirmed_at: Aicent-com confirmed revision 03 (retrieved text sha256
@@ -785,8 +866,7 @@ when the record, its signature and the JWKS are judged offline.
   revision 02 seals. Revision 02 (sha256 `02491c5a59d1e7471be04e8e0d4933dfc22ce19f9b054ead0aa449d6b4485044`) was the
   first offered text; the refusal vocabulary was confirmed against it in
   [#492](https://github.com/probityai/agent-evidence-vectors/issues/492#issuecomment-6710136659).
-- Status: registered, corpus pending. The URI will not move, because a record carries it inside the bytes its
-  producer signed.
+- Status: current. The URI will not move, because every record of the corpus names it.
 
 ### `predicate/v2/revocation-list`
 

@@ -74,18 +74,19 @@ when the two digest strings happen to be equal. Equal profiles with equal digest
 record. One member carries property keys on both sides of the UTF-16 surrogate range, which
 RFC 8785 sorts opposite to code point order.
 
-Each case names the rule that decides it:
+Each case names the rule that decides it. The last column lists every reason a case under that
+rule expects:
 
-| Rule | What it holds |
-| --- | --- |
-| R-READ | A record is read as "What is read" says, and the checks above run in order on it, so a case can fail any of them first |
-| R-ENVELOPE | The record names a contract id, and it is this corpus's (checks 2 and 3) |
-| R-PROFILES | A stated profile is one of the three (check 5) |
-| R-RECOMPUTE | Each side's digest is recomputed from its descriptor under its stated profile (checks 6 and 7) |
-| R-JCS | The digest is over the RFC 8785 bytes, so key order and number notation follow RFC 8785 |
-| R-COVERAGE | A profile's digest covers exactly the members its row names, and no other |
-| R-ABSENT | An absent covered member is handled as its profile's row says |
-| R-COMPARE | Two recomputed digests are compared as the paragraph above says |
+| Rule | What it holds | Reasons |
+| --- | --- | --- |
+| R-READ | A record is read as "What is read" says, and the checks above run in order on it, so a case can fail any of them first | `contract_id_missing`, `descriptor_not_canonicalizable`, `digest_not_recomputed`, `profile_absent`, `profile_unknown`, `record_not_ijson`, `side_incomplete` |
+| R-ENVELOPE | The record names a contract id, and it is this corpus's (checks 2 and 3) | `contract_id_missing`, `contract_id_unknown` |
+| R-PROFILES | A stated profile is one of the three (check 5) | `profile_unknown` |
+| R-RECOMPUTE | Each side's digest is recomputed from its descriptor under its stated profile (checks 6 and 7) | `descriptor_not_canonicalizable`, `digest_not_recomputed` |
+| R-JCS | The digest is over the RFC 8785 bytes, so key order and number notation follow RFC 8785 | `descriptor_unchanged` |
+| R-COVERAGE | A profile's digest covers exactly the members its row names, and no other | `descriptor_changed`, `descriptor_unchanged`, `profiles_differ` |
+| R-ABSENT | An absent covered member is handled as its profile's row says | `descriptor_unchanged`, `profiles_differ` |
+| R-COMPARE | Two recomputed digests are compared as the paragraph above says | `descriptor_changed`, `descriptor_unchanged`, `profile_absent`, `profiles_differ` |
 
 Each manifest row also declares what a verifier retains: each side's stated profile and whether
 the two stated digests are equal (`digestsEqual`). A side with no `profile` member retains

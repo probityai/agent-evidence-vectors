@@ -156,8 +156,10 @@ only-include = [
     "corpora/vectors-anchor-stream",
     "corpora/vectors-anchored-chain",
     "corpora/vectors-approval-binding",
+    "corpora/vectors-approval-visibility",
     "corpora/vectors-artifact-binding",
     "corpora/vectors-assertion-grade",
+    "corpora/vectors-attestation-envelope",
     "corpora/vectors-authority-at-dispatch",
     "corpora/vectors-authority-epoch-fence",
     "corpora/vectors-ave-id-resolution",
@@ -181,6 +183,7 @@ only-include = [
     "corpora/vectors-delegation-lifecycle",
     "corpora/vectors-delegator-right",
     "corpora/vectors-dependency-selection",
+    "corpora/vectors-destination-narrowed-exchange",
     "corpora/vectors-dispatch-fence",
     "corpora/vectors-dns-aid-rrset-v01",
     "corpora/vectors-dns-aid-sig-v01",
@@ -193,7 +196,9 @@ only-include = [
     "corpora/vectors-gateway-revocation-replay",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
+    "corpora/vectors-holder-bound-credential",
     "corpora/vectors-htx-cases",
+    "corpora/vectors-identity-assurance",
     "corpora/vectors-identity-binding",
     "corpora/vectors-ietf-agent-record-drafts",
     "corpora/vectors-incident-evidence-cell",
@@ -204,11 +209,13 @@ only-include = [
     "corpora/vectors-mcp-owasp",
     "corpora/vectors-mcp-record-contract",
     "corpora/vectors-mcp-response-phase",
+    "corpora/vectors-model-preservation",
     "corpora/vectors-monitor-coverage",
     "corpora/vectors-oasf-record",
     "corpora/vectors-observed-effect",
     "corpora/vectors-ocsf-decision",
     "corpora/vectors-open-weight-art53",
+    "corpora/vectors-payment-chain-join",
     "corpora/vectors-physical-completion",
     "corpora/vectors-principal-action",
     "corpora/vectors-principal-binding",
@@ -236,6 +243,7 @@ only-include = [
     "corpora/vectors-tool-descriptor-digest",
     "corpora/vectors-trace-anchor",
     "corpora/vectors-uncertain-effect",
+    "corpora/vectors-verification-fee",
     "corpora/vectors-w3c-intake",
     "corpora/vectors-w3c-report",
     "corpora/vectors-x402-evidence-join",
@@ -268,8 +276,10 @@ exclude = [
     "corpora/vectors-anchor-stream/**/*.py",
     "corpora/vectors-anchored-chain/**/*.py",
     "corpora/vectors-approval-binding/**/*.py",
+    "corpora/vectors-approval-visibility/**/*.py",
     "corpora/vectors-artifact-binding/**/*.py",
     "corpora/vectors-assertion-grade/**/*.py",
+    "corpora/vectors-attestation-envelope/**/*.py",
     "corpora/vectors-authority-at-dispatch/**/*.py",
     "corpora/vectors-authority-epoch-fence/**/*.py",
     "corpora/vectors-ave-id-resolution/**/*.py",
@@ -293,6 +303,7 @@ exclude = [
     "corpora/vectors-delegation-lifecycle/**/*.py",
     "corpora/vectors-delegator-right/**/*.py",
     "corpora/vectors-dependency-selection/**/*.py",
+    "corpora/vectors-destination-narrowed-exchange/**/*.py",
     "corpora/vectors-dispatch-fence/**/*.py",
     "corpora/vectors-dns-aid-rrset-v01/**/*.py",
     "corpora/vectors-dns-aid-sig-v01/**/*.py",
@@ -305,7 +316,9 @@ exclude = [
     "corpora/vectors-gateway-revocation-replay/**/*.py",
     "corpora/vectors-grade-floor/**/*.py",
     "corpora/vectors-grader-isolation/**/*.py",
+    "corpora/vectors-holder-bound-credential/**/*.py",
     "corpora/vectors-htx-cases/**/*.py",
+    "corpora/vectors-identity-assurance/**/*.py",
     "corpora/vectors-identity-binding/**/*.py",
     "corpora/vectors-ietf-agent-record-drafts/**/*.py",
     "corpora/vectors-incident-evidence-cell/**/*.py",
@@ -316,11 +329,13 @@ exclude = [
     "corpora/vectors-mcp-owasp/**/*.py",
     "corpora/vectors-mcp-record-contract/**/*.py",
     "corpora/vectors-mcp-response-phase/**/*.py",
+    "corpora/vectors-model-preservation/**/*.py",
     "corpora/vectors-monitor-coverage/**/*.py",
     "corpora/vectors-oasf-record/**/*.py",
     "corpora/vectors-observed-effect/**/*.py",
     "corpora/vectors-ocsf-decision/**/*.py",
     "corpora/vectors-open-weight-art53/**/*.py",
+    "corpora/vectors-payment-chain-join/**/*.py",
     "corpora/vectors-physical-completion/**/*.py",
     "corpora/vectors-principal-action/**/*.py",
     "corpora/vectors-principal-binding/**/*.py",
@@ -348,6 +363,7 @@ exclude = [
     "corpora/vectors-tool-descriptor-digest/**/*.py",
     "corpora/vectors-trace-anchor/**/*.py",
     "corpora/vectors-uncertain-effect/**/*.py",
+    "corpora/vectors-verification-fee/**/*.py",
     "corpora/vectors-w3c-intake/**/*.py",
     "corpora/vectors-w3c-report/**/*.py",
     "corpora/vectors-x402-evidence-join/**/*.py",
@@ -379,8 +395,10 @@ exclude = [
 "corpora/vectors-anchor-stream" = "agent_evidence_vectors/corpora/vectors-anchor-stream"
 "corpora/vectors-anchored-chain" = "agent_evidence_vectors/corpora/vectors-anchored-chain"
 "corpora/vectors-approval-binding" = "agent_evidence_vectors/corpora/vectors-approval-binding"
+"corpora/vectors-approval-visibility" = "agent_evidence_vectors/corpora/vectors-approval-visibility"
 "corpora/vectors-artifact-binding" = "agent_evidence_vectors/corpora/vectors-artifact-binding"
 "corpora/vectors-assertion-grade" = "agent_evidence_vectors/corpora/vectors-assertion-grade"
+"corpora/vectors-attestation-envelope" = "agent_evidence_vectors/corpora/vectors-attestation-envelope"
 "corpora/vectors-authority-at-dispatch" = "agent_evidence_vectors/corpora/vectors-authority-at-dispatch"
 "corpora/vectors-authority-epoch-fence" = "agent_evidence_vectors/corpora/vectors-authority-epoch-fence"
 "corpora/vectors-ave-id-resolution" = "agent_evidence_vectors/corpora/vectors-ave-id-resolution"
@@ -404,6 +422,7 @@ exclude = [
 "corpora/vectors-delegation-lifecycle" = "agent_evidence_vectors/corpora/vectors-delegation-lifecycle"
 "corpora/vectors-delegator-right" = "agent_evidence_vectors/corpora/vectors-delegator-right"
 "corpora/vectors-dependency-selection" = "agent_evidence_vectors/corpora/vectors-dependency-selection"
+"corpora/vectors-destination-narrowed-exchange" = "agent_evidence_vectors/corpora/vectors-destination-narrowed-exchange"
 "corpora/vectors-dispatch-fence" = "agent_evidence_vectors/corpora/vectors-dispatch-fence"
 "corpora/vectors-dns-aid-rrset-v01" = "agent_evidence_vectors/corpora/vectors-dns-aid-rrset-v01"
 "corpora/vectors-dns-aid-sig-v01" = "agent_evidence_vectors/corpora/vectors-dns-aid-sig-v01"
@@ -416,7 +435,9 @@ exclude = [
 "corpora/vectors-gateway-revocation-replay" = "agent_evidence_vectors/corpora/vectors-gateway-revocation-replay"
 "corpora/vectors-grade-floor" = "agent_evidence_vectors/corpora/vectors-grade-floor"
 "corpora/vectors-grader-isolation" = "agent_evidence_vectors/corpora/vectors-grader-isolation"
+"corpora/vectors-holder-bound-credential" = "agent_evidence_vectors/corpora/vectors-holder-bound-credential"
 "corpora/vectors-htx-cases" = "agent_evidence_vectors/corpora/vectors-htx-cases"
+"corpora/vectors-identity-assurance" = "agent_evidence_vectors/corpora/vectors-identity-assurance"
 "corpora/vectors-identity-binding" = "agent_evidence_vectors/corpora/vectors-identity-binding"
 "corpora/vectors-ietf-agent-record-drafts" = "agent_evidence_vectors/corpora/vectors-ietf-agent-record-drafts"
 "corpora/vectors-incident-evidence-cell" = "agent_evidence_vectors/corpora/vectors-incident-evidence-cell"
@@ -427,11 +448,13 @@ exclude = [
 "corpora/vectors-mcp-owasp" = "agent_evidence_vectors/corpora/vectors-mcp-owasp"
 "corpora/vectors-mcp-record-contract" = "agent_evidence_vectors/corpora/vectors-mcp-record-contract"
 "corpora/vectors-mcp-response-phase" = "agent_evidence_vectors/corpora/vectors-mcp-response-phase"
+"corpora/vectors-model-preservation" = "agent_evidence_vectors/corpora/vectors-model-preservation"
 "corpora/vectors-monitor-coverage" = "agent_evidence_vectors/corpora/vectors-monitor-coverage"
 "corpora/vectors-oasf-record" = "agent_evidence_vectors/corpora/vectors-oasf-record"
 "corpora/vectors-observed-effect" = "agent_evidence_vectors/corpora/vectors-observed-effect"
 "corpora/vectors-ocsf-decision" = "agent_evidence_vectors/corpora/vectors-ocsf-decision"
 "corpora/vectors-open-weight-art53" = "agent_evidence_vectors/corpora/vectors-open-weight-art53"
+"corpora/vectors-payment-chain-join" = "agent_evidence_vectors/corpora/vectors-payment-chain-join"
 "corpora/vectors-physical-completion" = "agent_evidence_vectors/corpora/vectors-physical-completion"
 "corpora/vectors-principal-action" = "agent_evidence_vectors/corpora/vectors-principal-action"
 "corpora/vectors-principal-binding" = "agent_evidence_vectors/corpora/vectors-principal-binding"
@@ -459,6 +482,7 @@ exclude = [
 "corpora/vectors-tool-descriptor-digest" = "agent_evidence_vectors/corpora/vectors-tool-descriptor-digest"
 "corpora/vectors-trace-anchor" = "agent_evidence_vectors/corpora/vectors-trace-anchor"
 "corpora/vectors-uncertain-effect" = "agent_evidence_vectors/corpora/vectors-uncertain-effect"
+"corpora/vectors-verification-fee" = "agent_evidence_vectors/corpora/vectors-verification-fee"
 "corpora/vectors-w3c-intake" = "agent_evidence_vectors/corpora/vectors-w3c-intake"
 "corpora/vectors-w3c-report" = "agent_evidence_vectors/corpora/vectors-w3c-report"
 "corpora/vectors-x402-evidence-join" = "agent_evidence_vectors/corpora/vectors-x402-evidence-join"
@@ -484,6 +508,10 @@ exclude = [
 "docs/proposals/ai-generation-v01-findings.md" = "agent_evidence_vectors/corpora/docs/proposals/ai-generation-v01-findings.md"
 # A source document a directory reader checks recorded criteria against.
 "docs/INTEROP-EVIDENCE.md" = "agent_evidence_vectors/corpora/docs/INTEROP-EVIDENCE.md"
+# A fixture the model-preservation manifest pins by digest: the held copy of the
+# reference-copy-extra-file case carries a Python loader file. The wheel leaves out every
+# corpus .py file, so this one is carried by name and the installed directory route finds it.
+"corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py" = "agent_evidence_vectors/corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py"
 # A source document a directory reader checks recorded criteria against.
 "docs/mcp-response-phase.md" = "agent_evidence_vectors/corpora/docs/mcp-response-phase.md"
 # The RFC 8785 byte cases an SDK's CI reads after `pip install
@@ -565,8 +593,10 @@ only-include = [
     "corpora/vectors-anchor-stream",
     "corpora/vectors-anchored-chain",
     "corpora/vectors-approval-binding",
+    "corpora/vectors-approval-visibility",
     "corpora/vectors-artifact-binding",
     "corpora/vectors-assertion-grade",
+    "corpora/vectors-attestation-envelope",
     "corpora/vectors-authority-at-dispatch",
     "corpora/vectors-authority-epoch-fence",
     "corpora/vectors-ave-id-resolution",
@@ -590,6 +620,7 @@ only-include = [
     "corpora/vectors-delegation-lifecycle",
     "corpora/vectors-delegator-right",
     "corpora/vectors-dependency-selection",
+    "corpora/vectors-destination-narrowed-exchange",
     "corpora/vectors-dispatch-fence",
     "corpora/vectors-dns-aid-rrset-v01",
     "corpora/vectors-dns-aid-sig-v01",
@@ -602,7 +633,9 @@ only-include = [
     "corpora/vectors-gateway-revocation-replay",
     "corpora/vectors-grade-floor",
     "corpora/vectors-grader-isolation",
+    "corpora/vectors-holder-bound-credential",
     "corpora/vectors-htx-cases",
+    "corpora/vectors-identity-assurance",
     "corpora/vectors-identity-binding",
     "corpora/vectors-ietf-agent-record-drafts",
     "corpora/vectors-incident-evidence-cell",
@@ -613,11 +646,13 @@ only-include = [
     "corpora/vectors-mcp-owasp",
     "corpora/vectors-mcp-record-contract",
     "corpora/vectors-mcp-response-phase",
+    "corpora/vectors-model-preservation",
     "corpora/vectors-monitor-coverage",
     "corpora/vectors-oasf-record",
     "corpora/vectors-observed-effect",
     "corpora/vectors-ocsf-decision",
     "corpora/vectors-open-weight-art53",
+    "corpora/vectors-payment-chain-join",
     "corpora/vectors-physical-completion",
     "corpora/vectors-principal-action",
     "corpora/vectors-principal-binding",
@@ -645,6 +680,7 @@ only-include = [
     "corpora/vectors-tool-descriptor-digest",
     "corpora/vectors-trace-anchor",
     "corpora/vectors-uncertain-effect",
+    "corpora/vectors-verification-fee",
     "corpora/vectors-w3c-intake",
     "corpora/vectors-w3c-report",
     "corpora/vectors-x402-evidence-join",
@@ -750,7 +786,9 @@ include = ["corpora", "crates/jcs-admit", "docs/paper", "docs/proposals", "docs/
 # which it puts on sys.path itself.
 extraPaths = ["packaging", "vectors", "corpora", "tools/artifact-binding",
               "corpora/vectors-artifact-binding", "corpora/vectors-observed-effect",
-              "interop/a2a-s3-retain-2026-10-01", "crates/jcs-admit/python/pysrc"]
+              "interop/a2a-s3-retain-2026-10-01", "crates/jcs-admit/python/pysrc",
+              # Interop scripts import the shared download retry after adding scripts/ to sys.path.
+              "scripts"]
 
 # "standard" rather than "strict", chosen rather than defaulted into. Standard
 # carries every rule that describes a script CRASHING -- an undefined name, a
@@ -838,7 +876,7 @@ root = "interop/nist-ai-300-1"
 # A global path would make its generic run.py shadow unrelated native readers.
 [[tool.pyright.executionEnvironments]]
 root = "interop/agentavow-signed-map-v1"
-extraPaths = ["packaging", "interop/agentavow-live-mcp", "interop/agentavow-signed-map-v1"]
+extraPaths = ["packaging", "scripts", "interop/agentavow-live-mcp", "interop/agentavow-signed-map-v1"]
 
 # Scope the offer-receipt reader's own modules (reader, world) to its tree, so its short module
 # names do not shadow the generic ones of other readers on the global paths.
@@ -856,6 +894,9 @@ extend-exclude = [
   # spend ledger the execution-billing-finality mutants are spliced into. An
   # edit would break the pin, so it is not ours to lint.
   "corpora/vectors-execution-billing-finality/tests/p04/exposure_ledger.py",
+  # Fixture bytes pinned by the model-preservation manifest: a reference copy that
+  # carries an extra file. Reformatting it would change its digest.
+  "corpora/vectors-model-preservation/cases/reference-copy-extra-file/copy-loader.py",
   "scripts/workspace.py",
   "scripts/build_predicate_pages.py",
   "scripts/build_vocabulary_pages.py",

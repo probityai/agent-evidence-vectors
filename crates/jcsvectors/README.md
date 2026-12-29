@@ -4,9 +4,10 @@ RFC 8785 (JSON Canonicalization Scheme) test vectors for Rust, embedded in the c
 
 It is for anyone who writes or depends on a JCS canonicalizer in Rust and wants a fixed, shared set of accept and refuse cases in `cargo test`, with no download and no network.
 
-```toml
-[dev-dependencies]
-jcsvectors = "=0.1.0"
+Run the crate tests from a checkout of [Agent Evidence Vectors](https://github.com/probityai/agent-evidence-vectors). Registry installation for this source version is unconfirmed.
+
+```sh
+cargo test --locked --manifest-path crates/jcsvectors/Cargo.toml
 ```
 
 ## Example
@@ -42,4 +43,4 @@ Pin an exact version. A release that adds a case can turn a passing implementati
 
 ## Status
 
-0.1.0. MSRV 1.74. Licensed MIT OR Apache-2.0.
+Source version 0.1.0. MSRV 1.74. Licensed MIT OR Apache-2.0.

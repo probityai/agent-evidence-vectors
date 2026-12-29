@@ -56,7 +56,8 @@ verifier names it: `draft-gilda-audit-agent-audit-record-04` (the default, the l
 revision) measures every age to `decision.reportedAt` and calls an age equal to `maxAge` fresh
 (Section 5.4 of -04, vector `FR2`); `draft-gilda-audit-agent-audit-record-05-proposed` measures to
 `decision.evaluatedAt` when the record carries it, refuses an `evaluatedAt` later than `reportedAt`
-by more than the skew tolerance, and calls an age equal to `maxAge` stale. Any other value is
+(both are the decision point's times, so no skew tolerance applies between them), and calls an age
+equal to `maxAge` stale. Any other value is
 `option-malformed`. The future bound is the skew
 tolerance alone (300 seconds; `--option skew=<seconds>`, a whole number in 0..2^53 - 1, anything
 else `option-malformed`): a result produced an hour after the

@@ -41,7 +41,16 @@ The signature was not submitted to a transparency log; `--insecure-ignore-tlog` 
 
 ## Timestamp status
 
-An OpenTimestamps proof can remain pending until Bitcoin confirmation. The weekly [ots-upgrade workflow](../../.github/workflows/ots-upgrade.yml) fetches updated calendar proofs. A successful upgrade does not establish Bitcoin chain verification.
+A release is tagged minutes after stamping, so the OpenTimestamps proof inside a tag is normally still pending: calendars hold the digest and the proof names no Bitcoin block. Tags and published releases do not change, so the finished proof is kept on `main`, at `release/timestamps/<tag>/CORPUS-DIGESTS.txt.sig.ots`. A release with no file there has no finished proof on `main` yet, unless its own tag already carries one, as v0.12.0 does. `scripts/finished-timestamps.py status` prints which, for every release tag.
+
+To check a finished proof, stay on the release tag and take the file from `main`:
+
+    git show origin/main:release/timestamps/v0.41.0/CORPUS-DIGESTS.txt.sig.ots > finished.ots
+    ots --no-bitcoin verify -d "$(base64 -d release/CORPUS-DIGESTS.txt.sig | sha256sum | cut -d' ' -f1)" finished.ots
+
+That confirms offline that the proof covers this signature, then prints a Bitcoin block height and the Merkle root that block must have. `ots` still exits with status 1 there, because it checked no block. The date holds once the block's header shows that root. Compare it with a source you trust, or leave out `--no-bitcoin` and let a Bitcoin node check it.
+
+The weekly [finished-timestamps workflow](../../.github/workflows/finished-timestamps.yml) asks the calendars about every release with no finished proof and opens a pull request that adds what came back. CI holds each added proof to the signature inside its tag. Neither step reads a block header, so a kept proof does not establish Bitcoin chain verification.
 
 The release gate checks digests and signatures on each tag. Its optional `--with-timestamps` path verifies the RFC 3161 token and OpenTimestamps signature binding offline, then reports the separate chain state. RFC 3161 verification uses [spec/tsa-roots.pem](../../spec/tsa-roots.pem). A proof that covers the wrong signature fails offline.
 

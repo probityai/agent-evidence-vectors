@@ -101,6 +101,8 @@ def _staged_copy(tmp: Path) -> Path:
     shutil.copy2(REPO_ROOT / GATE_REL, root / GATE_REL)
     helper = Path("scripts") / "_release_source.py"
     shutil.copy2(REPO_ROOT / helper, root / helper)
+    retry = Path("scripts") / "_fetch_retry.py"
+    shutil.copy2(REPO_ROOT / retry, root / retry)
     for rel in (
         RECIPE_REL,
         PAGE_REL,

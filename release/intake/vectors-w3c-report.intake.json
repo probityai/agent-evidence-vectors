@@ -142,7 +142,7 @@
       "sha256": "00007b271fd027a5c952c17a8100190b8af360929f906936be352bb806c97448"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -153,9 +153,12 @@
           "corpora/vectors-w3c-report/MANIFEST.json",
           "corpora/vectors-w3c-report/observed/aee-v0.12.0/RUN.json"
         ],
+        "refused-by": [
+          "W3C-I-002"
+        ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "c06211c96407b4de24524afc2ec2f5993b7fded6fc8b34ea8e63cb9b691a1fe2"
+          "exit-code": 0,
+          "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "swapped-in": "28df5c27010a53bc50ffb6d510dc798f2fd7eb0bad6941f0d5b90a8658ee3af2",
         "test": "swap-and-re-pin"
@@ -172,13 +175,16 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "referenceEmitterRuns: observed/aee-v0.12.0/report.json does not parse"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json",
           "corpora/vectors-w3c-report/observed/aee-v0.12.0/RUN.json"
         ],
         "swapped": {
           "exit-code": 1,
-          "sha256": "8cdc3d568dd073470e655b99b37403072da9269d10ad643981695fb5587a7d16"
+          "sha256": "cf481676205c076e2372132dc40d4a7e02f30d28f6b3072e46e75b2feb1ea49f"
         },
         "swapped-in": "35a5e793e7694f0bb4f81d1d095ff85da51bb8c9c7724d3981b5adfef43bb315",
         "test": "swap-and-re-pin"
@@ -241,6 +247,9 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-R-022: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json"
         ],
@@ -538,6 +547,37 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-R-001: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-002: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-003: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-004: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-005: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-006: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-007: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-008: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-009: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-010: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-011: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-012: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-013: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-014: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-015: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-016: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-017: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-018: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-019: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-020: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-021: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-023: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-024: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-025: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-026: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-027: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-028: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-029: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-033: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json"
         ],
@@ -585,6 +625,10 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-R-030: quotes a sentence the vendored copy no longer carries",
+          "W3C-R-032: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json"
         ],
@@ -607,6 +651,9 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "W3C-R-031: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json"
         ],
@@ -629,6 +676,30 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "ARM-R-001: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-002: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-003: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-004: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-005: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-006: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-007: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-008: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-009: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-010: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-011: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-012: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-013: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-014: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-015: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-016: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-017: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-018: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-019: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-020: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-021: quotes a sentence the vendored copy no longer carries",
+          "ARM-R-022: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json"
         ],
@@ -651,6 +722,19 @@
           "sha256": "e721b7db06a6f60f7d5c6817bf5989a1d18142746c50b956374c4c916d4ca38e"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "LCD-R-001: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-002: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-003: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-004: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-005: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-006: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-007: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-008: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-009: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-010: quotes a sentence the vendored copy no longer carries",
+          "LCD-R-011: quotes a sentence the vendored copy no longer carries"
+        ],
         "pins-moved": [
           "corpora/vectors-w3c-report/MANIFEST.json"
         ],
@@ -731,6 +815,7 @@
         "corpusreaders/acscore.go",
         "corpusreaders/actormarker.go",
         "corpusreaders/admission.go",
+        "corpusreaders/ae128frame.go",
         "corpusreaders/aeecorpus.go",
         "corpusreaders/agentaction.go",
         "corpusreaders/agentaction_chain.go",
@@ -746,6 +831,7 @@
         "corpusreaders/approvalbinding.go",
         "corpusreaders/artifactbinding.go",
         "corpusreaders/assertiongrade.go",
+        "corpusreaders/attestationenvelope.go",
         "corpusreaders/auditrecord.go",
         "corpusreaders/auditrecord_consumption.go",
         "corpusreaders/auditrecord_datasubject.go",
@@ -766,7 +852,6 @@
         "corpusreaders/cborreceiptchain.go",
         "corpusreaders/changeadmission.go",
         "corpusreaders/chunkedexport.go",
-        "corpusreaders/claimevidence.go",
         "corpusreaders/common.go",
         "corpusreaders/completionconfirmation.go",
         "corpusreaders/connectorscope.go",
@@ -785,6 +870,7 @@
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
         "corpusreaders/descriptordigest.go",
+        "corpusreaders/destexchange.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -798,7 +884,9 @@
         "corpusreaders/executionbilling.go",
         "corpusreaders/gatewayrevocationreplay.go",
         "corpusreaders/gradefloor.go",
+        "corpusreaders/holderbound.go",
         "corpusreaders/htxcases.go",
+        "corpusreaders/identityassurance.go",
         "corpusreaders/identitybinding.go",
         "corpusreaders/ietfagentrecord.go",
         "corpusreaders/keydirectory.go",
@@ -808,6 +896,7 @@
         "corpusreaders/mcpowasp.go",
         "corpusreaders/mcprecord.go",
         "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/modelpreservation.go",
         "corpusreaders/monitorcoverage.go",
         "corpusreaders/oasfrecord.go",
         "corpusreaders/observedeffect.go",
@@ -816,6 +905,7 @@
         "corpusreaders/ocsfrecord.go",
         "corpusreaders/ocsfstream.go",
         "corpusreaders/openweight.go",
+        "corpusreaders/paymentchainjoin.go",
         "corpusreaders/paymentmandate.go",
         "corpusreaders/physicalcompletion.go",
         "corpusreaders/principalaction.go",
@@ -854,6 +944,7 @@
         "corpusreaders/traceanchor.go",
         "corpusreaders/uncertaineffect.go",
         "corpusreaders/verdictlines.go",
+        "corpusreaders/verificationfee.go",
         "corpusreaders/w3cintake.go",
         "corpusreaders/w3cjcs.go",
         "corpusreaders/w3creport.go",
@@ -871,7 +962,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "ea052c15a537152ddcc586d279f742d10740d80e204d02a9208ae1fe0b18f93c"
+      "sha256": "5cfb43f03da597eb234f390dbc5010c485bd0d878b8465fd70d22f3db8d964b8"
     },
     "runtime": {
       "name": "go",
@@ -900,6 +991,7 @@
       "corpusreaders/acscore.go",
       "corpusreaders/actormarker.go",
       "corpusreaders/admission.go",
+      "corpusreaders/ae128frame.go",
       "corpusreaders/aeecorpus.go",
       "corpusreaders/agentaction.go",
       "corpusreaders/agentaction_chain.go",
@@ -915,6 +1007,7 @@
       "corpusreaders/approvalbinding.go",
       "corpusreaders/artifactbinding.go",
       "corpusreaders/assertiongrade.go",
+      "corpusreaders/attestationenvelope.go",
       "corpusreaders/auditrecord.go",
       "corpusreaders/auditrecord_consumption.go",
       "corpusreaders/auditrecord_datasubject.go",
@@ -935,7 +1028,6 @@
       "corpusreaders/cborreceiptchain.go",
       "corpusreaders/changeadmission.go",
       "corpusreaders/chunkedexport.go",
-      "corpusreaders/claimevidence.go",
       "corpusreaders/common.go",
       "corpusreaders/completionconfirmation.go",
       "corpusreaders/connectorscope.go",
@@ -954,6 +1046,7 @@
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
       "corpusreaders/descriptordigest.go",
+      "corpusreaders/destexchange.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -967,7 +1060,9 @@
       "corpusreaders/executionbilling.go",
       "corpusreaders/gatewayrevocationreplay.go",
       "corpusreaders/gradefloor.go",
+      "corpusreaders/holderbound.go",
       "corpusreaders/htxcases.go",
+      "corpusreaders/identityassurance.go",
       "corpusreaders/identitybinding.go",
       "corpusreaders/ietfagentrecord.go",
       "corpusreaders/keydirectory.go",
@@ -977,6 +1072,7 @@
       "corpusreaders/mcpowasp.go",
       "corpusreaders/mcprecord.go",
       "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/modelpreservation.go",
       "corpusreaders/monitorcoverage.go",
       "corpusreaders/oasfrecord.go",
       "corpusreaders/observedeffect.go",
@@ -985,6 +1081,7 @@
       "corpusreaders/ocsfrecord.go",
       "corpusreaders/ocsfstream.go",
       "corpusreaders/openweight.go",
+      "corpusreaders/paymentchainjoin.go",
       "corpusreaders/paymentmandate.go",
       "corpusreaders/physicalcompletion.go",
       "corpusreaders/principalaction.go",
@@ -1023,6 +1120,7 @@
       "corpusreaders/traceanchor.go",
       "corpusreaders/uncertaineffect.go",
       "corpusreaders/verdictlines.go",
+      "corpusreaders/verificationfee.go",
       "corpusreaders/w3cintake.go",
       "corpusreaders/w3cjcs.go",
       "corpusreaders/w3creport.go",

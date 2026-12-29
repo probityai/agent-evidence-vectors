@@ -46,6 +46,8 @@ jobs:
           rustup default stable
       - name: Format
         run: cargo fmt --check
+      - name: Fetch the crate dependencies
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" cargo fetch
       - name: Clippy, warnings as errors
         run: cargo clippy --all-targets --all-features -- -D warnings
       - name: Docs, warnings as errors
@@ -170,7 +172,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install cargo-vet
-        run: cargo install cargo-vet --version 0.10.2 --locked
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" cargo install cargo-vet --version 0.10.2 --locked
       - name: Every dependency is audited or exempted
         run: cargo vet --locked
 

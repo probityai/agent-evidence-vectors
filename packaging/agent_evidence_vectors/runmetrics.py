@@ -32,8 +32,8 @@ USAGE_MEMBERS = (
     "reasoning_tokens", "billable_input_tokens", "billable_output_tokens", "cache_writes",
 )
 IDENTIFIERS = ("run_id", "parent_run_id", "root_run_id")
-TIMESTAMP = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z$")
-AMOUNT = re.compile(r"^-?[0-9]+(\.[0-9]+)?$")
+TIMESTAMP = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z\Z")
+AMOUNT = re.compile(r"^-?[0-9]+(\.[0-9]+)?\Z")
 
 R = {n: f"ARM-R-{n:03d}" for n in range(1, 23)}
 
