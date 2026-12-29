@@ -4,16 +4,17 @@ Admit raw JSON bytes before signing or hashing them. This package calls the same
 Rust parser and RFC 8785 canonicalizer as the `jcs-admit` crate. It refuses
 duplicate members and malformed raw strings before decoding can lose them.
 
-The npm distribution is `jcs-admit` version `0.1.1`, built from the public Rust
-core. Pin it exactly:
+The published package `jcs-admit@0.1.1` requires Node 22.14 or later.
+Install that exact version in your project.
 
 ```sh
 npm install --save-exact jcs-admit@0.1.1
 ```
 
-A locally built tarball installs the same way: `npm install ./jcs-admit-0.1.1.tgz`.
+The current source targets Node 20 or later. To test a local build, run
+`npm install ./jcs-admit-0.1.1.tgz` in a separate project.
 
-Node 20 or newer, ESM:
+Use an ES module for the example.
 
 ```js
 import { admit, admit_ijson, JcsError } from "jcs-admit";

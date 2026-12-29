@@ -62,7 +62,8 @@ and every refusal is mutation-tested.
 Version 0.1.2 adds optional error serialization and the shared byte-cap
 check. The same core ships as a Python wheel on [PyPI](https://pypi.org/project/jcs-admit/)
 (built from `python/`) and as an [npm package](https://www.npmjs.com/package/jcs-admit) for
-Node 20 or newer and browsers (built from `npm/`). Each has its own version and release.
+Node and browsers (built from `npm/`). The published npm package `jcs-admit@0.1.1`
+requires Node 22.14 or later. Each binding has its own version and release.
 
 ## Documentation
 
