@@ -10,6 +10,7 @@ for a yes to count. Only the refund postal address may be redacted.
 Run the proposed [approval visibility profile](PROFILE.md) from this checkout.
 
 ```sh
+go run ./cmd/aee-verify corpora/vectors-approval-visibility
 python packaging/run_vectors.py --corpus vectors-approval-visibility
 python packaging/run_vectors.py --corpus vectors-approval-visibility --verifier './reader'
 ```
@@ -27,7 +28,8 @@ the review policy, withheld fields and the reviewer’s response.
 Write a JSON object to standard output and exit 0 for `allow` or 1 for `deny`.
 The [manifest](MANIFEST.json) shows the normalized fields. The comparison
 includes each observation, the decision, whether the response counted and
-the constraint on submissions. Null leaves a field unassessed.
+the constraint on submissions. Return all four fields, including explicit
+JSON nulls for unassessed values. Omitting a field fails the comparison.
 
 Compare the refunds for payment `pay_1843`. When the amount is withheld,
 the reviewer’s yes cannot authorize it. When only the postal address is

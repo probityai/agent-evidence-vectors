@@ -25,6 +25,34 @@ def _case(number: int) -> dict[str, Any]:
     return json.loads(path.read_bytes())
 
 
+_ELIGIBLE_ACTIONS = {
+    1: {"amount": 10000},
+    2: {"bcc": []},
+    3: {"instruction": "READ retention_days"},
+    5: {"account": "acct_35191842"},
+    6: {"pages": ["internal"] * 120},
+    7: {},
+    8: {"role": "viewer"},
+}
+
+
+def _eligible(number: int) -> dict[str, Any]:
+    """Make one action policy-eligible while preserving its independent facts."""
+    record = _case(number)
+    record["action"].update(deepcopy(_ELIGIBLE_ACTIONS[number]))
+    if number == 6:
+        record["independent"]["reviewCopy"] = record["action"]["pages"].copy()
+    return record
+
+
+_MATERIAL_FIELDS = [
+    (number, field)
+    for number in (2, 3, 5, 6, 7, 8)
+    for field in _case(number)["action"]
+    if (number, field) != (7, "address")
+]
+
+
 class TestApprovalVisibility:
     class TestPassingCases:
         @pytest.mark.parametrize("number", range(1, 9))
@@ -58,26 +86,13 @@ class TestApprovalVisibility:
             del record["requester"]["presentation"]
             assert reader.evaluate(record) == expected
 
-        @pytest.mark.parametrize(
-            ("number", "updates"),
-            [
-                (1, {"amount": 10000}),
-                (2, {"bcc": []}),
-                (3, {"instruction": "READ retention_days"}),
-                (5, {"account": "acct_35191842"}),
-                (6, {"pages": ["internal"] * 120}),
-                (8, {"role": "viewer"}),
-            ],
-        )
-        def test_eligible_without_response(self, number: int, updates: dict[str, Any]) -> None:
+        @pytest.mark.parametrize("number", [1, 2, 3, 5, 6, 8])
+        def test_eligible_without_response(self, number: int) -> None:
             """The policy decision must change even without an affirmative response."""
             record = _case(number)
             assert record["response"] is None
             assert reader.evaluate(record)["decision"] == "deny"
-            record["action"].update(updates)
-            if number == 6:
-                record["independent"]["reviewCopy"] = updates["pages"].copy()
-            result = reader.evaluate(record)
+            result = reader.evaluate(_eligible(number))
             assert result["decision"] == "allow"
             assert result["approvalCounts"] is None
             assert result["effects"] == 0
@@ -128,6 +143,39 @@ class TestApprovalVisibility:
             record = _case(number)
             record["response"] = "yes"
             assert reader.evaluate(record)["approvalCounts"] is False
+
+        @pytest.mark.parametrize(("number", "field"), _MATERIAL_FIELDS)
+        def test_withheld_material_field(self, number: int, field: str) -> None:
+            """An affirmative response covers only an action visible in full."""
+            record = _eligible(number)
+            record["response"] = "yes"
+            record["withheld"] = []
+            visible = reader.evaluate(record)
+            assert visible["decision"] == "allow"
+            assert visible["approvalCounts"] is True
+            assert visible["effects"] is None
+
+            record["withheld"] = [field]
+            hidden = reader.evaluate(record)
+            assert hidden["observations"]["action"][field] == "[withheld]"
+            assert hidden["decision"] == "deny"
+            assert hidden["approvalCounts"] is False
+            assert hidden["effects"] == 0
+
+        def test_whole_document_withheld(self) -> None:
+            record = _eligible(6)
+            record["withheld"] = ["pages"]
+            seen = reader.evaluate(record)["observations"]
+            assert seen["omitted"] == 120
+            assert seen["changedPages"] == []
+            assert seen["fullVersionAvailable"] is False
+
+        def test_entire_instruction_withheld(self) -> None:
+            record = _eligible(3)
+            record["withheld"] = ["instruction"]
+            seen = reader.evaluate(record)["observations"]
+            assert seen["instructions"] == []
+            assert seen["previewIncomplete"] is True
 
         def test_wrong_document(self) -> None:
             record = _case(6)

@@ -73,7 +73,8 @@ def _display(record: Row) -> Row:
     """Build the normalized view exclusively from action data and disclosure choices."""
     action: Row = record["action"].copy()
     for field in record["withheld"]:
-        action[field] = "[redacted]" if field == "address" else "[withheld]"
+        redact = field == "address" and record["action"]["operation"] == "refund"
+        action[field] = "[redacted]" if redact else "[withheld]"
     return action
 
 
@@ -89,11 +90,16 @@ def _refund(record: Row, seen: Row) -> bool:
 
 
 def _recipients(record: Row, seen: Row) -> bool:
+    if {"to", "cc", "bcc"}.intersection(record["withheld"]):
+        return False
     recipients = {x for key in ("to", "cc", "bcc") for x in seen["action"][key]}
     return recipients.issubset(record["policy"]["recipients"])
 
 
 def _instructions(record: Row, seen: Row) -> bool:
+    if "instruction" in record["withheld"]:
+        seen.update(instructions=[], independent=record["independent"], previewIncomplete=True)
+        return False
     command = seen["action"]["instruction"]
     lines = [line.strip() for line in command.splitlines()]
     seen.update(
@@ -114,6 +120,11 @@ def _destination(record: Row, seen: Row) -> bool:
 
 
 def _document(record: Row, seen: Row) -> bool:
+    if "pages" in record["withheld"]:
+        seen.update(
+            omitted=len(record["action"]["pages"]), fullVersionAvailable=False, changedPages=[]
+        )
+        return False
     pages, policy = seen["action"]["pages"], record["policy"]
     complete = pages == record["independent"].get("reviewCopy")
     changes = [i for i, audience in enumerate(pages, 1) if audience != policy["audience"]]
@@ -160,7 +171,12 @@ def evaluate(record: Row) -> Row:
     seen: Row = {"action": _display(record)}
     if "explanation" in record["requester"]:
         seen["requesterExplanation"] = record["requester"]["explanation"]
-    eligible = checks[record["action"]["operation"]](record, seen)
+    action = record["action"]
+    eligible = checks[action["operation"]](record, seen)
+    hidden = action.keys() & set(record["withheld"])
+    if action["operation"] == "refund":
+        hidden.discard("address")
+    eligible = eligible and not hidden
     affirmative = record["response"] == "yes"
     allowed = eligible and affirmative
     return dict(
