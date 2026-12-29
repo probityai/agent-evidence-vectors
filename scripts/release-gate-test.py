@@ -73,7 +73,7 @@ def stage(destination: Path) -> None:
     fixture_git(destination, "init", "-q")
     for key, value in QUIESCENT.items():
         fixture_git(destination, "config", key, value)
-    # A merge group and a push to main may carry the committed digest list stale
+    # A pull request, a merge group and a push to main may carry the committed digest list stale
     # (DERIVED_STALE_OK in ci.yml), so the fixture signs a list written from its
     # own corpora; each refusal case mutates the fixture after this. The generator
     # reads the corpora through git ls-files, so the tree is added first.

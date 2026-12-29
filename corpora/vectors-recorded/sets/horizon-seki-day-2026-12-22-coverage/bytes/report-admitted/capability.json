@@ -1,0 +1,12 @@
+{
+  "claim_id": "hs-seki-demo-2026-12-22-report-admitted",
+  "invocation_id": "0e44fa1db294f41d902b86bb2c6316f4c55ee592f48368aa43bd5c3fa323c1ba",
+  "producer": "hs-gateway coverage log (src/seki_log.js)",
+  "schema_version": "probity-capabilities/v1",
+  "visible_event_types": [
+    "request",
+    "door_decision",
+    "door_error",
+    "answer"
+  ]
+}

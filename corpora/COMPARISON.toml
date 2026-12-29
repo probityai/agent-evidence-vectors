@@ -285,6 +285,12 @@ scope = "expected"
 verdict = ["verdict"]
 comparison = ["single-case"]
 
+["vectors-destination-narrowed-exchange"]
+suite = "destination-narrowed-exchange/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
 ["vectors-dispatch-fence"]
 suite = "dispatch-fence/v1"
 scope = "expected"
@@ -358,8 +364,20 @@ scope = "expected"
 verdict = ["accepted", "checks"]
 comparison = ["multi-observation"]
 
+["vectors-holder-bound-credential"]
+suite = "holder-bound-credential/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
 ["vectors-htx-cases"]
 suite = "htx-cases/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-identity-assurance"]
+suite = "identity-assurance-levels/v1"
 scope = "expected"
 verdict = ["decision", "reason"]
 comparison = ["single-case"]
@@ -458,6 +476,12 @@ comparison = ["single-case"]
 
 ["vectors-open-weight-art53"]
 suite = "open-weight-art53/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
+["vectors-payment-chain-join"]
+suite = "payment-chain-join/v1"
 scope = "expected"
 verdict = ["decision", "reason"]
 comparison = ["single-case"]
@@ -625,6 +649,12 @@ scope = "expected"
 verdict = ["decision", "reason"]
 comparison = ["single-case"]
 
+["vectors-verification-fee"]
+suite = "verification-fee/v1"
+scope = "expected"
+verdict = ["decision", "reason"]
+comparison = ["single-case"]
+
 ["vectors-w3c-intake"]
 suite = "w3c-intake-v2-conformance"
 scope = "expected"
@@ -660,3 +690,9 @@ suite = "adversarial-execution-evidence-conformance"
 scope = "expected"
 verdict = ["verdict"]
 comparison = ["single-case", "set"]
+
+["vectors-approval-visibility"]
+suite = "approval-visibility/v1"
+scope = "expected"
+verdict = ["observations", "decision", "approvalCounts", "effects"]
+comparison = ["single-case", "multi-observation"]

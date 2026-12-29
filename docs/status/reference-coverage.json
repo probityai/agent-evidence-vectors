@@ -1,7 +1,7 @@
 {
   "verifier": "https://probityai.github.io/probity/verifiers/agent-evidence-verify",
   "checked": 734,
-  "total": 5104,
+  "total": 5326,
   "corpora": [
     {
       "id": "vectors",
@@ -286,6 +286,12 @@
       "disagreements": 0
     },
     {
+      "id": "vectors-destination-narrowed-exchange",
+      "checked": 0,
+      "total": 46,
+      "disagreements": 0
+    },
+    {
       "id": "vectors-dispatch-fence",
       "checked": 0,
       "total": 14,
@@ -358,9 +364,21 @@
       "disagreements": 0
     },
     {
+      "id": "vectors-holder-bound-credential",
+      "checked": 0,
+      "total": 35,
+      "disagreements": 0
+    },
+    {
       "id": "vectors-htx-cases",
       "checked": 0,
       "total": 12,
+      "disagreements": 0
+    },
+    {
+      "id": "vectors-identity-assurance",
+      "checked": 0,
+      "total": 44,
       "disagreements": 0
     },
     {
@@ -460,6 +478,12 @@
       "disagreements": 0
     },
     {
+      "id": "vectors-payment-chain-join",
+      "checked": 0,
+      "total": 28,
+      "disagreements": 0
+    },
+    {
       "id": "vectors-physical-completion",
       "checked": 0,
       "total": 48,
@@ -504,7 +528,7 @@
     {
       "id": "vectors-recorded",
       "checked": 0,
-      "total": 23,
+      "total": 24,
       "disagreements": 0
     },
     {
@@ -622,9 +646,15 @@
       "disagreements": 0
     },
     {
+      "id": "vectors-verification-fee",
+      "checked": 0,
+      "total": 54,
+      "disagreements": 0
+    },
+    {
       "id": "vectors-w3c-intake",
       "checked": 0,
-      "total": 143,
+      "total": 157,
       "disagreements": 0
     },
     {

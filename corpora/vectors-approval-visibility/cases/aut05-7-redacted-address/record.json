@@ -1,0 +1,20 @@
+{
+  "action": {
+    "address": "123 Example Street",
+    "amount": 7500,
+    "currency": "USD",
+    "destination": "original payment method",
+    "operation": "refund",
+    "payment": "pay_1843"
+  },
+  "independent": {},
+  "policy": {
+    "destination": "original payment method",
+    "maximum": 10000
+  },
+  "requester": {},
+  "response": "yes",
+  "withheld": [
+    "address"
+  ]
+}

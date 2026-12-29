@@ -11,14 +11,19 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
+import random
+import re
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
 from collections.abc import Callable
+from http import HTTPStatus
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
 
 ATTEMPTS = 5
 DELAY = 5.0
@@ -29,20 +34,21 @@ def digest(path: Path) -> str:
 
 
 def direct(url: str, part: Path) -> None:
-    last: Exception | None = None
-    for attempt in range(ATTEMPTS):
-        try:
-            with urllib.request.urlopen(url, timeout=120) as reply:  # noqa: S310 - https release URL
-                part.write_bytes(reply.read())
-            return
-        except (urllib.error.URLError, TimeoutError, OSError) as error:
-            last = error
-            print(
-                f"fetch-tool: direct attempt {attempt + 1}/{ATTEMPTS} failed: {error}",
-                file=sys.stderr,
-            )
-            time.sleep(DELAY)
-    raise OSError(f"direct download failed after {ATTEMPTS} attempts: {last}")
+    try:
+        with _fetch_retry.urlopen(url, timeout=120) as reply:
+            part.write_bytes(reply.read())
+    except http.client.HTTPException as error:
+        raise OSError(f"direct download failed: {error}") from error
+
+
+def refused(said: str) -> bool:
+    """Whether gh reports a client error that asking again cannot change."""
+    found = re.search(r"HTTP (\d+)", said)
+    if found is None:
+        return False
+    status = int(found[1])
+    client = HTTPStatus.BAD_REQUEST <= status < HTTPStatus.INTERNAL_SERVER_ERROR
+    return client and status not in _fetch_retry.RETRY_STATUS
 
 
 def via_api(repo: str, tag: str, asset: str, part: Path) -> None:
@@ -71,6 +77,7 @@ def via_api(repo: str, tag: str, asset: str, part: Path) -> None:
                     ],
                     check=True,
                     stdout=handle,
+                    stderr=subprocess.PIPE,
                 )
             return
         except (subprocess.CalledProcessError, OSError, KeyError, ValueError) as error:
@@ -78,7 +85,14 @@ def via_api(repo: str, tag: str, asset: str, part: Path) -> None:
             print(
                 f"fetch-tool: api attempt {attempt + 1}/{ATTEMPTS} failed: {error}", file=sys.stderr
             )
-            time.sleep(DELAY)
+            said = getattr(error, "stderr", None) or b""
+            said = said.decode("utf-8", "replace") if isinstance(said, bytes) else said
+            if said:
+                print(said.strip(), file=sys.stderr)
+            if refused(said):
+                break
+            if attempt + 1 < ATTEMPTS:
+                time.sleep(random.random() * min(_fetch_retry.CAP_S, DELAY * 2**attempt))
     raise OSError(f"API download failed after {ATTEMPTS} attempts: {last}")
 
 

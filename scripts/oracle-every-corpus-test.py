@@ -72,6 +72,7 @@ RUNS_A_VERIFIER = (
     "vectors-evidence-state",
     "vectors-incident-evidence-cell",
     "vectors-propagation-step",
+    "vectors-payment-chain-join",
     "vectors-containment-journal",
     "vectors-gateway-revocation-replay",
     "vectors-capability-requirement",
@@ -104,11 +105,16 @@ RUNS_A_VERIFIER = (
     "vectors-agent-payment-mandate",
     "vectors-x402-evidence-join",
     "vectors-x402-payment-binding",
+    "vectors-verification-fee",
+
     "vectors-x402-identity-wg-use-cases",
     "vectors-identity-binding",
     "vectors-key-directory-observation",
     "vectors-status-receipt-binding",
     "vectors-delegation-chain",
+    "vectors-holder-bound-credential",
+    "vectors-destination-narrowed-exchange",
+    "vectors-identity-assurance",
     "vectors-receipt-chain-end",
     "vectors-receipt-signature",
     "vectors-scitt-cose",
@@ -122,6 +128,7 @@ RUNS_A_VERIFIER = (
 #: Corpora judged only by a reader of their own (``aee-verify <dir>`` or this
 #: package's), whose expectations the external contract cannot carry.
 REFUSES_A_VERIFIER = (
+    "vectors-approval-visibility",
     "vectors-restart-records",
     "vectors-revocation-list",
     "vectors-aci",

@@ -41,8 +41,10 @@ reason enum. A duplicate member called `name`, for example, is available as
 `error.fields.name` and does not replace `Error.name`. New native variants remain
 possible because the Rust error is non-exhaustive.
 
-Node 20 or newer loads the WASM bytes internally through the package's ESM
-entry point. Browsers import `jcs-admit/browser` and await its default initializer.
+The published `jcs-admit@0.1.1` package requires Node 22.14 or later. The
+current source targets Node 20 or later. In Node, the ESM entry point loads
+the WASM bytes internally. Browsers import `jcs-admit/browser` and await its
+default initializer.
 A bundler or static server must retain the adjacent generated modules and `.wasm`
 file. Both routes use the same bytes, without an install script or runtime npm
 dependency. See [the package README](https://github.com/probityai/agent-evidence-vectors/blob/main/crates/jcs-admit/npm/README.md) for complete consumer
