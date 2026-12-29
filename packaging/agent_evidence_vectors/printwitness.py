@@ -137,7 +137,9 @@ def _first_failure(
     """
     keys = case["witnesses"]
     envelopes = [strictjson.loads(line) for line in lines]
-    records = [env.get("record", {}) if isinstance(env, dict) else {} for env in envelopes]
+    records: list[dict[str, Any]] = [
+        env.get("record", {}) if isinstance(env, dict) else {} for env in envelopes
+    ]
     intake = records[0] if records else {}
     last = records[-1] if records else {}
     failures: dict[str, Callable[[], bool]] = {
