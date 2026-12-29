@@ -104,11 +104,11 @@ jobs:
             if [ -n "$open_pr" ]; then
               queued="$(gh api graphql -f owner="$GITHUB_REPOSITORY_OWNER" \
                 -f name="${GITHUB_REPOSITORY#*/}" -F number="$open_pr" \
-                -f query='query($owner: String!, $name: String!, $number: Int!) {
-                  repository(owner: $owner, name: $name) {
-                    pullRequest(number: $number) { isInMergeQueue }
+                -f query="query(\$owner: String!, \$name: String!, \$number: Int!) {
+                  repository(owner: \$owner, name: \$name) {
+                    pullRequest(number: \$number) { isInMergeQueue }
                   }
-                }' --jq '.data.repository.pullRequest.isInMergeQueue')"
+                }" --jq '.data.repository.pullRequest.isInMergeQueue')"
               case "$queued" in
                 true)
                   echo "::notice::Refresh #${open_pr} is queued. Deferring the update until the next push to main."
