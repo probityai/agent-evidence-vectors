@@ -4,8 +4,11 @@ RFC 8785 (JSON Canonicalization Scheme) test vectors for JavaScript, shipped ins
 
 It is for anyone who writes or depends on a JCS canonicalizer in JavaScript and wants a fixed, shared set of accept and refuse cases in `node --test`, with no download, no network and no dependencies.
 
+Run the package tests in a checkout of [Agent Evidence Vectors](https://github.com/probityai/agent-evidence-vectors) with Node 22 or newer. Registry installation for this source version is unconfirmed.
+
 ```sh
-npm install --save-dev --save-exact jcsvectors@0.2.0
+cd crates/jcsvectors/npm
+npm test
 ```
 
 ## Example
@@ -60,4 +63,4 @@ Pin an exact version. A release that adds a case can turn a passing implementati
 
 ## Status
 
-0.2.0. Node 22 or later. ESM only. Licensed MIT OR Apache-2.0.
+Source version 0.2.0. Node 22 or later. ESM only. Licensed MIT OR Apache-2.0.
