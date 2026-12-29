@@ -55,6 +55,9 @@
           "sha256": "a371ab7a235a6144d0bc7576f09745ccd88600d463308c49b9cf20090f808749"
         },
         "corpus-digest": "unchanged",
+        "corpus-findings": [
+          "the checker stopped before its first check with exit code 2: aee-verify: corpora/vectors-actor-marker-survival/TRUST.json does not parse: invalid character 'r' looking for beginning of value"
+        ],
         "pins-moved": [
           "corpora/vectors-actor-marker-survival/MANIFEST.json"
         ],
@@ -282,6 +285,7 @@
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
         "corpusreaders/descriptordigest.go",
+        "corpusreaders/destexchange.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -295,7 +299,9 @@
         "corpusreaders/executionbilling.go",
         "corpusreaders/gatewayrevocationreplay.go",
         "corpusreaders/gradefloor.go",
+        "corpusreaders/holderbound.go",
         "corpusreaders/htxcases.go",
+        "corpusreaders/identityassurance.go",
         "corpusreaders/identitybinding.go",
         "corpusreaders/ietfagentrecord.go",
         "corpusreaders/keydirectory.go",
@@ -369,7 +375,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "720bd108a943c33f78f7ecb299026c0ffc96ead39627dcbe1c6d512b35c3e677"
+      "sha256": "e770f51964b35208476e55d3d91d528390131d8908714700a304c394a0f8203e"
     },
     "runtime": {
       "name": "go",
@@ -453,6 +459,7 @@
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
       "corpusreaders/descriptordigest.go",
+      "corpusreaders/destexchange.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -466,7 +473,9 @@
       "corpusreaders/executionbilling.go",
       "corpusreaders/gatewayrevocationreplay.go",
       "corpusreaders/gradefloor.go",
+      "corpusreaders/holderbound.go",
       "corpusreaders/htxcases.go",
+      "corpusreaders/identityassurance.go",
       "corpusreaders/identitybinding.go",
       "corpusreaders/ietfagentrecord.go",
       "corpusreaders/keydirectory.go",

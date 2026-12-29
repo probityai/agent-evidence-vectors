@@ -284,6 +284,7 @@
         "corpusreaders/delegationlifecycle.go",
         "corpusreaders/delegatorright.go",
         "corpusreaders/descriptordigest.go",
+        "corpusreaders/destexchange.go",
         "corpusreaders/dispatchfence.go",
         "corpusreaders/dnsaid.go",
         "corpusreaders/doneargv.go",
@@ -297,7 +298,9 @@
         "corpusreaders/executionbilling.go",
         "corpusreaders/gatewayrevocationreplay.go",
         "corpusreaders/gradefloor.go",
+        "corpusreaders/holderbound.go",
         "corpusreaders/htxcases.go",
+        "corpusreaders/identityassurance.go",
         "corpusreaders/identitybinding.go",
         "corpusreaders/ietfagentrecord.go",
         "corpusreaders/keydirectory.go",
@@ -371,7 +374,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "720bd108a943c33f78f7ecb299026c0ffc96ead39627dcbe1c6d512b35c3e677"
+      "sha256": "e770f51964b35208476e55d3d91d528390131d8908714700a304c394a0f8203e"
     },
     "runtime": {
       "name": "go",
@@ -455,6 +458,7 @@
       "corpusreaders/delegationlifecycle.go",
       "corpusreaders/delegatorright.go",
       "corpusreaders/descriptordigest.go",
+      "corpusreaders/destexchange.go",
       "corpusreaders/dispatchfence.go",
       "corpusreaders/dnsaid.go",
       "corpusreaders/doneargv.go",
@@ -468,7 +472,9 @@
       "corpusreaders/executionbilling.go",
       "corpusreaders/gatewayrevocationreplay.go",
       "corpusreaders/gradefloor.go",
+      "corpusreaders/holderbound.go",
       "corpusreaders/htxcases.go",
+      "corpusreaders/identityassurance.go",
       "corpusreaders/identitybinding.go",
       "corpusreaders/ietfagentrecord.go",
       "corpusreaders/keydirectory.go",

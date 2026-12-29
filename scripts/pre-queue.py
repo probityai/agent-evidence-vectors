@@ -20,11 +20,12 @@ One check is run in its lenient form. The batch step refuses any derived file th
 is not what a run writes now; here the same command runs with `--stale-ok` in place
 of `--check`, which passes a derived file that is only stale (with a notice) and
 still refuses one that no generator run wrote, such as a hand edit or a hand-resolved
-merge. A pull request goes stale whenever it touches a corpus or a checker, or merges
-main; the merge group lets stale derived files through, and derived-refresh.yml
-rebuilds them on main after every merge. The strict step runs nightly, on a release
-tag and in release.yml. The derived check judges the committed HEAD, not uncommitted
-edits.
+merge. A pull request leaves the derived files as its base has them (the "derived files
+untouched" check, scripts/derived-untouched.py), so they are stale whenever it touches a
+corpus or a checker; the merge group lets stale derived files through, and
+derived-refresh.yml rebuilds them on main after every merge. The strict step runs
+nightly, on a release tag and in release.yml. The derived check judges the committed
+HEAD, not uncommitted edits.
 
     python3 scripts/pre-queue.py            run every check, past failures
     python3 scripts/pre-queue.py --list     print the checks and the step each one runs
@@ -70,6 +71,12 @@ CHECKS: tuple[tuple[str, str, str, str | None], ...] = (
         None,
     ),
     ("pyright", "ci__python", "type-check every python file", None),
+    (
+        "derived files untouched",
+        "commit_message_lint",
+        "a pull request leaves every derived file as its base has it",
+        None,
+    ),
     (
         "derived files",
         "ci__go",

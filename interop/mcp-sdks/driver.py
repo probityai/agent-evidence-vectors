@@ -31,8 +31,10 @@ import os
 import re
 import subprocess
 import sys
-import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import _fetch_retry  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
@@ -81,7 +83,7 @@ def load_corpus() -> list[dict]:
     if local:
         raw = Path(local).read_bytes()
     else:
-        with urllib.request.urlopen(CORPUS_URL, timeout=60) as resp:
+        with _fetch_retry.urlopen(CORPUS_URL, timeout=60) as resp:
             raw = resp.read()
     digest = hashlib.sha256(raw).hexdigest()
     if digest != CORPUS_SHA256:

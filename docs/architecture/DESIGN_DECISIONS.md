@@ -121,6 +121,7 @@ gate will not invent one.
 | `corpusreaders/cardreceipt.go` `crReleasePredicateOK` | 23 | Member-by-member shape check of the credential-release predicate under its two bases, a grant or a receipt: each member has its own presence and type rule, and the receipt basis adds its predicate type, result, digest and revocation list. The Python reader checks the same members in the same order, so the branch count is the member count. |
 | `corpusreaders/authorityepoch.go` `(*aeLog).kindOK` | 25 | One arm per event kind of the authority-epoch log, each arm checking that kind's own cause and member rules as the format states them. The branch count is the kind count times the rules each kind carries. |
 | `corpusreaders/revocationfence.go` `rfReadOutcome` | 18 | Reads one signed outcome in the order the format states: wire shape, signature under the pinned key, then each member's own presence and type rule. The branch count is the member count. |
+| `corpusreaders/holderbound.go` `hbDecide` | 24 | The ordered rule table of `holder-bound-credential/v1`: the record's contract, shape, binding and validity window, then one named test per proof rule, then the replay check across presentations, first failure wins. The branch count is the rule count, and the Python reader this one is held to has the same rules in the same order. |
 
 The Python generators' functions carrying `# noqa: C901` are explained in
 [`docs/complexity-rationales.toml`](../complexity-rationales.toml), and

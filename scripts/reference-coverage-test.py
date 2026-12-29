@@ -64,7 +64,19 @@ def case_a_shield_states_n_of_m_and_a_full_corpus_is_green() -> None:
 def case_every_registered_corpus_has_a_row() -> None:
     registry = tomllib.loads((ROOT / "corpora" / "REGISTRY.toml").read_text(encoding="utf-8"))
     ids = [r["id"] for r in committed_status()["corpora"]]
-    assert ids == [c["id"] for c in registry["corpus"]], (
+    registered = [c["id"] for c in registry["corpus"]]
+    if os.environ.get("DERIVED_STALE_OK") == "1":
+        # The status may be stale (ci.yml sets DERIVED_STALE_OK): a pull request that adds or
+        # removes a corpus leaves it as its base has it, so the row is missing or left over
+        # until derived-refresh.yml rebuilds main. The rows the two share must still be in
+        # registry order, with no corpus listed twice.
+        assert len(ids) == len(set(ids)), "the status file lists a corpus twice"
+        shared = set(ids) & set(registered)
+        assert [i for i in ids if i in shared] == [i for i in registered if i in shared], (
+            "the status file lists the registered corpora out of registry order"
+        )
+        return
+    assert ids == registered, (
         "the status file does not list every registered corpus, in registry order"
     )
 
@@ -85,7 +97,7 @@ def case_every_corpus_has_its_own_shield() -> None:
 
 
 def case_the_committed_files_match_the_verifier() -> None:
-    # The committed files are derived; a merge group and a push to main may carry
+    # The committed files are derived; a pull request, a merge group and a push to main may carry
     # them stale (ci.yml sets DERIVED_STALE_OK there), and derived-refresh.yml
     # rebuilds them on main.
     if os.environ.get("DERIVED_STALE_OK") == "1":

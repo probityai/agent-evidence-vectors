@@ -36,7 +36,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 # The second alternative group is the network and package-mirror faults: an apt
 # index fetch that failed (E: Failed to fetch, no longer signed, Hash Sum mismatch),
 # a socket that was refused, reset or timed out, and a name that did not resolve.
-transient='(HTTP[/ 0-9.]*|status( code)?[: =]+|status of |returned |error[: ]+|response[: ]+|code[: ]+|GET [^ ]+ )(429|500|502|503|504)([^0-9]|$)|Too Many Requests|toomanyrequests|Service Unavailable|Bad Gateway|Gateway Time-?out|rate limit(ed)? exceeded|E: Failed to fetch |is no longer signed|Hash Sum mismatch|Temporary failure resolving|Could not resolve host|Connection (reset|refused|timed out)|ECONNRESET|ETIMEDOUT|EAI_AGAIN|Unable to connect to '
+transient='(HTTP[/ 0-9.]*|status( code)?[: =]+|status of |returned |error[: ]+|response[: ]+|code[: ]+|GET [^ ]+ )(429|500|502|503|504)([^0-9]|$)|Too Many Requests|toomanyrequests|Service Unavailable|Bad Gateway|Gateway Time-?out|rate limit(ed)? exceeded|E: Failed to fetch |is no longer signed|Hash Sum mismatch|Temporary failure resolving|Could not resolve host|Connection (reset|refused|timed out)|ECONNRESET|ETIMEDOUT|EAI_AGAIN|Unable to connect to |Failed to connect to |error connecting to '
 
 n=1
 waited=0
