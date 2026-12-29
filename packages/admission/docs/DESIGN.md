@@ -10,7 +10,7 @@ The predicate is `https://in-toto.io/attestation/adversarial-execution-evidence/
 at [in-toto/attestation#570](https://github.com/in-toto/attestation/pull/570). The corpus these
 rails are measured against is
 [probityai/agent-evidence-vectors](https://github.com/probityai/agent-evidence-vectors), at the
-tag `v0.38.0`, installed as `agent-evidence-vectors==0.38.0` from `requirements-vectors.txt`.
+tag `v0.41.0`, installed as `agent-evidence-vectors==0.41.0` from `requirements-vectors.txt`.
 `scripts/vectors-pin-gate.py` refuses a page here that names another release.
 
 ## Verify the claim in four commands
@@ -19,7 +19,7 @@ Nothing below asks you to trust a table in this repository. From a fresh clone, 
 `opa`, `kyverno`, and `cue` on the path:
 
 ```bash
-git clone --depth 1 --branch v0.38.0 \
+git clone --depth 1 --branch v0.41.0 \
   https://github.com/probityai/agent-evidence-vectors.git /tmp/vectors
 python3 rego/gen_corpus_vectors.py --check --corpus /tmp/vectors
 python3 scripts/gen_profile_map.py --jobs 4 && git diff --exit-code -- profiles/
@@ -35,7 +35,7 @@ vector citing it.
 The third command takes roughly forty minutes. That is the honest cost of the claim,
 and it is the reason the maps are committed at all: a reader who does not want to
 spend it can read the measurement, and a reader who does not want to trust it can.
-Continuous integration spends it on every push.
+The Admission workflow runs this check in its `rails` job.
 
 ## What is here
 
@@ -170,14 +170,14 @@ that it did so, because a self-consistency pass is not evidence that the finding
 python3 conformance/run_policy_conformance.py --jobs 4
 ```
 
-Needs `opa`, `kyverno`, and `cue` on the path. It takes about twelve minutes on a four-job run, and the `rails` job runs it on every push. It runs every vector
+Needs `opa`, `kyverno`, and `cue` on the path. It takes about twelve minutes on a four-job run, and the `rails` job runs it after measuring the profile maps. It runs every vector
 through every rail and refuses on an undeclared divergence, on a Kyverno document whose condition
 set has drifted from its siblings, and on a declared divergence that no longer reproduces, which is
 what stops the declaration list becoming a place to file inconvenient results.
 
 ## Continuous integration
 
-Every job in the repository-root `.github/workflows/package-admission.yml` runs on every push. `hygiene` checks that no tracked file names a host outside a
+The main CI workflow calls `.github/workflows/package-admission.yml` for changes to Admission or shared files. `hygiene` checks that no tracked file names a host outside a
 short allowlist, that no prose in the tree or anywhere in the history carries an
 authorship mark or a form the style guide rules out, that the two rendered documents
 match the data they render from, that every page naming the vectors release names the
