@@ -8,16 +8,25 @@ that returns a single merged verdict throws away every claim that still holds.
 
 [![Checked with Probity](https://img.shields.io/badge/checked-with_Probity-blue?style=flat-square&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAkFBMVEX8%2B%2Bzr5NPgyrfKyLnSq5Wzo4tWltqRkZI2kPU1kvk1j%2FMwkPgzjfI2jO80jO40jO3MdWOZc1SLblN1aFxxXFJzVDY2i%2B40i%2B00i%2Bw0i%2Bs0ius1iOZAapwugNYtdbUqaq0qV4tkRzJXOB47Oz43JRkjNEYiHBwlFxIfFxMcEg0XEQ0WEAwXDAUWCAEOCQcJAgCa503RAAAB3klEQVR42rWT2ZacIBCGceHYoN240SK2Crig4vL%2BbxfszJyZTmaSm6S4rI9a%2FwK3vxj41wDj5E9AwS%2Foxjn7DmARqgVHCBHyJcBxJeZtEG2Nv4hAGEPXYVumddvWAbFfgJJECDfDukxa63ldmw%2FiCTCEK%2BteFzNbQI%2BbQPwzwKJGjNO2LMacxNqK1wgcNfO2mqfbHMs8NEkeXT8AjurRTKfbMlqOa5vFyc8cZclu4PSvWptlPlOMeb4PsQu78MoYQWFIwKUet0nPZl%2FMki1H3x%2FKd1PVhhdkS2tDgM7m9bR3XX8EXtYde59SSVVXNx2NMwuIbbGl74HUu%2BcFXrArSpXqlVSpGz8sUG%2FjoCej1RHA6ZAgl1SmUvVUQjduEGDIdt0MxuwjCHYNAZSwT1IbhaZ%2BFt7BrUAXbguxnx3gZ9AJVJLal0hKaYv4OShGbu249Z4F4jhQ1PcpTUYLDBF5WxZB9dBB14O%2Bm6eu48QQpjBXIizf113iS9sF0LYxZMD1PODbVvtznu96sGOrWyFEiwQEwHNcC8gaF58UxfG1qiqMqzx2AACJ0i0qXyRXEIwjwnD1SBOYdKJ%2B7vxF1eRUaxGF9ePRVgiX3xxOccdhiK5v6v%2Fysgp2Z%2BR%2F3ebv9gP5RU8tSdZhDwAAAABJRU5ErkJggg%3D%3D)](https://github.com/probityai/probity)
 
+Run the reference reader from the root of this checkout with Python 3.11 or later.
+
 ```sh
-pip install agent-evidence-vectors
-agent-evidence-vectors --corpus vectors-claim-evidence
-python3 corpora/vectors-claim-evidence/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-claim-evidence/check_vectors.py
 ```
 
+To use the packaged command, install this checkout in a fresh virtual environment.
+The published 0.41.0 wheel lacks this corpus.
+
+```sh
+python3 -m pip install .
+agent-evidence-vectors --corpus vectors-claim-evidence
+```
+
+To test your own reader, pass its command to `check_vectors.py` with `--verifier`.
+
 A verifier takes `record.json --json`, prints one JSON object with `decision`, `reason` and
-`claims`, and exits 0 for `verified`, 1 for `refused` and 2 for `incomplete`. In the GitHub
-Action, set `corpus: vectors-claim-evidence`. The expected answer of every case is in
-`MANIFEST.json`.
+`claims`, and exits 0 for `verified`, 1 for `refused` and 2 for `incomplete`. Compare each answer with the
+entry for that case in [the manifest](MANIFEST.json).
 
 ## One order, several attempts
 
@@ -71,16 +80,37 @@ says which attempt the digest belongs to or what it asked for, so a matching rep
 `reply_attribution` incomplete, and a commit that names the digest leaves
 `original_attribution` incomplete.
 
-`decision` is `refused` when any claim is refused, `incomplete` when none is refused and one
-is not established, and `verified` otherwise. `reason` is `every_claim_established`, or the
-first claim in the order above with the worst state followed by its fault: `_missing`,
-`_invalid` (the signature) or `_mismatch` (what it names). `decision` is a summary; `claims`
-is the answer.
+## How to read a result
 
-Three checks come first, and a record that fails one has no claims: `contract_id_missing`,
-`contract_id_unknown` and `record_malformed`. A well-formed record has exactly the members its
-kind names, each request either whole or as its `attemptId` and `requestDigest`, one pinned key for each signer, and names made of lowercase letters, digits, `-`
-and `/`.
+The reader first checks the contract and record shape. It returns `contract_id_missing`,
+`contract_id_unknown` or `record_malformed` in that order of precedence, with no claims.
+A well-formed record has exactly the members its kind names, each request either whole or as
+its `attemptId` and `requestDigest`, one pinned key for each signer, and names made of
+lowercase letters, digits, `-` and `/`.
+
+For a valid record, inspect each entry in `claims`. Any refused claim makes the decision
+`refused`. Otherwise an incomplete or unknown claim makes it `incomplete`. When every claim
+holds, the decision is `verified` and the reason is `every_claim_established`.
+For ties, the first claim in the order above with the worst state supplies the reason.
+
+The following examples show what the reader found in each affected record.
+
+| Reason | Evidence in the example |
+| --- | --- |
+| `receipt_missing` | The order has no retained receipt. |
+| `reply_signatures_missing` | The client kept no replies. |
+| `reply_signatures_invalid` | A retained reply fails the signature check. |
+| `reply_attribution_missing` | A matching request digest survives without the request body. |
+| `reply_attribution_mismatch` | The signed reply names a different request. |
+| `original_attribution_missing` | The receipt and lookup survive without the original submission. |
+| `original_attribution_mismatch` | The owner's commit names a different receipt. |
+| `handoff_history_missing` | A receipt is absent between two neighbours in the roster. |
+| `handoff_history_invalid` | The sender signed the handoff that the receiver had to sign. |
+| `handoff_history_mismatch` | A handoff names another request. |
+| `decision_missing` | The gateway decision is absent. |
+| `decision_mismatch` | The decision omits a participant in the roster. |
+| `read_missing` | Without the backend record, whether the read happened is unknown. |
+| `read_mismatch` | The backend names a different reader. |
 
 ## Signatures and digests
 
