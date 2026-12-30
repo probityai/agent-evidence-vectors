@@ -68,7 +68,7 @@
       },
       "path": "corpora/vectors-self-reported-record/README.md",
       "serialization": "bytes",
-      "sha256": "30a9164933451ea81c7cc80b3376b9b4dc6485392c54d8023e987b7ccec90cbc"
+      "sha256": "3c778bc5a28598476140e46575c15851c53c9a9e35edf159f787c9fa788ae1c9"
     },
     {
       "consumed": "no-observed-effect",
@@ -668,7 +668,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "6c6fa1178f2b372cc9829ba02ac728e8acadbf14fb6f88761392ee7ae3a7ae57"
+    "sha256": "3e07882b72b7d7d923b7d034fe3fefee98a232434ab9a8899d6f01ed408e004d"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

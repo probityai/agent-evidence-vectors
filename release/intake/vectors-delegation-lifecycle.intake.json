@@ -69,7 +69,7 @@
       },
       "path": "corpora/vectors-delegation-lifecycle/README.md",
       "serialization": "bytes",
-      "sha256": "508f4f7d2aec02c932ed8c4dced9c0b140bf7f422b6a8cd6809eabf5928710d0"
+      "sha256": "969b17300017fd93387e3b24f9e40015386a2a5ef9d29e0d05212f158e31195c"
     },
     {
       "consumed": "no-observed-effect",
@@ -1092,7 +1092,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "8614bd9b2f5783e481c6780889ad0235e022cd39958ade114170c51f63a01b2f"
+    "sha256": "dce6c8a142546eace61ed79d7bd29bf9276813e38a123841ba469f3bf1706aed"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

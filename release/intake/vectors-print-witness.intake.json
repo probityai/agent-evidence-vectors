@@ -45,7 +45,7 @@
       },
       "path": "corpora/vectors-print-witness/README.md",
       "serialization": "bytes",
-      "sha256": "54073dbeef166b1845d1968954b2ec8b1aafe2299dadf358783232beb935bc54"
+      "sha256": "36316ce3f1d734a3288b58520cad878715241c656e38adec8c81406c132f207c"
     },
     {
       "consumed": "no-observed-effect",
@@ -607,7 +607,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "b27bbedd2d01731e79e11391282b7f1cf1774dc900ab9c252c7ce40ca5118935"
+    "sha256": "1efa84717689a0bf6e4437e8ad7a57106bf9f29fc90212e1366989bac8a3a0cb"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

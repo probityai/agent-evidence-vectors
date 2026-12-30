@@ -48,7 +48,7 @@
       },
       "path": "corpora/vectors-key-revocation-list/README.md",
       "serialization": "bytes",
-      "sha256": "8c1c4d56b3d3b8dd291c0264f0a83626e26a614b8a80b9d39c8a6446db62622c"
+      "sha256": "a9f5d058f75a7653f5ae9e5351ab3f8f2559317a4a6a383a490ccd0e91521564"
     },
     {
       "consumed": "no-observed-effect",
@@ -618,7 +618,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "33fb867c5b23e4393bb37800a75bf93f2fdcbc09429cf91b33e97fb5ebab7953"
+    "sha256": "95dcfa0f06a1369502c5d7f7c04e9f361e06274df26cbb40f9d524b396b4fab7"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

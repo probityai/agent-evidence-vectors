@@ -45,7 +45,7 @@
       },
       "path": "corpora/vectors-anchored-chain/README.md",
       "serialization": "bytes",
-      "sha256": "49dbe9ff40756c9430a40dfea772ee4e736f2632293469c3db87948519113cb8"
+      "sha256": "d422df8508c42ee1cbea9c2f43660a4e0bb0a3a2c6ac602b523c5bc70e8a8fc6"
     },
     {
       "consumed": "no-observed-effect",
@@ -687,7 +687,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "2b84a38957157e3c24a8babe61a072f2c2f7ce79569bf9dedc358aa0dbe6027d"
+    "sha256": "48ec789d70921b1aec4623f760e98e87556f49aef39893f50676b6e0c3f8ee2a"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

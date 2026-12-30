@@ -48,7 +48,7 @@
       },
       "path": "corpora/vectors-done-receipt/README.md",
       "serialization": "bytes",
-      "sha256": "164106cf1d96d382e91b15a5edb0b17d2d81451a0d8cda000d68e4f0e55a9982"
+      "sha256": "98b9d4c162130e8aead0d19a1b07153e17942fa0a0a61e760c7965166a0184a4"
     },
     {
       "consumed": "no-observed-effect",
@@ -2468,7 +2468,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "1d59dcc331b5d15e1741b9b5a4cd7e60d118413b18e272699f55a64ce3ecf29d"
+    "sha256": "aee6abd9c2462b6906c106e6df2ff9108b5124bfd0c4658fc85df40a695a4c5f"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

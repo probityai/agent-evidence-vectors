@@ -46,7 +46,7 @@
       },
       "path": "corpora/vectors-open-weight-art53/README.md",
       "serialization": "bytes",
-      "sha256": "342b2b0026f4f12758bc45aa4de5f11f0bcf5f032fa63392c33ec674eb7f73ae"
+      "sha256": "7cbb12d2c9b9a3525e2181dc4c76e5eef2b74c7d908735951e45294c1a84b07f"
     },
     {
       "consumed": "no-observed-effect",
@@ -640,7 +640,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "7f5f4018d6f14f27516974e770e2bc5621217c8b1494d3ddea3fa7ffea1c9df3"
+    "sha256": "d1af4f4cf6145fc48d3e32605c74712eb8abe2b10bda62b35c1e73ef57e4896b"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

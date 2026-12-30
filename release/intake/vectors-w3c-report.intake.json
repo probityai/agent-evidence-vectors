@@ -45,7 +45,7 @@
       },
       "path": "corpora/vectors-w3c-report/INDEX.md",
       "serialization": "bytes",
-      "sha256": "17ef9b5585bed9cc1f45115269187c0e04bf1b2961929999f23e4658540f6771"
+      "sha256": "73aa7494892f1d63093405fedd534673a50315c71dff408689674a5f615887f4"
     },
     {
       "consumed": "no-observed-effect",
@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-w3c-report/README.md",
       "serialization": "bytes",
-      "sha256": "ba46d8454500e0befd099f17c85cb5f07482c0c80f9c3970fd7bd027e3ae57e4"
+      "sha256": "b2f1f6e7152c1fbe07a3b6d71debc63a7f66038b12ae64effc87d66c40c9be6f"
     },
     {
       "consumed": "no-observed-effect",
@@ -114,7 +114,7 @@
       },
       "path": "corpora/vectors-w3c-report/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "b2d86c33f7f04582ce5fcb069f1e1e399dcbd2b4d50a5e403d64e3074d79b08a"
+      "sha256": "66da098330add2637b6897ca98bff69f435477dbbe4a502899ddfff36122656c"
     },
     {
       "consumed": "no-observed-effect",
@@ -3328,7 +3328,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "684de31108c21f1b7164c3d3b6c747315d9b74d0c94cce6166daa4668de5504e"
+    "sha256": "3dea7c39c81206eb10380e2706d2854078f5a44103f82cc4ab279b0444df4f3b"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
