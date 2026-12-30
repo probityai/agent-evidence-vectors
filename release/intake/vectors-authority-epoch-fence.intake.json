@@ -220,6 +220,7 @@
         "corpusreaders/anchoredchain.go",
         "corpusreaders/anchorstream.go",
         "corpusreaders/approvalbinding.go",
+        "corpusreaders/approvalvisibility.go",
         "corpusreaders/artifactbinding.go",
         "corpusreaders/assertiongrade.go",
         "corpusreaders/attestationenvelope.go",
@@ -353,7 +354,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "5cfb43f03da597eb234f390dbc5010c485bd0d878b8465fd70d22f3db8d964b8"
+      "sha256": "ef6a093cf55cf16d70d0e1314e033656e2a1b36cfa91bd9778d8935f19f187f4"
     },
     "runtime": {
       "name": "go",
@@ -396,6 +397,7 @@
       "corpusreaders/anchoredchain.go",
       "corpusreaders/anchorstream.go",
       "corpusreaders/approvalbinding.go",
+      "corpusreaders/approvalvisibility.go",
       "corpusreaders/artifactbinding.go",
       "corpusreaders/assertiongrade.go",
       "corpusreaders/attestationenvelope.go",
