@@ -3,8 +3,9 @@
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md) first; these are the
 rules an agent most often breaks here.
 
-- Run `python3 scripts/validate_crosswalks.py` after any change to `vocabulary.yaml` or
-  `crosswalk/`. It needs only `PyYAML==6.0.3` from `requirements.txt`.
+- Install the validator's pinned parser with `python3 -m pip install -r requirements.txt`.
+  Run `python3 scripts/validate_crosswalks.py` after any change to `vocabulary.yaml` or
+  `crosswalk/`.
 - Run `python3 scripts/check_opencre_links.py` after any change to a term's `opencre` list or to
   `docs/OPENCRE.md`. OpenCRE imports every opencre.org CRE URL in `vocabulary.yaml`, so a CRE URL
   goes only in a term's `opencre` list, never in a comment or a definition.
