@@ -143,12 +143,12 @@ carrying `decision` and `reason`, and exits 0 for `allow` and 1 for `deny`:
 
 ```sh
 agent-evidence-vectors --corpus vectors-authority-at-dispatch --verifier './verifier'
-python3 vectors-authority-at-dispatch/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-authority-at-dispatch/check_vectors.py --verifier './verifier'
 ```
 
-`aee-verify vectors-authority-at-dispatch` judges the same cases with the Go
+`aee-verify corpora/vectors-authority-at-dispatch` judges the same cases with the Go
 reader. Regenerate the cases with
-`python3 vectors-authority-at-dispatch/gen_vectors.py`.
+`python3 corpora/vectors-authority-at-dispatch/gen_vectors.py`.
 
 Passing these cases does not establish that the authority evidence is genuine,
 that the revocation list is complete, or that the side effect committed; those

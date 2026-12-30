@@ -115,7 +115,7 @@ agent-evidence-vectors --corpus vectors-agent-request-proof --verifier './verifi
 
 A verifier under test takes `case.json --json`, prints one JSON object carrying
 `decision` and `reason`, and exits 0 for `verified` and 1 for `rejected`.
-`aee-verify vectors-agent-request-proof` judges the same cases with the Go reader. Regenerate with
+`aee-verify corpora/vectors-agent-request-proof` judges the same cases with the Go reader. Regenerate with
 `python3 corpora/vectors-agent-request-proof/gen_vectors.py`. Every key is derived from a published label in
 the generator, so anyone can rebuild every signature; the keys protect nothing.
 

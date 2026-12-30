@@ -91,7 +91,7 @@ The Go directory reader judges it too, with its own replay over `math/big`, and
 agrees on every case:
 
 ```sh
-go run ./cmd/aee-verify vectors-trace-anchor
+go run ./cmd/aee-verify corpora/vectors-trace-anchor
 ```
 
 A verifier under test takes `case.json --json`, prints one JSON object
@@ -100,8 +100,8 @@ carrying `decision` and `reason`, and exits 0 for `anchored` and 1 for
 
 ```sh
 agent-evidence-vectors --corpus vectors-trace-anchor --verifier './verifier'
-python3 vectors-trace-anchor/check_vectors.py --verifier './verifier'
-python3 vectors-trace-anchor/check_vectors.py --verifier './verifier' --decision-only
+python3 corpora/vectors-trace-anchor/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-trace-anchor/check_vectors.py --verifier './verifier' --decision-only
 ```
 
 `--decision-only` holds a verifier to the decision alone, for one whose
@@ -114,7 +114,7 @@ case that fails two checks has one expected reason.
 
 The generator builds every tree with the RFC 6962 recursive split, which
 shares no code with the iterative replay the reader runs. Regenerate with
-`python3 vectors-trace-anchor/gen_vectors.py`; the tests in `tests/` require
+`python3 corpora/vectors-trace-anchor/gen_vectors.py`; the tests in `tests/` require
 the output to be byte-identical, and switching any one check off must change
 the answer of every case that names it.
 

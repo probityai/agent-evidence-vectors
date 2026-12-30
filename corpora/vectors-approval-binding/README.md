@@ -161,14 +161,14 @@ carrying `decision` and `reason`, and exits 0 for `allow` and 1 for `deny`:
 
 ```sh
 agent-evidence-vectors --corpus vectors-approval-binding --verifier './verifier'
-python3 vectors-approval-binding/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-approval-binding/check_vectors.py --verifier './verifier'
 ```
 
-`aee-verify vectors-approval-binding` judges the same cases with the Go reader.
+`aee-verify corpora/vectors-approval-binding` judges the same cases with the Go reader.
 `python3 scripts/approval-binding-rails-test.py` holds the packaged reader,
 `check_vectors.py` and the Go reader to one decision and reason on every member
 and on mutated copies of every member.
-Regenerate the cases with `python3 vectors-approval-binding/gen_vectors.py`.
+Regenerate the cases with `python3 corpora/vectors-approval-binding/gen_vectors.py`.
 
 Passing these cases does not establish that a signature is valid, that the
 trusted key set is current, or that the consumed set is complete; those come

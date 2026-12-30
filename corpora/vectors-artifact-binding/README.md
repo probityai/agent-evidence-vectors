@@ -10,8 +10,8 @@ the verdict an implementation must reach.
 Run it:
 
 ```bash
-aee-verify vectors-artifact-binding/                  # behaviour
-python3 vectors-artifact-binding/gen_vectors.py       # regenerate, byte-identically
+aee-verify corpora/vectors-artifact-binding/                  # behaviour
+python3 corpora/vectors-artifact-binding/gen_vectors.py       # regenerate, byte-identically
 ```
 
 Both need `cryptography`, which this repository already declares for its vector

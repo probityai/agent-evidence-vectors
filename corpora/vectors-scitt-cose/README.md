@@ -57,8 +57,8 @@ One JSON object carrying the inputs and no answer:
 ## Running it
 
 ```
-uv run --extra generators python vectors-scitt-cose/gen_vectors.py
-uv run --extra generators python vectors-scitt-cose/check_vectors.py
+uv run --extra generators python corpora/vectors-scitt-cose/gen_vectors.py
+uv run --extra generators python corpora/vectors-scitt-cose/check_vectors.py
 ```
 
 The generator rebuilds every member byte-identically and deletes any statement

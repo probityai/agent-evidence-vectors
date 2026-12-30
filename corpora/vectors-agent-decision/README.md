@@ -27,11 +27,11 @@ and the `args_state` distinctions reaching different verdicts.
 # Rebuild every member (byte-identical on every machine), then judge the
 # committed bytes, recompute every canonical form a second way, and disable
 # each rule in turn to show it is load-bearing.
-uv run --extra generators python vectors-agent-decision/gen_vectors.py
-uv run --extra generators python vectors-agent-decision/check_vectors.py
+uv run --extra generators python corpora/vectors-agent-decision/gen_vectors.py
+uv run --extra generators python corpora/vectors-agent-decision/check_vectors.py
 
 # The Go rail, from the repository root.
-go run ./cmd/aee-verify vectors-agent-decision
+go run ./cmd/aee-verify corpora/vectors-agent-decision
 ```
 
 Each member is a DSSE envelope over an in-toto Statement v1 whose predicate is an

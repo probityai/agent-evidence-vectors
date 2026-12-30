@@ -112,8 +112,8 @@ carrying `decision` and `reason`, and exits 0 for `allow` and 1 for `deny`:
 
 ```sh
 agent-evidence-vectors --corpus vectors-budget-lineage --verifier './verifier'
-python3 vectors-budget-lineage/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-budget-lineage/check_vectors.py --verifier './verifier'
 ```
 
-`aee-verify vectors-budget-lineage` judges the same cases with the Go reader.
-Regenerate the cases with `python3 vectors-budget-lineage/gen_vectors.py`.
+`aee-verify corpora/vectors-budget-lineage` judges the same cases with the Go reader.
+Regenerate the cases with `python3 corpora/vectors-budget-lineage/gen_vectors.py`.

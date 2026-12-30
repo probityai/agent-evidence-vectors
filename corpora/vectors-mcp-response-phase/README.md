@@ -77,7 +77,7 @@ through the shipped GitHub Action (`action.yml`).
 ## Running it
 
 ```
-aee-verify vectors-mcp-response-phase       # self-check, from the repository root
+aee-verify corpora/vectors-mcp-response-phase       # self-check, from the repository root
 python3 gen_vectors.py                      # regenerate, byte-identically
 python3 gen_vectors.py --check              # refuse a tree the generator does not emit
 ```

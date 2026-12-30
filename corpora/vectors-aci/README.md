@@ -7,7 +7,7 @@ and 26 deployments that force them.
 
 ```sh
 go build -o aee-verify ./cmd/aee-verify
-./aee-verify vectors-aci
+./aee-verify corpora/vectors-aci
 ```
 
 Exit 0 when every member behaves as `MANIFEST.json` declares, 1 when one does
@@ -76,7 +76,7 @@ Finding S-6 carries the measurement.
 ## Regenerating
 
 ```sh
-python3 vectors-aci/gen_vectors.py
+python3 corpora/vectors-aci/gen_vectors.py
 ```
 
 Every member file and `MANIFEST.json` are emitted from the deployment fixtures in

@@ -11,7 +11,7 @@ that passes the corpus has to decide on the scope and not on the shape.
 
 ```sh
 go build -o aee-verify ./cmd/aee-verify
-./aee-verify vectors-connector-scope
+./aee-verify corpora/vectors-connector-scope
 ```
 
 Exit 0 when every case behaves as `MANIFEST.json` declares, 1 when one does

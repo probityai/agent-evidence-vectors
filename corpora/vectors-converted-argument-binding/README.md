@@ -112,9 +112,9 @@ carrying `decision` and `reason`, and exits 0 for `allow` and 1 for `deny`:
 
 ```sh
 agent-evidence-vectors --corpus vectors-converted-argument-binding --verifier './verifier'
-python3 vectors-converted-argument-binding/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-converted-argument-binding/check_vectors.py --verifier './verifier'
 ```
 
-`aee-verify vectors-converted-argument-binding` judges the same cases with the Go
+`aee-verify corpora/vectors-converted-argument-binding` judges the same cases with the Go
 reader. Regenerate the cases with
-`python3 vectors-converted-argument-binding/gen_vectors.py`.
+`python3 corpora/vectors-converted-argument-binding/gen_vectors.py`.

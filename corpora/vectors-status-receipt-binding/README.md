@@ -101,11 +101,11 @@ and `reason`, and exits 0 for `accept` and 1 for `reject`:
 
 ```sh
 agent-evidence-vectors --corpus vectors-status-receipt-binding --verifier './verifier'
-python3 vectors-status-receipt-binding/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-status-receipt-binding/check_vectors.py --verifier './verifier'
 ```
 
-`aee-verify vectors-status-receipt-binding` judges the same cases with the Go reader.
-Regenerate the cases with `python3 vectors-status-receipt-binding/gen_vectors.py`. The keys
+`aee-verify corpora/vectors-status-receipt-binding` judges the same cases with the Go reader.
+Regenerate the cases with `python3 corpora/vectors-status-receipt-binding/gen_vectors.py`. The keys
 are Ed25519 seeds derived from published labels in the generator, so anyone can rebuild
 every signature; they protect nothing.
 

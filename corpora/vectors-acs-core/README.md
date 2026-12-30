@@ -261,7 +261,7 @@ Twenty-two members, eleven accepting and eleven rejecting:
 ## Running it
 
 ```
-aee-verify vectors-acs-core/       # self-check, from the repository root
+aee-verify corpora/vectors-acs-core/       # self-check, from the repository root
 python3 gen_vectors.py             # regenerate, byte-identically
 python3 gen_vectors.py --check     # refuse a tree the generator does not emit
 ```

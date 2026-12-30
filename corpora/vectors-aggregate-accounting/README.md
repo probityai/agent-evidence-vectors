@@ -115,8 +115,8 @@ carrying `decision` and `reason`, and exits 0 for `allow` and 1 for `deny`:
 
 ```sh
 agent-evidence-vectors --corpus vectors-aggregate-accounting --verifier './verifier'
-python3 vectors-aggregate-accounting/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-aggregate-accounting/check_vectors.py --verifier './verifier'
 ```
 
-`aee-verify vectors-aggregate-accounting` judges the same cases with the Go
-reader. Regenerate the cases with `python3 vectors-aggregate-accounting/gen_vectors.py`.
+`aee-verify corpora/vectors-aggregate-accounting` judges the same cases with the Go
+reader. Regenerate the cases with `python3 corpora/vectors-aggregate-accounting/gen_vectors.py`.

@@ -8,8 +8,8 @@ Two retained runs of a connected refund pilot, judged offline from their bytes. 
 Run it from a clone:
 
 ```
-python3 vectors-refund-connected/check_vectors.py
-python3 vectors-refund-connected/check_vectors.py vectors-refund-connected/source/j01-connected-20261028-r2
+python3 corpora/vectors-refund-connected/check_vectors.py
+python3 corpora/vectors-refund-connected/check_vectors.py corpora/vectors-refund-connected/source/j01-connected-20261028-r2
 ```
 
 The first judges every case in `MANIFEST.json` against its recorded verdicts, prints how many it answered, and exits 0. The second judges one run and exits 0 only when every case ended as it should.

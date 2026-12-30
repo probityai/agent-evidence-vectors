@@ -55,7 +55,7 @@ with the Go reader:
 ```sh
 pip install agent-evidence-vectors
 agent-evidence-vectors --corpus vectors-receipt-chain-end
-aee-verify vectors-receipt-chain-end/
+aee-verify corpora/vectors-receipt-chain-end/
 ```
 
 A verifier under test takes `case.json --json`, prints one JSON object
@@ -64,7 +64,7 @@ and 1 for `rejected`:
 
 ```sh
 agent-evidence-vectors --corpus vectors-receipt-chain-end --verifier './verifier'
-python3 vectors-receipt-chain-end/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-receipt-chain-end/check_vectors.py --verifier './verifier'
 ```
 
 The reader checks in this order and names the first check that fails:
@@ -73,7 +73,7 @@ retained head present, retained head position, retained final head at the
 end. The order is part of the contract, so a chain that fails two checks has
 one expected reason.
 
-Regenerate the cases with `python3 vectors-receipt-chain-end/gen_vectors.py`.
+Regenerate the cases with `python3 corpora/vectors-receipt-chain-end/gen_vectors.py`.
 The keys are Ed25519 seeds derived from published labels in the generator, so
 anyone can rebuild every signature; they protect nothing.
 

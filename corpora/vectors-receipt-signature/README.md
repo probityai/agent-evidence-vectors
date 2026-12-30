@@ -166,10 +166,10 @@ fails a run in which the verifier did not answer every member.
 ## Running it
 
 ```
-aee-verify vectors-receipt-signature/                    # the corpus judges itself, from the repository root
+aee-verify corpora/vectors-receipt-signature/                    # the corpus judges itself, from the repository root
 python3 gen_vectors.py                                   # regenerate, byte-identically
 python3 gen_vectors.py --check                           # refuse a tree the generator does not emit
 agent-evidence-vectors --corpus vectors-receipt-signature --verifier '<your verifier>'
 agent-evidence-vectors --corpus vectors-receipt-signature \
-    --verifier 'python3 vectors-receipt-signature/tools/veritasacta-verify.py'
+    --verifier 'python3 corpora/vectors-receipt-signature/tools/veritasacta-verify.py'
 ```

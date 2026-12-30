@@ -47,10 +47,10 @@ From a checkout (stdlib only, nothing to install):
 
 ```sh
 export PYTHONPATH=packaging
-python -m agent_evidence_vectors.w3cintake --judge vectors-w3c-intake
-python -m agent_evidence_vectors.w3cintake --member vectors-w3c-intake/vectors/<id>.json
+python -m agent_evidence_vectors.w3cintake --judge corpora/vectors-w3c-intake
+python -m agent_evidence_vectors.w3cintake --member corpora/vectors-w3c-intake/vectors/vddbad8b5cfaf0b91.json
 python -m agent_evidence_vectors.w3cintake record.json --root <dir the record's paths are under>
-aee-verify vectors-w3c-intake
+aee-verify corpora/vectors-w3c-intake
 ```
 
 The record shape is ours and the rules are the group's; the module docstring of

@@ -27,7 +27,7 @@ A2A_JCS_TARGET=rfc8785 agent-evidence-vectors --corpus vectors-a2a-jcs-v01 --ver
 The verifier is run as `<verifier> <target> <input.json>`; the
 [contract](../docs/reference/corpus-readers.md#the-a2a-jcs-v01-contract) gives
 the targets, exits and outcomes. With no verifier, the packaged reader answers
-every vector for both targets itself, and `aee-verify vectors-a2a-jcs-v01`
+every vector for both targets itself, and `aee-verify corpora/vectors-a2a-jcs-v01`
 does the same in Go.
 
 | File | Role |

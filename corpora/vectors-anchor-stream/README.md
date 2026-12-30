@@ -87,7 +87,7 @@ edit that does not regenerate leaves a name describing bytes that are gone.
 ## Running it
 
 ```
-aee-verify vectors-anchor-stream/  # self-check, from the repository root
+aee-verify corpora/vectors-anchor-stream/  # self-check, from the repository root
 python3 gen_vectors.py             # regenerate, byte-identically
 python3 gen_vectors.py --check     # refuse a tree the generator does not emit
 python3 run_verifier.py --verifier /path/to/anchors_verify.py

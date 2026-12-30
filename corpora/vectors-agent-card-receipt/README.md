@@ -131,8 +131,8 @@ object carrying `decision` and `reason`, and exits 0 for `accept` and 1 for `rej
 
 ```sh
 agent-evidence-vectors --corpus vectors-agent-card-receipt --verifier './verifier'
-python3 vectors-agent-card-receipt/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-agent-card-receipt/check_vectors.py --verifier './verifier'
 ```
 
-`aee-verify vectors-agent-card-receipt` judges the same cases with the Go reader.
-Regenerate the cases with `python3 vectors-agent-card-receipt/gen_vectors.py`.
+`aee-verify corpora/vectors-agent-card-receipt` judges the same cases with the Go reader.
+Regenerate the cases with `python3 corpora/vectors-agent-card-receipt/gen_vectors.py`.

@@ -79,9 +79,9 @@ keys signs anything that should be trusted.
 ## Regenerate and check
 
 ```bash
-uv run --extra generators python vectors-ai-generation/gen_vectors.py
-uv run --extra generators python vectors-ai-generation/gen_vectors.py --check
-go run ./cmd/aee-verify vectors-ai-generation
+uv run --extra generators python corpora/vectors-ai-generation/gen_vectors.py
+uv run --extra generators python corpora/vectors-ai-generation/gen_vectors.py --check
+go run ./cmd/aee-verify corpora/vectors-ai-generation
 ```
 
 The corpus digest routine is `digest.py`, which imports only the standard

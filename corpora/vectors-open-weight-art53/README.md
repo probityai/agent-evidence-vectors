@@ -70,7 +70,7 @@ agent-evidence-vectors --corpus vectors-open-weight-art53 --verifier './verifier
 
 The checks run in a fixed order (licence, weights, architecture, usage, monetisation, systemic
 risk), `not-exempt` outranks `not-established`, and the first finding of the winning class names the
-reason. Regenerate the cases with `python3 vectors-open-weight-art53/gen_vectors.py`.
+reason. Regenerate the cases with `python3 corpora/vectors-open-weight-art53/gen_vectors.py`.
 
 The reader never fetches a URL and never judges a licence in law: it checks an SPDX identifier
 against a pinned list, that locators are `https`, that weights carry a SHA-256, and a stated training

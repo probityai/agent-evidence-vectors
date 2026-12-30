@@ -91,7 +91,7 @@ and for a cluster says the same thing in both places.
 
 ## Readers
 
-`aee-verify vectors-admission` judges the corpus with the Go reference verifier,
+`aee-verify corpora/vectors-admission` judges the corpus with the Go reference verifier,
 and `agent-evidence-vectors --corpus vectors-admission` with the Python one. A
 third-party verifier runs through the contract above with
 `agent-evidence-vectors --corpus vectors-admission --verifier '<cmd>'`.

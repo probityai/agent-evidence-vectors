@@ -73,7 +73,7 @@ carrying `decision` and `reason`, and exits 0 for `verified` and 1 for
 
 ```sh
 agent-evidence-vectors --corpus vectors-principal-binding --verifier './verifier'
-python3 vectors-principal-binding/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-principal-binding/check_vectors.py --verifier './verifier'
 ```
 
 The reader checks in this order and names the first check that fails:
@@ -82,7 +82,7 @@ grant active, scope strings backed by access, agent, principal, scope. The
 order is part of the contract, so a binding that fails two checks has one
 expected reason.
 
-Regenerate the cases with `python3 vectors-principal-binding/gen_vectors.py`.
+Regenerate the cases with `python3 corpora/vectors-principal-binding/gen_vectors.py`.
 The keys are Ed25519 seeds derived from published labels in the generator, so
 anyone can rebuild every signature; they protect nothing.
 

@@ -86,9 +86,9 @@ out of scope for this corpus.
 ## Run it
 
 ```sh
-python3 vectors-chunked-export/check_vectors.py
-python3 vectors-chunked-export/check_vectors.py --verifier "<your verifier>"
-GOWORK=off go run ./cmd/aee-verify vectors-chunked-export
+python3 corpora/vectors-chunked-export/check_vectors.py
+python3 corpora/vectors-chunked-export/check_vectors.py --verifier "<your verifier>"
+GOWORK=off go run ./cmd/aee-verify corpora/vectors-chunked-export
 ```
 
 The external-verifier contract: `<verifier> <case-dir>/record.json --json`
@@ -98,7 +98,7 @@ prints one JSON object carrying `decision` and `reason`, and exits 0 for
 ## Regenerate
 
 ```sh
-python3 vectors-chunked-export/gen_vectors.py
+python3 corpora/vectors-chunked-export/gen_vectors.py
 ```
 
 The generator writes every case and `MANIFEST.json` byte-identically; the
