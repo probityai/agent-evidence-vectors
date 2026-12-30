@@ -387,19 +387,20 @@ def index_body(tag: str) -> str:
         )
     return (
         "<h1>Conformance corpora</h1>\n"
-        "<p>One row per corpus directory in the repository, read from each directory's "
-        "<code>MANIFEST.json</code> when this page was built. The count is the length of the "
-        "manifest's vector list; the split is its <code>counts</code> member; the digest is its "
-        f"<code>corpusDigest</code>. The signed list of the same digests is "
-        f'<a href="{REPO_URL}/blob/main/release/CORPUS-DIGESTS.txt">'
-        "release/CORPUS-DIGESTS.txt</a>.</p>\n"
+        "<p>Each row uses a <code>MANIFEST.json</code> in the checkout used to build this page. "
+        "The vector count is the length of the manifest’s vector list. "
+        "The split shows its <code>counts</code> by outcome. "
+        "The digest comes from <code>corpusDigest</code>. The "
+        f'<a href="{REPO_URL}/blob/main/release/CORPUS-DIGESTS.txt">digest list on main</a> '
+        "can lag behind a change to a manifest.</p>\n"
+        f"<p><code>CITATION.cff</code> names <code>{html.escape(tag)}</code> for citation. "
+        "This checkout can include newer corpora. To verify a release, select the "
+        '<a href="distribution.html">matching release tag</a> and '
+        '<a href="reference/release-verification.html">check its digests and signature</a>.</p>\n'
         "<table><thead><tr><th>Directory</th><th>Suite</th><th>Vectors</th><th>Split</th>"
         "<th>corpusDigest</th></tr></thead><tbody>\n" + "\n".join(rows) + "\n</tbody></table>\n"
-        f"<p>Tag: <code>{html.escape(tag)}</code>, read from <code>CITATION.cff</code>. "
-        f'<a href="distribution.html">Distribution</a> says how to cite and verify a release; '
-        f'<a href="runs.html">Independent runs</a> records outside runs in their authors\' words; '
-        '<a href="codes.html">Failure codes</a> lists the closed code set the reference '
-        "verifier emits.</p>\n"
+        '<p>See <a href="runs.html">Independent runs</a> for reports from other implementers '
+        'and <a href="codes.html">Failure codes</a> for codes from the reference verifier.</p>\n'
     )
 
 

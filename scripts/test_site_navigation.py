@@ -639,6 +639,19 @@ class TestCorpusIndex:
                 SOURCE_ROOT / "CITATION.cff"
             }
 
+        def test_release_verification_uses_the_matching_tag(self) -> None:
+            """A partially refreshed checkout cannot substantiate a release signature."""
+            body = site.index_body("v1.2.3")
+            assert "checkout used to build this page" in body
+            assert "signed list of the same digests" not in body
+            assert "Tag: <code>v1.2.3</code>" not in body
+            assert "<code>CITATION.cff</code> names <code>v1.2.3</code>" in body
+            assert "matching release tag" in body
+            links = HtmlView(body).links
+            assert f"{site.REPO_URL}/blob/main/release/CORPUS-DIGESTS.txt" in links
+            assert "distribution.html" in links
+            assert "reference/release-verification.html" in links
+
         @given(suffix=st.text(alphabet="abc012-#&%é+ ", min_size=1, max_size=10))
         @example(suffix="a&b")
         @settings(deadline=None)
