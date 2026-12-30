@@ -124,7 +124,7 @@ is part of the member's identity, so a changed store is a changed member.
 
 ## Three readers, held identical
 
-`aee-verify vectors-w3c-report/` judges the corpus through
+`aee-verify corpora/vectors-w3c-report/` judges the corpus through
 `corpusreaders/w3creport.go`, `python3 packaging/run_vectors.py --corpus
 vectors-w3c-report` judges it through
 `packaging/agent_evidence_vectors/w3creport.py`, and `readers/w3c-report-rs`
