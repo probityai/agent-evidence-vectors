@@ -28,8 +28,11 @@ thread rather than filing it away.
 ```bash
 bash .githooks/install.sh          # once per clone: hooks are local config, nothing inherits them
 uv sync --extra dev --extra generators
-cp go.work.example go.work         # only if you are building the attestor module
 ```
+
+For the attestor, use the [checked-in workspace](BUILD-NOTES.md). If the
+workspace is missing, copy `go.work.example` to `go.work` at the repository
+root. Keep an existing workspace intact.
 
 The hook installer sets one config key, writes no files, and refuses to switch if
 a hook that runs today would stop running. The commit-message gate it installs

@@ -1,48 +1,62 @@
 # BUILD-NOTES: module wiring and verified state
 
-Everything below was compiled and run at the time of writing; this file records
-what is needed to reproduce it.
+Use the checked-in Go workspace to build the attestor against the core in
+this checkout. The build record below describes an earlier test run.
 
 ## Module layout (two modules, zero `replace` directives)
 
 | module | path | deps | builds with |
 |---|---|---|---|
-| core (`./`) | `github.com/probityai/agent-evidence-vectors` | stdlib only (enforced by `aee/imports_test.go`) | plain `go build ./...` / `go test ./...`, no workspace, no network |
-| attestor (`./witnessattestor`) | `github.com/probityai/agent-evidence-vectors/witnessattestor` | `github.com/in-toto/go-witness`, `github.com/invopop/jsonschema`, the core | a Go workspace (below) plus module downloads |
+| core (`./`) | `github.com/probityai/agent-evidence-vectors` | stdlib only (enforced by `aee/imports_test.go`) | `GOWORK=off go test ./...` at the root |
+| attestor (`./witnessattestor`) | `github.com/probityai/agent-evidence-vectors/witnessattestor` | `github.com/in-toto/go-witness`, `github.com/invopop/jsonschema`, the core | the checked-in workspace and module downloads |
 
-No `replace` directive is committed in any `go.mod`, so the cross-module
-link is workspace-resolved. The attestor `go.mod` deliberately carries no
-`require` line for the core module: in workspace mode the `use` directive
-resolves the import, and a `v0.0.0` require line breaks module-graph
-loading (a third-party fetch error gets misattributed to the phantom
-`v0.0.0` requirement). Once the go-witness dependency is released and the
-attestor gains a versioned `require` on the core, `go mod tidy` inside the
-attestor module records it.
+The [attestor module](witnessattestor/go.mod) declares a released version of
+the core alongside go-witness and jsonschema. In workspace mode the
+[`use` entries](go.work) select the local core and attestor. Neither module
+needs a `replace` directive. Keep the workspace files and the attestor's
+own [checksum file](witnessattestor/go.sum) in the checkout.
 
-## Verified build and test state (what was run, in this tree)
+## Build from a checkout
 
-Toolchain: `go1.25.5 linux/amd64` for the core. The attestor module builds
-under the workspace with toolchain auto-upgrade, because the local
-go-witness checkout's `go.mod` declares `go 1.26.1` (a `go.work` whose
-`go` line is below that gets rejected, so set the work file's `go`
-directive to at least the highest member module's).
+Run these commands from the repository root with Go 1.26.4 or later.
+If `go.work` is missing, copy `go.work.example` to `go.work` first.
+The workspace listing should show `.` and `./witnessattestor` under `Use`.
 
-The core module is clean end to end: `gofmt -l` clean, `go vet ./...`
-clean, `go test ./...` green across unit tests, RFC 6962 / PAE / JCS /
-run-binding known answers, emit-refusal seam tests, and the conformance
+```sh
+go work edit -json
+cd witnessattestor
+go build ./...
+go test -count=1 -v ./...
+```
+
+Look for `TestEmitSeamRefusesVectorBodies` and its individual cases in the
+verbose output. A skipped test leaves those cases unchecked. The
+suite is listed in [`vectors/MANIFEST.json`](vectors/MANIFEST.json) at the root.
+
+To test the core on its own, run `GOWORK=off go test ./...` from the root.
+
+## Earlier build and test results
+
+This run used Go 1.25.5 on Linux amd64 for the core and automatic toolchain
+selection for a local go-witness checkout that declared Go 1.26.1. The
+current workspace version is in [`go.work`](go.work).
+
+`gofmt -l` and `go vet ./...` reported no problems. `go test ./...`
+passed the unit tests, known answers for RFC 6962, PAE, JCS and run
+binding, emit-refusal seam tests, and the conformance
 replay of the sibling vector suite: 63 accept vectors, 223 reject vectors,
 2 indeterminate vectors, both key policies (pinned derived test key and
 empty), all 288 strict
 passes.
 
-The attestor module compiles against the real go-witness module (workspace
+The attestor module compiled against the real go-witness module (workspace
 mode, with a local go-witness checkout whose own dependency graph comes
-from the module proxy). `go vet` is clean and `go test` is green:
+from the module proxy). `go vet` passed. `go test` covered
 emit-seam refusal on synthetic and vector bodies, a byte-for-byte
 `MarshalJSON` round-trip, and a schema round-trip through the invopop
 type.
 
-End-to-end, library-mode runs of `aee-witness-demo` cover both
+End-to-end, library-mode runs of `aee-witness-demo` covered both
 builder-generated and suite-vector evidence. Feeding it the accept vector
 `vcc938c6038536dcb.json` as `aee-evidence.json` exits 0 with
 a signed DSSE envelope whose payload statement carries the AEE
@@ -55,25 +69,9 @@ method-inflation evidence file also exits 1, with `refusing to sign:
 statement fails GATE 1 (coverage validity): method-cap-exceeded`. On the
 consumer side, `cmd/aee-verify` run against the suite returns
 `{"verdict":"valid","result":"pass","tiers":["attested"]}` and exit 0 for
-`ok-002` under the derived-key policy, and `batch-root-mismatch` with exit
-1 for `bad-403` (its fault is a pad-last-node root).
-
-To reproduce the attestor build here:
-
-```
-cp go.work.example go.work            # or: go work init . ./witnessattestor
-# when a local go-witness checkout should satisfy the dep instead of the proxy:
-#   go work use <path-to-go-witness-checkout>
-cd witnessattestor && go build ./... && go test ./...
-```
-
-The core alone needs none of that: `go test ./...` at the tree root.
-
-`go.work` and `go.work.sum` are committed so the attestor module builds
-and tests out of the box (the sum file pins the go-witness dependency
-graph). When the go-witness dependency is released and the attestor gains
-a versioned `require` on the core, the workspace files can be dropped and
-`witnessattestor/go.sum` generated in their place.
+`vcc938c6038536dcb` (formerly `ok-002`) under the derived-key policy, and
+`batch-root-mismatch` with exit 1 for `v4a2da6bda218a1fb` (formerly
+`bad-403`, a pad-last-node root).
 
 ## Generator manifest isolation
 
