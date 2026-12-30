@@ -16,7 +16,7 @@ from xml.etree.ElementTree import fromstring
 
 import markdown
 import pytest
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
@@ -640,6 +640,7 @@ class TestCorpusIndex:
             }
 
         @given(suffix=st.text(alphabet="abc012-#&%é+ ", min_size=1, max_size=10))
+        @example(suffix="a&b")
         @settings(deadline=None)
         def test_nested_directory_keeps_its_path_and_manifest_values(self, suffix: str) -> None:
             """Exercise both layouts and URL escaping without the repository fixtures."""
@@ -664,7 +665,7 @@ class TestCorpusIndex:
                 assert f"{escape(nested)}&lt;&amp;&gt;" in body
                 assert body.count('<td class="num">2</td>') == 2
                 assert body.count("accept 1, reject 1") == 2
-                assert body.count("a&amp;b") == 2
+                assert body.count('<code class="digest">a&amp;b</code>') == 2
 
     class TestFailingCases:
         @pytest.mark.parametrize("directory", ["vectors", "corpora/vectors-broken"])
