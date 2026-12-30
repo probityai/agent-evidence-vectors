@@ -46,12 +46,10 @@ That command is also the only source for any count of these rows. No number abou
 this ledger is written by hand, here or anywhere else in the repository; the gate
 prints the tally by resolution on every run.
 
-**One honest limit on the rows themselves.** Standards practice states an
-objection verbatim beside its resolution. Every row below predates this ledger and
-none was captured that way at the time, so each is transcribed from the repository
-record that carries it and is labelled `paraphrased-from-the-record`. From the
-first release after this file exists, an objection is recorded in the words its
-author used, and a row labelled `quoted` carries those words unedited.
+**Whose words appear here.** A row marked `quoted` preserves the words of the
+person who raised the objection. Follow its issue link to read the full argument.
+A row marked `paraphrased-from-the-record` summarizes an earlier objection from
+the repository records named in that row.
 
 ## If you disagree with a disposition
 
@@ -91,12 +89,10 @@ weigh it, and the fix is prospective rather than retrospective: the rows are not
 going to be re-elicited years later, and pretending to quote what was never
 quoted would be worse than the paraphrase.
 
-**Objections nobody made.** A suite with one independent implementation receives
-the objections one reader happens to find. Every row below comes from the same
-person, which is a statement about how thin the review of this artifact has been
-and not a statement about how few faults it has. The recorded runs in
-[independent implementation history](docs/research/independence.md) make the same
-point about scores; it applies at least as strongly here.
+**Gaps in review.** The [independent implementation history](docs/research/independence.md)
+records what other readers actually ran. A report about the W3C intake reader
+adds evidence about that reader alone. It tells us nothing about how many
+implementers checked a different specification.
 
 ---
 
@@ -113,6 +109,7 @@ point about scores; it applies at least as strongly here.
 | DC-07 | Rul1an | in-toto/attestation#570 | **adopted** | no corpus revision | none |
 | DC-08 | Rul1an | in-toto/attestation#570 (round 8) | **adopted** | suiteRevision 3 | `vb3c92d4ecb62bbfb`, `ved230b46692c0ada` |
 | DC-09 | Rul1an | in-toto/attestation#570 | **adopted** | suiteRevision 2 | `v164cf7f3f529eaff`, `v692f9605520a617d`, `v5a842871df5bfe33` |
+| DC-10 | DSHCorrectover | [agent-evidence-vectors#1008](https://github.com/probityai/agent-evidence-vectors/issues/1008) | **adopted** | no corpus revision | none |
 
 ### DC-01 · in-toto/attestation#570
 
@@ -219,5 +216,19 @@ point about scores; it applies at least as strongly here.
 **Note.** A fourth corner recorded at the same time, out-of-range references on artifact rows, needed no change: the corpus already locked it.
 
 **Recorded in** `vectors/CHANGES.md`, `docs/interpretation-decisions-open.md`.
+
+### DC-10 · [agent-evidence-vectors#1008](https://github.com/probityai/agent-evidence-vectors/issues/1008)
+
+**Raised by** DSHCorrectover, reporter of the W3C intake labeling error. **Date** 2026-12-18.
+
+**The objection** (quoted). The `unchanged → unconsumed` direction is not sound.
+
+**Resolution: adopted.** A check can read a file and return the same result after its contents change. The W3C intake reader now reports `no-observed-effect` for that swap and requires the record to name the check that refused it with the original pin in place. A refusal can come from the pin alone.
+
+**No corpus revision.** [PR #1010](https://github.com/probityai/agent-evidence-vectors/pull/1010) changed the W3C intake reader and its fixtures. Its rejection case `v625bdef6c257a6eb` belongs to `vectors-w3c-intake`, outside the AEE suite revision sequence.
+
+**Note.** The [maintainer’s reply](https://github.com/probityai/agent-evidence-vectors/issues/1008#issuecomment-7969406729) distinguishes the change on main from v0.41.0. [PR #1104](https://github.com/probityai/agent-evidence-vectors/pull/1104) separately proposes a way to show which inputs a check never read in a particular run.
+
+**Recorded in** `packaging/agent_evidence_vectors/w3cintake.py`, `corpora/vectors-w3c-intake/INDEX.md`.
 
 <!-- end rendered -->
