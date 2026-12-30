@@ -1,0 +1,59 @@
+{
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/claim-evidence",
+  "decision": {
+    "claims": {
+      "outcome": "allow",
+      "permitted": [
+        "user",
+        "planner",
+        "worker"
+      ],
+      "requestDigest": "58a5b5107afb4fc60a3d2ad1c46fe4cdd4888c5f421a7409eaed849781299ada"
+    },
+    "sig": "7FRXy2U5Sl2jhzwybrtk45nr2Fr+ERa97NJclOEX+tgYY8KiTc1NlxIlOqMfucBpR8duLHBmpu6KHhsoWuMbCw=="
+  },
+  "handoffs": [
+    {
+      "claims": {
+        "from": "user",
+        "requestDigest": "88f9431da890250ca8876d8d7cfccffd373907475a9e1c341442fe1c0b18e70d",
+        "to": "planner"
+      },
+      "sig": "wYRiM4PZ2XCX8vXdygKQu/7ZGhiL3ThKk/iyIeUFbkbb5i5ftphe1zb31uILyTRXiWCAd3ESUCBSldm04jaAAQ=="
+    },
+    {
+      "claims": {
+        "from": "planner",
+        "requestDigest": "58a5b5107afb4fc60a3d2ad1c46fe4cdd4888c5f421a7409eaed849781299ada",
+        "to": "worker"
+      },
+      "sig": "oyAgLJJ1JfCq2aGlijCucalgacnsuBbbyUAjoaxjDEotWCFibicDm5AHmbkHqrZ3WLEJkOSiIjuC3pROznFhBw=="
+    }
+  ],
+  "keys": {
+    "backend": "0NuU9yEjCCgdflRU4A5hhzmtAVcqzOFowGwijLg/4bE=",
+    "gateway": "1MrwdrfnbBaQaRtiglRT64O+iVMuxRNwxMpA4nAr9cQ=",
+    "planner": "eNh/93cH3GWAnwtr1Bd3qK+PkBgq2Cph8Uss0fI7cgo=",
+    "user": "x9Bl6LAHKAfNZqwE2qD2Xyqpbej13wDWlMCEvD7wgwk=",
+    "worker": "HiF9jXKfuQWFDFake+x4up6QlnyEC03Dlyfs60eSU9g="
+  },
+  "kind": "delegated-read",
+  "participants": [
+    "user",
+    "planner",
+    "worker"
+  ],
+  "readRecord": {
+    "claims": {
+      "reader": "worker",
+      "requestDigest": "58a5b5107afb4fc60a3d2ad1c46fe4cdd4888c5f421a7409eaed849781299ada"
+    },
+    "sig": "6b+peJ0LNNMkQPm6MxDOVYUiOjtSYANID9So7QjlkYyIdqjuLAeivNrFv8dj3QTXtrzs+O5xDCQVodPBMAsfCA=="
+  },
+  "recordId": "read-handoff-for-other-request",
+  "request": {
+    "object": "configmaps/payments",
+    "requestId": "read-1",
+    "verb": "get"
+  }
+}

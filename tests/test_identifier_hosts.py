@@ -120,6 +120,7 @@ CASE_READERS = {
     "attestationenvelope": ("CONTRACT_ID",),
     "signaturecoverage": ("CONTRACT_ID",),
     "uncertaineffect": ("CONTRACT_ID",),
+    "claimevidence": ("CONTRACT_ID",),
 }
 
 

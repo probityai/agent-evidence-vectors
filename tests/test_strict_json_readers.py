@@ -73,6 +73,7 @@ CASE_READERS = (
     "statusreceipt",
     "traceanchor",
     "uncertaineffect",
+    "claimevidence",
     "verificationfee",
     "agentrequestproof",
     "assertiongrade",

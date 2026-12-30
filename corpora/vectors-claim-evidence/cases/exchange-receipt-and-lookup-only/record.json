@@ -1,0 +1,34 @@
+{
+  "attempts": [
+    {
+      "reply": {
+        "claims": {
+          "orderId": "order-1",
+          "receiptDigest": "e47a33a3920c140cc6a2afa11bde149e4f03f90eeb120c3fe9f5469efe6286ef",
+          "requestDigest": "138c356f7b47da3f862009a6c83b93e9fee75347097871f2f20cb80ef0b490fe"
+        },
+        "sig": "5YdGUklHohFuudnZ5PwmtQNAMkPi2Fn3cmFTodFrhVGH3OpUJzMZG773K7C7uVAIONfSduY/D/vcKbqjA3qfAQ=="
+      },
+      "request": {
+        "attemptId": "attempt-2",
+        "op": "lookup",
+        "orderId": "order-1"
+      }
+    }
+  ],
+  "commit": null,
+  "contractId": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/claim-evidence",
+  "keys": {
+    "owner": "83W45c8jVvUAm5Oe3gHKqsPjXBTTrtLWzyNgfXhjk8U="
+  },
+  "kind": "exchange",
+  "orderId": "order-1",
+  "receipt": {
+    "claims": {
+      "orderId": "order-1",
+      "ticket": "ticket-1"
+    },
+    "sig": "6dW8M9lC61P2RK0WOmUq4INbhT5bFyWNybVA1e0ZmRokc5uPCbX1Z0KzplPNtj0TbLTtAiSELMWY2zJZQdCYDA=="
+  },
+  "recordId": "exchange-receipt-and-lookup-only"
+}
