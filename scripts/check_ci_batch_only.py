@@ -28,6 +28,8 @@ EXEMPT = {
     "request with its own verdict; a skipped job would read as a pass",
     "pr-title.yml": "lints the title the queue squashes into the subject; skipped, a bad title "
     "fails every merge group behind it",
+    "offline-verify-record.yml": "records the offline page's transcripts, only on a pull request "
+    "that changes a file they bind; the page test needs them committed before the batch runs",
 }
 # Jobs that run on a plain pull request on purpose, with the reason. Each is held to being cheap.
 PLAIN_PR_JOBS = {
