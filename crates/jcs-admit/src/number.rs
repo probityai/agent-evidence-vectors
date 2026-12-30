@@ -245,6 +245,20 @@ mod tests {
     }
 
     #[test]
+    fn an_exponent_reads_the_same_with_or_without_a_plus() {
+        assert_eq!(exponent_of("+0"), 0);
+        assert_eq!(exponent_of("0"), 0);
+        assert_eq!(exponent_of("+21"), 21);
+        assert_eq!(exponent_of("21"), 21);
+        assert_eq!(exponent_of("-3"), -3);
+        let d = decompose("15e+0");
+        assert_eq!(d.digits, "15");
+        assert_eq!(d.exp10, 0);
+        assert!(d.is_integer());
+        assert!(!d.is_unsafe_magnitude());
+    }
+
+    #[test]
     fn a_fraction_is_not_an_integer_however_it_is_written() {
         assert!(!decompose("1.5").is_integer());
         assert!(!decompose("15e-1").is_integer());
