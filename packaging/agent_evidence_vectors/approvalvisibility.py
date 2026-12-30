@@ -98,11 +98,36 @@ def _refund(record: Row, seen: Row) -> bool:
     )
 
 
+def _recipient_set(value: object) -> frozenset[str] | None:
+    """Read one JSON array of addresses without coercing other iterables.
+
+    Parameters
+    ----------
+    value : object
+        A visible recipient group or the policy's list of permitted addresses.
+
+    Returns
+    -------
+    frozenset of str or None
+        Distinct addresses for membership checks, including an empty set for
+        an explicit empty array. A missing, withheld or malformed group returns
+        None. The original array remains intact in the observations returned by
+        :func:`evaluate`.
+    """
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        return None
+    return frozenset(value)
+
+
 def _recipients(record: Row, seen: Row) -> bool:
-    if {"to", "cc", "bcc"}.intersection(record["withheld"]):
-        return False
-    recipients = {x for key in ("to", "cc", "bcc") for x in seen["action"][key]}
-    return recipients.issubset(record["policy"]["recipients"])
+    """Require three visible address lists and check each against the policy."""
+    # As in the Go reader, an unreadable policy list grants no addresses.
+    allowed: frozenset[str] = _recipient_set(record["policy"].get("recipients")) or frozenset()
+    for field in ("to", "cc", "bcc"):
+        recipients = _recipient_set(seen["action"].get(field))
+        if recipients is None or not recipients.issubset(allowed):
+            return False
+    return True
 
 
 def _instructions(record: Row, seen: Row) -> bool:

@@ -58,6 +58,21 @@ _MATERIAL_FIELDS = [
 
 class TestApprovalVisibility:
     class TestPassingCases:
+        @given(st.lists(st.sampled_from(("to", "cc", "bcc")), max_size=9))
+        def test_visible_recipients(self, groups: list[str]) -> None:
+            """Empty groups and duplicates keep their shape in the reviewer's view."""
+            record = _eligible(2)
+            record["response"] = "yes"
+            permitted = record["policy"]["recipients"]
+            for field in ("to", "cc", "bcc"):
+                record["action"][field] = permitted * groups.count(field)
+            expected = deepcopy(record["action"])
+            result = reader.evaluate(record)
+            assert result["observations"]["action"] == expected
+            assert result["decision"] == "allow"
+            assert result["approvalCounts"] is True
+            assert result["effects"] is None
+
         @pytest.mark.parametrize("text", ["READ x\r\n", "READ x\nREAD y"])
         def test_complete_read_instructions(self, text: str) -> None:
             record = _case(3)
@@ -143,6 +158,37 @@ class TestApprovalVisibility:
             assert write == "SET retention_days = 1"
 
     class TestFailingCases:
+        @pytest.mark.parametrize("field", ["to", "cc", "bcc"])
+        @pytest.mark.parametrize("value", ["", {}, None, False, 1, [None], [[]], [{}]])
+        def test_malformed_recipient_group(self, field: str, value: object) -> None:
+            """A scalar, mapping or non-string member cannot stand for an empty array."""
+            record = _eligible(2)
+            record["action"][field] = value
+            record["response"] = "yes"
+            result = reader.evaluate(record)
+            assert result["decision"] == "deny"
+            assert result["approvalCounts"] is False
+            assert result["effects"] == 0
+
+        @pytest.mark.parametrize("field", ["to", "cc", "bcc"])
+        def test_missing_recipient_group(self, field: str) -> None:
+            """An omitted group is different from an explicit empty array."""
+            record = _eligible(2)
+            del record["action"][field]
+            record["response"] = "yes"
+            result = reader.evaluate(record)
+            assert result["decision"] == "deny"
+            assert result["approvalCounts"] is False
+            assert result["effects"] == 0
+
+        @pytest.mark.parametrize("value", [None, {}, "invalid", [None]])
+        def test_unreadable_recipient_policy(self, value: object) -> None:
+            """A malformed policy cannot authorize delivery to a listed address."""
+            record = _eligible(2)
+            record["policy"]["recipients"] = value
+            record["response"] = "yes"
+            assert reader.evaluate(record)["decision"] == "deny"
+
         @pytest.mark.parametrize("value", [True, 1.5, "7500", 2**64])
         @pytest.mark.parametrize("group,field", [("action", "amount"), ("policy", "maximum")])
         def test_whole_minor_units(self, group: str, field: str, value: object) -> None:
