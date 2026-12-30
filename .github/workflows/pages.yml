@@ -59,7 +59,7 @@ jobs:
         run: |
           mkdir -p changed
           python3 scripts/sitemap_changed.py --built _site/sitemap.xml \
-            --live https://probityai.github.io/agent-evidence-vectors/sitemap.xml --out changed/urls.txt
+            --live https://probityai.org/agent-evidence-vectors/sitemap.xml --out changed/urls.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: indexnow-changed
@@ -102,7 +102,7 @@ jobs:
 
   # Tells IndexNow engines which pages are new or carry a newer lastmod than the sitemap that was
   # live before this deploy (the build job diffed them and kept the list). The key file lives at the
-  # host root (https://probityai.github.io/<key>.txt, published by the organisation site), and the
+  # host root (https://probityai.org/<key>.txt, published by the organisation site), and the
   # script proves it serves the key before it sends anything.
   indexnow:
     needs: [build, deploy]

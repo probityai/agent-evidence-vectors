@@ -27,7 +27,10 @@ from markdown.treeprocessors import Treeprocessor
 SUMMARY = "Build the static site the Pages workflow publishes."
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 REPO_URL = "https://github.com/probityai/agent-evidence-vectors"
+# The identifiers records carry. They stay as they were published; the host forwards them.
 SITE_URL = "https://probityai.github.io/agent-evidence-vectors"
+# Where the pages are served, and the address the sitemap gives search engines.
+SERVED_URL = "https://probityai.org/agent-evidence-vectors"
 DOC_SECTIONS = ("guides", "reference", "research")
 MANIFEST_NAME = "MANIFEST.json"
 CODES_GO = REPO_ROOT / "aee" / "codes.go"
@@ -895,7 +898,7 @@ def sitemap(paths: Iterable[Path], dates: Mapping[Path, str] | None = None) -> b
     root = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for route in sorted(chosen):
         entry = SubElement(root, "url")
-        SubElement(entry, "loc").text = f"{SITE_URL}/{quote(route, safe='/')}"
+        SubElement(entry, "loc").text = f"{SERVED_URL}/{quote(route, safe='/')}"
         if chosen[route]:
             SubElement(entry, "lastmod").text = chosen[route]
     return bytes(tostring(root, encoding="utf-8", xml_declaration=True))
