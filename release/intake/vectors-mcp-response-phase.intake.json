@@ -68,7 +68,7 @@
       },
       "path": "corpora/vectors-mcp-response-phase/README.md",
       "serialization": "bytes",
-      "sha256": "b9889280612f06ea9bd84de0025447e2f9bf00594c6b1bd27a8f702787ea27d2"
+      "sha256": "310fdc7dfeac8dc9f95782674e1ed9b8ad44c2f158369d4c492161545b1e1cec"
     },
     {
       "consumed": "no-observed-effect",
@@ -577,7 +577,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "0e6b25ef3045a9101c0cdcd2b1b7496932388fac9aefa9c354a6aa19f1e19ea6"
+    "sha256": "3de3a329e165062578a7e9e5b0e396b5970faaf364d9740129681d86c43d11e1"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

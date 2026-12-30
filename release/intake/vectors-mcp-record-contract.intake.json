@@ -68,7 +68,7 @@
       },
       "path": "corpora/vectors-mcp-record-contract/README.md",
       "serialization": "bytes",
-      "sha256": "2b8e9a0211641eb392c641fa935639aaf759664af49ebe9a7e64bc293a2db39b"
+      "sha256": "5a8e08a733caaf4970b603e3f6c5d281fcd1d6c333a179f7be72349f10c4fe2b"
     },
     {
       "consumed": "no-observed-effect",
@@ -631,7 +631,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "53415b4aa141d06364691720431b2556dfc15c71d038491884650ecb1def2694"
+    "sha256": "bf0f4f86fe9bf4f2dfa4e05267d00bfa6f75f4b10e13d3a63c77266a483b7d66"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

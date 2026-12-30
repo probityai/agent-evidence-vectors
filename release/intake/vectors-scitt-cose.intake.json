@@ -69,7 +69,7 @@
       },
       "path": "corpora/vectors-scitt-cose/README.md",
       "serialization": "bytes",
-      "sha256": "a87f030df7c30fc2fac64a0dc2630a71be2bd309fcf0b3ab8a52acb61138bcc9"
+      "sha256": "7acf9badf57fd1271adfe7f5c01b8732ea793bdbd887050e956ae4d69ac8a224"
     },
     {
       "consumed": "consumed",
@@ -471,7 +471,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "ef1419f1c1ec2a0a9a1e3fba74e0c6a3fd51d8de2c2d8cd78febc62fc38ea428"
+    "sha256": "b4cd238d44b34d533b4bac6d9099053a6dfb2b9976447e7e1f609c4bf9357411"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

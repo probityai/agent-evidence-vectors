@@ -45,7 +45,7 @@
       },
       "path": "corpora/vectors-decision-client-failure-modes/README.md",
       "serialization": "bytes",
-      "sha256": "5859a6e8ce59ad64ba634de6e88e89960d285a2cd8d6007f5675f0bb756a37ec"
+      "sha256": "e5819470ca74644522c091f16497970ffb28d57d0bfddb1735b884716f86deaa"
     },
     {
       "consumed": "no-observed-effect",
@@ -814,7 +814,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "f2328fff6b186f1a50042779744e4e5dade2794c1c98d59d36777b5790a7e948"
+    "sha256": "4fe748751539a4cdca758d6e57c5251cb8f3b8e9b7c604eab60eac8b4774a430"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

@@ -68,7 +68,7 @@
       },
       "path": "corpora/vectors-agent-payment-mandate/README.md",
       "serialization": "bytes",
-      "sha256": "21e0be676eb4038217c291e262f07bb0b8fa7b3cb49be1519a7b06040a27a1fc"
+      "sha256": "e4cbf1a4266c0fed8e79e017d17ae6f69d249a47d093a7bcc21382ffbff317a5"
     },
     {
       "consumed": "no-observed-effect",
@@ -1179,7 +1179,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "4f11f992a51b995fe99e2421400d7c40f12f8a58a9c202aef00416e5064045e6"
+    "sha256": "de1b494afea9eba873df241c636e54212651563b66905683c8adf988553c2659"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

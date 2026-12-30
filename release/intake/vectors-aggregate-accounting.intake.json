@@ -45,7 +45,7 @@
       },
       "path": "corpora/vectors-aggregate-accounting/README.md",
       "serialization": "bytes",
-      "sha256": "63c3af00f7eb26a590e8328fbe61eea8df636596d4fc33ef5209bd5eb01e277c"
+      "sha256": "41feb5e4a85cf483ab1a9911712cc74e6bbcfc291676e6548ea5b55a1f9a808d"
     },
     {
       "consumed": "no-observed-effect",
@@ -663,7 +663,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "6fbfe818b927e8c308b8b71cd60e132268f03a383b7c0c8480b4777ab6333e77"
+    "sha256": "7a776834b5e3f1bb4cc8f8e2a55c722f9d09d5f6d29a5f849bae9af6b8728f1c"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",

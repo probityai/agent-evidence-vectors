@@ -69,7 +69,7 @@
       },
       "path": "corpora/vectors-ietf-agent-record-drafts/README.md",
       "serialization": "bytes",
-      "sha256": "9df35b038670b4dd2da7e315c13fd46d1296fd5f34ef550ad09771c48857343c"
+      "sha256": "7a6545034c5d1e3fd29663a84d9f1c811baa990c63894453b564cf4f126ff7cf"
     },
     {
       "consumed": "no-observed-effect",
@@ -855,7 +855,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "1a5baa2d98f633746a029fec781b3e1a94ce966c87414cd61624b66a54c4f838"
+    "sha256": "a2fa6f71e7573053aab44cdbdb8649dfa3b7dbe76673c9591bd0cd9cf7094d88"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
