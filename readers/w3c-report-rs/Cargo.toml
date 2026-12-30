@@ -2,7 +2,7 @@
 name = "w3c-report-rs"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.82"
+rust-version = "1.88"
 publish = false
 description = "Independent reader for the W3C public-agent-conformance v0.1 per-check report corpus"
 license = "Apache-2.0"
