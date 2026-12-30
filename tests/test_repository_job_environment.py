@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Top-level import name -> the distribution that supplies it. A third-party import that is not a
 # key here is refused; the rows are the real census of tests/*.py.
 IMPORT_TO_DIST = {
+    "hypothesis": "hypothesis",
     "jsonschema": "jsonschema",
     "packaging": "packaging",
     "pytest": "pytest",

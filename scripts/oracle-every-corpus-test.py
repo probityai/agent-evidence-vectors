@@ -73,6 +73,7 @@ RUNS_A_VERIFIER = (
     "vectors-incident-evidence-cell",
     "vectors-propagation-step",
     "vectors-payment-chain-join",
+    "vectors-approval-visibility",
     "vectors-containment-journal",
     "vectors-gateway-revocation-replay",
     "vectors-capability-requirement",
@@ -128,7 +129,6 @@ RUNS_A_VERIFIER = (
 #: Corpora judged only by a reader of their own (``aee-verify <dir>`` or this
 #: package's), whose expectations the external contract cannot carry.
 REFUSES_A_VERIFIER = (
-    "vectors-approval-visibility",
     "vectors-restart-records",
     "vectors-revocation-list",
     "vectors-aci",

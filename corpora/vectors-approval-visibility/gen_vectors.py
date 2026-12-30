@@ -17,6 +17,10 @@ ORIGINAL = "original payment method"
 Row = dict[str, Any]
 
 
+sys.path.insert(0, str(ROOT.parents[1] / "packaging"))
+from agent_evidence_vectors.approvalvisibility import corpus_digest  # noqa: E402
+
+
 def _encode(value: object) -> bytes:
     """Return deterministic bytes for the member and digest routines."""
     return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode()
@@ -24,48 +28,6 @@ def _encode(value: object) -> bytes:
 
 def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
-
-
-def corpus_digest(manifest: Row, root: str) -> str:
-    """Bind the proposed profile, declared comparison and every fixture to one digest.
-
-    Parameters
-    ----------
-    manifest
-        The decoded manifest, including its committed file hashes.
-    root
-        The directory containing the profile and generated cases.
-
-    Returns
-    -------
-    str
-        Digest of the manifest excluding only its own digest field.
-
-    Raises
-    ------
-    ValueError
-        For a changed profile, invalid identifier, undeclared file or hash mismatch.
-    """
-    base = Path(root)
-    if _sha((base / "PROFILE.md").read_bytes()) != manifest["specification"]["sha256"]:
-        raise ValueError("profile digest mismatch")
-    ids = [row["id"] for row in manifest["vectors"]]
-    if not ids or len(set(ids)) != len(ids) or any(not _valid_id(i) for i in ids):
-        raise ValueError("empty, duplicate or invalid member identifiers")
-    files = {f"cases/{name}/record.json" for name in ids}
-    disk = {p.relative_to(base).as_posix() for p in (base / "cases").rglob("*") if p.is_file()}
-    if disk != files:
-        raise ValueError("member files differ from profile")
-    for row in manifest["vectors"]:
-        path = f"cases/{row['id']}"
-        data = (base / path / "record.json").read_bytes()
-        if row["path"] != path or row["files"] != {"record.json": _sha(data)}:
-            raise ValueError(f"{row['id']}: member digest mismatch")
-    return _sha(_encode({k: v for k, v in manifest.items() if k != "corpusDigest"}))
-
-
-def _valid_id(value: str) -> bool:
-    return value.startswith("aut05-") and value.isascii() and value.replace("-", "").isalnum()
 
 
 def _example(
@@ -95,7 +57,7 @@ def _example(
         "observations": seen,
         "decision": decision,
         "approvalCounts": counts,
-        "effects": 0 if decision == "deny" else None,
+        "effects": None if decision == "allow" and response == "yes" else 0,
     }
     return f"aut05-{number}-{name}", record, expected
 

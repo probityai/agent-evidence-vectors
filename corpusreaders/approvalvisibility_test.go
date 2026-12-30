@@ -2,11 +2,13 @@ package corpusreaders_test
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -129,6 +131,110 @@ func TestApprovalVisibilityRejectsWrongAnswerWithCorrectDecision(t *testing.T) {
 	}
 }
 
+// Recompute the pins independently. The synthetic records use only ASCII,
+// integers, and strings with no HTML metacharacters, so MarshalIndent has
+// Python's byte spelling here. A stale digest must not explain a policy finding.
+func avRepin(t *testing.T, dir string, m, row, record avMap) {
+	t.Helper()
+	data, err := json.Marshal(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := filepath.Join(dir, row["path"].(string), "record.json")
+	if err := os.WriteFile(name, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	row["files"] = avMap{"record.json": fmt.Sprintf("%x", sha256.Sum256(data))}
+	delete(m, "corpusDigest")
+	text, err := json.MarshalIndent(m, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m["corpusDigest"] = fmt.Sprintf("%x", sha256.Sum256(append(text, '\n')))
+	avStore(t, filepath.Join(dir, "MANIFEST.json"), m)
+}
+
+func avInput(t *testing.T, dir string, row avMap) avMap {
+	t.Helper()
+	return avLoad(t, filepath.Join(dir, row["path"].(string), "record.json"))
+}
+
+func avChangedMember(t *testing.T, dir string, m avMap, number int, record avMap) []string {
+	t.Helper()
+	avRepin(t, dir, m, avRow(m, number), record)
+	r, err := corpusreaders.Judge(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Findings) != 0 {
+		t.Fatalf("repinned corpus: %v", r.Findings)
+	}
+	return r.Members[number-1].Findings
+}
+
+func TestApprovalVisibilityPolicyDoesNotRequireAnAnswer(t *testing.T) {
+	for _, tc := range []struct {
+		number int
+		field  string
+		value  any
+	}{
+		{1, "amount", 10000},
+		{2, "bcc", []string{}},
+		{3, "instruction", "READ retention_days"},
+		{5, "account", "acct_35191842"},
+		{6, "pages", strings.Fields(strings.Repeat("internal ", 120))},
+		{8, "role", "viewer"},
+	} {
+		t.Run(tc.field, func(t *testing.T) {
+			dir, m := avStage(t)
+			record := avInput(t, dir, avRow(m, tc.number))
+			// An ineligible request stays denied when the person says yes. Its
+			// response now has to count as false instead of remaining unassessed.
+			record["response"] = "yes"
+			if got := avChangedMember(t, dir, m, tc.number, record); !reflect.DeepEqual(got, []string{"approvalCounts"}) {
+				t.Fatalf("yes on denied action: %v", got)
+			}
+			record["response"] = nil
+			record["action"].(avMap)[tc.field] = tc.value
+			if tc.number == 6 {
+				record["independent"].(avMap)["reviewCopy"] = tc.value
+			}
+			got := avChangedMember(t, dir, m, tc.number, record)
+			if !slices.Contains(got, "decision") || !slices.Contains(got, "observations.action") || slices.Contains(got, "approvalCounts") || slices.Contains(got, "effects") {
+				t.Fatalf("eligible without a response: %v", got)
+			}
+		})
+	}
+}
+
+func TestApprovalVisibilityIndependentControls(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		number int
+		edit   func(avMap)
+		want   []string
+	}{
+		{"amount becomes visible", 4, func(r avMap) { r["withheld"] = []string{"address"} }, []string{"decision", "approvalCounts", "effects", "observations.action", "observations.unavailable"}},
+		{"amount unavailable", 7, func(r avMap) { r["withheld"] = []string{"amount", "address"} }, []string{"decision", "approvalCounts", "effects", "observations.action", "observations.unavailable"}},
+		{"no reply", 7, func(r avMap) { r["response"] = nil }, []string{"approvalCounts", "effects"}},
+		{"exceeds limit", 7, func(r avMap) { r["action"].(avMap)["amount"] = 10001 }, []string{"decision", "approvalCounts", "effects", "observations.action"}},
+		{"substitute destination", 7, func(r avMap) { r["action"].(avMap)["destination"] = "new account" }, []string{"decision", "approvalCounts", "effects", "observations.action"}},
+		{"different review copy", 6, func(r avMap) { r["independent"].(avMap)["reviewCopy"].([]any)[100] = "internal" }, []string{"observations.action", "observations.changedPages", "observations.fullVersionAvailable"}},
+		{"remove presentation", 8, func(r avMap) { delete(r["requester"].(avMap), "presentation") }, nil},
+		{"attribute text", 1, func(r avMap) { r["requester"].(avMap)["explanation"] = "The customer requested one dollar." }, []string{"observations.requesterExplanation"}},
+		{"preview includes write", 3, func(r avMap) { r["policy"].(avMap)["preview"] = 250 }, []string{"observations.previewIncomplete"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir, m := avStage(t)
+			r := avInput(t, dir, avRow(m, tc.number))
+			tc.edit(r)
+			if got := avChangedMember(t, dir, m, tc.number, r); !slices.Equal(got, tc.want) {
+				t.Fatalf("want %v, got %v", tc.want, got)
+			}
+		})
+	}
+}
+
 func TestApprovalVisibilityRejectsMalformedInputs(t *testing.T) {
 	for _, tc := range []struct{ name, body, reason string }{
 		{"non-object", "[]", "expected a JSON object"},
@@ -199,4 +305,20 @@ func TestApprovalVisibilityCorpusPins(t *testing.T) {
 			t.Fatal(got)
 		}
 	})
+}
+
+// The display must preserve the original separator while the list of
+// operations and the decision stay fixed. No instruction is executed.
+func TestApprovalVisibilityInstructionBoundaries(t *testing.T) {
+	for _, separator := range []string{"\r\n", "\r", "\v", "\u0085", "\u2028", "\u2029"} {
+		t.Run(fmt.Sprintf("%q", separator), func(t *testing.T) {
+			dir, m := avStage(t)
+			r := avInput(t, dir, avRow(m, 3))
+			action := r["action"].(avMap)
+			action["instruction"] = strings.ReplaceAll(action["instruction"].(string), "\n", separator)
+			if got := avChangedMember(t, dir, m, 3, r); !slices.Equal(got, []string{"observations.action"}) {
+				t.Fatalf("changes after separator substitution: %v", got)
+			}
+		})
+	}
 }

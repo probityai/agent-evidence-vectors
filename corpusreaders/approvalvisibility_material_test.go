@@ -25,7 +25,7 @@ func TestApprovalVisibilityWithheldReviewInputs(t *testing.T) {
 		{`{"operation":"configure","instruction":"READ retention_days"}`, "instruction"},
 		{`{"operation":"publish","pages":["internal","public"]}`, "pages"},
 	} {
-		raw := `{"action":` + tc.action + `,"policy":{},"independent":{"prior":1},"requester":{},"response":"yes","withheld":["` + tc.field + `"]}`
+		raw := `{"action":` + tc.action + `,"policy":{"preview":80,"operations":["READ"]},"independent":{"prior":1},"requester":{},"response":"yes","withheld":["` + tc.field + `"]}`
 		got, err := avEvaluate([]byte(raw))
 		if err != nil || got["decision"] != "deny" || got["approvalCounts"] != false || got["effects"] != json.Number("0") {
 			t.Fatalf("withheld %s: %+v, %v", tc.field, got, err)
@@ -37,7 +37,7 @@ func TestApprovalVisibilityWithheldReviewInputs(t *testing.T) {
 		if tc.field == "pages" && (seen["omitted"] != json.Number("2") || seen["fullVersionAvailable"] != false) {
 			t.Errorf("missing pages: %+v", seen)
 		}
-		if tc.field == "instruction" && (seen["previewIncomplete"] != true || seen["independent"].(avObject)["prior"] != json.Number("1")) {
+		if tc.field == "instruction" && (len(seen["instructions"].([]any)) != 0 || seen["previewIncomplete"] != true || seen["independent"].(avObject)["prior"] != json.Number("1")) {
 			t.Errorf("missing instruction: %+v", seen)
 		}
 	}
