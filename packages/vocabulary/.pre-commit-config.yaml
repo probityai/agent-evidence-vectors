@@ -33,42 +33,42 @@ repos:
         name: validate every crosswalk against vocabulary.yaml
         entry: env VALIDATE_CROSSWALKS_OFFLINE=1 python3 scripts/validate_crosswalks.py
         language: python
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         always_run: true
       - id: contributing-example
         name: run CONTRIBUTING.md's worked example through the validator
         entry: python3 scripts/test_contributing_example.py
         language: python
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         always_run: true
       - id: recomputed-state
         name: hold the validator to the registry's definition of recomputed
         entry: python3 scripts/test_recomputed_state.py
         language: python
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         always_run: true
       - id: crosswalk-directory
         name: hold the validator to reading every file in crosswalk/
         entry: python3 scripts/test_crosswalk_directory.py
         language: python
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         always_run: true
       - id: attribution
         name: hold the registry to the attribution lines it carries
         entry: python3 scripts/test_attribution.py
         language: python
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         always_run: true
       - id: opencre-links
         name: hold the OpenCRE links to the shape OpenCRE imports
         entry: bash -c 'python3 scripts/test_check_opencre_links.py && python3 scripts/check_opencre_links.py'
         language: python
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         always_run: true
       - id: ruled-out-phrases
