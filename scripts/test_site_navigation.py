@@ -560,14 +560,14 @@ class TestContractPages:
         ]
         assert missing == []
 
-    def test_a_contract_page_states_id_corpus_release_and_links_the_directory(
+    def test_a_contract_page_states_id_corpus_version_and_links_the_directory(
         self, tmp_path: Path
     ) -> None:
         site.main(["--out", str(tmp_path)])
         text = (tmp_path / "contract/approval-binding/v1.html").read_text(encoding="utf-8")
         assert f"{site.SITE_URL}/contract/approval-binding/v1" in text
         assert "corpora/vectors-approval-binding" in text
-        assert site.release_tag() in text
+        assert site.source_version() in text
         assert f"{site.REPO_URL}/tree/main/corpora/vectors-approval-binding" in text
 
     def test_ids_on_other_hosts_are_not_served_here(self) -> None:
@@ -630,7 +630,7 @@ class TestCorpusIndex:
                 (SOURCE_ROOT / "corpora/REGISTRY.toml").read_text(encoding="utf-8")
             )
             paths = [row["path"] for row in registry["corpus"]]
-            body = site.index_body(site.release_tag())
+            body = site.index_body(site.source_version())
             prefix = f"{site.REPO_URL}/tree/main/"
             targets = [link for link in HtmlView(body).links if link.startswith(prefix)]
             assert sorted(targets) == sorted(prefix + quote(path) for path in paths)
@@ -639,18 +639,39 @@ class TestCorpusIndex:
                 SOURCE_ROOT / "CITATION.cff"
             }
 
-        def test_release_verification_uses_the_matching_tag(self) -> None:
-            """A partially refreshed checkout cannot substantiate a release signature."""
-            body = site.index_body("v1.2.3")
+        @pytest.mark.parametrize("source", ["1.2.3", "1.3.0"], ids=["current", "candidate"])
+        def test_release_verification_uses_the_matching_tag(
+            self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, source: str
+        ) -> None:
+            """An undated source candidate can be ahead of the preferred citation."""
+            citation = tmp_path / "CITATION.cff"
+            citation.write_text(
+                f"version: {source}\npreferred-citation:\n  version: 1.2.3\n", encoding="utf-8"
+            )
+            monkeypatch.setattr(site, "CITATION", citation)
+            body = site.index_body(site.source_version())
             assert "checkout used to build this page" in body
             assert "signed list of the same digests" not in body
-            assert "Tag: <code>v1.2.3</code>" not in body
-            assert "<code>CITATION.cff</code> names <code>v1.2.3</code>" in body
+            assert f"Source version <code>v{source}</code>" in body
+            assert f"<code>v{source}</code> for citation" not in body
+            assert "<code>preferred-citation</code>" in body
+            assert "commit and corpus digest" in body
             assert "matching release tag" in body
             links = HtmlView(body).links
+            assert f"{site.REPO_URL}/blob/main/CITATION.cff" in links
             assert f"{site.REPO_URL}/blob/main/release/CORPUS-DIGESTS.txt" in links
             assert "distribution.html" in links
             assert "reference/release-verification.html" in links
+
+        @pytest.mark.parametrize("family", ["contract", "schema"])
+        def test_identifier_pages_do_not_claim_a_release(self, family: str) -> None:
+            """Both canonical and alternate routes describe the checked-out source."""
+            render = site.contract_pages if family == "contract" else site.schema_pages
+            pages = render("v1.3.0")
+            assert pages
+            for route, document in pages.items():
+                assert "Carried in release" not in document, route
+                assert "Source version <code>v1.3.0</code>" in document, route
 
         @given(suffix=st.text(alphabet="abc012-#&%é+ ", min_size=1, max_size=10))
         @example(suffix="a&b")

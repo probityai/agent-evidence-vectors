@@ -70,11 +70,21 @@ def read_manifest(directory: Path) -> dict[str, object]:
     return loaded
 
 
-def release_tag() -> str:
+def source_version() -> str:
+    """Return the checkout version, which can precede publication.
+
+    The top-level version identifies the source. The indented version in
+    ``preferred-citation`` identifies the published release to cite.
+    """
     for line in CITATION.read_text(encoding="utf-8").splitlines():
         if line.startswith("version:"):
             return "v" + line.split(":", 1)[1].strip()
     raise SystemExit("FAIL: CITATION.cff carries no version line")
+
+
+def source_label(tag: str) -> str:
+    """Label the version from :func:`source_version` without asserting publication."""
+    return f"Source version <code>{html.escape(tag)}</code>."
 
 
 def failure_codes() -> list[tuple[str, list[str]]]:
@@ -393,8 +403,10 @@ def index_body(tag: str) -> str:
         "The digest comes from <code>corpusDigest</code>. The "
         f'<a href="{REPO_URL}/blob/main/release/CORPUS-DIGESTS.txt">digest list on main</a> '
         "can lag behind a change to a manifest.</p>\n"
-        f"<p><code>CITATION.cff</code> names <code>{html.escape(tag)}</code> for citation. "
-        "This checkout can include newer corpora. To verify a release, select the "
+        f"<p>{source_label(tag)} For a checkout run, cite the full commit and corpus digest. "
+        "For a published release, use <code>preferred-citation</code> in "
+        f'<a href="{REPO_URL}/blob/main/CITATION.cff"><code>CITATION.cff</code></a>. '
+        "To verify a release, select the "
         '<a href="distribution.html">matching release tag</a> and '
         '<a href="reference/release-verification.html">check its digests and signature</a>.</p>\n'
         "<table><thead><tr><th>Directory</th><th>Suite</th><th>Vectors</th><th>Split</th>"
@@ -542,7 +554,7 @@ def markdown_pages(tag: str, routes: Mapping[Path, Path]) -> dict[Path, str]:
     Parameters
     ----------
     tag : str
-        The release tag displayed in the site header.
+        The checkout version displayed in the site header.
     routes : mapping of pathlib.Path to pathlib.Path
         The source-to-output map from :func:`published_routes`.
 
@@ -667,7 +679,7 @@ def contract_pages(tag: str, routes: Mapping[Path, Path] | None = None) -> dict[
                 f"<p>Contract identifier: <code>{html.escape(contract_id)}</code></p>\n"
                 f'<p>Corpus: <a href="{html.escape(repository_url(corpus))}">'
                 f"<code>{html.escape(corpus.as_posix())}</code></a>. "
-                f"Carried in release <code>{html.escape(tag)}</code>.</p>\n<hr>\n"
+                f"{source_label(tag)}</p>\n<hr>\n"
             )
             body = head + render_markdown(source, relative, selected)
             pages[relative] = page(f"Contract {name}", body, tag, relative)
@@ -719,7 +731,7 @@ def schema_pages(tag: str) -> dict[Path, str]:
                 f"<p>{html.escape(title)}. {html.escape(description)}</p>\n"
                 f'<p>Source: <a href="{html.escape(repository_url(source.relative_to(REPO_ROOT)))}">'
                 f"<code>{html.escape(source.relative_to(REPO_ROOT).as_posix())}</code></a>. "
-                f"Carried in release <code>{html.escape(tag)}</code>. The identifier never changes "
+                f"{source_label(tag)} The identifier never changes "
                 "meaning; a change is published under a new identifier.</p>\n<hr>\n"
                 f"<pre><code>{html.escape(shown)}</code></pre>\n"
             )
@@ -926,7 +938,7 @@ def main(argv: list[str]) -> int:
         help="fail unless every sitemap URL carries a lastmod (needs full git history)",
     )
     args = parser.parse_args(argv)
-    tag = release_tag()
+    tag = source_version()
     out: Path = args.out
     out.mkdir(parents=True, exist_ok=True)
     routes = published_routes()
