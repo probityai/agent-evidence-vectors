@@ -91,7 +91,7 @@
       },
       "path": "corpora/vectors-w3c-report/README.md",
       "serialization": "bytes",
-      "sha256": "e024070edc1fe6f2ad557b8c07161e837e4e23c35c76a4911a9807043a121215"
+      "sha256": "ba46d8454500e0befd099f17c85cb5f07482c0c80f9c3970fd7bd027e3ae57e4"
     },
     {
       "consumed": "no-observed-effect",
@@ -3328,7 +3328,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "ad321e9b33a9e8cd08a393ee56177d9c9f1658e5cfe8ecc0f462af1c5db2010f"
+    "sha256": "684de31108c21f1b7164c3d3b6c747315d9b74d0c94cce6166daa4668de5504e"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
