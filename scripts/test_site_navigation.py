@@ -6,15 +6,17 @@ import importlib.util
 import json
 import re
 import string
+import tomllib
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 from xml.etree.ElementTree import fromstring
 
 import markdown
 import pytest
-from hypothesis import given
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
@@ -558,14 +560,14 @@ class TestContractPages:
         ]
         assert missing == []
 
-    def test_a_contract_page_states_id_corpus_release_and_links_the_directory(
+    def test_a_contract_page_states_id_corpus_version_and_links_the_directory(
         self, tmp_path: Path
     ) -> None:
         site.main(["--out", str(tmp_path)])
         text = (tmp_path / "contract/approval-binding/v1.html").read_text(encoding="utf-8")
         assert f"{site.SITE_URL}/contract/approval-binding/v1" in text
         assert "corpora/vectors-approval-binding" in text
-        assert site.release_tag() in text
+        assert site.source_version() in text
         assert f"{site.REPO_URL}/tree/main/corpora/vectors-approval-binding" in text
 
     def test_ids_on_other_hosts_are_not_served_here(self) -> None:
@@ -616,3 +618,108 @@ class TestEvaluatorPages:
         urls = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
         assert f"{site.SITE_URL}/evaluator/payment-scope/v1</loc>" in urls
         assert "evaluator/payment-scope/v1/index.html" not in urls
+
+
+class TestCorpusIndex:
+    """Keep the visible directory links and the sitemap in sync with the registry."""
+
+    class TestPassingCases:
+        def test_every_registered_manifest_has_one_row_and_dates_the_index(self) -> None:
+            """Use the registry as an independent check on filesystem discovery."""
+            registry = tomllib.loads(
+                (SOURCE_ROOT / "corpora/REGISTRY.toml").read_text(encoding="utf-8")
+            )
+            paths = [row["path"] for row in registry["corpus"]]
+            body = site.index_body(site.source_version())
+            prefix = f"{site.REPO_URL}/tree/main/"
+            targets = [link for link in HtmlView(body).links if link.startswith(prefix)]
+            assert sorted(targets) == sorted(prefix + quote(path) for path in paths)
+            sources = site.page_sources({})[Path("index.html")]
+            assert set(sources) == {SOURCE_ROOT / path / "MANIFEST.json" for path in paths} | {
+                SOURCE_ROOT / "CITATION.cff"
+            }
+
+        @pytest.mark.parametrize("source", ["1.2.3", "1.3.0"], ids=["current", "candidate"])
+        def test_release_verification_uses_the_matching_tag(
+            self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, source: str
+        ) -> None:
+            """An undated source candidate can be ahead of the preferred citation."""
+            citation = tmp_path / "CITATION.cff"
+            citation.write_text(
+                f"version: {source}\npreferred-citation:\n  version: 1.2.3\n", encoding="utf-8"
+            )
+            monkeypatch.setattr(site, "CITATION", citation)
+            body = site.index_body(site.source_version())
+            assert "checkout used to build this page" in body
+            assert "signed list of the same digests" not in body
+            assert f"Source version <code>v{source}</code>" in body
+            assert f"<code>v{source}</code> for citation" not in body
+            assert "<code>preferred-citation</code>" in body
+            assert "commit and corpus digest" in body
+            assert "matching release tag" in body
+            links = HtmlView(body).links
+            assert f"{site.REPO_URL}/blob/main/CITATION.cff" in links
+            assert f"{site.REPO_URL}/blob/main/release/CORPUS-DIGESTS.txt" in links
+            assert "distribution.html" in links
+            assert "reference/release-verification.html" in links
+
+        @pytest.mark.parametrize("family", ["contract", "schema"])
+        def test_identifier_pages_do_not_claim_a_release(self, family: str) -> None:
+            """Both canonical and alternate routes describe the checked-out source."""
+            render = site.contract_pages if family == "contract" else site.schema_pages
+            pages = render("v1.3.0")
+            assert pages
+            for route, document in pages.items():
+                assert "Carried in release" not in document, route
+                assert "Source version <code>v1.3.0</code>" in document, route
+
+        @given(suffix=st.text(alphabet="abc012-#&%é+ ", min_size=1, max_size=10))
+        @example(suffix="a&b")
+        @settings(deadline=None)
+        def test_nested_directory_keeps_its_path_and_manifest_values(self, suffix: str) -> None:
+            """Exercise both layouts and URL escaping without the repository fixtures."""
+            with TemporaryDirectory() as raw, pytest.MonkeyPatch.context() as patch:
+                root = Path(raw)
+                patch.setattr(site, "REPO_ROOT", root)
+                nested = f"corpora/vectors-{suffix}-sample"
+                for name in ("vectors", nested, "corpora/archive/old"):
+                    directory = root / name
+                    directory.mkdir(parents=True)
+                    manifest = {
+                        "suite": f"{name}<&>",
+                        "vectors": ["x", "y"],
+                        "counts": {"reject": 1, "accept": 1},
+                        "corpusDigest": "a&b",
+                    }
+                    (directory / "MANIFEST.json").write_text(json.dumps(manifest), encoding="utf-8")
+                assert site.corpus_dirs() == [root / "vectors", root / nested]
+                body = site.index_body("v1")
+                assert f"{site.REPO_URL}/tree/main/{quote(nested)}" in HtmlView(body).links
+                assert f"<code>{escape(nested)}/</code>" in body
+                assert f"{escape(nested)}&lt;&amp;&gt;" in body
+                assert body.count('<td class="num">2</td>') == 2
+                assert body.count("accept 1, reject 1") == 2
+                assert body.count('<code class="digest">a&amp;b</code>') == 2
+
+    class TestFailingCases:
+        @pytest.mark.parametrize("directory", ["vectors", "corpora/vectors-broken"])
+        def test_malformed_manifest_stops_publication(
+            self,
+            tmp_path: Path,
+            monkeypatch: pytest.MonkeyPatch,
+            caplog: pytest.LogCaptureFixture,
+            directory: str,
+        ) -> None:
+            """A valid sibling must not hide a missing vector list."""
+            monkeypatch.setattr(site, "REPO_ROOT", tmp_path)
+            sibling = tmp_path / "vectors-ok"
+            sibling.mkdir()
+            (sibling / "MANIFEST.json").write_text('{"vectors": []}', encoding="utf-8")
+            broken = tmp_path / directory
+            broken.mkdir(parents=True)
+            (broken / "MANIFEST.json").write_text("{}", encoding="utf-8")
+            with pytest.raises(SystemExit) as failure:
+                site.index_body("v1")
+            expected = f"FAIL: {broken.name}/MANIFEST.json carries no vectors list"
+            assert str(failure.value) == expected
+            assert not caplog.records

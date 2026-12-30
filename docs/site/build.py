@@ -40,8 +40,23 @@ CONST_RE = re.compile(r'^Code[A-Za-z0-9]+\s+Code\s*=\s*"([a-z0-9-]+)"')
 
 
 def corpus_dirs() -> list[Path]:
-    """Every directory carrying a manifest, sorted by name, none skipped."""
-    found = sorted(p.parent for p in REPO_ROOT.glob(f"*/{MANIFEST_NAME}"))
+    """Find corpus manifests in the two layouts supported by the registry.
+
+    Returns
+    -------
+    list of pathlib.Path
+        Absolute directories sorted by corpus name. Both :func:`index_body`
+        and :func:`page_sources` use this list so a nested corpus also
+        contributes to the index's sitemap date.
+
+    Raises
+    ------
+    SystemExit
+        If neither layout contains a manifest.
+    """
+    roots = (REPO_ROOT, REPO_ROOT / "corpora")
+    manifests = (path for root in roots for path in root.glob(f"*/{MANIFEST_NAME}"))
+    found = sorted((path.parent for path in manifests), key=lambda directory: directory.name)
     if not found:
         raise SystemExit(f"FAIL: no {MANIFEST_NAME} found under {REPO_ROOT}")
     return found
@@ -55,11 +70,21 @@ def read_manifest(directory: Path) -> dict[str, object]:
     return loaded
 
 
-def release_tag() -> str:
+def source_version() -> str:
+    """Return the checkout version, which can precede publication.
+
+    The top-level version identifies the source. The indented version in
+    ``preferred-citation`` identifies the published release to cite.
+    """
     for line in CITATION.read_text(encoding="utf-8").splitlines():
         if line.startswith("version:"):
             return "v" + line.split(":", 1)[1].strip()
     raise SystemExit("FAIL: CITATION.cff carries no version line")
+
+
+def source_label(tag: str) -> str:
+    """Label the version from :func:`source_version` without asserting publication."""
+    return f"Source version <code>{html.escape(tag)}</code>."
 
 
 def failure_codes() -> list[tuple[str, list[str]]]:
@@ -351,6 +376,8 @@ def page(title: str, body: str, tag: str, output: Path = Path("index.html")) -> 
 def index_body(tag: str) -> str:
     rows = []
     for directory in corpus_dirs():
+        relative = directory.relative_to(REPO_ROOT)
+        target = html.escape(repository_url(relative))
         manifest = read_manifest(directory)
         vectors = manifest["vectors"]
         assert isinstance(vectors, list)
@@ -363,26 +390,29 @@ def index_body(tag: str) -> str:
             else ""
         )
         rows.append(
-            f'<tr><td><a href="{REPO_URL}/tree/main/{directory.name}">'
-            f"<code>{directory.name}/</code></a></td>"
+            f'<tr><td><a href="{target}">'
+            f"<code>{html.escape(relative.as_posix())}/</code></a></td>"
             f'<td><code>{suite}</code></td><td class="num">{len(vectors)}</td>'
             f'<td>{html.escape(split)}</td><td><code class="digest">{digest}</code></td></tr>'
         )
     return (
         "<h1>Conformance corpora</h1>\n"
-        "<p>One row per corpus directory in the repository, read from each directory's "
-        "<code>MANIFEST.json</code> when this page was built. The count is the length of the "
-        "manifest's vector list; the split is its <code>counts</code> member; the digest is its "
-        f"<code>corpusDigest</code>. The signed list of the same digests is "
-        f'<a href="{REPO_URL}/blob/main/release/CORPUS-DIGESTS.txt">'
-        "release/CORPUS-DIGESTS.txt</a>.</p>\n"
+        "<p>Each row uses a <code>MANIFEST.json</code> in the checkout used to build this page. "
+        "The vector count is the length of the manifest’s vector list. "
+        "The split shows its <code>counts</code> by outcome. "
+        "The digest comes from <code>corpusDigest</code>. The "
+        f'<a href="{REPO_URL}/blob/main/release/CORPUS-DIGESTS.txt">digest list on main</a> '
+        "can lag behind a change to a manifest.</p>\n"
+        f"<p>{source_label(tag)} For a checkout run, cite the full commit and corpus digest. "
+        "For a published release, use <code>preferred-citation</code> in "
+        f'<a href="{REPO_URL}/blob/main/CITATION.cff"><code>CITATION.cff</code></a>. '
+        "To verify a release, select the "
+        '<a href="distribution.html">matching release tag</a> and '
+        '<a href="reference/release-verification.html">check its digests and signature</a>.</p>\n'
         "<table><thead><tr><th>Directory</th><th>Suite</th><th>Vectors</th><th>Split</th>"
         "<th>corpusDigest</th></tr></thead><tbody>\n" + "\n".join(rows) + "\n</tbody></table>\n"
-        f"<p>Tag: <code>{html.escape(tag)}</code>, read from <code>CITATION.cff</code>. "
-        f'<a href="distribution.html">Distribution</a> says how to cite and verify a release; '
-        f'<a href="runs.html">Independent runs</a> records outside runs in their authors\' words; '
-        '<a href="codes.html">Failure codes</a> lists the closed code set the reference '
-        "verifier emits.</p>\n"
+        '<p>See <a href="runs.html">Independent runs</a> for reports from other implementers '
+        'and <a href="codes.html">Failure codes</a> for codes from the reference verifier.</p>\n'
     )
 
 
@@ -524,7 +554,7 @@ def markdown_pages(tag: str, routes: Mapping[Path, Path]) -> dict[Path, str]:
     Parameters
     ----------
     tag : str
-        The release tag displayed in the site header.
+        The checkout version displayed in the site header.
     routes : mapping of pathlib.Path to pathlib.Path
         The source-to-output map from :func:`published_routes`.
 
@@ -649,7 +679,7 @@ def contract_pages(tag: str, routes: Mapping[Path, Path] | None = None) -> dict[
                 f"<p>Contract identifier: <code>{html.escape(contract_id)}</code></p>\n"
                 f'<p>Corpus: <a href="{html.escape(repository_url(corpus))}">'
                 f"<code>{html.escape(corpus.as_posix())}</code></a>. "
-                f"Carried in release <code>{html.escape(tag)}</code>.</p>\n<hr>\n"
+                f"{source_label(tag)}</p>\n<hr>\n"
             )
             body = head + render_markdown(source, relative, selected)
             pages[relative] = page(f"Contract {name}", body, tag, relative)
@@ -701,7 +731,7 @@ def schema_pages(tag: str) -> dict[Path, str]:
                 f"<p>{html.escape(title)}. {html.escape(description)}</p>\n"
                 f'<p>Source: <a href="{html.escape(repository_url(source.relative_to(REPO_ROOT)))}">'
                 f"<code>{html.escape(source.relative_to(REPO_ROOT).as_posix())}</code></a>. "
-                f"Carried in release <code>{html.escape(tag)}</code>. The identifier never changes "
+                f"{source_label(tag)} The identifier never changes "
                 "meaning; a change is published under a new identifier.</p>\n<hr>\n"
                 f"<pre><code>{html.escape(shown)}</code></pre>\n"
             )
@@ -908,7 +938,7 @@ def main(argv: list[str]) -> int:
         help="fail unless every sitemap URL carries a lastmod (needs full git history)",
     )
     args = parser.parse_args(argv)
-    tag = release_tag()
+    tag = source_version()
     out: Path = args.out
     out.mkdir(parents=True, exist_ok=True)
     routes = published_routes()
