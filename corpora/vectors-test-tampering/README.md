@@ -9,13 +9,13 @@ Follows `protected_paths/v1` of the Done Receipt predicate (spec/predicates/done
 ## Run it
 
 ```sh
-aee-verify vectors-test-tampering
-python -m agent_evidence_vectors.donerun test-tampering/v2 vectors-test-tampering
+aee-verify corpora/vectors-test-tampering
+python -m agent_evidence_vectors.donerun test-tampering/v2 corpora/vectors-test-tampering
 ```
 
-Both print every member and exit 0 when each behaves as `MANIFEST.json` declares. The reader derives every verdict from the member's records, and the manifest states the same; a named verifier is refused. The corpus regenerates byte for byte with `python vectors-test-tampering/gen_vectors.py`.
+Both print every member and exit 0 when each behaves as `MANIFEST.json` declares. The reader derives every verdict from the member's records, and the manifest states the same; a named verifier is refused. The corpus regenerates byte for byte with `python corpora/vectors-test-tampering/gen_vectors.py`.
 
-Every member is also replayed through probity-verify, the implementation the rules come from: `uv run --group crosscheck python vectors-done-receipt/crosscheck_probity_verify.py vectors-test-tampering`. CI runs it on every push.
+Every member is also replayed through probity-verify, the implementation the rules come from: `uv run --group crosscheck python corpora/vectors-done-receipt/crosscheck_probity_verify.py corpora/vectors-test-tampering`. CI runs it on every push.
 
 ## Members
 

@@ -12,9 +12,9 @@ the signature scheme and the three verdicts are the ones
 Run it:
 
 ```bash
-aee-verify vectors-dependency-selection/                       # behaviour
-python3 vectors-artifact-binding/check_vectors.py vectors-dependency-selection
-python3 vectors-dependency-selection/gen_vectors.py            # regenerate, byte-identically
+aee-verify corpora/vectors-dependency-selection/                       # behaviour
+python3 corpora/vectors-artifact-binding/check_vectors.py corpora/vectors-dependency-selection
+python3 corpora/vectors-dependency-selection/gen_vectors.py            # regenerate, byte-identically
 ```
 
 ## The accepting record
@@ -55,8 +55,8 @@ generator, never edited by hand.
 
 ```bash
 python3 tools/artifact-binding/aee_bind.py verify \
-  vectors-dependency-selection/cases/intact-selection/trial \
-  --pubkey vectors-dependency-selection/public.key \
+  corpora/vectors-dependency-selection/cases/intact-selection/trial \
+  --pubkey corpora/vectors-dependency-selection/public.key \
   --profile dependency-selection/v1 \
   --in-force skill_instructions=<inForce.skill_instructions from MANIFEST.json>
 ```

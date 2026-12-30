@@ -14,13 +14,13 @@ that verdict not establish?
 | [draft-gruszka-scitt-statement-identification-02](https://datatracker.ietf.org/doc/draft-gruszka-scitt-statement-identification/02/) | whether a statement reference stays stable across equivalent encodings |
 
 ```
-uv run --extra generators python vectors-ietf-agent-record-drafts/gen_vectors.py
-uv run --extra generators python vectors-ietf-agent-record-drafts/check_vectors.py
+uv run --extra generators python corpora/vectors-ietf-agent-record-drafts/gen_vectors.py
+uv run --extra generators python corpora/vectors-ietf-agent-record-drafts/check_vectors.py
 ```
 
 The generator rebuilds `cases/`, `MANIFEST.json` and `INDEX.md` byte for byte.
 The Go rail, `corpusreaders/ietfagentrecord.go`, restates the same rules with its own
-CBOR decoder, and `aee-verify vectors-ietf-agent-record-drafts` runs it.
+CBOR decoder, and `aee-verify corpora/vectors-ietf-agent-record-drafts` runs it.
 The checker judges every member, re-reads every member under each draft's own
 procedure, decodes every CBOR item a second time with cbor2, and disables each
 rule in turn to show it is load-bearing. [INDEX.md](INDEX.md) lists every
@@ -113,7 +113,7 @@ the reference verifier in that repository, at `4e8f098b`, and its outcome is
 recorded per member under `referenceVerifier`:
 
 ```
-uv run --extra generators python vectors-ietf-agent-record-drafts/reference_run.py \
+uv run --extra generators python corpora/vectors-ietf-agent-record-drafts/reference_run.py \
     <a clone of action-state-group/checkpointed-local-log at 4e8f098b>
 ```
 

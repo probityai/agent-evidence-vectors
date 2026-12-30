@@ -21,4 +21,4 @@ Protected Resource Metadata (RFC 9728), Authorization Server metadata (RFC 8414)
 
 ## Check the corpus itself
 
-`aee-verify vectors-mcp-authz` checks that the corpus is intact: each file is the one the manifest names, each answer is well formed, every observation is marked synthetic, and the counts and digest agree. It does not judge the verdicts. That is the job of the verifier you name above.
+`aee-verify corpora/vectors-mcp-authz` checks that the corpus is intact: each file is the one the manifest names, each answer is well formed, every observation is marked synthetic, and the counts and digest agree. It does not judge the verdicts. That is the job of the verifier you name above.

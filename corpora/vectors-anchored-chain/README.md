@@ -103,7 +103,7 @@ carrying `decision` and `reason`, and exits 0 for `verified` and 1 for
 
 ```sh
 agent-evidence-vectors --corpus vectors-anchored-chain --verifier './verifier'
-python3 vectors-anchored-chain/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-anchored-chain/check_vectors.py --verifier './verifier'
 ```
 
 The reader checks in this order and names the first check that fails:
@@ -111,7 +111,7 @@ record signature, anchor signature, chain identity, chain link, anchored
 record present, anchored record digest. The order is part of the contract, so
 a store that fails two checks has one expected reason.
 
-Regenerate the cases with `python3 vectors-anchored-chain/gen_vectors.py`.
+Regenerate the cases with `python3 corpora/vectors-anchored-chain/gen_vectors.py`.
 The keys are Ed25519 seeds derived from published labels in the generator, so
 anyone can rebuild every signature; they protect nothing.
 

@@ -113,11 +113,11 @@ A verifier under test takes `case.json --json`, prints one JSON object carrying
 
 ```sh
 agent-evidence-vectors --corpus vectors-identity-binding --verifier './verifier'
-python3 vectors-identity-binding/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-identity-binding/check_vectors.py --verifier './verifier'
 ```
 
-`aee-verify vectors-identity-binding` judges the same cases with the Go reader.
-Regenerate the cases with `python3 vectors-identity-binding/gen_vectors.py`.
+`aee-verify corpora/vectors-identity-binding` judges the same cases with the Go reader.
+Regenerate the cases with `python3 corpora/vectors-identity-binding/gen_vectors.py`.
 The keys are Ed25519 seeds derived from published labels in the generator, so
 anyone can rebuild every signature; they protect nothing.
 

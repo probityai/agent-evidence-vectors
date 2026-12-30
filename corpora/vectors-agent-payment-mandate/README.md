@@ -17,7 +17,7 @@ For: payment service providers, acquirers and agent-wallet vendors that need to 
 
 ```bash
 pip install agent-evidence-vectors
-python vectors-agent-payment-mandate/check_vectors.py
+python corpora/vectors-agent-payment-mandate/check_vectors.py
 ```
 
 The command prints `answered N of N cases`. To judge the cases with your own verifier, name it: `check_vectors.py --verifier "/path/to/verifier"`. It is run as `<verifier> <case-dir>/case.json --json --policy policy.json`, prints one JSON object with `decision` and `reason`, and exits 0 for `accepted` and 1 for `rejected`.

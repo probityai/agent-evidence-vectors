@@ -127,8 +127,8 @@ uvx agent-evidence-vectors==0.28.0 --corpus vectors-agent-audit-record
 # From a checkout: rebuild every member (byte-identical on every machine),
 # then judge the committed bytes, verify every signature with a second
 # Ed25519 library, and sweep every rule for load-bearing effect.
-uv run --extra generators python vectors-agent-audit-record/gen_vectors.py
-uv run --extra generators python vectors-agent-audit-record/check_vectors.py
+uv run --extra generators python corpora/vectors-agent-audit-record/gen_vectors.py
+uv run --extra generators python corpora/vectors-agent-audit-record/check_vectors.py
 ```
 
 To score your own verifier, run it on each member file with the

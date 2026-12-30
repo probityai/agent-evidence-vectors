@@ -59,7 +59,7 @@ and `reason`, and exits 0 for `recorded`, 1 for `not_recorded`, 2 for `query_fai
 
 ```sh
 agent-evidence-vectors --corpus vectors-empty-interval-statement --verifier './verifier'
-python3 vectors-empty-interval-statement/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-empty-interval-statement/check_vectors.py --verifier './verifier'
 ```
 
 The reader checks in this order and names the first check that fails: the query returned an
@@ -69,6 +69,6 @@ checkpoint carries a signing time, the checkpoint covers the end of the interval
 event verifies, every event links to the one before at its own position, and the checkpoint
 names the head the ledger holds. The order is part of the contract.
 
-Regenerate the cases with `python3 vectors-empty-interval-statement/gen_vectors.py`. The
+Regenerate the cases with `python3 corpora/vectors-empty-interval-statement/gen_vectors.py`. The
 keys are Ed25519 seeds derived from published labels in the generator, so anyone can
 rebuild every signature; they protect nothing. Every ledger and statement is synthetic.

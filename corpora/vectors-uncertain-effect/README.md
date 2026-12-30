@@ -197,5 +197,5 @@ agent-evidence-vectors runtime --corpus vectors-uncertain-effect --runtime './ad
 
 A verifier under test takes `record.json --json`, prints one JSON object carrying
 `decision` and `reason`, and exits 0 for `allow` and 1 for `deny`.
-`aee-verify vectors-uncertain-effect` judges the same cases with the Go reader.
-Regenerate the cases with `python3 vectors-uncertain-effect/gen_vectors.py`.
+`aee-verify corpora/vectors-uncertain-effect` judges the same cases with the Go reader.
+Regenerate the cases with `python3 corpora/vectors-uncertain-effect/gen_vectors.py`.

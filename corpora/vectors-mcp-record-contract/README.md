@@ -58,7 +58,7 @@ which rule caught it.
 ```
 python3 gen_vectors.py                       # regenerate, byte-identically
 python3 gen_vectors.py --check               # refuse a tree the generator does not emit
-aee-verify vectors-mcp-record-contract/      # self-check, including the criterion
+aee-verify corpora/vectors-mcp-record-contract/      # self-check, including the criterion
 python3 check_run_record.py records/*.json   # the criterion on its own
 python3 check_run_record.py --v01 <records-dir>   # a v0.1 report, read directly
 ```

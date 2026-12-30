@@ -20,13 +20,13 @@ decision and reason are in `MANIFEST.json`.
 Run a verifier that accepts `case.json --policy policy.json --json`:
 
 ```sh
-python3 vectors-source-coverage/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-source-coverage/check_vectors.py --verifier './verifier'
 ```
 
 The wheel supports the same corpus:
 `agent-evidence-vectors --corpus vectors-source-coverage --verifier './verifier'`.
 The checker verifies fixture bytes and compares each decision and reason.
-Regenerate the cases with `python3 vectors-source-coverage/gen_vectors.py`.
+Regenerate the cases with `python3 corpora/vectors-source-coverage/gen_vectors.py`.
 
 CI runs [probity-verify](https://github.com/probityai/probity-verify)
 against this corpus. Both are maintained by Probity AI.

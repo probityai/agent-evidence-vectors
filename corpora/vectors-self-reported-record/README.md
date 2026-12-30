@@ -102,16 +102,16 @@ finding, which are the members two rails both refuse for different reasons.
 
 ```sh
 # Rebuild every member from the generator. Byte-identical on every machine.
-uv run --extra generators python vectors-self-reported-record/gen_vectors.py
+uv run --extra generators python corpora/vectors-self-reported-record/gen_vectors.py
 
 # Rail one, Python: do the committed bytes BEHAVE as MANIFEST.json claims?
-uv run --extra generators python vectors-self-reported-record/check_vectors.py
+uv run --extra generators python corpora/vectors-self-reported-record/check_vectors.py
 
 # Is every rule in that verifier load-bearing?
-uv run --extra generators python vectors-self-reported-record/mutation_check.py
+uv run --extra generators python corpora/vectors-self-reported-record/mutation_check.py
 
 # Rail two, Go: the same eleven members, a second independent implementation.
-go build -o aee-verify ./cmd/aee-verify && ./aee-verify vectors-self-reported-record
+go build -o aee-verify ./cmd/aee-verify && ./aee-verify corpora/vectors-self-reported-record
 
 # Rail three, the Python reader in this repository: the same suite, printing the
 # lines aee-verify prints. Exit 0 when every member is judged as declared.

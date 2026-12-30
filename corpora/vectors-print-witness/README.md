@@ -80,7 +80,7 @@ carrying `decision` and `reason`, and exits 0 for `verified` and 1 for
 
 ```sh
 agent-evidence-vectors --corpus vectors-print-witness --verifier './verifier'
-python3 vectors-print-witness/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-print-witness/check_vectors.py --verifier './verifier'
 ```
 
 The reader checks in this order and names the first check that fails: record
@@ -90,7 +90,7 @@ ordered job file, closing record present, closing record finished. The order
 is part of the contract, so a log that fails two checks has one expected
 reason.
 
-Regenerate the cases with `python3 vectors-print-witness/gen_vectors.py`. The
+Regenerate the cases with `python3 corpora/vectors-print-witness/gen_vectors.py`. The
 keys are Ed25519 seeds derived from published labels in the generator, so
 anyone can rebuild every signature; they protect nothing.
 

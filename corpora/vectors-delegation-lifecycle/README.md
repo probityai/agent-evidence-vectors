@@ -40,7 +40,7 @@ or with the Go verifier, from the repository root:
 
 ```sh
 GOWORK=off go build -o aee-verify ./cmd/aee-verify
-./aee-verify vectors-delegation-lifecycle
+./aee-verify corpora/vectors-delegation-lifecycle
 ```
 
 Both derive the outcome of every case from its records and exit 0 only

@@ -31,13 +31,13 @@ recomputes over evidence. Three members now carry it, in both directions:
 
 ```sh
 # Rebuild every member from the generator. Byte-identical on every machine.
-uv run --extra generators python vectors-observed-effect/gen_vectors.py
+uv run --extra generators python corpora/vectors-observed-effect/gen_vectors.py
 
 # Do the committed bytes BEHAVE as MANIFEST.json claims?
-uv run --extra generators python vectors-observed-effect/check_vectors.py
+uv run --extra generators python corpora/vectors-observed-effect/check_vectors.py
 
 # Is every rule in the verifier load-bearing?
-uv run --extra generators python vectors-observed-effect/mutation_check.py
+uv run --extra generators python corpora/vectors-observed-effect/mutation_check.py
 ```
 
 ## The three files, and why there are three

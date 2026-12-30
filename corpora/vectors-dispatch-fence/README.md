@@ -100,8 +100,8 @@ carrying `decision` and `reason`, and exits 0 for `allow` and 1 for `deny`:
 
 ```sh
 agent-evidence-vectors --corpus vectors-dispatch-fence --verifier './verifier'
-python3 vectors-dispatch-fence/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-dispatch-fence/check_vectors.py --verifier './verifier'
 ```
 
-`aee-verify vectors-dispatch-fence` judges the same cases with the Go reader.
-Regenerate the cases with `python3 vectors-dispatch-fence/gen_vectors.py`.
+`aee-verify corpora/vectors-dispatch-fence` judges the same cases with the Go reader.
+Regenerate the cases with `python3 corpora/vectors-dispatch-fence/gen_vectors.py`.

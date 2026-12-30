@@ -49,7 +49,7 @@ and `reason`, and exits 0 for `revoked`, 1 for `not_revoked`, 2 for `no_statemen
 
 ```sh
 agent-evidence-vectors --corpus vectors-key-revocation-list --verifier './verifier'
-python3 vectors-key-revocation-list/check_vectors.py --verifier './verifier'
+python3 corpora/vectors-key-revocation-list/check_vectors.py --verifier './verifier'
 ```
 
 The reader checks in this order and names the first check that fails: the signing key is
@@ -58,6 +58,6 @@ the last one accepted, and the verifier's clock is not past the next update. A l
 passes is read with the revocations already seen, which a later list cannot remove. The
 order is part of the contract.
 
-Regenerate the cases with `python3 vectors-key-revocation-list/gen_vectors.py`. The keys are
+Regenerate the cases with `python3 corpora/vectors-key-revocation-list/gen_vectors.py`. The keys are
 Ed25519 seeds derived from published labels in the generator, so anyone can rebuild every
 signature; they protect nothing. Every list is synthetic.

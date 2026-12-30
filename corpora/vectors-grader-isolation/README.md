@@ -9,13 +9,13 @@ Follows the Done Receipt predicate (spec/predicates/done-receipt.md); harness co
 ## Run it
 
 ```sh
-aee-verify vectors-grader-isolation
-python -m agent_evidence_vectors.donerun grader-isolation/v2 vectors-grader-isolation
+aee-verify corpora/vectors-grader-isolation
+python -m agent_evidence_vectors.donerun grader-isolation/v2 corpora/vectors-grader-isolation
 ```
 
-Both print every member and exit 0 when each behaves as `MANIFEST.json` declares. The reader derives every verdict from the member's records, and the manifest states the same; a named verifier is refused. The corpus regenerates byte for byte with `python vectors-grader-isolation/gen_vectors.py`.
+Both print every member and exit 0 when each behaves as `MANIFEST.json` declares. The reader derives every verdict from the member's records, and the manifest states the same; a named verifier is refused. The corpus regenerates byte for byte with `python corpora/vectors-grader-isolation/gen_vectors.py`.
 
-Every member is also replayed through probity-verify, the implementation the rules come from: `uv run --group crosscheck python vectors-done-receipt/crosscheck_probity_verify.py vectors-grader-isolation`. CI runs it on every push.
+Every member is also replayed through probity-verify, the implementation the rules come from: `uv run --group crosscheck python corpora/vectors-done-receipt/crosscheck_probity_verify.py corpora/vectors-grader-isolation`. CI runs it on every push.
 
 ## Members
 

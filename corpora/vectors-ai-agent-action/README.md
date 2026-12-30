@@ -142,7 +142,7 @@ member's basis quotes.
 
 ```
 python3 gen_vectors.py     # regenerate, byte-identically
-aee-verify vectors-ai-agent-action/   # self-check, from the repository root
+aee-verify corpora/vectors-ai-agent-action/   # self-check, from the repository root
 python3 attacks/run_attacks.py
 ```
 
