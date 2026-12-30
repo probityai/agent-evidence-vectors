@@ -272,9 +272,11 @@ REPORT_FIELDS = frozenset(
 )
 
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
+_HEX128 = re.compile(r"[0-9a-f]{128}\Z")
 _REF = re.compile(r"sha256:[0-9a-f]{64}\Z")
 _TS = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\Z")
 _MS = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\Z")
+_MS_ASCII = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z\Z")
 _PAYMENT_ID = re.compile(r"[A-Za-z0-9_-]+\Z")
 
 
@@ -667,6 +669,157 @@ def _aps_key(
     return None
 
 
+RECEIPT_FIELDS = frozenset(
+    {
+        "profile",
+        "receipt_id",
+        "receipt_type",
+        "issuer",
+        "subject_agent",
+        "action_ref",
+        "delegation_ref",
+        "issued_at",
+        "evidence_refs",
+        "result",
+        "signatures",
+    }
+)
+RECEIPT_CHAIN_FIELDS = frozenset({"decision_ref", "prev"})
+DECISION_OUTPUT_FIELDS = frozenset(
+    {"profile", "verdict", "effective_authority_ref", "constraints", "valid_until"}
+)
+INTENT_RESULT = {"profile": "aps-action-intent-result-v1", "status": "declared"}
+INTENT, DECISION = "aps:action-intent:v1", "aps:policy-decision:v1"
+
+
+def _matches(pattern: re.Pattern[str], value: Any) -> bool:
+    return isinstance(value, str) and bool(pattern.match(value))
+
+
+def _text(value: Any) -> bool:
+    return isinstance(value, str) and value != ""
+
+
+def _instant(value: Any) -> bool:
+    """Whether a value is an exact UTC millisecond instant that exists."""
+    try:
+        return bool(_MS_ASCII.match(value)) and ts_ms(value) is not None
+    except (TypeError, ValueError):
+        return False
+
+
+def _unicode_ok(text: str) -> bool:
+    """No lone surrogate and no Unicode noncharacter."""
+    return not any(
+        0xD800 <= (code := ord(char)) <= 0xDFFF
+        or 0xFDD0 <= code <= 0xFDEF
+        or code & 0xFFFE == 0xFFFE
+        for char in text
+    )
+
+
+def _strings_ok(value: Any) -> bool:
+    """Every string and member name is valid Unicode. The contract's bound on integers needs no
+    check of its own: no member of either receipt type may hold a number."""
+    if isinstance(value, dict):
+        return all(_unicode_ok(key) and _strings_ok(item) for key, item in value.items())
+    if isinstance(value, list):
+        return all(_strings_ok(item) for item in value)
+    return not isinstance(value, str) or _unicode_ok(value)
+
+
+def _strictly_sorted(keys: list[tuple[bytes, ...]]) -> bool:
+    return all(a < b for a, b in zip(keys, keys[1:], strict=False))
+
+
+def _evidence_refs_ok(refs: Any) -> bool:
+    if not isinstance(refs, list):
+        return False
+    for entry in refs:
+        if not (
+            is_obj(entry)
+            and set(entry) == {"artifact_type", "sha256"}
+            and _text(entry["artifact_type"])
+            and _matches(_HEX64, entry["sha256"])
+        ):
+            return False
+    return _strictly_sorted([(e["artifact_type"].encode(), e["sha256"].encode()) for e in refs])
+
+
+def _envelope_ok(receipt: dict[str, Any]) -> bool:
+    """Item 2 of the contract's receipt validity: the closed envelope and its value forms."""
+    return bool(
+        RECEIPT_FIELDS <= set(receipt) <= RECEIPT_FIELDS | RECEIPT_CHAIN_FIELDS
+        and _strings_ok(receipt)
+        and _text(receipt["subject_agent"])
+        and _matches(_REF, receipt["delegation_ref"])
+        and all(
+            _matches(_HEX64, receipt[name])
+            for name in ("receipt_id", "action_ref", "decision_ref", "prev")
+            if name in receipt
+        )
+        and _instant(receipt["issued_at"])
+        and is_obj(receipt["result"])
+        and _evidence_refs_ok(receipt["evidence_refs"])
+    )
+
+
+def _signature_entries_ok(entries: Any, issuer: str) -> bool:
+    """Item 3: closed entries, sorted without a duplicate, one of them by the issuer."""
+    if not (isinstance(entries, list) and entries):
+        return False
+    for sig in entries:
+        if not (
+            is_obj(sig)
+            and set(sig) == {"signer", "key_id", "alg", "value"}
+            and _text(sig["signer"])
+            and _text(sig["key_id"])
+            and sig["alg"] == "Ed25519"
+            and _matches(_HEX128, sig["value"])
+        ):
+            return False
+    return _strictly_sorted([(e["signer"].encode(), e["key_id"].encode()) for e in entries]) and (
+        any(sig["signer"] == issuer for sig in entries)
+    )
+
+
+def _decision_output_ok(result: dict[str, Any], issued_at: str) -> bool:
+    """The core decision output. Whether each constraint is in NFC is not read here: the refund
+    profile refuses every non-empty constraint list at DECISION_CONSTRAINTS."""
+    if set(result) != DECISION_OUTPUT_FIELDS:
+        return False
+    rows, verdict = result["constraints"], result["verdict"]
+    if not (
+        result["profile"] == "aps-core-decision-output-v1"
+        and isinstance(rows, list)
+        and all(isinstance(row, str) for row in rows)
+        and _strictly_sorted([(row.encode(),) for row in rows])
+    ):
+        return False
+    authority, until = result["effective_authority_ref"], result["valid_until"]
+    if verdict == "deny":
+        return authority is None and until is None
+    return bool(
+        verdict in ("permit", "narrow")
+        and _matches(_HEX64, authority)
+        and _instant(until)
+        and until > issued_at
+    )
+
+
+def _stage_ok(receipt: dict[str, Any]) -> bool:
+    """Item 6: what the receipt's stage allows. Read after items 1 and 2."""
+    if receipt["receipt_type"] == INTENT:
+        return bool(
+            receipt["issuer"] == receipt["subject_agent"]
+            and not RECEIPT_CHAIN_FIELDS & set(receipt)
+            and receipt["result"] == INTENT_RESULT
+        )
+    return RECEIPT_CHAIN_FIELDS <= set(receipt) and _decision_output_ok(
+        receipt["result"], receipt["issued_at"]
+    )
+
+
 def _aps_receipt_ok(
     receipt: Any,
     receipt_type: str,
@@ -674,36 +827,28 @@ def _aps_receipt_ok(
     issuer: str,
     revocation_at_issuance: bool,
 ) -> bool:
+    """The six items of "Receipt validity" in the corpus's INPUT-CONTRACT.md."""
     if not (
         is_obj(receipt)
         and receipt.get("profile") == "aps-receipt-v1"
         and receipt.get("receipt_type") == receipt_type
         and receipt.get("issuer") == issuer
-        and isinstance(receipt.get("signatures"), list)
-        and receipt["signatures"]
+        and _envelope_ok(receipt)
+        and _signature_entries_ok(receipt["signatures"], issuer)
+        and _stage_ok(receipt)
     ):
         return False
     body = {k: v for k, v in receipt.items() if k not in ("receipt_id", "signatures")}
-    if receipt.get("receipt_id") != sha_hex(b"APS-RECEIPT-ID-V1\0" + jcs(body)):
+    if receipt["receipt_id"] != sha_hex(b"APS-RECEIPT-ID-V1\0" + jcs(body)):
         return False
     unsigned = {k: v for k, v in receipt.items() if k != "signatures"}
     for sig in receipt["signatures"]:
-        if not (is_obj(sig) and sig.get("alg") == "Ed25519" and isinstance(sig.get("value"), str)):
-            return False
         pub = _aps_key(
-            trust,
-            str(sig.get("signer")),
-            str(sig.get("key_id")),
-            str(receipt.get("issued_at")),
-            revocation_at_issuance,
+            trust, sig["signer"], sig["key_id"], receipt["issued_at"], revocation_at_issuance
         )
         descriptor = {k: v for k, v in sig.items() if k != "value"}
         message = b"APS-RECEIPT-SIG-V1\0" + jcs({"receipt": unsigned, "signer": descriptor})
-        try:
-            value = bytes.fromhex(sig["value"])
-        except ValueError:
-            return False
-        if pub is None or not ed_verify(pub, message, value):
+        if pub is None or not ed_verify(pub, message, bytes.fromhex(sig["value"])):
             return False
     return True
 
@@ -744,7 +889,7 @@ def check_aps(case: Case, consumed_at: str) -> None:
         "INTENT_IDENTITY",
     )
     _need(
-        _aps_receipt_ok(intent, "aps:action-intent:v1", trust, WORKER, True),
+        _aps_receipt_ok(intent, INTENT, trust, WORKER, True),
         _refuse,
         "INTENT_NOT_VALID",
     )
@@ -757,7 +902,7 @@ def check_aps(case: Case, consumed_at: str) -> None:
     )
     _need(is_obj(approval) and approval.get("issuer") == BOUNDARY, _refuse, "APPROVAL_ISSUER")
     _need(
-        _aps_receipt_ok(approval, "aps:policy-decision:v1", trust, BOUNDARY, False),
+        _aps_receipt_ok(approval, DECISION, trust, BOUNDARY, False),
         _refuse,
         "APPROVAL_NOT_VALID",
     )

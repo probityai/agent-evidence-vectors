@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import base64
 import functools
+import importlib.util
 import json
 import os
 import re
@@ -31,6 +32,14 @@ REPO = ROOT.parents[1]
 sys.path.insert(0, str(REPO / "packaging"))
 
 from agent_evidence_vectors import refundconnected as reader  # noqa: E402
+
+_SPEC = importlib.util.spec_from_file_location(
+    "refund_connected_receipt_edits", Path(__file__).with_name("receipt_edits.py")
+)
+assert _SPEC and _SPEC.loader
+receipts = importlib.util.module_from_spec(_SPEC)
+sys.modules[_SPEC.name] = receipts
+_SPEC.loader.exec_module(receipts)
 
 FIXTURE = REPO / "corpusreaders" / "testdata" / "refundconnected-differential.json"
 RUNS = {
@@ -180,6 +189,9 @@ def edit(files: Files, rel: str, old: bytes, new: bytes) -> Files:
 def targeted() -> Iterator[Mutation]:
     """Edits aimed at single rules, each one the shape the corpus tests already use."""
     base = BASE["r2"]
+    for name, edits in {**receipts.KEPT, **receipts.BROKEN, **receipts.CONSTRAINED}.items():
+        case = {f"cases/j01/{rel}": data for rel, data in receipts.rebuilt(edits).items()}
+        yield f"t-receipt-{name}", "r2", {**base, **case}
     yield (
         "t-amount-in-proposal",
         "r2",

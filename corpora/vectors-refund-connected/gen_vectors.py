@@ -16,6 +16,7 @@ import hashlib
 import json
 import shutil
 import sys
+from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -126,6 +127,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
 
     sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
     from comparison_declarations import declared
+
     manifest = declared(manifest)
     (root / "MANIFEST.json").write_bytes(_json(manifest))
     write_input_aps(root, manifest)
@@ -140,10 +142,10 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
 # consumption instant the corpus derives for each. input-aps/cases/<id>/ holds one
 # fixture: case/ (the eleven case files) and expected.json. Nine fixtures are byte
 # edits of r2 j01, or of the instant supplied beside it, each meant to reach one
-# check. One fixture breaks only a stage rule of APS SDK 8.0.1, so it is built
-# with keys of its own and signed for real. The packaged reader's input_aps
-# verdict is recorded beside the expected one: it equals it for the nine edits and
-# is ESTABLISHED for the stage fixture, the case on which the two readers split.
+# check. The s- fixtures each break one rule of "Receipt validity" and nothing
+# else, so they are built with keys of their own and signed for real. The packaged
+# reader's input_aps verdict is recorded beside the expected one, and the build
+# stops where the two differ.
 # ----------------------------------------------------------------------------
 
 INPUT_APS = "input-aps"
@@ -187,8 +189,8 @@ CHECK_ORDER = (
 )
 VERDICT_OF = dict(CHECK_ORDER)
 
-#: The stage fixture's keys are Ed25519 seeds derived from these labels, so that
-#: anyone can rebuild its signatures; they are test keys and nothing else.
+#: The s- fixtures' keys are Ed25519 seeds derived from these labels, so that
+#: anyone can rebuild their signatures; they are test keys and nothing else.
 STAGE_LABEL = "agent-evidence-vectors/refund-connected/input-aps/stage/"
 STAGE_MERCHANT = "refund-sandbox-merchant-stage-v1"
 
@@ -211,7 +213,7 @@ WRITERS = {PROPOSAL: _pretty_sorted, RESULT: _compact}
 
 
 #: The case files a fixture rewrites from their parsed form.
-REWRITTEN = (APS_TRUST, INTENT, APPROVAL, PROPOSAL, RESULT, PIC_KEYS)
+REWRITTEN = (APS_TRUST, INTENT, APPROVAL, DECISION, PROPOSAL, RESULT, PIC_KEYS)
 
 
 def _write(files: dict[str, bytes], rel: str, value: Any) -> None:
@@ -373,8 +375,7 @@ def byte_edits(base: dict[str, bytes], consumed: str) -> list[dict[str, Any]]:
         ("x-file-missing", "0a", "inputs/aps-action.json removed", missing, consumed),
     ]
     return [
-        {"id": i, "check": c, "edit": e, "files": f, "consumed_at": t, "split": False}
-        for i, c, e, f, t in rows
+        {"id": i, "check": c, "edit": e, "files": f, "consumed_at": t} for i, c, e, f, t in rows
     ]
 
 
@@ -393,20 +394,45 @@ def _sign_receipt(receipt: dict[str, Any], seed: bytes) -> None:
         sig["value"] = reader._rail().ed25519_sign(seed, message).hex()
 
 
-def _stage_receipts(files: dict[str, bytes]) -> str:
-    """The intent with a result its stage does not allow, and the approval over it."""
+def _bind_decision(files: dict[str, bytes], approval: dict[str, Any]) -> None:
+    """The decision evidence and the approval's decision_ref follow the approval's result."""
+    decision = reader.parse(files[DECISION])
+    decision["decision_output"] = approval["result"]
+    _write(files, DECISION, decision)
+    components = {
+        "profile": "aps-decision-ref-v1",
+        "action_ref": approval["action_ref"],
+        "authority_state_ref": reader._tag_ref(
+            "APS-DECISION-AUTHORITY-V1", decision["authority_state"]
+        ),
+        "policy_ref": reader._tag_ref("APS-DECISION-POLICY-V1", decision["policy_input"]),
+        "context_ref": reader._tag_ref("APS-DECISION-CONTEXT-V1", decision["decision_context"]),
+        "decision_output_ref": reader._tag_ref(
+            "APS-DECISION-OUTPUT-V1", decision["decision_output"]
+        ),
+    }
+    approval["decision_ref"] = reader._tag_ref("APS-DECISION-REF-V1", components)
+
+
+Edit = Callable[[dict[str, Any]], None]
+
+
+def _stage_receipts(files: dict[str, bytes], rel: str, edit: Edit) -> str:
+    """Both receipts signed with the fixture's keys, after one edit to the one at ``rel``."""
     keys = {reader.WORKER: ("wrk-stage-1", "worker"), reader.BOUNDARY: ("bnd-stage-1", "boundary")}
     trust = reader.parse(files[APS_TRUST])
     for key in trust["keys"]:
         key["key_id"], role = keys[key["signer"]]
         key["public_key"] = reader._rail().ed25519_public_key(_seed(role)).hex()
     _write(files, APS_TRUST, trust)
-    intent, approval = reader.parse(files[INTENT]), reader.parse(files[APPROVAL])
-    intent["result"]["status"] = "submitted"
+    receipts = {INTENT: reader.parse(files[INTENT]), APPROVAL: reader.parse(files[APPROVAL])}
+    intent, approval = receipts[INTENT], receipts[APPROVAL]
     intent["signatures"][0]["key_id"] = keys[reader.WORKER][0]
+    approval["signatures"][0]["key_id"] = keys[reader.BOUNDARY][0]
+    edit(receipts[rel])
     _sign_receipt(intent, _seed("worker"))
     approval["prev"] = intent["receipt_id"]
-    approval["signatures"][0]["key_id"] = keys[reader.BOUNDARY][0]
+    _bind_decision(files, approval)
     _sign_receipt(approval, _seed("boundary"))
     _write(files, INTENT, intent)
     _write(files, APPROVAL, approval)
@@ -442,24 +468,66 @@ def _stage_pic(files: dict[str, bytes], approval_ref: str) -> None:
     _write(files, RESULT, result)
 
 
-def stage_fixture(base: dict[str, bytes], consumed: str) -> dict[str, Any]:
-    """r2 j01 with an intent whose result breaks only the action-intent stage rule."""
-    files = dict(base)
-    _stage_pic(files, _stage_receipts(files))
-    return {
-        "id": "s-intent-result-status",
-        "check": "2b",
-        "edit": (
-            "inputs/aps-intent.json result.status set to submitted, which the "
-            "aps:action-intent:v1 stage rule of APS SDK 8.0.1 refuses; intent, approval "
-            "and PIC attestation re-signed with keys from the seeds sha256(label + role), "
-            "the trust files and the runner result carrying those keys and digests"
-        ),
-        "files": files,
-        "consumed_at": consumed,
-        "split": True,
-        "keys": {"label": STAGE_LABEL, "roles": ["worker", "boundary", "merchant"]},
-    }
+RESIGNED = (
+    "intent, approval and PIC attestation re-signed with keys from the seeds "
+    "sha256(label + role), the decision evidence, the trust files and the runner result "
+    "carrying the values that follow"
+)
+
+#: One fixture per item of "Receipt validity" the retained runs never break: id, check,
+#: the receipt edited, the edit in words and the edit.
+STAGE_EDITS: tuple[tuple[str, str, str, str, Edit], ...] = (
+    (
+        "s-intent-member",
+        "2b",
+        INTENT,
+        "inputs/aps-intent.json carries a member note, which the receipt envelope does not have",
+        lambda r: r.update(note="reviewed"),
+    ),
+    (
+        "s-intent-result-status",
+        "2b",
+        INTENT,
+        "inputs/aps-intent.json result.status set to submitted, which the "
+        "aps:action-intent:v1 stage rule of APS SDK 8.0.1 refuses",
+        lambda r: r["result"].update(status="submitted"),
+    ),
+    (
+        "s-approval-signature-member",
+        "3c",
+        APPROVAL,
+        "the signature entry of inputs/aps-approval.json carries a member role, under the "
+        "signature, which an entry does not have",
+        lambda r: r["signatures"][0].update(role="approver"),
+    ),
+    (
+        "s-approval-authority-null",
+        "3c",
+        APPROVAL,
+        "inputs/aps-approval.json result.effective_authority_ref set to null beside the "
+        "verdict permit, which the aps:policy-decision:v1 stage rule of APS SDK 8.0.1 refuses",
+        lambda r: r["result"].update(effective_authority_ref=None),
+    ),
+)
+
+
+def stage_fixtures(base: dict[str, bytes], consumed: str) -> list[dict[str, Any]]:
+    """r2 j01 rebuilt and signed for real, once per edit, each breaking one receipt rule."""
+    rows = []
+    for name, check, rel, words, edit in STAGE_EDITS:
+        files = dict(base)
+        _stage_pic(files, _stage_receipts(files, rel, edit))
+        rows.append(
+            {
+                "id": name,
+                "check": check,
+                "edit": f"{words}; {RESIGNED}",
+                "files": files,
+                "consumed_at": consumed,
+                "keys": {"label": STAGE_LABEL, "roles": ["worker", "boundary", "merchant"]},
+            }
+        )
+    return rows
 
 
 def _write_fixture(out: Path, fixture: dict[str, Any]) -> None:
@@ -469,7 +537,7 @@ def _write_fixture(out: Path, fixture: dict[str, Any]) -> None:
         (where / "case" / rel).write_bytes(data)
     expected = VERDICT_OF[fixture["check"]]
     packaged = packaged_input_aps(where, fixture["consumed_at"])
-    if packaged != (reader.ESTABLISHED if fixture["split"] else expected):
+    if packaged != expected:
         raise ValueError(f"{fixture['id']}: the packaged reader gives {packaged}")
     document = {
         "base": BASE,
@@ -503,7 +571,7 @@ def write_input_aps(root: Path, manifest: dict[str, Any]) -> None:
         _json({"contract": "INPUT-CONTRACT.md", "layer": "input_aps", "order": order})
     )
     (out / "retained.json").write_bytes(_json(retained(root, manifest)))
-    for fixture in [*byte_edits(base, found[0]), stage_fixture(base, found[0])]:
+    for fixture in [*byte_edits(base, found[0]), *stage_fixtures(base, found[0])]:
         _write_fixture(out, fixture)
 
 

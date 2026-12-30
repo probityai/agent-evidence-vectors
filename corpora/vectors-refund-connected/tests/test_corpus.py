@@ -6,7 +6,9 @@ from __future__ import annotations
 import importlib.util
 import json
 import shutil
+import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -19,11 +21,13 @@ def _load(name: str, path: Path):  # type: ignore[no-untyped-def]
     spec = importlib.util.spec_from_file_location(name, path)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
 
 generator = _load("refund_connected_generator", ROOT / "gen_vectors.py")
+receipts = _load("refund_connected_receipt_edits", ROOT / "tests" / "receipt_edits.py")
 from agent_evidence_vectors import refundconnected as reader  # noqa: E402
 
 
@@ -68,19 +72,65 @@ def test_input_aps_fixtures_regenerate_byte_identically() -> None:
     assert _input_aps_bytes() == committed
 
 
-def test_input_aps_fixtures_reach_their_checks_and_split_on_the_stage_rule() -> None:
+def test_input_aps_fixtures_reach_their_checks_and_the_packaged_reader_agrees() -> None:
     order = dict(generator.CHECK_ORDER)
-    fixtures = sorted((ROOT / generator.INPUT_APS / "cases").iterdir())
-    for fixture in fixtures:
+    for fixture in sorted((ROOT / generator.INPUT_APS / "cases").iterdir()):
         expected = json.loads((fixture / "expected.json").read_text())
         got = generator.packaged_input_aps(fixture, expected["consumed_at"])
-        assert got == expected["packaged_reader"]["input_aps"]
-        assert expected["expected"]["input_aps"] == order[expected["check"]]
-        if fixture.name.startswith("s-"):
-            assert got == reader.ESTABLISHED != expected["expected"]["input_aps"]
-        else:
-            assert got == expected["expected"]["input_aps"]
-    assert [f.name for f in fixtures if f.name.startswith("s-")] == ["s-intent-result-status"]
+        assert got == expected["packaged_reader"]["input_aps"] == expected["expected"]["input_aps"]
+        assert got == order[expected["check"]]
+
+
+def _rebuilt(tmp_path: Path, edits: Any) -> str:
+    """The input_aps verdict on r2 j01 rebuilt and signed for real after one receipt edit."""
+    root = tmp_path / "cases" / "one"
+    for name, data in receipts.rebuilt(edits).items():
+        (root / "case" / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / "case" / name).write_bytes(data)
+    found = generator.consumption_instant(ROOT / generator.RUNS["r2"], "j01")
+    assert found is not None
+    return generator.packaged_input_aps(root, found[0])
+
+
+@pytest.mark.parametrize("name", receipts.KEPT)
+def test_a_rebuilt_chain_that_keeps_the_receipt_rules_is_established(
+    tmp_path: Path, name: str
+) -> None:
+    assert _rebuilt(tmp_path, receipts.KEPT[name]) == reader.ESTABLISHED
+
+
+@pytest.mark.parametrize("name", receipts.BROKEN)
+def test_each_receipt_rule_broken_alone_refuses_the_receipt(tmp_path: Path, name: str) -> None:
+    edits = receipts.BROKEN[name]
+    code = "INTENT_NOT_VALID" if edits.rel == generator.INTENT else "APPROVAL_NOT_VALID"
+    assert _rebuilt(tmp_path, edits) == f"REFUSED:{code}"
+
+
+@pytest.mark.parametrize("name", receipts.CONSTRAINED)
+def test_a_constraint_is_refused_by_the_refund_profile_in_any_normal_form(
+    tmp_path: Path, name: str
+) -> None:
+    """NFC is the one clause the reader leaves out: the next check refuses the list anyway."""
+    assert _rebuilt(tmp_path, receipts.CONSTRAINED[name]) == "REFUSED:DECISION_CONSTRAINTS"
+
+
+def _retained_intent() -> tuple[dict[str, Any], dict[str, Any]]:
+    base = ROOT / generator.BASE
+    intent = reader.parse((base / generator.INTENT).read_bytes())
+    return intent, reader.parse((base / generator.APS_TRUST).read_bytes())
+
+
+def test_a_lone_surrogate_is_refused_before_anything_is_hashed() -> None:
+    intent, trust = _retained_intent()
+    assert reader._aps_receipt_ok(intent, reader.INTENT, trust, reader.WORKER, True)
+    intent["evidence_refs"] = [{"artifact_type": "\ud800", "sha256": "ab" * 32}]
+    assert not reader._aps_receipt_ok(intent, reader.INTENT, trust, reader.WORKER, True)
+
+
+def test_an_intent_about_another_agent_breaks_its_stage() -> None:
+    intent, _trust = _retained_intent()
+    assert reader._stage_ok(intent)
+    assert not reader._stage_ok({**intent, "subject_agent": "did:example:other"})
 
 
 def test_r2_passes_and_r1_names_the_failed_steps() -> None:

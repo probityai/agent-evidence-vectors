@@ -16,8 +16,8 @@ the same layer; the column "Reference step" below maps one numbering onto the ot
   `n3b-old-pic` is `REFUSED:APPROVAL_AFTER_CONSUMPTION`;
 - the ordering of the PIC result's `evaluated_at` against the consumption instant belongs to the PIC layer and is
   not checked here;
-- the receipt schema and stage rules of APS SDK 8.0.1 are normative (see "Receipt validity"), and one fixture
-  breaks only a stage rule;
+- the receipt schema and stage rules of APS SDK 8.0.1 are normative (see "Receipt validity"), and the `s-`
+  fixtures each break one of its rules alone;
 - the codes stay coarse; a reader's finer codes go in its `native` field.
 
 ## Scope
@@ -103,8 +103,8 @@ A receipt of type `T` from issuer `I` is valid when all of these hold:
    `receipt_type`, `issuer` and `subject_agent` are non-empty strings; `delegation_ref` matches
    `sha256:[0-9a-f]{64}`; `receipt_id`, `action_ref`, and `decision_ref` and `prev` when present, match
    `[0-9a-f]{64}`; `issued_at` is exact UTC milliseconds; `result` is an object; every integer is within
-   `-(2**53 - 1)` to `2**53 - 1`; no string or member name holds a lone surrogate or a Unicode noncharacter. `evidence_refs` is an array of objects with exactly `artifact_type` (a non-empty string) and
-   `sha256` (`[0-9a-f]{64}`), sorted by (`artifact_type`, `sha256`) as UTF-8 bytes with no duplicate.
+   `-(2**53 - 1)` to `2**53 - 1`; no string or member name holds a lone surrogate or a Unicode noncharacter.
+   `evidence_refs` is an array of objects with exactly `artifact_type` (a non-empty string) and `sha256` (`[0-9a-f]{64}`), sorted by (`artifact_type`, `sha256`) as UTF-8 bytes with no duplicate.
 3. Signature entries. `signatures` is a non-empty array of objects with exactly `signer, key_id, alg, value`:
    non-empty `signer` and `key_id`, `alg` equal to `Ed25519`, `value` matching `[0-9a-f]{128}`, sorted by (`signer`,
    `key_id`) as UTF-8 bytes with no duplicate, and at least one entry whose `signer` is `I`.
@@ -126,10 +126,12 @@ Items 2, 3 and 6 are the rules of `validateReceiptV1` and `validateReceiptStageV
 (`dist/src/v2/receipt-core/receipt.js`, `stage.js` and `decision-ref.js`; the installed package tree has sha256
 `4926ca17ecc588e1aad98866530a946ae000f589ec14937103f45994bacd1da5` under the rule: for every file in sorted path
 order, its path relative to the package root, a newline, the sha256 hex of its bytes and a newline). The packaged
-reader checks items 1, 4 and 5, and of item 3 only that `signatures` is a non-empty list of entries with `alg`
-`Ed25519` and a string `value`. Item 5 asks every entry to verify, which is the packaged reader's rule; the SDK
-requires the issuer's entry and reports the others separately, so a receipt with a second entry that does not
-verify is valid to the SDK and not valid here. No fixture exercises that difference.
+Python and Go readers check all six items, except that they do not test whether a string of `constraints` is in NFC:
+check 3i refuses every non-empty `constraints`, so that one clause decides only between two refusals.
+
+Item 5 asks every entry to verify, which is the packaged readers' rule; the SDK requires the issuer's entry and
+reports the others separately, so a receipt with a second entry that does not verify is valid to the SDK and not
+valid here. No fixture exercises that difference.
 
 ## The consumption instant
 
@@ -205,7 +207,7 @@ and is not compared.
 
 `input-aps/cases/<id>/` holds one more fixture each: `case/` with the case files, and `expected.json` with the
 supplied `consumed_at`, the check the fixture is meant to reach, the expected verdict, and what the packaged reader
-returns for this layer. Every fixture starts from `source/j01-connected-20261028-r2/cases/j01`.
+returns for this layer, which is the same. Every fixture starts from `source/j01-connected-20261028-r2/cases/j01`.
 
 | Fixture | Edit of r2 `j01` | Check | Expected |
 | --- | --- | --- | --- |
@@ -218,21 +220,24 @@ returns for this layer. Every fixture starts from `source/j01-connected-20261028
 | `x-action-edit` | action `nonce` changed | 4c | `REFUSED:ACTION_REF` |
 | `x-payload-dup` | payload written with `currency` twice | 0b | `REFUSED:STRICT_PARSE` |
 | `x-file-missing` | `inputs/aps-action.json` removed | 0a | `NOT_ESTABLISHED:input-files-missing` |
+| `s-intent-member` | a member the envelope does not name added to the intent, chain re-signed | 2b | `REFUSED:INTENT_NOT_VALID` |
 | `s-intent-result-status` | intent `result.status` set to `submitted`, chain re-signed | 2b | `REFUSED:INTENT_NOT_VALID` |
+| `s-approval-signature-member` | a member added to the approval's signature entry, chain re-signed | 3c | `REFUSED:APPROVAL_NOT_VALID` |
+| `s-approval-authority-null` | approval `effective_authority_ref` set to null on a permit, chain re-signed | 3c | `REFUSED:APPROVAL_NOT_VALID` |
 
-The nine `x-` fixtures need no new signature: the trust file and `consumed_at` are unsigned inputs, and every other
+The `x-` fixtures need no new signature: the trust file and `consumed_at` are unsigned inputs, and every other
 edit breaks a value the reader recomputes. The packaged reader returns the expected verdict for each of them.
 
-`s-intent-result-status` breaks only the `aps:action-intent:v1` stage rule on `result` (item 6 above). Every other
-value holds: the intent and the approval are signed again with keys of their own, the approval's `prev` names the new
-intent, the claim names the new approval, and the PIC attestation and the runner's result are rebuilt over the new
-claim, so `input_pic` is `ESTABLISHED`. The keys are Ed25519 seeds `sha256(label + role)`, with the label and the
-roles in `expected.json`, so that anyone can rebuild the signatures; they are test keys. A reader that applies the SDK
-8.0.1 stage rules refuses the case at 2b. The packaged reader, which does not, returns `ESTABLISHED`; `expected.json`
-records both, and this is the fixture on which the two split.
+Each `s-` fixture breaks one rule of "Receipt validity" and nothing else: `s-intent-member` the closed envelope of
+item 2, `s-approval-signature-member` the closed signature entry of item 3, `s-intent-result-status` and
+`s-approval-authority-null` the stage rules of item 6. Every other value holds: the intent and the approval are signed
+again with keys of their own, the approval's `prev` names the intent, the claim names the new approval, and the PIC
+attestation and the runner's result are rebuilt over the new claim, so `input_pic` is `ESTABLISHED`. The keys are
+Ed25519 seeds `sha256(label + role)`, with the label and the roles in `expected.json`, so that anyone can rebuild the
+signatures; they are test keys. A reader that checks only hashes and signatures returns `ESTABLISHED` for all of them.
 
 `gen_vectors.py` writes every file under `input-aps/` and refuses when a byte edit does not occur exactly once or
-when the packaged reader does not return what the paragraphs above say it returns.
+when the packaged reader does not return the expected verdict.
 
 ## Running a reader
 

@@ -1,0 +1,28 @@
+{
+  "profile": "aps-receipt-v1",
+  "receipt_type": "aps:policy-decision:v1",
+  "issuer": "did:example:refund-approval-boundary",
+  "subject_agent": "did:example:refund-worker",
+  "action_ref": "572e7652abcb96dc8a99ad6a91150e1984b7cb7f9ef57ca1d2b2e07fa2fcebe9",
+  "delegation_ref": "sha256:b7c699f2492f1640fe1f5d6c2dcf09901c2a9c2e0cd9aed5b562f0e347a3f4c3",
+  "decision_ref": "9625224f5a976f821ec5a07fe9d3af044a5eee633020792aa872a4d9a08672f9",
+  "issued_at": "2026-10-28T21:45:45.528Z",
+  "evidence_refs": [],
+  "result": {
+    "profile": "aps-core-decision-output-v1",
+    "verdict": "permit",
+    "effective_authority_ref": null,
+    "constraints": [],
+    "valid_until": "2026-10-28T22:15:45.527Z"
+  },
+  "prev": "6d82d818a1be9f15ac61b27eb8ba488f6f28804a6872e25205c31691d0b26acb",
+  "receipt_id": "31bc70b686768635814f6ecbac54a1947e68dd80a520825b980e8a8515ba5ae6",
+  "signatures": [
+    {
+      "signer": "did:example:refund-approval-boundary",
+      "key_id": "bnd-stage-1",
+      "alg": "Ed25519",
+      "value": "eb8e2e430873b754b490befa666a8bfd064948a1c9e5a5e3f5b8a75cc9dcedeab25c4581e8d436ce45be104315e40b99624bd6ef7a2955bfeb202a30f083df0d"
+    }
+  ]
+}

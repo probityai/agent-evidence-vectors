@@ -284,3 +284,15 @@ func rcDiffKilled(t *testing.T, h *rcDiffHarness, fx *rcDiffFixture, code string
 	}
 	return false
 }
+
+// A lone surrogate cannot be signed, so no mutation of the differential carries one.
+func TestRefundConnectedReceiptTextIsUnicode(t *testing.T) {
+	for text, want := range map[string]bool{
+		"did:example:refund-worker": true, "\U0001f600": true,
+		"\xed\xa0\x80": false, "\ufdd0": false, "\U0001ffff": false,
+	} {
+		if got := apsUnicodeOK(text); got != want {
+			t.Errorf("apsUnicodeOK(%q) = %v, want %v", text, got, want)
+		}
+	}
+}
