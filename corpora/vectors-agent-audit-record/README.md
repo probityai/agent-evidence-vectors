@@ -99,15 +99,23 @@ digests of member bytes and moved where a member gained its inputs.
 [`ID-MAP.json`](ID-MAP.json) maps each `draftId` to its file identifier at
 v0.18.1, v0.25.0, v0.26.0, v0.27.0 and v0.28.0 and says what changed.
 
-Each member is a DSSE envelope whose payload is an in-toto Statement carrying one
-agent audit record, except `R1` to `R30` and `X11` to `X15`: each of those is a retained
-record, a JSON object carrying the `envelope` beside its `retention` entry (Section 4.7).
-Every file under `retained/` has this `{envelope, retention}` shape, so a verifier unwraps
-it before stage 1 and verifies the `envelope`. A reader that does not unwrap it scores
-the file as if it were the envelope itself: a member that must be accepted is refused,
-and `X15`, whose expected code is `not-parseable`, is refused for the wrong sentence.
-What a conforming verifier must reach is in the manifest, never in the file, so
-a member cannot be scored without being read.
+Read each member at the path given by `file` in `MANIFEST.json`.
+The directory tells the verifier how to read even an incomplete member.
+
+- `statements/` holds individual DSSE envelopes. The payload should be an
+  in-toto Statement carrying an agent audit record.
+- `sets/` holds groups of records. Check the set as well as its records.
+  `X17` is still a set member even though it lacks the `records` field.
+- `retained/` holds retained records (Section 4.7). Check for both
+  `envelope` and `retention` before stage 1. Verify the inner `envelope`
+  and check the retention entry separately.
+
+`X15` has both fields. The reference reader reaches the unreadable payload
+and reports `not-parseable`. `X16` lacks `retention`. The reader reports
+`retained-unreadable` and returns `malformed` for both `verdict` and
+`dating.entry`. Passing the outer object to the envelope verifier loses
+that distinction. Keep `expected` out of the verifier and use it only to
+score the result.
 
 ## Running it
 
@@ -123,7 +131,7 @@ uv run --extra generators python vectors-agent-audit-record/gen_vectors.py
 uv run --extra generators python vectors-agent-audit-record/check_vectors.py
 ```
 
-To score your own verifier, run it over each `statements/<id>.json` with the
+To score your own verifier, run it on each member file with the
 observer public key from `keys.observer.publicKey`, configured to accept the
 manifest's `predicateType`, or the member's own `predicateType` where the member
 carries one (`PS1`, `PS1b` and `PS3` to `PS6` carry the `v2` URI), then score each verdict:
@@ -139,9 +147,9 @@ carries one (`PS1`, `PS1b` and `PS3` to `PS6` carry the `v2` URI), then score ea
   takes `valid`. `N1` had two readings under revision 02; -00 gives it one,
   `valid`, because the anchor in `correlation.externalAnchor` dates nothing by
   itself;
-- a retained member (`R1` to `R30`) is scored twice: the envelope's verdict
-  against `expected.verdict`, and your dating check against `expected.dating`
-  (below).
+- for a member in `sets/`, also check the joint result against `expected.set`.
+- for a member in `retained/`, check the record verdict against
+  `expected.verdict` and the dating result against `expected.dating`.
 
 `agent_evidence_vectors.auditrecord.conforming_verdicts(entry)` returns that set
 for any manifest entry, so a scorer does not have to restate the rule:
@@ -153,8 +161,8 @@ conforms = my_verdict in conforming_verdicts(entry)
 ```
 
 `expected.codes` are the reference reader's names for its first refusal. The
-draft does not define codes, so a verifier is scored on the verdict alone; the
-codes are published so two implementations can compare where they stopped.
+draft does not define codes. Compare them to see where implementations
+stopped. Score the verdict and the results required by the contract below.
 
 ## The external-verifier contract
 
@@ -621,9 +629,10 @@ never established, beside `A18`, `A20` and `FR4`.
 
 ## Retained records and the dating check: Section 4.7
 
-A signature says who signed a record and nothing about when. `R1` to `R30` are
-the record `A1` (or, for `R13` to `R15` and `R25` to `R28`, `A1` carrying `delegation.rootDigest`) beside the retention entry a retaining party keeps for it. The
-envelope is valid in every one, and what each row tests is the dating check of
+A signature says who signed a record and nothing about when. The `R` cases in
+`retained/` pair the record `A1` with the entry a retaining party keeps for it.
+In `R13` to `R15` and `R25` to `R28`, `A1` carries `delegation.rootDigest`.
+The envelope is valid in every `R` case. Each tests the dating check of
 Section 4.7.1, which the manifest carries in `expected.dating` beside the
 verdict and which never changes it:
 
