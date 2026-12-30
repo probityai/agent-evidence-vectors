@@ -121,6 +121,8 @@ def _recipient_set(value: object) -> frozenset[str] | None:
 
 def _recipients(record: Row, seen: Row) -> bool:
     """Require three visible address lists and check each against the policy."""
+    if {"to", "cc", "bcc"}.intersection(record["withheld"]):
+        return False
     # As in the Go reader, an unreadable policy list grants no addresses.
     allowed: frozenset[str] = _recipient_set(record["policy"].get("recipients")) or frozenset()
     for field in ("to", "cc", "bcc"):
