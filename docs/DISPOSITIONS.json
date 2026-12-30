@@ -1,7 +1,7 @@
 {
   "$comment": "The disposition ledger: every objection this suite has received from outside its author, what was done about it, and why. This file is the source and DISPOSITIONS.md is rendered from it by scripts/dispositions-gate.py, which also refuses a row whose landing revision is not in vectors/CHANGES.md, whose vectors are not in vectors/MANIFEST.json, or whose recordedIn anchor is not present in the file it names. A row is a claim about something that happened, so it may not be written unless a primary record in this repository already carries it. The rendered table is checked rather than trusted: a row edited in the markdown and not here fails the gate.",
   "objectionForm": {
-    "$comment": "Standards practice states the objection verbatim beside its resolution, and every row below predates this ledger, so none of them was captured that way at the time. Each is transcribed from the repository record that carries it and is labelled paraphrased-from-the-record. From the first release after this ledger exists, an objection is recorded in the words its author used, and a row whose form is 'quoted' carries those words unedited.",
+    "$comment": "Rows marked paraphrased-from-the-record summarize objections from the cited repository records. Rows marked quoted preserve the objector's words from the linked source.",
     "values": [
       "quoted",
       "paraphrased-from-the-record"
@@ -270,6 +270,33 @@
         {
           "file": "docs/interpretation-decisions-open.md",
           "anchor": "reached the same verdict as our two rails"
+        }
+      ]
+    },
+    {
+      "id": "DC-10",
+      "raisedBy": "DSHCorrectover",
+      "relationship": "reporter of the W3C intake labeling error",
+      "raisedIn": "[agent-evidence-vectors#1008](https://github.com/probityai/agent-evidence-vectors/issues/1008)",
+      "date": "2026-12-18",
+      "dateNote": null,
+      "objectionForm": "quoted",
+      "objection": "The `unchanged → unconsumed` direction is not sound.",
+      "resolution": "adopted",
+      "reason": "A check can read a file and return the same result after its contents change. The W3C intake reader now reports `no-observed-effect` for that swap and requires the record to name the check that refused it with the original pin in place. A refusal can come from the pin alone.",
+      "landedAtRevision": null,
+      "landedNote": "[PR #1010](https://github.com/probityai/agent-evidence-vectors/pull/1010) changed the W3C intake reader and its fixtures. Its rejection case `v625bdef6c257a6eb` belongs to `vectors-w3c-intake`, outside the AEE suite revision sequence.",
+      "vectors": [],
+      "residual": null,
+      "note": "The [maintainer’s reply](https://github.com/probityai/agent-evidence-vectors/issues/1008#issuecomment-7969406729) distinguishes the change on main from v0.41.0. [PR #1104](https://github.com/probityai/agent-evidence-vectors/pull/1104) separately proposes a way to show which inputs a check never read in a particular run.",
+      "recordedIn": [
+        {
+          "file": "packaging/agent_evidence_vectors/w3cintake.py",
+          "anchor": "An unchanged result is a no-observed-effect result for the specified mutation, check and context and does not alone establish non-consumption"
+        },
+        {
+          "file": "corpora/vectors-w3c-intake/INDEX.md",
+          "anchor": "the README declared unconsumed from an unchanged native result, which asserts a non-consumption no swap establishes"
         }
       ]
     }

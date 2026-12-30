@@ -39,6 +39,8 @@ GATE = REPO_ROOT / "scripts" / "dispositions-gate.py"
 LEDGER = "docs/DISPOSITIONS.json"
 PUBLISHED = "DISPOSITIONS.md"
 INDEPENDENCE = "docs/research/independence.md"
+INTAKE = "packaging/agent_evidence_vectors/w3cintake.py"
+INTAKE_INDEX = "corpora/vectors-w3c-intake/INDEX.md"
 
 # Everything the gate reads. The recordedIn anchors reach outside the ledger, so
 # the staged tree has to carry those files too or the control case would fail for
@@ -49,6 +51,8 @@ STAGED = (
     "vectors/CHANGES.md",
     "vectors/MANIFEST.json",
     INDEPENDENCE,
+    INTAKE,
+    INTAKE_INDEX,
     "docs/interpretation-decisions-open.md",
 )
 
@@ -97,6 +101,20 @@ def broken_anchor(root: Path) -> None:
 
 def missing_independence_record(root: Path) -> None:
     (root / INDEPENDENCE).unlink()
+
+
+def missing_intake_reader(root: Path) -> None:
+    """Remove the source for the W3C swap decision from the staged copy."""
+    (root / INTAKE).unlink()
+
+
+def missing_intake_case(root: Path) -> None:
+    """Keep the index but remove the rejection case cited by the decision."""
+    path = root / INTAKE_INDEX
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    kept = [line for line in lines if not line.startswith("| `v625bdef6c257a6eb` |")]
+    assert len(kept) + 1 == len(lines), "expected one W3C intake rejection row"
+    path.write_text("".join(kept), encoding="utf-8")
 
 
 def bound_finding_removed(root: Path) -> None:
@@ -190,6 +208,16 @@ CASES: tuple[tuple[str, Mutate, str], ...] = (
         "the independent depth-counting finding is missing",
         counting_finding_removed,
         "DC-02: docs/research/independence.md no longer carries",
+    ),
+    (
+        "the W3C intake reader is missing",
+        missing_intake_reader,
+        f"DC-10: recordedIn names {INTAKE}, which does not exist",
+    ),
+    (
+        "the W3C intake rejection case is missing",
+        missing_intake_case,
+        f"DC-10: {INTAKE_INDEX} no longer carries",
     ),
     ("a resolution outside the declared vocabulary", unknown_resolution, "is not one of"),
     ("an unresolved row with no residual", residual_missing, "absorbing a gap"),
