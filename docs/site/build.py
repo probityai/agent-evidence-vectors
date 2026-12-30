@@ -40,8 +40,23 @@ CONST_RE = re.compile(r'^Code[A-Za-z0-9]+\s+Code\s*=\s*"([a-z0-9-]+)"')
 
 
 def corpus_dirs() -> list[Path]:
-    """Every directory carrying a manifest, sorted by name, none skipped."""
-    found = sorted(p.parent for p in REPO_ROOT.glob(f"*/{MANIFEST_NAME}"))
+    """Find corpus manifests in the two layouts supported by the registry.
+
+    Returns
+    -------
+    list of pathlib.Path
+        Absolute directories sorted by corpus name. Both :func:`index_body`
+        and :func:`page_sources` use this list so a nested corpus also
+        contributes to the index's sitemap date.
+
+    Raises
+    ------
+    SystemExit
+        If neither layout contains a manifest.
+    """
+    roots = (REPO_ROOT, REPO_ROOT / "corpora")
+    manifests = (path for root in roots for path in root.glob(f"*/{MANIFEST_NAME}"))
+    found = sorted((path.parent for path in manifests), key=lambda directory: directory.name)
     if not found:
         raise SystemExit(f"FAIL: no {MANIFEST_NAME} found under {REPO_ROOT}")
     return found
@@ -351,6 +366,8 @@ def page(title: str, body: str, tag: str, output: Path = Path("index.html")) -> 
 def index_body(tag: str) -> str:
     rows = []
     for directory in corpus_dirs():
+        relative = directory.relative_to(REPO_ROOT)
+        target = html.escape(repository_url(relative))
         manifest = read_manifest(directory)
         vectors = manifest["vectors"]
         assert isinstance(vectors, list)
@@ -363,8 +380,8 @@ def index_body(tag: str) -> str:
             else ""
         )
         rows.append(
-            f'<tr><td><a href="{REPO_URL}/tree/main/{directory.name}">'
-            f"<code>{directory.name}/</code></a></td>"
+            f'<tr><td><a href="{target}">'
+            f"<code>{html.escape(relative.as_posix())}/</code></a></td>"
             f'<td><code>{suite}</code></td><td class="num">{len(vectors)}</td>'
             f'<td>{html.escape(split)}</td><td><code class="digest">{digest}</code></td></tr>'
         )
