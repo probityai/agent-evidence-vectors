@@ -490,7 +490,7 @@ class TestSiteNavigation:
             root = fromstring((built_site / "sitemap.xml").read_bytes())
             namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
             urls = [node.text for node in root.findall("s:url/s:loc", namespace)]
-            assert (f"{site.SITE_URL}/{relative}" in urls) is present
+            assert (f"{site.SERVED_URL}/{relative}" in urls) is present
 
         def test_sitemap_has_unique_urls_and_no_clock(self, built_site: Path) -> None:
             root = fromstring((built_site / "sitemap.xml").read_bytes())
@@ -577,7 +577,7 @@ class TestContractPages:
     def test_contract_directory_alias_is_not_a_sitemap_entry(self, tmp_path: Path) -> None:
         site.main(["--out", str(tmp_path)])
         urls = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
-        assert f"{site.SITE_URL}/contract/approval-binding/v1</loc>" in urls
+        assert f"{site.SERVED_URL}/contract/approval-binding/v1</loc>" in urls
         assert "contract/approval-binding/v1/index.html" not in urls
 
     def test_a_declared_contract_without_a_page_is_caught(
@@ -616,7 +616,7 @@ class TestEvaluatorPages:
     def test_evaluator_directory_alias_is_not_a_sitemap_entry(self, tmp_path: Path) -> None:
         site.main(["--out", str(tmp_path)])
         urls = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
-        assert f"{site.SITE_URL}/evaluator/payment-scope/v1</loc>" in urls
+        assert f"{site.SERVED_URL}/evaluator/payment-scope/v1</loc>" in urls
         assert "evaluator/payment-scope/v1/index.html" not in urls
 
 
