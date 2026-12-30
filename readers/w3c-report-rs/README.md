@@ -4,7 +4,7 @@ This Rust reader lets implementers compare their reports with the v0.1 public ag
 
 ## Run the corpus
 
-From a checkout of [Agent Evidence Vectors](https://github.com/probityai/agent-evidence-vectors) with Rust 1.82 or newer, run the following commands.
+From a checkout of [Agent Evidence Vectors](https://github.com/probityai/agent-evidence-vectors) with Rust 1.88 or newer, run the following commands.
 
 ```sh
 cargo test --locked --manifest-path readers/w3c-report-rs/Cargo.toml

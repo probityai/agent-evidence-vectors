@@ -2,7 +2,7 @@
 
 Test the bytes your JSON canonicalizer emits against embedded RFC 8785 cases. Go library maintainers can run these tests offline once the module is available.
 
-Use Go 1.21 or later in a project with a `go.mod` file. Add this module to your tests.
+Use Go 1.24 or later for the v0.1.0 release. In a project with a `go.mod` file, add the module and read its API.
 
 ```sh
 go get github.com/probityai/agent-evidence-vectors/jcsvectors@v0.1.0

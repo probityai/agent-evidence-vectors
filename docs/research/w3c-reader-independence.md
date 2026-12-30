@@ -215,7 +215,7 @@ why the parity test, by construction, could not find them.
 
 ```
 cargo build --release --locked --manifest-path readers/w3c-report-rs/Cargo.toml
-readers/w3c-report-rs/target/release/w3c-report-rs vectors-w3c-report
+readers/w3c-report-rs/target/release/w3c-report-rs corpora/vectors-w3c-report
 readers/w3c-report-rs/target/release/w3c-report-rs --report corpora/vectors-w3c-report/observed/aee-v0.12.0/report.json
 python3 scripts/w3c-rails-parity-test.py
 python3 scripts/w3c-reader-differential.py --rounds 8 --seed 23

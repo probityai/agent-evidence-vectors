@@ -56,10 +56,10 @@ recomputed moved of each is contained in its compared set.
 wrote.
 
 Regenerate byte-identically: `python3 gen_vectors.py`.
-Self-check from the repository root: `aee-verify vectors-w3c-report/`,
+Self-check from the repository root: `aee-verify corpora/vectors-w3c-report/`,
 `python3 packaging/run_vectors.py --corpus vectors-w3c-report`, or the Rust
 reader, `cargo run --release --locked --manifest-path
-readers/w3c-report-rs/Cargo.toml -- vectors-w3c-report`; the three print the
+readers/w3c-report-rs/Cargo.toml -- corpora/vectors-w3c-report`; the three print the
 same lines.
 
 ## Vendored text
