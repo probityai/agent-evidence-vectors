@@ -543,6 +543,7 @@
         "corpusreaders/recorded.go",
         "corpusreaders/refundconnected.go",
         "corpusreaders/refundconnected_aps.go",
+        "corpusreaders/refundconnected_receipt.go",
         "corpusreaders/refundconnected_run.go",
         "corpusreaders/refundconnected_steps.go",
         "corpusreaders/refundconnected_trust.go",
@@ -586,7 +587,7 @@
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "ef6a093cf55cf16d70d0e1314e033656e2a1b36cfa91bd9778d8935f19f187f4"
+      "sha256": "a719622a6205f89e54f25d754f55e420363c82acaeb74d3697b1d90ed94eaf4b"
     },
     "runtime": {
       "name": "go",
@@ -720,6 +721,7 @@
       "corpusreaders/recorded.go",
       "corpusreaders/refundconnected.go",
       "corpusreaders/refundconnected_aps.go",
+      "corpusreaders/refundconnected_receipt.go",
       "corpusreaders/refundconnected_run.go",
       "corpusreaders/refundconnected_steps.go",
       "corpusreaders/refundconnected_trust.go",
