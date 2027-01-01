@@ -1,7 +1,5 @@
 # Held-out conformance: a design
 
-register: edelman
-
 Status: built for the ACS-Core suite. The runner is `agent-evidence-heldout` in the package (source `packaging/agent_evidence_vectors/heldout.py`, cases in `scripts/heldout-runner-test.py`). Suites are data under `packaging/agent_evidence_vectors/suites/`. Who holds the seed is still each standard's governance question; the mechanism below works for whoever that is.
 
 ```sh

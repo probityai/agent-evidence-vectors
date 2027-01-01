@@ -2794,14 +2794,6 @@ FROZEN: tuple[Frozen, ...] = (
         "corpus as it stands.",
     ),
     Frozen(
-        "docs/proposals/harbor-3123-regrade-from-archive.md",
-        "the line range of read_artifact_manifest in the third-party repository",
-        "regrade.py:191-212",
-        "A line range in a citation into harbor-framework/harbor at a pinned "
-        "commit. It is a location, not a count, and its upper bound coming to "
-        "equal the reject count is arithmetic coincidence.",
-    ),
-    Frozen(
         "vectors/CHANGES.md",
         "the accept-and-reject split one historical revision replayed",
         "29 accept and 97 reject",

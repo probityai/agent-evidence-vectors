@@ -12,7 +12,6 @@ inside one pinned clone:
 github.com/secure-systems-lab/dsse
   commit    851704a287847d8dcaf7ae1ca76ce9169511ee88 (merge of PR #77, 2025-11-10)
   version   1.0.2, dated 2024-05-10
-  clone     ~/Documents/git-clones/dsse
 
   protocol.md                     the PAE rule, the signature definition, the
                                   verification order, the multi-signature (t, n)

@@ -146,7 +146,7 @@ are one revision, which is what the drift gate was refusing the state between.
   says.
 - [x] **Every statement and every rail re-typed** (2026-07-31), across both reference
   rails, the attestor schema, both generators, the manifest, and the three consumer
-  rails in the sibling repositories.
+  rails.
 - [x] **The conformance conditions minted with their vectors** (2026-07-31), twelve of
   them, because the registry gate refuses a row no vector cites and a vector citing no
   row.
@@ -168,13 +168,13 @@ Still open here:
   beside it, which is checked. Renaming it to the new number would put the same unchecked
   constant back in the same place; the rename that fixes the class is to a version-free
   name, and it is a cross-repository path change touching the vendoring script, both
-  consumer gates, the rego corpus generator, the differential fuzzer and several website
-  tests. File: `scripts/vendor_aee_corpus.py` in the consumer repository.
+  consumer gates, the rego corpus generator, the differential fuzzer and several
+  tests.
 - [ ] **The admission rego module reaches nine of the twenty-six new rejects.** The other
   seventeen are settled inside a base64 observation record that module deliberately never
   decodes, so they sit on its denylist with that reason. Reaching them means teaching the
   module to decode a record payload, which is a scope decision about the admission gate
-  rather than a defect in it. File: `deploy/admission/rego/` in the consumer repository.
+  rather than a defect in it.
 
 ## The indeterminate bucket (added at suiteRevision 17)
 
@@ -230,25 +230,24 @@ under suiteRevision 17.
 - [ ] **Citable dataset DOI** — mint a Zenodo (or equivalent) DOI for a tagged release of
   the conformance-vector corpus so it can be cited in papers and reports.
 - [ ] **Cut the vendored-revision tag so the pin stops being merely currently-true**
-  (OPERATOR, remote write — deliberately not done here). `spec/VENDOR-PIN.json` now names
+  (a maintainer step: it writes to the fork). `spec/VENDOR-PIN.json` now names
   `astrogilda/attestation` at branch `predicate/adversarial-execution-evidence`, which
   contains the pinned commit today. A branch head moves, and this one already has: the
-  branch tip was `0dbe10b` when the corpus was built and is `a4cb887` now, with a third
-  commit sitting unpushed locally. A tag pointing at the commit does not move. Two
-  commands, run against a checkout of the fork:
+  branch tip was `0dbe10b` when the corpus was built and is `a4cb887` now. A tag pointing
+  at the commit does not move. Two commands, run against a checkout of the fork:
 
   ```
-  git -C ~/Documents/git-clones/attestation tag -a vendored/aee-0dbe10bc \
+  git -C path/to/attestation tag -a vendored/aee-0dbe10bc \
       0dbe10bcc959b63dc42370a5db09812c9476f59a \
       -m "Specification revision the agent-evidence-vectors corpus certifies against"
-  git -C ~/Documents/git-clones/attestation push fork vendored/aee-0dbe10bc
+  git -C path/to/attestation push fork vendored/aee-0dbe10bc
   ```
 
   Then re-derive the pin, which flips `refKind` from `branch` to `tag`, and regenerate the
   two documents that quote it:
 
   ```
-  python3 scripts/vendor-spec.py --from ~/Documents/git-clones/attestation \
+  python3 scripts/vendor-spec.py --from path/to/attestation \
       --ref vendored/aee-0dbe10bc --remote fork
   python3 vectors/reject/gen_invalid_vectors.py
   python3 scripts/condition-forcing-gate.py
@@ -334,7 +333,7 @@ under suiteRevision 17.
   same fix (the emitted code set must equal the declared one, not merely contain it).
   Replacing the digest with an invariant any implementation can meet, over the set of
   FILE PATHS the findings name rather than their prose, would let the check move into the
-  Go reader and the Python checker go the way of its five siblings. The operator's call;
+  Go reader and the Python checker go the way of its five siblings. A maintainer's call;
   nothing is broken while it stands.
 
 - [x] **The corpus cannot be regenerated from the sources it declares** — CLOSED at
@@ -664,7 +663,6 @@ under suiteRevision 17.
   first column is a sentence identifier on the measurement's axis rather than an anchor and
   pinning the two axes alike would confuse them.
   Files: `scripts/spec-anchor-gate.py`, `scripts/vendor-spec.py`.
-- [ ] **A tag-only push aborts at the pre-push hook with "nothing arrived on stdin"** -- observed 2026-10-27 while pushing the v0.29.0 tag by itself with `git push origin refs/tags/v0.29.0:refs/tags/v0.29.0`. `.githooks/pre-push` lines 432 to 445 treat an empty stdin as "not a push" and exit 1. Fed a real tag line by hand (`printf 'refs/tags/v0.29.0 <sha> refs/tags/v0.29.0 <zeros>\n' | .githooks/pre-push origin <url>`), the same hook passes and says the tag names an ancestor of HEAD, so the hook logic is sound and the empty stdin comes from whatever invoked it. `~/.claude/scripts/git-push-tmux.sh` `write_hook_stdin` always writes a `refs/heads/` line first and adds the tag line only when a branch is pushed with it, so a tag-only refspec reaches the hook with no line (read from the script, not yet reproduced end to end). Fix: in `write_hook_stdin`, write no branch line when the push is tag-only and write the tag line alone; add a case to the router test that pushes a tag-only refspec and asserts the hook's stdin holds exactly one `refs/tags/` line. Owner: claude-config (the router), not this repository; this row is the pointer. Workaround: push the tag together with its release branch, as the v0.29.0 release did.
 
 
 ## Recently landed
@@ -787,5 +785,4 @@ under suiteRevision 17.
   132/138 unchanged).
 
 ---
-_Detailed rationale and cross-repo tracking live in the private product backlog; this file
-is the public roadmap for the open conformance artifact._
+_This file is the public roadmap for the open conformance artifact._

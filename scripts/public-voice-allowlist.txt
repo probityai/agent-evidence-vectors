@@ -13,9 +13,6 @@ corpora/vectors-recorded/sets/*/bytes/README.md	timestamp	*
 crates/jcs-admit/interop/*/upstream/records/README.md	timestamp	*
 interop/aps-priorseal-e2-2026-09-30/README.md	timestamp	*
 
-# Proposal headers carry the time the upstream thread was read.
-docs/proposals/harbor-*.md	timestamp	*
-
 # Design rationale names the defect a check exists to catch.
 docs/IMPLEMENTATION-REPORT.md	correction	was wrong
 docs/architecture/DESIGN_DECISIONS.md	correction	was wrong

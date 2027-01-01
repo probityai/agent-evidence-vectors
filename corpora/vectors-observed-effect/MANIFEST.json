@@ -215,7 +215,7 @@
       "slug": "disagreement-is-the-record-working"
     },
     {
-      "cites": "THE SHAPE THIS REPOSITORY DID NOT HAVE: a claim whose own carried evidence refutes it. The record claims mutation none and carries a write that moved the root. A verifier that reads the claim and does not recompute over the evidence accepts it, which is exactly the defect research/442 found in a third party's gate, where an evidence shape only ran when a producer-set list was non-empty. Both readings are present in the bytes and they contradict.",
+      "cites": "THE SHAPE THIS REPOSITORY DID NOT HAVE: a claim whose own carried evidence refutes it. The record claims mutation none and carries a write that moved the root. A verifier that reads the claim and does not recompute over the evidence accepts it, which is exactly the defect found in a third party's gate, where an evidence shape only ran when a producer-set list was non-empty. Both readings are present in the bytes and they contradict.",
       "conditions": [
         "oe-self-refuting",
         "oe-mutation-none"
