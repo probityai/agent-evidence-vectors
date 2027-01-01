@@ -78,8 +78,7 @@ No implementation has standing here. The reference rails and named external
 verifiers are evidence about the corpus, never its definition. Their behavior
 does not justify adding a vector, widening an expectation, or retiring a rule.
 The repository may name work maintained by Probity AI, including Probity Verify.
-It does not name the separate company's website or private products. The
-identity guards enforce that boundary in files and commit history.
+The identity guards refuse private names in files and commit messages.
 
 ## What is governed
 

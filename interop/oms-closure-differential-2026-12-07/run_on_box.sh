@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Differential run for the OMS closure predicate draft (ossf/model-signing-spec PR 21), on a box.
+# Differential run for the OMS closure predicate draft (ossf/model-signing-spec PR 21), on a Linux host.
 #
-#   ~/.claude/scripts/box_run.sh mss21-1206 --fetch <out dir relative to the checkout> <local dir> -- \
-#       bash interop/oms-closure-differential-2026-12-07/run_on_box.sh
+#   bash interop/oms-closure-differential-2026-12-07/run_on_box.sh
 #
 # Steps: clone the draft's branch at the pinned commit, prove the checkout is that commit, run the
 # draft's OWN check.py once (its 26 cases must pass, or the reference is not what it claims), then

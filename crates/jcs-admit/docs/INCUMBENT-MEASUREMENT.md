@@ -52,8 +52,7 @@ It does so by parsing a `&str` with a strict deserializer, in a function separat
 canonicalizer. So it reaches the one byte-level fault that survives being spelled in UTF-8.
 
 The string-scalar, depth, size and number-profile faults stay out of reach on that path. The
-crate is left unnamed here under the standing rule on small-project citation, and the counts
-above are what a reader needs to re-find it.
+crate is not named here, and the counts above are what a reader needs to re-find it.
 
 Two limits on the set above.
 

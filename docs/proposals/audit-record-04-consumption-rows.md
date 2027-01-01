@@ -34,9 +34,6 @@ sit in the README only as well.
 - The refusal-code table names each code the new rules use.
 - Appendix B carries `CS18` to `CS49` as `MANIFEST.json` states them.
 
-The staged `-04` (`research/1105-wg-leadership-2026-10-29/outbound/ietf-audit/draft-04`)
-carries none of the items above yet. It is the same Section 5.9 as `-03`.
-
 ## Not a claim about `-03`
 
 An independent verifier that agrees with all 193 members agrees with the corpus

@@ -38,10 +38,7 @@ Those identifiers are durable inside `DECISION_LOG.md`, `TODO.md` and code
 comments, where the surrounding document resolves them. They are not durable
 in a commit history that outlives the audit that minted them.
 
-`Tier N` is deliberately NOT treated as a workflow label. Measured across the
-full history of the four repositories it occurs 49 times and every occurrence
-is product vocabulary (`the Tier-3 forensic dump`, `the Tier-1
-static-scan-verdict predicate`), never a plan label.
+`Tier N` is deliberately NOT treated as a workflow label.
 
 Run the gate's own fixtures, or lint a range of history, without committing:
 
@@ -74,25 +71,22 @@ the commit-message gate landed here.
 
 ## commit-msg.forbidden-words (this repository only)
 
-The gate file itself is byte-identical across the four repositories. This
-repository adds one rule through a sidecar: a commit message may not name the
-website or private products. The rule uses salted digests so its own pattern
+The gate file itself carries no repository-specific rule. This
+repository adds one rule through a sidecar: a commit message may not carry a
+name on its private list. The rule uses salted digests so its own pattern
 does not publish the names it forbids.
 
 That rule is real rather than decorative.
-the `no_internal_drafts` job in `.github/workflows/ci.yml` already refuses a tracked FILE
+The `no_internal_drafts` job in `.github/workflows/ci.yml` already refuses a tracked FILE
 containing a forbidden name -- but it scans files, and a commit message is not
-a file. Three message bodies in this history name the products, which is the
-same leak the file gate was built to stop, arriving through a surface nobody
-checked. The other three repositories do not get this rule, where it would
-forbid them from naming themselves.
+a file.
 
 ## commit-msg.permitted-paths (this repository only)
 
-The rule above refuses the website and unrelated private names. It does not
+The rule above refuses the names on its private list. It does not
 refuse the public organization's name, the verifier's name, or the bare word
 both are built on. This sidecar lists the repository paths and whole names the
-repository uses for itself, and the tests assert the website still fails beside
+repository uses for itself, and the tests assert a forbidden name still fails beside
 each of them.
 
 It is a sidecar and not a constant because three guards rule on the same
@@ -106,8 +100,8 @@ rule shape that can only ever loosen, so it gets exactly one definition, and
 populations -- the shapes that must pass and the larger set that must not.
 
 An absent sidecar means no permitted paths. That is the fail-closed direction
-for the hook and is what keeps it shareable with the other three repositories,
-which carry no such file. For the two scanners an absent or malformed sidecar is
+for the hook and is what keeps it shareable with a repository that carries no
+such file. For the two scanners an absent or malformed sidecar is
 exit 2, because "the rule surface failed to load" and "the rule surface says no"
 must not print the same way.
 

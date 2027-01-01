@@ -1,7 +1,3 @@
----
-register: edelman
----
-
 # Carrying adversarial execution evidence as a SCITT Signed Statement
 
 Profile identifier: `aee-scitt-cose/v0.1`. Conformance vectors: `vectors-scitt-cose/`.

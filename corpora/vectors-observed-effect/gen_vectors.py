@@ -17,10 +17,10 @@ The predicate states nineteen rules, of which six close an attack this
 repository's own attack section constructs. A rule nothing exercises is a
 sentence, not a gate. This corpus is the difference, and one member of it is a
 shape no other corpus in this repository has: a claim whose own carried evidence
-refutes it. research/442's teardown found that gap by finding
-the same defect in somebody else's verifier -- an evidence shape that only runs
-when a producer-set list is non-empty -- and a corpus with no such member cannot
-tell a verifier that reads claims from one that recomputes over evidence.
+refutes it. The gap showed up as a defect in another project's verifier -- an
+evidence shape that only runs when a producer-set list is non-empty -- and a
+corpus with no such member cannot tell a verifier that reads claims from one
+that recomputes over evidence.
 
 DETERMINISM
 -----------
@@ -756,7 +756,7 @@ add(
     "THE SHAPE THIS REPOSITORY DID NOT HAVE: a claim whose own carried evidence "
     "refutes it. The record claims mutation none and carries a write that moved the "
     "root. A verifier that reads the claim and does not recompute over the evidence "
-    "accepts it, which is exactly the defect research/442 found in a third party's "
+    "accepts it, which is exactly the defect found in a third party's "
     "gate, where an evidence shape only ran when a producer-set list was non-empty. "
     "Both readings are present in the bytes and they contradict.",
     parent="mutation-none-read-only",
