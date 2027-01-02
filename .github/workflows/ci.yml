@@ -4726,12 +4726,11 @@ jobs:
 
       - name: Reject forbidden strings in tracked files
         run: |
-          # One scan covers the website host, private product names, and
-          # markers that identify an internal note.
-          # Both were literal lists in this file until 2026-08-17; both are
-          # now salted digests in .githooks/commit-msg.forbidden-words, shared with
-          # the commit-msg hook so the message surface and the content surface
-          # cannot drift apart.
+          # One scan refuses names on the private list and markers that identify
+          # an internal note. The list is salted digests, held in
+          # .githooks/commit-msg.forbidden-words and shared with the commit-msg
+          # hook, so the message surface and the content surface cannot drift
+          # apart.
           #
           # The scan slides a window of each declared length over every lowercased
           # line, which is the same reach as the case-insensitive substring search
@@ -4745,7 +4744,7 @@ jobs:
           python3 scripts/forbidden-word-scan.py
           status=$?
           if [ "$status" -eq 1 ]; then
-            echo "::error::A tracked file names the website or a private product."
+            echo "::error::A tracked file holds a name on the private list or an internal-only marker."
             exit 1
           elif [ "$status" -ne 0 ]; then
             echo "::error::The forbidden-string rule list failed to load; nothing was verified."
@@ -4764,11 +4763,10 @@ jobs:
 
       - name: No tool-state directories on a public repo
         run: |
-          # The guard checked FILENAMES and PHRASES and missed a whole directory of
-          # tool state. `.humanizer/pending.json` keys on absolute paths, so it
-          # published the operator's home directory and an "armed" rewriting state.
-          # A leak class is only closed when the check is widened to the shape that
-          # escaped it, not to the one instance that was found.
+          # The step above refuses names on the private list and reads past a
+          # directory of tool state, whose files key on absolute paths and so
+          # publish a home directory. A leak class is only closed when the check is
+          # widened to the shape that escaped it, not to the one instance found.
           found=0
           for d in .humanizer .ledger .cache .scratch; do
             if git ls-files --error-unmatch "$d" >/dev/null 2>&1; then
@@ -4780,6 +4778,18 @@ jobs:
           if git grep -nI -P '/home/(?!(?:runner|gate|default)/)[a-z_][a-z0-9_-]*/' -- . ':!*.yml' >/dev/null 2>&1; then
             echo "::error::an absolute /home/<user>/ path is tracked; it leaks the author's filesystem"
             git grep -nI -P '/home/(?!(?:runner|gate|default)/)[a-z_][a-z0-9_-]*/' -- . ':!*.yml' | head -20
+            found=1
+          fi
+          # The same directory written with a tilde, in front of a folder that
+          # holds a person's own work. git grep exits 1 for "no match"; any other
+          # status means it did not look, which is a failure and never a pass.
+          tilde=0
+          git grep -nIE '[~]/(Documents|\.claude)/' -- . || tilde=$?
+          if [ "$tilde" -eq 0 ]; then
+            echo "::error::a path under a person's home directory is tracked"
+            found=1
+          elif [ "$tilde" -ne 1 ]; then
+            echo "::error::the tilde-path scan did not run (git grep exit $tilde); nothing was verified"
             found=1
           fi
           exit $found

@@ -3,7 +3,7 @@
 # There is no plaintext here on purpose. A rule that spells out what it
 # forbids publishes the string it exists to suppress, and a rule written
 # to exempt its own file leaves the one file nobody scans as the one file
-# that names them. Regenerate with scripts/gen-forbidden-tokens.py from
+# that names them. Regenerate with scripts/gen-forbidden-words.py from
 # the private word list; reuse --salt to keep the diff to one line.
 #
 # Readers lowercase each line and slide a window of every declared
@@ -12,18 +12,35 @@
 # longer identifier is still caught. The lengths must be declared for
 # the window to exist; leaking a word length is far less than the word.
 #
+# The pin is a digest over the salt, the lengths and the digests. The scanners
+# recompute it and refuse to run on a mismatch, because a damaged table would
+# match nothing and read as a clean scan.
+#
 # This is obscurity rather than secrecy -- the candidate space is small
 # enough to brute-force -- and it is sized to the actual threat: a
 # careless paste, a search engine, and a casual reader.
 # salt: 56bef233dffe3b867a26c9fb69be5b25
-# lengths-i: 9,10,11
-# lengths-s: 8,10,14,15,22,26
+# lengths-i: 9,10,11,16
+# lengths-s: 8,10,12,13,14,15,22,26
+# pin: 3681639798cc77c4eb077a9b1c2da341d03d695d553b52f68c7d453bccf00437
 ba8d65de0b50712c27fc3a8a6bc12ce69075cfc64a8610890d29cb3b6df8b334	internal-only marker that belongs in the private research tree
 acd4d7c1b4d289024757e0357cbeba0e1abfd43a994c8b436243b49a4cd9fe76	internal-only marker that belongs in the private research tree
 5c1c28129db664c6d2087ee7a3f496a79b9554639a86fabd7c826f4a591cf12b	internal-only marker that belongs in the private research tree
 76fd3450197bfdce4b9961c3ccb608f02184eadff41ccb429fe5020903d330bd	internal-only marker that belongs in the private research tree
-eb43933f823c4e22751ad9fb39c29cff21f30c7e47319cdea8844e140aa8bf26	first-party product name in a public, product-neutral repository
-8e46e8dc8909fb41c17a234e7afa185f6ddaa1f31b7986d7e7777955b3fbfd84	first-party product name in a public, product-neutral repository
+eb43933f823c4e22751ad9fb39c29cff21f30c7e47319cdea8844e140aa8bf26	name on the private list
+8e46e8dc8909fb41c17a234e7afa185f6ddaa1f31b7986d7e7777955b3fbfd84	name on the private list
 1ff22ff077f7ca70b1cb02f94c565c3b660c81dc2a39d756f7c3989e04e15c85	internal-only marker that belongs in the private research tree
 29e832a151466c1a6d00a65a0223287ffcf4609426b655bfbe8f38e35e9867ca	internal-only marker that belongs in the private research tree
-40a7b37da93a5cf1057f521c8e630a43da49e10d8e0b57e8343c6830681c9c83	first-party product name in a public, product-neutral repository
+40a7b37da93a5cf1057f521c8e630a43da49e10d8e0b57e8343c6830681c9c83	name on the private list
+015c8c80f8428a920555c09759d44bd87eae5a086efdcceff32e45b0cd101cb2	name on the private list
+247dafefce9c09222f4c6b7cb5a9e082832c8aaba05cabe8d47795736ca4e786	name on the private list
+7056297cc894cad4d8508fcc47a49547270bad0f7ef07ed8def7884644e336d2	name on the private list
+8383733371dc3f17e8cd068a0192fb7ebe1ad3be659bf889d4063bfb0985fc42	name on the private list
+842dcc9d8257e5c30f4d1c7d5466293f52485d38ead40e4cab83416b023e8d8a	name on the private list
+984dc592f4162e4fd6de6bff023fc2748417ab533a82329ada740fd38e79a8a6	name on the private list
+c3f3863afe1727b77c0970c0444969f60f794279b75f2074306bff711cfd9fb3	name on the private list
+cf09c8cf13feaffec8c28eb0afc30ac74199e6cbd2e9dd941bfb8402a8bb7509	name on the private list
+f7651b3a8329cbefb35e9bf153ad46432e64b3adf29eb919d66508a21217d1e3	name on the private list
+0bcfa752bc1aef4f2bdf4abfce480a1f76d40d93f1505b633578969924e21a99	internal-only marker that belongs in the private research tree
+287ca6f0e884ac70c65221db31e83f049ead2e5a6509fb53507a181b7bc20592	internal-only marker that belongs in the private research tree
+803c88da34a35df1bdd09da6598afd9d275b4fd28d3b998cce8d99c1319400a6	internal-only marker that belongs in the private research tree

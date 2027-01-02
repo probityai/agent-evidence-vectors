@@ -17,7 +17,9 @@ file too and the trailer key is itself a mark.
 from __future__ import annotations
 
 import base64
+import contextlib
 import importlib.util
+import io
 import os
 import re
 import shutil
@@ -26,6 +28,7 @@ import sys
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 PACKAGE = HERE.parent
@@ -385,6 +388,39 @@ def the_weekly_workflow_runs_the_full_mark_check() -> tuple[int, list[str]]:
     return 3, bad
 
 
+def _selftest_exit(module) -> int:
+    """The exit status of `module`'s self-test, with what it prints set aside."""
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        try:
+            return int(module.selftest())
+        except SystemExit as exc:
+            return int(exc.code or 0)
+
+
+def a_changed_salt_or_digest_turns_the_self_test_red() -> tuple[int, list[str]]:
+    """The gate's tables match nothing under another salt, so the self-test must see one."""
+    bad: list[str] = []
+    salt = gate.PRIVATE_SALT
+    other = ("1" if salt[0] == "0" else "0") + salt[1:]
+    check(bad, "the committed tables pass the self-test", _selftest_exit(gate) == 0)
+    for what, name, value in (
+        ("one salt digit changed", "PRIVATE_SALT", other),
+        ("the salt emptied", "PRIVATE_SALT", ""),
+        ("one private digest removed", "PRIVATE_DIGESTS",
+         frozenset(sorted(gate.PRIVATE_DIGESTS)[1:])),
+        ("one mark digest removed", "MARK_DIGESTS", frozenset(sorted(gate.MARK_DIGESTS)[1:])),
+    ):
+        with mock.patch.object(gate, name, value):
+            check(bad, f"{what} (self-test answers 2)", _selftest_exit(gate) == 2)
+    # A control that does not rest on the gate's own pin: entries of one word are the same
+    # digests the package's word table holds, and that table states its salt.
+    table = (PACKAGE / ".githooks" / "commit-msg.forbidden-words").read_text(encoding="utf-8")
+    check(bad, "the salt is the one the word table states", f"# salt: {salt}\n" in table)
+    shared = gate.PRIVATE_DIGESTS & set(re.findall(r"(?m)^([0-9a-f]{64})\t", table))
+    check(bad, "the two tables hold digests in common", len(shared) >= 2)
+    return 7, bad
+
+
 CASES: tuple[Callable[[], tuple[int, list[str]]], ...] = (
     a_two_author_squash_passes_and_every_assistant_form_refuses,
     a_mark_in_a_co_author_line_is_refused_in_any_case_and_encoding,
@@ -394,6 +430,7 @@ CASES: tuple[Callable[[], tuple[int, list[str]]], ...] = (
     a_range_that_cannot_be_read_exits_two_never_zero,
     a_message_holding_the_record_separators_cannot_hide_a_mark,
     the_weekly_workflow_runs_the_full_mark_check,
+    a_changed_salt_or_digest_turns_the_self_test_red,
 )
 
 

@@ -6,7 +6,7 @@ Signed statements are the product, and a signed statement carries its payload
 base64-encoded, so a forbidden first-party string inside a payload is invisible
 to a text match while sitting in a file we publish. That was measured, not
 argued: a range carrying 31 statement files whose signed payloads each held a
-forbidden host produced 31 findings, 20 of them naming plain-text files and NONE
+listed name produced 31 findings, 20 of them naming plain-text files and NONE
 naming anything under `statements/`. The push was refused only because a
 plain-text copy of the same string happened to sit in the generator beside the
 encoded ones. Had the generator read that string from a variable, the guard
@@ -26,11 +26,10 @@ WHAT IS TREATED AS A CARRIER, and why each one is plausible here.
            are common enough that requiring padding would be the whole gap
            again one character narrower.
   hex      a digest field is hex and decodes to noise, but hex is also how this
-           repository's own guards hold the strings they forbid, so a string
-           encoded the way the guard encodes it is exactly the shape that
-           would be missed.
+           repository's own guards once held the strings they forbid, and one
+           line of code undoes it, so it is read like any other encoding.
   percent  a URL-encoded fragment inside a JSON string value, which is how a
-           host reaches a document that is otherwise escaped.
+           name reaches a document that is otherwise escaped.
 
 NESTING. A bundle holds an envelope, an envelope holds a statement, a statement
 holds a field that may itself be encoded, so decoding once is not enough. Each
@@ -44,8 +43,8 @@ strings, so an envelope arriving as a member is a JSON document held inside
 another JSON document -- not base64, not hex, not percent-encoded, so no decode
 applies to it and the walk used to stop at the outer level with the candidate
 offered and discarded. Measured: an envelope that on its own yields one view
-and finds the host yielded ZERO views once embedded as `$[0].bundle`, and a
-34 KB corpus returned nothing while the host sat in 19 places. A string that
+and finds the name yielded ZERO views once embedded as `$[0].bundle`, and a
+34 KB corpus returned nothing while the name sat in 19 places. A string that
 parses as a document is now walked as one, under the same depth cap and a cycle
 guard, so `$[0].bundle -> json $.payload -> base64` reads all the way through.
 
@@ -97,9 +96,9 @@ MAX_DEPTH = 4
 # stale without a word: 128 was sized against one envelope per input, and the
 # moment envelopes arrive packed as members of one corpus it is a cap on
 # MEMBERS. Measured at 128, a corpus of 100 envelopes reported 64 of its 100
-# hosts and a corpus of 100 bundles reported 42 -- the module stopped looking
+# names and a corpus of 100 bundles reported 42 -- the module stopped looking
 # two thirds of the way through and returned a short list that reads exactly
-# like a thorough one. Raised to 1024, both report every host, a 400-member
+# like a thorough one. Raised to 1024, both report every one, a 400-member
 # corpus costs 208 ms against 43 ms, and a 300 KB random-base64 blob is
 # unchanged because it keeps nothing and its cost is the regex scan. Bytes, not
 # items, are what a pre-send gate can afford to bound on.
@@ -132,20 +131,22 @@ KEY_BEFORE = re.compile(r"\"([A-Za-z_][A-Za-z0-9_.-]*)\"\s*:\s*\"?$")
 PRINTABLE_FLOOR = 0.9
 
 
-# EVERY ENCODED SPAN THIS REPOSITORY'S OWN GUARDS HOLD AS RULE MATERIAL.
+# THE HEX SPANS THIS REPOSITORY'S GUARDS HOLD, and every one of them is a PUBLIC
+# name: the organisation's, its display form, the verifier's in two spellings and
+# the source-coverage report's. They are the prefixes of the permits in
+# `.githooks/commit-msg.permitted-paths`.
 #
-# One list, not one per guard, because the guards read each other's
-# source: the tracked-content scan reads every tracked file, so the history
-# scanner's word list is an input to it, and a per-guard list would leave each
-# guard refusing the other's rules. Each guard checks that its own spans appear
-# here and refuses to run if they do not, so the list cannot fall behind a rule
-# it is supposed to cover. See `material` for why the exemption is the literal
-# and not the file.
+# NO PRIVATE NAME BELONGS HERE. A private name is a salted digest in
+# `.githooks/commit-msg.forbidden-words`, which decodes to nothing and so needs no
+# exemption. A span listed here is skipped by every scan that decodes, so listing
+# a private one would hide it from the scan that exists to find it;
+# `scripts/pre-push-identity-scan-test.py` reads each span below against the
+# private list and fails on a hit.
+#
+# One list, not one per guard, because the guards read each other's source. Each
+# guard checks that its own span appears here and refuses to run if it does not.
+# See `material` for why the exemption is the literal and not the file.
 GUARD_SPANS: tuple[str, ...] = (
-    "67657470726f62697479",
-    "70726f626974795c2e646576",
-    "6d617463686c6f636b",
-    "6d63705b2d5f205d746573745b2d5f205d746f6f6c6b6974",
     "70726f626974796169",
     "5c6250726f62697479204149",
     "5c6250726f6269747920566572696679",
@@ -155,25 +156,14 @@ GUARD_SPANS: tuple[str, ...] = (
 
 
 def material(*spans: str) -> frozenset[str]:
-    """Digest the exact encoded spans a guard holds as its OWN rule material.
-
-    AN IDENTITY GUARD IN A PUBLIC REPOSITORY CANNOT BE SELF-CONSISTENT UNDER
-    DECODING, and this function is the whole answer to that. A guard that
-    matches a term has to hold the term, and holding it in any decodable form
-    makes the guard's own source a carrier of exactly what it forbids. The
-    guards here hold theirs hex-encoded so that a text match reads past them,
-    which worked until this module began decoding: the first run of the fixed
-    scanner refused the scanner's own commit, naming the line its word list is
-    built from.
+    """Digest the exact encoded spans the guards hold for the PUBLIC names they permit.
 
     The escape is NOT a path exemption. A path exemption stops being about the
     literal the moment the literal moves, and it is an open door for every other
     string in the same file. The escape is the literal itself: a guard hands in
     the exact spans it holds, and a decode of exactly one of those spans is not
-    reported. Because the set is derived from the same tuple the rules are built
-    from, it cannot go stale, it cannot be widened by editing a list of files,
-    and every other encoded span -- in that file, in that line, one character
-    different -- is still decoded and still matched.
+    reported. Every other encoded span -- in that file, in that line, one
+    character different -- is still decoded and still matched.
     """
     return frozenset(hashlib.sha256(span.encode("utf-8")).hexdigest() for span in spans)
 
@@ -270,7 +260,7 @@ class _Members(list):
     """A parsed JSON object as its (key, value) pairs, every pair kept.
 
     `json.loads` into a dict keeps only the LAST value of a repeated key, so an
-    object holding the host under its first `k` and a harmless value under its
+    object holding the name under its first `k` and a harmless value under its
     second was read as harmless. A reader that drops a member is a reader an actor
     can hide a string from by repeating its key.
     """
@@ -385,9 +375,9 @@ def _walk(
     rules as an opaque string and then dropped, because it is not base64, not
     hex and not percent-encoded, so `decodings` yielded nothing and the walk
     stopped at the outer level. Measured: the same envelope that yields one view
-    and one found host on its own yielded ZERO views once embedded as
+    and one found name on its own yielded ZERO views once embedded as
     `$[0].bundle` in a corpus array, and on a 34 KB corpus the module returned
-    nothing at all while the host sat in 19 places. The candidate was offered
+    nothing at all while the name sat in 19 places. The candidate was offered
     and discarded, which is the worst shape a guard can have -- it looked.
 
     THE NESTED DOCUMENT IS RECORDED AS A VIEW AND NOT ONLY WALKED, because
@@ -397,7 +387,7 @@ def _walk(
     the raw bytes, and restored to `e` by the one parse that produced this
     value -- so the view carries a plain name the file does not. That is
     measured, and it is the whole reason for recording: `views` over such a
-    carrier returns one view whose text holds the name while `HOST in raw` is
+    carrier returns one view whose text holds the name while `NAME in raw` is
     false. The layer name also makes a reader's path complete, which a walked
     but unrecorded layer would leave with a gap in the middle.
 
@@ -418,7 +408,7 @@ def _walk(
         return
     for path, value in candidates(text):
         if hashlib.sha256(value.encode("utf-8")).hexdigest() in exempt:
-            continue  # a guard's own rule material; see `material`
+            continue  # the hex form of a public name; see `material`
         for name, decoded in decodings(value):
             if not _descend(f"{prefix}{path} -> {name}", decoded,
                              depth, found, budget, exempt, chain):
@@ -438,8 +428,8 @@ def views(text: str, exempt: frozenset[str] = frozenset()) -> list[tuple[str, st
     `payload` decodes to, and `$[0].bundle -> json $.payload -> base64` says the
     same envelope arrived as one member of a corpus.
 
-    `exempt` holds digests from `material`: the exact spans the calling guard
-    carries as its own rule material, which are skipped and never decoded.
+    `exempt` holds digests from `material`: the exact hex spans of the public
+    names the guards permit, which are skipped and never decoded.
 
     The input's own digest seeds the cycle guard, so a document that embeds
     itself verbatim is followed once and not again.

@@ -3,18 +3,16 @@
 scan in pre-push-identity-scan.py.
 
 WHY THIS FILE EXISTS. This repository is public. What it must never carry is a
-path from it to the website: the website host in any spelling or encoding.
-Other private product names, absolute home paths and private dossier names are
-refused too. What it may carry is its own organisation's name, the verifier's
-name and the bare word both are built on, in any form -- a clone URL, a schema
-string, an environment variable, a sentence. A name by itself connects nothing
-to anything, so a guard that refuses it is refusing the wrong thing, and a guard
-that refuses the wrong thing teaches people to route around it.
+name on the private list, in any spelling or encoding, an absolute home path or a
+private dossier name. What it may carry is its own organisation's name, the
+verifier's name and the bare word both are built on, in any form -- a clone URL,
+a schema string, an environment variable, a sentence. A guard that refuses those
+refuses the wrong thing, and teaches people to route around it.
 
 A loosening that goes unnoticed is indistinguishable from the control working,
 and so is a tightening that refuses legitimate work. So every case below asserts
 a direction: the permitted shapes prove the push is possible at all, and the
-refused ones prove the website still cannot get through, in every carrier.
+refused ones prove a listed name still cannot get through, in every carrier.
 
 THREE guards rule on these strings and every one of them is exercised below,
 against the same two populations: `pre-push-identity-scan.py` on pushed history,
@@ -26,15 +24,19 @@ permitted, and the commit that renamed the module path could not name the path
 it was renaming. A disagreement between guards is invisible from inside any one
 of them, which is what this file is for.
 
-The tokens are built from hex at run time, exactly as the sidecar holds its own,
-so this file can be read by anyone without carrying the strings it is about.
+NO LINE OF THIS FILE HOLDS A NAME ON THE PRIVATE LIST, in any form. The refused
+cases are about STAND-IN words, made up for this file. A word table holding every
+committed entry and the stand-ins is written to a temporary directory when the
+file loads, and each guard is run on that table through an argument of its own
+functions. So every permitted shape is judged by the committed list as well, and
+a refusal is a refusal by the same code over a word that means nothing.
 
 THE SECOND HALF OF THIS FILE IS ABOUT ENCODINGS, and it is a different kind of
 case. The permit cases above ask what a pattern matches. These ask what the
 scanner can SEE AT ALL: a signed statement carries its payload base64-encoded,
 signed statements are the product, and a guard that matches text reads straight
 past a forbidden string inside a payload. That was measured on a real range --
-31 statement files whose signed payloads each held a forbidden host produced 31
+31 statement files whose signed payloads each held a listed word produced 31
 findings, 20 naming plain-text files and none naming a statement -- so each case
 below is run END TO END through the scanner's own command line over a throwaway
 repository's history, not through its matching helpers. A helper can be made to
@@ -45,21 +47,22 @@ text with no forbidden term must still PASS, or the fix is merely a guard that
 refuses everything, and a large base64 blob must not make the scan cost more
 than it is worth.
 
-The tokens are built from hex at run time, exactly as the scanner holds its own,
-so this file can be read by anyone without carrying the strings it is about --
-including the encoded fixtures, which are built by encoding those tokens here
-and never by pasting a payload that would carry one past this repository's own
-content scan.
+The encoded fixtures are built here by encoding the stand-in words, and never by
+pasting a payload.
 
-Usage: python3 scripts/pre-push-identity-scan-test.py
+Usage: python3 scripts/pre-push-identity-scan-test.py [CASE ...]
+Each CASE is the name of one case function below; with none, every case runs.
 Exit 0 when every case holds; 1 on a summary of the failures.
 """
 
 from __future__ import annotations
 
 import base64
+import codecs
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import posixpath
@@ -71,6 +74,7 @@ import tempfile
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 # The scanner only imports `views`, `GUARD_SPANS` and `GUARD_MATERIAL` from
@@ -93,20 +97,33 @@ def _hex(value: str) -> str:
     return bytes.fromhex(value).decode("ascii")
 
 
+# The organisation's public names, which the guards permit.
 OWNER = _hex("70726f626974796169")
-COMPANY = _hex("70726f62697479")
-SITE = _hex("67657470726f62697479") + ".dev"
-OTHER = _hex("6d617463686c6f636b")
-ORG_NAME = COMPANY.title() + " AI"
-VERIFIER_NAME = COMPANY.title() + " Verify"
-VERIFIER_REPO = COMPANY + "-verify"
-VERIFIER_ENV = COMPANY.upper() + "_VERIFY_COMMAND"
-REPORT_NAME = COMPANY + "-source-coverage.json"
-POLICY_SCHEMA = COMPANY + "-policy/v1"
-CASE_SCHEMA = COMPANY + "-case/v1"
+BASE_WORD = _hex("70726f62697479")
+# The stand-ins are made up here and say nothing about the entries of the private
+# list. In some lines below a stand-in partly overlaps a permitted name, on its left
+# or on its right, because a permit drops a hit only when it covers all of it.
+LEAD = "quux"
+TRAIL = ".quux"
+LISTED = LEAD + BASE_WORD[:3] + ".sample"
+OTHER = "frobnicator"
+VARIANT_PARTS = ("zig", "zag", "zug")
+VARIANTS = tuple(f"zig{one}zag{two}zug" for one in "-_ " for two in "-_ ")
+STAND_INS = {
+    word: f"stand-in {number}"
+    for number, word in enumerate(
+        (LISTED.split(".")[0], LISTED[len(LEAD):], OTHER, "json" + TRAIL, *VARIANTS))
+}
+ORG_NAME = BASE_WORD.title() + " AI"
+VERIFIER_NAME = BASE_WORD.title() + " Verify"
+VERIFIER_REPO = BASE_WORD + "-verify"
+VERIFIER_ENV = BASE_WORD.upper() + "_VERIFY_COMMAND"
+REPORT_NAME = BASE_WORD + "-source-coverage.json"
+POLICY_SCHEMA = BASE_WORD + "-policy/v1"
+CASE_SCHEMA = BASE_WORD + "-case/v1"
 PINNED = "0123456789abcdef0123456789abcdef01234567"
-ESCAPED_JSON_HOST = "\\u0067" + SITE[1:]
-ESCAPED_HTML_HOST = "&#103;" + SITE[1:]
+JSON_ESCAPED = f"\\u{ord(LISTED[0]):04x}" + LISTED[1:]
+HTML_ESCAPED = f"&#{ord(LISTED[0])};" + LISTED[1:]
 # Joined from parts so that no line of this file is itself a hit: the history
 # scanner reads every line this file adds, and the tree scan in CI greps for
 # the joined shape.
@@ -115,11 +132,32 @@ CI_HOME_PATHS = tuple(
     "/".join(("", "home", user, "work", "out.json")) for user in ("runner", "gate", "default")
 )
 DOSSIER_PATH = "/".join(("research", "123-private-dossier"))
-# Two hex halves, each of which decodes to harmless text, so neither this
-# file nor any guard that decodes it carries the joined name.
-THIRD_PRODUCT = _hex("6d63702d74657374" + "2d746f6f6c6b6974")
 
-_sidecar = scan.Sidecar()
+
+def _table_with(words: dict[str, str]) -> str:
+    """The committed word table with `words` added as case-insensitive entries under its salt."""
+    salt, nocase, cased, table = scan.load(scan.SIDECAR)
+    nocase = sorted({*nocase, *map(len, words)})
+    return _table_text(salt, nocase, cased, {
+        **table, **{hashlib.sha256((salt + word).encode()).hexdigest(): label
+                    for word, label in words.items()}})
+
+
+def _table_text(salt: str, nocase: list[int], cased: list[int], table: dict[str, str]) -> str:
+    """A word table as the generator writes one, with the pin the scanners require."""
+    head = [f"# salt: {salt}"]
+    head += [f"# lengths-{kind}: {','.join(map(str, widths))}"
+             for kind, widths in (("i", nocase), ("s", cased)) if widths]
+    head.append(f"# pin: {scan.table_pin(salt, nocase, cased, table)}")
+    return "\n".join([*head, *(f"{digest}\t{label}" for digest, label in table.items())]) + "\n"
+
+
+# Removed when the process ends.
+_TABLES = tempfile.TemporaryDirectory(prefix="identity-scan-words-")
+WORDS = Path(_TABLES.name) / "commit-msg.forbidden-words"
+WORDS.write_text(_table_with(STAND_INS), encoding="utf-8")
+
+_sidecar = scan.Sidecar(WORDS)
 
 # `views`, `GUARD_SPANS` and `GUARD_MATERIAL` are reached through the scanner
 # module and not imported again here, so these cases exercise the objects
@@ -149,10 +187,11 @@ PERMITTED = (
     ("the verifier pinned by commit", f"git+https://github.com/{OWNER}/{VERIFIER_REPO}@{PINNED}"),
     ("the verifier report", f"--report .build/{REPORT_NAME}"),
     # Every shape below was refused until the bare word stopped being a rule.
-    # None of them is a path to the website, so none of them is a finding.
-    ("the bare word alone", f"built by {COMPANY} in 2026"),
-    ("the bare word capitalised", f"{COMPANY.title()} evidence tooling"),
-    ("the bare word beside a repository path", f"{OWNER}/agent-evidence-vectors run by {COMPANY}"),
+    # None of them is a name on the list, so none of them is a finding.
+    ("the bare word alone", f"built by {BASE_WORD} in 2026"),
+    ("the bare word capitalised", f"{BASE_WORD.title()} evidence tooling"),
+    ("the bare word beside a repository path",
+     f"{OWNER}/agent-evidence-vectors run by {BASE_WORD}"),
     ("the verifier command variable", f"{VERIFIER_ENV}: uv run {VERIFIER_REPO}"),
     ("a policy schema string", f'"schema": "{POLICY_SCHEMA}"'),
     ("a case schema string", f'"schema": "{CASE_SCHEMA}"'),
@@ -165,38 +204,42 @@ PERMITTED = (
 )
 
 REFUSED = (
-    ("the website in a sentence", f"see {SITE} for more"),
-    ("the website inside a link", f"[docs](https://{SITE}/predicate/v1/)"),
-    ("the website bare", SITE),
-    ("the website in capitals", SITE.upper()),
-    ("the website on a subdomain", f"https://docs.{SITE}/start"),
-    ("the website name without its suffix", f"@{SITE.split('.')[0]} on social media"),
-    ("the website beside a repository path", f"{OWNER}/agent-evidence-vectors, see {SITE}"),
-    ("the website beside the bare word", f"{COMPANY.title()} docs live at {SITE}"),
-    ("the website name glued to the organization name", f"Get{ORG_NAME} maintains this"),
-    # The host with its first letters written as an escape no decoder here
-    # resolves. The bare word used to catch these by accident; the host's own
-    # tail has to catch them now.
-    ("the website with its first letter JSON-escaped", f"https://{ESCAPED_JSON_HOST}/x"),
-    ("the website with its first letter as an HTML entity", f"see {ESCAPED_HTML_HOST}"),
-    ("another first-party product", f"the {OTHER} runtime"),
-    ("another first-party product as an identifier", f"{OTHER.upper()}_EOF"),
+    ("a listed word in a sentence", f"see {LISTED} for more"),
+    ("a listed word inside a link", f"[docs](https://{LISTED}/predicate/v1/)"),
+    ("a listed word bare", LISTED),
+    ("a listed word in capitals", LISTED.upper()),
+    ("a listed word after a dot", f"https://docs.{LISTED}/start"),
+    ("a shorter listed word", f"@{LISTED.split('.')[0]} on social media"),
+    ("a listed word beside a repository path", f"{OWNER}/agent-evidence-vectors, see {LISTED}"),
+    ("a listed word beside the bare word", f"{BASE_WORD.title()} docs live at {LISTED}"),
+    ("a listed word overlapping the organization name", f"{LEAD.title()}{ORG_NAME} maintains this"),
+    # One letter written as an escape no decoder here resolves.
+    ("a listed word beside a JSON escape", f"https://{JSON_ESCAPED}/x"),
+    ("a listed word beside an HTML entity", f"see {HTML_ESCAPED}"),
+    ("a single listed word", f"the {OTHER} runtime"),
+    ("a single listed word as an identifier", f"{OTHER.upper()}_EOF"),
     # A permit names a span of text that is not a finding. It never makes the text
-    # BESIDE it a finding or not: each name below is the website's name with a
-    # permitted name glued to its right, and a reader that blanked the permitted
-    # span first read only the three letters left over. Appended, never inserted:
-    # the census names each row by its place in this table.
-    *(("the website name glued to " + what, line) for what, line in (
-        ("the verifier report", f"see get{REPORT_NAME} for the run"),
-        ("an owner-qualified verifier path", f"get{OWNER}/{VERIFIER_REPO}"),
-        ("an owner-qualified crate path", f"get{OWNER}/jcs-admit"),
-        ("the other crate path", f"get{OWNER}/dsse"),
-        ("an owner-qualified vectors path", f"get{OWNER}/agent-evidence-vectors"),
-        ("the pages host", f"https://get{OWNER}.github.io/agent-evidence-vectors/x"),
-        ("the verifier CLI", f"uv run get{VERIFIER_REPO}"),
+    # BESIDE it a finding or not, so a hit that a permitted span covers only in part
+    # is still a hit. Appended, never inserted: the census names each row by its place
+    # in this table.
+    *(("a listed word overlapping " + what, line) for what, line in (
+        ("the verifier report", f"see {LEAD}{REPORT_NAME} for the run"),
+        ("an owner-qualified verifier path", f"{LEAD}{OWNER}/{VERIFIER_REPO}"),
+        ("an owner-qualified crate path", f"{LEAD}{OWNER}/jcs-admit"),
+        ("the other crate path", f"{LEAD}{OWNER}/dsse"),
+        ("an owner-qualified vectors path", f"{LEAD}{OWNER}/agent-evidence-vectors"),
+        ("the pages host", f"https://{LEAD}{OWNER}.github.io/agent-evidence-vectors/x"),
+        ("the verifier CLI", f"uv run {LEAD}{VERIFIER_REPO}"),
     )),
 )
-GLUED = REFUSED[-7:]
+OVERLAPPING = REFUSED[-7:]
+
+# Lines the census does not number.
+VARIANTS_REFUSED = (
+    *((f"stand-in variant {number}", f"the {word} runner")
+      for number, word in enumerate(VARIANTS)),
+    ("a listed word overlapping the end of the verifier report", f"see {REPORT_NAME}{TRAIL}"),
+)
 
 # The private-path rules live in the history scanner alone. The content scanner
 # and the commit-message gate rule on the salted words, and the tree scan in CI
@@ -204,7 +247,7 @@ GLUED = REFUSED[-7:]
 HISTORY_REFUSED = (
     ("an absolute home path", f"see {HOME_PATH}"),
     ("a private dossier name", f"see {DOSSIER_PATH}/notes.md"),
-    ("a private product name only the history scanner lists", f"the {THIRD_PRODUCT} runner"),
+    ("a stand-in variant", f"the {VARIANTS[0]} runner"),
     # A home directory whose user is the organisation's account, followed by a
     # permitted repository name: the permit covers the tail, never the home part.
     *(("a home path under the organisation's account" + what, line) for what, line in (
@@ -216,33 +259,108 @@ ORG_HOMES = HISTORY_REFUSED[-2:]
 
 
 def _pattern_cases() -> tuple[int, list[str]]:
-    """Pin the history scanner's own word list, apart from the salted sidecar.
+    """Every entry of the word table decides at least one case on its own.
 
-    The history scanner refuses a line when either its own pattern list or the
-    salted sidecar fires, so a case run through the whole scanner cannot tell
-    whether the list still holds a word the sidecar also holds. Measured: with
-    the website name, the host's tail or the other product deleted from the
-    list, every case above still held. These cases read the list alone.
+    A line is refused when any rule fires, so a case run through the whole scanner
+    cannot tell which entry caught it. These cases read the word table alone, and
+    then drop each stand-in entry in turn: some case must pass without it, or the
+    cases above would not notice that entry being lost.
     """
     bad: list[str] = []
     ran = 0
-    names = [*REFUSED, *(row for row in HISTORY_REFUSED if THIRD_PRODUCT in row[1])]
-    identity = (("first-party product name", scan.IDENTITY),)
+    names = [
+        *REFUSED,
+        *(row for row in HISTORY_REFUSED if VARIANTS[0] in row[1]),
+        *VARIANTS_REFUSED,
+    ]
+    committed = scan.Sidecar()
     for what, line in names:
         ran += 1
-        if scan.rule_labels(line, identity):
-            print(f"ok   refused    {what} (history scanner's own list)")
+        fired = _sidecar.labels(line)
+        if not set(fired) & set(STAND_INS.values()):
+            bad.append(f"{what} (the word table alone): PASSED, the table lost a word")
+        elif committed.labels(line):
+            bad.append(f"{what}: the committed table refuses it, so the stand-in proves nothing")
         else:
-            bad.append(f"{what} (history scanner's own list): PASSED, the list lost a word")
+            print(f"ok   refused    {what} (the word table alone)")
     for what, line in PERMITTED:
         ran += 1
-        if scan.rule_labels(line, identity):
-            bad.append(
-                f"{what} (history scanner's own list): refused, but this shape is not a finding"
-            )
+        if _sidecar.labels(line):
+            bad.append(f"{what} (the word table alone): refused, but this shape is not a finding")
         else:
-            print(f"ok   permitted  {what} (history scanner's own list)")
+            print(f"ok   permitted  {what} (the word table alone)")
+    for dropped, label in STAND_INS.items():
+        ran += 1
+        kept = {word: text for word, text in STAND_INS.items() if word != dropped}
+        table = Path(_TABLES.name) / "one-dropped"
+        table.write_text(_table_with(kept), encoding="utf-8")
+        without = scan.Sidecar(table)
+        if all(without.labels(line) for _what, line in names):
+            bad.append(f"{label}: every case is still refused without it")
+        else:
+            print(f"ok   needed     {label}")
     return ran, bad
+
+
+# A stand-in for a marker: an entry matched as written, in a length of its own, so that
+# no case-insensitive window of that length exists to catch another spelling.
+MARKER = "Zigzag handover plan:"
+
+
+def a_marker_entry_is_matched_as_written_by_all_three_guards() -> tuple[int, list[str]]:
+    """A case-sensitive entry fires on its exact text, encoded or not, and on no other case."""
+    bad: list[str] = []
+    salt, nocase, cased, entries = scan.load(scan.SIDECAR)
+    text = _table_text(salt, nocase, sorted({*cased, len(MARKER)}), {
+        **entries, hashlib.sha256((salt + MARKER).encode()).hexdigest(): "stand-in marker"})
+    with tempfile.TemporaryDirectory() as raw:
+        table = Path(raw) / "commit-msg.forbidden-words"
+        table.write_text(text, encoding="utf-8")
+        shutil.copy(HOOK, raw)
+        probe, said = Path(raw) / "probe.txt", io.StringIO()
+        words, content = scan.Sidecar(table), _content_scanner()
+        encoded = json.dumps({"payload": base64.b64encode(f"{MARKER} x".encode()).decode()})
+        cases = (("as written", f"- {MARKER} x", 1), ("in lower case", f"- {MARKER.lower()} x", 0),
+                 ("in upper case", f"- {MARKER.upper()} x", 0), ("in base64", encoded, 1))
+        for what, line, wanted in cases:
+            probe.write_text(f"{HOOK_SUBJECT}\n\n{line}\n", encoding="utf-8")
+            with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
+                in_content = content.main([CONTENT_SCANNER.name, str(probe)], table)
+            in_history = bool(
+                scan._bare_hits("x", line, words) + scan._decoded_hits("x", line, words))
+            verdicts = {"history scanner": int(in_history), "content scanner": in_content}
+            if what != "in base64":  # the hook reads a message as text and decodes nothing
+                verdicts["commit-message gate"] = subprocess.run(
+                    [sys.executable, str(Path(raw) / HOOK.name), str(probe)], capture_output=True,
+                    check=False, timeout=180).returncode
+            for guard, got in verdicts.items():
+                if got == wanted:
+                    print(f"ok   marker     {what} ({guard})")
+                else:
+                    bad.append(f"a marker {what} ({guard}): answered {got}, expected {wanted}")
+    return 11, bad
+
+
+def every_character_folds_the_way_a_case_insensitive_pattern_reads_it() -> tuple[int, list[str]]:
+    """A letter's twins, as `re.IGNORECASE` pairs them, are that letter to the word table."""
+    bad: list[str] = []
+    every = "".join(chr(code) for code in range(sys.maxunicode + 1) if not 0xD800 <= code < 0xE000)
+    folded = scan._fold(every)
+    if len(folded) != len(every):
+        return 1, [f"folding changed the length from {len(every)} to {len(folded)}"]
+    letters = "abcdefghijklmnopqrstuvwxyz0123456789-_. "
+    for letter in letters:
+        pattern = {m.start() for m in re.finditer(re.escape(letter), every, re.IGNORECASE)}
+        fold = {m.start() for m in re.finditer(re.escape(letter), folded)}
+        if pattern != fold:
+            bad.append(f"{letter!r}: the pattern and the folding differ on "
+                       f"{[hex(ord(every[n])) for n in sorted(pattern ^ fold)]}")
+    line = f"the {OTHER.replace('i', chr(0x131))} runtime"
+    if not _sidecar.labels(line):
+        bad.append("a listed word spelled with a dotless i passed")
+    if not bad:
+        print(f"ok   folding    {len(letters)} characters read as a pattern reads them")
+    return len(letters) + 1, bad
 
 
 # The sibling scanner. `forbidden-word-scan.py` reads tracked CONTENT where the
@@ -253,19 +371,25 @@ def _pattern_cases() -> tuple[int, list[str]]:
 CONTENT_SCANNER = HERE / "forbidden-word-scan.py"
 
 
+def _content_scanner():
+    spec = importlib.util.spec_from_file_location("content_scan", CONTENT_SCANNER)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def content_refuses(line: str) -> bool:
     """Whether the content scanner refuses a file containing `line`."""
     with tempfile.TemporaryDirectory() as raw:
         probe = Path(raw) / "probe.txt"
         probe.write_text(line + "\n", encoding="utf-8")
-        done = subprocess.run(
-            [sys.executable, str(CONTENT_SCANNER), str(probe)],
-            capture_output=True,
-            text=True,
-            timeout=180,
-            check=False,
-        )
-    return done.returncode != 0
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
+            status = _content_scanner().main([CONTENT_SCANNER.name, str(probe)], WORDS)
+    if status not in (0, 1):
+        raise AssertionError(f"the content scanner did not scan: {said.getvalue()[-300:]}")
+    return status == 1
 
 
 # The commit-message gate, the third reader of the same permit. It is exercised
@@ -273,10 +397,21 @@ def content_refuses(line: str) -> bool:
 # rides in the BODY under a fixed clean subject: the subject-length rule would
 # otherwise refuse the longer URLs for a reason that has nothing to do with the
 # permit, and a refusal counted for the wrong reason is a case that proves
-# nothing. `_hook_control` asserts that fixed message passes on its own, so any
-# refusal below is attributable to the line under test and not to the harness.
+# nothing. The hook reads its rules from the directory it sits in, so it is copied
+# beside the temporary table and run there. `_hook_control` asserts that fixed
+# message passes on its own, so any refusal below is attributable to the line
+# under test and not to the harness.
 HOOK = HERE.parent / ".githooks" / "commit-msg"
 HOOK_SUBJECT = "chore: probe the identity permit"
+
+
+def _hook_beside_the_table() -> Path:
+    """A copy of the hook whose word table is the temporary one and whose permits are real."""
+    copy = WORDS.parent / HOOK.name
+    if not copy.exists():
+        shutil.copy(HOOK.parent / "commit-msg.permitted-paths", copy.parent)
+        shutil.copy(HOOK, copy)
+    return copy
 
 
 def _hook(body: str) -> int:
@@ -284,7 +419,7 @@ def _hook(body: str) -> int:
         message = Path(raw) / "COMMIT_EDITMSG"
         message.write_text(f"{HOOK_SUBJECT}\n\n{body}\n", encoding="utf-8")
         done = subprocess.run(
-            [sys.executable, str(HOOK), str(message)],
+            [sys.executable, str(_hook_beside_the_table()), str(message)],
             capture_output=True,
             text=True,
             timeout=180,
@@ -346,7 +481,23 @@ def _run_cases(
 # throwaway repository, because the question is whether a PUSH would be refused.
 # ---------------------------------------------------------------------------
 SCANNER = HERE / "pre-push-identity-scan.py"
-FORBIDDEN_URI = f"https://{SITE}/predicate/v1/observed-effect"
+# The scanner's own entry point, in a process of its own, over the temporary table. The
+# table is an argument of the Python function; the command line has no way to name one.
+DRIVER = (
+    "import importlib.util, sys\n"
+    "from pathlib import Path\n"
+    "spec = importlib.util.spec_from_file_location('scan', sys.argv[1])\n"
+    "module = importlib.util.module_from_spec(spec)\n"
+    "spec.loader.exec_module(module)\n"
+    "raise SystemExit(module.entry(['scan', *sys.argv[3:]], Path(sys.argv[2])))\n"
+)
+
+
+def _command(scanner: Path, *args: str) -> list[str]:
+    return [sys.executable, "-P", "-c", DRIVER, str(scanner), str(WORDS), *args]
+
+
+FORBIDDEN_URI = f"https://{LISTED}/predicate/v1/observed-effect"
 HARMLESS_URI = "https://in-toto.io/attestation/link/v0.3"
 
 
@@ -423,7 +574,7 @@ def history_status(contents: str) -> int:
         git("add", "-A", cwd=repo)
         git("commit", "-q", "-m", "add a fixture", cwd=repo)
         done = subprocess.run(
-            [sys.executable, str(SCANNER), "--range", "HEAD~1..HEAD"],
+            _command(SCANNER, "--range", "HEAD~1..HEAD"),
             cwd=repo,
             env=env,
             capture_output=True,
@@ -448,7 +599,7 @@ ENCODED_REFUSED = (
     ("base64 nested two layers deep", _bundle(_envelope(_statement(FORBIDDEN_URI)))),
     ("hex, the encoding this repository's own guards use", json.dumps(
         {"note": FORBIDDEN_URI.encode("utf-8").hex()}, indent=2)),
-    ("percent-encoding", json.dumps({"href": f"https%3A%2F%2F{SITE}%2Fdocs"}, indent=2)),
+    ("percent-encoding", json.dumps({"href": f"https%3A%2F%2F{LISTED}%2Fdocs"}, indent=2)),
     ("an envelope embedded as a JSON string in a corpus", _corpus(
         _envelope(_statement(FORBIDDEN_URI)))),
     ("one envelope among several corpus members", _corpus(
@@ -459,9 +610,9 @@ ENCODED_REFUSED = (
         _bundle(_envelope(_statement(FORBIDDEN_URI))))),
     ("a corpus nested inside another corpus", json.dumps(
         {"sets": _corpus(_envelope(_statement(FORBIDDEN_URI)))}, indent=2)),
-    ("the JSON-escaped website inside a payload", _envelope(_statement(
-        f"https://{ESCAPED_JSON_HOST}/predicate/v1/observed-effect"))),
-    ("another first-party product inside a payload", _envelope(_statement(
+    ("a listed word beside a JSON escape, inside a payload", _envelope(_statement(
+        f"https://{JSON_ESCAPED}/predicate/v1/observed-effect"))),
+    ("a single listed word inside a payload", _envelope(_statement(
         f"https://example.invalid/{OTHER}/v1"))),
     ("an absolute home path inside a payload", _envelope(_statement(f"file://{HOME_PATH}"))),
 )
@@ -587,7 +738,8 @@ def _material_cases() -> tuple[int, list[str]]:
     directions are asserted: every declared span is skipped, and a span that
     decodes to the SAME forbidden term while differing by case is still
     reported. The second case is the one that matters -- it is the difference
-    between exempting a literal and exempting a word.
+    between exempting a literal and exempting a word. That no declared span is a
+    private name is the last case of this file.
     """
     bad: list[str] = []
     ran = 0
@@ -604,9 +756,9 @@ def _material_cases() -> tuple[int, list[str]]:
     else:
         bad.append("an upper-case spelling of a declared span was exempt; that is a word permit")
     ran += 1
-    declared = set(scan.IDENTITY_SPANS) | {scan.OWNER_SPAN}
+    declared = {scan.OWNER_SPAN}
     if declared <= set(scan.GUARD_SPANS):
-        print("ok   declared   every rule span this scanner holds is in the shared list")
+        print("ok   declared   the span this scanner holds is in the shared list")
     else:
         bad.append("a rule span is undeclared; the sibling scan would refuse this file")
     ran += 1
@@ -626,7 +778,7 @@ def _material_cases() -> tuple[int, list[str]]:
 #
 # WHY THESE ARE SEPARATE FROM THE GATE CASES ABOVE. A gate case in
 # ENCODED_REFUSED proves the whole chain refuses; it cannot say WHY, so it
-# passes equally well if the host is found by the plain-text matcher for an
+# passes equally well if the word is found by the plain-text matcher for an
 # unrelated reason. These call `scan.views` directly, so each one names the
 # layer it needs and would fail if the nested document stopped being followed
 # even while a gate case stayed green for some other cause.
@@ -635,20 +787,20 @@ def _material_cases() -> tuple[int, list[str]]:
 def _nested_document_control() -> str | None:
     """The control that makes the repro mean something.
 
-    Without this, a corpus case failing to find the host is indistinguishable
+    Without this, a corpus case failing to find the word is indistinguishable
     from a decoder that never worked on an envelope at all.
     """
     alone = scan.views(_envelope(_statement(FORBIDDEN_URI)))
-    if any(SITE in dec for _, dec in alone):
+    if any(LISTED in dec for _, dec in alone):
         return None
     return "an envelope alone found nothing; the control itself is broken"
 
 
 def _nested_document_repro() -> tuple[str | None, str]:
-    """THE REPRO. Same envelope, one JSON string layer added, host still found.
+    """THE REPRO. Same envelope, one JSON string layer added, word still found.
 
     Measured before the fix: the envelope alone yielded one view and found the
-    host; embedded as `$[0].bundle` in a corpus array it yielded ZERO views,
+    word; embedded as `$[0].bundle` in a corpus array it yielded ZERO views,
     with that exact candidate offered to the decoder and discarded because it
     is not base64, not hex and not percent-encoded. Returns the failure (or
     None) and the corpus text, which the caller reuses for the double-nesting
@@ -656,15 +808,15 @@ def _nested_document_repro() -> tuple[str | None, str]:
     """
     corpus = _corpus(_envelope(_statement(FORBIDDEN_URI)))
     layers = scan.views(corpus)
-    hits = [lay for lay, dec in layers if SITE in dec]
+    hits = [lay for lay, dec in layers if LISTED in dec]
     if not layers:
         return "a corpus carrying an envelope yielded no views at all", corpus
     if not hits:
-        return f"the host was missed in {len(layers)} views: {[lay for lay, _ in layers]}", corpus
+        return f"the word was missed in {len(layers)} views: {[lay for lay, _ in layers]}", corpus
     if not any("json" in lay and "base64" in lay for lay in hits):
-        return f"the host was found but not through the nested document: {hits}", corpus
-    if SITE in corpus:
-        return "the fixture leaks the host in plain text; this would pass unconditionally", corpus
+        return f"the word was found but not through the nested document: {hits}", corpus
+    if LISTED in corpus:
+        return "the fixture leaks the word in plain text; this would pass unconditionally", corpus
     return None, corpus
 
 
@@ -675,14 +827,14 @@ def _nested_document_double(corpus: str) -> str | None:
     cap must allow three.
     """
     outer = json.dumps({"sets": corpus}, indent=2)
-    hits = [lay for lay, dec in scan.views(outer) if SITE in dec]
+    hits = [lay for lay, dec in scan.views(outer) if LISTED in dec]
     if hits and any(lay.count("json") >= 2 for lay in hits):
         return None
-    return f"the host was missed two documents deep: {hits}"
+    return f"the word was missed two documents deep: {hits}"
 
 
 def _nested_document_every_member() -> str | None:
-    """A walk that stops after the first member reports one host and looks fine.
+    """A walk that stops after the first member reports one word and looks fine.
 
     70 is not arbitrary: it caps decodes per input, a nested member costs TWO
     of them, so 70 members need 140 and the cap this module shipped with was
@@ -692,7 +844,7 @@ def _nested_document_every_member() -> str | None:
     """
     n = 70
     many = _corpus(*(_envelope(_statement(FORBIDDEN_URI)) for _ in range(n)))
-    found = sum(1 for _, dec in scan.views(many) if SITE in dec)
+    found = sum(1 for _, dec in scan.views(many) if LISTED in dec)
     if found == n:
         return None
     return f"reached {found} of {n} corpus members"
@@ -720,7 +872,7 @@ def _nested_document_cases() -> tuple[int, list[str]]:
 
     WHY THESE ARE SEPARATE FROM THE GATE CASES ABOVE. A gate case in
     ENCODED_REFUSED proves the whole chain refuses; it cannot say WHY, so it
-    passes equally well if the host is found by the plain-text matcher for an
+    passes equally well if the word is found by the plain-text matcher for an
     unrelated reason. These call `scan.views` directly, so each one names the
     layer it needs and would fail if the nested document stopped being
     followed even while a gate case stayed green for some other cause.
@@ -768,7 +920,7 @@ def _cycle_guard_cases() -> tuple[int, list[str]]:
     elapsed = time.monotonic() - started
     if elapsed >= 5:
         bad.append("a self-referring document did not settle within 5s")
-    elif not any(SITE in dec for _, dec in layers):
+    elif not any(LISTED in dec for _, dec in layers):
         bad.append("a self-referring document settled but found nothing")
     else:
         print(f"ok   nested     a self-embedding document terminates ({elapsed:.2f}s)")
@@ -794,7 +946,7 @@ def _cycle_guard_cases() -> tuple[int, list[str]]:
 
     # A document nested hundreds of levels deep parses, and walking it used to
     # run out of Python frames, which crashed the scan of the whole push range
-    # (a corpus vector of that depth did exactly this in CI). The host sits at
+    # (a corpus vector of that depth did exactly this in CI). The word sits at
     # the bottom, so a walk that gave up early would miss it.
     ran += 1
     depth = 700
@@ -804,10 +956,10 @@ def _cycle_guard_cases() -> tuple[int, list[str]]:
     except RecursionError:
         bad.append(f"a document nested {depth} levels deep crashed the scan")
     else:
-        if any(SITE in dec for _, dec in layers):
+        if any(LISTED in dec for _, dec in layers):
             print(f"ok   nested     a document nested {depth} levels deep is walked to its bottom")
         else:
-            bad.append(f"a document nested {depth} levels deep was walked but the host was missed")
+            bad.append(f"a document nested {depth} levels deep was walked but the word was missed")
 
     # The corpus vector that stopped the queue: a keyid of 100000 nested arrays
     # inside a base64 envelope. Too deep for the JSON parser itself, so the
@@ -1002,23 +1154,23 @@ LINE_BREAKS = ("\x0b", "\x0c", "\r", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "
 
 
 def _line_break_cases() -> tuple[int, list[str]]:
-    """A forbidden host after a line-breaking character in an added line is still read.
+    """A listed word after a line-breaking character in an added line is still read.
 
-    The scan cut `git log -p` with `str.splitlines`, so `+ok<FF><host>` came out as
+    The scan cut `git log -p` with `str.splitlines`, so `+ok<FF><word>` came out as
     two lines, and the second, which does not begin with "+", was skipped unscanned.
     Each case commits one such line to a throwaway repository and runs the real
-    scanner over it. The control commits the same line with a harmless host, which
+    scanner over it. The control commits the same line with a harmless one, which
     must stay clean, or the fix is only a scan that refuses every such character.
     """
     bad: list[str] = []
     ran = 0
     for char in LINE_BREAKS:
         shown = f"U+{ord(char):04X}"
-        for host, expected in ((SITE, 1), ("example.invalid", 0)):
+        for word, expected in ((LISTED, 1), ("example.invalid", 0)):
             ran += 1
-            status = history_status(f"ok{char}https://{host}/docs")
+            status = history_status(f"ok{char}https://{word}/docs")
             if status != expected:
-                bad.append(f"a host after {shown} in an added line: exit {status}, "
+                bad.append(f"a word after {shown} in an added line: exit {status}, "
                            f"expected {expected}")
             else:
                 print(f"ok   line-break {shown} {'refused' if expected else 'clean control'}")
@@ -1091,8 +1243,16 @@ def _commit(repo: Path, files: dict[str, str | bytes], message: str) -> str:
 
 def _run(scanner: Path, repo: Path, *args: str, env: dict[str, str] | None = None,
          timeout: int = 600) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, str(scanner), *args], cwd=repo, env=env or GIT_ENV,
+    """The scanner over the temporary table that also holds the stand-ins."""
+    return subprocess.run(_command(scanner, *args), cwd=repo, env=env or GIT_ENV,
                           capture_output=True, text=True, timeout=timeout, check=False)
+
+
+def _run_as_the_hook_does(scanner: Path, repo: Path, *args: str,
+                          env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    """The scanner's command line, which reads the committed table beside it."""
+    return subprocess.run([sys.executable, str(scanner), *args], cwd=repo, env=env or GIT_ENV,
+                          capture_output=True, text=True, timeout=600, check=False)
 
 
 def _one_commit(scanner: Path, files: dict[str, str | bytes], message: str = "add a fixture",
@@ -1135,11 +1295,11 @@ def _forms(text: str) -> list[tuple[str, str]]:
 
 
 def encoded_identity_forms_are_each_refused_by_the_one_scanner() -> tuple[int, list[str]]:
-    """Every encoding of the website host is refused, in a line, a message and a payload."""
+    """Every encoding of the word is refused, in a line, a message and a payload."""
     bad: list[str] = []
     ran = 0
     for scanner in _scanners():
-        for name, form in _forms(f"see {SITE} for more"):
+        for name, form in _forms(f"see {LISTED} for more"):
             cases: tuple[tuple[str, dict[str, str | bytes], str], ...] = (
                 ("an added line", {"fixture.json": json.dumps({"note": form}) + "\n"},
                  "add a fixture"),
@@ -1171,10 +1331,10 @@ def permit_shapes_with_whitespace_and_separator_variants_stay_refused() -> tuple
         for sep in SEPARATORS:
             shown = f"U+{ord(sep):04X}"
             for what, line, wanted in (
-                (f"the host after a permitted path, {shown} between", f"{path}{sep}{SITE}", 1),
-                (f"the host before a permitted path, {shown} between", f"{SITE}{sep}{path}", 1),
-                (f"the host inside the permitted path, {shown} after the owner",
-                 f"{OWNER}{sep}/agent-evidence-vectors {SITE}", 1),
+                (f"the word after a permitted path, {shown} between", f"{path}{sep}{LISTED}", 1),
+                (f"the word before a permitted path, {shown} between", f"{LISTED}{sep}{path}", 1),
+                (f"the word inside the permitted path, {shown} after the owner",
+                 f"{OWNER}{sep}/agent-evidence-vectors {LISTED}", 1),
                 (f"a permitted path with a trailing {shown}", f"{path}{sep}", 0),
             ):
                 ran += 1
@@ -1192,15 +1352,15 @@ def duplicate_json_keys_are_each_read_in_either_order() -> tuple[int, list[str]]
     """A repeated JSON key hides nothing: the parser keeps only one of the two values."""
     bad: list[str] = []
     ran = 0
-    host = base64.b64encode(SITE.encode("utf-8")).decode("ascii")
+    word = base64.b64encode(LISTED.encode("utf-8")).decode("ascii")
     clean = base64.b64encode(b"a harmless sentence of text").decode("ascii")
     payloads = {
-        "host first": _json_pair(host, clean),
-        "host second": _json_pair(clean, host),
-        "host in the first of two nested objects":
-            "{" + f'"a": {_json_pair(host, clean)}, "a": {_json_pair(clean, clean)}' + "}",
-        "host in the last of two nested objects":
-            "{" + f'"a": {_json_pair(clean, clean)}, "a": {_json_pair(clean, host)}' + "}",
+        "word first": _json_pair(word, clean),
+        "word second": _json_pair(clean, word),
+        "word in the first of two nested objects":
+            "{" + f'"a": {_json_pair(word, clean)}, "a": {_json_pair(clean, clean)}' + "}",
+        "word in the last of two nested objects":
+            "{" + f'"a": {_json_pair(clean, clean)}, "a": {_json_pair(clean, word)}' + "}",
     }
     for scanner in _scanners():
         for what, document in payloads.items():
@@ -1254,18 +1414,18 @@ def _straddle_cases() -> tuple[int, list[str]]:
     return len(cases), bad
 
 
-def a_permitted_name_never_blanks_a_name_glued_to_its_left() -> tuple[int, list[str]]:
-    """The website's name glued to a permitted name refuses in every carrier and every reader."""
+def a_permitted_name_never_blanks_a_listed_word_it_overlaps() -> tuple[int, list[str]]:
+    """A hit a permit covers only in part refuses in every carrier and every reader."""
     ran, bad = _straddle_cases()
     for scanner in _scanners():
-        for what, line in GLUED:
+        for what, line in OVERLAPPING:
             for where, files, message in _carriers(line):
                 ran += 1
                 _expect(
                     bad, scanner, f"{what}, in {where}", _one_commit(scanner, files, message), 1
                 )
     if CONTENT_SCANNER.exists():
-        for what, line in GLUED:
+        for what, line in OVERLAPPING:
             encoded = json.dumps({"payload": base64.b64encode(line.encode()).decode()})
             ran += 1
             if content_refuses(encoded):
@@ -1302,6 +1462,50 @@ def a_home_path_under_the_org_account_refuses_though_its_tail_is_permitted(
     return ran, bad
 
 
+# Joined from parts for the reason HOME_PATH is: no line of this file is itself a hit.
+TILDE_PATHS = tuple("/".join(("~", folder, "notes.txt"))
+                    for folder in ("Documents", ".claude"))
+TILDE_HARMLESS = (
+    "/".join(("~", ".cache", "notes.txt")),
+    "/".join(("~", ".config", "tool", "config.toml")),
+    "/".join(("~", "DocumentsArchive", "notes.txt")),
+    "/".join(("$HOME", "notes.txt")),
+    "about ~40 documents/day",
+)
+
+
+def a_tilde_home_path_is_refused_in_a_push_and_in_the_tracked_tree() -> tuple[int, list[str]]:
+    """The history scanner refuses a tilde path in every carrier; the CI step finds the same."""
+    bad: list[str] = []
+    ran = 0
+    for wanted, paths in ((1, TILDE_PATHS), (0, TILDE_HARMLESS)):
+        for path in paths:
+            for where, files, message in _carriers(f"see {path} for more"):
+                ran += 1
+                what = "a tilde path" if wanted else "a harmless path"
+                _expect(bad, SCANNER, f"{what} in {where}",
+                        _one_commit(SCANNER, files, message), wanted)
+    workflow = (TOP / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    found = re.findall(r"git grep -nIE '(\[~\]/[^']+)' -- \.", workflow)
+    if len(found) != 1:
+        return ran + 1, [*bad, f"ci.yml holds {len(found)} tilde-path scans, expected 1"]
+    with tempfile.TemporaryDirectory() as raw:
+        repo = _new_repo(raw)
+        names = [f"hit-{n}.yml" for n in range(len(TILDE_PATHS))]
+        _commit(repo, {**{name: path + "\n" for name, path in zip(names, TILDE_PATHS, strict=True)},
+                       "harmless.txt": "\n".join(TILDE_HARMLESS) + "\n"}, "add paths")
+        for what, where, status, held in (("a tree of two paths", repo, 0, names),
+                                          ("this tree", TOP, 1, [])):
+            ran += 1
+            done = subprocess.run(["git", "grep", "-lIE", found[0], "--", "."], cwd=where,
+                                  capture_output=True, text=True, check=False)
+            if done.returncode == status and done.stdout.split() == held:
+                print(f"ok   tilde      the CI step over {what}")
+            else:
+                bad.append(f"the CI step over {what}: exit {done.returncode}, {done.stdout}")
+    return ran, bad
+
+
 def _commit_verbatim(repo: Path, message: bytes) -> None:
     """Commit with `message` stored byte for byte, as `commit --cleanup=verbatim -F` keeps it."""
     (repo / "fixture.txt").write_text("harmless\n", encoding="utf-8")
@@ -1323,9 +1527,9 @@ def a_message_holding_a_record_separator_hides_nothing_from_the_scanner() -> tup
         for sep in SEPARATOR_BYTES:
             shown = f"U+{ord(sep):04X}"
             for what, body in (
-                (f"{shown} before the host", f"subject\n\nx{sep}see {SITE}\n"),
-                (f"{shown} and a forged commit id before the host",
-                 f"subject\n\n{sep}{forged}{sep}see {SITE}\n"),
+                (f"{shown} before the word", f"subject\n\nx{sep}see {LISTED}\n"),
+                (f"{shown} and a forged commit id before the word",
+                 f"subject\n\n{sep}{forged}{sep}see {LISTED}\n"),
             ):
                 ran += 1
                 with tempfile.TemporaryDirectory() as raw:
@@ -1341,13 +1545,13 @@ def deep_nesting_and_a_million_character_line_finish_within_the_bound() -> tuple
     """Hostile sizes finish inside a stated time and never raise."""
     bad: list[str] = []
     ran = 0
-    host = base64.b64encode(SITE.encode("utf-8")).decode("ascii")
+    word = base64.b64encode(LISTED.encode("utf-8")).decode("ascii")
     cases = (
-        ("a document nested 100000 levels deep holding the host",
-         "[" * 100_000 + json.dumps(host) + "]" * 100_000, 1, 120),
+        ("a document nested 100000 levels deep holding the word",
+         "[" * 100_000 + json.dumps(word) + "]" * 100_000, 1, 120),
         ("a line of one million characters", "x" * (1 << 20), 0, 120),
         ("a million equal windows", "ab" * 500_000, 0, 120),
-        ("a million-character line ending in the host", "x" * (1 << 20) + SITE, 1, 120),
+        ("a million-character line ending in the word", "x" * (1 << 20) + LISTED, 1, 120),
     )
     for scanner in _scanners():
         for what, line, wanted, bound in cases:
@@ -1359,7 +1563,7 @@ def deep_nesting_and_a_million_character_line_finish_within_the_bound() -> tuple
                 bad.append(f"{what} ({_label(scanner)}): {elapsed:.0f}s, over the {bound}s bound")
             else:
                 _expect(bad, scanner, f"{what}, {elapsed:.0f}s", done, wanted)
-        # A push of many commits: each adds one line, and the last adds the host.
+        # A push of many commits: each adds one line, and the last adds the word.
         ran += 1
         started = time.monotonic()
         with tempfile.TemporaryDirectory() as raw:
@@ -1367,7 +1571,7 @@ def deep_nesting_and_a_million_character_line_finish_within_the_bound() -> tuple
             _commit(repo, {"log.txt": "base\n"}, "add a base commit")
             for number in range(200):
                 _commit(repo, {"log.txt": f"base\nline {number}\n"}, f"add line {number}")
-            _commit(repo, {"log.txt": f"base\nsee {SITE}\n"}, "add the last line")
+            _commit(repo, {"log.txt": f"base\nsee {LISTED}\n"}, "add the last line")
             done = _run(scanner, repo, "--range", "HEAD~201..HEAD")
         elapsed = time.monotonic() - started
         if elapsed > 300:
@@ -1464,8 +1668,168 @@ def a_missing_or_malformed_sidecar_exits_two() -> tuple[int, list[str]]:
             _commit(repo, {"fixture.json": json.dumps({"note": "a" * 40}) + "\n"}, "add a fixture")
             ran += 1
             _expect(bad, SCANNER, what,
-                    _run(tree / "scripts" / SCANNER.name, repo, "--range", "HEAD~1..HEAD"), 2)
+                    _run_as_the_hook_does(tree / "scripts" / SCANNER.name, repo,
+                                          "--range", "HEAD~1..HEAD"), 2)
     return ran, bad
+
+
+def _edit(pattern: str, replacement: str | Callable[[re.Match[str]], str]):
+    def change(table: Path) -> None:
+        before = table.read_text(encoding="utf-8")
+        after = re.sub(pattern, replacement, before, flags=re.MULTILINE)
+        if after == before:
+            raise AssertionError(f"{pattern} changed nothing, so this state was not tested")
+        table.write_text(after, encoding="utf-8")
+    return change
+
+
+def _keep_digests(wanted: Callable[[int], bool]) -> Callable[[Path], object]:
+    def change(table: Path) -> None:
+        lines, seen = [], 0
+        for line in table.read_text(encoding="utf-8").splitlines():
+            if re.match(r"[0-9a-f]{64}\t", line):
+                seen += 1
+                if not wanted(seen):
+                    continue
+            lines.append(line)
+        table.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return change
+
+
+def _flip(match: re.Match[str]) -> str:
+    return match.group(1) + ("1" if match.group(2) == "0" else "0")
+
+
+def _plain_salt(table: Path) -> None:
+    _salt, nocase, cased, entries = scan.load(table)
+    table.write_text(_table_text("zzzz", nocase, cased, entries), encoding="utf-8")
+
+
+def _table_damage() -> dict[str, Callable[[Path], object]]:
+    """Ways a word table can be damaged and still look like a word table."""
+    return {
+        "a salt that is not hex, under a pin made for it": _plain_salt,
+        "one salt digit changed": _edit(r"^(# salt: )([0-9a-f])", _flip),
+        "a salt that is not hex": _edit(r"^# salt: .*$", "# salt: zzzz"),
+        "a second salt line": _edit(r"^(# salt: .*)$", r"\1\n# salt: " + "0" * 32),
+        "every digest after the first removed": _keep_digests(lambda number: number == 1),
+        "one digest removed": _keep_digests(lambda number: number != 18),
+        "one digest digit changed": _edit(r"\A((?:#.*\n)*)([0-9a-f])", _flip),
+        "the case-insensitive lengths removed": _edit(r"^# lengths-i: .*\n", ""),
+        "the case-sensitive lengths removed": _edit(r"^# lengths-s: .*\n", ""),
+        "the last case-insensitive length dropped": _edit(r"^(# lengths-i: .*),\d+$", r"\1"),
+        "the last case-sensitive length dropped": _edit(r"^(# lengths-s: .*),\d+$", r"\1"),
+        "the pin line removed": _edit(r"^# pin: .*\n", ""),
+        "a pin that is another table's": _edit(r"^(# pin: )([0-9a-f])", _flip),
+        "two pin lines": _edit(r"^(# pin: .*)$", r"\1\n\1"),
+        "not UTF-8": lambda table: table.write_bytes(b"\xff\xfe" + table.read_bytes()),
+        "a directory": lambda table: (table.unlink(), table.mkdir()),
+    }
+
+
+def _make_the_decoder_raise(table: Path) -> None:
+    decoder = table.parent.parent / "scripts" / DECODER.name
+    decoder.write_text(
+        decoder.read_text(encoding="utf-8")
+        + "\n\ndef views(*args, **kwargs):\n    raise RuntimeError('x')\n", encoding="utf-8")
+
+
+def a_damaged_word_table_is_never_read_as_clean() -> tuple[int, list[str]]:
+    """Both scanners answer 2, did not scan, for every damaged state of the committed table."""
+    bad: list[str] = []
+    ran = 0
+    names = ("commit-msg.forbidden-words", "commit-msg.permitted-paths")
+    states: dict[str, tuple[str, Callable[[Path], object], int]] = {
+        "intact": (names[0], lambda table: None, 0),
+        **{what: (names[0], change, 2) for what, change in _table_damage().items()},
+        "permits that are not UTF-8": (
+            names[1], lambda table: table.write_bytes(b"\xff\xfe" + table.read_bytes()), 2),
+        "no decoder": (
+            names[0], lambda table: (table.parent.parent / "scripts" / DECODER.name).unlink(), 2),
+        "a decoder that raises": (names[0], _make_the_decoder_raise, 2),
+    }
+    with tempfile.TemporaryDirectory() as raw:
+        repo = _new_repo(raw, "work")
+        _commit(repo, {"base.txt": "base\n"}, "add a base commit")
+        _commit(repo, {"fixture.txt": "harmless\n"}, "add a fixture")
+        for number, (what, (name, change, wanted)) in enumerate(states.items()):
+            tree = Path(raw) / f"tree-{number}"
+            (tree / "scripts").mkdir(parents=True)
+            (tree / ".githooks").mkdir()
+            for script in (SCANNER, CONTENT_SCANNER, DECODER):
+                shutil.copy(script, tree / "scripts")
+            for table in names:
+                shutil.copy(TOP / ".githooks" / table, tree / ".githooks")
+            try:
+                change(tree / ".githooks" / name)
+            except AssertionError as exc:
+                ran += 1
+                bad.append(f"{what}: {exc}")
+                continue
+            for script, args in ((SCANNER, ("--range", "HEAD~1..HEAD")),
+                                 (CONTENT_SCANNER, ("fixture.txt",))):
+                ran += 1
+                done = _run_as_the_hook_does(tree / "scripts" / script.name, repo, *args)
+                said_clean = "clean" in done.stdout + done.stderr
+                if done.returncode == wanted and said_clean == (wanted == 0):
+                    print(f"ok   damage     {what} ({script.stem})")
+                else:
+                    bad.append(f"a word table, {what} ({script.stem}): exit {done.returncode}, "
+                               f"expected {wanted}{', and it said clean' if said_clean else ''}")
+    return ran, bad
+
+
+def a_generated_table_is_one_both_scanners_accept() -> tuple[int, list[str]]:
+    """What the generator prints loads in both scanners, and its two copies are one file."""
+    bad: list[str] = []
+    generators = [TOP / name for name in _tracked("*gen-forbidden-words.py")]
+    with tempfile.TemporaryDirectory() as raw:
+        words, table = Path(raw) / "words.txt", Path(raw) / "table"
+        for what, listed in (("both kinds", f"{OTHER}\n{MARKER}\ts\n"), ("one kind", f"{OTHER}\n"),
+                             ("the same word twice", f"{OTHER}\n{OTHER.upper()}\n")):
+            words.write_text(listed, encoding="utf-8")
+            done = subprocess.run([sys.executable, str(generators[-1]), str(words)], check=True,
+                                  capture_output=True, text=True, timeout=120)
+            table.write_text(done.stdout, encoding="utf-8")
+            try:
+                held = (scan.Sidecar(table).labels(f"the {OTHER} runtime")
+                        and _content_scanner().load(table) == scan.load(table))
+            except SystemExit:
+                held = False
+            if held:
+                print(f"ok   generated  a table of {what}")
+            else:
+                bad.append(f"a generated table of {what} was refused or misread")
+    if len({path.read_bytes() for path in generators}) == 1 and len(generators) == 2:
+        print("ok   generated  the two generators are one file")
+    else:
+        bad.append(f"the generators differ or are not two: {generators}")
+    return 4, bad
+
+
+def the_command_line_reads_the_committed_table_and_cannot_be_given_another(
+) -> tuple[int, list[str]]:
+    """Only a Python caller can pass a table: a stand-in passes the command line, and an
+    option or a second argument that names a table is refused, not read."""
+    bad: list[str] = []
+    with tempfile.TemporaryDirectory() as raw:
+        repo = _new_repo(raw)
+        _commit(repo, {"base.txt": "base\n"}, "add a base commit")
+        _commit(repo, {"fixture.txt": f"see {LISTED} and {OTHER}\n"}, "add a fixture")
+        reach = ("--range", "HEAD~1..HEAD")
+        _expect(bad, SCANNER, "a stand-in under the temporary table",
+                _run(SCANNER, repo, *reach), 1)
+        _expect(bad, SCANNER, "the same stand-in under the committed table",
+                _run_as_the_hook_does(SCANNER, repo, *reach), 0)
+        _expect(bad, SCANNER, "a table named by an option",
+                _run_as_the_hook_does(SCANNER, repo, *reach, "--words", str(WORDS)), 2)
+        _expect(bad, SCANNER, "a table named by an argument",
+                _run_as_the_hook_does(SCANNER, repo, *reach, str(WORDS)), 2)
+        gone = subprocess.run(
+            [*_command(SCANNER)[:-1], str(Path(raw) / "no-table"), *reach], cwd=repo, env=GIT_ENV,
+            capture_output=True, text=True, timeout=600, check=False)
+        _expect(bad, SCANNER, "a table that is not there", gone, 2)
+    return 5, bad
 
 
 def _tracked(*patterns: str) -> list[str]:
@@ -1587,7 +1951,7 @@ def the_range_resolver_has_one_copy_and_a_pull_request_scans_what_it_adds_to_its
 
 
 def a_merge_named_like_an_import_hides_nothing() -> tuple[int, list[str]]:
-    """A side history merged under an import-style subject is scanned, and refused on a host."""
+    """A side history merged under an import-style subject is read and refused for a listed word."""
     bad: list[str] = []
     ran = 0
     subjects = (
@@ -1598,7 +1962,7 @@ def a_merge_named_like_an_import_hides_nothing() -> tuple[int, list[str]]:
     for scanner in _scanners():
         for subject in subjects:
             for what, body, wanted in (
-                ("a side history carrying the host", f"see {SITE}\n", 1),
+                ("a side history carrying the word", f"see {LISTED}\n", 1),
                 ("a side history carrying nothing", "a harmless line\n", 0),
             ):
                 ran += 1
@@ -1620,7 +1984,7 @@ def the_window_memo_answers_only_the_line_and_table_it_was_built_for() -> tuple[
     """Two tables in one process never share an answer; a hit prints at each place it occurs."""
     bad: list[str] = []
     ran = 0
-    salt = "memo-test-salt"
+    salt = "0123456789abcdef"
     word = "zzzzzz"
     digest = hashlib.sha256((salt + word).encode("utf-8")).hexdigest()
     with tempfile.TemporaryDirectory() as raw:
@@ -1632,11 +1996,10 @@ def the_window_memo_answers_only_the_line_and_table_it_was_built_for() -> tuple[
         shutil.copy(TOP / ".githooks" / "commit-msg.permitted-paths", tree / ".githooks")
         holding_table = tree / ".githooks" / "commit-msg.forbidden-words"
         holding_table.write_text(
-            f"# salt: {salt}\n# lengths-s: {len(word)}\n{digest}\ta memo label\n", encoding="utf-8")
+            _table_text(salt, [], [len(word)], {digest: "a memo label"}), encoding="utf-8")
         other_table = Path(raw) / "other-table"
         other_table.write_text(
-            f"# salt: {salt}\n# lengths-s: {len(word)}\n{'0' * 64}\tanother label\n",
-            encoding="utf-8")
+            _table_text(salt, [], [len(word)], {"0" * 64: "another label"}), encoding="utf-8")
         spec = importlib.util.spec_from_file_location("memo_tree", tree / "scripts" / SCANNER.name)
         assert spec is not None and spec.loader is not None
         module = importlib.util.module_from_spec(spec)
@@ -1667,12 +2030,305 @@ def the_window_memo_answers_only_the_line_and_table_it_was_built_for() -> tuple[
         _commit(repo, {"one.txt": f"see {word} here\n", "two.txt": f"see {word} here\n"},
                 "add two files")
         ran += 1
-        done = _run(tree / "scripts" / SCANNER.name, repo, "--range", "HEAD~1..HEAD")
+        done = _run_as_the_hook_does(tree / "scripts" / SCANNER.name, repo,
+                                     "--range", "HEAD~1..HEAD")
         printed = [text for text in done.stdout.splitlines() if "a memo label" in text]
         if done.returncode == 1 and len(printed) == 2:
             print("ok   memo       the same line in two files is printed at both places")
         else:
             bad.append(f"the same line in two files: exit {done.returncode}, {len(printed)} hits")
+    return ran, bad
+
+
+# ---------------------------------------------------------------------------
+# THE PRIVATE LIST IS HELD AS DIGESTS AND NOWHERE ELSE. A guard that keeps its
+# list in an encoding anyone can undo publishes the list, so the guards' own
+# sources are read here with nothing exempt, and the lines that carry a span the
+# tree scan exempts are read the same way wherever they sit. Every other line of
+# the tree is read by scripts/forbidden-word-scan.py, which needs no help here.
+# ---------------------------------------------------------------------------
+GUARD_FILES = (
+    "scripts/_decoding.py",
+    "scripts/*identity*.py",
+    "scripts/forbidden-word-scan.py",
+    "scripts/gen-forbidden-words.py",
+    "scripts/commit-msg-*.py",
+    "scripts/pre*push*",
+    "scripts/scan-census*",
+    ".githooks/*",
+    ".github/workflows/ci.yml",
+    "packages/*/.githooks/*",
+    "packages/*/scripts/*gate*.py",
+    "packages/*/scripts/gen-forbidden-words.py",
+)
+QUOTED = re.compile(r"""(["'])((?:(?!\1).)*)\1""")
+HEX_PAIRS = re.compile(r"(?:[0-9a-fA-F]{2})+")
+
+
+def _joined_literals(line: str) -> str:
+    """The quoted literals of one source line, decoded where they are hex, run together."""
+    parts = []
+    for match in QUOTED.finditer(line):
+        text = match.group(2)
+        if HEX_PAIRS.fullmatch(text):
+            text = bytes.fromhex(text).decode("latin-1")
+        parts.append(text)
+    return "".join(parts)
+
+
+def _readings(line: str) -> list[str]:
+    """`line`, its decoded views with no exemption, and each as the text a pattern spells."""
+    found = [line, _joined_literals(line), *(text for _, text in scan.views(line))]
+    found += [
+        re.sub(r"\\(.)", r"\1", re.sub(r"\[([^\]])[^\]]*\]", r"\1", text)) for text in found
+    ]
+    return [*found, *(text[::-1] for text in found), *(codecs.encode(t, "rot13") for t in found)]
+
+
+# Two literals with nothing between them but punctuation, spaces or line breaks can be one
+# value, whether they are concatenated, listed, joined or only adjacent. A comment
+# between them changes nothing.
+SOURCE_FILES = tuple(f"*.{suffix}" for suffix in (
+    "py", "sh", "bash", "js", "mjs", "cjs", "ts", "tsx", "go", "rs", "toml", "yml", "yaml",
+    "json5", "rego", "cue", "c", "h", "java", "rb", "lua", "ps1")) + (
+    "*Makefile", "*Dockerfile", ".githooks/*", "packages/*/.githooks/*")
+LITERAL = re.compile(r"""(["'`])((?:\\.|(?!\1)[^\\\n])*)\1""")
+GLUE_TEXT = re.compile(
+    r"(?:[\s+,()\[\]{}.&;|\\%]|#[^\n]*\n|//[^\n]*\n|concat\()*(?:[rbufRBUF]{1,2})?")
+INSIDE_QUOTES = re.compile(r"(?<=\w)[\"']+(?=\w)")
+JOINERS = ("", "-", "_", " ", ".", "/")
+
+
+def _literal_runs(text: str) -> list[list[str]]:
+    """The quoted literals of a source file, grouped where nothing but glue sits between them."""
+    runs: list[list[str]] = []
+    end = -1
+    for match in LITERAL.finditer(text):
+        if runs and GLUE_TEXT.fullmatch(text, end, match.start()):
+            runs[-1].append(match.group(2))
+        else:
+            runs.append([match.group(2)])
+        end = match.end()
+    return [run for run in runs if len(run) > 1]
+
+
+def _seams(run: list[str], joiner: str, width: int) -> str:
+    """The joined run with the middle of each long literal cut out: the tree scan reads those."""
+    keep = width - 1
+    return joiner.join(
+        part if len(part) <= 2 * keep else f"{part[:keep]}\0{part[-keep:]}" for part in run)
+
+
+def _joined_readings(text: str, width: int) -> set[str]:
+    """What the literals and the quoted words of a source file spell when they are put together."""
+    found = set()
+    for run in _literal_runs(text):
+        found |= {_seams(run, joiner, width) for joiner in JOINERS}
+        whole = "".join(run)
+        if any(len(part) > 3 and HEX_PAIRS.fullmatch(part) for part in run):
+            found.add(_seams([bytes.fromhex(part).decode("latin-1")
+                              if HEX_PAIRS.fullmatch(part) else part for part in run], "", width))
+        if len(whole) <= 4096:  # base64, or hex, cut anywhere into literals
+            found.update(text for _, text in scan.views(whole))
+    for match in INSIDE_QUOTES.finditer(text):
+        near = text[max(0, match.start() - 2 * width):match.end() + 2 * width]
+        found.add(INSIDE_QUOTES.sub("", near))
+    return found
+
+
+def _sources_that_spell_a_name(files: dict[str, str], words: Any) -> list[str]:
+    """The files whose literals, put together, hold an entry of `words`; never which entry."""
+    width = max(*words.nocase, *words.cased)
+    salt = words.salt.encode()
+    held = []
+    for name, text in files.items():
+        readings = _joined_readings(text, width)
+        # The joiners repeat most of each run, so a window is hashed once per file, and the
+        # scanner's own reading decides only where one of them is an entry.
+        windows: set[bytes] = set()
+        for reading in readings:
+            for haystack, lengths in ((scan._fold(reading), words.nocase), (reading, words.cased)):
+                for length in lengths:
+                    windows.update(scan._windows(haystack, length))
+        if any(hashlib.sha256(salt + window).hexdigest() in words.table for window in windows) \
+                and any(words.labels(reading) for reading in readings):
+            held.append(name)
+    return held
+
+
+def no_source_file_spells_a_private_name_across_its_literals() -> tuple[int, list[str]]:
+    """Adjacent, concatenated and joined literals are read as one value in every source file."""
+    bad: list[str] = []
+    a, b, c = OTHER[:4], OTHER[4:8], OTHER[8:]
+    one, two, three = VARIANT_PARTS
+    encoded = base64.b64encode(f"{OTHER} runtime".encode()).decode()
+    planted = {
+        "adjacent": f'x = "{a}" "{b}{c}"', "concatenated": f"x = '{a}' + \"{b}\" + '{c}'",
+        "over lines": f'x = (\n    "{a}"\n    "{b}"\n    "{c}"\n)',
+        "a joined list": f'x = "".join(["{a}", "{b}" + "{c}"])',
+        "joined with a dash": f'x = "-".join(("{one}", "{two}", "{three}"))',
+        "a list with its joiner elsewhere": f'PARTS = ["{one}", "{two}", "{three}"]',
+        "inside one shell word": f'x={a}"{b}"{c}',
+        "in three shell quotes": f"x=\"{a}\"'{b}'\"{c}\"",
+        "a continued shell line": f'x="{a}"\\\n"{b}{c}"',
+        "template literals": f"x = `{a}` + `{b}{c}`",
+        "hex in two literals": f'x = "{a.encode().hex()}" + "{(b + c).encode().hex()}"',
+        "hex cut inside a byte": f'x = "{OTHER.encode().hex()[:7]}" "{OTHER.encode().hex()[7:]}"',
+        "hex beside text": f'x = fromhex("{a.encode().hex()}") + "{b}{c}"',
+        "base64 in two literals": f'x = "{encoded[:9]}" + "{encoded[9:]}"',
+        "a comment between": f'x = (\n    "{a}"  # one\n    "{b}{c}"\n)',
+        "a line comment between": f'x = "{a}" + // one\n  "{b}{c}"',
+        "a format string": f'x = "%s%s" % ("{a}", "{b}{c}")',
+        "a concat call": f'x = "{a}".concat("{b}{c}")',
+        "after a long literal": f'x = "{"z" * 400}{a}" "{b}{c}"',
+    }
+    harmless = {
+        "the parts in two statements": f'x = "{a}"\ny = "{b}{c}"',
+        "one part missing": f'x = "{a}" + "{c}"',
+    }
+    for what, text in planted.items():
+        if _sources_that_spell_a_name({"x": text}, _sidecar):
+            print(f"ok   literals   {what}")
+        else:
+            bad.append(f"a stand-in spelled across literals, {what}: not seen")
+    for what, text in harmless.items():
+        if _sources_that_spell_a_name({"x": text}, _sidecar):
+            bad.append(f"{what}: read as a listed word")
+        else:
+            print(f"ok   literals   {what} is not a listed word")
+    files = {}
+    for name in _tracked(*SOURCE_FILES):
+        if not (TOP / name).is_symlink():
+            files[name] = (TOP / name).read_text(encoding="utf-8", errors="replace")
+    places = _sources_that_spell_a_name(files, scan.Sidecar())
+    if places or len(files) < 100:
+        bad.append(f"{len(files)} source files read; a private name is spelled across the "
+                   f"literals of: {', '.join(places) or 'none'}")
+    else:
+        print(f"ok   literals   {len(files)} source files spell no private name")
+    return len(planted) + len(harmless) + 1, bad
+
+
+def _private_names_in(lines: list[tuple[str, str]]) -> list[str]:
+    """Where a (place, line) pair holds an entry of the production list, never which entry."""
+    words = scan.Sidecar()
+    return [
+        place for place, line in lines if any(words.labels(reading) for reading in _readings(line))
+    ]
+
+
+def no_tracked_file_holds_a_private_name_in_a_form_that_decodes() -> tuple[int, list[str]]:
+    """The guards' own files, and every line a declared span exempts, hold no private name."""
+    bad: list[str] = []
+    guards = [
+        (f"{name}:{number}", line)
+        for name in _tracked(*GUARD_FILES)
+        for number, line in enumerate(
+            (TOP / name).read_text(encoding="utf-8", errors="replace").splitlines(), start=1)
+    ]
+    wanted = [flag for span in scan.GUARD_SPANS for flag in ("-e", span)]
+    listed = subprocess.run(["git", "grep", "-nIF", *wanted], cwd=TOP, capture_output=True,
+                            check=False)
+    if listed.returncode not in (0, 1):
+        return 2, [f"git grep exit {listed.returncode}: the exempt lines were not read"]
+    exempt = []
+    for hit in listed.stdout.decode("utf-8", "replace").split("\n"):
+        if hit:
+            name, number, line = hit.split(":", 2)
+            exempt.append((f"{name}:{number}", line))
+    for what, lines in (("the guard files", guards), ("the lines an exempt span sits in", exempt)):
+        places = _private_names_in(lines)
+        if not lines:
+            bad.append(f"{what}: nothing was read")
+        elif places:
+            bad.append(f"{what}: {len(places)} line(s) hold a private name: {', '.join(places)}")
+        else:
+            print(f"ok   private    {what} hold no private name ({len(lines)} lines read)")
+    return 2, bad
+
+
+# A PLAIN DIGEST OF A SHORT NAME IS THE NAME, to anyone with a lookup table. So the
+# digests themselves are refused: each row below is the first 16 characters of the
+# SHA-256 of the root table's salt and one plain digest (SHA-256, SHA-1 or MD5, in
+# lower-case hex) of one private name in lower case.
+PLAIN_DIGESTS = frozenset("""
+    029891aca2ffc240 038bfca5861ed3ae 05db6d007791c484 08f1de54eb4d9bfa 0bc8774545670f49
+    17d5f6d12da29f16 1822226bd110eb00 1a731bd774ab1ec2 1c1ec478838226f9 2107cdd86705994c
+    21df05b9d347d58f 2575b16e921bb6d2 27c7e8f83c2f94ad 2ebb61bbb30debd5 2fc8a940acc5d0ba
+    323515bb12819b92 3a401a54e7f4d2af 3ef0a37d68f6b867 416a79d4c872b5d5 41d7f6448ff2c87f
+    4597722a492e1399 4602f52ee2d877a7 49356644e5d83335 4bc24cc51b8f16fa 59bc1c375fb35eda
+    5a0763059e3afe84 68f59a05d8147cb3 6b4e9a5bea2af390 6b94ed29e7b6e819 72cf4f3235c18fd1
+    7c9f469ab772dffd 86d34b3e3ae1577d 87d231cca8a04546 8f17767c74a045c2 932a88996a7ad808
+    94492abe0fa2ed64 947f1800c6d82dc6 962b6707615591de 988bbda3243108ce a47764323e088e2a
+    ad408a4275fd7d9b afda69c198eb74e9 b7099282460cac73 b81e436ddb094939 bfc511101aae6220
+    c509d1aa06970fb7 c7cd016b18775ab4 cb01c49c1195f545 cbc176775a042c49 cc247de6c96da8d6
+    d13216b5d8582fe0 dab77b0fa00d45c6 db3468aca7a8cee7 e20e770e6f81033e e2207b255566b9cc
+    e2cbad043316a814 e44d04099c657283
+""".split())
+HEX_RUN = re.compile(
+    rb"(?<![0-9A-Fa-f])(?:[0-9A-Fa-f]{32}|[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})(?![0-9A-Fa-f])")
+# The lengths base64 gives the bytes of those digests, and their hex, without padding.
+BASE64_RUNS = tuple(
+    re.compile(rb"(?<![A-Za-z0-9%s])(?:[A-Za-z0-9%s]{22}|[A-Za-z0-9%s]{27}|[A-Za-z0-9%s]{43}|"
+               rb"[A-Za-z0-9%s]{54}|[A-Za-z0-9%s]{86})(?![A-Za-z0-9%s])" % ((more,) * 7))
+    for more in (rb"+/", rb"_-"))
+
+
+def _digest_runs(data: bytes) -> set[str]:
+    """Every run in `data` with the shape of a SHA-256, SHA-1 or MD5 digest, as lower-case hex."""
+    found = {run.decode("ascii").lower() for run in HEX_RUN.findall(data)}
+    for pattern in BASE64_RUNS:
+        for run in set(pattern.findall(data)):
+            raw = base64.urlsafe_b64decode(run.translate(bytes.maketrans(b"+/", b"-_")) + b"==")
+            if len(raw) in (16, 20, 32) and not HEX_RUN.fullmatch(raw):
+                found.add(raw.hex())
+            elif HEX_RUN.fullmatch(raw):
+                found.add(raw.decode("ascii").lower())
+    return found
+
+
+def _plain_digests_in(data: bytes, table: frozenset[str]) -> int:
+    """How many plain digests `table` knows occur in `data`."""
+    salt = scan.load(scan.SIDECAR)[0]
+    return sum(hashlib.sha256((salt + run).encode()).hexdigest()[:16] in table
+               for run in _digest_runs(data))
+
+
+def no_tracked_file_holds_an_unsalted_digest_of_a_private_name() -> tuple[int, list[str]]:
+    """No tracked file holds a plain digest of a private name, in hex or in base64."""
+    bad: list[str] = []
+    salt = scan.load(scan.SIDECAR)[0]
+    ran = 0
+    for kind in ("sha256", "sha1", "md5"):
+        made = hashlib.new(kind, OTHER.encode(), usedforsecurity=False)
+        raw, text = made.digest(), made.hexdigest()
+        table = frozenset({hashlib.sha256((salt + text).encode()).hexdigest()[:16]})
+        forms = {
+            "hex": text.encode(), "upper-case hex": text.upper().encode(),
+            "base64": base64.b64encode(raw), "unpadded base64": base64.b64encode(raw).rstrip(b"="),
+            "url-safe base64": base64.urlsafe_b64encode(raw),
+            "base64 of the hex": base64.b64encode(text.encode()),
+        }
+        for what, form in forms.items():
+            ran += 1
+            if _plain_digests_in(b'x = "' + form + b'",\n', table) == 1:
+                print(f"ok   digest     {kind} of a stand-in word, {what}")
+            else:
+                bad.append(f"{kind} of a stand-in word, {what}: not seen")
+    read: dict[bytes, str] = {}
+    files = _tracked()
+    for name in files:
+        path = TOP / name
+        data = os.readlink(path).encode() if path.is_symlink() else path.read_bytes()
+        for run in _digest_runs(data):
+            read.setdefault(run.encode(), name)
+    held = sorted({name for run, name in read.items()
+                   if hashlib.sha256(salt.encode() + run).hexdigest()[:16] in PLAIN_DIGESTS})
+    ran += 1
+    if held:
+        bad.append(f"a plain digest of a private name is in {', '.join(held)}")
+    else:
+        print(f"ok   digest     {len(files)} tracked files hold no plain digest of a private name")
     return ran, bad
 
 
@@ -1717,6 +2373,55 @@ def the_root_sidecar_covers_every_length_and_label_a_retired_table_declared(
                 print(f"ok   coverage   the root table holds {count} or more entries of {label!r}")
     if ran == 0:
         print("ok   coverage   no retired word table remains to compare")
+    return ran, bad
+
+
+# The shape of each committed word table. A table is digests, so a test cannot say
+# which words it holds; it can say that no digest was dropped or mistyped, that no
+# length lost its window and that the salt the digests were made with is still the
+# one declared. The pin is the one the table states, and a changed table needs it here too.
+TABLE_LENGTHS = {"i": [9, 10, 11, 16], "s": [8, 10, 12, 13, 14, 15, 22, 26]}
+TABLE_LABELS = {
+    "internal-only marker that belongs in the private research tree": 9,
+    "name on the private list": 12,
+}
+ROOT_TABLE = (
+    "56bef233dffe3b867a26c9fb69be5b25",
+    "3681639798cc77c4eb077a9b1c2da341d03d695d553b52f68c7d453bccf00437",
+)
+PACKAGE_TABLE = (
+    "ee361784f5cb073a63f48d6669d05804",
+    "36a1eece20d764f90329095663a5477b27e1236e1b83836b1541932aa3ac6852",
+)
+TABLES = {
+    ".githooks/commit-msg.forbidden-words": ROOT_TABLE,
+    "packages/admission/.githooks/commit-msg.forbidden-words": PACKAGE_TABLE,
+    "packages/vocabulary/.githooks/commit-msg.forbidden-words": PACKAGE_TABLE,
+}
+
+
+def every_word_table_keeps_its_salt_its_lengths_and_its_entry_count() -> tuple[int, list[str]]:
+    """Each committed table declares the expected salt and lengths and has lost no entry."""
+    bad: list[str] = []
+    ran = 1
+    tables = _tracked("*commit-msg.forbidden-words")
+    if tables != sorted(TABLES):
+        bad.append(f"the word tables in the tree are {tables}")
+    for name, (salt, pin) in TABLES.items():
+        text = (TOP / name).read_text(encoding="utf-8")
+        lengths, labels = _sidecar_shape(TOP / name)
+        digests = re.findall(r"(?m)^([0-9a-f]{64})\t", text)
+        for what, got, wanted in (
+            ("salt", re.findall(r"(?m)^# salt: (\S+)$", text), [salt]),
+            ("lengths", lengths, TABLE_LENGTHS),
+            ("entries per label", labels, TABLE_LABELS),
+("pin", scan.table_pin(scan.load(TOP / name)[0], *lengths.values(), digests), pin),
+        ):
+            ran += 1
+            if got == wanted:
+                print(f"ok   table      {name}: {what}")
+            else:
+                bad.append(f"{name}: {what} {got}, expected {wanted}")
     return ran, bad
 
 
@@ -1846,13 +2551,35 @@ def decoder_users_are_read_from_the_tree_so_a_deleted_copy_is_never_named() -> (
     return 1 + len(users), bad
 
 
-def main() -> int:
+def _one_by_one(names: list[str]) -> int:
+    """Run only the named case functions; a name that is no case is exit 2, nothing ran."""
+    total = 0
+    failures: list[str] = []
+    for name in names:
+        case: Any = globals().get(name)
+        if not callable(case):
+            print(f"no case is named {name}; nothing ran", file=sys.stderr)
+            return 2
+        outcome: Any = case()
+        more, bad = outcome
+        total += more
+        failures += bad
+    for line in failures:
+        print(f"FAIL {line}", file=sys.stderr)
+    print(f"{total - len(failures)}/{total} cases held")
+    return 1 if failures else 0
+
+
+def main(argv: list[str]) -> int:
+    if argv[1:]:
+        return _one_by_one(argv[1:])
     total, failures = _run_cases(refused, PERMITTED, REFUSED + HISTORY_REFUSED, "")
     more, bad = _pattern_cases()
     total += more
     failures += bad
     if CONTENT_SCANNER.exists():
-        more, bad = _run_cases(content_refuses, PERMITTED, REFUSED, " (content scanner)")
+        more, bad = _run_cases(content_refuses, PERMITTED, REFUSED + VARIANTS_REFUSED,
+                               " (content scanner)")
         total += more
         failures += bad
     else:
@@ -1863,8 +2590,9 @@ def main() -> int:
                   encoded_identity_forms_are_each_refused_by_the_one_scanner,
                   permit_shapes_with_whitespace_and_separator_variants_stay_refused,
                   duplicate_json_keys_are_each_read_in_either_order,
-                  a_permitted_name_never_blanks_a_name_glued_to_its_left,
+                  a_permitted_name_never_blanks_a_listed_word_it_overlaps,
                   a_home_path_under_the_org_account_refuses_though_its_tail_is_permitted,
+                  a_tilde_home_path_is_refused_in_a_push_and_in_the_tracked_tree,
                   a_message_holding_a_record_separator_hides_nothing_from_the_scanner,
                   deep_nesting_and_a_million_character_line_finish_within_the_bound,
                   git_failing_mid_range_exits_two_never_zero,
@@ -1872,11 +2600,20 @@ def main() -> int:
                   _deep_document_cases,
                   decoder_users_are_read_from_the_tree_so_a_deleted_copy_is_never_named,
                   a_missing_or_malformed_sidecar_exits_two,
+                  a_damaged_word_table_is_never_read_as_clean,
+                  a_generated_table_is_one_both_scanners_accept,
+                  the_command_line_reads_the_committed_table_and_cannot_be_given_another,
+                  every_character_folds_the_way_a_case_insensitive_pattern_reads_it,
+                  a_marker_entry_is_matched_as_written_by_all_three_guards,
                   no_package_holds_a_scanner_copy_and_no_workflow_runs_one,
                   the_range_resolver_has_one_copy_and_a_pull_request_scans_what_it_adds_to_its_target_tip,
                   a_merge_named_like_an_import_hides_nothing,
                   the_window_memo_answers_only_the_line_and_table_it_was_built_for,
-                  the_root_sidecar_covers_every_length_and_label_a_retired_table_declared):
+                  the_root_sidecar_covers_every_length_and_label_a_retired_table_declared,
+                  every_word_table_keeps_its_salt_its_lengths_and_its_entry_count,
+                  no_tracked_file_holds_an_unsalted_digest_of_a_private_name,
+                  no_source_file_spells_a_private_name_across_its_literals,
+                  no_tracked_file_holds_a_private_name_in_a_form_that_decodes):
         # A case that raises is a failure of that case, and the cases after it still run.
         try:
             more, bad = cases()
@@ -1893,7 +2630,8 @@ def main() -> int:
         if not control:
             # The hook rules on the same salted words as the content scanner,
             # so it gets the same two populations.
-            more, bad = _run_cases(hook_refuses, PERMITTED, REFUSED, " (commit-message gate)")
+            more, bad = _run_cases(hook_refuses, PERMITTED, REFUSED + VARIANTS_REFUSED,
+                                   " (commit-message gate)")
             total += more
             failures += bad
     else:
@@ -1905,4 +2643,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv))

@@ -630,7 +630,8 @@ def the_command_line_exits_as_documented() -> None:
             SP.main(["sibling-pins.py", *argv])
         return err.getvalue()
 
-    code, out = run("get", "probity")
+    sibling = "probity"
+    code, out = run("get", sibling)
     assert code == 0 and SP.COMMIT.match(out.strip()), (code, out)
     assert run("get", "nobody")[0] == 2
     assert run("set", "nobody", PIN)[0] == 2
@@ -647,7 +648,7 @@ def the_command_line_exits_as_documented() -> None:
     (bad / "sibling-pins.toml").unlink()
     assert run("lint", str(bad))[0] == 2
     done = subprocess.run(
-        [sys.executable, "-B", str(HERE / "sibling-pins.py"), "get", "probity"],
+        [sys.executable, "-B", str(HERE / "sibling-pins.py"), "get", sibling],
         capture_output=True,
         text=True,
         check=False,

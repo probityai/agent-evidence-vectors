@@ -14,10 +14,15 @@ scanner of the working tree, `--root base` the one in REV (the before count).
 
 Cases: (i) every permitted and refused line of the three test files' tables; (ii) every
 commit of the default branch in chunks, and the commits of a sample of other branches; (iii)
-the attack inputs of the families: the website host, a private product name, a home path and
+the attack inputs of the families: two listed words, a home path and
 a dossier name, plain, upper-case, base64 (both alphabets, padded and not), hex, percent,
 nested twice, and as a repeated JSON key, each as an added line and as a commit message.
-Strings are built from hex at run time, and only verdicts are written, never the strings.
+Only verdicts are written, never the strings.
+
+The listed names in the cases are the stand-in words of the root test, so the root scanner
+judges those cases over that test's temporary word table. The retired scanners knew other
+words, so their verdicts on those cases can only be read from the committed census
+(`--retired-from`), and the root scanner at REV cannot judge them at all.
 
 Verdicts: pass (exit 0), refuse (exit 1), error (anything else, which is never a pass).
 
@@ -86,8 +91,8 @@ def extract_base(base: str, into: Path) -> None:
         tar.extractall(into / "base")  # our own `git archive` of a tracked tree
 
 
-def table_cases() -> list[tuple[str, str, str, str]]:
-    """(case id, kind, file text, commit message) for every line of the root test's tables."""
+def root_test():
+    """The root test's module: the tables, the stand-in words and the driver that reads them."""
     spec = importlib.util.spec_from_file_location(
         "root_test", TOP / "scripts" / "pre-push-identity-scan-test.py"
     )
@@ -95,6 +100,11 @@ def table_cases() -> list[tuple[str, str, str, str]]:
     module = importlib.util.module_from_spec(spec)
     sys.modules["root_test"] = module
     spec.loader.exec_module(module)
+    return module
+
+
+def table_cases(module) -> list[tuple[str, str, str, str]]:
+    """(case id, kind, file text, commit message) for every line of the root test's tables."""
     cases = []
     for kind, rows in (
         ("permitted", module.PERMITTED),
@@ -110,15 +120,14 @@ def table_cases() -> list[tuple[str, str, str, str]]:
         for number, (_what, contents) in enumerate(rows):
             cases.append((f"table-{kind}-{number:02d}", kind, contents + "\n", "add a fixture"))
     words = {
-        "host": module.SITE,
+        "host": module.LISTED,
         "product": module.OTHER,
         "home": module.HOME_PATH,
         "dossier": module.DOSSIER_PATH,
-        # A permit covers a span and never the text glued to it: the website name
-        # with a permitted name to its right, and a home directory under the
-        # organisation's account with a permitted repository as its tail.
-        "glued-path": f"get{module.OWNER}/{module.VERIFIER_REPO}",
-        "glued-report": f"get{module.REPORT_NAME}",
+        # Hits that a permit covers only in part: a listed word, and a home directory
+        # under the organisation's account.
+        "glued-path": f"{module.LEAD}{module.OWNER}/{module.VERIFIER_REPO}",
+        "glued-report": f"{module.LEAD}{module.REPORT_NAME}",
         "org-home": "/".join(("", "home", module.OWNER, module.VERIFIER_REPO, "out.log")),
     }
     for word, text in words.items():
@@ -151,10 +160,10 @@ def table_cases() -> list[tuple[str, str, str, str]]:
     return cases
 
 
-def run_scanner(scanner: Path, repo: Path, rev_range: str) -> str:
+def run_scanner(command: list[str], scanner: Path, repo: Path, rev_range: str) -> str:
     started = time.monotonic()
     done = subprocess.run(
-        [sys.executable, str(scanner), "--range", rev_range],
+        [*command, "--range", rev_range],
         cwd=repo,
         env=ENV,
         capture_output=True,
@@ -194,6 +203,14 @@ def main() -> int:
     rows: list[list[str]] = []
     ranges: dict[str, str] = {}
     earlier = read_census(args.retired_from) if args.retired_from else {}
+    module = root_test()
+    cases = table_cases(module)
+    unjudged = [case[0] for case in cases if case[0] not in earlier]
+    if args.root == "base" or unjudged:
+        raise SystemExit(
+            "census: the table cases hold stand-in words, which the scanners at REV do not "
+            f"list; give --retired-from and --root tip ({len(unjudged)} case(s) have no row)"
+        )
     with tempfile.TemporaryDirectory() as raw:
         scratch = Path(raw)
         extract_base(args.base, scratch)
@@ -221,13 +238,17 @@ def main() -> int:
             # A case the earlier census holds takes the retired verdicts from it (the
             # same files at the same revision); a case it lacks runs all three.
             wanted = {"root": scanners["root"]} if case in earlier else scanners
-            found = {name: run_scanner(path, where, rev_range) for name, path in wanted.items()}
+            found = {}
+            for name, path in wanted.items():
+                stand_ins = where == repo and name == "root"
+                command = module._command(path) if stand_ins else [sys.executable, str(path)]
+                found[name] = run_scanner(command, path, where, rev_range)
             if case in earlier:
                 found.update(vocabulary=earlier[case][3], admission=earlier[case][4])
             ranges[case] = rev_range
             rows.append([case, kind, found["root"], found["vocabulary"], found["admission"], ""])
 
-        for case, kind, body, message in table_cases():
+        for case, kind, body, message in cases:
             (repo / "case.txt").write_text(body, encoding="utf-8")
             git(repo, "add", "-A")
             git(repo, "commit", "-q", "--allow-empty", "-m", message)

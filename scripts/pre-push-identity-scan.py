@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Refuse a push whose HISTORY carries a private path, a dossier name or a product name.
+"""Refuse a push whose HISTORY carries a private path or a name on the private list.
 
 The tree scans beside this one (`forbidden-word-scan.py`, the tool-state and
 home-path steps in CI) read the tree at one revision. A string that one commit
 adds and a later commit removes is invisible to every one of them, and that is
-exactly how four commits carrying a home directory, an internal dossier name and
-a product name reached a public repository in 2026-09: the tip was clean, the
-history was not. This scans EVERY commit in the range being pushed, added lines
-and commit messages both.
+exactly how four commits carrying a home directory and two private names reached
+a public repository in 2026-09: the tip was clean, the history was not. This scans
+EVERY commit in the range being pushed, added lines and commit messages both.
 
 Invocation, as a pre-push hook (git writes one line per ref on stdin):
 
@@ -28,21 +27,24 @@ look" must never print the same way:
 
 What is matched, and where each rule comes from:
 
-  * IDENTITY -- the website's name, in every spelling of its host, and the
-    private product names, including identifier forms such as a heredoc
-    sentinel or an environment-variable name built on one. The organisation's
-    own name and the bare word it is built on are not in it: a finding is a
-    path from this repository to the website, and a name alone is not one. The
-    words are held hex-encoded below: this file is itself scanned by the
-    salted-digest guard (the `no_internal_drafts` job of ci.yml), and a scanner that spells
-    what it forbids refuses its own commit.
+  * THE PRIVATE LIST -- every name in the salted-digest sidecar
+    `.githooks/commit-msg.forbidden-words`, in any letter case and glued inside
+    a longer identifier. The list is held as digests and nowhere else: this file
+    is public, and a scanner that carries what it forbids in an encoding anyone
+    can undo publishes it. The organisation's own name and the bare word it is
+    built on are not on the list. The sidecar is loaded exactly as
+    `scripts/forbidden-word-scan.py` loads it (that function is copied here
+    verbatim, never imported, so this hook has no import path to break when it
+    runs from a detached worktree).
   * ABSOLUTE_HOME -- an absolute home directory on either desktop OS.
+  * TILDE_HOME -- the same directory written with a tilde, in front of a folder
+    that holds a person's own work.
   * DOSSIER -- the private research tree's numbered dossier directories.
   * EVERY DECODED VIEW of an added line or a commit message, not only its text.
     Signed statements are the product and a signed statement carries its payload
     base64-encoded, so a forbidden string inside a payload used to sit in a file
     we publish while every rule above read past it. Measured, not argued: a range
-    carrying 31 statement files whose signed payloads each held a forbidden host
+    carrying 31 statement files whose signed payloads each held a listed name
     produced 31 findings, 20 naming plain-text files and NONE naming anything
     under `statements/`; the push was refused only because a plain-text copy
     happened to sit in the generator beside the encoded ones. `_decoding.views`
@@ -50,10 +52,6 @@ What is matched, and where each rule comes from:
     follows nesting, and every rule above is applied to what comes back. A
     finding names the layers crossed and the JSON key path, so a reader learns
     where the string sits, and not only which file held it.
-  * The salted-digest sidecar `.githooks/commit-msg.forbidden-words`, loaded
-    exactly as `scripts/forbidden-word-scan.py` loads it (that function is
-    copied here verbatim, never imported, so this hook has no import path
-    to break when it runs from a detached worktree).
 
 Nothing matched is ever echoed. Printing it would reproduce the string into a
 CI log or terminal scrollback, committing in the failure report the leak the
@@ -68,6 +66,7 @@ import re
 import secrets
 import subprocess
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 # A sibling module in this directory, resolved from this file and never from
@@ -91,28 +90,6 @@ SIDECAR = HOOK_DIR / "commit-msg.forbidden-words"
 ZERO_SHA = re.compile(r"^0+$")
 
 
-def _hex(*words: str) -> str:
-    """Decode hex-held pattern fragments into one alternation."""
-    return "|".join(bytes.fromhex(w).decode("ascii") for w in words)
-
-
-# The website's name, which is every spelling of its host, and the private
-# product names, case-insensitive. The bare word the organisation's name is
-# built on is deliberately absent: a name by itself connects this repository to
-# nothing, and refusing it refused schema strings, a verifier's environment
-# variable and the organisation's own URLs while the website stayed refused by
-# the first span regardless. The bare names cover the heredoc-sentinel and
-# identifier forms. The second span is the host's tail, so the host is still
-# refused when its first letters are written as an escape none of the decoders
-# resolve (a JSON `\u` escape, an HTML entity), which the bare word used to
-# catch. Held as hex for the reason given in the docstring.
-IDENTITY_SPANS = (
-    "67657470726f62697479",
-    "70726f626974795c2e646576",
-    "6d617463686c6f636b",
-    "6d63705b2d5f205d746573745b2d5f205d746f6f6c6b6974",
-)
-IDENTITY = re.compile(_hex(*IDENTITY_SPANS), re.IGNORECASE)
 # The home directories of a hosted CI runner, a gate box and a sandbox default user name
 # no person (the same three `scripts/record_paths.py` exempts), so a recorded run that
 # prints one is not a leak.
@@ -120,21 +97,25 @@ _CI_HOMES = r"(?!(?:runner|gate|default)/)"
 ABSOLUTE_HOME = re.compile(rf"^\+.*(/home/{_CI_HOMES}[a-z]+/|/Users/[A-Za-z]+/)")
 DOSSIER = re.compile(r"research/[0-9]{3}-[a-z0-9-]+")
 
+# The same directory written with a tilde, in front of a folder that holds a person's
+# own work. The `no_internal_drafts` job of ci.yml holds the tracked tree to it.
+TILDE_HOME = re.compile(r"~/(?:Documents|\.claude)/")
+
 RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("first-party product name", IDENTITY),
     ("absolute home directory", ABSOLUTE_HOME),
+    ("path under a home directory", TILDE_HOME),
     ("private dossier name", DOSSIER),
 )
 
-# The same three rules over text that carries no diff marker: a commit message,
+# The same rules over text that carries no diff marker: a commit message,
 # and the decoded view of an added line. `ABSOLUTE_HOME` is anchored to the `+`
 # of a diff line, so it is restated here unanchored, not reused, and the
 # order matches the one the message scan has always printed in.
 HOME_ANYWHERE = re.compile(rf"(/home/{_CI_HOMES}[a-z]+/|/Users/[A-Za-z]+/)")
 BARE_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("first-party product name", IDENTITY),
     ("private dossier name", DOSSIER),
     ("absolute home directory", HOME_ANYWHERE),
+    ("path under a home directory", TILDE_HOME),
 )
 
 
@@ -166,10 +147,13 @@ def load_permits() -> list[re.Pattern[str]]:
     if not PERMIT_SIDECAR.is_file():
         print(f"identity-scan: no permit sidecar at {PERMIT_SIDECAR}", file=sys.stderr)
         raise SystemExit(2)
+    try:
+        text = PERMIT_SIDECAR.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"{PERMIT_SIDECAR}: cannot be read, nothing was scanned: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
     permits: list[re.Pattern[str]] = []
-    for number, raw in enumerate(
-        PERMIT_SIDECAR.read_text(encoding="utf-8").splitlines(), start=1
-    ):
+    for number, raw in enumerate(text.splitlines(), start=1):
         if not raw.strip() or raw.lstrip().startswith("#"):
             continue
         fields = raw.split("\t")
@@ -204,15 +188,11 @@ def load_permits() -> list[re.Pattern[str]]:
 
 PERMITS = load_permits()
 
-# The spans above are rule material, and decoding is what made that a problem:
-# the first run of this scan after the decoding step was added refused this
-# file's own commit, naming the line the word list is built from.
-# `_decoding.material` explains why the answer is the literals and not the
-# path, and `_decoding.GUARD_SPANS` explains why one list covers every guard
-# in place of one list each. This check is what keeps that list honest: a span
-# used here and not declared there would be refused by the sibling scan that
-# reads this file, so the mismatch stops the guard and not a push.
-UNDECLARED = (set(IDENTITY_SPANS) | {OWNER_SPAN}) - set(GUARD_SPANS)
+# The span above is the hex form of a PUBLIC name. `_decoding.material` explains
+# why such a span is exempt as a literal and never by path, and
+# `_decoding.GUARD_SPANS` holds the one list of them. This check keeps that list
+# honest: a span used here and not declared there stops the guard.
+UNDECLARED = {OWNER_SPAN} - set(GUARD_SPANS)
 if UNDECLARED:
     print(
         f"identity-scan: {len(UNDECLARED)} rule span(s) are not declared in "
@@ -225,10 +205,10 @@ if UNDECLARED:
 # HOW A PERMIT APPLIES. The rules read the text as written, and a permit drops a
 # hit only when ONE permitted span covers all of it. The permits used to blank
 # their spans before the rules ran, and blanking changes what the text beside a
-# span says: the website's name glued to a permitted name kept only its first
-# three letters, and a home directory under the organisation's account lost the
-# name the home rule needs. A permit names text that is not a finding; it never
-# decides anything about the text next to it.
+# span says: a hit that a span covered only in part was no longer found, and a home
+# directory under the organisation's account lost the name the home rule needs. A
+# permit names text that is not a finding; it never decides anything about the text
+# next to it.
 def permitted_spans(text: str) -> list[tuple[int, int]]:
     """The (start, end) of every permit match in `text`, one span per match."""
     return [
@@ -265,60 +245,94 @@ def rule_labels(text: str, rules: tuple[tuple[str, re.Pattern[str]], ...]) -> li
 
 
 # ---------------------------------------------------------------------------
-# Salted-digest sidecar. `_lengths`, `_digest` and `load` are copied VERBATIM
+# Salted-digest sidecar. `_lengths`, `_digest`, `table_pin`,
+# `_parse` and `load` are copied VERBATIM
 # from scripts/forbidden-word-scan.py in this repository so the two scanners
 # read one rule file the same way and cannot drift apart.
 # ---------------------------------------------------------------------------
-def _lengths(marker: str, line: str, number: int) -> list[int]:
+def _lengths(sidecar: Path, marker: str, line: str, number: int) -> list[int]:
     """Parse one `# lengths-*:` header, or refuse."""
     field = line[len(marker) :].strip()
     if not re.fullmatch(r"\d+(,\d+)*", field):
-        print(f"{SIDECAR}:{number}: malformed {marker}", file=sys.stderr)
+        print(f"{sidecar}:{number}: malformed {marker}", file=sys.stderr)
         raise SystemExit(2)
     return sorted({int(n) for n in field.split(",")})
 
 
-def _digest(raw: str, number: int) -> tuple[str, str]:
+def _digest(sidecar: Path, raw: str, number: int) -> tuple[str, str]:
     """Parse one `<sha256hex><TAB><label>` line, or refuse."""
     if "\t" not in raw:
-        print(f"{SIDECAR}:{number}: expected '<digest><TAB><label>'", file=sys.stderr)
+        print(f"{sidecar}:{number}: expected '<digest><TAB><label>'", file=sys.stderr)
         raise SystemExit(2)
     digest, _, label = raw.partition("\t")
     digest = digest.strip().lower()
     if not re.fullmatch(r"[0-9a-f]{64}", digest):
-        print(f"{SIDECAR}:{number}: not a sha256 digest", file=sys.stderr)
+        print(f"{sidecar}:{number}: not a sha256 digest", file=sys.stderr)
         raise SystemExit(2)
     return digest, label.strip() or "forbidden token"
 
 
-def load() -> tuple[str, list[int], list[int], dict[str, str]]:
-    if not SIDECAR.is_file():
-        print(f"forbidden-word-scan: no sidecar at {SIDECAR}", file=sys.stderr)
+def table_pin(salt: str, nocase: list[int], cased: list[int], digests: Iterable[str]) -> str:
+    """The digest a word table states over everything that decides what it matches."""
+    lines = [f"salt {salt}", *(f"{kind} {','.join(map(str, widths))}"
+                               for kind, widths in (("i", nocase), ("s", cased)))]
+    return hashlib.sha256("\n".join([*lines, *sorted(digests)]).encode("utf-8")).hexdigest()
+
+
+def _parse(
+    sidecar: Path,
+) -> tuple[list[str], list[str], dict[str, list[int]], dict[str, str]]:
+    """Every salt and pin the file states, its lengths and its digests, or refuse."""
+    if not sidecar.is_file():
+        print(f"forbidden-word-scan: no sidecar at {sidecar}", file=sys.stderr)
         raise SystemExit(2)
-    salt = ""
+    try:
+        text = sidecar.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"{sidecar}: cannot be read, nothing was scanned: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
+    salts: list[str] = []
+    pins: list[str] = []
     widths: dict[str, list[int]] = {"i": [], "s": []}
     table: dict[str, str] = {}
-    for number, raw in enumerate(
-        SIDECAR.read_text(encoding="utf-8").splitlines(), start=1
-    ):
+    for number, raw in enumerate(text.splitlines(), start=1):
         line = raw.strip()
         if not line:
             continue
         if line.startswith("#"):
             if line.startswith("# salt:"):
-                salt = line[len("# salt:") :].strip()
+                salts.append(line[len("# salt:") :].strip())
+            if line.startswith("# pin:"):
+                pins.append(line[len("# pin:") :].strip())
             for kind, marker in (("i", "# lengths-i:"), ("s", "# lengths-s:")):
                 if line.startswith(marker):
-                    widths[kind] = _lengths(marker, line, number)
+                    widths[kind] = _lengths(sidecar, marker, line, number)
             continue
-        digest, label = _digest(raw, number)
+        digest, label = _digest(sidecar, raw, number)
         table[digest] = label
-    if not salt or not table or not (widths["i"] or widths["s"]):
+    return salts, pins, widths, table
+
+
+def load(sidecar: Path) -> tuple[str, list[int], list[int], dict[str, str]]:
+    """The word table, or exit 2 when it is absent, malformed or not what its pin states."""
+    salts, pins, widths, table = _parse(sidecar)
+    if len(salts) != 1 or not table or not (widths["i"] or widths["s"]):
         print(
-            f"{SIDECAR}: needs a '# salt:' line, at least one '# lengths-*:' "
-            "line and at least one digest",
+            f"{sidecar}: needs one '# salt:' line, at least one '# lengths-*:' "
+            "line and at least one digest; nothing was scanned",
             file=sys.stderr,
         )
+        raise SystemExit(2)
+    salt = salts[0]
+    if not re.fullmatch(r"[0-9a-f]{16,}", salt):
+        print(f"{sidecar}: the salt is not 16 or more lowercase hex digits; nothing was scanned",
+              file=sys.stderr)
+        raise SystemExit(2)
+    # A table whose salt, lengths or digests changed still parses and matches less, or
+    # nothing, which would print as a clean scan.
+    if pins != [table_pin(salt, widths["i"], widths["s"], table)]:
+        print(f"{sidecar}: the '# pin:' line is absent or does not match the salt, the lengths "
+              "and the digests, so the table is damaged; nothing was scanned", file=sys.stderr)
         raise SystemExit(2)
     return salt, widths["i"], widths["s"], table
 
@@ -363,9 +377,26 @@ def _outside_permits(haystack: str, width: int, window: bytes,
     )
 
 
+# `re.IGNORECASE` reads these three characters as the letter beside them, and
+# `str.lower` does not: it leaves two of them alone and turns the third into two
+# characters. The names were matched by a pattern before they were digests, so
+# the folding below keeps the pattern's reading of every character.
+_LETTER_TWINS = {0x130: "i", 0x131: "i", 0x17F: "s"}
+
+
+def _fold(line: str) -> str:
+    """`line` in lower case, one character for each character, as `re.IGNORECASE` pairs them."""
+    if line.isascii():
+        return line.lower()
+    lowered = "".join(low if len(low := ch.lower()) == 1 else ch for ch in line)
+    return lowered.translate(_LETTER_TWINS)
+
+
 class Sidecar:
-    def __init__(self) -> None:
-        self.salt, self.nocase, self.cased, self.table = load()
+    """The private list, read from `words`: the committed sidecar unless a caller names another."""
+
+    def __init__(self, words: Path | None = None) -> None:
+        self.salt, self.nocase, self.cased, self.table = load(words or SIDECAR)
         self._salt_bytes = self.salt.encode("utf-8")
         self._raw = {bytes.fromhex(digest): label for digest, label in self.table.items()}
         # One answer per distinct line. The rules are fixed when this object is
@@ -381,9 +412,8 @@ class Sidecar:
             return list(known)
         found: list[str] = []
         seen: set[bytes] = set()
-        for haystack, lengths in ((line.lower(), self.nocase), (line, self.cased)):
-            # Taken on the string the windows slide over: lowering a line can change
-            # its length, so spans of the line as written would not line up.
+        for haystack, lengths in ((_fold(line), self.nocase), (line, self.cased)):
+            # Taken on the string the windows slide over.
             spans = permitted_spans(haystack)
             for width in lengths:
                 # Distinct windows only: a long run of one repeated character
@@ -470,7 +500,7 @@ FULL_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 
 def _scan_messages(rev_args: list[str], expected: int, sidecar: Sidecar) -> list[str]:
     """Commit messages first: three of this repository's own messages once
-    carried a product name, and a message is not a diff line.
+    carried a private name, and a message is not a diff line.
 
     A message may hold any byte but NUL, so no fixed byte can cut one record
     from the next: the reader that cut on 0x01 read the text after a 0x01 in a
@@ -597,7 +627,9 @@ def ranges_from_stdin(lines: list[str]) -> list[list[str]]:
     return ranges
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str], words: Path | None = None) -> int:
+    """Scan what `argv` names. `words` is a rule list for a caller in Python: no
+    option and no environment variable sets it, so a push cannot choose its rules."""
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--range", action="append", default=[], metavar="OLD..NEW",
                         help="a revision range to scan; stdin is not read")
@@ -605,7 +637,7 @@ def main(argv: list[str]) -> int:
                         help="scan the last N commits reachable from HEAD")
     args = parser.parse_args(argv[1:])
 
-    sidecar = Sidecar()
+    sidecar = Sidecar(words)
     ranges: list[list[str]] = [[r] for r in args.range]
     if args.recent is not None:
         ranges.append([f"--max-count={args.recent}", "HEAD"])
@@ -626,8 +658,8 @@ def main(argv: list[str]) -> int:
         print(hit)
     if hits:
         print(
-            f"identity-scan: {len(hits)} hit(s) across {total} commit(s). A private path, "
-            "dossier name or product name is in this push's HISTORY, not only its tip; "
+            f"identity-scan: {len(hits)} hit(s) across {total} commit(s). A private path or "
+            "a name on the private list is in this push's HISTORY, not only its tip; "
             "rewrite the commits before pushing.",
             file=sys.stderr,
         )
@@ -636,7 +668,7 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-def entry(argv: list[str]) -> int:
+def entry(argv: list[str], words: Path | None = None) -> int:
     """Run `main`, and turn any failure that is not a verdict into exit 2.
 
     An uncaught exception ends a Python process with status 1, the status this
@@ -644,7 +676,7 @@ def entry(argv: list[str]) -> int:
     half way and a full disk must not print the same status as a finding.
     """
     try:
-        return main(argv)
+        return main(argv, words)
     except SystemExit:
         raise
     except KeyboardInterrupt:

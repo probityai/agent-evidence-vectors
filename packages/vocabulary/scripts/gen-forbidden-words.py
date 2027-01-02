@@ -5,7 +5,7 @@ The plaintext word list is an INPUT to this script and must never be committed
 to this repository. Keep it wherever the words already live -- a private repo,
 a password manager, a file under `~` -- and pass its path here.
 
-    scripts/gen-forbidden-tokens.py --label 'first-party product name' \\
+    scripts/gen-forbidden-words.py --label 'name on the private list' \\
         ~/private/forbidden-words.txt > .githooks/commit-msg.forbidden-words
 
 One word per line; blank lines and `#` comments are ignored. Each word is lowercased and must
@@ -25,6 +25,7 @@ import hashlib
 import re
 import secrets
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 WORD = re.compile(r"[^\n]+\Z")
@@ -57,12 +58,19 @@ def read_wordlist(path: Path, default_label: str) -> list[tuple[str, str, str]]:
             )
         # 'i' entries are hashed lowercased and probed against a lowercased
         # window; 's' entries are hashed as written and probed against the raw
-        # window. A product name must match in any casing; an all-caps marker
+        # window. A name must match in any casing; an all-caps marker
         # must not, because lower-cased it is ordinary English.
         words.append(
             (line.lower() if flag == "i" else line, flag, label.strip() or default_label)
         )
     return words
+
+
+def table_pin(salt: str, nocase: list[int], cased: list[int], digests: Iterable[str]) -> str:
+    """The digest a word table states over everything that decides what it matches."""
+    lines = [f"salt {salt}", *(f"{kind} {','.join(map(str, widths))}"
+                               for kind, widths in (("i", nocase), ("s", cased)))]
+    return hashlib.sha256("\n".join([*lines, *sorted(digests)]).encode("utf-8")).hexdigest()
 
 
 def main(argv: list[str]) -> int:
@@ -75,7 +83,7 @@ def main(argv: list[str]) -> int:
     )
     parser.add_argument(
         "--label",
-        default="first-party product name in a public, product-neutral repository",
+        default="name on the private list",
         help="label reported when a word is caught",
     )
     args = parser.parse_args(argv[1:])
@@ -100,7 +108,7 @@ def main(argv: list[str]) -> int:
     print("# There is no plaintext here on purpose. A rule that spells out what it")
     print("# forbids publishes the string it exists to suppress, and a rule written")
     print("# to exempt its own file leaves the one file nobody scans as the one file")
-    print("# that names them. Regenerate with scripts/gen-forbidden-tokens.py from")
+    print("# that names them. Regenerate with scripts/gen-forbidden-words.py from")
     print("# the private word list; reuse --salt to keep the diff to one line.")
     print("#")
     print("# Readers lowercase each line and slide a window of every declared")
@@ -109,16 +117,22 @@ def main(argv: list[str]) -> int:
     print("# longer identifier is still caught. The lengths must be declared for")
     print("# the window to exist; leaking a word length is far less than the word.")
     print("#")
+    print("# The pin is a digest over the salt, the lengths and the digests. The scanners")
+    print("# recompute it and refuse to run on a mismatch, because a damaged table would")
+    print("# match nothing and read as a clean scan.")
+    print("#")
     print("# This is obscurity, not secrecy: the candidate space is small")
     print("# enough to brute-force -- and it is sized to the actual threat: a")
     print("# careless paste, a search engine, and a casual reader.")
     print(f"# salt: {salt}")
-    for flag, header in (("i", "lengths-i"), ("s", "lengths-s")):
-        widths = sorted({len(w) for w, f, _ in set(words) if f == flag})
-        if widths:
-            print(f"# {header}: {','.join(str(n) for n in widths)}")
-    for word, _flag, label in sorted(set(words)):
-        digest = hashlib.sha256((salt + word).encode("utf-8")).hexdigest()
+    widths = {flag: sorted({len(w) for w, f, _ in words if f == flag}) for flag in "is"}
+    for flag in "is":
+        if widths[flag]:
+            print(f"# lengths-{flag}: {','.join(str(n) for n in widths[flag])}")
+    rows = [(hashlib.sha256((salt + word).encode("utf-8")).hexdigest(), label)
+            for word, _flag, label in sorted(set(words))]
+    print(f"# pin: {table_pin(salt, widths['i'], widths['s'], {digest for digest, _ in rows})}")
+    for digest, label in rows:
         print(f"{digest}\t{label}")
     return 0
 

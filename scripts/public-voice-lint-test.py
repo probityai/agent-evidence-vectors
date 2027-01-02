@@ -6,12 +6,15 @@ Run with: python3 scripts/public-voice-lint-test.py
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import importlib.util
+import io
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("public_voice_lint", HERE / "public-voice-lint.py")
@@ -87,7 +90,7 @@ class RuleTest(unittest.TestCase):
 
 
 class PrivateNameTest(unittest.TestCase):
-    DIGESTS = frozenset({hashlib.sha256(b"examplecorp").hexdigest()})
+    DIGESTS = frozenset({lint.digest("examplecorp")})
 
     def test_private_name_is_refused_in_every_spelling(self) -> None:
         for text in (
@@ -105,6 +108,26 @@ class PrivateNameTest(unittest.TestCase):
     def test_shipped_digests_are_sha256(self) -> None:
         for value in lint.PRIVATE_DIGESTS:
             self.assertRegex(value, r"^[0-9a-f]{64}$")
+
+    def test_a_changed_salt_or_digest_is_refused(self) -> None:
+        """They name nothing, and under another salt the table matches nothing."""
+        self.assertEqual(lint.table_pin(), lint.PRIVATE_PIN)
+        salt = lint.PRIVATE_SALT
+        changed = {
+            "PRIVATE_SALT": ("1" if salt[0] == "0" else "0") + salt[1:],
+            "PRIVATE_DIGESTS": frozenset(sorted(lint.PRIVATE_DIGESTS)[1:]),
+        }
+        for name, value in changed.items():
+            with self.subTest(name=name), mock.patch.object(lint, name, value):
+                self.assertNotEqual(lint.table_pin(), lint.PRIVATE_PIN)
+                with contextlib.redirect_stderr(io.StringIO()) as said:
+                    self.assertEqual(lint.main([str(HERE / "public-voice-allowlist.txt")]), 2)
+                self.assertIn("nothing was checked", said.getvalue())
+
+    def test_a_digest_is_salted(self) -> None:
+        plain = hashlib.sha256(b"examplecorp").hexdigest()
+        self.assertNotEqual(lint.digest("examplecorp"), plain)
+        self.assertEqual(rules("See examplecorp.dev.", frozenset({plain})), set())
 
     def test_private_name_cannot_be_allowlisted(self) -> None:
         finding = lint.Finding("README.md", 1, "private-name", "x", "x")

@@ -54,7 +54,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 
 # SHA-256 of each forbidden word run, lowercased and with every non-alphanumeric
-# character collapsed to a single space. Fourteen entries: tool and vendor names,
+# character collapsed to a single space. Ten entries: tool and vendor names,
 # attribution trailers, the phrases a generated document announces itself with,
 # and the internal names the derivation removed. Add one with:
 #
@@ -62,9 +62,8 @@ HERE = Path(__file__).resolve().parent.parent
 #   .hexdigest())' '<the run>'
 #
 # and never commit the run itself, here or in a message.
-# The organization word is permitted, as the identity scanner specifies. The
-# website's two-word host tail has its own digest; retaining the bare-word
-# digest refused published package namespaces while adding no website coverage.
+# The organization word is permitted, as the identity scanner specifies: a digest
+# of that word refused published package namespaces and covered no private name.
 MARK_DIGESTS = frozenset(
     {
         "c857d09db23e6822e3600bc06ad8d58f92ed62bc8efd81c753f77048662cb97d",
@@ -75,14 +74,28 @@ MARK_DIGESTS = frozenset(
         "9760d607e65eafcf2cef66bf6b6d00e2c2707e9d4bebe4ab2752bfd16233adb6",
         "9f4716542f75ea730e012a9a471f34b7047bab632b24751be278c246e4d5abc6",
         "5417dcf3515cce99d317b6d1e22915f647f195e0f1cd9578534cf18a6d353895",
-        "f5c3c0638bf9a898efbe475765356f977ae9f65bbe859317c136260ab674b55d",
-        "fdc58962560c17c901b0a98b7a2fe84ad9a579ae713c239aa0613f32e81b2459",
-        "ff46cb3423072dda756e1f5f85b61468775c572a60442eee89230d3b403cee73",
         "a885bd3d15a135670ccdfc0bb9921eb29c53e73a366008f9f047bd5c871b56cf",
-        "d8a8ba6ea5cc2ff0213b73c7435da4f08af8d254323093dd02ea33f188499427",
         "92928e3dad91e5ce0bd5566decd8fb4b22433800f787f67ec3cf1d5bbeefe177",
     }
 )
+
+# The names on the private list, as the same word runs, each hashed after the salt
+# that `.githooks/commit-msg.forbidden-words` declares. The digest of one plain word
+# is in published lookup tables; a salted one is not.
+PRIVATE_SALT = "ee361784f5cb073a63f48d6669d05804"
+PRIVATE_DIGESTS = frozenset(
+    {
+        "52752d3a07dc16daaf8bad8b02d8f1a8be2cefab06cbad19f1707117ee68b66c",
+        "74fa38962f86429d30b96937877caab2f2d7c87783c41fa5a8cbbd9f2caa1ec0",
+        "97d7b5a315142218c7c0c10b81c6558e4d3e82881aba232a6448b3983d8fb155",
+        "f7dba3c7aac1d404f90159f966facfdac8f290dc724374336af69f14d4755b01",
+    }
+)
+
+# SHA-256 of the salt and the sorted digests of both tables, one per line. They name
+# nothing, so a digest that was dropped or mistyped reads like any other, and under
+# another salt the private table matches nothing; `--selftest` compares this.
+MARK_TABLE_PIN = "c5023234ec759469d0aa63073e85ccee12607dbfb3096536cd74f4462c3a82ba"
 
 MAX_GRAM = 3
 
@@ -224,15 +237,21 @@ CLIENT_PRODUCT_RE = re.compile(
 )
 
 
-def marks_in(text: str) -> list[str]:
-    """Every forbidden word run in `text`, as the digest that matched it."""
+def marks_in(
+    text: str,
+    table: frozenset[str] = MARK_DIGESTS,
+    private: frozenset[str] = PRIVATE_DIGESTS,
+) -> list[str]:
+    """Every word run of either table in `text`, as the digest that matched it."""
     words = WORD_RE.findall(text.lower())
     hits = []
     for n in range(1, MAX_GRAM + 1):
         for i in range(len(words) - n + 1):
-            digest = hashlib.sha256(" ".join(words[i : i + n]).encode()).hexdigest()
-            if digest in MARK_DIGESTS:
-                hits.append(digest)
+            run = " ".join(words[i : i + n])
+            for salt, held in (("", table), (PRIVATE_SALT, private)):
+                digest = hashlib.sha256((salt + run).encode()).hexdigest()
+                if digest in held:
+                    hits.append(digest)
     return hits
 
 
@@ -606,7 +625,7 @@ def selftest() -> int:
     if marks_in("reviewed by a person before landing"):
         cannot("the mark table fired on text carrying no mark")
     # The published organization and package names are not authorship marks.
-    # Match the identity scanner's website rule instead of refusing its bare
+    # Match the identity scanner's list instead of refusing the bare
     # organization word inside a source contract or an installed namespace.
     for published in (
         "Probity",
@@ -616,15 +635,25 @@ def selftest() -> int:
     ):
         if marks_in(published):
             cannot("the mark table refused a published organization or package name")
-    # Both website spellings and both private products stay refused. The
-    # negative fixtures use fragments so the guard does not publish its subject.
-    for fragments in (("676574", "70726f", "62697479", "2e646576"),
-                      ("70726f62697479", "2e646576"),
-                      ("6d61746368", "6c6f636b"),
-                      ("6d63702d74657374", "2d746f6f6c6b6974")):
-        private = bytes.fromhex("".join(fragments)).decode("ascii")
-        if not marks_in(private):
-            cannot("the mark table missed a website or private product control")
+    # The names on the private list stay refused. This file cannot hold one to
+    # prove it, so the proof has two halves: the committed tables are the ones that
+    # were pinned, and tables of stand-in words, one for each number of words a
+    # run can have, fire through the same function in every spelling.
+    both = "\n".join([PRIVATE_SALT, *sorted(MARK_DIGESTS | PRIVATE_DIGESTS)])
+    if hashlib.sha256(both.encode()).hexdigest() != MARK_TABLE_PIN:
+        cannot("a mark table or its salt is not what the pin was taken from")
+    stand_ins = ("frobnicator", "quuxpro example", "zig zag zug")
+    plain, salted = (
+        frozenset(hashlib.sha256((salt + run).encode()).hexdigest() for run in stand_ins)
+        for salt in ("", PRIVATE_SALT)
+    )
+    for run in stand_ins:
+        for spelled in (run, run.replace(" ", "-"), run.replace(" ", "."), run.replace(" ", "_")):
+            for text in (spelled, f"see {spelled.upper()} for more"):
+                if not marks_in(text, plain) or not marks_in(text, private=salted):
+                    cannot("a table of stand-in words missed one of them")
+                if marks_in(text):
+                    cannot("the committed mark table refused a stand-in word")
     if not style_findings("x.md", "You can simply run the gate."):
         cannot("the word table did not fire on its own positive control")
     if not style_findings("x.md", "Pin the anchors in order to admit a run."):
