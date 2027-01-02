@@ -118,11 +118,14 @@ def _check_labels(manifest: dict, published: set[str], failures: list[str]) -> N
         if by_id[draft_id].get("draftRevision") != REV04:
             failures.append(f"{draft_id} tests text revision 04 publishes and is not labelled -04")
     labelled04 = sorted(d for d, e in by_id.items() if e.get("draftRevision") == REV04)
-    if len(labelled04) != 72:
+    if len(labelled04) != 75:
         failures.append(
-            "-04 first states the rules of its 68 rows, PS6, CS57, A22 and A23, read "
-            f"{len(labelled04)} members"
+            "-04 first states the rules of its 68 rows, PS6, CS57, A22, A23 and X19 to X21, "
+            f"read {len(labelled04)} members"
         )
+    for case, section in (("X19", "4.9"), ("X20", "4.1.1"), ("X21", "4.1.1")):
+        if case not in labelled04 or by_id[case].get("draftSection") != section:
+            failures.append(f"{case} tests Section {section} of -04")
     if by_id["PS6"].get("draftSection") != "5.4":
         failures.append("PS6 tests a sentence of Section 5.4 of -04, which prints no row for it")
     for draft_id in ("X2", "X3", "X8", "X16"):
