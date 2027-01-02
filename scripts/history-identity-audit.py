@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit the whole published history for a private path, a dossier name or a product name.
+"""Audit the whole published history for a private path or a name on the private list.
 
 The pre-push scan beside this one gates what is ABOUT to be pushed. This one
 reads what already HAS been: every commit `origin/main` reaches, first commit to

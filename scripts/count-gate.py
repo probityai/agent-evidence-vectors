@@ -2497,7 +2497,7 @@ FROZEN: tuple[Frozen, ...] = (
     Frozen(
         'scripts/_decoding.py',
         'the findings the measured identity-scan range produced',
-        'host produced 31 findings, 20',
+        'name produced 31 findings, 20',
         'The finding count of one commit range measured once when the decoding scan was built. It'
         ' records that measurement and must not track the corpus.',
     ),
@@ -2525,7 +2525,7 @@ FROZEN: tuple[Frozen, ...] = (
     Frozen(
         'scripts/pre-push-identity-scan-test.py',
         'the findings the measured identity-scan range produced',
-        'host produced 31',
+        'word produced 31',
         'The finding count of one commit range measured once when the decoding scan was built. It'
         ' records that measurement and must not track the corpus.',
     ),
@@ -3717,9 +3717,9 @@ FROZEN: tuple[Frozen, ...] = (
     Frozen(
         "scripts/_decoding.py",
         "what the retired item cap reported over a 100-envelope corpus",
-        "reported 64 of its 100\n# hosts",
+        "reported 64 of its 100\n# names",
         "A measurement taken once, at a cap of 128 items that no longer ships: how "
-        "many hosts the decoder reported before it stopped looking. It counts hosts "
+        "many names the decoder reported before it stopped looking. It counts names "
         "in a staged input, not members of any corpus here.",
     ),
     Frozen(

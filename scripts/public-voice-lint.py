@@ -13,7 +13,7 @@ Usage:
     python3 scripts/public-voice-lint.py PATH [PATH ...]  # only these files
     python3 scripts/public-voice-lint.py --allowlist FILE
 
-Exit status: 0 clean, 1 findings, 2 usage error.
+Exit status: 0 clean, 1 findings, 2 usage error or a damaged private table.
 
 Allowlist: one entry per line, three fields separated by a TAB:
 
@@ -41,19 +41,24 @@ from pathlib import Path
 
 DEFAULT_ALLOWLIST = Path(__file__).resolve().parent / "public-voice-allowlist.txt"
 
-# Names that must not appear in public text, stored as sha256 digests of the
-# lower-case name so this file does not itself carry them.
+# Names that must not appear in public text, stored as sha256 digests of the salt
+# followed by the lower-case name, so this file does not itself carry them. The
+# digest of a short name without a salt is in published lookup tables.
+PRIVATE_SALT = "56bef233dffe3b867a26c9fb69be5b25"
 PRIVATE_DIGESTS = frozenset(
     {
-        "ff46cb3423072dda756e1f5f85b61468775c572a60442eee89230d3b403cee73",
-        "fdc58962560c17c901b0a98b7a2fe84ad9a579ae713c239aa0613f32e81b2459",
-        "f4521cf41941408881f7bfc5feab341734d96ff1362cc644e40c4818a3000097",
-        "796b96b06d15c09fc98e184ab0c2362f46974689ad5561c4fff1f67b4e29410a",
-        "e670f86162b6d9412469057a4f40b1a3a612fdb698aed14e51bde9a92f5a9efe",
-        "c2b290a06fe3cf85e792c0bdafe5eae18815ea540f7cd5f35143428e7467cf7e",
-        "5f37fa91cbe67c135be74012208a361604d8d4f471f36ed0426b7d6d2d5e6e42",
+        "10e4e2932e0a4661f1227c16ccfe00a977df73920fdcf28127675ecfd9413e6d",
+        "33f62b07491a52dfc6a7c3bb45414a7878705f3f9aeb6250e1b0429f548886cf",
+        "8e46e8dc8909fb41c17a234e7afa185f6ddaa1f31b7986d7e7777955b3fbfd84",
+        "984dc592f4162e4fd6de6bff023fc2748417ab533a82329ada740fd38e79a8a6",
+        "d2d757c9ba7964d9cae855547e4acc0ddba0091260ee2e3755d434382b579d73",
+        "db0ce61f6a4d0c7b6a9ddcb56b8b1f1934944f7457722c0a5491c8e3e14ef333",
+        "eb43933f823c4e22751ad9fb39c29cff21f30c7e47319cdea8844e140aa8bf26",
     }
 )
+# SHA-256 of the salt and the sorted digests, one per line. Under another salt the
+# table matches nothing and every page reads as clean, so `main` compares this first.
+PRIVATE_PIN = "b37b09e1c295ccef9642e3742d5a02e712e359e597f1ca8d6906b501f16096d2"
 
 
 
@@ -168,7 +173,12 @@ class Finding:
 
 
 def digest(word: str) -> str:
-    return hashlib.sha256(word.encode("utf-8")).hexdigest()
+    return hashlib.sha256((PRIVATE_SALT + word).encode("utf-8")).hexdigest()
+
+
+def table_pin() -> str:
+    """The digest of the salt and the shipped table, to compare with PRIVATE_PIN."""
+    return hashlib.sha256("\n".join([PRIVATE_SALT, *sorted(PRIVATE_DIGESTS)]).encode()).hexdigest()
 
 
 def private_name_candidates(token: str) -> set[str]:
@@ -283,6 +293,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allowlist", type=Path, default=DEFAULT_ALLOWLIST)
     parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args(argv)
+
+    if table_pin() != PRIVATE_PIN:
+        print("public-voice-lint: the private table or its salt is damaged; nothing was checked",
+              file=sys.stderr)
+        return 2
 
     paths = args.paths or default_paths(args.root)
     entries = load_allowlist(args.allowlist)

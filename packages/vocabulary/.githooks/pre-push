@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Refuse a push whose HISTORY carries a private path, a dossier name or a
-# product name. The commit-msg hook gates one message and the CI tree scan
+# Refuse a push whose HISTORY carries a private path or a name on the private
+# list. The commit-msg hook gates one message and the CI tree scan
 # gates one revision; neither sees a string that one commit adds and a later
 # commit removes, which is exactly what reached a sibling repository's public
 # history in 2026-09 with a clean tip. This reads every line git hands a
@@ -32,7 +32,7 @@ printf '%s\n' "$push_lines" | python3 "$scan" && scan_status=0 || scan_status=$?
 case "$scan_status" in
 0) ;;
 1)
-	echo "pre-push: REFUSED -- a commit in this push carries a private path, a dossier name or a product name." >&2
+	echo "pre-push: REFUSED -- a commit in this push carries a private path or a name on the private list." >&2
 	echo "pre-push: the tip may be clean; the history is not. Rewrite the commits before pushing." >&2
 	exit 1
 	;;

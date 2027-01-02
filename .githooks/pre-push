@@ -7,8 +7,8 @@
 #
 # Origin, 2026-08-01: a change was pushed after its author opened the
 # no-internal-drafts workflow, read the first two steps, ran those two by hand,
-# and saw them pass. That guard has three steps. The third rejects first-party
-# product names, it was the one the change broke, and it never ran locally
+# and saw them pass. That guard has three steps. The third rejects names on the
+# private list, it was the one the change broke, and it never ran locally
 # because nobody read that far down the file. The push went red on a public
 # repository, and the tag cut from that commit had to be withdrawn and re-cut.
 #
@@ -284,8 +284,8 @@ done <<< "$push_lines"
 # ---------------------------------------------------------------------------
 # Everything below this block materialises the pushed REVISION and gates that
 # tree. A string one commit adds and a later commit removes is invisible to a
-# tree scan, and four commits carrying a home directory, an internal dossier
-# name and a product name reached this repository's public history that way
+# tree scan, and four commits carrying a home directory and two private
+# names reached this repository's public history that way
 # in 2026-09 with a clean tip. So before any tree is checked out, every commit
 # in every pushed range is scanned, added lines and messages both, by the
 # same script CI runs on the same range, read from the pushed commit (above).
@@ -342,7 +342,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 	case "$range_status" in
 	0) ;;
 	1)
-		echo "pre-push: REFUSED -- a commit in $local_ref carries a private path, a dossier name or a product name." >&2
+		echo "pre-push: REFUSED -- a commit in $local_ref carries a private path or a name on the private list." >&2
 		echo "pre-push: the tip may be clean; the history is not. Rewrite the commits before pushing." >&2
 		exit 1
 		;;

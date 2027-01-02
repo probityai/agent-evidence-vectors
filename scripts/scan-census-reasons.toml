@@ -12,7 +12,7 @@ text = """The two history chunks are commits the root scanner exempts because th
 # The census built the same way at the base revision, root scanner only (the retired scanners are the same files there):
 # the CENSUS_BEFORE_COUNT that scripts/scan-census-1208.sh before prints, over the 250 cases of the
 # rebuilt census. The after count of the same cases is 2 (scan-census-1208.sh build): the 60
-# between are the website name glued to a permitted name and home paths under the organisation's
+# between are listed names that overlap a permitted name and home paths under the organisation's
 # account, which the root passed while it blanked permitted spans before its rules ran.
 [before]
 retired_refuse_root_pass = 62

@@ -4,7 +4,7 @@
 The bug this exists to stop, observed 2026-08-01: a change was pushed after its
 author opened the no-internal-drafts workflow, read the first two
 steps, ran those two by hand, and saw them pass. The guard has three steps. The
-third one rejects first-party product names, it was the one the change broke,
+third one rejects names on the private list, it was the one the change broke,
 and it never ran locally because nobody read that far down the file. The push
 went red on a public repository and the tag cut from it had to be withdrawn.
 

@@ -1,14 +1,14 @@
 # Owner-qualified repository paths the identity rules must not refuse.
 #
 # The public repository can name its owning organization and its verifier.
-# The website and unrelated private names stay forbidden.
+# Names on the private list stay refused.
 # A clone URL, badge target, citation, action reference or Go module path must
 # be able to name its owner and repository.
 #
 # The rules no longer refuse the bare word these names are built on, so none of
 # the permits below is what lets a name through today. They stay as the
 # definition of the shapes this repository names itself by, and the tests
-# assert that the website still fails beside every one of them.
+# assert that a listed name still fails beside every one of them.
 #
 # THIS FILE IS THE ONLY DEFINITION, and that is the point of it. Three guards
 # rule on the same strings -- .githooks/commit-msg (commit messages, as a hook

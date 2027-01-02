@@ -119,7 +119,7 @@ MUTANTS = (
     Mutant(
         "identity scan cuts the diff at every splitlines break",
         SCAN, ').split("\\n"):\n', ").splitlines():\n",
-        ".", SCAN_TEST, "a host after U+",
+        ".", SCAN_TEST, "a word after U+",
     ),
 )
 
@@ -135,7 +135,7 @@ def red_tests(output: str) -> list[str]:
     lines = output.split("\n")
     named = {line.split(": ", 1)[1].split(" (")[0] for line in lines
              if line.startswith(("FAIL: ", "ERROR: "))}
-    cases = {line[len("FAIL "):] for line in lines if line.startswith("FAIL a host")}
+    cases = {line[len("FAIL "):] for line in lines if line.startswith("FAIL a word")}
     return sorted(named | cases)
 
 
@@ -208,7 +208,7 @@ def base(directory: Path) -> int:
             status, output = run(SCAN_TEST, prefix or ".", dict(os.environ))
         finally:
             path.write_bytes(original)
-        caught += status != 0 and killed("a host after U+", red_tests(output))
+        caught += status != 0 and killed("a word after U+", red_tests(output))
         print(f"base scanner {prefix or './'}: exit {status}; red: {red_tests(output)[:3]}")
     print(f"base: {caught}/2 suites red on the pre-fix code")
     return 0 if caught == 2 else 1

@@ -9,7 +9,7 @@ prints `reference-checked conformance N of M`, with `FULL-RELEASE` only when M i
 above zero and N equals M. This file holds that logic and the wiring around it:
 the stage cannot be switched off by an input or a condition, the reference is
 installed by version and hash into a venv of its own, the package's metadata
-names no dependency on it, and no public file names the company site.
+names no dependency on it, and no file of the stage holds a name on the private list.
 
 The count cases run the stage's own functions with a stand-in cross-check. The
 end-to-end cases run the script as the Action does, over the packaged done corpus
@@ -24,7 +24,10 @@ Exit 0 when every case behaves as described; 1 otherwise.
 
 from __future__ import annotations
 
+import contextlib
+import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -48,7 +51,7 @@ CHECK_STEP = "Check against the reference verifier"
 RELEASE = "0.14.0"
 WHEEL_SHA = "60e381134c3748d6c6445efd80900a73f46d071760485feec839e03087b88423"
 SDIST_SHA = "73e76251a687b989cce959f0c7a629d498fa10abe131e965e20737468f986036"
-FORBIDDEN_HOST = ".".join(["get" + "prob" + "ity", "dev"])
+WORD_SCAN = REPO_ROOT / "scripts" / "forbidden-word-scan.py"
 
 
 def load_stage() -> Any:
@@ -209,10 +212,44 @@ def case_package_metadata_takes_no_dependency_on_the_product(work: Path) -> None
     )
 
 
-def case_no_public_file_names_the_company_site(work: Path) -> None:
-    del work
-    for path in (ACTION, STAGE, LOCK, Path(__file__)):
-        assert FORBIDDEN_HOST not in path.read_text(encoding="utf-8"), f"{path} names the site"
+def word_scanner() -> Any:
+    spec = importlib.util.spec_from_file_location("aev_word_scan", WORD_SCAN)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _word_scan(scanner: Any, paths: list[Path], words: Path | None = None) -> tuple[int, str]:
+    """The tracked-content scanner's own verdict over `paths`, and what it printed."""
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
+        status = scanner.main([WORD_SCAN.name, *map(str, paths)], words)
+    return status, said.getvalue()
+
+
+def case_no_file_of_the_stage_holds_a_private_name(work: Path) -> None:
+    """The salted word table is read over the four files, so no name is written here."""
+    files = [ACTION, STAGE, LOCK, Path(__file__)]
+    scanner = word_scanner()
+    status, said = _word_scan(scanner, files)
+    assert status == 0 and f"{len(files)} file(s) scanned" in said, said
+    # The same call over a table that lists a made-up word must refuse the file holding it.
+    word, salt, widths = "frobnicator", "0123456789abcdef", [11]
+    digest = hashlib.sha256((salt + word).encode()).hexdigest()
+    pin = scanner.table_pin(salt, widths, [], [digest])
+    table = work / "words"
+    table.write_text(
+        f"# salt: {salt}\n# lengths-i: {widths[0]}\n# pin: {pin}\n{digest}\ta made-up word\n",
+        encoding="utf-8",
+    )
+    for path in files:
+        copy = work / path.name
+        copy.write_text(
+            path.read_text(encoding="utf-8") + f"\n# see {word.upper()}\n", encoding="utf-8"
+        )
+        status, said = _word_scan(scanner, [copy], table)
+        assert status == 1 and "a made-up word" in said, f"{path.name}: {said}"
 
 
 _REFERENCE_PYTHON: list[str] = []
@@ -477,7 +514,7 @@ CASES: list[Callable[[Path], None]] = [
     case_reference_is_installed_by_hash_into_its_own_venv,
     case_lock_pins_the_released_hashes,
     case_package_metadata_takes_no_dependency_on_the_product,
-    case_no_public_file_names_the_company_site,
+    case_no_file_of_the_stage_holds_a_private_name,
     case_a_covered_corpus_is_reference_checked,
     case_the_default_corpus_is_reference_checked_in_full,
     case_dropping_a_member_kind_lowers_n,

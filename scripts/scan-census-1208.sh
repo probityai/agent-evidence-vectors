@@ -3,10 +3,10 @@
 #   bash scripts/scan-census-1208.sh tip
 #   bash scripts/scan-census-1208.sh before
 #   bash scripts/scan-census-1208.sh build
-# `tip` runs the three scanners over every case at the checked-out commit and compares the result
-# with the committed file. `before` runs only the root scanner as it was at the base revision (the
-# retired scanners' verdicts are the committed file's: the same files at the same revision) and
-# prints how many cases a retired scanner refused that the root passed then. The default branch is
+# `tip` runs the root scanner over every case at the checked-out commit and compares the result
+# with the committed file, which also supplies the retired scanners' verdicts. `before` ran the root
+# scanner as it was at the base revision and is refused now: its cases hold the root test's stand-in
+# words, which that scanner does not list. The count it printed is in the reasons file. The default branch is
 # pinned to the commit the committed file was read at, which the reasons file names. A full run
 # takes about two hours.
 set -euo pipefail
@@ -28,7 +28,8 @@ build)
     echo "CENSUS_AFTER_COUNT $(awk -F'\t' 'NR > 1 && ($4 == "refuse" || $5 == "refuse") && $3 != "refuse"' "$work/build.tsv" | wc -l)"
     ;;
 tip)
-    python3 scripts/scan-census-1208.py --base "$BASE" --root tip --main "$MAIN_SHA" > "$work/tip.tsv"
+    python3 scripts/scan-census-1208.py --base "$BASE" --root tip --main "$MAIN_SHA" \
+        --retired-from scripts/scan-census-1208.tsv > "$work/tip.tsv"
     diff "$work/tip.tsv" scripts/scan-census-1208.tsv
     ;;
 before)

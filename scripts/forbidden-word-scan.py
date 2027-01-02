@@ -13,7 +13,7 @@ look" must never print the same way:
 
     0  scanned, nothing found
     1  scanned, at least one hit
-    2  did not scan -- missing or malformed sidecar, or git unavailable
+    2  did not scan -- missing, malformed or damaged sidecar, or git unavailable
 
 A missing sidecar is exit 2, not exit 0. A guard whose rule list failed to load
 has not verified anything, and reporting that as clean is how a check quietly
@@ -27,6 +27,7 @@ import hashlib
 import re
 import subprocess
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 # A sibling module in this directory, resolved from this file and never from
@@ -35,63 +36,102 @@ from pathlib import Path
 # import, for the reason its own comment gives.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _decoding import GUARD_MATERIAL, GUARD_SPANS, views  # noqa: E402
+try:
+    from _decoding import GUARD_MATERIAL, GUARD_SPANS, views  # noqa: E402
+except ImportError as exc:
+    # An import failure ends a Python process with status 1, which here means a hit.
+    print(f"forbidden-word-scan: the decoder next to this file did not load: {exc}",
+          file=sys.stderr)
+    raise SystemExit(2) from exc
 
 HOOK_DIR = Path(__file__).resolve().parent.parent / ".githooks"
 SIDECAR = HOOK_DIR / "commit-msg.forbidden-words"
 
 
 
-def _lengths(marker: str, line: str, number: int) -> list[int]:
+def _lengths(sidecar: Path, marker: str, line: str, number: int) -> list[int]:
     """Parse one `# lengths-*:` header, or refuse."""
     field = line[len(marker) :].strip()
     if not re.fullmatch(r"\d+(,\d+)*", field):
-        print(f"{SIDECAR}:{number}: malformed {marker}", file=sys.stderr)
+        print(f"{sidecar}:{number}: malformed {marker}", file=sys.stderr)
         raise SystemExit(2)
     return sorted({int(n) for n in field.split(",")})
 
 
-def _digest(raw: str, number: int) -> tuple[str, str]:
+def _digest(sidecar: Path, raw: str, number: int) -> tuple[str, str]:
     """Parse one `<sha256hex><TAB><label>` line, or refuse."""
     if "\t" not in raw:
-        print(f"{SIDECAR}:{number}: expected '<digest><TAB><label>'", file=sys.stderr)
+        print(f"{sidecar}:{number}: expected '<digest><TAB><label>'", file=sys.stderr)
         raise SystemExit(2)
     digest, _, label = raw.partition("\t")
     digest = digest.strip().lower()
     if not re.fullmatch(r"[0-9a-f]{64}", digest):
-        print(f"{SIDECAR}:{number}: not a sha256 digest", file=sys.stderr)
+        print(f"{sidecar}:{number}: not a sha256 digest", file=sys.stderr)
         raise SystemExit(2)
     return digest, label.strip() or "forbidden token"
 
 
-def load() -> tuple[str, list[int], list[int], dict[str, str]]:
-    if not SIDECAR.is_file():
-        print(f"forbidden-word-scan: no sidecar at {SIDECAR}", file=sys.stderr)
+def table_pin(salt: str, nocase: list[int], cased: list[int], digests: Iterable[str]) -> str:
+    """The digest a word table states over everything that decides what it matches."""
+    lines = [f"salt {salt}", *(f"{kind} {','.join(map(str, widths))}"
+                               for kind, widths in (("i", nocase), ("s", cased)))]
+    return hashlib.sha256("\n".join([*lines, *sorted(digests)]).encode("utf-8")).hexdigest()
+
+
+def _parse(
+    sidecar: Path,
+) -> tuple[list[str], list[str], dict[str, list[int]], dict[str, str]]:
+    """Every salt and pin the file states, its lengths and its digests, or refuse."""
+    if not sidecar.is_file():
+        print(f"forbidden-word-scan: no sidecar at {sidecar}", file=sys.stderr)
         raise SystemExit(2)
-    salt = ""
+    try:
+        text = sidecar.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"{sidecar}: cannot be read, nothing was scanned: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
+    salts: list[str] = []
+    pins: list[str] = []
     widths: dict[str, list[int]] = {"i": [], "s": []}
     table: dict[str, str] = {}
-    for number, raw in enumerate(
-        SIDECAR.read_text(encoding="utf-8").splitlines(), start=1
-    ):
+    for number, raw in enumerate(text.splitlines(), start=1):
         line = raw.strip()
         if not line:
             continue
         if line.startswith("#"):
             if line.startswith("# salt:"):
-                salt = line[len("# salt:") :].strip()
+                salts.append(line[len("# salt:") :].strip())
+            if line.startswith("# pin:"):
+                pins.append(line[len("# pin:") :].strip())
             for kind, marker in (("i", "# lengths-i:"), ("s", "# lengths-s:")):
                 if line.startswith(marker):
-                    widths[kind] = _lengths(marker, line, number)
+                    widths[kind] = _lengths(sidecar, marker, line, number)
             continue
-        digest, label = _digest(raw, number)
+        digest, label = _digest(sidecar, raw, number)
         table[digest] = label
-    if not salt or not table or not (widths["i"] or widths["s"]):
+    return salts, pins, widths, table
+
+
+def load(sidecar: Path) -> tuple[str, list[int], list[int], dict[str, str]]:
+    """The word table, or exit 2 when it is absent, malformed or not what its pin states."""
+    salts, pins, widths, table = _parse(sidecar)
+    if len(salts) != 1 or not table or not (widths["i"] or widths["s"]):
         print(
-            f"{SIDECAR}: needs a '# salt:' line, at least one '# lengths-*:' "
-            "line and at least one digest",
+            f"{sidecar}: needs one '# salt:' line, at least one '# lengths-*:' "
+            "line and at least one digest; nothing was scanned",
             file=sys.stderr,
         )
+        raise SystemExit(2)
+    salt = salts[0]
+    if not re.fullmatch(r"[0-9a-f]{16,}", salt):
+        print(f"{sidecar}: the salt is not 16 or more lowercase hex digits; nothing was scanned",
+              file=sys.stderr)
+        raise SystemExit(2)
+    # A table whose salt, lengths or digests changed still parses and matches less, or
+    # nothing, which would print as a clean scan.
+    if pins != [table_pin(salt, widths["i"], widths["s"], table)]:
+        print(f"{sidecar}: the '# pin:' line is absent or does not match the salt, the lengths "
+              "and the digests, so the table is damaged; nothing was scanned", file=sys.stderr)
         raise SystemExit(2)
     return salt, widths["i"], widths["s"], table
 
@@ -140,10 +180,13 @@ def load_permits() -> list[re.Pattern[str]]:
     if not PERMIT_SIDECAR.is_file():
         print(f"forbidden-word-scan: no permit sidecar at {PERMIT_SIDECAR}", file=sys.stderr)
         raise SystemExit(2)
+    try:
+        text = PERMIT_SIDECAR.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"{PERMIT_SIDECAR}: cannot be read, nothing was scanned: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
     permits: list[re.Pattern[str]] = []
-    for number, raw in enumerate(
-        PERMIT_SIDECAR.read_text(encoding="utf-8").splitlines(), start=1
-    ):
+    for number, raw in enumerate(text.splitlines(), start=1):
         if not raw.strip() or raw.lstrip().startswith("#"):
             continue
         fields = raw.split("\t")
@@ -178,11 +221,11 @@ def load_permits() -> list[re.Pattern[str]]:
 
 PERMITS = load_permits()
 
-# Rule material is exempt from the decoding step for the reason
-# `_decoding.material` gives: a guard that holds a term cannot hold it in a
-# decodable form and also decode everything. This scan reads every tracked file,
-# so the material it meets is not only its own -- the sibling history scanner's
-# word list is a file in this tree -- which is why the declared set is shared.
+# The spans exempt from the decoding step are the hex forms of PUBLIC names, for
+# the reason `_decoding.material` gives. This scan reads every tracked file, so
+# the spans it meets are not only its own, which is why the declared set is
+# shared. No private name is among them: those are digests, and digests need no
+# exemption.
 if OWNER_SPAN not in GUARD_SPANS:
     print(
         "forbidden-word-scan: this file's rule span is not declared in "
@@ -195,8 +238,8 @@ if OWNER_SPAN not in GUARD_SPANS:
 # HOW A PERMIT APPLIES, the same in all three readers. The words are looked up in
 # the text as written, and a permit drops a hit only when ONE permitted span covers
 # the whole window that hit. Blanking the spans first, as this file once did, changed
-# the text beside them: the website's name glued to a permitted name kept only its
-# first three letters and no window matched it.
+# the text beside them: a hit that a span covered only in part was
+# no longer found.
 def permitted_spans(text: str) -> list[tuple[int, int]]:
     """The (start, end) of every permit match in `text`, one span per match."""
     return [
@@ -297,8 +340,10 @@ def readings(line: str) -> list[tuple[str, str]]:
     return [("", line), *((f" [{layers}]", text) for layers, text in decoded)]
 
 
-def main(argv: list[str]) -> int:
-    salt, nocase_lengths, cased_lengths, table = load()
+def main(argv: list[str], words: Path | None = None) -> int:
+    """Scan what `argv` names, or the tracked tree. `words` is a rule list for a caller in
+    Python: no option and no environment variable sets it."""
+    salt, nocase_lengths, cased_lengths, table = load(words or SIDECAR)
     raw_table = raw_digests(table)
     targets = [Path(a) for a in argv[1:]] or tracked_files()
 
@@ -332,7 +377,7 @@ def main(argv: list[str]) -> int:
     if hits:
         print(
             f"forbidden-word-scan: {hits} hit(s) across {scanned} file(s). "
-            "The website and private product names are forbidden here.",
+            "Names on the private list are refused here.",
             file=sys.stderr,
         )
         return 1
@@ -340,5 +385,15 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+def entry(argv: list[str]) -> int:
+    """Run `main`, and turn any failure that is not a verdict into exit 2, never the 1 of a hit."""
+    try:
+        return main(argv)
+    except Exception as exc:  # noqa: BLE001 - every other failure is a "could not look"
+        print(f"forbidden-word-scan: stopped without a verdict: {type(exc).__name__}: {exc}",
+              file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(entry(sys.argv))
